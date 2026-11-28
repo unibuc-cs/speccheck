@@ -833,7 +833,7 @@ for h8", and the conflict had been found by the condition of a third rule;
 it is reported as doubtful now. Step 53 stays all the same, by the rule for
 such a case: the gains are larger than the loss. The loss is a limit (5.2).
 
-### 2.11 Step 54: the questions of step 6 are no longer cut off at 40 (plan; `eval29/` is written)
+### 2.11 Step 54: checks 5 and 6 are no longer cut off at 40 (built; `eval29/` is not read yet)
 
 Checks 4, 5 and 6 each ask at most 40 questions for a document
 (`probe.MAX_PAIRS`). The number was set when a spec had six rules and 2 to 5
@@ -865,6 +865,26 @@ be built, and none of the authors' reasons, the limit of check 4 stays at
 40 and that of checks 5 and 6 alone is raised. That is decided on the
 trial, before `eval29/` is run.
 
+**What the trial gave** (T55). On the 95 parts of the four changes, all
+17,783 pairs of check 4 but 86, all 1,005 of check 5 and all 3,464 questions
+of check 6 were asked.
+
+- Check 6 with a limit of 200 asks every question there; with 40, 65 in
+  100. The 1,225 questions past 40 give 27 more steps and one more
+  conflict that is not doubtful, on the change that cannot be built. It is
+  a false one of a kind we know: a step that the condition of a rule gives,
+  written as given by its demand (5.7).
+- Check 4 with a limit of 300 asks 96 in 100 pairs, 4.5 times as many as
+  with 40. The questions past 40 give 266 more facts and 5 more conflicts
+  that are not doubtful: 4 on a change that can be built, and one on the
+  change that cannot, which is the authors' second reason once more, by an
+  answer about how the system works.
+
+So, by the rule above: **the limit of checks 5 and 6 is 200
+(`probe.MAX_QUESTIONS`), and that of check 4 stays at 40
+(`probe.MAX_PAIRS`)**. The report now says how many questions a limit left
+out; until now only `formal.json` did.
+
 **How it is tested.** `eval29/` (make_eval.py): three larger projects, four
 spec files of eight scenarios each, and five changes that each add a
 workflow of six or seven scenarios in a spec file of its own, so that a
@@ -873,7 +893,9 @@ contradiction in other words is planted against a rule of the first spec
 file and against a rule of the last one; a chain is planted against the
 second, and an example that breaks a rule against the last. Each change is
 run three times with the limit of 40, 45 runs, and the three checks are
-asked again on the same runs with the new limit.
+asked again on the same runs with the new limits. They are asked a third
+time with a limit of 300 for check 4 as well, to see on held-out data what
+that limit would find and what it would add.
 
 **The rule, set before the build.** Step 54 stays if on `eval29/`, with
 doubtful conflicts set aside, the planted conflicts are found in more of

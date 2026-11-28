@@ -127,8 +127,17 @@ ANSWERS = 8
 # At most this many other readings are tried per rule.
 MAX_READINGS = 3
 # Check 4 asks about at most this many pairs of rules, the first ones in the
-# document. The six-rule specs of the evaluation have 2 to 5 pairs each.
+# document (those with a rule of a change first). The six-rule specs of the
+# evaluation have 2 to 5 pairs each; a part of a real project has 200, and
+# with a limit of 300 it asks 4.5 times as much there. That was tried: it
+# added 5 conflicts to the reports of four changes, 4 of them to a change
+# that can be built (research_log.md, T55). So this limit stays; the report
+# says how many pairs it left out.
 MAX_PAIRS = 40
+# Checks 5 and 6 ask at most this many questions for a document. With 40,
+# one question in three of check 6 was left out in the parts of that
+# project, by the place of a rule in the document; with 200, none (T55).
+MAX_QUESTIONS = 200
 
 READINGS_SYSTEM = """\
 You look for other ways to read ONE requirement. You get the requirement, the \
@@ -755,14 +764,15 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     keep_answers  also store every answer with its reason (for the experiments)
     only          ask only about pairs with one of these rules, and keep the
                   pairs that the model has already (formalize with `base`)
-    first         the rules whose pairs are asked about first (see outcomes)
+    first         the rules whose pairs are asked about first (see outcomes).
+                  At most MAX_QUESTIONS pairs are asked about
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     pairs = _first([pair for pair in _clashing_pairs(vocab, formal)
                     if only is None or pair[0]["id"] in only or pair[1]["id"] in only], first)
-    if len(pairs) > MAX_PAIRS:
-        formal["condition_pairs_skipped"] = len(pairs) - MAX_PAIRS
-        pairs = pairs[:MAX_PAIRS]
+    if len(pairs) > MAX_QUESTIONS:
+        formal["condition_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
+        pairs = pairs[:MAX_QUESTIONS]
     system = _about(CONDITIONS_SYSTEM, formal)
 
     def ask(pair: tuple) -> list[dict]:
@@ -900,7 +910,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     a to b, and an example whose own demand makes a rule apply describes the
     situation of their conflict (checks._mark_examples).
 
-    keep_answers, only: as in `outcomes`. At most MAX_PAIRS questions.
+    keep_answers, only: as in `outcomes`. At most MAX_QUESTIONS questions.
     first  the rules of a change, when one is checked: only the pairs with
            one of them are asked about. The conflict that an answer adds is
            between the two rules of its pair, and a conflict among the rules
@@ -910,9 +920,9 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     pairs = [pair for pair in _bridge_pairs(vocab, formal)
              if (only is None or pair[0]["id"] in only or pair[1]["id"] in only)
              and (not first or pair[0]["id"] in first or pair[1]["id"] in first)]
-    if len(pairs) > MAX_PAIRS:
-        formal["apply_pairs_skipped"] = len(pairs) - MAX_PAIRS
-        pairs = pairs[:MAX_PAIRS]
+    if len(pairs) > MAX_QUESTIONS:
+        formal["apply_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
+        pairs = pairs[:MAX_QUESTIONS]
     system = _about(APPLIES_SYSTEM, formal)
 
     def ask(pair: tuple) -> list[dict]:

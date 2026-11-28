@@ -504,3 +504,11 @@ def test_the_command_line_checks_a_large_project_in_parts(tmp_path, monkeypatch,
         assert "7 requirements analysed in 2 part(s): 2 conflict(s)" in report
         assert "The change was checked in 2 parts" in report
         assert "found in 2 of 2 parts" in report and findings["R6", "R7"]["parts"] == "2/2"
+
+
+def test_the_report_says_when_the_limit_left_questions_out():
+    model = {"symbols": symbols("a"), "background": [], "rules": []}
+    assert "Left out by the limit" not in render([], [model], "t")
+    report = render([], [{**model, "outcome_pairs_skipped": 3}, {**model, "outcome_pairs_skipped": 2, "apply_pairs_skipped": 4}], "t", parts=True)
+    assert ("Not every pair of rules was asked about. Left out by the limit of questions for a document: "
+            "5 about two outcomes, 4 about whether a rule applies.") in report

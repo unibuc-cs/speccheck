@@ -355,6 +355,14 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         + (f" Review of the text: {len(notes)} note(s)." if notes else ""),
         *([""] if note else []), *note,
     ]
+    # The questions of step 6 that the limit for a document left out
+    # (probe.MAX_PAIRS): what they could have found is not in this report.
+    left_out = {what: sum(model.get(f"{key}_pairs_skipped", 0) for model in models)
+                for what, key in (("two outcomes", "outcome"), ("two conditions", "condition"),
+                                  ("whether a rule applies", "apply"))}
+    if any(left_out.values()):
+        lines += ["", "Not every pair of rules was asked about. Left out by the limit of questions for a document: "
+                  + ", ".join(f"{count} about {what}" for what, count in left_out.items() if count) + "."]
 
     def section(level: str, number: int, kind: str, finding: dict, footer: str) -> list[str]:
         """One finding: heading, explanation with the two options, footer."""

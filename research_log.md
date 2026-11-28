@@ -5868,6 +5868,67 @@ with step 53. Next, by T52: a rule whose translation can never be obeyed.
 
 ---
 
+## T55 — Development: what the limit of 40 questions leaves out on TestingTheAgents (2026-11-28)
+
+**Question.** Checks 4, 5 and 6 each ask at most 40 questions for a
+document. What do the questions past 40 find on the real project, and what
+do they cost?
+
+**How.** On the saved parts of the last formalization (T51), the 95 parts
+of the four changes against the application's specs, the three checks were
+asked again with a limit of 400: 22,166 questions, 73 and 85 minutes on two
+GPUs each. The answers are kept in the order asked, so a smaller limit is
+scored from them by leaving out the answers past it. The reports were made
+again from the parts, without the model.
+
+| | Questions there are | Asked with 40 | with 100 | with 200 | with 300 | Parts cut with 40 |
+|---|---|---|---|---|---|---|
+| check 4, two outcomes | 17,783 | 21% | 50% | 82% | 96% | 92 of 95 |
+| check 5, two conditions | 1,005 | 98% | all | all | all | 1 |
+| check 6, does a rule apply | 3,464 | 65% | 93% | all | all | 34 |
+
+Conflicts that are not doubtful, bulk takedown / expiry sweep / page
+retirement / batch republish:
+
+| | | All four |
+|---|---|---|
+| the run as it was, limit 40 | 5 / 2 / 4 / 1 | 12 |
+| asked again, limit 40 | 5 / 1 / 4 / 1 | 11 |
+| checks 5 and 6 with 200, check 4 with 40 | 6 / 1 / 4 / 1 | 12 |
+| all three with 300 | 7 / 1 / 8 / 1 | 17 |
+| all three with 400 | 7 / 1 / 8 / 1 | 17 |
+
+- **Two askings of the same questions differ by one conflict** (rows 1 and
+  2), as before (T47).
+- **Check 6 past 40**: 1,225 questions, 27 more steps (54 in the first 40),
+  and one more conflict, on the change that cannot be built. An existing
+  rule says what a request for approval that succeeds answers; the change
+  says that no request for approval is made in an emergency run. The step
+  between them is right, "a call that succeeded was made" (7 of 8). But
+  the condition of the first rule gives it, and the answers said that its
+  demand does, so a situation that the second rule forbids by itself is
+  shown as a clash of the two (5.7, T48). A false conflict.
+- **Check 4 past 40**: 13,925 questions, 273 more facts (60 in the first
+  40), and 5 more conflicts. One is on the change that cannot be built:
+  the setting that the takedown tool needs an approval, against the
+  change's own example in which three pages go down and no approval is
+  requested. 5 of 8 answers call that impossible, "the pages cannot become
+  drafts without an approval request". That is the authors' second reason
+  once more, by an answer about how the system works. The other 4 are on
+  the page retirement change, which can be built: two between examples of
+  two spec files, and two between an example and a rule of the change's
+  own spec files, in 2 and 3 of 23 parts.
+- The doubtful conflicts go from 88 to 114 with all limits at 300.
+
+**Decision.** By the rule of plan.md 2.11, set before the trial: the limit
+of checks 5 and 6 is 200, the smallest of 100, 200, 300 and 400 that asks 95
+in 100 questions of check 6 there (it asks all). The limit of check 4 stays
+at 40: past it, its questions bring conflicts to a change that can be built
+and no reason that was not found. Two constants in `probe.py`. The report
+says how many questions a limit left out.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

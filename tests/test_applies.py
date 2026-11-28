@@ -166,7 +166,7 @@ def test_at_most_a_number_of_questions_and_for_a_change_only_those_with_its_rule
     model = formal([GATE, NOBODY, LATE])
     applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7, first={"R5"})
     assert [pair["rules"] for pair in model["apply_pairs"]] == [["R5", "R4"]]  # R1 and R4 were there before
-    monkeypatch.setattr(probe, "MAX_PAIRS", 1)
+    monkeypatch.setattr(probe, "MAX_QUESTIONS", 1)
     model = formal([GATE, NOBODY, LATE])
     applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7)
     assert [pair["rules"] for pair in model["apply_pairs"]] == [["R1", "R4"]] and model["apply_pairs_skipped"] == 1
