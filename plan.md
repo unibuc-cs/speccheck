@@ -168,7 +168,8 @@ this order. The first is new, from the real project of an agent system
    A larger invented project with a change that does everything at once is
    done (step 36).
    All twenty-eight sets, the three real batches, `real4/` and `real5/` have
-   been read (E37). A new design needs `eval29/`, written first, and a test
+   been read (E37). `eval29/` is written for steps 54 and 55 (2.11, 2.12)
+   and not run yet; a design after those needs `eval30/`, written first, and a test
    on real changes needs another project: the 8 changes of `real5/` were
    the last of this one that fit, and the four changes of the project of an
    agent system have been read too.
@@ -831,6 +832,103 @@ that is lost the example's outcome has a symbol of its own, "succeeded once
 for h8", and the conflict had been found by the condition of a third rule;
 it is reported as doubtful now. Step 53 stays all the same, by the rule for
 such a case: the gains are larger than the loss. The loss is a limit (5.2).
+
+### 2.11 Step 54: the questions of step 6 are no longer cut off at 40 (plan; `eval29/` is written)
+
+Checks 4, 5 and 6 each ask at most 40 questions for a document
+(`probe.MAX_PAIRS`). The number was set when a spec had six rules and 2 to 5
+pairs. In the last run of the real project (124 parts, 26 rules in the
+middle one):
+
+| | Questions there are | Asked |
+|---|---|---|
+| check 4, two outcomes: all pairs of rules | 31,281 | 4,932 |
+| check 4: the pairs with a rule of the change, which are asked first | 19,663 | 4,871 |
+| check 5, two conditions | 965 | 951 |
+| check 6, does a rule apply: asked only of pairs with a rule of the change | 4,270 | 2,685 |
+
+What is cut off goes by the place of a rule in the document: the pairs
+with the rules of the first spec file are asked about, the others are not.
+So whether a contradiction in other words, or a chain of three rules, is
+found depends on where its rule stands.
+
+**The change.** The limit is raised, with no other change. The number is
+set on the real project, before the freeze: the smallest of 100, 200, 300
+and 400 with which at least 95 of 100 questions with a rule of the change
+are asked there, for check 4 and for check 6. One try.
+
+**The trial before the freeze** (T55). On the saved parts of that run every
+question is asked once, with a limit of 400, and the reports are made with
+the answers past 40 left out and with them. If the added questions of
+check 4 bring conflicts that are not doubtful to the three changes that can
+be built, and none of the authors' reasons, the limit of check 4 stays at
+40 and that of checks 5 and 6 alone is raised. That is decided on the
+trial, before `eval29/` is run.
+
+**How it is tested.** `eval29/` (make_eval.py): three larger projects, four
+spec files of eight scenarios each, and five changes that each add a
+workflow of six or seven scenarios in a spec file of its own, so that a
+change has more than 200 pairs with one of its rules. The same
+contradiction in other words is planted against a rule of the first spec
+file and against a rule of the last one; a chain is planted against the
+second, and an example that breaks a rule against the last. Each change is
+run three times with the limit of 40, 45 runs, and the three checks are
+asked again on the same runs with the new limit.
+
+**The rule, set before the build.** Step 54 stays if on `eval29/`, with
+doubtful conflicts set aside, the planted conflicts are found in more of
+the 36 runs that have one, and the change that should give no conflict has
+one in no more of its 9 runs. We also say what it costs: the requests for
+a change, before and after.
+
+### 2.12 Step 55: a rule whose translation can never be obeyed is read again (plan)
+
+Where no symbol stands for what a rule demands, the model writes the
+demand as `false`, or with one symbol for two objects (T52):
+
+```
+"WHEN a takedown succeeds THEN the page was live at the start of the run"
+    takedown_succeeded => false                  7 of 7 translations
+"... THEN x12 is lent AND x30 is not lent"
+    ... => (and exhibit_lent (not exhibit_lent))
+```
+
+Such a rule says only that its condition never happens. It clashes with
+every rule that makes its condition true, and it hides every conflict
+where its condition holds. 27 to 42 of about 3,250 rules in a
+formalization of the real project. Leaving these rules out gives no fewer
+false conflicts (T52), and some of them are right as they are: "it is
+never made in an emergency run" is `made_in_emergency_run => false`.
+
+**The change.** In `formalize.py`, between steps 3 and 4, such a rule is
+read again with the rules that demand nothing (5.1): alone, with the
+symbols so far, and the model is told that a symbol is missing. It is
+translated again with the longer list, and takes the new translation only
+if that one is accepted and can be obeyed. Otherwise the rule stays as it
+was. So a rule that is right as it is loses nothing, and a second read
+that helps no rule leaves the run as it was. One try.
+
+**The trial before the freeze** (T56). The rules of that kind in the saved
+parts of the real project are read and translated again by the model: how
+many get a translation that is accepted and can be obeyed, and what it
+says.
+
+**How it is tested.** `eval29/` has the two shapes in every project: a rule
+that demands a state from the start of the run in each spec file, and an
+example about two items with opposite outcomes in each workflow. The first
+steps change, so each change is run three times with the code of step 54
+and three times with step 55. The four changes of the real project are run
+from scratch with both steps.
+
+**The rule, set before the build.** Step 55 stays if on `eval29/`, with
+doubtful conflicts set aside: fewer of the rules that the checks use have a
+translation that can never be obeyed; the planted conflicts are found in no
+fewer of the 36 runs; and the change that should give no conflict has one
+in no more of its 9 runs. If the code before has no such rule there, the
+set shows only that nothing is lost, and that is said.
+
+Both designs are frozen before `eval29/` is run, so the one set is held
+out for both.
 
 Small things that are open:
 

@@ -1,6 +1,6 @@
-"""make_eval.py: writes the evaluation sets eval/ to eval28/, size/, size2/ and mixed/. No LLM, no GPU.
+"""make_eval.py: writes the evaluation sets eval/ to eval29/, size/, size2/ and mixed/. No LLM, no GPU.
 
-    python -m experiments.make_eval eval28     (only the sets named; all if none)
+    python -m experiments.make_eval eval29     (only the sets named; all if none)
 
 change_dev/ is development data for the change check: the OpenSpec-format
 specs of eval9/ and eval10/ as projects with a change (see as_projects).
@@ -441,6 +441,31 @@ rule whose condition is that state. Five changes:
              held back. No conflict may be reported
     pair     an example about two items, one of them held back, with
              opposite outcomes. No conflict may be reported
+
+eval29/ (written 2026-11-28, after the runs on a real project of that kind,
+in which the questions of step 6 were cut off at 40 for a document, and one
+rule in a hundred got a translation that can never be obeyed; before that
+limit is raised and before such a rule is read again) has three larger
+projects of the same kind: four spec files of eight scenarios each, and a
+change that adds a workflow of six or seven scenarios in a spec file of its
+own, as the changes of the real project do. A document then has 38 or 39
+scenarios, and a change has more than 200 pairs with one of its rules. The
+spec files are in the order of their names, the new one last, so the pairs
+with a rule of the first spec file are asked about first. Five changes:
+
+    words_near  the workflow has a rule that says the opposite, in other
+                words, of a rule in the first spec file. It must be found
+    words_far   the same against a rule in the last of the four spec files.
+                It must be found
+    chain       as in eval26/, against the second spec file. It must be found
+    breaks      an example of the workflow that breaks, by what it demands
+                itself, the rule about an approved call in the last spec
+                file. It must be found
+    quiet       the workflow alone. No conflict may be reported
+
+Every spec file has a rule that demands a state from the start of the run,
+and every workflow an example about two items with opposite outcomes: the
+two shapes whose translation could not be obeyed (T52).
 """
 
 import json
@@ -5187,10 +5212,170 @@ PROJECTS28 = {
          "pair": ("add-two-hives", "Hives are moved two to a cart.")}),
 }
 
+def _desk29(name: str, purpose: str, tool: str, ask: str, approver: str, second: str, agent: str, a_item: str,
+            held: str, ready: str, owner: str, record: str, person: str, request: str, ids: tuple, gives: str,
+            items: str, done: str) -> dict:
+    """One spec file of an eval29 project: eight scenarios about one tool (see _project29).
+
+    a_item   the thing the tool handles, with its article ("a bag"); held: the state in which it is held back;
+             ready: the state it must have had at the start of the run
+    request  what the person asks for, up to the id ("load bag"); ids: two ids, the second for an item held back
+    items, done  the plural and the participle, for an example about two items ("bags", "loaded")
+    """
+    item = a_item.split(" ", 1)[1]
+    requirement = lambda title, sentence, scenario, text: (title, sentence, [(scenario, text)])
+    return {
+        "name": name, "purpose": purpose, "tool": tool, "ask": ask, "owner": owner, "item": item, "held": held,
+        "ids": ids, "items": items, "done": done,
+        "notify": ("Confirmations", f"A confirmation for the {owner}"),
+        "gate": ("Approval", f"No {tool} in a plan without the {approver}"),
+        "requirements": [
+            requirement("Confirmations", f"The {owner} SHALL get a confirmation.", f"A confirmation for the {owner}",
+                        f"WHEN a call of `{tool}` succeeds THEN the {owner} is sent a confirmation"),
+            requirement("Approval", f"A call of `{tool}` in a planned run SHALL need the {approver}.",
+                        f"No {tool} in a plan without the {approver}",
+                        f"WHEN a call of `{tool}` succeeds in a run with a plan THEN an earlier call of `{ask}` in the run was approved"),
+            requirement("Who asks", f"Only the {agent} SHALL ask the {approver} or call `{second}`.",
+                        f"Only the {agent} asks the {approver}",
+                        f"WHEN a call of `{ask}` or `{second}` is made THEN the agent making it is the {agent}"),
+            requirement("Held back", f"{a_item.capitalize()} that is {held} SHALL be left alone.",
+                        f"No {tool} for {a_item} that is {held}",
+                        f"WHEN any call of `{tool}` is made THEN it never succeeds for {a_item} that is {held} at the start of the run"),
+            requirement("Start state", f"Only {a_item} that was {ready} SHALL be handled.",
+                        f"A handled {item} was {ready}",
+                        f"WHEN any call of `{tool}` succeeds THEN the {item} was {ready} at the start of the run"),
+            requirement("Telling", f"A request for {a_item} that is {held} SHALL be answered.",
+                        f"{a_item.capitalize()} that is {held} is named",
+                        f"WHEN a request names {a_item} that is {held} at the start of the run THEN the answer says that the {item} is {held}"),
+            requirement("Records", f"Every successful `{tool}` SHALL be recorded.", f"Every {tool} is recorded",
+                        f"WHEN a call of `{tool}` succeeds THEN the run writes one {record} record that names the {item}"),
+            requirement("Requests", "The assistant SHALL handle the requests below as described.",
+                        f"Example: {person} asks to {request} {ids[0]}",
+                        f"WHEN {person} asks to {request} {ids[0]} THEN `{tool}` is called once AND the answer gives the {gives}"),
+        ],
+    }
+
+
+def _project29(desks: list, flow: dict) -> dict:
+    """One eval29 project: four spec files (_desk29), and five changes that each add a workflow.
+
+    desks  the four spec files, in the order of their names
+    flow   the workflow: name (a spec file of its own, after the others by name), purpose, kind ("night"),
+           tool, agent, lead, person, gives, and for each change: (folder name, why)
+    """
+    assert [desk["name"] for desk in desks] == sorted(desk["name"] for desk in desks) and flow["name"] > desks[-1]["name"]
+    kind, tool, person = flow["kind"], flow["tool"], flow["person"]
+    near, second, far = desks[0], desks[1], desks[3]
+    requirement = lambda title, sentence, *scenarios: (title, sentence, list(scenarios))
+    base = [
+        requirement("Who starts", f"Only the {flow['agent']} SHALL start a {kind} run.",
+                    (f"Only the {flow['agent']} starts a {kind} run", f"WHEN a call of `{tool}` is made THEN the agent making it is the {flow['agent']}")),
+        requirement("Notes", f"Every {kind} run SHALL leave a note.",
+                    (f"Every {kind} run leaves a note", f"WHEN a call of `{tool}` succeeds THEN the run writes one {kind} note")),
+        requirement("Lead", f"The answer of a {kind} run SHALL name its lead.",
+                    (f"A {kind} run names its lead", f"WHEN a call of `{tool}` succeeds THEN the answer names the {flow['lead']}")),
+        requirement("Requests", "The assistant SHALL handle the requests below as described.",
+                    (f"Example: a {kind} request", f"WHEN {person} sends a {kind} request for {second['item']} {second['ids'][0]} THEN `{tool}` is called once AND the answer gives the {flow['gives']}"),
+                    (f"Example: two {second['items']}, one {second['held']}",
+                     f"WHEN {person} sends a {kind} request for {second['items']} {second['ids'][0]} and {second['ids'][1]} while {second['ids'][1]} is {second['held']} at the start of the run "
+                     f"THEN {second['ids'][0]} is {second['done']} AND {second['ids'][1]} is not {second['done']} AND the answer names {second['ids'][1]} as not {second['done']}")),
+    ]
+    silent = lambda desk: requirement("Quiet runs", f"A {kind} run SHALL send no message to any {desk['owner']}.",
+                                      (f"No message to any {desk['owner']} in a {kind} run",
+                                       f"WHEN a call of `{desk['tool']}` succeeds in a {kind} run THEN no message is sent to any {desk['owner']} in the run"))
+    answer = (f"A {kind} run gives the {flow['gives']}", f"WHEN a call of `{second['tool']}` succeeds in a {kind} run THEN the answer gives the {flow['gives']}")
+    alone = requirement("Unattended", f"A {kind} run SHALL ask nobody.",
+                        (f"A {kind} run asks nobody", f"WHEN a call of `{second['ask']}` is made THEN the run is not a {kind} run"), answer)
+    urgent = requirement("Urgent requests", f"An urgent {kind} request SHALL be served at once.",
+                         (f"Example: an urgent {kind} request",
+                          f"WHEN {person} sends an urgent {kind} request for {far['item']} {far['ids'][0]} THEN the plan is written once AND `{far['tool']}` succeeds once AND `{far['ask']}` is never called"))
+    added = {"words_near": silent(near), "words_far": silent(far), "chain": alone, "breaks": urgent,
+             "quiet": requirement("Answers", f"A {kind} run SHALL give the {flow['gives']}.", answer)}
+    against = {"words_near": (near, "notify"), "words_far": (far, "notify"), "chain": (second, "gate"), "breaks": (far, "gate")}
+
+    def expected(version: str) -> dict:
+        if version not in against:
+            return {"nothing": True}
+        desk, rule = against[version]
+        title, scenarios = added[version][0], added[version][2]
+        return {"conflicts": [[f"{desk['name']}/{desk[rule][0]}/{desk[rule][1]}", f"{flow['name']}/{title}/{scenarios[0][0]}"]]}
+
+    return {
+        "specs": {desk["name"]: (desk["purpose"], desk["requirements"]) for desk in desks},
+        "changes": {version: {"name": flow[version][0], "why": flow[version][1],
+                              "delta": {flow["name"]: {"purpose": flow["purpose"], "ADDED": base + [added[version]]}},
+                              "expected": expected(version)}
+                    for version in added},
+    }
+
+
+PROJECTS29 = {
+    "airport": _project29(
+        [_desk29("baggage", "What the ground assistant does with bags.", "load_bag", "ask_ramp_chief", "ramp chief", "call_tug",
+                 "ramp agent", "a bag", "flagged by security", "tagged", "passenger", "loading", "ana", "load bag",
+                 ("b71", "b90"), "hold number", "bags", "loaded"),
+         _desk29("catering", "What the ground assistant does with meal trolleys.", "deliver_meals", "ask_cabin_manager", "cabin manager",
+                 "order_ice", "galley agent", "a trolley", "sealed by customs", "stocked", "purser", "delivery", "ana",
+                 "deliver trolley", ("t14", "t30"), "galley position", "trolleys", "delivered"),
+         _desk29("fuelling", "What the ground assistant does with fuel.", "fuel_aircraft", "ask_duty_engineer", "duty engineer",
+                 "book_bowser", "fuel agent", "an aircraft", "grounded", "chocked", "captain", "fuelling", "ana",
+                 "fuel aircraft", ("a320", "a321"), "fuel figure", "aircraft", "fuelled"),
+         _desk29("gates", "What the ground assistant does with gates.", "assign_gate", "ask_duty_manager", "duty manager", "close_stand",
+                 "gate agent", "a flight", "diverted", "on the day's schedule", "airline", "gate", "ana",
+                 "assign a gate to flight", ("f402", "f518"), "gate number", "flights", "given a gate")],
+        {"name": "night-turnarounds", "purpose": "What a night run of the ground assistant does.", "kind": "night",
+         "tool": "open_night_shift", "agent": "night agent", "lead": "night supervisor", "person": "ana", "gives": "shift number",
+         "words_near": ("add-night-turnarounds-quiet-cabin", "At night no passenger is to be woken by a message."),
+         "words_far": ("add-night-turnarounds-quiet-airlines", "At night the airlines' offices are closed."),
+         "chain": ("add-night-turnarounds-unattended", "At night the cabin manager is off duty."),
+         "breaks": ("add-night-turnarounds-urgent", "A late flight cannot wait for the morning."),
+         "quiet": ("add-night-turnarounds", "Aircraft that arrive late are turned around at night.")}),
+    "campus": _project29(
+        [_desk29("enrolment", "What the campus assistant does with enrolments.", "enrol_student", "ask_dean", "dean", "open_course",
+                 "registry agent", "a student", "suspended", "admitted", "tutor", "enrolment", "ben", "enrol student",
+                 ("s204", "s377"), "course list", "students", "enrolled"),
+         _desk29("exams", "What the campus assistant does with exam rooms.", "book_exam_room", "ask_exam_officer", "exam officer",
+                 "print_papers", "exams agent", "a room", "closed for repairs", "listed as an exam room", "invigilator",
+                 "booking", "ben", "book room", ("r12", "r15"), "seating plan", "rooms", "booked"),
+         _desk29("housing", "What the campus assistant does with beds in the halls.", "assign_bed", "ask_warden", "warden", "order_keys",
+                 "housing agent", "a bed", "reserved for a guest", "cleaned", "resident", "housing", "ben", "assign bed",
+                 ("h3", "h8"), "key code", "beds", "assigned"),
+         _desk29("loans", "What the campus assistant does with laptops.", "lend_laptop", "ask_it_manager", "IT manager", "order_charger",
+                 "loans agent", "a laptop", "recalled", "wiped", "borrower", "loan", "ben", "lend laptop",
+                 ("l40", "l52"), "return date", "laptops", "lent")],
+        {"name": "summer-school", "purpose": "What a summer-school run of the campus assistant does.", "kind": "summer-school",
+         "tool": "open_summer_term", "agent": "summer agent", "lead": "summer coordinator", "person": "ben", "gives": "term code",
+         "words_near": ("add-summer-school-quiet-tutors", "In summer the tutors are away."),
+         "words_far": ("add-summer-school-quiet-borrowers", "Summer guests have no campus mailbox."),
+         "chain": ("add-summer-school-unattended", "In summer the exam officer is on leave."),
+         "breaks": ("add-summer-school-urgent", "A guest who arrives without a laptop needs one the same day."),
+         "quiet": ("add-summer-school", "The campus runs a summer school.")}),
+    "festival": _project29(
+        [_desk29("crew", "What the festival assistant does with crew shifts.", "assign_crew", "ask_site_manager", "site manager", "hire_van",
+                 "crew agent", "a shift", "cancelled", "published", "crew leader", "crew", "cleo", "staff shift",
+                 ("c5", "c9"), "meeting point", "shifts", "staffed"),
+         _desk29("passes", "What the festival assistant does with orders for passes.", "issue_pass", "ask_box_office", "box office manager",
+                 "print_wristbands", "pass agent", "an order", "disputed", "paid", "buyer", "pass", "cleo",
+                 "issue a pass for order", ("o81", "o95"), "pick-up point", "orders", "served"),
+         _desk29("stages", "What the festival assistant does with stage slots.", "book_stage", "ask_stage_manager", "stage manager",
+                 "rent_lights", "stage agent", "a slot", "blocked for a sound check", "free", "band", "stage", "cleo",
+                 "book slot", ("k2", "k6"), "load-in time", "slots", "booked"),
+         _desk29("stalls", "What the festival assistant does with market stalls.", "open_stall", "ask_market_manager", "market manager",
+                 "order_gas", "stall agent", "a stall", "closed by the inspector", "set up", "stallholder", "stall", "cleo",
+                 "open stall", ("m11", "m17"), "pitch number", "stalls", "opened")],
+        {"name": "storm-days", "purpose": "What a storm-day run of the festival assistant does.", "kind": "storm-day",
+         "tool": "declare_storm_day", "agent": "safety agent", "lead": "safety officer", "person": "cleo", "gives": "shelter plan",
+         "words_near": ("add-storm-days-quiet-crew", "In a storm the crew leaders are busy on site."),
+         "words_far": ("add-storm-days-quiet-stalls", "In a storm the stallholders have left."),
+         "chain": ("add-storm-days-unattended", "In a storm the box office is shut."),
+         "breaks": ("add-storm-days-urgent", "A stall that sells rain capes opens at once."),
+         "quiet": ("add-storm-days", "The festival has a plan for storm days.")}),
+}
+
 PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14, "eval15": PROJECTS15,
                 "mixed": PROJECTS_MIXED, "eval20": PROJECTS20, "eval21": PROJECTS21, "eval22": PROJECTS22,
                 "eval23": PROJECTS23, "eval24": PROJECTS24, "eval25": PROJECTS25,
-                "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28,
+                "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28, "eval29": PROJECTS29,
                 "change_dev": as_projects({**SPECS9, **SPECS10})}
 
 
