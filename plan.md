@@ -903,7 +903,7 @@ the 36 runs that have one, and the change that should give no conflict has
 one in no more of its 9 runs. We also say what it costs: the requests for
 a change, before and after.
 
-### 2.12 Step 55: a rule whose translation can never be obeyed is read again (plan)
+### 2.12 Step 55: a rule whose translation can never be obeyed is read again (built; `eval29/` is not read yet)
 
 Where no symbol stands for what a rule demands, the model writes the
 demand as `false`, or with one symbol for two objects (T52):
@@ -934,6 +934,12 @@ that helps no rule leaves the run as it was. One try.
 parts of the real project are read and translated again by the model: how
 many get a translation that is accepted and can be obeyed, and what it
 says.
+
+**What the trial gave** (T56). Of 108 such rules in three formalizations
+of the real project, 45 take a new translation that is accepted and can be
+obeyed. For 46 the model offers no symbol, among them the rules that are
+right as they are; 13 new translations are not accepted, and 4 can still
+not be obeyed. All of those stay as they were.
 
 **How it is tested.** `eval29/` has the two shapes in every project: a rule
 that demands a state from the start of the run in each spec file, and an

@@ -5929,6 +5929,46 @@ says how many questions a limit left out.
 
 ---
 
+## T56 — Development: the rules that can never be obeyed, read again (2026-11-28)
+
+**Question.** A rule whose translation can never be obeyed lacks a symbol
+(T52). Does the second read of step 3, which exists for rules that demand
+nothing, give such a rule a translation that can be obeyed?
+
+**How.** The 108 rules of that kind in the three formalizations of
+TestingTheAgents (27 in the last one, 39 and 42 in the two before; 393
+parts) were read again by the model as
+formalize.py does it: the rules of a part alone, with the symbols so far,
+and told that a symbol is missing. Each was then translated eight times
+with the longer list and judged as in step 3. Nothing was changed in the
+parts.
+
+| | Rules | Written as `false` | Other |
+|---|---|---|---|
+| a new translation that is accepted and can be obeyed | 45 | 23 | 22 |
+| the model offered no symbol | 46 | 21 | 25 |
+| the new translations are not accepted | 13 | 7 | 6 |
+| accepted, and can still not be obeyed | 4 | 2 | 2 |
+| all | 108 | 53 | 55 |
+
+- **The repairs are what the rules say.** "WHEN a takedown succeeds THEN the
+  page was live at the start of the run" was `takedown_succeeded => false`
+  and is `takedown_succeeded => target_page_was_live_at_start`. "One asset
+  exists and another does not" was "the asset exists and the asset does
+  not exist", and has a symbol for each asset now. 11, 16 and 18 rules in
+  those three formalizations.
+- **No symbol is offered for the rules that are right as they are**: "it is
+  never made in an emergency run" as `made_in_emergency_run => false`,
+  "nothing there uses that name" as `name_used => false`. They stay.
+- Some of the 46 are not right and stay too: one enum symbol for the id of
+  two objects, which the model takes for enough.
+
+**Decision.** Step 55 as planned (plan.md 2.12): such a rule is read again,
+and takes the new translation only if that one is accepted and can be
+obeyed.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

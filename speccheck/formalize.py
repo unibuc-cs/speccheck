@@ -23,6 +23,10 @@ and counting below is done by this file:
                 demands nothing, lacks a symbol for what it demands. Such
                 rules are read once more, alone, for the symbols they lack,
                 and translated again with the longer list (_read_again).
+                So is a rule whose chosen translation can never be obeyed
+                where the rule applies ("... => false"): it takes the new
+                translation if that one is accepted and can be obeyed, and
+                stays as it was otherwise.
     4. facts    the LLM is asked N times which domain facts connect the
                 symbols ("a door cannot be open and closed"). A fact is kept
                 when Z3 proves that it follows from more than half of the N
@@ -393,10 +397,14 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
 
     # Between steps 3 and 4: the rules that lack a symbol for what they demand
     # are read again, and translated again if that gave new symbols. A rule
-    # takes its new translation only if it is accepted now, and a new symbol
-    # stays only if a translation that was taken uses it. So a second read
-    # that helps no rule leaves the run exactly as it was.
-    again = [index for index, rule in enumerate(formal_rules) if rule.get("demand_nothing")]
+    # takes its new translation only if it is accepted now and can be obeyed,
+    # and a new symbol stays only if a translation that was taken uses it. So
+    # a second read that helps no rule leaves the run exactly as it was.
+    # Two kinds of rule lack a symbol: one of which a translation demands
+    # nothing, and one whose chosen translation can never be obeyed (_judge).
+    again = [index for index, rule in enumerate(formal_rules)
+             if rule.get("demand_nothing") or rule.get("never_obeyed")]
+    broken = [rules[index]["id"] for index in again if formal_rules[index].get("never_obeyed")]
     offered = _read_again(llm, [rules[index] for index in again], symbols, read_temperature, whole_run)
     other_answers = {}  # index of a rule -> the eight answers that its translation does not come from
     added = []
@@ -408,7 +416,7 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
         used = set()
         for index, answers in zip(again, answers_again):
             judged = _judge(longer, answers)
-            if judged["status"] == "accepted":
+            if judged["status"] == "accepted" and not judged.get("never_obeyed"):
                 formal_rules[index] = {**rules[index], **judged, "reread": True}
                 answers_per_rule[index], answers = answers, answers_per_rule[index]
                 used |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", f"{judged['antecedent']} {judged['consequent']}"))
@@ -438,9 +446,11 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     formal = {
         **(base or {}),
         **({"situation": "run"} if whole_run else {}),
-        # The rules that were read a second time, and the symbols that stayed.
+        # The rules that were read a second time, and the symbols that stayed;
+        # those of them whose translation could never be obeyed (step 55).
         **({"reread": {"rules": [rules[index]["id"] for index in again],
-                       "symbols": [symbol["name"] for symbol in added]}} if again else {}),
+                       "symbols": [symbol["name"] for symbol in added],
+                       **({"never_obeyed": broken} if broken else {})}} if again else {}),
         "symbols": symbols,
         # Assumed domain facts. checks.py uses them only to find more conflicts.
         # The list can be edited by hand: each entry needs id, text and formula.
@@ -735,6 +745,23 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
         demand_nothing  only for a rule that is not accepted: how many of its
                       usable translations demand nothing, if any does. Such a
                       rule lacks a symbol and is read again (_read_again)
+        never_obeyed  True when the chosen translation can never be obeyed
+                      where the rule applies: its condition can hold, and
+                      its condition and its demand cannot hold together. The
+                      status stays as it is, and the rule is read again
+
+    A translation that can never be obeyed says only that the condition of
+    the rule never happens. The model writes one where no symbol stands for
+    what the rule demands (research_log.md, T52):
+
+        "WHEN a refund is paid THEN the order was delivered before the run"
+            refund_paid => false                       no symbol for "was delivered before"
+        "... THEN crate c1 is loaded AND crate c2 is not loaded"
+            ... => (and crate_loaded (not crate_loaded))   one symbol for two crates
+
+    Such a rule clashes with every rule that makes its condition true. It is
+    not rejected: "WHEN a refund is paid THEN it is never paid twice" is
+    rightly `refund_paid_twice => false`.
     """
     clusters = _group_by_meaning(vocab, answers)
     if not clusters:  # not a single usable translation
@@ -775,6 +802,8 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
     # a real project, T27). It is rejected instead, and the report says why.
     if vocab.impossible([z3.Not(best_rule.consequent)]):
         result["status"], result["empty"] = "rejected", True
+    elif not vocab.impossible([best_rule.antecedent]) and vocab.impossible([best_rule.antecedent, best_rule.consequent]):
+        result["never_obeyed"] = True
     if result["status"] != "accepted":
         nothing = sum(vocab.impossible([z3.Not(rule.consequent)]) for cluster in clusters for _, rule in cluster)
         if nothing:
