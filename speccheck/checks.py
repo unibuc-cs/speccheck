@@ -35,7 +35,7 @@ import itertools
 
 import z3
 
-from .logic import Rule, Vocabulary
+from .logic import SOLVER_TIMEOUT_MS, Rule, Vocabulary
 
 # The share of the answers a translation needs to stand (see settled). The
 # experiments also try 0.75 ("at least 7 of 8").
@@ -487,6 +487,7 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
     # containing one of them would only rediscover the same conflict.
     known_triggers: list[set] = []
     family = _families(vocab, rules, facts)
+    screen = _Screen(rules, list(facts.values()))
 
     for size in range(1, max_group + 1):
         for group in itertools.combinations(rules, size):
@@ -495,6 +496,17 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
                 continue
             if len({family[id(rule)] for rule in group}) > 1:
                 continue  # rules with no symbol in common cannot clash (see _families)
+            if not screen.may_clash(group):
+                continue  # nearly every group: the two questions below would find nothing
+            # If one rule alone rules the situation out, the rules do not clash:
+            # the situation is simply one the spec forbids. This happens when a
+            # symbol is both a condition in one rule and a demand in another,
+            # e.g. forcing "the account is locked" (a condition) for an
+            # administrator, when another rule says "never lock administrators".
+            # The same holds for one rule together with the facts, so a conflict
+            # that depends on facts always involves at least two rules.
+            if screen.forbidden(group):
+                continue
 
             # Question 1: a situation where every rule of the group applies
             # (and which the facts allow).
@@ -507,15 +519,6 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
             # Question 2: which rules (and facts), if any, make that situation impossible?
             culprits = _minimal_conflict(vocab, antecedents, rules, facts)
             if culprits is None:
-                continue
-            # If one rule alone rules the situation out, the rules do not clash:
-            # the situation is simply one the spec forbids. This happens when a
-            # symbol is both a condition in one rule and a demand in another,
-            # e.g. forcing "the account is locked" (a condition) for an
-            # administrator, when another rule says "never lock administrators".
-            # The same holds for one rule together with the facts, so a conflict
-            # that depends on facts always involves at least two rules.
-            if any(vocab.impossible(firing + [rule.formula]) for rule in rules):
                 continue
 
             known_triggers.append(ids)
@@ -557,6 +560,52 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
             seen.add(culprits)
             kept.append(finding)
     return kept
+
+
+class _Screen:
+    """Quick answers for _search about a group of rules, from two solvers that are made once.
+
+    A document of 39 rules has 9,900 groups of up to three. Nearly all have no
+    conflict, and of those that seem to have one, most are situations that
+    one rule alone forbids. Asking about each group with solvers made for it
+    took most of a minute for such a document. Here two solvers are made
+    once, and a group is put to them as assumptions (the conditions of its
+    rules):
+
+        allowed   holds the facts                 can the group's situation happen?
+        obeyed    holds the facts and all rules   can all rules be obeyed in it?
+
+    The two work on copies of the formulas, in a Z3 context of their own.
+    Where a conflict has two explanations of the same size, Z3 names one of
+    them, and which one depends on what its context was asked before. So the
+    thousands of questions asked here are kept out of the context in which
+    _search explains the few conflicts (research_log.md T63).
+    """
+
+    def __init__(self, rules: list[Rule], given: list):
+        # given  the facts taken as true, as formulas
+        self.ctx = z3.Context()
+        self.allowed = self._solver(given)
+        self.obeyed = self._solver(given + [rule.formula for rule in rules])
+        # By the Python object, not by the rule's id: ids come from the LLM and may repeat.
+        self.condition = {id(rule): rule.antecedent.translate(self.ctx) for rule in rules}
+        self.formulas = [rule.formula.translate(self.ctx) for rule in rules]
+
+    def _solver(self, formulas) -> z3.Solver:
+        solver = z3.Solver(ctx=self.ctx)
+        solver.set("timeout", SOLVER_TIMEOUT_MS)
+        solver.add(*[formula.translate(self.ctx) for formula in formulas])
+        return solver
+
+    def may_clash(self, group) -> bool:
+        """True when the group's situation can happen and the rules cannot all be obeyed in it."""
+        conditions = [self.condition[id(rule)] for rule in group]
+        return self.allowed.check(*conditions) == z3.sat and self.obeyed.check(*conditions) == z3.unsat
+
+    def forbidden(self, group) -> bool:
+        """True when one rule alone, with the facts, rules the group's situation out."""
+        conditions = [self.condition[id(rule)] for rule in group]
+        return any(self.allowed.check(*conditions, formula) == z3.unsat for formula in self.formulas)
 
 
 def _families(vocab: Vocabulary, rules: list[Rule], facts: dict) -> dict[int, int]:

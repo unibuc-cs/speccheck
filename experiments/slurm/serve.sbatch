@@ -53,7 +53,10 @@ echo "$VLLM_API_KEY" > "$KEY_FILE"
 
 # --data-parallel-size      one full copy of the model per GPU; vLLM spreads requests over them
 # --max-num-seqs            requests handled at once per replica. The default (1024) is more
-#                           than this model's state cache can hold, and startup fails
+#                           than this model's state cache can hold, and startup fails.
+#                           128 is the best of three settings tried on two GPUs with the same
+#                           900 requests of an evaluation: 64 gave 2.8 requests a second,
+#                           128 gave 3.1, 256 gave 1.9
 # --gpu-memory-utilization  the share of each GPU's memory that the server takes when it starts.
 #                           If another process holds memory on one of the GPUs, the server
 #                           refuses to start ("Free memory on device ... is less than desired").

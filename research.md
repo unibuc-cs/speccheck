@@ -410,8 +410,8 @@ about 206 symbols:
   seats in one snapshot;
 - one rule rejected in every run, a sentence we wrote unclearly ("has not
   checked in 30 minutes before departure");
-- the solver stage takes 35 s per model, a full run with the wording about 10
-  minutes.
+- the solver stage took 35 s per model (about 5 s since T63, see 4.10), a
+  full run with the wording about 10 minutes.
 
 ### 3.13 A question about two outcomes finds conflicts said in other words (T22, E18)
 
@@ -1167,6 +1167,37 @@ One project of that kind, and eleven sets of our own.
   others.
 - 4 of 131 parts could not be formalized, all specs of the project's test
   harness: the read step returned the rules of the change alone.
+
+### 4.10 Which of two explanations is named is the solver's choice (T63, T64)
+
+The search for conflicts was made 8 times faster for documents of about 40
+rules, with no change to what is checked: two solvers that are made once
+answer for every group of rules whether it can have a conflict
+(`checks._Screen`). The findings were meant to stay the same, and in 14 of
+8,954 saved formal models something that is counted differs.
+
+The reason is in the solver. In a real spec, "show with no arguments: the
+prompt is shown" (R3) cannot be obeyed with "spec show with no id, not
+interactive: no prompt" (R14) where both apply, and there it cannot be
+obeyed with "show with no arguments, not interactive: no prompt" (R4)
+either. Z3 names one of the two pairs, and which one depends on what its
+context was asked before. So does the fact it names where two facts
+explain a conflict, and the situation it shows for a gap.
+
+| Compared with the code before, on every saved run | Formal models |
+|---|---|
+| the same findings, to the letter | 8,749 |
+| another example situation, or another assumed fact as the reason | 191 |
+| something counted: a mark on a gap, a remark about an ambiguous rule, and in 3 a conflict more or less | 14 |
+
+The reports of the real project have the same counts. The choice is still
+Z3's; to make it ours is a change of design that was not made.
+
+The same day, on saved runs: when a change is checked three times, a
+planted conflict comes back and one that nobody planted does not. Of 138
+changes of the sets about an agent, 66 of 75 planted conflicts are found
+in at least two of the three runs, and 1 of the 5 others (T64). That is
+the proposal for the next step.
 
 ## 5. What we tried and dropped
 

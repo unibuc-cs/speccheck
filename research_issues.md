@@ -707,6 +707,38 @@ cannot be built, for four reasons.
   the model's answers say that a call can carry two tokens. The words do
   not say "only".
 
+### 40. The solver had a choice, and nobody was making it
+
+- **The problem.** When a contradiction has two explanations, the solver
+  names one of them. Which one depends on what it was asked before. So a
+  change that only makes the code faster can change a report.
+- **Example.** A real spec has three rules about one command. R3: "show
+  with no arguments: the interactive prompt is shown". R4: "show with no
+  arguments, and the terminal is not interactive: no prompt, a hint". R14:
+  "spec show with no id, and the terminal is not interactive: no prompt, an
+  error". Where R3 and R14 both apply, R3 cannot be obeyed together with
+  R14. R4 applies there too, and R3 cannot be obeyed together with R4
+  either. Both pairs are a right answer. The code as it was got "R3 and R4"
+  from the solver, which the report had already. A faster version of the
+  same code got "R3 and R14": one contradiction more in the report, from
+  the same formulas.
+- **How we saw it.** We made the search for contradictions 8 times faster
+  and compared the findings on 50 saved runs: the same. On 287 saved runs:
+  10 differ.
+- **What we did.** The many quick questions of the faster search are asked
+  in a place of their own, apart from where a contradiction is explained.
+  Then the old and the new code were compared on every saved run we have.
+- **The result.** Of 8,954 saved analyses, 8,749 give the same findings to
+  the letter. In 191 the example shown or the background fact named as the
+  reason is another one. In 14 something that we count differs: a mark on
+  a gap, a remark about an unclear rule, and in 3 of them one contradiction
+  more or less. The four reports of the real project have the same counts,
+  and are made in 36 seconds (T63).
+- **Still open.** The choice is still the solver's. It could be ours: name
+  the rules that the situation was built from, where they are an
+  explanation. That changes what some saved runs report, so it needs a
+  test set of its own.
+
 ---
 
 ## G. Not solved
@@ -720,6 +752,7 @@ cannot be built, for four reasons.
 | Can one call carry two tokens? | the words do not say; half of the answers say yes (entry 39) |
 | What an example says gets a name of its own | "the call succeeds once for h8" is not "the call succeeds" to the solver: entry 35 |
 | The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions (entry 38) |
+| Which of two explanations of a contradiction is named is the solver's choice | it depends on what the solver was asked before: entry 40 |
 | There is no time in the logic | "then", "after" and "until" are not modelled |
 | "Delete" against "keep for N years" | entry 10 |
 | Half of the ambiguities are missed with one model | entry 1 |

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from speccheck.checks import _families, analyze, combine, find_gaps, find_scenarios
+from speccheck.checks import _families, _Screen, analyze, combine, find_gaps, find_scenarios
 from speccheck.formalize import _agreed_facts, _links, _symbols_to_hide
 from speccheck.logic import Vocabulary
 
@@ -430,6 +430,32 @@ def test_rules_with_nothing_in_common_are_not_tried_together():
 
     conflicts = [f for f in analyze({"symbols": symbols, "rules": rules}) if f["type"] == "conflict"]
     assert conflicts == [{"type": "conflict", "rules": ["R2", "R3"], "when": {"order": True, "stock": False}}]
+
+
+def test_the_quick_test_passes_only_the_groups_that_can_have_a_conflict():
+    """_Screen on a thermostat: a number, an enum and a fact are copied to its own Z3 context."""
+    vocab = Vocabulary([
+        {"name": "temperature", "sort": "Int", "values": [], "description": "room temperature in C"},
+        {"name": "window_open", "sort": "Bool", "values": [], "description": "a window is open"},
+        {"name": "mode", "sort": "Enum", "values": ["off", "cooling"], "description": "what the unit does"},
+    ])
+    hot, window, cold = (vocab.rule(rule) for rule in (
+        {"id": "T1", "antecedent": "(> temperature 30)", "consequent": "(= mode cooling)"},
+        {"id": "T2", "antecedent": "window_open", "consequent": "(= mode off)"},
+        {"id": "T3", "antecedent": "(< temperature 5)", "consequent": "(= mode off)"},
+    ))
+    screen = _Screen([hot, window, cold], [])
+    assert screen.may_clash((hot, window))  # hot, and a window open: cooling and off
+    assert not screen.may_clash((hot,)) and not screen.may_clash((window, cold))  # all rules can be obeyed there
+    assert not screen.may_clash((hot, cold))  # over 30 and under 5: no such situation
+    assert not screen.forbidden((hot, window))  # no rule alone says that it cannot be hot with a window open
+    # A fact says that no window is open when it is hot: the situation of T1 and T2 is gone.
+    never = vocab.parse("(=> (> temperature 30) (not window_open))")
+    assert not _Screen([hot, window, cold], [never]).may_clash((hot, window))
+    # A rule that says so, "when it is hot the windows are shut", forbids the situation by itself.
+    shut = vocab.rule({"id": "T4", "antecedent": "(> temperature 30)", "consequent": "(not window_open)"})
+    with_shut = _Screen([hot, window, cold, shut], [])
+    assert with_shut.may_clash((hot, window)) and with_shut.forbidden((hot, window))
 
 
 def test_a_conflict_between_a_rule_and_a_special_case_of_it_says_so():

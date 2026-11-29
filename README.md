@@ -1239,8 +1239,8 @@ Some notes on these numbers:
   of 100 (`experiments/sets/size2`), each with three defect versions. Both
   went as well as the small ones: the planted conflicts were found in 6 of 6
   runs and the planted gap in 3 of 3. The clean version of the long one gave
-  one false alarm in 3 runs, and its solver stage takes 35 seconds instead of
-  under one. The optional second model, tried once on the long one, flagged
+  one false alarm in 3 runs, and its solver stage takes about 5 seconds
+  instead of under one. The optional second model, tried once on the long one, flagged
   9 of the 100 rules of the clean version as ambiguous, where the main model
   alone flags 2 (research.md 4.4). Two documents are a first sign, not a
   measurement.
@@ -1693,6 +1693,7 @@ Some notes on these numbers:
 | An attribute of one call becomes an attribute of the whole run | "the token the call was made with", "the agent that made it", "the file the function is in": two rules about two different calls then clash. On `eval29/`, where every spec file has a rule "the agent making it is the X agent", every change has such a conflict in every run (E38). The formulas are still written that way; the conflict is now marked doubtful, because the model is asked whether the two rules speak of the same thing ([above](#specs-about-the-runs-of-an-agent)). Telling the first step to name the call in the symbol was tried and cost planted conflicts (T58, T59) |
 | The question whether two rules speak of the same thing can doubt a real conflict | 3 of 90 planted pairs on saved runs were called "different" by most answers, among them "an earlier call of `request_signoff` was approved" against "`request_signoff` is not called". The conflict stays in the report, as doubtful |
 | Whether one call can carry two tokens is not in the words | "it carries the token of the cashier" and "it carries the token of the night warden", planted for one call, are found as a conflict in 2 of 12 runs on `eval30/`: half of the answers say that a call can carry several tokens |
+| Where a conflict has two explanations, the solver names one | "show with no arguments: the prompt is shown" cannot be obeyed with either of two other rules where all three apply, and which pair the report names depends on what Z3 was asked before. A faster search for conflicts gave the same findings to the letter in 8,749 of 8,954 saved analyses, another example or another fact as the reason in 191, and something counted in 14, among them a conflict more or less in 3 (research_log.md T63) |
 | A project in parts is checked against one other spec file at a time | a conflict that needs rules of three spec files is not found; scenarios are not looked for; a part that the model cannot read is left out (4 and 7 of 131 in two runs of the real project, all named in the reports) |
 | The cheaper way to check a change reads a new rule with little around it | by default the specs are formalized again for each change, so that old and new rules share their symbols. `--incremental` avoids that. Shown only the saved symbols, the LLM sometimes ties a new rule to a saved event that the rule does not name. That cost 4 of 54 planted conflicts on `eval14/`, and none of 72 on `eval15/`, where one such rule was ambiguous in 3 of 3 runs. Either way, a project is bounded by the read step's room, about 140 scenarios |
 
@@ -1718,7 +1719,7 @@ research.md, section 5.
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch` | start the vLLM servers on the cluster: the main model, the second model |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model, started directly on a machine with free GPUs, without the queue |
-| `tests/` | 146 tests of everything that needs no LLM |
+| `tests/` | 147 tests of everything that needs no LLM |
 | `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval30`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |

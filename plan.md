@@ -141,8 +141,20 @@ this order. The first is new, from the real project of an agent system
      asks every question of check 6 there, where 40 left out one in three.
      No planted conflict is gained by it on `eval29/` (E38);
    - **a project in parts** finds no conflict that needs rules of three spec
-     files, and checks its parts one after the other in the solver stage,
-     1 to 10 minutes for a change.
+     files. Its solver stage took 1 to 10 minutes for a change; since the
+     search for conflicts was made faster (T63) the four reports of the
+     real project are made again from saved parts in 36 seconds;
+   - **which of two explanations of a conflict is named** is Z3's choice,
+     and depends on what its context was asked before (T63). Making the
+     search faster changed something counted in 14 of 8,954 saved
+     analyses. Not tried: to name the rules whose conditions were forced,
+     where they are an explanation;
+   - **proposed next: say in how many readings a finding came back**
+     (T64). On the real project only the authors' two reasons came back in
+     all four formalizations (T57). On our sets, of 138 changes run three
+     times, 66 of 75 planted conflicts are in at least two of the three
+     runs, and 1 of the 5 that nobody planted. It costs two or three runs
+     for a change, and needs `eval31/` first.
 
 1. **A larger evaluation** (G4): another main model, the second reader on
    more sets, specs we did not write, and results counted per planted
@@ -1110,8 +1122,9 @@ Small things that are open:
   is 16,799 tokens, which the new limit of 24576 holds (about 140
   requirements; the server's window of 32,768 tokens is the real bound). Two
   things do not scale yet. A gap in the report lists every other event as
-  FALSE, about 70 lines at this size. And the solver stage takes 35 s per
-  model instead of under 1 s. The second reader runs on such a spec since
+  FALSE, about 70 lines at this size. And the solver stage took 35 s per
+  model instead of under 1 s; it takes about 5 s since T63. The second
+  reader runs on such a spec since
   T26 (the answer limit of a translation is 1,024 tokens now, not 4,096); on
   one run it raised 9 ambiguity flags on 100 clear rules, where the main
   model alone raises 2.
@@ -1506,7 +1519,7 @@ Around the package:
 
 | File | Job |
 |---|---|
-| `tests/` | 146 tests of everything that needs no LLM |
+| `tests/` | 147 tests of everything that needs no LLM |
 | `experiments/make_eval.py` | writes the evaluation sets `eval` to `eval30`, `size`, `size2` and `mixed` into `experiments/sets/` (clean specs and planted defects) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs the pipeline on a set of specs and scores it against the planted defects; adds the second reader to saved runs; re-scores saved runs without a GPU |
@@ -1597,6 +1610,12 @@ taken         a new translation only if it is accepted; an added symbol only if 
   step 1 is the witness
 - not a conflict: one rule alone forbids the situation (forcing "account
   locked" for an administrator, against "never lock administrators")
+- asked quickly: a document of 39 rules has 9,900 groups of up to three,
+  and nearly all have no conflict. Two solvers that are made once, one with
+  the facts and one with the facts and all rules, answer for a group
+  whether it can have a conflict and whether one rule alone forbids its
+  situation (`checks._Screen`). Only a group that passes is explained
+  (research_log.md T63)
 - dropped: a conflict that contains a smaller reported conflict
 - not tried together: rules that share no symbol, directly or through other
   rules and the facts. They cannot contradict each other, so forcing them to
@@ -2653,6 +2672,18 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
+- [ ] **Proposed — say in how many readings a finding came back** (T64,
+      a trial on saved runs): of 138 changes run three times, 66 of 75
+      planted conflicts are in at least two runs, and 1 of the 5 that
+      nobody planted. Needs `eval31/` first
+- [x] **The search for conflicts made faster** (T63; no check changes): two
+      solvers made once answer for every group of rules (`checks._Screen`).
+      8 times faster on documents of about 40 rules. Compared with the code
+      before on every saved run: 8,749 of 8,954 formal models give the same
+      findings to the letter, 191 another example or another fact as the
+      reason, and 14 something that is counted, because Z3 names one of
+      two explanations. Also measured: the server answers most requests a
+      second with 128 answers at once, and the queue gives 2 GPUs
 - [x] **Step 56 — two rules that clash, each about a call of its own**:
       `eval30/` first. A paragraph for the read step, that a fact about one
       call names the call, was tried in two wordings and dropped: planted

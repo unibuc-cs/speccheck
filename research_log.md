@@ -6389,6 +6389,145 @@ and no reason that was not found, for 4.5 times the questions. It stays at
 
 ---
 
+## T63 — The search for conflicts made faster, and what the solver names when it has a choice (2026-11-29)
+
+**Question.** Scoring one document of about 40 rules takes most of a minute
+(E38), and the tables of such a set held a GPU session for half an hour.
+Can the search for conflicts (`checks._search`) be faster, with the same
+findings?
+
+**Where the time went.** A profile of one run of `eval29/`, 38 rules and 21
+facts. In its two searches, with and without the facts, 5,512 groups of
+up to three rules are asked about. 272 have a situation that can happen
+and in which the rules cannot all be obeyed. For each of them the code
+asked "does one rule alone forbid this situation?" with a new solver for
+every rule: 6,566 solvers, more than half of the time. For 177 of the 272
+the answer is yes, and they are not conflicts; 13 conflicts are reported.
+
+**The change** (`checks._Screen`; no check and no prompt changes). Two
+solvers are made once for a search, one that holds the facts and one that
+holds the facts and all rules. A group is put to them as assumptions, the
+conditions of its rules, and they answer two things: can this group have a
+conflict, and does one rule alone forbid its situation? Only a group that
+passes both is explained as before (`_minimal_conflict`). The two solvers
+work on copies of the formulas in a Z3 context of their own.
+
+**Three forms were tried.** The first was compared with the code before on
+50 saved runs, gave the same findings there, and was not the same:
+
+| | 50 saved runs: time in the checks | Saved runs of eight sets that differ from the code before |
+|---|---|---|
+| the code before | 375 s | |
+| 1. the two solvers in the context of the vocabulary, in place of the questions asked before | 48 s | 10 of 287: another pair of rules named for a conflict in 2, another fact in 7, another example in 1 |
+| 2. the two solvers in a context of their own, as a first test only | 338 s | 4 of 172: another fact in 3, another example in 1 |
+| 3. as 2, and "one rule alone forbids it" is asked of them too (kept) | 48 s | 4 of 287: another fact |
+
+**Why the findings can differ at all.** A spec of the OpenSpec tool
+(`real5/`) has three rules about one command:
+
+```
+R3    "show" with no arguments                                  => the interactive prompt is shown
+R4    "show" with no arguments, and the terminal not interactive => no prompt, a hint is printed
+R14   "spec show" with no id, and the terminal not interactive   => no prompt, an error is printed
+```
+
+In the situation where R3 and R14 apply, R3 cannot be obeyed with R14. R4
+applies there too, and R3 cannot be obeyed with R4 either. Each pair is an
+explanation that cannot be made smaller. Z3 names one (its "unsat core"),
+and which one depends on what its context was asked before. The code
+before got R3 and R4, which the report had already; form 1 got R3 and R14,
+one conflict more in the report, from the same formulas. The same holds for
+two facts that each explain a conflict, and for the situation that Z3
+shows as the example of a gap. With the quick questions in a context of
+their own, the context in which a conflict is explained is asked less, and
+the difference is smaller. It is not gone.
+
+**The check on every saved run** (form 3). `experiments/results/` holds
+9,426 runs with 8,954 different formal models. Each was analysed with the
+code before (2 hours on 14 processes) and with form 3 (20 minutes on 9):
+
+| | Formal models |
+|---|---|
+| the same findings, to the letter | 8,749 |
+| the same findings, marks and facts; another situation shown as the example | 88 |
+| the same findings and marks; another assumed fact named as the reason | 103 |
+| something that is counted differs | 14 |
+
+- **The 14.** In 3, of our first sets, a gap that was marked doubtful is not
+  marked: up to three gaps are listed, Z3 gives another example, and the
+  facts rule out one gap and not the other. In 11 the report says something
+  else about the other reading of an ambiguous rule: which findings it
+  would add or remove, how many gaps it would cover, and with that the
+  remark "under one reading" on a finding. In 3 of the 11, all real specs,
+  a conflict is in one list and not in the other: 3 with the code before
+  only (2 doubtful, 1 under one reading), 1 with form 3 only (under one
+  reading); 14,526 conflicts in all before, 14,524 now. Two of the three
+  were traced, and are a situation with two explanations, as above.
+- **The saved examples of the documents** give the same findings (11 of
+  11), and so do the four reports of TestingTheAgents made again from the
+  saved parts (T62): the same counts in every column. Of their 335
+  findings one conflict has another example, and one doubtful conflict one
+  more remark.
+- **Times.** The 100 requirements of `size2/` (E14): 3.6 to 6.4 s for one
+  model, where the code before takes 8 to 30 s today. The four reports of
+  the real project from 95 saved parts: 36 s.
+
+**Also measured, for the time a round takes.**
+
+- The server's limit of answers written at once (`--max-num-seqs`), on two
+  GPUs, with the same 900 requests of an evaluation (600 translations of a
+  rule and 300 questions, eight answers each), one run each: 64 gave 2.8
+  requests a second, 128 gave 3.1, 256 gave 1.9. It stays at 128.
+- The queue: of two jobs of 2 GPUs submitted together the second waits
+  (`QOSGrpGRES`). A session uses the 2 of the queue and 2 outside it when
+  they are free, as before.
+
+**Decision.** Form 3 is kept. It was meant to change no finding, and it
+changes something counted in 14 of 8,954 saved analyses: said plainly, and
+entry 40 of research_issues.md. Which explanation is named is still Z3's
+choice. Making it ours (the rules whose conditions were forced, if they are
+an explanation) would change what some saved runs report, so it is a
+design change with a set of its own, and is not made here.
+
+---
+
+## T64 — Development: what comes back when a change is checked three times (2026-11-29)
+
+**Question.** The 4 conflicts left on the three changes of the real project
+that can be built are each found in 1 or 2 parts of one formalization, and
+of four formalizations only the authors' two reasons came back in all
+(T57). On our own sets, does a planted conflict come back when a change is
+checked again, and does a conflict that nobody planted?
+
+**How.** No model and no new run. Every change of the sets about an agent
+was run three times. For the 138 changes with three finished runs, in the
+result files of `eval20/` to `eval30/` without `eval26/` (for `eval29/` the
+runs with check 7, T61): in how many of its three runs is each planted
+conflict found, and each conflict that nobody planted? Doubtful conflicts
+are set aside (`.scratch/back_trial.py`, with `evaluate.change_run`).
+
+| | In 3 of 3 runs | In 2 | In 1 | In none |
+|---|---|---|---|---|
+| the 75 planted conflicts | 58 | 8 | 3 | 6 |
+| the 5 conflicts that nobody planted | 0 | 1 | 4 | |
+
+- A rule "reported if found in at least two of three runs" keeps 66 of the
+  75 planted conflicts and 1 of the 5 others. One run alone finds 64 and 2
+  on average.
+- So on our sets a second and a third run buy little: few conflicts that
+  nobody planted are left after the marks. What they show is that such a
+  conflict does not come back, which is what the real project showed.
+- Before check 7 the result was another: on `eval29/` 19 conflicts that
+  nobody planted were in 3 of 3 runs (E39), of the kind that check 7 marks
+  now. A mistake that is made in every run comes back in every run.
+
+**Decision.** Nothing is built. It is the proposal for the next step
+(plan.md 2, item 0): say of each finding in how many of two or three
+readings of the specs it was found, at two or three times the cost of a
+run. It needs `eval31/` first.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
