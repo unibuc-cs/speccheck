@@ -667,6 +667,46 @@ cannot be built, for four reasons.
   change breaks was mostly inside the first 40 already. And more questions
   to the model mean more wrong answers as well as more right ones.
 
+### 39. "The agent making it": one name for many calls
+
+- **The problem.** In one run an assistant makes many calls. A rule about
+  one of them was written with a name that does not say which call.
+- **Example.** "WHEN a call of fill_batch is made THEN the agent making it is
+  the bottling agent" became: a call of fill_batch was made, so "the agent
+  is the bottling agent". "WHEN a call of open_weekend_shift is made THEN
+  the agent making it is the weekend agent" became: "the agent is the
+  weekend agent". One agent cannot be both, so the solver proves a
+  contradiction in every run with both calls. Nobody meant one.
+- **How large it is.** In a test set where every spec file has such a rule:
+  90 false contradictions in 45 runs, every change in every run. On the
+  real project: the token of one call against the token of another, and one
+  finding that looked like a real reason and was not.
+- **What we tried first, and dropped.** We told the model, where it lists
+  the names, to name the call in such a name. In two wordings. It then gave
+  everything a name of its own: an example that says "assign_gate succeeds
+  once" got the name "assign_gate succeeded once", and no longer met the
+  rule about "assign_gate succeeded". Planted contradictions found fell
+  from 35 to 33 and to 30 of 36 (T58, T59).
+- **What we did.** The names stay as they are. When two rules contradict
+  each other and have each a condition of its own, the model is shown the
+  words of both and asked: which thing is each demand about, and is it the
+  same thing? If most of 8 answers say "different", the finding is marked
+  doubtful.
+- **A detail that mattered.** Asked only "same or different, and why", the
+  model compared the two conditions ("shipping a parcel is another event
+  than an express request") and called two demands about one call
+  different: 7 of 90 planted pairs. Asked first to say what each demand is
+  about: 3 of 90.
+- **The result.** On 16 new test changes, 48 runs: changes that should give
+  no contradiction had one in 13 of 24 runs, now in none. The planted ones
+  are found as before, 14 of 24. On the real project the four reports go
+  from 10 contradictions to 7, and the 3 on the change that cannot be built
+  are exactly the two real reasons (E40, T62).
+- **Still open.** 10 of the 24 planted ones are missed either way: "the call
+  carries the token of the cashier" and "... of the night warden". Half of
+  the model's answers say that a call can carry two tokens. The words do
+  not say "only".
+
 ---
 
 ## G. Not solved
@@ -676,7 +716,8 @@ cannot be built, for four reasons.
 | Two of the four reasons of the real project are not found | one needs rules of three spec files; one is arithmetic: the size of a batch against two budgets of steps |
 | A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other |
 | The model writes "false" for a demand it has no name for | read a second time now; about a third stay as they were (entry 36) |
-| "The agent making it" is one fact about the whole run | two rules about who makes two different calls then contradict each other: every change of the last test set, in every run (E38) |
+| The question "the same thing?" can doubt a real contradiction | 3 of 90 planted pairs on saved runs (entry 39) |
+| Can one call carry two tokens? | the words do not say; half of the answers say yes (entry 39) |
 | What an example says gets a name of its own | "the call succeeds once for h8" is not "the call succeeds" to the solver: entry 35 |
 | The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions (entry 38) |
 | There is no time in the logic | "then", "after" and "until" are not modelled |

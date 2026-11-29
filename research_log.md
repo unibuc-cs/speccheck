@@ -6258,6 +6258,137 @@ scored both ways.
 
 ---
 
+## E40 — Held-out `eval30/`: two rules that clash, each about a call of its own (2026-11-29)
+
+**Question.** Does check 7 (T60, plan.md 2.13) meet the rule that was set
+before the build?
+
+**How.** `eval30/` was run once with the code before, with `--whole-run
+--examples "^Example:"`: 16 changes, 3 runs each, 48 runs of 21 rules, all
+finished (34 minutes on two GPUs, 153 requests for a change on average).
+Check 7 was then asked on the same runs with the frozen code: 62 pairs, 61
+of them called "different". The runs are scored without and with its mark.
+Doubtful conflicts are set aside.
+
+| | Without | With check 7 |
+|---|---|---|
+| a call of an existing tool made by another agent in one kind of run: found | 12 of 12 | 12 of 12 |
+| a call of an existing tool with another token in one kind of run: found | 2 of 12 | 2 of 12 |
+| a rule about who makes the workflow's own call: runs with a conflict | 12 of 12 | 0 of 12 |
+| a rule about the token of the workflow's own call: runs with a conflict | 1 of 12 | 0 of 12 |
+| all planted conflicts: found | 14 of 24 | 14 of 24 |
+| all changes that should give no conflict: runs with one | 13 of 24 | 0 of 24 |
+| conflicts that nobody planted, all 48 runs | 37 | 0 |
+
+- **All 37 are of the kind the check is for**: two rules about who makes a
+  call, each about a tool of its own. "WHEN a call of `fill_batch` or
+  `order_caps` is made THEN the agent making it is the bottling agent" and
+  "WHEN a call of `open_weekend_shift` is made THEN the agent making it is
+  the weekend agent" are `... => agent_is_bottling` and `... =>
+  agent_is_weekend`, and check 4 says that the agent cannot be both. Check
+  7, 8 of 8: different, "the agent making the call of fill_batch or
+  order_caps" and "the agent making the call of open_weekend_shift".
+- **The planted conflicts with another agent are not asked about**: "... is
+  made in a weekend run" is a special case of "... is made", the same call.
+  They stay as they are, 12 of 12.
+- **The planted conflicts with another token are missed with and without
+  the mark**, 10 of 12. "It carries the token of the cashier" and "it
+  carries the token of the night warden" are two yes/no symbols, and check
+  4 is split on whether both can be: "a single call cannot simultaneously
+  carry two different authentication tokens", "a single API call can carry
+  multiple authentication tokens". The words do not say "only". What we
+  planted there is weaker than we meant it.
+- It costs one question for a change on average, where a run has 153
+  requests.
+
+**The rule, set before the build** (plan.md 2.13). Met on its three points:
+the changes that should give no conflict have one in 0 of 24 runs, where
+13; the planted conflicts are found in 14 of 24 runs either way; the
+conflicts that nobody planted are 0, where 37.
+
+**Decision.** Step 56 stays.
+
+---
+
+## T61 — `eval29/` with check 7, and the limit of check 4 once more (2026-11-29)
+
+**Question.** On `eval29/` a limit of 300 for check 4 found 3 planted
+conflicts more and doubled the conflicts that nobody planted (E38). Those
+were of the kind that check 7 marks. What does that limit give with check
+7?
+
+**How.** Check 7 was asked with the frozen code on three sets of saved runs
+of `eval29/`: the runs with steps 54 and 55 (E39), and the runs of E38 with
+a limit of 40 and of 300 for check 4. Doubtful conflicts are set aside.
+
+| | Planted found, without the mark | Not planted, without | Planted found, with | Not planted, with | The change that should give none: runs with one, with |
+|---|---|---|---|---|---|
+| the runs with step 55, limit 40 | 35 of 36 | 79 | 34 of 36 | 1 | 0 of 9 |
+| the runs of E38, limit 40 | 33 of 36 | 92 | 33 of 36 | 2 | 1 of 9 |
+| the same runs, limit 300 | 36 of 36 | 182 | 35 of 36 | 2 | 1 of 9 |
+
+- **With check 7 a limit of 300 costs nothing on this set**: 2 planted
+  conflicts more than with 40 on the same runs, and the same 2 conflicts
+  that nobody planted.
+- Check 7 is asked of 370 to 496 pairs in 45 runs, and calls 95 in 100 of
+  them "different". In two of the three askings it takes one planted
+  conflict with it, an example that breaks a rule.
+
+---
+
+## T62 — TestingTheAgents with check 7 (2026-11-29)
+
+**Question.** What do the reports of the four changes say with check 7, and
+what does a limit of 300 for check 4 add there now?
+
+**How.** No new formalization. Check 7 was asked on the 95 saved parts of
+the last one (T57): 507 pairs, 394 called "different" and 92 "same". The
+reports were made again from the parts. The same was done on the parts of
+T55, which have every question of checks 4 and 6, cut at 40 and at 300.
+
+The last formalization, with check 7:
+
+| Change | Conflicts, not doubtful | In the spec files of the change, with the parts that found each | With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful |
+|---|---|---|---|---|---|
+| `add-instant-bulk-takedown-workflow`, cannot be built | 3 | 2: in 17 and 1 of 24 parts | 1 | 0 | 16 |
+| `add-licence-expiry-sweep-workflow`, can be built | 2 | 1: in 1 of 24 parts | 1 | 0 | 23 |
+| `add-page-retirement-workflow`, can be built | 1 | 1: in 1 of 23 parts | 0 | 0 | 34 |
+| `add-scheduled-batch-republish-workflow`, can be built | 1 | 1: in 2 of 24 parts | 0 | 1 | 10 |
+
+- **7 conflicts that are not doubtful, where 10.** The 3 of the change that
+  cannot be built are the authors' two reasons and nothing else: the two
+  contracts on one function, as two rules in 17 parts and as three rules in
+  1, and the missing approval.
+- **The 3 that are marked**, each 8 of 8 "different": the token of an export
+  against the token of an emergency takedown; the agent who plans against
+  the agent who cancels translation jobs, which had looked like the third
+  reason (T57); and, on the page retirement change, "only live pages are
+  taken down" against "no takedown leaves a live page with a link to the
+  page taken down", found in 2 of 23 parts.
+- **The limit of check 4**, on the parts of T55, conflicts that are not
+  doubtful over the four changes:
+
+  | | Without check 7 | With check 7 |
+  |---|---|---|
+  | limit 40 | 11 | 7 |
+  | limit 300 | 17 | 12 |
+
+  Of the 5 that a limit of 300 adds with check 7, one comes from check 6
+  and is there with either limit since step 54. One is the missing
+  approval once more, the setting that the takedown tool needs an approval
+  against the change's own example. 3 are on the page retirement change,
+  which can be built: two between examples of two spec files, one between
+  an example and a rule in 3 of 23 parts.
+
+**Decision.** The reports of README.md are those of the last formalization
+with check 7. On the limit of check 4: with check 7 a limit of 300 is free
+on `eval29/` (2 planted conflicts more, none that nobody planted), and on
+the real project it still brings 3 conflicts to a change that can be built
+and no reason that was not found, for 4.5 times the questions. It stays at
+40 until the user decides otherwise.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
