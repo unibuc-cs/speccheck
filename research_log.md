@@ -6710,8 +6710,8 @@ Conflicts that are not doubtful:
   only, and the second set has one conflict of its own, in 1 part.
 - **On the three changes that can be built: 1 with both, where 4 and 6.**
   The one that stays is between two examples of one request, the second
-  with a circumstance of its own ("while another live page links to the
-  first"), which the translation leaves out. It is in 1 of 23 parts with
+  with a circumstance of its own (another page links to the first one),
+  which the translation leaves out. It is in 1 of 23 parts with
   each symbol set: a mistake that is made every time (T52).
 - A rehearsal before the run, with an older saved formalization as the
   second set (that of T55, made before step 55, with today's questions),
