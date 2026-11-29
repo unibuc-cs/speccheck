@@ -6627,6 +6627,106 @@ three symbol sets, and a second symbol set of the real project.
 
 ---
 
+## E41 — Held-out `eval31/`: with how many symbol sets a finding was found (2026-11-29)
+
+**Question.** Does "found with most of three symbol sets" find the planted
+conflicts that the first symbol set finds, and report no more conflicts
+that nobody planted?
+
+**How.** `eval31/`: four projects of the form of `eval28/` in new domains,
+20 changes. Each change twice with three symbol sets, with the frozen code
+(f52e12d), in two halves on the two machines (`E41a`, `E41b`; 30 minutes
+each). Doubtful conflicts set aside (`.scratch/sets_trial.py`; the tables of
+the two files have the same rows).
+
+| | Runs | Planted conflicts found | Conflicts that nobody planted | Quiet changes with one |
+|---|---|---|---|---|
+| the first symbol set alone | 40 | 14 of 16 | 0 | 0 of 24 |
+| the second alone | 40 | 11 of 16 | 3 | 2 of 24 |
+| the third alone | 40 | 11 of 16 | 1 | 1 of 24 |
+| found with any of the three | 40 | 16 of 16 | 4 | 3 of 24 |
+| found with most of the three | 40 | 12 of 16 | 0 | 0 of 24 |
+
+- **The rule set before the build is not met.** "Most of three" finds 12
+  of 16 planted conflicts, where the first symbol set alone finds 14. It
+  reports no conflict that nobody planted; neither does the first alone.
+- **What is lost.** The 8 chains of three rules are found with all three
+  symbol sets, in every run. The 8 examples that break a rule are found
+  with two of three in 4 runs and with one of three in 4, never with all
+  and never with none. Every reading finds such an example about half of
+  the time (6, 3 and 3 of 8), so two readings rarely agree on it.
+- **What goes.** The 4 conflicts that nobody planted have each one symbol
+  set of three: three times "it never succeeds for a load that is marked
+  for rewash" against the example of two loads, one of them marked (the
+  translation that drops the restriction, T52), and once such a rule
+  against a rule of the change.
+- **The symbol sets read at 0.7 are worse than the first here**: 11 of 16
+  each, where 14, and 3 and 1 conflicts that nobody planted, where 0. On
+  `eval28/` (T66) they had been as good. Over both sets: 21 of 24 planted
+  conflicts with the first, 17 of 24 and 17 of 23 with the others.
+- A run costs 174 requests on average, three times one symbol set.
+
+**Decision.** By the rule, "found with most" is not a way to read a report
+on specs like ours: it loses the planted conflicts that a reading finds
+half of the time, and takes away nothing that the first symbol set had.
+What the count does is order a report: every conflict that all three
+symbol sets have is a planted one, and every conflict that nobody planted
+has one of three. The code stays, as an option: one symbol set is the
+default and is unchanged, and the documents say that the count orders the
+findings and removes none. T67 is the real project. Not tried: the other
+symbol sets read at temperature 0, as the first is.
+
+---
+
+## T67 — TestingTheAgents with two symbol sets (2026-11-29)
+
+**Question.** What do two symbol sets say about the four changes of the
+real project?
+
+**How.** The saved formalization of T57, with check 7 (T62), is the first
+symbol set. For the second, every part was formalized once more with the
+frozen code, read at temperature 0.7 as the second symbol set of a run is
+(`.scratch/tta/second_set.py`; 95 parts, none failed, 24 to 37 minutes for
+a change on two GPUs). The reports of both are made without a model, in 66
+seconds for the four:
+
+```
+python -m speccheck --change $T/<name> --examples "^use: scenario$" --against "fs-*" \
+    --formal "first/<name>/parts/formal_*.json" "second/<name>/parts/formal_*.json" --out both/<name>
+```
+
+Conflicts that are not doubtful:
+
+| Change | First symbol set | Second | With either | With both |
+|---|---|---|---|---|
+| `add-instant-bulk-takedown-workflow`, cannot be built | 3 | 3 | 4 | 2 |
+| `add-licence-expiry-sweep-workflow`, can be built | 2 | 3 | 5 | 0 |
+| `add-page-retirement-workflow`, can be built | 1 | 3 | 3 | 1 |
+| `add-scheduled-batch-republish-workflow`, can be built | 1 | 0 | 1 | 0 |
+
+- **With both: 3 conflicts, where 7 and 9.** The 2 on the change that
+  cannot be built are the authors' two reasons and nothing else: the two
+  contracts on one function, in 17 and 16 of 24 parts, and the missing
+  approval. The first reason once more as three rules is in the first set
+  only, and the second set has one conflict of its own, in 1 part.
+- **On the three changes that can be built: 1 with both, where 4 and 6.**
+  The one that stays is between two examples of one request, the second
+  with a circumstance of its own ("while another live page links to the
+  first"), which the translation leaves out. It is in 1 of 23 parts with
+  each symbol set: a mistake that is made every time (T52).
+- A rehearsal before the run, with an older saved formalization as the
+  second set (that of T55, made before step 55, with today's questions),
+  had given the same picture: with both, 3 on the change that cannot be
+  built and 1 on the three others.
+
+**Decision.** On this project two symbol sets do what T65 let expect: what
+both have is the authors' two reasons and one conflict more, and 10
+conflicts that one of the two has are not in the other. It costs a second
+run. README.md says both: this, and that on our own sets the count must
+not be used to drop a finding (E41).
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

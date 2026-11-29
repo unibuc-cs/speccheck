@@ -26,7 +26,7 @@ projects have them (5.10).
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios, as in Kiro's formal part. Gaps are asked once for each event, and all 18 planted gaps of `eval8/` were found. Both Kiro blog examples found by the solver (`delete_property`: 3 of 3 in the last runs; a wrong voted fact can still hide it). Ambiguities: about half with one model; with the optional second reader 30 and 32 of 36 (held-out `eval4/`, `eval7/`), at up to one extra question per spec |
 | **G2** Data-driven: any spec, any format | **Done for the prototype.** 63 base specs in two formats (Kiro EARS, OpenSpec), no change to code or prompts; specs of 30 and of 100 requirements went as well as the small ones (E13, E14), and the read step has room for about 140. An OpenSpec *change* is checked against the specs that exist (`--change`, 5.10): on held-out `eval11/`, 36 of 36 planted conflicts and 36 of 36 planted gaps, and nothing else reported about a change (E17). A gap that a removal opens is reported as the change's, 18 of 18 on held-out `eval13/`, and a conflict the specs had before is never blamed on the change (E19). With `--incremental` a change is checked on a saved model of the specs, for a sixth to a seventh of the cost. It found 50 against 54 planted conflicts on held-out `eval14/` (E20) and, after one change to its read prompt, 72 against 72 on held-out `eval15/` (E21). The specs of an agent system, whose rules are about whole runs and stand next to examples, have two options (`--whole-run`, `--examples`), and a project too large for one document is checked in parts (steps 44 and 45; 5.2, 5.10): on held-out `eval20/` the conflicts between rules about two calls of one run went from 0 to 12 of 12, and the changes that should give nothing from 17 of 24 with a conflict to none (E29). On a real project of that kind, 33 spec files and 465 scenarios, the contradiction between two rules that makes one change impossible to build is found in 16 of 24 parts, and nothing else among the rules of its four changes in more than 2 (T38) |
 | **G3** Code and documents a person can read | **Done** for the current state. GUIDE.md and README.md were revised after a point-by-point review (2026-11-22): each mechanism is a short list of steps on one real example |
-| **G4** Research for a paper, on the local model | **Well under way.** 32 held-out tests (E5, E7 to E13, E15 to E21, E24 to E40). On the 10 before the questions about outcomes: 61 to 100% of planted conflicts found; with doubtful conflicts set aside, at most 1 false alarm in 18 clean runs, apart from a real conflict we wrote into an `eval9/` clean spec by mistake (2 runs, E15). With those questions (E18, conflicts said in other words): 34 of 36, and 3 of 18 clean runs with a conflict that was not planted. Planted gaps 18 of 18 in each of the three sets E13, E15, E16. On real specs (E23 to E28): what is planted is found in 46 of 52 runs with a copied condition and 10 of 16 with a condition of its own, but of 20 conflicts that nobody planted none is a contradiction (T32). On the specs of an agent system (E29, E30, T38): what the two options are for is found or set aside as planned. A contradiction that is a chain of three rules, and an example that breaks a rule, are found since step 46: 12 of 12 runs each on held-out `eval22/`, 2 and 0 without the new check (E31). The question behind both took a wrong step on real specs, where a rule applies in several cases; put as a statement to judge it does not: 6 of 12 runs with a wrong conflict before, none after, on held-out `eval23/` (E32). Of the four reasons why a change of the real project cannot be built, two are found, in each of three formalizations; the other conflicts of its reports, 13, 9, 12 and 10 in four formalizations, are mostly other ones in each (T51, T54, T57); with step 56 the last one has 7, and the 3 on the change that cannot be built are the two reasons (T62). Still small: one main model, one real OpenSpec project, one real project of an agent system |
+| **G4** Research for a paper, on the local model | **Well under way.** 33 held-out tests (E5, E7 to E13, E15 to E21, E24 to E41). On the 10 before the questions about outcomes: 61 to 100% of planted conflicts found; with doubtful conflicts set aside, at most 1 false alarm in 18 clean runs, apart from a real conflict we wrote into an `eval9/` clean spec by mistake (2 runs, E15). With those questions (E18, conflicts said in other words): 34 of 36, and 3 of 18 clean runs with a conflict that was not planted. Planted gaps 18 of 18 in each of the three sets E13, E15, E16. On real specs (E23 to E28): what is planted is found in 46 of 52 runs with a copied condition and 10 of 16 with a condition of its own, but of 20 conflicts that nobody planted none is a contradiction (T32). On the specs of an agent system (E29, E30, T38): what the two options are for is found or set aside as planned. A contradiction that is a chain of three rules, and an example that breaks a rule, are found since step 46: 12 of 12 runs each on held-out `eval22/`, 2 and 0 without the new check (E31). The question behind both took a wrong step on real specs, where a rule applies in several cases; put as a statement to judge it does not: 6 of 12 runs with a wrong conflict before, none after, on held-out `eval23/` (E32). Of the four reasons why a change of the real project cannot be built, two are found, in each of three formalizations; the other conflicts of its reports, 13, 9, 12 and 10 in four formalizations, are mostly other ones in each (T51, T54, T57); with step 56 the last one has 7, and the 3 on the change that cannot be built are the two reasons (T62). Still small: one main model, one real OpenSpec project, one real project of an agent system |
 | **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
 
 In short: the pipeline works end to end, finds what Kiro's blog finds, and
@@ -151,12 +151,16 @@ this order. The first is new, from the real project of an agent system
      where they are an explanation;
    - **two formalizations of the same specs give two reports** (T51, T57).
      On the real project only the authors' two reasons came back in all
-     four. Planned as step 57 (2.14): a project in parts can be formalized
-     with several symbol sets too, and a finding says with how many it was
-     found. On saved runs (T64, T65): on our sets 66 of 75 planted
-     conflicts are in at least two of three runs, and 1 of the 5 that
-     nobody planted; on real OpenSpec changes half of the conflicts that
-     nobody planted are in both of two runs.
+     four. Done in step 57 (2.14), as an option: a project in parts can be
+     formalized with several symbol sets too, and a finding says with how
+     many it was found. On the real project, what two symbol sets both
+     have is the authors' two reasons and 1 conflict on the changes that
+     can be built, where one set has 4 and the other 6 (T67). On `eval31/`
+     the rule for it is not met: "most of three" finds 12 of 16 planted
+     conflicts, where the first set alone finds 14 (E41). So the count
+     orders a report and removes nothing. Left: the other symbol sets are
+     read at a higher temperature and are worse than the first (17 of 24
+     planted conflicts, where 21); reading them as the first was not tried;
 
 1. **A larger evaluation** (G4): another main model, the second reader on
    more sets, specs we did not write, and results counted per planted
@@ -196,8 +200,8 @@ this order. The first is new, from the real project of an agent system
 
    A larger invented project with a change that does everything at once is
    done (step 36).
-   All thirty sets, the three real batches, `real4/` and `real5/` have
-   been read (E40). A new design needs `eval31/`, written first, and a test
+   All thirty-one sets, the three real batches, `real4/` and `real5/` have
+   been read (E41). A new design needs `eval32/`, written first, and a test
    on real changes needs another project: the 8 changes of `real5/` were
    the last of this one that fit, and the four changes of the project of an
    agent system have been read too.
@@ -1118,7 +1122,7 @@ planted. On the real project it adds 5 conflicts to the 7 of a limit of 40:
 one from check 6, the missing approval once more, and 3 on a change that
 can be built. It stays at 40.
 
-### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (built; `eval31/` is not read yet)
+### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (built, an option; held-out result in E41: the rule is not met)
 
 **The problem.** Two formalizations of the same specs give two different
 reports (T51, T57). On the real project the authors' two reasons were in
@@ -1176,6 +1180,27 @@ planted conflicts than the first symbol set alone, and reports no more
 conflicts that nobody planted. On our own sets few such conflicts are left,
 so this set can show a loss and hardly a gain. What a second symbol set
 takes away is counted on the real project, and said as it comes out.
+
+**The result** (E41, T67, research_log.md). **The rule is not met.** On
+`eval31/`, with doubtful conflicts set aside, "most of three symbol sets"
+finds 12 of 16 planted conflicts, where the first symbol set alone finds
+14; neither reports a conflict that nobody planted. The chains of three
+rules are found with all three sets in 8 of 8 runs. The examples that
+break a rule are found with two of three in 4 runs and with one in 4: a
+reading finds such an example half of the time, and two rarely agree. The
+4 conflicts that nobody planted have one symbol set each, and they are all
+from the second or the third, which are read at 0.7 and are worse here (11
+of 16 each).
+
+On the real project two symbol sets have 7 and 9 conflicts that are not
+doubtful, and 3 in common: the authors' two reasons on the change that
+cannot be built, and 1 on the three changes that can be built, where the
+two sets have 4 and 6.
+
+So the count is kept for what it shows, the order of a report: what every
+symbol set has comes first, and nothing is dropped for a low count. The
+code stays as an option; one symbol set is the default, and a run with one
+is unchanged. `eval31/` is development data now.
 
 Small things that are open:
 
@@ -1940,6 +1965,15 @@ ruled out   A_q and A_r  satisfiable,  but  A_q and A_r and C_r  unsatisfiable
   K-1 times with the read step at a higher temperature, so that it picks
   other symbols
 - all K formal models must list the same rules
+- a project that is checked in parts (5.10) can have several symbol sets
+  too: every part is formalized K times, the parts of each symbol set are
+  put together as for one, and the K lists are merged. The saved parts of
+  several runs, given to `--formal` together, are several symbol sets
+- the count is of the symbol sets that have a finding as it is shown: a
+  conflict that is doubtful with two of three and not with the third says
+  "found with 1 of 3". What is not doubtful comes first, then what more
+  symbol sets have. Nothing is dropped for a low count: on `eval31/` a
+  quarter of the planted conflicts had one symbol set of three (E41)
 
 ```
 formal model 1 ─► findings ─┐
@@ -2733,13 +2767,16 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
-- [~] **Step 57 — with how many symbol sets a finding was found, in a
-      project in parts too** (2.14): `eval31/` is written, the design is
-      built and frozen after a trial on `eval28/` (T66). On saved runs
-      (T64, T65): of 138 changes of our sets run three times, 66 of 75
-      planted conflicts are in at least two runs, and 1 of the 5 that
-      nobody planted; on real OpenSpec changes run twice, 70 of 142
-      conflicts that nobody planted are in both runs
+- [x] **Step 57 — with how many symbol sets a finding was found, in a
+      project in parts too** (2.14; an option, one symbol set stays the
+      default): `eval31/` first. Counted on saved runs before (T64, T65)
+      and tried on `eval28/` with three symbol sets (T66). Held out on
+      `eval31/` (E41): **the rule is not met**, "most of three" finds 12
+      of 16 planted conflicts where the first symbol set alone finds 14,
+      and neither reports one that nobody planted. On the real project,
+      two symbol sets have the authors' two reasons and 1 other conflict
+      in common, where each alone has 4 and 6 on the changes that can be
+      built (T67). The count orders a report; it removes nothing
 - [x] **The search for conflicts made faster** (T63; no check changes): two
       solvers made once answer for every group of rules (`checks._Screen`).
       8 times faster on documents of about 40 rules. Compared with the code

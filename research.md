@@ -52,6 +52,7 @@ its entries. How each mechanism works is in [plan.md](plan.md), section 5.
   | `eval26/` | 16 changes on 4 more projects of that kind, with the changes of `eval22/` and `eval23/` together (3.19) | 8 conflicts: 4 that are a chain of three rules, 4 between an example and a rule; 8 changes that should give no conflict | E35 |
   | `eval27/` | 16 changes on 4 more projects in the form of `eval26/` (3.18) | 8 conflicts: 4 that are a chain of three rules, 4 between an example and a rule; 8 changes that should give no conflict | E36 |
   | `eval28/` | 20 changes on 4 more projects of that kind, each with a rule whose demand holds its restriction ("it never succeeds for an item that is held back") and a rule whose condition is that state (3.18) | 8 conflicts: 4 that are a chain of three rules, 4 between a rule and an example that says its item is held back; 12 changes of one example that should give no conflict | E37 |
+  | `eval31/` | 20 changes on 4 more projects of the form of `eval28/`; each change is run with three symbol sets (4.11) | 8 conflicts: 4 that are a chain of three rules, 4 between a rule and an example that says its item is held back; 12 changes of one example that should give no conflict | E41 |
   | `eval30/` | 16 changes on 4 more projects of that kind, of three spec files; each spec file has a rule about who makes the calls of its tool and one about the token a call carries (3.19) | 8 conflicts: a call made by another agent, or with another token, in one kind of run; 8 changes with such a rule about the workflow's own call, which should give no conflict | E40 |
   | `eval29/` | 15 changes on 3 larger projects of that kind: four spec files of eight scenarios, and a change that adds a workflow of six or seven in a spec file of its own (3.19) | 12 conflicts: 6 said in other words, against a rule of the first spec file and of the last; 3 that are a chain of three rules; 3 between an example and a rule; 3 changes that should give no conflict | E38, E39 |
   | `size/` | 4 versions of one spec of 30 requirements | 2 conflicts, 1 gap | E13 |
@@ -1048,7 +1049,7 @@ What the first two batches showed, before the vote:
 - **A gap is hard to read at this size**: it lists every other event as
   FALSE, 20 to 40 lines.
 
-### 4.9 What the specs of an agent system show (T36 to T62, E29 to E40)
+### 4.9 What the specs of an agent system show (T36 to T67, E29 to E41)
 
 One project of that kind, and eleven sets of our own.
 
@@ -1193,11 +1194,45 @@ explain a conflict, and the situation it shows for a gap.
 The reports of the real project have the same counts. The choice is still
 Z3's; to make it ours is a change of design that was not made.
 
-The same day, on saved runs: when a change is checked three times, a
-planted conflict comes back and one that nobody planted does not. Of 138
-changes of the sets about an agent, 66 of 75 planted conflicts are found
-in at least two of the three runs, and 1 of the 5 others (T64). That is
-the proposal for the next step.
+### 4.11 Several symbol sets: what comes back, and what the count is good for (T64 to T67, E41)
+
+Two formalizations of the same specs give two reports (4.9). Counted on
+saved runs, a mistake that is made once does not come back and one that is
+made every time does:
+
+| | Planted conflicts | Conflicts that nobody planted |
+|---|---|---|
+| our sets about an agent, 138 changes run three times (T64) | 66 of 75 in at least two runs | 1 of 5 |
+| real OpenSpec changes, 58 run twice (T65) | 13 of 21 in both runs | 70 of 142 |
+
+Step 57 lets a project in parts be formalized with several symbol sets,
+and counts the symbol sets that have a finding as it is shown. Held out
+(`eval31/`, each change twice with three symbol sets, E41), with doubtful
+conflicts set aside:
+
+| | Planted conflicts found | Conflicts that nobody planted |
+|---|---|---|
+| the first symbol set alone | 14 of 16 | 0 |
+| the second, the third alone | 11 and 11 of 16 | 3 and 1 |
+| found with any of the three | 16 of 16 | 4 |
+| found with most of the three | 12 of 16 | 0 |
+
+**The rule set for the step is not met**: "most of three" finds fewer
+planted conflicts than the first symbol set alone. A chain of three rules
+is found with all three sets every time. An example that breaks a rule is
+found by a reading half of the time, so two readings rarely agree on it.
+And the symbol sets that are read at a higher temperature, to get other
+symbols, are worse than the first.
+
+On the real project it does what was hoped (T67): two symbol sets have 7
+and 9 conflicts that are not doubtful, and 3 in common, which are the
+authors' two reasons and 1 conflict on the three changes that can be
+built, where each set alone has 4 and 6.
+
+So the count orders a report and removes nothing: every conflict that all
+three symbol sets had on `eval31/` was planted, every one that nobody
+planted had one of three, and a quarter of the planted ones had one of
+three too.
 
 ## 5. What we tried and dropped
 
@@ -1263,6 +1298,7 @@ the prompts, so it can be scored again without a GPU.
 | E35 | `eval26/`, held-out: the question whether a rule applies says which situations count, and a yes says what makes the statement true (T47, T48); asked three times in each form on the same runs | 48 runs, 2 x 3 askings | planted conflicts found in 58 of 72 askings with the old words, 60 with the new form; changes that should give no conflict, with one, 0 of 72 either way; steps with the same vote in three askings 22 and 39 of 46 (3.19) |
 | E36 | `eval27/`, held-out: with `--whole-run` the read step is told that a situation is a run (T49, T50); the code before and after | 2 x 48 runs | symbols described as a moment 85 of 752 before, 0 of 723 after; chains of three rules 3 and 12 of 12; examples that break a rule 12 of 12 both times; changes that should give no conflict, with one, 0 of 24 either way (3.18) |
 | E37 | `eval28/`, held-out: an example describes the situation of a conflict only if its own case cannot be with the other rules obeyed (T52, T53); the same runs scored both ways | 60 runs | with doubtful conflicts set aside: changes that should give no conflict, with one, 8 of 36 before and 1 of 36 after; chains 12 of 12 both times; examples that say their item is held back 9 and 8 of 12, so the rule set before the build is not met in its first half (3.18) |
+| E41 | `eval31/`, held-out: a finding is counted by the symbol sets that have it as it is shown, also in a project in parts (T64 to T66); each change twice with three symbol sets | 40 runs | with doubtful conflicts set aside: planted conflicts found 14 of 16 with the first symbol set, 12 of 16 with most of three, 16 of 16 with any; conflicts that nobody planted 0, 0 and 4. The rule is not met; kept as an option (4.11) |
 | E40 | `eval30/`, held-out: for two rules that clash and have each a condition of its own, the model is asked whether they speak of the same thing (T58 to T60); the same runs scored without and with the mark | 48 runs | with doubtful conflicts set aside: changes that should give no conflict, with one, 13 of 24 without and 0 of 24 with; conflicts that nobody planted 37 and 0; planted conflicts found 14 of 24 either way, 12 of 12 with another agent and 2 of 12 with another token (4.9) |
 | E38 | `eval29/`, held-out: checks 5 and 6 ask up to 200 questions for a document, where 40 (T55); the same runs asked with both limits | 45 runs of 38 or 39 rules | with doubtful conflicts set aside: planted conflicts found in 33 of 36 runs either way, so the rule set before the build is not met; every change has a conflict between two rules about who makes a call, in every run; 2 more conflicts that nobody planted with the higher limit (4.9) |
 | E39 | `eval29/`, held-out: a rule whose translation can never be obeyed is read again (T52, T56); the code of step 54 and of step 55 | 2 x 45 runs | 7 of 9 such rules take a new translation; 2 in the checks where 5; planted conflicts found in 35 of 36 runs where 33; the change that should give no conflict with one in 9 of 9 runs either way (4.9) |
