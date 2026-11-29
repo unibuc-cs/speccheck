@@ -6140,6 +6140,124 @@ of the project.
 
 ---
 
+## T58 — Development: the read step told that a fact about one call names the call (2026-11-29)
+
+**Question.** In `eval29/` every change has a conflict in every run between
+two rules "WHEN a call of X is made THEN the agent making it is the Y agent"
+(E38). Does a paragraph in the read prompt, for specs about runs, make the
+model name the call in such a symbol?
+
+**How.** The paragraph, after the one of step 52: "Several things of one
+kind can happen in one run: two letters are sent, by two clerks. What is
+said of one of them is then not a fact about the run. So a symbol about who
+did something, with what, or how it ended names the thing it is about: "the
+letter to the bank was sent by the head clerk", not "the sender is the head
+clerk", which cannot be said of a run with two senders." `eval29/` run from
+scratch with it, 45 runs, next to its runs with step 55 (E39).
+
+| | Step 55 | With the paragraph |
+|---|---|---|
+| the 225 rules about who makes a call: the symbol names the call | 12 | 81 |
+| ... it is about "the call" (`agent_is_ramp_agent`) | 210 | 105 |
+| ... no agreed translation | 2 | 19 |
+| ... the demand written as `false` | 1 | 20 |
+| conflicts that nobody planted | 79 | 39 |
+| the change that should give no conflict: runs with one | 9 of 9 | 5 of 9 |
+| planted conflicts found | 35 of 36 | 33 of 36 |
+
+- It works in about half of the runs: in 21 of 45 every such rule is still
+  about "the call".
+- Where the read step names the call for some of these rules and not for
+  others, the others have no symbol left: 39 of the 225 lose their
+  translation, 20 of them as `... => false`.
+
+**Decision.** One more wording, T59.
+
+---
+
+## T59 — Development: the same paragraph, with a symbol for each of two things (2026-11-29)
+
+**How.** One sentence more at its end: "A rule that says it of two things
+needs a symbol for each: "the letter to the bank or to the court is sent by
+the head clerk" is about bank_letter_sent_by_head_clerk and
+court_letter_sent_by_head_clerk." `eval29/` from scratch again, 45 runs, in
+two halves on the two machines.
+
+| | Step 55 | First wording (T58) | Second wording |
+|---|---|---|---|
+| the 225 rules about who makes a call: the symbol names the call | 12 | 81 | 135 |
+| ... no agreed translation, or written as `false` | 3 | 39 | 35 |
+| conflicts that nobody planted | 79 | 39 | 27 |
+| the change that should give no conflict: runs with one | 9 of 9 | 5 of 9 | 3 of 9 |
+| planted conflicts found | 35 of 36 | 33 of 36 | 30 of 36 |
+| ... an example that breaks a rule | 8 of 9 | 6 of 9 | 3 of 9 |
+| symbols in a run, on average | 69 | 70 | 77 |
+
+- **The paragraph spreads.** Told to name the thing a fact is about, the
+  read step gives the facts of an example symbols of their own as well:
+  "`assign_gate` succeeds once AND `ask_duty_manager` is never called" is
+  `assign_gate_succeeded_once` and `ask_duty_manager_never_called`, and the
+  rule that the example breaks speaks of `assign_gate_succeeded` and of an
+  approved call of `ask_duty_manager`. Without the paragraph the example
+  had used the rule's symbols. Check 6 is then not asked about the pair,
+  because nothing says that the two outcomes exclude each other.
+- So the more the wording does for the rules about who makes a call, the
+  more planted conflicts are lost: 35, 33, 30 of 36.
+
+**Decision.** The paragraph is not built, in either wording. Two tries,
+where the plan said one. What the read step writes is left alone, and the
+conflict is looked at where it is found: T60.
+
+---
+
+## T60 — Development: do two rules that clash speak of the same thing? (2026-11-29)
+
+**Question.** Two rules about who makes two different calls clash through
+one symbol about "the call". Can the model tell such a pair from a real
+conflict, when it is shown the words of both rules?
+
+**How.** No change to a formal model. In the saved runs of eight sets
+(`eval20/`, `eval21/`, `eval22/`, `eval24/`, `eval26/` to `eval29/`; 357
+runs), the pairs with a rule of the change that clash where both apply and
+have each a condition of its own: 737 pairs, 90 of them planted and 79
+between two rules about who makes a call. Each was shown to the model as
+"Requirement A", "Requirement B", eight answers.
+
+| | Planted pairs called "different" | Pairs about who makes a call called "different" |
+|---|---|---|
+| first form: a reason, then same, different or unclear; asked twice | 7 and 6 of 90 | 79 of 79, both times |
+| second form: first what each demand is about, then the answer | 3 of 90 | 79 of 79 |
+
+- **What went wrong with the first form.** The planted pairs it called
+  different are of one kind: "WHEN a call of `ship_parcel` succeeds in a run
+  with a plan THEN an earlier call of `request_signoff` in the run was
+  approved" and "WHEN an express request is handled in a run THEN
+  `request_signoff` is not called in the run". Both demands are about the
+  call of `request_signoff`. The reasons compare the conditions: "these are
+  different triggering events (shipping a parcel vs. handling an express
+  request)". The second form asks first which thing each demand is about,
+  and says that the conditions do not matter.
+- **Scored with the mark** (a conflict of exactly the two rules of a pair is
+  doubtful if more than half of the answers say "different"), doubtful
+  conflicts set aside, all 357 runs:
+
+  | | Without | With |
+  |---|---|---|
+  | conflicts that nobody planted | 81 | 2 |
+  | changes that should give no conflict: runs with one | 11 of 153 | 1 of 153 |
+  | planted conflicts found | 179 of 204 | 176 of 204 |
+
+  On `eval29/`: 79 → 1, 9 of 9 → 0 of 9, and 35 of 36 either way. The 3
+  planted conflicts that are lost are 2 of the kind above on `eval20/` and
+  1 example that breaks a rule on `eval22/`.
+- It costs two questions for a run on these sets, eight on `eval29/`.
+
+**Decision.** This is step 56 (plan.md 2.13): check 7 of step 6, in the
+second form. `eval30/` was run with the code before; it is asked there and
+scored both ways.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

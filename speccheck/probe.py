@@ -4,7 +4,7 @@ Why: earlier steps keep whatever most of 8 LLM answers say. But 8 answers
 from the same model often repeat the same mistake. So here the LLM gets a
 different, simpler question, about ONE requirement at a time.
 
-Five checks. Each question is asked 8 times and the answers are counted.
+Seven checks. Each question is asked 8 times and the answers are counted.
 
 1. Does the requirement really mean what we translated?
 
@@ -84,10 +84,20 @@ Five checks. Each question is asked 8 times and the answers are counted.
                 it. Asked only where the answer can add a finding (see
                 `applies`).
 
+    Check 7     in a spec about runs, for two rules that clash and have each
+                a condition of its own: are what they demand about the same
+                thing? "WHEN a call of ask_ramp_chief is made THEN the agent
+                making it is the ramp agent" and "WHEN a call of
+                open_night_shift is made THEN the agent making it is the
+                night agent" speak of two calls, and "the agent making it"
+                became one fact about the run. If most answers say
+                "different", the conflict of the two is doubtful (see
+                `things`).
+
 In formal.json the answers end up under "probes" (in a rule), "check" (in a
-link or a fact), "outcome_pairs", "condition_pairs" and "apply_pairs"; a fact
-of checks 4 to 6 has "between", one of check 5 also "about": "conditions",
-and one of check 6 "about": "applies".
+link or a fact), "outcome_pairs", "condition_pairs", "apply_pairs" and
+"thing_pairs"; a fact of checks 4 to 6 has "between", one of check 5 also
+"about": "conditions", and one of check 6 "about": "applies".
 
 A spec about an agent that calls tools has rules about a whole run ("WHEN a
 call of ship_parcel succeeds in a run with a plan THEN an earlier
@@ -962,6 +972,148 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                 "between": [a["id"], b["id"]],
                 "about": "applies",
             })
+
+
+# ------------------------------------------------------------------- check 7
+
+
+THINGS_SYSTEM = """\
+You get two requirements of a software system, A and B, about ONE run of that \
+system. A run goes from a request to its end, and many things happen in it: \
+several calls are made, several messages are sent. Take a run in which the \
+conditions of both requirements are the case (what comes after WHEN, WHILE \
+or IF).
+
+Look only at what each requirement demands (what comes after THEN). First \
+say in a few words which thing A's demand is about and which thing B's \
+demand is about: a call of which tool, which message, which record, which \
+item. The conditions do not matter for this: two requirements with two \
+different conditions can demand opposite things of the same call. Then \
+answer:
+- same: the two demands are about the same thing, so the system cannot do \
+both (the letter to the bank is signed by the manager; the letter to the bank \
+is signed by the clerk. Or: the letter to the bank was approved; no letter to \
+the bank is written).
+- different: each demand is about a thing of its own, A's about one call or \
+item and B's about another, so the system can do both (the letter to the bank \
+is signed by the manager; the letter to the court is signed by the clerk).
+- unclear: the words can reasonably be read both ways."""
+
+THINGS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "a_about": {"type": "string"},
+        "b_about": {"type": "string"},
+        "answer": {"enum": ["same", "different", "unclear"]},
+    },
+    "required": ["a_about", "b_about", "answer"],
+    "additionalProperties": False,
+}
+
+
+def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+           keep_answers: bool = False, only: set | None = None, first: set | None = None) -> None:
+    """Step 6, check 7: in a spec about runs, do two rules that clash speak of the same thing?
+
+    Many calls are made in one run, and a rule about one of them is written
+    with a symbol that does not say which:
+
+        R3   "WHEN a call of ask_ramp_chief or call_tug is made THEN the agent making it is the ramp agent"
+             (or ask_ramp_chief_made call_tug_made) => agent_is_ramp_agent
+        R33  "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
+             open_night_shift_made => agent_is_night_agent
+
+    Check 4 is asked about the two symbols, "the agent making the call is the
+    ramp agent" and "... is the night agent", and says that they cannot both
+    be. R3 and R33 then clash in every run that has both calls: 90 conflicts
+    that nobody planted in 45 runs of a set with such a rule in every spec
+    file (research_log.md, E38). Telling the read step to name the call in
+    such a symbol was tried in two wordings; it also gave other facts symbols
+    of their own, and examples that break a rule were found less often (T58,
+    T59). So the model is asked here, with the words of the two rules: which
+    thing is each demand about, and is it the same thing? Two things in this
+    were learned on saved runs (T60):
+
+    - the model first names what each demand is about. Asked for a reason and
+      an answer only, it compared the two conditions ("different triggering
+      events") and said "different" of two demands about one call;
+    - the prompt says that the conditions do not matter for the answer.
+
+    Asked in a spec about runs only ("situation": "run"), of the pairs that
+    `_separate_pairs` gives. Adds to formal:
+
+        "thing_pairs"  every pair asked about, with the count of its answers,
+                       and what an answer of the larger side says each demand
+                       is about:
+                           {"rules": ["R3", "R33"], "answers": {"same": 0, "different": 8, "unclear": 0},
+                            "about": ["who makes a call of ask_ramp_chief or call_tug",
+                                      "who makes a call of open_night_shift"]}
+
+    No fact comes of it. checks.py marks a conflict between exactly the two
+    rules of a pair as doubtful when more than half of the answers say
+    "different" (checks._mark_different_things).
+
+    keep_answers, only, first: as in `applies`. At most MAX_QUESTIONS questions.
+    """
+    if formal.get("situation") != "run":
+        return
+    pairs = [pair for pair in _separate_pairs(vocab, formal)
+             if (only is None or pair[0]["id"] in only or pair[1]["id"] in only)
+             and (not first or pair[0]["id"] in first or pair[1]["id"] in first)]
+    if len(pairs) > MAX_QUESTIONS:
+        formal["thing_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
+        pairs = pairs[:MAX_QUESTIONS]
+
+    def ask(pair: tuple) -> list[dict]:
+        a, b = pair
+        prompt = f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}"
+        return llm.ask(THINGS_SYSTEM, prompt, THINGS_SCHEMA, ANSWERS, temperature)
+
+    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
+        replies = list(pool.map(ask, pairs))
+
+    formal["thing_pairs"] = [] if only is None else list(formal.get("thing_pairs", []))
+    for (a, b), answers in zip(pairs, replies):
+        counts = Counter({choice: 0 for choice in THINGS_SCHEMA["properties"]["answer"]["enum"]})
+        counts.update(reply["answer"] for reply in answers)
+        larger = max(counts, key=counts.get)
+        said = next((reply for reply in answers if reply["answer"] == larger), {})
+        record = {"rules": [a["id"], b["id"]], "answers": dict(counts),
+                  "about": [said.get("a_about", "").strip(), said.get("b_about", "").strip()]}
+        if keep_answers:
+            record["replies"] = answers
+        formal["thing_pairs"].append(record)
+
+
+def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """Check 7: the pairs of rules to ask about, as (rule, rule).
+
+    A pair is asked about when it would be reported as a conflict of two
+    rules that have each a condition of its own:
+
+    - both rules can apply in one situation that the assumed facts allow, and
+      there they cannot both be obeyed (with the facts);
+    - neither condition entails the other. A rule and a special case of it
+      ("... in a night run") are about the same happening, and so are two
+      rules with one condition.
+
+    A rejected rule takes no part, and an ambiguous one is taken with its
+    first reading, as in checks.py.
+    """
+    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
+             if fact.get("check", {}).get("verdict") != "rejected"]
+    rules = [(data, vocab.rule(data)) for data in formal["rules"] if data.get("status") != "rejected"]
+    pairs = []
+    for index, (first, a) in enumerate(rules):
+        for second, b in rules[index + 1:]:
+            if vocab.implies([a.antecedent], b.antecedent) or vocab.implies([b.antecedent], a.antecedent):
+                continue  # one condition, or a rule and a special case of it
+            if vocab.impossible([a.antecedent, b.antecedent] + facts):
+                continue  # they never apply together
+            if not vocab.impossible([a.antecedent, b.antecedent, a.consequent, b.consequent] + facts):
+                continue  # both can be obeyed there: no conflict of the two
+            pairs.append((first, second))
+    return pairs
 
 
 def _bridge_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:

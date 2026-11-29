@@ -36,7 +36,7 @@ and counting below is done by this file:
                 the outcomes of the other rules ("the record is retained").
                 If most answers agree ("not retained"), that meaning becomes
                 an assumed fact, a "link" (example: _links).
-    6. probe    five checks by simple questions (probe.py). About one
+    6. probe    seven checks by simple questions (probe.py). About one
                 requirement: is the translation the only reading of the
                 words? does the rule demand what its link claims? does it
                 agree with the facts that make it impossible to obey? About
@@ -44,7 +44,11 @@ and counting below is done by this file:
                 be the case? If not, that is one more assumed fact. And
                 about two rules that clash: can their conditions both hold?
                 If not, that is an assumed fact too, and the clash is
-                doubtful.
+                doubtful. Does what one rule demands make another rule
+                apply? If so, that is an assumed fact. And in a spec about
+                runs, about two rules that clash and have each a condition
+                of its own: is what they demand about the same thing? If
+                not, the clash is doubtful.
     7. second   optional: a second model, of another family, translates every
                 rule N times as in step 2. For each answer Z3 is asked whether
                 it means the same as the translation; if no more than half
@@ -69,7 +73,7 @@ import z3
 
 from .llm import LLM
 from .logic import Rule, Vocabulary
-from .probe import MAJORITY, applies, conditions, outcomes, question
+from .probe import MAJORITY, applies, conditions, outcomes, question, things
 
 # Entropy thresholds for the cluster step (natural logarithm).
 # With 8 samples:  8/0 -> 0.00, 7/1 -> 0.38   accepted
@@ -470,6 +474,10 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     # Its sixth check adds assumed facts that say where what one rule demands
     # makes another rule apply ("between", with "about": "applies").
     applies(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
+    # Its seventh check asks, in a spec about runs, whether two rules that clash
+    # and have each a condition of its own speak of the same thing
+    # ("thing_pairs"). No fact comes of it; checks.py marks the conflict.
+    things(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
     # Step 7 (optional) adds "second" to the rules.
     if second is not None and not base:
         second_reading(second, formal, samples, temperature, keep_samples)

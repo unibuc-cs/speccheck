@@ -990,7 +990,7 @@ top for the reason given in 2.11. The real project says more: 42 of 66
 such rules take a new translation, and its reports have 10 conflicts that
 are not doubtful, where 12 (T57). Step 55 stays.
 
-### 2.13 Step 56: a fact about one call names the call (plan; `eval30/` is written)
+### 2.13 Step 56: two rules that clash, each about a call of its own (built; `eval30/` is not read yet)
 
 With `--whole-run` a situation is a whole run, and many calls are made in
 it. A rule about who makes a call was written with a symbol about "the
@@ -1011,13 +1011,50 @@ that nobody planted in those 45 runs, every change in every run (E38), and
 export against the token of an emergency takedown, and the agent who plans
 against the agent who cancels translation jobs (T57).
 
-**The change.** With `--whole-run` the read prompt gets one more paragraph
-(in `READ_RUN`): several things of one kind happen in a run, so a fact
-about one of them, who did it, with what, how it ended, names the one it
-is about. Nothing changes for a spec that is not about runs. One try.
+**The change as first planned, and why it is not built** (T58, T59). With
+`--whole-run` the read prompt was to get one more paragraph: several things
+of one kind happen in a run, so a fact about one of them, who did it, with
+what, how it ended, names the one it is about. It was tried in two
+wordings on `eval29/`, from scratch. The rules about who makes a call name
+their call in 81 and in 135 of 225 cases, where 12, and the conflicts that
+nobody planted go from 79 to 39 and to 27. But the read step then gives
+other facts symbols of their own as well: an example that says "`assign_gate`
+succeeds once AND `ask_duty_manager` is never called" got
+`assign_gate_succeeded_once` and `ask_duty_manager_never_called`, and the
+rule it breaks speaks of `assign_gate_succeeded`. The planted conflicts are
+found in 33 and in 30 of 36 runs, where 35. Two tries, said plainly; the
+paragraph is dropped.
 
-**The trial before the freeze** (T58). `eval29/` run again from scratch with
-the paragraph, next to its runs with step 55 (E39).
+**The change** (T60). The read step stays as it is, and step 6 gets a
+seventh check (`probe.things`). In a spec about runs, for two rules that
+clash where both apply and have each a condition of its own, the model
+gets the words of both and is asked which thing each demand is about, and
+whether it is the same thing:
+
+```
+A  "WHEN a call of `ask_ramp_chief` or `call_tug` is made THEN the agent making it is the ramp agent"
+B  "WHEN a call of `open_night_shift` is made THEN the agent making it is the night agent"
+   8 of 8 answers: different. "A: the identity of the agent making the call ask_ramp_chief or call_tug.
+   B: the identity of the agent making the call open_night_shift"
+```
+
+If more than half of the answers say "different", the conflict of exactly
+these two rules is kept and marked as doubtful ("the two requirements speak
+of two different things", `checks._mark_different_things`). A rule and a
+special case of it are not asked about: "... in a night run" is the same
+call. No fact comes of the answers, and nothing changes for a spec that is
+not about runs.
+
+**The trial before the freeze** (T60). On the saved runs of eight sets,
+`eval20/` to `eval29/` without `eval23/` and `eval25/`, 737 questions. The
+first form of the question asked for a reason and an answer; the model then
+compared the two conditions, and called 7 of 90 planted pairs "different".
+The form that is built asks first what each demand is about, and says that
+the conditions do not matter: 3 of 90. All 79 pairs of two rules about who
+makes a call are "different", 8 of 8 or 7 of 8. Scored with the mark, over
+the 357 runs: conflicts that nobody planted 81 → 2, changes that should give
+no conflict with one in 11 → 1 runs, planted conflicts found 179 → 176 of
+204.
 
 **How it is tested.** `eval30/` (make_eval.py): four projects of three spec
 files; each spec file has a rule about who makes the calls of its tool and
@@ -1025,9 +1062,10 @@ a rule about the token that a call carries. Four changes that each add a
 workflow: in one kind of run a call of an existing tool is made by another
 agent, or carries another token (both must be found); and a rule about who
 makes the workflow's own call, or about its token (no conflict may be
-reported). The read step changes, so each change is run three times with
-the code before and three times with the new code, 2 x 48 runs. The four
-changes of the real project are run from scratch with the new code.
+reported). The new check is the last step, so the two versions are scored
+on the same runs: each change is run three times with the code before, 48
+runs, and check 7 is asked on them. It is asked on the saved parts of the
+real project too.
 
 **The rule, set before the build.** Step 56 stays if on `eval30/`, with
 doubtful conflicts set aside: the changes that should give no conflict have
@@ -1035,10 +1073,9 @@ one in fewer of their 24 runs; the planted conflicts are found in no fewer
 of the 24 runs that have one; and the conflicts that nobody planted are
 fewer over all 48 runs.
 
-After the step the limit of check 4 is measured once more with 300, on the
-runs made with the new code: on `eval29/` a higher limit found 3 planted
-conflicts more and doubled the conflicts of the kind that this step is
-about (E38).
+After the step the limit of check 4 is measured once more with 300, with
+the new check: on `eval29/` a higher limit found 3 planted conflicts more
+and doubled the conflicts of the kind that this step is about (E38).
 
 Small things that are open:
 

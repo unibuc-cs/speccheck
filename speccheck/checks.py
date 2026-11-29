@@ -13,8 +13,9 @@ Output: a list of findings, each a plain dict ready for findings.json:
 A conflict with a "facts" list holds only if those assumed facts are true; a
 conflict without one is proven from the requirements alone. A conflict that
 is likely a false alarm is kept but marked doubtful, with "doubted_by" (see
-find_conflicts), "simultaneous_events" (see _simultaneous_events) or
-"beyond_example" (see _mark_examples); is_doubtful tests the three. A conflict
+find_conflicts), "simultaneous_events" (see _simultaneous_events),
+"beyond_example" (see _mark_examples) or "different_things" (see
+_mark_different_things); is_doubtful tests the four. A conflict
 or gap that is gone with the other reading of an ambiguous rule says so in
 "depends_on_reading", and the ambiguity lists what its other reading changes
 in "other_reading" (see _try_other_readings).
@@ -44,7 +45,7 @@ SETTLE = 0.5
 MAX_GAPS = 3
 
 # The marks of a finding that is likely a false alarm (see the module docstring).
-DOUBTS = ("doubted_by", "simultaneous_events", "beyond_example")
+DOUBTS = ("doubted_by", "simultaneous_events", "beyond_example", "different_things")
 
 
 def is_doubtful(finding: dict) -> bool:
@@ -54,7 +55,8 @@ def is_doubtful(finding: dict) -> bool:
 
 def analyze(formal: dict, max_group: int = 3, questions: bool = True,
             link_checks: bool = True, settle: float = SETTLE, second: bool = True,
-            readings: bool = True, every_example: bool = True, own_case: bool = True) -> list[dict]:
+            readings: bool = True, every_example: bool = True, own_case: bool = True,
+            things: bool = True) -> list[dict]:
     """Run every check on one formal.json and return all findings.
 
     max_group    how many rules may be triggered together when hunting conflicts
@@ -69,6 +71,9 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
                  not one of them (see _mark_examples)
     own_case     an example describes the situation of a conflict only if its
                  own case cannot be with the other rules obeyed (the same)
+    things       use the answers of step 6, check 7: a conflict of two rules
+                 whose demands are about two different things is doubtful
+                 (see _mark_different_things)
 
     The switches exist so that the experiments can score the same formal
     models with and without steps 6 and 7, and can skip `readings` where only
@@ -93,6 +98,8 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
     _mark_special_cases(vocab, rules, conflicts)
     _mark_examples(vocab, rules, facts, conflicts, {rule["id"] for rule in formal["rules"] if rule.get("example")},
                    every_example, own_case)
+    if things:
+        _mark_different_things(formal, conflicts)
     # The rules that a change removes (change.after_model). They take no part
     # in any check; they only show which gap the change opened.
     lost = [vocab.rule(rule) for rule in formal.get("removed_rules", []) if rule.get("status") != "rejected"]
@@ -178,6 +185,36 @@ def _mark_examples(vocab: Vocabulary, rules: list[Rule], facts: dict, conflicts:
                  if not describes_situation(example, [rule for rule in chosen if rule is not example])]
         if short and (every or len(short) == len(inside)):
             finding["beyond_example"] = [rule.id for rule in short]
+
+
+def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
+    """Mark the conflicts of two rules that speak of two different things ("different_things").
+
+    In a spec about runs, step 6, check 7 (probe.things) asks about two rules
+    that clash where both apply and have each a condition of its own:
+
+        R3   "WHEN a call of ask_ramp_chief or call_tug is made THEN the agent making it is the ramp agent"
+        R33  "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
+
+    Each speaks of its own call, and "the agent making it" became one fact
+    about the whole run, so the two clash in a run that has both calls. Where
+    more than half of the answers say that the two demands are about two
+    different things, the conflict of exactly these two rules is kept and
+    marked as doubtful:
+
+        "different_things": {"answers": "8/8",
+                             "about": {"R3": "who makes a call of ask_ramp_chief or call_tug",
+                                       "R33": "who makes a call of open_night_shift"}}
+    """
+    asked = {frozenset(pair["rules"]): pair for pair in formal.get("thing_pairs", [])}
+    for finding in conflicts:
+        pair = asked.get(frozenset(finding["rules"]))
+        if pair is None:
+            continue
+        total = sum(pair["answers"].values())
+        if pair["answers"].get("different", 0) * 2 > total:
+            finding["different_things"] = {"answers": f"{pair['answers']['different']}/{total}",
+                                           "about": dict(zip(pair["rules"], pair.get("about", ["", ""])))}
 
 
 def weakness(finding: dict) -> tuple:
