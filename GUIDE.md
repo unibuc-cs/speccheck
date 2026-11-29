@@ -1865,8 +1865,9 @@ rules in a document, as a part of the real project has):
   the document. It is asked up to 200 times now. On this test that gains
   no planted conflict: the pairs with a rule of the change are asked
   first, and what we planted was among the first 40. It adds two conflicts
-  that nobody planted. The rule we had set before the build is not met;
-  the limit is kept because it was asked for.
+  that nobody planted. The rule we had set before the build is not met.
+  Counted again on the runs made since, the limit finds 34 of 36 planted
+  conflicts where 40 finds 32 (T68), so it stays.
 - The question about two outcomes still stops at 40 pairs. Asked of up to
   300 on the real project, it added 5 conflicts, 4 of them on a change
   that can be built. On this test it finds the 3 planted conflicts that

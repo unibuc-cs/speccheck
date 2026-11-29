@@ -508,6 +508,10 @@ second round   file_write_failed => error_bubbles_up_with_path        8 of 8
   fall from 58 to 17, but there were few of them. No loss could be traced to
   it. So the test shows no harm and a small gain, and the larger gain only
   on development data; it was kept on that ground.
+- **On the project of an agent system**, counted later (T68): 236 of its
+  2,384 rules have a translation that demands nothing, and the second read
+  gives 202 of them one that is accepted. No conflict that is not doubtful
+  has one of these rules, so no finding has come of it there yet.
 - **Its limits**: the symbols it adds are about one rule
   (`openspec_dir_created` next to `openspec_dir_exists`), so such a rule
   can clash with another only through the facts and questions of 3.2 to
@@ -1092,8 +1096,11 @@ One project of that kind, and eleven sets of our own.
   are asked there. The questions past 40 gave 27 more steps and one more
   conflict, a false one (T55), and on held-out `eval29/` no planted
   conflict more (E38): the pairs with a rule of the change are asked first,
-  and what was planted was among the first 40. A chain is still found only
-  across the spec files of one part.
+  and what was planted was among the first 40. In the runs made since step
+  55 the limit does gain: 34 of 36 planted conflicts, where a limit of 40
+  finds 32, because a change that adds a workflow has more than 40 pairs
+  with its own rules (T68). A chain is still found only across the spec
+  files of one part.
 - **The question about two outcomes stays cut off at 40 pairs** (T55). A
   part of the project has 200 pairs. Asked of up to 300, it gives 4.5 times
   the facts and 5 more conflicts that are not doubtful, 4 of them on a

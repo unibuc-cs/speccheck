@@ -1401,7 +1401,10 @@ Some notes on these numbers:
     to 60 scenarios) it brings back 5 to 17 points within a run;
   - so the test we had set for it was not passed. It is kept because it
     gains within every run, no loss could be traced to it, and a second
-    read that helps no rule leaves the run exactly as it was.
+    read that helps no rule leaves the run exactly as it was. Counted
+    later on TestingTheAgents: it gives 202 of the 236 rules that demand
+    nothing there a translation, one rule in twelve of that project. No
+    conflict that is not doubtful has one of them (T68).
 - What are the conflicts that nobody planted? We read 20 of the 40 that 13
   real specs got in one run (T32). None is a contradiction that the author
   would not have meant. 12 are artefacts, 8 of them in a situation that
@@ -1606,9 +1609,10 @@ Some notes on these numbers:
     no planted conflict is gained: 33 of 36 are found with either limit,
     because the pairs with a rule of the change are asked first and what we
     planted was among the first 40. Two conflicts that nobody planted are
-    added. **So the rule we had set before the build is not met.** The
-    limit is kept because it was asked for; it is one number,
-    `MAX_QUESTIONS` in `probe.py`;
+    added. **So the rule we had set before the build is not met.** In the
+    runs made since, with the steps below, the limit does gain: 34 of 36
+    planted conflicts, where a limit of 40 finds 32, and one more that
+    nobody planted (T68). It is one number, `MAX_QUESTIONS` in `probe.py`;
   - the question about two outcomes stays at 40 pairs (`MAX_PAIRS`). Asked
     of up to 300 on the real project, it gave 5 more conflicts, 4 of them
     on a change that can be built (T55). On the test it finds the 3
@@ -1711,7 +1715,7 @@ Some notes on these numbers:
 | With `--whole-run`, the question about two outcomes is asked of many more pairs | it is asked of rules that react to two different happenings too, and a wrong answer gives a conflict between two unrelated rules. Since the question says what does not count, the 9 such conflicts in the four reports of TestingTheAgents are gone; on our own test 3 of 24 runs still have one. In a document of 30 rules the limit of 40 pairs (`MAX_PAIRS` in `probe.py`) cuts off most of about 200, and the report says how many. A limit of 300 was tried on TestingTheAgents and left: 4.5 times the questions, and 5 more conflicts, 4 of them on a change that can be built. With the question whether two rules speak of the same thing it was measured again: on `eval29/` it finds 2 planted conflicts more and adds none; on TestingTheAgents it still adds 3 conflicts to a change that can be built |
 | The link step guesses how a system works too | "every batch is listed as turned at the end of the run" became the link "if the cellar is closed, `turn_batch` must have been called", and a rule that the tool is never called then contradicts it. The question about two outcomes no longer makes that guess; the link step still does (1 of 24 runs on `eval25/`) |
 | The question whether a rule applies still says yes to a rule about two calls | "WHEN a call of this tool or of that tool is made", and the statement that the second is made: 5 or 6 of 8 answers in 6 of 540 askings on `eval26/`, and once on TestingTheAgents. The model calls it given by the condition, so the fact is about the condition and no conflict comes of it; the fact is still wrong |
-| The question whether a rule applies is asked 200 times for a document at most | 40 until lately, which left out one question in three on TestingTheAgents, by the place of a rule in the document; with 200, 15 of 2,719 (`MAX_QUESTIONS` in `probe.py`). The higher limit found no planted conflict more on our test of it, and added two conflicts that nobody planted (E38). A chain of three rules is found only across the spec files of one part |
+| The question whether a rule applies is asked 200 times for a document at most | 40 until lately, which left out one question in three on TestingTheAgents, by the place of a rule in the document; with 200, 15 of 2,719 (`MAX_QUESTIONS` in `probe.py`). The higher limit found no planted conflict more on our test of it, and added two conflicts that nobody planted (E38); in the runs made since it finds 34 of 36 planted conflicts where a limit of 40 finds 32 (T68). A chain of three rules is found only across the spec files of one part |
 | On real specs the question whether a rule applies still takes wrong steps | 3 of the 30 it said yes to on TestingTheAgents, read after step 48 (T44) and not read again since. Two take one refusal for another: "the job is refused", and the statement that the approver refused. One is about a statement marked FALSE: the model says that the fact is true, and then answers "yes". None of the three adds a conflict there. None on our own sets |
 | A rule that reacts to either of two events has no trigger | "WHEN a call of `order_lenses` or `order_frame` is made THEN ...": the model lists it once for each event, and the copies are kept as one rule without a trigger. Where a situation is one moment, a conflict between it and a rule about another event is then not marked as two events at once. A label that comes back twice with two different texts still stops the run; that was not seen in 3,191 saved runs |
 | A step from one rule to another can be right and its conflict still an artefact | "a call that is refused was made" is right. The conflict it gave on the real project has a call that succeeds in its situation, which the example excludes in words and the formulas do not: "refused" and "succeeds" are two symbols. Since an example counts only in its own case, that conflict is marked doubtful; between two rules that are not examples such a conflict has no mark |

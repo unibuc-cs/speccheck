@@ -139,7 +139,9 @@ this order. The first is new, from the real project of an agent system
      conflicts on the real project, 4 of them on a change that can be
      built. The limit of checks 5 and 6 is 200 since step 54 (2.11), which
      asks every question of check 6 there, where 40 left out one in three.
-     No planted conflict is gained by it on `eval29/` (E38);
+     No planted conflict is gained by it on `eval29/` in the runs of
+     that step (E38); in the runs made since it finds 34 of 36, where a
+     limit of 40 finds 32 (T68);
    - **a project in parts** finds no conflict that needs rules of three spec
      files. Its solver stage took 1 to 10 minutes for a change; since the
      search for conflicts was made faster (T63) the four reports of the
@@ -1288,6 +1290,8 @@ a change that can be built (T55). On held-out `eval29/` the higher limit of
 checks 5 and 6 finds no planted conflict more and adds two that nobody
 planted, so the rule set before the build is not met; it is kept at the
 user's request (E38). The report says how many questions a limit left out.
+Counted again on the runs made since (T68): with 200, 34 of 36 planted
+conflicts on `eval29/`, where a limit of 40 finds 32. So it stays.
 
 Decided on 2026-11-28: **an example contradicts a rule only in its own
 case** (step 53, 2.10). A conflict with an example counted as it is when
@@ -2805,7 +2809,8 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       4 stays at 40 (a limit of 300 brought 5 conflicts, 4 on a change that
       can be built). Held out on `eval29/` (E38): planted conflicts 33 of
       36 either way, so the rule was not met; kept at the user's request.
-      The report says how many questions a limit left out
+      The report says how many questions a limit left out. Counted again
+      on the runs made since (T68): 34 of 36 with 200, 32 with 40
 - [x] **Step 53 — an example contradicts a rule only in its own case**:
       `eval28/` first. In `checks._mark_examples` an example describes the
       situation of a conflict only if its own case makes the other rules
@@ -2913,8 +2918,10 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       second; our own specs do not move. E27 (held-out): 16% and 14%
       against 17% and 16%, 22 of 26 planted conflicts against 24. The rule
       set beforehand was not met; kept because it gains within a run and no
-      loss is its own. T32: of 20 conflicts that nobody planted, none is a
-      contradiction
+      loss is its own. Counted again on the real project of an agent
+      system (T68): 202 of its 236 rules that demand nothing take a new
+      translation, and no conflict that is not doubtful has one of them.
+      T32: of 20 conflicts that nobody planted, none is a contradiction
 - [x] **Step 40 — a vote among the translations of a rule**: `eval18/` and
       `real3/` written first; where the translations of a rule differ only
       in the symbols they use, the strongest one that more than half of them

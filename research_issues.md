@@ -87,6 +87,10 @@ specs we wrote ourselves are in `experiments/sets/`.
   rules. On the test set we had chosen for it, it did little (16% and 14%
   of rules of no use, against 17% and 16%). The test we had set was not
   passed; it is kept because it never makes a run worse (E27).
+- **Counted again later.** On the real project of an agent system one rule
+  in ten demands nothing after the first read (236 of 2,384), and the
+  second read repairs 202 of them. No real finding has come from those
+  rules so far (T68).
 
 ### 5. A finding exists only because of the meaning that was picked
 
@@ -684,9 +688,15 @@ cannot be built, for four reasons.
   and added two that nobody planted. The rule we had set before building
   was not met. The limit was raised because it was asked for; the tests do
   not show a gain from it (E38, T55).
+- **Counted again later, and it does gain.** On runs made with the later
+  steps, the higher limit finds 34 of 36 planted contradictions where a
+  limit of 40 finds 32. A change that adds a whole workflow has more than
+  40 pairs with its own rules, and the step that was needed was question
+  number 63 in one run and 104 in the other. So it stays (T68).
 - **The lesson.** The questions about a change are asked first, so what a
-  change breaks was mostly inside the first 40 already. And more questions
-  to the model mean more wrong answers as well as more right ones.
+  small change breaks is inside the first 40 already; a large change needs
+  more. And more questions to the model mean more wrong answers as well as
+  more right ones.
 
 ### 39. "The agent making it": one name for many calls
 

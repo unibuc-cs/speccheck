@@ -6736,6 +6736,79 @@ result files and these entries.
 
 ---
 
+## T68 — The two earlier steps that had missed their rule, counted again on saved runs (2026-11-29)
+
+**Question.** Step 57 was taken out because it failed its rule. Two earlier
+steps had missed theirs and were kept at the time: the second read for a
+rule whose translation demands nothing (step 41, E27), and the limit of 200
+questions for checks 5 and 6 (step 54, E38). Do they give anything, with
+the code of today? What gives nothing is to go.
+
+**How.** No model and no new run. (a) The limit: in saved runs made with
+200, the records of checks 5, 6 and 7 past the 40th are cut, with the
+facts that came of them (`.scratch/cut_eval.py`; for the real project
+`.scratch/tta/cut_limit.py`, and the reports made again). (b) The second
+read: a formal model says which rules were read again and which took the
+new translation (`"reread"`). They are counted by kind, and for each
+conflict whether it has a rule that the second read repaired
+(`.scratch/reread_count.py`). Doubtful conflicts are set aside.
+
+(a) The limit of checks 5, 6 and 7:
+
+| Saved runs | Limit 200, as saved | Cut at 40 |
+|---|---|---|
+| `eval29/` with steps 55 and 56 (T61), 45 runs: planted conflicts found | 34 of 36 | 32 of 36 |
+| ... conflicts that nobody planted | 1 | 0 |
+| `eval29/` with step 54 only (E38), 45 runs: planted, not planted | 33 of 36, 92 | 33 of 36, 91 |
+| `eval30/`, `eval31/` (E40, E41) | no document has 40 questions | the same |
+| the real project, the last formalization (T62): conflicts that are not doubtful | 7 | 8 |
+
+- Only check 6 reaches the limit: in 23 of 45 runs on `eval29/`, and in 26
+  of the 95 parts of the project (870 of 2,704 questions). Checks 5 and 7
+  have at most 36 and 32 pairs in a part.
+- **The two planted conflicts that a limit of 40 loses** are one case, an
+  example that breaks a rule, in a change that adds a workflow of seven
+  scenarios. The step it needs is question number 63 in one run and 104 in
+  the other: the pairs with a rule of the change are asked first, and such
+  a change has more than 40. In the runs of E38 this case was found with
+  neither limit; it is found since step 55.
+- On the project the conflict that a limit of 40 adds is on a change that
+  can be built: a fact of a later question says that its situation cannot
+  happen, which marks it doubtful. The authors' two reasons are there with
+  either limit. In the formalization before, the higher limit had added
+  one such conflict (T55).
+
+(b) The second read, by the kind of rule:
+
+| | Rules | Demands nothing: read again, repaired | Never obeyed: read again, repaired | Conflicts with a rule of the first kind that was repaired |
+|---|---|---|---|---|
+| the real project, the last formalization, 95 parts | 2,384 | 236, 202 | 66, 42 | 0 of 7 that are not doubtful; 11 of 83 doubtful |
+| the real project, a second formalization (T67) | 2,384 | 244, 177 | 58, 48 | |
+| real OpenSpec changes, `real4/` (E27) | 1,106 | 39, 27 | | 0 of 22 planted that are found; 9 of 156 not planted |
+| real OpenSpec changes, `real5/` (E28) | 548 | 21, 11 | | 0 of 6 planted that are found; 1 of 57 not planted |
+| `eval29/` (E39) | 1,719 | 15, 12 | 9, 7 | none of 35 planted, none of 79 not planted |
+| `eval27/`, `eval28/`, `eval30/`, `eval31/` | 2,052 | 1, 1 | 0, 0 | none |
+
+- **On the real project one rule in ten has a translation that demands
+  nothing** (236 of 2,384), and the second read gives 202 of them one that
+  is accepted. Without it they are reported as not checked.
+- No conflict that is not doubtful has one of these rules: the authors' two
+  reasons are found without the second read. On real OpenSpec changes the
+  repaired rules are in 10 of 213 conflicts that nobody planted, and in no
+  planted one.
+- So the second read does what it was built for, most of all on the
+  project it was not built on, and no finding has come of it yet.
+
+**Decision.** Both stay. The limit of 200 finds 2 planted conflicts of 36
+that a limit of 40 loses with the code of today, and it is one number. The
+second read of step 41 is the same code as that of step 55, which met its
+rule: to leave its first kind of rule out would remove no code, and would
+leave one rule in ten of the real project unchecked. What goes is
+`evaluate.py --outcome-pairs`, which only served the trial of a limit of
+300 for check 4 (T55, T61: left twice).
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

@@ -349,13 +349,10 @@ def again_one(job: tuple) -> dict:
 
     Check 5 and check 6 choose their pairs with the facts of check 4, so the
     three go together: their facts and pairs are dropped first (_without_pairs).
-    job = (base_url, formal model, temperature, the rules of the change or None,
-    a limit for check 4 in place of probe.MAX_PAIRS or None).
+    job = (base_url, formal model, temperature, the rules of the change or None).
     """
-    base_url, model, temperature, first, outcome_pairs = job
+    base_url, model, temperature, first = job
     try:
-        if outcome_pairs:  # this process only: each job runs in a process of the pool
-            probe_module.MAX_PAIRS = outcome_pairs
         llm, vocab = LLM(base_url), Vocabulary(model["symbols"])
         _without_pairs(model)
         outcomes(llm, model, vocab, temperature, keep_answers=True, first=first)
@@ -386,7 +383,7 @@ def things_one(job: tuple) -> dict:
         return {"error": str(error)}
 
 
-def add_outcomes(data: dict, base_url: str, what: str = "outcomes", outcome_pairs: int | None = None) -> None:
+def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
     """Probe check 4 (or 5 or 6, with what="conditions" or "applies") on every saved formal model, with the
     model at `base_url`.
 
@@ -396,8 +393,7 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes", outcome_pair
     Check 6 can also be asked again, on runs that have it: it is the last
     step, so its earlier answers are dropped first and nothing else changes.
     With what="again" the three checks are asked again on runs that have
-    them (again_one): to compare two prompts of check 4 on the same runs, or
-    two limits (outcome_pairs: the limit of check 4 for this asking).
+    them (again_one): to compare two prompts of check 4 on the same runs.
     """
     def changed(run: dict) -> set | None:
         """The rules that the change of this run added or modified (None for a plain spec)."""
@@ -419,8 +415,7 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes", outcome_pair
     one = {"outcomes": outcomes_one, "conditions": conditions_one, "applies": applies_one, "again": again_one,
            "things": things_one}[what]
     with ProcessPoolExecutor(max_workers=32) as pool:
-        done = list(pool.map(one, [(base_url, model, temperature, first) + ((outcome_pairs,) if what == "again" else ())
-                                   for model, first in pairs]))
+        done = list(pool.map(one, [(base_url, model, temperature, first) for model, first in pairs]))
     failed = 0
     for model, result in zip(models, done):
         if "error" in result:
@@ -1071,9 +1066,6 @@ def main() -> None:
     parser.add_argument("--outcomes-again-base-url",
                         help="with --rescore: on runs that have them, ask the questions about two outcomes again, and "
                              "after them those about two conditions and whether a rule applies; save them under --name")
-    parser.add_argument("--outcome-pairs", type=int, metavar="N",
-                        help="with --outcomes-again-base-url: ask the question about two outcomes of up to N pairs "
-                             "for a document, in place of probe.MAX_PAIRS")
     parser.add_argument("--incremental", action="store_true",
                         help="OpenSpec changes: formalize the specs of a project once, and each change on top")
     parser.add_argument("--whole-run", action="store_true",
@@ -1093,7 +1085,7 @@ def main() -> None:
                                ("applies", args.applies_base_url), ("again", args.outcomes_again_base_url),
                                ("things", args.things_base_url)):
             if base_url:
-                add_outcomes(data, base_url, what, args.outcome_pairs)
+                add_outcomes(data, base_url, what)
                 raw_file = Path("experiments/results") / f"{args.name}.json"  # the old file stays as it is
                 raw_file.write_text(json.dumps(additions(data, args.rescore, what), indent=1, ensure_ascii=False) + "\n",
                                     encoding="utf-8")
