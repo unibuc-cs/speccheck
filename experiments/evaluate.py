@@ -736,6 +736,26 @@ def change_run(spec: dict, run: dict, config: dict) -> dict:
     }
 
 
+def _change_run_job(job: tuple) -> dict:
+    return change_run(*job)
+
+
+def _change_runs(data: dict, ok_runs: list, configs: list) -> dict:
+    """change_run of every run under every configuration: {(label of the configuration, index of the run): result}.
+
+    A document of 40 rules takes most of a minute to score, and such a set
+    has 45 runs and a dozen configurations (eval29: nine hours one after the
+    other). So the runs of a set with a long document are scored in processes
+    side by side; the result is the same.
+    """
+    jobs = [(data["specs"][run["spec"]], run, config) for _, config in configs for run in ok_runs]
+    keys = [(label, index) for label, _ in configs for index in range(len(ok_runs))]
+    if max((len(run["models"][0]["rules"]) for run in ok_runs), default=0) < 30:
+        return dict(zip(keys, map(_change_run_job, jobs)))
+    with ProcessPoolExecutor(max_workers=20) as pool:
+        return dict(zip(keys, pool.map(_change_run_job, jobs)))
+
+
 def change_tables(data: dict) -> str:
     """Score the runs of OpenSpec changes (see change_run); build the Markdown summary.
 
@@ -759,12 +779,13 @@ def change_tables(data: dict) -> str:
     gap_rows = ["| Configuration | Planted gaps found | " + " | ".join(gap_kinds)
                 + " | Quiet changes with a gap about them | Gaps about the change, all |",
                 "|---|---|" + "---|" * len(gap_kinds) + "---|---|"]
+    scored = _change_runs(data, ok_runs, configs)
     for label, config in configs:
         found, total = Counter(), Counter()          # planted conflicts, by kind of change
         gap_found, gap_total = Counter(), Counter()  # planted gaps, by kind of change
         alarms = gap_alarms = quiet_runs = other = left_out = all_gaps = old = old_shown = old_left = 0
-        for run in ok_runs:
-            result, version = change_run(data["specs"][run["spec"]], run, config), kind(run["spec"])
+        for index, run in enumerate(ok_runs):
+            result, version = scored[label, index], kind(run["spec"])
             found[version] += len(result["expected"] & result["conflicts"])
             total[version] += len(result["expected"])
             gap_found[version] += len(result["gap_found"])
@@ -793,8 +814,8 @@ def change_tables(data: dict) -> str:
 
     # For the default configuration: ambiguity flags, labels, and every case.
     label, config = configs[0]
-    results = {name: [change_run(spec, run, config) for run in ok_runs if run["spec"] == name]
-               for name, spec in data["specs"].items()}
+    results = {name: [scored[label, index] for index, run in enumerate(ok_runs) if run["spec"] == name]
+               for name in data["specs"]}
     every = [result for runs in results.values() for result in runs]
     planted = sum(len(result["ambiguous"]) for result in every)
     extra_runs = sum(bool(result["unlabelled"][0]) for result in every)
