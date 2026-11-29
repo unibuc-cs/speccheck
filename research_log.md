@@ -6528,6 +6528,60 @@ run. It needs `eval31/` first.
 
 ---
 
+## T65 — Development: what comes back on real specs (2026-11-29)
+
+**Question.** T64 counted our own sets, where few conflicts that nobody
+planted are left. On real specs there are many. Does such a conflict come
+back when the change is formalized again?
+
+**How.** No model and no new run. (a) The changes of the OpenSpec tool's
+repository, each run twice, with the questions of their last scoring
+(`real3/` T33, `real4/` T34, `real5/` E28): in how many of its two runs is a
+conflict found, doubtful ones set aside (`.scratch/back_trial.py`). (b)
+TestingTheAgents: the three formalizations of T54, scored alike; and for
+each conflict of today's reports (T62), whether those three have it.
+
+(a) Real OpenSpec changes, two runs of each:
+
+| | Changes | Planted conflicts: in both runs, in one, in none | Not planted: in both runs, in one |
+|---|---|---|---|
+| `real3/` | 16 | | 7, 12 |
+| `real4/` | 26 | 11, 0, 2 | 47, 35 |
+| `real5/` | 16 | 2, 2, 4 | 16, 25 |
+
+- **Half of the conflicts that nobody planted come back**: 70 of 142 are in
+  both runs. On these specs they are mostly one mistake made again, a rule
+  against its own exception or two conditions that cannot hold together
+  (T32). "In both runs" leaves 70, where one run has 106 on average.
+- The planted ones: 13 of 21 in both runs, where one run finds 14 on
+  average.
+
+(b) The project of an agent system, three formalizations with the checks of
+step 53, conflicts that are not doubtful:
+
+| | Different conflicts | In 3 of 3 | In 2 | In 1 |
+|---|---|---|---|---|
+| the change that cannot be built | 8 | 4 | 0 | 4 |
+| the three changes that can be built | 13 | 2 | 1 | 10 |
+
+- The 4 of the first row that are in all three: the authors' two reasons,
+  and two others. Of the 4 others that are in all three (2 in each row),
+  the report of today, a fourth formalization, has one, which check 7
+  marks, and not the other three.
+- **Today's reports** (T62) have 4 conflicts on the three changes that can
+  be built. None of the four is in more than one of the three earlier
+  formalizations as a conflict that is not doubtful: 0, 0, 1 and 0 of 3.
+  The two reasons on the first change are in all three.
+
+**Decision.** The proposal of T64 stands, with a smaller claim: a second
+formalization takes away what is made once, not a mistake that is made
+every time. On real OpenSpec changes that is a third of the conflicts that
+nobody planted; on the project of an agent system, as far as three older
+formalizations can tell, the 4 that are left. It is step 57 (plan.md 2.14);
+`eval31/` is written first.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

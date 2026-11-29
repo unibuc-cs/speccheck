@@ -149,12 +149,14 @@ this order. The first is new, from the real project of an agent system
      search faster changed something counted in 14 of 8,954 saved
      analyses. Not tried: to name the rules whose conditions were forced,
      where they are an explanation;
-   - **proposed next: say in how many readings a finding came back**
-     (T64). On the real project only the authors' two reasons came back in
-     all four formalizations (T57). On our sets, of 138 changes run three
-     times, 66 of 75 planted conflicts are in at least two of the three
-     runs, and 1 of the 5 that nobody planted. It costs two or three runs
-     for a change, and needs `eval31/` first.
+   - **two formalizations of the same specs give two reports** (T51, T57).
+     On the real project only the authors' two reasons came back in all
+     four. Planned as step 57 (2.14): a project in parts can be formalized
+     with several symbol sets too, and a finding says with how many it was
+     found. On saved runs (T64, T65): on our sets 66 of 75 planted
+     conflicts are in at least two of three runs, and 1 of the 5 that
+     nobody planted; on real OpenSpec changes half of the conflicts that
+     nobody planted are in both of two runs.
 
 1. **A larger evaluation** (G4): another main model, the second reader on
    more sets, specs we did not write, and results counted per planted
@@ -1115,6 +1117,62 @@ finds 2 planted conflicts more on `eval29/` and adds none that nobody
 planted. On the real project it adds 5 conflicts to the 7 of a limit of 40:
 one from check 6, the missing approval once more, and 3 on a change that
 can be built. It stays at 40.
+
+### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (plan; `eval31/` is written)
+
+**The problem.** Two formalizations of the same specs give two different
+reports (T51, T57). On the real project the authors' two reasons were in
+all of them, and the other conflicts mostly in one. On saved runs (T64,
+T65): of 75 planted conflicts on our sets, 66 are in at least two of the
+three runs of their change, and 1 of the 5 that nobody planted. On real
+OpenSpec changes, run twice, 70 of 142 conflicts that nobody planted are in
+both runs. So a mistake that is made every time comes back, and one that
+is made once does not.
+
+**What exists.** `--symbol-sets K` formalizes a document K times, each time
+with symbols of its own, and a finding says "found with k of K symbol sets"
+(5.6). It cannot be used for a project that is checked in parts, which the
+real project is. And the count is of the symbol sets that have the finding
+at all, doubtful or not.
+
+**The change.**
+
+1. `checks.combine` counts the symbol sets that have a finding as it is
+   shown: for a conflict that is not doubtful, the sets in which it is not
+   doubtful (`combine_parts` counts the parts that way). Within a kind,
+   what is not doubtful comes first, then what more sets have.
+2. A project in parts takes `--symbol-sets K`. Each part is formalized K
+   times and saved (`parts/formal_03.json`, `parts/formal_03_2.json`). For
+   each symbol set the parts are put together as today, and the K lists
+   are merged by `combine`. A finding then says both: "found with 2 of 2
+   symbol sets, in 17 of 24 parts".
+3. With `--formal`, the saved parts of several runs can be given; each run
+   is one symbol set. So a second formalization of a project can be set
+   next to a saved one.
+4. `experiments/evaluate.py` scores a change with the first symbol set and
+   with "most of three" (a conflict counts if it is not doubtful with at
+   least two). `experiments/agents/tally.py` gets a column for the
+   conflicts found with every symbol set.
+
+One symbol set stays the default, and nothing changes for it: K symbol sets
+cost K runs.
+
+**How it is tested.**
+
+- Before the freeze (T66): `eval28/` once with three symbol sets. The
+  second and the third are read at temperature 0.7, the first at 0. Are
+  they as good?
+- Held out: `eval31/` (make_eval.py), four projects of the form of
+  `eval28/`; each change is run twice with three symbol sets.
+- The real project, which is no held-out test: its 95 parts are formalized
+  a second time and set next to the saved formalization (T62).
+
+**The rule, set before the build.** Step 57 stays if on `eval31/`, with
+doubtful conflicts set aside, "most of three symbol sets" finds no fewer
+planted conflicts than the first symbol set alone, and reports no more
+conflicts that nobody planted. On our own sets few such conflicts are left,
+so this set can show a loss and hardly a gain. What a second symbol set
+takes away is counted on the real project, and said as it comes out.
 
 Small things that are open:
 
@@ -2672,10 +2730,12 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
-- [ ] **Proposed — say in how many readings a finding came back** (T64,
-      a trial on saved runs): of 138 changes run three times, 66 of 75
+- [~] **Step 57 — with how many symbol sets a finding was found, in a
+      project in parts too** (2.14): `eval31/` is written. On saved runs
+      (T64, T65): of 138 changes of our sets run three times, 66 of 75
       planted conflicts are in at least two runs, and 1 of the 5 that
-      nobody planted. Needs `eval31/` first
+      nobody planted; on real OpenSpec changes run twice, 70 of 142
+      conflicts that nobody planted are in both runs
 - [x] **The search for conflicts made faster** (T63; no check changes): two
       solvers made once answer for every group of rules (`checks._Screen`).
       8 times faster on documents of about 40 rules. Compared with the code

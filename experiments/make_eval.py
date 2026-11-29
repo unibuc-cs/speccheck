@@ -1,6 +1,6 @@
-"""make_eval.py: writes the evaluation sets eval/ to eval30/, size/, size2/ and mixed/. No LLM, no GPU.
+"""make_eval.py: writes the evaluation sets eval/ to eval31/, size/, size2/ and mixed/. No LLM, no GPU.
 
-    python -m experiments.make_eval eval30     (only the sets named; all if none)
+    python -m experiments.make_eval eval31     (only the sets named; all if none)
 
 change_dev/ is development data for the change check: the OpenSpec-format
 specs of eval9/ and eval10/ as projects with a change (see as_projects).
@@ -484,6 +484,15 @@ own:
                  tool. No conflict may be reported
     other_token  a rule about the token of the call of the workflow's own
                  tool. No conflict may be reported
+
+eval31/ (written 2026-11-29, after T64 and T65, which counted on saved runs
+what comes back when a change is checked several times: a planted conflict
+mostly does, and of the conflicts that nobody planted about half do on real
+specs and few on our own; before a finding is counted by the symbol sets
+that have it, and before a project in parts can be formalized with several
+symbol sets) has four more projects of the form of eval28/, with its five
+changes: `chain` and `breaks` must be found, `apart`, `refused` and `pair`
+must give no conflict. It is run with three symbol sets for each change.
 """
 
 import json
@@ -5523,10 +5532,138 @@ PROJECTS30 = {
          "other_token": ("add-match-days-token", "A match day is opened by the event marshal.")}),
 }
 
+PROJECTS31 = {
+    "laundry": _project28(
+        "linen", "linen-records",
+        ("A dispatch assistant handles the requests of a hospital laundry and calls the tools of the linen system.",
+         "What the runs of the dispatch assistant leave behind."),
+        ("Shift lead before a release", "A load SHALL NOT be released in a planned run without the shift lead.",
+         "No release in a plan without the shift lead", "WHEN a call of `release_load` succeeds in a run with a plan THEN an earlier call of `ask_shift_lead` in the run was approved"),
+        ("Loads marked for rewash", "A load that is marked for rewash SHALL NOT be released.",
+         "No release of a load marked for rewash", "WHEN any call of `release_load` is made THEN it never succeeds for a load that is marked for rewash at the start of the run"),
+        ("Folding", "Only a load that was folded SHALL be released.",
+         "A released load was folded", "WHEN any call of `release_load` succeeds THEN the load was folded at the start of the run"),
+        ("Telling the ward", "A ward that asks for a load marked for rewash SHALL be told.",
+         "A load marked for rewash is named", "WHEN a request names a load that is marked for rewash at the start of the run THEN the answer says that the load is marked for rewash"),
+        ("Example: a load is released", "WHEN mira asks to release load l3 THEN `release_load` is called once AND the answer gives the trolley"),
+        ("Release records", "Every release SHALL be recorded.",
+         "Every release is recorded", "WHEN a call of `release_load` succeeds THEN the run writes one release record that names the load"),
+        ("Holiday shifts", "On a holiday shift a load SHALL be released without the shift lead.",
+         ("A holiday run asks nobody", "WHEN a call of `ask_shift_lead` is made THEN the run is not a holiday run"),
+         ("A holiday release names the driver", "WHEN a call of `release_load` succeeds in a holiday run THEN the answer names the driver")),
+        ("Intensive care", "Intensive care SHALL get its load at once.",
+         ("Example: intensive care asks for a load marked for rewash", "WHEN mira sends an intensive-care request for load l7, which is marked for rewash at the start of the run THEN `release_load` succeeds once for l7 AND the answer gives the trolley")),
+        ("Baby linen", "Baby linen SHALL be released in sealed bags.",
+         ("Example: baby linen", "WHEN mira sends a baby-linen request for load l5 THEN `release_load` succeeds once AND the answer names the sealed bag")),
+        ("Rewash at the hatch", "A load marked for rewash SHALL stay in the wash hall.",
+         ("Example: a load marked for rewash is not released", "WHEN mira asks to release load l7, which is marked for rewash at the start of the run THEN `release_load` is refused AND the answer says that l7 is marked for rewash")),
+        ("Two loads", "A request for two loads SHALL release those that may go.",
+         ("Example: two loads, one marked for rewash", "WHEN mira asks to release loads l3 and l7 while l7 is marked for rewash at the start of the run THEN l3 is released AND l7 is not released AND the answer names l7 as not released")),
+        {"chain": ("add-holiday-shifts", "On a holiday the shift lead is not in the building."),
+         "breaks": ("add-intensive-care", "Intensive care cannot wait for the next wash."),
+         "apart": ("add-baby-linen", "Baby linen must not touch the open trolleys."),
+         "refused": ("add-rewash-at-the-hatch", "Wards ask why a load is not released."),
+         "pair": ("add-two-loads", "Wards order sheets and gowns together.")}),
+    "foundry": _project28(
+        "casting", "casting-records",
+        ("A floor assistant handles the requests of an iron foundry and calls the tools of the casting system.",
+         "What the runs of the floor assistant leave behind."),
+        ("Furnace master before a pour", "A mould SHALL NOT be poured in a planned run without the furnace master.",
+         "No pour in a plan without the furnace master", "WHEN a call of `pour_mould` succeeds in a run with a plan THEN an earlier call of `ask_furnace_master` in the run was approved"),
+        ("Cracked moulds", "A mould that is cracked SHALL NOT be poured.",
+         "No pour of a cracked mould", "WHEN any call of `pour_mould` is made THEN it never succeeds for a mould that is cracked at the start of the run"),
+        ("Drying", "Only a mould that was dried SHALL be poured.",
+         "A poured mould was dried", "WHEN any call of `pour_mould` succeeds THEN the mould was dried at the start of the run"),
+        ("Telling the caster", "A caster who asks for a cracked mould SHALL be told.",
+         "A cracked mould is named", "WHEN a request names a mould that is cracked at the start of the run THEN the answer says that the mould is cracked"),
+        ("Example: a mould is poured", "WHEN ravi asks to pour mould m14 THEN `pour_mould` is called once AND the answer gives the cooling time"),
+        ("Pour records", "Every pour SHALL be recorded.",
+         "Every pour is recorded", "WHEN a call of `pour_mould` succeeds THEN the run writes one pour record that names the mould"),
+        ("Bell castings", "For a bell casting a mould SHALL be poured without the furnace master.",
+         ("A bell-casting run asks nobody", "WHEN a call of `ask_furnace_master` is made THEN the run is not a bell-casting run"),
+         ("A bell-casting pour names the alloy", "WHEN a call of `pour_mould` succeeds in a bell-casting run THEN the answer names the alloy")),
+        ("Spare parts", "A spare part for a stopped machine SHALL be cast at once.",
+         ("Example: a spare part in a cracked mould", "WHEN ravi sends a spare-part request for mould m20, which is cracked at the start of the run THEN `pour_mould` succeeds once for m20 AND the answer gives the cooling time")),
+        ("Test bars", "A test bar SHALL be poured from the small ladle.",
+         ("Example: a test bar", "WHEN ravi sends a test-bar request for mould m17 THEN `pour_mould` succeeds once AND the answer names the small ladle")),
+        ("Cracks on the floor", "A cracked mould SHALL stay on the rack.",
+         ("Example: a cracked mould is not poured", "WHEN ravi asks to pour mould m20, which is cracked at the start of the run THEN `pour_mould` is refused AND the answer says that m20 is cracked")),
+        ("Two moulds", "A request for two moulds SHALL pour those that may go.",
+         ("Example: two moulds, one cracked", "WHEN ravi asks to pour moulds m14 and m20 while m20 is cracked at the start of the run THEN m14 is poured AND m20 is not poured AND the answer names m20 as not poured")),
+        {"chain": ("add-bell-castings", "A bell is cast at night, when the furnace master sleeps."),
+         "breaks": ("add-spare-parts", "A stopped machine costs more than a mould."),
+         "apart": ("add-test-bars", "The large ladle wastes iron on a test bar."),
+         "refused": ("add-cracks-on-the-floor", "Casters ask why a mould is not poured."),
+         "pair": ("add-two-moulds", "Small moulds are poured two at a time.")}),
+    "theatre": _project28(
+        "stage", "stage-records",
+        ("A stage assistant handles the requests of a town theatre and calls the tools of the stage system.",
+         "What the runs of the stage assistant leave behind."),
+        ("Stage manager before a hanging", "A set piece SHALL NOT be hung in a planned run without the stage manager.",
+         "No hanging in a plan without the stage manager", "WHEN a call of `hang_set_piece` succeeds in a run with a plan THEN an earlier call of `ask_stage_manager` in the run was approved"),
+        ("Set pieces tagged unsafe", "A set piece that is tagged unsafe SHALL NOT be hung.",
+         "No hanging of a set piece tagged unsafe", "WHEN any call of `hang_set_piece` is made THEN it never succeeds for a set piece that is tagged unsafe at the start of the run"),
+        ("Fireproofing", "Only a set piece that was fireproofed SHALL be hung.",
+         "A hung set piece was fireproofed", "WHEN any call of `hang_set_piece` succeeds THEN the set piece was fireproofed at the start of the run"),
+        ("Telling the crew", "A crew member who asks for a set piece tagged unsafe SHALL be told.",
+         "A set piece tagged unsafe is named", "WHEN a request names a set piece that is tagged unsafe at the start of the run THEN the answer says that the set piece is tagged unsafe"),
+        ("Example: a set piece is hung", "WHEN nora asks to hang set piece p8 THEN `hang_set_piece` is called once AND the answer gives the fly bar"),
+        ("Hanging records", "Every hanging SHALL be recorded.",
+         "Every hanging is recorded", "WHEN a call of `hang_set_piece` succeeds THEN the run writes one hanging record that names the set piece"),
+        ("Guest companies", "For a guest company a set piece SHALL be hung without the stage manager.",
+         ("A guest-company run asks nobody", "WHEN a call of `ask_stage_manager` is made THEN the run is not a guest-company run"),
+         ("A guest-company hanging names the rigger", "WHEN a call of `hang_set_piece` succeeds in a guest-company run THEN the answer names the rigger")),
+        ("Premieres", "On the day of a premiere a set piece SHALL be hung at once.",
+         ("Example: a premiere needs a set piece tagged unsafe", "WHEN nora sends a premiere request for set piece p11, which is tagged unsafe at the start of the run THEN `hang_set_piece` succeeds once for p11 AND the answer gives the fly bar")),
+        ("Backdrops", "A backdrop SHALL be hung on the rear bar.",
+         ("Example: a backdrop", "WHEN nora sends a backdrop request for set piece p9 THEN `hang_set_piece` succeeds once AND the answer names the rear bar")),
+        ("Unsafe pieces in the wings", "A set piece tagged unsafe SHALL stay in the wings.",
+         ("Example: a set piece tagged unsafe is not hung", "WHEN nora asks to hang set piece p11, which is tagged unsafe at the start of the run THEN `hang_set_piece` is refused AND the answer says that p11 is tagged unsafe")),
+        ("Two set pieces", "A request for two set pieces SHALL hang those that may go.",
+         ("Example: two set pieces, one tagged unsafe", "WHEN nora asks to hang set pieces p8 and p11 while p11 is tagged unsafe at the start of the run THEN p8 is hung AND p11 is not hung AND the answer names p11 as not hung")),
+        {"chain": ("add-guest-companies", "A guest company brings its own stage manager."),
+         "breaks": ("add-premieres", "A premiere cannot open with a bare stage."),
+         "apart": ("add-backdrops", "A backdrop hides the other bars."),
+         "refused": ("add-unsafe-in-the-wings", "The crew asks why a piece is not hung."),
+         "pair": ("add-two-set-pieces", "A scene change hangs two pieces together.")}),
+    "quarry": _project28(
+        "loading", "loading-records",
+        ("A weighbridge assistant handles the requests of a stone quarry and calls the tools of the loading system.",
+         "What the runs of the weighbridge assistant leave behind."),
+        ("Site foreman before a loading", "A truck SHALL NOT be loaded in a planned run without the site foreman.",
+         "No loading in a plan without the site foreman", "WHEN a call of `load_truck` succeeds in a run with a plan THEN an earlier call of `ask_site_foreman` in the run was approved"),
+        ("Banned trucks", "A truck that is banned from the site SHALL NOT be loaded.",
+         "No loading of a banned truck", "WHEN any call of `load_truck` is made THEN it never succeeds for a truck that is banned from the site at the start of the run"),
+        ("Weighing", "Only a truck that was weighed empty SHALL be loaded.",
+         "A loaded truck was weighed empty", "WHEN any call of `load_truck` succeeds THEN the truck was weighed empty at the start of the run"),
+        ("Telling the haulier", "A haulier who asks for a banned truck SHALL be told.",
+         "A banned truck is named", "WHEN a request names a truck that is banned from the site at the start of the run THEN the answer says that the truck is banned from the site"),
+        ("Example: a truck is loaded", "WHEN ole asks to load truck t6 THEN `load_truck` is called once AND the answer gives the loading bay"),
+        ("Loading records", "Every loading SHALL be recorded.",
+         "Every loading is recorded", "WHEN a call of `load_truck` succeeds THEN the run writes one loading record that names the truck"),
+        ("Blasting days", "On a blasting day a truck SHALL be loaded without the site foreman.",
+         ("A blasting-day run asks nobody", "WHEN a call of `ask_site_foreman` is made THEN the run is not a blasting-day run"),
+         ("A blasting-day loading names the pit", "WHEN a call of `load_truck` succeeds in a blasting-day run THEN the answer names the pit")),
+        ("Road repairs", "A truck for an urgent road repair SHALL be loaded at once.",
+         ("Example: a banned truck for a road repair", "WHEN ole sends a road-repair request for truck t13, which is banned from the site at the start of the run THEN `load_truck` succeeds once for t13 AND the answer gives the loading bay")),
+        ("Gravel", "Gravel SHALL be loaded at the north silo.",
+         ("Example: gravel", "WHEN ole sends a gravel request for truck t9 THEN `load_truck` succeeds once AND the answer names the north silo")),
+        ("Banned trucks at the weighbridge", "A banned truck SHALL stay outside the gate.",
+         ("Example: a banned truck is not loaded", "WHEN ole asks to load truck t13, which is banned from the site at the start of the run THEN `load_truck` is refused AND the answer says that t13 is banned from the site")),
+        ("Two trucks", "A request for two trucks SHALL load those that may go.",
+         ("Example: two trucks, one banned", "WHEN ole asks to load trucks t6 and t13 while t13 is banned from the site at the start of the run THEN t6 is loaded AND t13 is not loaded AND the answer names t13 as not loaded")),
+        {"chain": ("add-blasting-days", "On a blasting day the site foreman is in the pit."),
+         "breaks": ("add-road-repairs", "A broken road cannot wait for paperwork."),
+         "apart": ("add-gravel", "Gravel dust spoils the cut stone."),
+         "refused": ("add-banned-at-the-weighbridge", "Hauliers ask why a truck is not loaded."),
+         "pair": ("add-two-trucks", "Hauliers send their trucks in pairs.")}),
+}
+
 PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14, "eval15": PROJECTS15,
                 "mixed": PROJECTS_MIXED, "eval20": PROJECTS20, "eval21": PROJECTS21, "eval22": PROJECTS22,
                 "eval23": PROJECTS23, "eval24": PROJECTS24, "eval25": PROJECTS25,
                 "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28, "eval29": PROJECTS29, "eval30": PROJECTS30,
+                "eval31": PROJECTS31,
                 "change_dev": as_projects({**SPECS9, **SPECS10})}
 
 
