@@ -1605,7 +1605,7 @@ Around the package:
 
 | File | Job |
 |---|---|
-| `tests/` | 147 tests of everything that needs no LLM |
+| `tests/` | 148 tests of everything that needs no LLM |
 | `experiments/make_eval.py` | writes the evaluation sets `eval` to `eval30`, `size`, `size2` and `mixed` into `experiments/sets/` (clean specs and planted defects) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs the pipeline on a set of specs and scores it against the planted defects; adds the second reader to saved runs; re-scores saved runs without a GPU |
