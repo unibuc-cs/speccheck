@@ -6582,6 +6582,51 @@ formalizations can tell, the 4 that are left. It is step 57 (plan.md 2.14);
 
 ---
 
+## T66 — Development: `eval28/` with three symbol sets (2026-11-29)
+
+**Question.** The second and the third symbol set of a run are read at
+temperature 0.7, the first at 0. With `--whole-run` and `--examples`, are
+they as good as the first, and what does "found with most of three" give?
+
+**How.** `eval28/` with the code before step 57, each of its 20 changes once
+with three symbol sets, in two halves on the two machines (`T66a`, `T66b`;
+20 minutes). Scored with the code of step 57, doubtful conflicts set aside
+(`.scratch/sets_trial.py`).
+
+| | Runs | Planted conflicts found | Conflicts that nobody planted | Quiet changes with one |
+|---|---|---|---|---|
+| the first symbol set alone | 20 | 7 of 8 | 1 | 1 of 12 |
+| the second alone | 20 | 6 of 8 | 0 | 0 of 12 |
+| the third alone | 19 | 6 of 7 | 2 | 1 of 12 |
+| found with any of the three | 20 | 7 of 8 | 2 | 1 of 12 |
+| found with most of the three | 20 | 7 of 8 | 1 | 1 of 12 |
+
+- **The symbol sets read at 0.7 are as good as the first.** In one run of
+  20 the third listed another number of rules and was left out
+  (`formalize_sets`); that run has two, and "most" means both there.
+- **The three cases that the symbol sets do not agree on.** A planted
+  example that breaks a rule (the print shop) is found with the first and
+  the third, not the second: "most" keeps it. "It never succeeds for a
+  vehicle that is flagged by customs" against "a night boarding names the
+  deck" (the ferry) is found with the third only: "most" drops it. The same
+  rule against the example of two vehicles, one flagged, is found with the
+  first and the third, and stays: it is the translation that drops "for a
+  vehicle that is flagged" (T52), a mistake made twice in three.
+- One planted example is found with none of the three (the museum).
+- A run costs 178 and 188 requests on average in the two halves; one
+  symbol set cost 59 (E37).
+- **The count** (`.scratch/count_change.py`). `checks.combine` now counts
+  the symbol sets that have a finding as it is shown. On the two saved
+  experiments with several symbol sets, "found with most" counts 43
+  conflicts where 44 on `eval/` with links (E5; 1 of 63 runs differs), and
+  the same 38 on `eval/` (E4).
+
+**Decision.** The design of plan.md 2.14 is frozen as it was planned: the
+other symbol sets stay at 0.7. Next: `eval31/`, each change twice with
+three symbol sets, and a second symbol set of the real project.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

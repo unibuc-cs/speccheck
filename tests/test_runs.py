@@ -464,10 +464,42 @@ def test_saved_models_of_the_parts_are_taken_by_their_rules(tmp_path, monkeypatc
         cli.main()
 
 
+def test_the_saved_parts_of_two_runs_are_two_symbol_sets(tmp_path, monkeypatch, capsys):
+    """A second formalization of a project in parts, set next to a saved one.
+
+    In the second, the rule about a parcel without a postcode came out as
+    "the gift is added": R6 and R7 do not clash there, in either part.
+    """
+    change = project(tmp_path / "project")
+    monkeypatch.setattr(change_module, "PART_LIMIT", 6)
+    for run in ("first", "second"):
+        (tmp_path / run).mkdir()
+        for number, model in enumerate(part_models(), start=1):
+            if run == "second":
+                model["rules"][-1]["consequent"] = "gift_added"
+            (tmp_path / run / f"formal_{number:02}.json").write_text(json.dumps(model), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["speccheck", "--change", str(change), "--out", str(tmp_path / "out"),
+                                      "--examples", "^Example:", "--formal", str(tmp_path / "first" / "formal_*.json"),
+                                      str(tmp_path / "second" / "formal_*.json")])
+    cli.main()
+    capsys.readouterr()
+    report = (tmp_path / "out" / "report.md").read_text(encoding="utf-8")
+    assert "7 requirements analysed in 2 part(s) with 2 symbol sets: 2 conflict(s)" in report
+    assert "Every part was formalized 2 times" in report
+    found = {tuple(f["rules"]): f for f in json.loads((tmp_path / "out" / "findings.json").read_text(encoding="utf-8"))
+             if f["type"] == "conflict"}
+    # In both parts of the first run, and with the second run not at all.
+    assert found["R6", "R7"]["support"] == "1/2" and found["R6", "R7"]["parts"] == "2/2"
+    # In the one part that holds R5, with both runs. It comes first: more symbol sets have it.
+    assert found["R5", "R6"]["support"] == "2/2" and "parts" not in found["R5", "R6"]
+    assert list(found) == [("R5", "R6"), ("R6", "R7")]
+    assert "found with 1 of 2 symbol sets, found in 2 of 2 parts" in report
+
+
 def test_a_part_with_a_rule_that_has_no_label_is_left_out(tmp_path, monkeypatch):
     piece = merge(project(tmp_path), only={"gifts", "depot"})
     model = part_models()[0]
-    job = ("http://nowhere/v1", "a model", piece, 8, 0.7, False, None)
+    job = ("http://nowhere/v1", "a model", piece, 8, 0.7, False, None, 0.0)
     monkeypatch.setattr(cli, "LLM", lambda base_url, model_name: None)
     monkeypatch.setattr(cli, "formalize", lambda *args, **options: model)
     assert cli._formalize_part(job) == model

@@ -298,6 +298,19 @@ def test_findings_of_several_symbol_sets_are_merged_and_counted():
         {**gap, "model": 0},
     ]
 
+    # Doubtful with two symbol sets and not with the third: shown as the third has it, and counted there.
+    doubted = {**conflict_ab, "simultaneous_events": ["x", "y"]}
+    (shown, other) = combine([[doubted, conflict_cd], [doubted, {**conflict_cd, "simultaneous_events": ["z", "w"]}],
+                              [conflict_ab]])
+    assert shown == {**conflict_ab, "model": 2, "support": "1/3"}
+    # Doubtful in one of its two symbol sets: shown as it is in the other.
+    assert other == {**conflict_cd, "model": 0, "support": "1/3"}
+    # Doubtful with every symbol set that has it: all of them are counted, and it comes after the others.
+    assert combine([[doubted], [doubted, conflict_cd]]) == [
+        {**conflict_cd, "model": 1, "support": "1/2"}, {**doubted, "model": 0, "support": "2/2"}]
+    # A finding that says already where its witness is written keeps that (a project in parts).
+    assert combine([[{**conflict_ab, "model": 7}], []])[0]["model"] == 7
+
 
 def test_a_rule_restated_without_its_private_symbol_becomes_a_link():
     """Step 5 of formalize.py, with hand-written "LLM answers".

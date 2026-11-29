@@ -1118,7 +1118,7 @@ planted. On the real project it adds 5 conflicts to the 7 of a limit of 40:
 one from check 6, the missing approval once more, and 3 on a change that
 can be built. It stays at 40.
 
-### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (plan; `eval31/` is written)
+### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (built; `eval31/` is not read yet)
 
 **The problem.** Two formalizations of the same specs give two different
 reports (T51, T57). On the real project the authors' two reasons were in
@@ -1160,8 +1160,11 @@ cost K runs.
 **How it is tested.**
 
 - Before the freeze (T66): `eval28/` once with three symbol sets. The
-  second and the third are read at temperature 0.7, the first at 0. Are
-  they as good?
+  second and the third are read at temperature 0.7, the first at 0, and
+  are as good: 6 of 8 and 6 of 7 planted conflicts, where 7 of 8. "Most of
+  three" finds 7 of 8 and 1 conflict that nobody planted, as the first
+  alone; one such conflict that only the third has is gone, and one that
+  two of the three have stays. So the design is built as planned.
 - Held out: `eval31/` (make_eval.py), four projects of the form of
   `eval28/`; each change is run twice with three symbol sets.
 - The real project, which is no held-out test: its 95 parts are formalized
@@ -2731,7 +2734,8 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
 - [~] **Step 57 — with how many symbol sets a finding was found, in a
-      project in parts too** (2.14): `eval31/` is written. On saved runs
+      project in parts too** (2.14): `eval31/` is written, the design is
+      built and frozen after a trial on `eval28/` (T66). On saved runs
       (T64, T65): of 138 changes of our sets run three times, 66 of 75
       planted conflicts are in at least two runs, and 1 of the 5 that
       nobody planted; on real OpenSpec changes run twice, 70 of 142

@@ -131,6 +131,9 @@ CONFIGURATIONS = [
     ("pairs of rules only",                  {"max_group": 2}),
     ("3 symbol sets, found with any",        {"sets": 3}),
     ("3 symbol sets, found with most",       {"sets": 3, "rule": "majority"}),
+    # Step 57, for changes: a conflict counts with the symbol sets in which it is not doubtful.
+    ("3 symbol sets, found with any, doubtful set aside", {"sets": 3, "doubtful": False}),
+    ("3 symbol sets, found with most, doubtful set aside", {"sets": 3, "rule": "majority", "doubtful": False}),
     ("5 symbol sets, found with any",        {"sets": 5}),
     ("5 symbol sets, found with most",       {"sets": 5, "rule": "majority"}),
 ]
@@ -695,6 +698,9 @@ CHANGE_CONFIGURATIONS_44 = ("a run read as one moment, doubtful set aside",
                             "without the question whether two rules speak of the same thing, doubtful set aside",
                             "without the questions whether a rule applies",
                             "without the questions whether a rule applies, doubtful set aside")
+# Those of step 57, for the runs made with three symbol sets or more.
+CHANGE_CONFIGURATIONS_SETS = ("3 symbol sets, found with any, doubtful set aside",
+                              "3 symbol sets, found with most, doubtful set aside")
 
 
 def change_run(spec: dict, run: dict, config: dict) -> dict:
@@ -728,9 +734,15 @@ def change_run(spec: dict, run: dict, config: dict) -> dict:
     models, findings = findings_of({**run, "models": after}, config)
     mine = [finding for finding in findings if about_change(finding, models, changed)]
 
+    def counts(finding: dict) -> bool:
+        """Does this finding pass the configuration's rule ("any" / "majority")? With "majority", most
+        of the symbol sets must have it as it is shown (checks.combine), so not doubtful in most."""
+        found = int(finding["support"].split("/")[0]) if "support" in finding else 1
+        return found * 2 > len(models) if config["rule"] == "majority" else True
+
     def conflicts(some: list[dict]) -> set:
         return {frozenset(f["rules"]) for f in some
-                if f["type"] == "conflict" and (config["doubtful"] or not is_doubtful(f))}
+                if f["type"] == "conflict" and counts(f) and (config["doubtful"] or not is_doubtful(f))}
 
     def pairs(key: str) -> set:
         return {frozenset(label[name] for name in pair) for pair in spec.get(key, [])}
@@ -787,7 +799,8 @@ def change_tables(data: dict) -> str:
     """
     ok_runs = [run for run in data["runs"] if "models" in run]
     configs = [(label, {**DEFAULT, **change}) for label, change in CONFIGURATIONS
-               if label in CHANGE_CONFIGURATIONS or (label in CHANGE_CONFIGURATIONS_44 and "whole_run" in data)]
+               if label in CHANGE_CONFIGURATIONS or (label in CHANGE_CONFIGURATIONS_44 and "whole_run" in data)
+               or (label in CHANGE_CONFIGURATIONS_SETS and data.get("symbol_sets", 1) >= 3)]
     kinds = sorted({kind(name) for name, spec in data["specs"].items() if spec.get("conflicts")})
     gap_kinds = sorted({kind(name) for name, spec in data["specs"].items() if spec.get("gaps")})
 

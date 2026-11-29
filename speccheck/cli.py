@@ -62,9 +62,11 @@ the change touches. The documents and formal models of the parts are written
 into parts/ (merged_01.md, formal_01.json, ...), the parts are formalized at
 the same time, and one report is written. A finding among the rules of the
 change says in how many parts it was found as it is shown, and what is not
-doubtful comes first. Not with --symbol-sets, --second-base-url or --review;
-scenarios are not looked for. --incremental does not split a project: it
-keeps one model of all the specs, which must fit one document.
+doubtful comes first. With --symbol-sets K every part is formalized K times
+(formal_01.json, formal_01_2.json, ...), and a finding also says with how
+many of the K symbol sets it was found. Not with --second-base-url or
+--review; scenarios are not looked for. --incremental does not split a
+project: it keeps one model of all the specs, which must fit one document.
 
     --symbol-sets K   formalize K times, each time with its own symbols. Every
                       finding then says with how many of the K sets it was
@@ -75,6 +77,9 @@ keeps one model of all the specs, which must fit one document.
                       hold its rules, so the models of the parts of a large
                       project can all be given, in any order, also when
                       --against selects fewer spec files than were formalized.
+                      Where several saved models hold the rules of one part
+                      (the parts of two runs were given), each is one symbol
+                      set of that part.
     --second-base-url URL
                       a second model, of another family, translates every
                       rule again (formalize step 7); where its reading differs,
@@ -98,7 +103,7 @@ from .change import (Merged, about_change, after_model, base_document, changed_r
                      report_lines, with_examples)
 from .checks import analyze, combine, find_scenarios
 from .explain import explain, judge, render
-from .formalize import formalize, formalize_sets
+from .formalize import SET_TEMPERATURE, formalize, formalize_sets
 from .llm import LLM
 from .refine import confirm, refine, refined_text
 
@@ -155,9 +160,9 @@ def main() -> None:
         merged = merge(args.change, on_base=args.incremental, examples=args.examples,
                        only=None if args.incremental else set().union(*groups))
         if len(groups) > 1:
-            if args.symbol_sets > 1 or args.second_base_url or args.review:
+            if args.second_base_url or args.review:
                 parser.error(f"the specs have {len(merged.scenarios)} scenarios, so the change is checked in "
-                             f"{len(groups)} parts: not with --symbol-sets, --second-base-url or --review")
+                             f"{len(groups)} parts: not with --second-base-url or --review")
             pieces = [merge(args.change, only=group, examples=args.examples) for group in groups]
         spec_text, title, out = merged.text, args.change.name, args.out or args.change
     else:
@@ -176,8 +181,10 @@ def main() -> None:
              if scenario["status"] in ("added", "modified")} if merged else None
 
     # Stage 1: text -> logic. Either ask the LLM, or load saved results.
-    # `models` is a list: one formal model per symbol set (usually one), or
-    # one for each part of a large project.
+    # `models` is a list: one formal model per symbol set (usually one). A
+    # large project has `part_models` first: for each symbol set, the formal
+    # model of each part, or {"error": why there is none}.
+    part_models = []
     if args.formal:
         # A pattern is expanded here, because not every shell does it.
         files = [name for given in map(str, args.formal)
@@ -195,8 +202,10 @@ def main() -> None:
                 return [model for model, ids in saved if ids and ids.issuperset(document.scenarios)]
 
             if pieces:
-                models = [(of(piece) or [{"error": "no saved formal model of this part was given"}])[0]
-                          for piece in pieces]
+                saved_of = [of(piece) for piece in pieces]
+                missing = {"error": "no saved formal model of this part was given"}
+                part_models = [[found[number] if number < len(found) else missing for found in saved_of]
+                               for number in range(max(1, *map(len, saved_of)))]
             else:
                 models = of(merged)
                 if not models:
@@ -205,16 +214,22 @@ def main() -> None:
         (out / "parts").mkdir(exist_ok=True)
         print(f"speccheck: {len(merged.scenarios)} scenarios, too many for one document; "
               f"checking the change in {len(pieces)} parts", file=sys.stderr)
-        jobs = [(args.base_url, llm.model, piece, args.samples, args.temperature, args.whole_run, first)
-                for piece in pieces]
-        models = []
-        with ProcessPoolExecutor(max_workers=min(len(pieces), 32)) as pool:
-            for number, model in enumerate(pool.map(_formalize_part, jobs), start=1):
-                print(f"speccheck: part {number} of {len(pieces)} "
-                      + ("could not be formalized" if "error" in model else "formalized"), file=sys.stderr)
-                (out / "parts" / f"merged_{number:02}.md").write_text(pieces[number - 1].text, encoding="utf-8")
-                _save(out / "parts" / f"formal_{number:02}.json", model)
-                models.append(model)
+        # The first symbol set is read as usual; the others at a temperature
+        # at which the model picks other symbols (as formalize_sets does).
+        jobs = [(args.base_url, llm.model, piece, args.samples, args.temperature, args.whole_run, first,
+                 SET_TEMPERATURE if number else 0.0)
+                for number in range(args.symbol_sets) for piece in pieces]
+        part_models = [[] for _ in range(args.symbol_sets)]
+        with ProcessPoolExecutor(max_workers=min(len(jobs), 32)) as pool:
+            for count, model in enumerate(pool.map(_formalize_part, jobs)):
+                number, part = count // len(pieces), count % len(pieces) + 1
+                print(f"speccheck: part {part} of {len(pieces)}"
+                      + (f", symbol set {number + 1}" if args.symbol_sets > 1 else "")
+                      + (" could not be formalized" if "error" in model else " formalized"), file=sys.stderr)
+                (out / "parts" / f"merged_{part:02}.md").write_text(pieces[part - 1].text, encoding="utf-8")
+                _save(out / "parts" / (f"formal_{part:02}_{number + 1}.json" if number else f"formal_{part:02}.json"),
+                      model)
+                part_models[number].append(model)
     elif llm and args.incremental:
         # The saved model of the specs that exist, with the new scenarios of
         # the change added to it. A change that only removes adds nothing.
@@ -232,14 +247,21 @@ def main() -> None:
         parser.error("give --base-url (to formalize with the LLM) or --formal (to reuse a formal.json)")
 
     # A large project: the parts that could not be formalized are left out,
-    # and the report names them.
-    failed = []
+    # and the report names them. From here on `models` holds the models of
+    # all its symbol sets, one set after the other; `set_of` says for each
+    # model which symbol set it is of, and `documents` which part it is of.
+    failed, set_of, documents = [], [], []
     if pieces:
         common = set.intersection(*groups)
         names = [", ".join(sorted(group - common)) for group in groups]
-        failed = [f"`{name}` ({model['error']})" for name, model in zip(names, models) if "error" in model]
-        pieces = [piece for piece, model in zip(pieces, models) if "error" not in model]
-        models = [model for model in models if "error" not in model]
+        models = []
+        for number, row in enumerate(part_models):
+            for piece, name, model in zip(pieces, names, row):
+                if "error" in model:
+                    failed.append(f"`{name}` ({model['error']})"
+                                  + (f", symbol set {number + 1}" if len(part_models) > 1 else ""))
+                else:
+                    models, set_of, documents = models + [model], set_of + [number], documents + [piece]
         if not models:
             sys.exit("speccheck: no part could be formalized: " + "; ".join(failed))
 
@@ -247,17 +269,25 @@ def main() -> None:
     # the rules it removes (they stay in formal.json, and apart in `models`).
     # The rules of the scenarios that are examples (--examples) are marked.
     if merged:
-        documents = pieces or [merged] * len(models)
+        documents = documents or [merged] * len(models)
         changed = [changed_rules(model, document) for model, document in zip(models, documents)]
         models = [with_examples(after_model(model, document), document)
                   for model, document in zip(models, documents)]
 
     # Stage 2: logic -> findings. Z3 only. Each model is checked by itself;
     # `combine` merges the results and counts how many models agree. For a
-    # project in parts, combine_parts does that, and no scenarios are looked
+    # project in parts, combine_parts does that for the parts of one symbol
+    # set, and `combine` then for the symbol sets. No scenarios are looked
     # for: a scenario is a consequence of a whole document.
     if pieces:
-        findings, scenarios = combine_parts([analyze(model) for model in models], models, changed), []
+        per_set = []
+        for number in sorted(set(set_of)):
+            where = [index for index, of_set in enumerate(set_of) if of_set == number]
+            found = combine_parts([analyze(models[index]) for index in where],
+                                  [models[index] for index in where], [changed[index] for index in where])
+            # combine_parts numbers the models of one symbol set; `models` holds those of all.
+            per_set.append([{**finding, "model": where[finding["model"]]} for finding in found])
+        findings, scenarios = combine(per_set), []
     else:
         findings = combine([analyze(model) for model in models])
         scenarios = combine([find_scenarios(model) for model in models])
@@ -288,15 +318,19 @@ def main() -> None:
 
     note, rules_table = (report_lines(merged, set().union(*changed) if pieces else changed[0], len(others))
                          if merged else ([], []))
+    sets, checked = len(set(set_of)), len({id(piece) for piece in documents})  # of a project in parts
     if pieces:
         note += ["", f"The specs have {len(merged.scenarios)} scenarios with this change, too many for one "
-                     f"document. The change was checked in {len(pieces)} parts: the spec files it touches, next "
+                     f"document. The change was checked in {checked} parts: the spec files it touches, next "
                      "to one other spec file at a time. A finding among the rules of the change says in how many "
-                     "parts it was found. A conflict that needs rules of three spec files is not found this way."]
+                     "parts it was found. A conflict that needs rules of three spec files is not found this way."
+                     + (f" Every part was formalized {sets} times, each time with symbols of its own: a finding "
+                        "also says with how many of these symbol sets it was found." if sets > 1 else "")]
         if failed:
             note += ["", f"{len(failed)} part(s) could not be formalized, so the change was not checked "
                          f"against: {'; '.join(failed)}."]
-    report = render(findings, models, title, note, parts=bool(pieces)) + "".join(f"{line}\n" for line in rules_table)
+    report = (render(findings, models, title, note, parts=checked if pieces else 0, sets=sets)
+              + "".join(f"{line}\n" for line in rules_table))
     (out / "report.md").write_text(report, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to a legacy encoding
     print(report)
@@ -306,18 +340,20 @@ def _formalize_part(job: tuple) -> dict:
     """Formalize the document of one part of a large project. Runs in a worker process.
 
     job = (base_url, model name, the part's document (a Merged), samples,
-    temperature, whole_run, the rules of the change). Returns the formal
+    temperature, whole_run, the rules of the change, the temperature of the
+    read step: 0 for the first symbol set). Returns the formal
     model, or {"error": the reason} when the part could not be formalized in
     two tries: the LLM failed, it did not keep the scenario labels, or it
     made a rule without a label (the id of such a rule could be the label
     that a scenario of another part has).
     """
-    base_url, model_name, piece, samples, temperature, whole_run, first = job
+    base_url, model_name, piece, samples, temperature, whole_run, first, read_temperature = job
     reason = ""
     for _ in range(2):
         try:
             llm = LLM(base_url, model_name)
-            model = formalize(llm, piece.text, samples, temperature, whole_run=whole_run, first=first)
+            model = formalize(llm, piece.text, samples, temperature, read_temperature,
+                              whole_run=whole_run, first=first)
             changed_rules(model, piece)  # raises if a scenario label did not come back
             unlabelled = [rule["id"] for rule in model["rules"] if rule["id"] not in piece.scenarios]
             if unlabelled:
