@@ -172,7 +172,8 @@ this order. The first is new, from the real project of an agent system
    A larger invented project with a change that does everything at once is
    done (step 36).
    All twenty-nine sets, the three real batches, `real4/` and `real5/` have
-   been read (E39). A new design needs `eval30/`, written first, and a test
+   been read (E39). `eval30/` is written for step 56 (2.13) and not run
+   yet; a design after that needs `eval31/`, written first, and a test
    on real changes needs another project: the 8 changes of `real5/` were
    the last of this one that fit, and the four changes of the project of an
    agent system have been read too.
@@ -988,6 +989,56 @@ succeeds for an item that is held back"), and the third count is at its
 top for the reason given in 2.11. The real project says more: 42 of 66
 such rules take a new translation, and its reports have 10 conflicts that
 are not doubtful, where 12 (T57). Step 55 stays.
+
+### 2.13 Step 56: a fact about one call names the call (plan; `eval30/` is written)
+
+With `--whole-run` a situation is a whole run, and many calls are made in
+it. A rule about who makes a call was written with a symbol about "the
+call", in the 45 runs of `eval29/` with the limit of 40:
+
+```
+"WHEN a call of `ask_ramp_chief` or `call_tug` is made THEN the agent making it is the ramp agent"
+    (or ask_ramp_chief_made call_tug_made) => agent_is_ramp_agent        37 runs: a yes/no symbol for each agent
+    (or ask_ramp_chief_made call_tug_made) => (= calling_agent ...)      8 runs: one symbol, "the agent making the call in the run"
+```
+
+Two such rules about two tools then clash in a run that has both calls.
+With the second form Z3 proves it from the rules. With the first, check 4
+is asked whether "the agent is the ramp agent" and "the agent is the night
+agent" can both be, and says no, as the descriptions have it. 90 conflicts
+that nobody planted in those 45 runs, every change in every run (E38), and
+182 when check 4 asks about 300 pairs. On the real project: the token of an
+export against the token of an emergency takedown, and the agent who plans
+against the agent who cancels translation jobs (T57).
+
+**The change.** With `--whole-run` the read prompt gets one more paragraph
+(in `READ_RUN`): several things of one kind happen in a run, so a fact
+about one of them, who did it, with what, how it ended, names the one it
+is about. Nothing changes for a spec that is not about runs. One try.
+
+**The trial before the freeze** (T58). `eval29/` run again from scratch with
+the paragraph, next to its runs with step 55 (E39).
+
+**How it is tested.** `eval30/` (make_eval.py): four projects of three spec
+files; each spec file has a rule about who makes the calls of its tool and
+a rule about the token that a call carries. Four changes that each add a
+workflow: in one kind of run a call of an existing tool is made by another
+agent, or carries another token (both must be found); and a rule about who
+makes the workflow's own call, or about its token (no conflict may be
+reported). The read step changes, so each change is run three times with
+the code before and three times with the new code, 2 x 48 runs. The four
+changes of the real project are run from scratch with the new code.
+
+**The rule, set before the build.** Step 56 stays if on `eval30/`, with
+doubtful conflicts set aside: the changes that should give no conflict have
+one in fewer of their 24 runs; the planted conflicts are found in no fewer
+of the 24 runs that have one; and the conflicts that nobody planted are
+fewer over all 48 runs.
+
+After the step the limit of check 4 is measured once more with 300, on the
+runs made with the new code: on `eval29/` a higher limit found 3 planted
+conflicts more and doubled the conflicts of the kind that this step is
+about (E38).
 
 Small things that are open:
 

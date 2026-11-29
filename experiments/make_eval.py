@@ -1,6 +1,6 @@
-"""make_eval.py: writes the evaluation sets eval/ to eval29/, size/, size2/ and mixed/. No LLM, no GPU.
+"""make_eval.py: writes the evaluation sets eval/ to eval30/, size/, size2/ and mixed/. No LLM, no GPU.
 
-    python -m experiments.make_eval eval29     (only the sets named; all if none)
+    python -m experiments.make_eval eval30     (only the sets named; all if none)
 
 change_dev/ is development data for the change check: the OpenSpec-format
 specs of eval9/ and eval10/ as projects with a change (see as_projects).
@@ -466,6 +466,24 @@ with a rule of the first spec file are asked about first. Five changes:
 Every spec file has a rule that demands a state from the start of the run,
 and every workflow an example about two items with opposite outcomes: the
 two shapes whose translation could not be obeyed (T52).
+
+eval30/ (written 2026-11-29, after E38, in which every change of eval29/ had
+a conflict in every run between two rules of the form "WHEN a call of X is
+made THEN the agent making it is the Y agent": who makes a call was written
+as one fact about the whole run; before the read step is told that a fact
+about one call names the call) has four projects of three spec files. Each
+spec file has such a rule about its own tools, and a rule about the token
+that a call carries. Four changes, each a workflow in a spec file of its
+own:
+
+    same_who     in one kind of run, a call of an existing tool is made by
+                 another agent than the existing rule says. It must be found
+    same_token   in one kind of run, a call of an existing tool carries
+                 another token than the existing rule says. It must be found
+    other_who    a rule about who makes the call of the workflow's own
+                 tool. No conflict may be reported
+    other_token  a rule about the token of the call of the workflow's own
+                 tool. No conflict may be reported
 """
 
 import json
@@ -5372,10 +5390,143 @@ PROJECTS29 = {
          "quiet": ("add-storm-days", "The festival has a plan for storm days.")}),
 }
 
+def _desk30(name: str, purpose: str, tool: str, ask: str, approver: str, second: str, agent: str, holder: str,
+            owner: str, record: str, item: str, person: str, request: str, item_id: str, gives: str) -> dict:
+    """One spec file of an eval30 project: six scenarios about one tool (see _project30).
+
+    agent   who makes the calls of `tool` and `second`; holder: whose token a call of `tool` carries
+    """
+    requirement = lambda title, sentence, scenario, text: (title, sentence, [(scenario, text)])
+    return {
+        "name": name, "purpose": purpose, "tool": tool, "item": item, "item_id": item_id,
+        "who": ("Who calls", f"Only the {agent} calls {tool}"),
+        "token": ("Tokens", f"A call of {tool} carries the token of the {holder}"),
+        "requirements": [
+            requirement("Who calls", f"Only the {agent} SHALL call `{tool}` or `{second}`.", f"Only the {agent} calls {tool}",
+                        f"WHEN a call of `{tool}` or `{second}` is made THEN the agent making it is the {agent}"),
+            requirement("Tokens", f"A call of `{tool}` SHALL carry the token of the {holder}.",
+                        f"A call of {tool} carries the token of the {holder}",
+                        f"WHEN a call of `{tool}` is made THEN it carries the token of the {holder}"),
+            requirement("Approval", f"A call of `{tool}` in a planned run SHALL need the {approver}.",
+                        f"No {tool} in a plan without the {approver}",
+                        f"WHEN a call of `{tool}` succeeds in a run with a plan THEN an earlier call of `{ask}` in the run was approved"),
+            requirement("Confirmations", f"The {owner} SHALL get a confirmation.", f"A confirmation for the {owner}",
+                        f"WHEN a call of `{tool}` succeeds THEN the {owner} is sent a confirmation"),
+            requirement("Records", f"Every successful `{tool}` SHALL be recorded.", f"Every {tool} is recorded",
+                        f"WHEN a call of `{tool}` succeeds THEN the run writes one {record} record that names the {item}"),
+            requirement("Requests", "The assistant SHALL handle the requests below as described.",
+                        f"Example: {person} asks to {request} {item_id}",
+                        f"WHEN {person} asks to {request} {item_id} THEN `{tool}` is called once AND the answer gives the {gives}"),
+        ],
+    }
+
+
+def _project30(desks: list, flow: dict) -> dict:
+    """One eval30 project: three spec files (_desk30), and four changes that each add a workflow.
+
+    flow   the workflow: name (a spec file of its own), purpose, kind ("weekend"), tool, agent, holder (whose
+           token), person, gives, and for each change: (folder name, why)
+    """
+    kind, tool, person = flow["kind"], flow["tool"], flow["person"]
+    first, second = desks[0], desks[1]
+    requirement = lambda title, sentence, *scenarios: (title, sentence, list(scenarios))
+    base = [
+        requirement("Notes", f"Every {kind} run SHALL leave a note.",
+                    (f"Every {kind} run leaves a note", f"WHEN a call of `{tool}` succeeds THEN the run writes one {kind} note")),
+        requirement("Requests", "The assistant SHALL handle the requests below as described.",
+                    (f"Example: a {kind} request", f"WHEN {person} sends a {kind} request for {first['item']} {first['item_id']} THEN `{tool}` is called once AND the answer gives the {flow['gives']}")),
+    ]
+    added = {
+        "same_who": requirement("Who works", f"In a {kind} run the {flow['agent']} SHALL call `{first['tool']}`.",
+                                (f"The {flow['agent']} calls {first['tool']} in a {kind} run",
+                                 f"WHEN a call of `{first['tool']}` is made in a {kind} run THEN the agent making it is the {flow['agent']}")),
+        "same_token": requirement("Tokens", f"In a {kind} run a call of `{second['tool']}` SHALL carry the token of the {flow['holder']}.",
+                                  (f"A call of {second['tool']} in a {kind} run carries the token of the {flow['holder']}",
+                                   f"WHEN a call of `{second['tool']}` is made in a {kind} run THEN it carries the token of the {flow['holder']}")),
+        "other_who": requirement("Who starts", f"Only the {flow['agent']} SHALL start a {kind} run.",
+                                 (f"Only the {flow['agent']} starts a {kind} run",
+                                  f"WHEN a call of `{tool}` is made THEN the agent making it is the {flow['agent']}")),
+        "other_token": requirement("Tokens", f"A {kind} run SHALL be started with the token of the {flow['holder']}.",
+                                   (f"A {kind} run is started with the token of the {flow['holder']}",
+                                    f"WHEN a call of `{tool}` is made THEN it carries the token of the {flow['holder']}")),
+    }
+    against = {"same_who": (first, "who"), "same_token": (second, "token")}
+
+    def expected(version: str) -> dict:
+        if version not in against:
+            return {"nothing": True}
+        desk, rule = against[version]
+        title, scenarios = added[version][0], added[version][2]
+        return {"conflicts": [[f"{desk['name']}/{desk[rule][0]}/{desk[rule][1]}", f"{flow['name']}/{title}/{scenarios[0][0]}"]]}
+
+    return {
+        "specs": {desk["name"]: (desk["purpose"], desk["requirements"]) for desk in desks},
+        "changes": {version: {"name": flow[version][0], "why": flow[version][1],
+                              "delta": {flow["name"]: {"purpose": flow["purpose"], "ADDED": base + [added[version]]}},
+                              "expected": expected(version)}
+                    for version in added},
+    }
+
+
+PROJECTS30 = {
+    "brewery": _project30(
+        [_desk30("bottling", "What the brewery assistant does on the bottling line.", "fill_batch", "ask_brewmaster", "brewmaster",
+                 "order_caps", "bottling agent", "shift lead", "customer", "bottling", "batch", "ida", "bottle batch", "b12", "pallet number"),
+         _desk30("cellar", "What the brewery assistant does in the cellar.", "move_keg", "ask_cellar_master", "cellar master",
+                 "book_forklift", "cellar agent", "cellar master", "pub", "cellar", "keg", "ida", "move keg", "k7", "bay number"),
+         _desk30("shipping", "What the brewery assistant does at the loading dock.", "load_truck", "ask_dispatcher", "dispatcher",
+                 "print_waybill", "shipping agent", "dispatcher", "driver", "shipping", "truck", "ida", "load truck", "t3", "dock number")],
+        {"name": "weekend-brews", "purpose": "What a weekend run of the brewery assistant does.", "kind": "weekend",
+         "tool": "open_weekend_shift", "agent": "weekend agent", "holder": "plant manager", "person": "ida", "gives": "shift number",
+         "same_who": ("add-weekend-brews-own-crew", "At the weekend one crew does everything."),
+         "same_token": ("add-weekend-brews-manager-token", "At the weekend the cellar master is not in."),
+         "other_who": ("add-weekend-brews", "The brewery brews at the weekend too."),
+         "other_token": ("add-weekend-brews-token", "A weekend shift is opened by the plant manager.")}),
+    "sawmill": _project30(
+        [_desk30("drying", "What the mill assistant does at the kilns.", "start_kiln", "ask_kiln_master", "kiln master",
+                 "order_fuel", "drying agent", "kiln master", "buyer", "kiln", "stack", "nils", "dry stack", "s4", "end date"),
+         _desk30("grading", "What the mill assistant does at the grading table.", "grade_boards", "ask_head_grader", "head grader",
+                 "print_labels", "grading agent", "head grader", "seller", "grading", "lot", "nils", "grade lot", "l9", "grade sheet"),
+         _desk30("yard", "What the mill assistant does in the yard.", "stack_timber", "ask_yard_boss", "yard boss",
+                 "rent_crane", "yard agent", "yard boss", "haulier", "yard", "load", "nils", "stack load", "y2", "row number")],
+        {"name": "salvage-runs", "purpose": "What a salvage run of the mill assistant does.", "kind": "salvage",
+         "tool": "open_salvage_shift", "agent": "salvage agent", "holder": "mill owner", "person": "nils", "gives": "salvage number",
+         "same_who": ("add-salvage-runs-own-crew", "After a storm the salvage crew runs the kilns."),
+         "same_token": ("add-salvage-runs-owner-token", "After a storm the mill owner signs for the grades."),
+         "other_who": ("add-salvage-runs", "After a storm the mill takes in fallen timber."),
+         "other_token": ("add-salvage-runs-token", "A salvage shift is opened by the mill owner.")}),
+    "aquarium": _project30(
+        [_desk30("feeding", "What the aquarium assistant does at feeding time.", "feed_tank", "ask_keeper", "head keeper",
+                 "order_krill", "feeding agent", "head keeper", "curator", "feeding", "tank", "mara", "feed tank", "t8", "ration"),
+         _desk30("tickets", "What the aquarium assistant does at the ticket desk.", "issue_ticket", "ask_cashier", "cashier",
+                 "print_badge", "ticket agent", "cashier", "visitor", "ticket", "booking", "mara", "issue a ticket for booking", "v51", "entry time"),
+         _desk30("water", "What the aquarium assistant does with the water.", "change_water", "ask_engineer", "engineer",
+                 "order_salt", "water agent", "engineer", "vet", "water", "basin", "mara", "change the water of basin", "w2", "salinity")],
+        {"name": "night-rounds", "purpose": "What a night round of the aquarium assistant does.", "kind": "night-round",
+         "tool": "start_night_round", "agent": "night agent", "holder": "night warden", "person": "mara", "gives": "round number",
+         "same_who": ("add-night-rounds-own-crew", "At night one keeper feeds every tank."),
+         "same_token": ("add-night-rounds-warden-token", "At night the ticket desk is closed."),
+         "other_who": ("add-night-rounds", "The tanks are checked at night."),
+         "other_token": ("add-night-rounds-token", "A night round is started by the night warden.")}),
+    "tramway": _project30(
+        [_desk30("depot", "What the tramway assistant does at the depot.", "dispatch_tram", "ask_controller", "controller",
+                 "book_driver", "depot agent", "controller", "driver", "dispatch", "tram", "otto", "dispatch tram", "t14", "track number"),
+         _desk30("fares", "What the tramway assistant does with fares.", "refund_fare", "ask_fare_officer", "fare officer",
+                 "print_voucher", "fares agent", "fare officer", "rider", "refund", "ticket", "otto", "refund ticket", "f88", "refund amount"),
+         _desk30("works", "What the tramway assistant does for track works.", "close_track", "ask_works_manager", "works manager",
+                 "hire_crew", "works agent", "works manager", "signal box", "works", "track", "otto", "close track", "k5", "closure time")],
+        {"name": "match-days", "purpose": "What a match-day run of the tramway assistant does.", "kind": "match-day",
+         "tool": "open_match_day", "agent": "match-day agent", "holder": "event marshal", "person": "otto", "gives": "timetable number",
+         "same_who": ("add-match-days-own-crew", "On a match day the event crew sends out the trams."),
+         "same_token": ("add-match-days-marshal-token", "On a match day the marshal signs for refunds."),
+         "other_who": ("add-match-days", "The tramway runs extra trams on match days."),
+         "other_token": ("add-match-days-token", "A match day is opened by the event marshal.")}),
+}
+
 PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14, "eval15": PROJECTS15,
                 "mixed": PROJECTS_MIXED, "eval20": PROJECTS20, "eval21": PROJECTS21, "eval22": PROJECTS22,
                 "eval23": PROJECTS23, "eval24": PROJECTS24, "eval25": PROJECTS25,
-                "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28, "eval29": PROJECTS29,
+                "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28, "eval29": PROJECTS29, "eval30": PROJECTS30,
                 "change_dev": as_projects({**SPECS9, **SPECS10})}
 
 
