@@ -798,6 +798,10 @@ finding says how many of the three found it:
 > **3. Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention**
 
 In the evaluation, the findings that most symbol sets agreed on were never wrong.
+A finding of one symbol set can still be right: on a later set, a quarter of
+the planted conflicts had one symbol set of three (E41). So the count orders
+the findings, and none is dropped for it. A large project that is checked in
+parts (5.2) can have several symbol sets too.
 
 ### 3.5 Recap
 
@@ -2147,7 +2151,7 @@ experiments/
                     real4 and real5 (21 more real changes, each also with a planted conflict),
                     eval19 (six specs with conditions that exclude each other),
                     and for the change check eval11, eval13, eval14, eval15, mixed (one larger project),
-                    eval20 to eval30 (forty-three projects about an assistant that calls tools)
+                    eval20 to eval31 (forty-seven projects about an assistant that calls tools)
                     and change_dev (old specs as projects)
   results/          every experiment: the raw data (.json) and its tables (.md)
   examples/         saved runs that the documents quote

@@ -553,6 +553,26 @@ cannot be built, for four reasons.
   16, 16 and 14 of 24 in the three runs; nothing else has more than 2.
 - **The lesson.** For a large spec, trust what comes back, not what shows
   up once. The count of parts is the tool's way of saying so (T51).
+- **What we did next.** The whole project can now be read twice, and a
+  finding says whether both times found it.
+- **The result on the real project.** One time gives 7 contradictions, the
+  other 9. Both have 3: the two real reasons, and one false one. On the
+  three changes that can be built, the false contradictions go from 4 and
+  6 to 1 (T67).
+- **The result on our own test set, which is not what we wanted.** We had
+  set a rule: "found by at least two of three readings" must find no fewer
+  planted contradictions than one reading. It found 12 of 16, where one
+  reading found 14 (E41). An example that breaks a rule is found by a
+  reading about half of the time, so two readings rarely agree on it. And
+  the extra readings, which are told to pick other names, are worse than
+  the first.
+- **So what the count is for.** It orders a report: what every reading
+  found comes first. Nothing is dropped for a low count. A mistake that
+  the model makes every time comes back every time: on real OpenSpec
+  changes read twice, half of the false contradictions are in both
+  readings (T65).
+- **Still open.** Reading the extra times exactly as the first time was
+  not tried.
 
 ### 35. An example that seems to break a rule, and does not
 
@@ -752,6 +772,7 @@ cannot be built, for four reasons.
 | Can one call carry two tokens? | the words do not say; half of the answers say yes (entry 39) |
 | What an example says gets a name of its own | "the call succeeds once for h8" is not "the call succeeds" to the solver: entry 35 |
 | The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions (entry 38) |
+| Reading the specs several times does not vote a finding in or out | a planted contradiction can be found by one reading of three; a false one can be found by all (entry 34) |
 | Which of two explanations of a contradiction is named is the solver's choice | it depends on what the solver was asked before: entry 40 |
 | There is no time in the logic | "then", "after" and "until" are not modelled |
 | "Delete" against "keep for N years" | entry 10 |
