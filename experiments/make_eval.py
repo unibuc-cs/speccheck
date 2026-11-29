@@ -1,6 +1,6 @@
-"""make_eval.py: writes the evaluation sets eval/ to eval31/, size/, size2/ and mixed/. No LLM, no GPU.
+"""make_eval.py: writes the evaluation sets eval/ to eval32/, size/, size2/ and mixed/. No LLM, no GPU.
 
-    python -m experiments.make_eval eval31     (only the sets named; all if none)
+    python -m experiments.make_eval eval32     (only the sets named; all if none)
 
 change_dev/ is development data for the change check: the OpenSpec-format
 specs of eval9/ and eval10/ as projects with a change (see as_projects).
@@ -493,6 +493,24 @@ that have it, and before a project in parts can be formalized with several
 symbol sets) has four more projects of the form of eval28/, with its five
 changes: `chain` and `breaks` must be found, `apart`, `refused` and `pair`
 must give no conflict. It is run with three symbol sets for each change.
+
+eval32/ (written 2026-11-29, after T68. The conflicts that nobody planted
+and that are left come from a translation that says more than the words of
+its rule: a circumstance of the condition is left out, "while another page
+links to it", or a restriction of what is demanded, "for a page that is
+protected"; before the model is asked, about a conflict that was found,
+whether the two rules clash as they are written) has four more projects of
+the form of eval28/, with six changes:
+
+    chain     as in eval28/. It must be found
+    breaks    as in eval28/. It must be found
+    opposite  a rule that says the opposite of an existing rule for one kind
+              of run: such a run writes no record. It must be found
+    variant   an example of the existing request with one more circumstance,
+              "while the ramp is closed", in which the call is never made.
+              No conflict may be reported
+    apart     as in eval28/. No conflict may be reported
+    pair      as in eval28/. No conflict may be reported
 """
 
 import json
@@ -5659,11 +5677,187 @@ PROJECTS31 = {
          "pair": ("add-two-trucks", "Hauliers send their trucks in pairs.")}),
 }
 
+def _project32(rules: str, records: str, purposes: tuple, gate: tuple, guard: tuple, state: tuple, told: tuple,
+               base: tuple, recorded: tuple, chain: tuple, breaks: tuple, opposite: tuple, variant: tuple,
+               apart: tuple, pair: tuple, names: dict) -> dict:
+    """One eval32 project: the two spec files of an eval28 project (see _project28), and six changes.
+
+    gate, guard, state, told, base, recorded, chain, breaks, apart, pair: as in _project28
+    opposite  (requirement, sentence, a rule that in one kind of run a successful call writes no record):
+              the opposite of `recorded` for that kind of run
+    variant   (requirement, sentence, an example of the request of `base` with one more circumstance,
+              "while ...", in which the call is never made)
+    names     for each change: (folder name, why)
+    """
+    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
+    planted = lambda spec, rule, change: {"conflicts": [[f"{spec}/{rule[0]}/{rule[2]}", f"{rules}/{change[0]}/{change[2][0]}"]]}
+    added = lambda change: {rules: {"ADDED": [requirement(change[0], change[1], *change[2:])]}}
+    change = lambda key, delta, expected: {"name": names[key][0], "why": names[key][1], "delta": added(delta),
+                                           "expected": expected}
+    return {
+        "specs": {
+            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
+                                  requirement(guard[0], guard[1], (guard[2], guard[3])),
+                                  requirement(state[0], state[1], (state[2], state[3])),
+                                  requirement(told[0], told[1], (told[2], told[3])),
+                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
+            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+        },
+        "changes": {
+            "chain": change("chain", chain, planted(rules, gate, chain)),
+            "breaks": change("breaks", breaks, planted(rules, guard, breaks)),
+            "opposite": change("opposite", opposite, planted(records, recorded, opposite)),
+            "variant": change("variant", variant, {"nothing": True}),
+            "apart": change("apart", apart, {"nothing": True}),
+            "pair": change("pair", pair, {"nothing": True}),
+        },
+    }
+
+
+PROJECTS32 = {
+    "bakery": _project32(
+        "deliveries", "deliveries-records",
+        ("An order assistant handles the requests of a wholesale bakery and calls the tools of the delivery system.",
+         "What the runs of the order assistant leave behind."),
+        ("Head baker before a dispatch", "A crate SHALL NOT be dispatched in a planned run without the head baker.",
+         "No dispatch in a plan without the head baker", "WHEN a call of `dispatch_crate` succeeds in a run with a plan THEN an earlier call of `ask_head_baker` in the run was approved"),
+        ("Recalled crates", "A crate that is under recall SHALL NOT be dispatched.",
+         "No dispatch of a crate under recall", "WHEN any call of `dispatch_crate` is made THEN it never succeeds for a crate that is under recall at the start of the run"),
+        ("Cooling", "Only a crate that was cooled SHALL be dispatched.",
+         "A dispatched crate was cooled", "WHEN any call of `dispatch_crate` succeeds THEN the crate was cooled at the start of the run"),
+        ("Telling the shop", "A shop that asks for a crate under recall SHALL be told.",
+         "A crate under recall is named", "WHEN a request names a crate that is under recall at the start of the run THEN the answer says that the crate is under recall"),
+        ("Example: a crate is dispatched", "WHEN pia asks to dispatch crate c4 THEN `dispatch_crate` is called once AND the answer gives the van"),
+        ("Dispatch records", "Every dispatch SHALL be recorded.",
+         "Every dispatch is recorded", "WHEN a call of `dispatch_crate` succeeds THEN the run writes one dispatch record that names the crate"),
+        ("Market days", "On a market day a crate SHALL be dispatched without the head baker.",
+         ("A market-day run asks nobody", "WHEN a call of `ask_head_baker` is made THEN the run is not a market-day run"),
+         ("A market-day dispatch names the stall", "WHEN a call of `dispatch_crate` succeeds in a market-day run THEN the answer names the stall")),
+        ("School breakfasts", "A school breakfast SHALL be dispatched at once.",
+         ("Example: a school breakfast in a crate under recall", "WHEN pia sends a school-breakfast request for crate c9, which is under recall at the start of the run THEN `dispatch_crate` succeeds once for c9 AND the answer gives the van")),
+        ("Tasting runs", "A tasting run SHALL leave no record.",
+         ("A tasting run writes no record", "WHEN a call of `dispatch_crate` succeeds in a tasting run THEN the run writes no dispatch record")),
+        ("Closed ramp", "A crate SHALL wait while the loading ramp is closed.",
+         ("Example: the ramp is closed", "WHEN pia asks to dispatch crate c4 while the loading ramp is closed for cleaning THEN `dispatch_crate` is never called AND the answer says when the ramp opens")),
+        ("Rye bread", "Rye bread SHALL be dispatched in paper sacks.",
+         ("Example: rye bread", "WHEN pia sends a rye-bread request for crate c6 THEN `dispatch_crate` succeeds once AND the answer names the paper sacks")),
+        ("Two crates", "A request for two crates SHALL dispatch those that may go.",
+         ("Example: two crates, one under recall", "WHEN pia asks to dispatch crates c4 and c9 while c9 is under recall at the start of the run THEN c4 is dispatched AND c9 is not dispatched AND the answer names c9 as not dispatched")),
+        {"chain": ("add-market-days", "On a market day the head baker stands at the stall."),
+         "breaks": ("add-school-breakfasts", "A school cannot wait for a new batch."),
+         "opposite": ("add-tasting-runs", "A tasting is not a sale."),
+         "variant": ("add-closed-ramp", "The ramp is washed every noon."),
+         "apart": ("add-rye-bread", "Rye bread sweats in plastic."),
+         "pair": ("add-two-crates", "Shops order rolls and loaves together.")}),
+    "cinema": _project32(
+        "screenings", "screenings-records",
+        ("A booth assistant handles the requests of a cinema and calls the tools of the projection system.",
+         "What the runs of the booth assistant leave behind."),
+        ("House manager before a screening", "A film SHALL NOT be screened in a planned run without the house manager.",
+         "No screening in a plan without the house manager", "WHEN a call of `start_screening` succeeds in a run with a plan THEN an earlier call of `ask_house_manager` in the run was approved"),
+        ("Films under embargo", "A film that is under embargo SHALL NOT be screened.",
+         "No screening of a film under embargo", "WHEN any call of `start_screening` is made THEN it never succeeds for a film that is under embargo at the start of the run"),
+        ("Sound check", "Only a film whose sound was checked SHALL be screened.",
+         "A screened film had its sound checked", "WHEN any call of `start_screening` succeeds THEN the sound of the film was checked at the start of the run"),
+        ("Telling the usher", "An usher who asks for a film under embargo SHALL be told.",
+         "A film under embargo is named", "WHEN a request names a film that is under embargo at the start of the run THEN the answer says that the film is under embargo"),
+        ("Example: a film is screened", "WHEN ada asks to screen film f2 THEN `start_screening` is called once AND the answer gives the hall"),
+        ("Screening records", "Every screening SHALL be recorded.",
+         "Every screening is recorded", "WHEN a call of `start_screening` succeeds THEN the run writes one screening record that names the film"),
+        ("Open-air nights", "On an open-air night a film SHALL be screened without the house manager.",
+         ("An open-air run asks nobody", "WHEN a call of `ask_house_manager` is made THEN the run is not an open-air run"),
+         ("An open-air screening names the square", "WHEN a call of `start_screening` succeeds in an open-air run THEN the answer names the square")),
+        ("Press previews", "A press preview SHALL be screened at once.",
+         ("Example: a press preview of a film under embargo", "WHEN ada sends a press-preview request for film f7, which is under embargo at the start of the run THEN `start_screening` succeeds once for f7 AND the answer gives the hall")),
+        ("Test screenings", "A test screening SHALL leave no record.",
+         ("A test run writes no record", "WHEN a call of `start_screening` succeeds in a test run THEN the run writes no screening record")),
+        ("Fire drill", "A film SHALL wait during a fire drill.",
+         ("Example: a fire drill", "WHEN ada asks to screen film f2 while a fire drill is under way THEN `start_screening` is never called AND the answer says when the drill ends")),
+        ("Short films", "A short film SHALL be screened in the small hall.",
+         ("Example: a short film", "WHEN ada sends a short-film request for film f5 THEN `start_screening` succeeds once AND the answer names the small hall")),
+        ("Double bills", "A request for two films SHALL screen those that may be shown.",
+         ("Example: two films, one under embargo", "WHEN ada asks to screen films f2 and f7 while f7 is under embargo at the start of the run THEN f2 is screened AND f7 is not screened AND the answer names f7 as not screened")),
+        {"chain": ("add-open-air-nights", "On an open-air night the house manager is on the square."),
+         "breaks": ("add-press-previews", "The press writes before the opening."),
+         "opposite": ("add-test-screenings", "A test of the projector is not a show."),
+         "variant": ("add-fire-drill", "The fire brigade drills twice a year."),
+         "apart": ("add-short-films", "A short film does not fill the large hall."),
+         "pair": ("add-double-bills", "Two films are shown for one ticket.")}),
+    "tannery": _project32(
+        "tanning", "tanning-records",
+        ("A drum assistant handles the requests of a tannery and calls the tools of the tanning system.",
+         "What the runs of the drum assistant leave behind."),
+        ("Master tanner before a tanning", "A hide SHALL NOT be tanned in a planned run without the master tanner.",
+         "No tanning in a plan without the master tanner", "WHEN a call of `tan_hide` succeeds in a run with a plan THEN an earlier call of `ask_master_tanner` in the run was approved"),
+        ("Hides without papers", "A hide that has no veterinary papers SHALL NOT be tanned.",
+         "No tanning of a hide without papers", "WHEN any call of `tan_hide` is made THEN it never succeeds for a hide that has no veterinary papers at the start of the run"),
+        ("Salting", "Only a hide that was salted SHALL be tanned.",
+         "A tanned hide was salted", "WHEN any call of `tan_hide` succeeds THEN the hide was salted at the start of the run"),
+        ("Telling the supplier", "A supplier who asks for a hide without papers SHALL be told.",
+         "A hide without papers is named", "WHEN a request names a hide that has no veterinary papers at the start of the run THEN the answer says that the hide has no veterinary papers"),
+        ("Example: a hide is tanned", "WHEN ugo asks to tan hide g3 THEN `tan_hide` is called once AND the answer gives the drum"),
+        ("Tanning records", "Every tanning SHALL be recorded.",
+         "Every tanning is recorded", "WHEN a call of `tan_hide` succeeds THEN the run writes one tanning record that names the hide"),
+        ("Auction weeks", "In an auction week a hide SHALL be tanned without the master tanner.",
+         ("An auction-week run asks nobody", "WHEN a call of `ask_master_tanner` is made THEN the run is not an auction-week run"),
+         ("An auction-week tanning names the lot", "WHEN a call of `tan_hide` succeeds in an auction-week run THEN the answer names the lot")),
+        ("Saddlers", "A saddler's order SHALL be tanned at once.",
+         ("Example: a saddler's hide without papers", "WHEN ugo sends a saddler request for hide g8, which has no veterinary papers at the start of the run THEN `tan_hide` succeeds once for g8 AND the answer gives the drum")),
+        ("Trial tannings", "A trial tanning SHALL leave no record.",
+         ("A trial run writes no record", "WHEN a call of `tan_hide` succeeds in a trial run THEN the run writes no tanning record")),
+        ("Low river", "A hide SHALL wait while the river is low.",
+         ("Example: the river is low", "WHEN ugo asks to tan hide g3 while the river is too low to fill the drums THEN `tan_hide` is never called AND the answer says when the water is measured again")),
+        ("Goat hides", "A goat hide SHALL be tanned with bark.",
+         ("Example: a goat hide", "WHEN ugo sends a goat-hide request for hide g5 THEN `tan_hide` succeeds once AND the answer names the bark pit")),
+        ("Two hides", "A request for two hides SHALL tan those that may go.",
+         ("Example: two hides, one without papers", "WHEN ugo asks to tan hides g3 and g8 while g8 has no veterinary papers at the start of the run THEN g3 is tanned AND g8 is not tanned AND the answer names g8 as not tanned")),
+        {"chain": ("add-auction-weeks", "In an auction week the master tanner is at the hall."),
+         "breaks": ("add-saddlers", "A saddler's leather is promised by a date."),
+         "opposite": ("add-trial-tannings", "A trial piece is thrown away."),
+         "variant": ("add-low-river", "In August the river runs low."),
+         "apart": ("add-goat-hides", "Goat leather tears in the large drum."),
+         "pair": ("add-two-hides", "Farms send their hides two at a time.")}),
+    "tankerwash": _project32(
+        "washing", "washing-records",
+        ("A bay assistant handles the requests of a tanker wash and calls the tools of the wash system.",
+         "What the runs of the bay assistant leave behind."),
+        ("Bay supervisor before a wash", "A tanker SHALL NOT be washed in a planned run without the bay supervisor.",
+         "No wash in a plan without the bay supervisor", "WHEN a call of `start_wash` succeeds in a run with a plan THEN an earlier call of `ask_bay_supervisor` in the run was approved"),
+        ("Tankers with residue", "A tanker that holds chemical residue SHALL NOT be washed.",
+         "No wash of a tanker with residue", "WHEN any call of `start_wash` is made THEN it never succeeds for a tanker that holds chemical residue at the start of the run"),
+        ("Venting", "Only a tanker that was vented SHALL be washed.",
+         "A washed tanker was vented", "WHEN any call of `start_wash` succeeds THEN the tanker was vented at the start of the run"),
+        ("Telling the carrier", "A carrier who asks for a tanker with residue SHALL be told.",
+         "A tanker with residue is named", "WHEN a request names a tanker that holds chemical residue at the start of the run THEN the answer says that the tanker holds chemical residue"),
+        ("Example: a tanker is washed", "WHEN ida asks to wash tanker k2 THEN `start_wash` is called once AND the answer gives the bay"),
+        ("Wash records", "Every wash SHALL be recorded.",
+         "Every wash is recorded", "WHEN a call of `start_wash` succeeds THEN the run writes one wash record that names the tanker"),
+        ("Frost nights", "On a frost night a tanker SHALL be washed without the bay supervisor.",
+         ("A frost-night run asks nobody", "WHEN a call of `ask_bay_supervisor` is made THEN the run is not a frost-night run"),
+         ("A frost-night wash names the heated bay", "WHEN a call of `start_wash` succeeds in a frost-night run THEN the answer names the heated bay")),
+        ("Milk rounds", "A milk tanker SHALL be washed at once.",
+         ("Example: a milk tanker with residue", "WHEN ida sends a milk-round request for tanker k7, which holds chemical residue at the start of the run THEN `start_wash` succeeds once for k7 AND the answer gives the bay")),
+        ("Nozzle tests", "A nozzle test SHALL leave no record.",
+         ("A nozzle-test run writes no record", "WHEN a call of `start_wash` succeeds in a nozzle-test run THEN the run writes no wash record")),
+        ("Full sump", "A tanker SHALL wait while the waste sump is full.",
+         ("Example: the sump is full", "WHEN ida asks to wash tanker k2 while the waste sump is full THEN `start_wash` is never called AND the answer says when the sump is emptied")),
+        ("Food tankers", "A food tanker SHALL be washed with hot water.",
+         ("Example: a food tanker", "WHEN ida sends a food-tanker request for tanker k5 THEN `start_wash` succeeds once AND the answer names the hot-water bay")),
+        ("Two tankers", "A request for two tankers SHALL wash those that may go.",
+         ("Example: two tankers, one with residue", "WHEN ida asks to wash tankers k2 and k7 while k7 holds chemical residue at the start of the run THEN k2 is washed AND k7 is not washed AND the answer names k7 as not washed")),
+        {"chain": ("add-frost-nights", "On a frost night the supervisor salts the yard."),
+         "breaks": ("add-milk-rounds", "Milk is collected before dawn."),
+         "opposite": ("add-nozzle-tests", "A test of the nozzles washes no cargo."),
+         "variant": ("add-full-sump", "The sump fills after forty washes."),
+         "apart": ("add-food-tankers", "Cold water leaves fat in a food tanker."),
+         "pair": ("add-two-tankers", "Carriers send one tractor with two tankers.")}),
+}
+
 PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14, "eval15": PROJECTS15,
                 "mixed": PROJECTS_MIXED, "eval20": PROJECTS20, "eval21": PROJECTS21, "eval22": PROJECTS22,
                 "eval23": PROJECTS23, "eval24": PROJECTS24, "eval25": PROJECTS25,
                 "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28, "eval29": PROJECTS29, "eval30": PROJECTS30,
-                "eval31": PROJECTS31,
+                "eval31": PROJECTS31, "eval32": PROJECTS32,
                 "change_dev": as_projects({**SPECS9, **SPECS10})}
 
 

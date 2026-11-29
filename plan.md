@@ -162,6 +162,13 @@ this order. The first is new, from the real project of an agent system
      the other 9 (T67). The symbol sets after the first are read at a
      higher temperature and are worse (17 of 24 planted conflicts, where
      21); reading them as the first was not tried;
+   - **a translation that says more than the words of its rule** is what
+     the conflicts that nobody planted come from now (T52, T66, E41, T67):
+     "it never succeeds for a vehicle that is flagged" written as "it
+     never succeeds", or an example "... while another page links to it"
+     with the condition of the example before it. Planned as step 58
+     (2.15): the model is asked, about two rules that the solver finds to
+     clash, whether they clash as they are written.
 
 1. **A larger evaluation** (G4): another main model, the second reader on
    more sets, specs we did not write, and results counted per planted
@@ -1204,6 +1211,63 @@ fails its rule is not kept, not as an option either, because its code
 still has to be read and maintained. The tool is as before the step
 (`--symbol-sets` for one document, not for a project in parts); the code
 of the step is in commit f52e12d. `eval31/` is development data now.
+
+### 2.15 Step 58: do two rules that clash say so in their own words? (plan; `eval32/` is written)
+
+**The problem.** Every check so far sets formulas against formulas. A
+formula can say more than the words of its rule, and the conflicts that
+nobody planted and that are left come from that (T52, T66, E41, T67):
+
+```
+R2   "WHEN any call of `board_vehicle` is made THEN it never succeeds for a vehicle that is flagged by customs at the start of the run"
+     in some runs written as    call_board_vehicle => (not board_vehicle_succeeded)       "for a vehicle that is flagged" is gone
+R6   "WHEN lena asks to board vehicles v4 and v9 while v9 is flagged by customs ... THEN v4 is boarded AND v9 is not boarded ..."
+     so R2 and R6 clash: v4 is boarded, and no boarding succeeds
+```
+
+The other shape is a circumstance of a condition: an example "... while
+another page links to it" written with the condition of the example before
+it, which has the opposite outcome. On the real project such a conflict is
+in both of two formalizations (T67).
+
+**The change.** Step 6 gets one more check, the eighth. For two rules that
+cannot both be obeyed where both apply, the model gets the words of the two
+rules and is asked whether they clash as they are written: is there a case
+that fits both conditions, with every circumstance, in which what the two
+demand, with every restriction, cannot both be done? If more than half of
+eight answers say that a circumstance or a restriction of the words keeps
+the two apart, the conflict of exactly these two rules is kept and marked
+as doubtful, as check 7 marks it. No fact comes of the answers.
+
+Two forms of the question are tried on saved runs before the freeze (T69),
+as the form of check 6 was chosen (T39): one about a rule at a time, with
+the situation that the solver found; and one with the words of the two
+rules alone. The one that marks more of the conflicts that nobody planted,
+and no planted one, is built.
+
+**How it is tested.**
+
+- Before the freeze: the conflicts that are not doubtful in the saved runs
+  of the sets about an agent, of the real OpenSpec changes with a planted
+  conflict (`real4/`, `real5/`) and of the two formalizations of the real
+  project, each with a known answer: planted, or not.
+- Held out: `eval32/` (make_eval.py), four projects of the form of
+  `eval28/` with six changes: three that must be found (a chain, an example
+  that breaks a rule, a rule that says the opposite of an existing one for
+  one kind of run) and three that must give no conflict (two examples next
+  to a rule with a restriction, and an example with one more circumstance,
+  "while the ramp is closed", in which the call is never made). Each
+  change is run five times with the code before, 120 runs; the question is
+  asked on these runs, and they are scored without and with the mark.
+- The real project, which is no held-out test: asked on the saved parts of
+  its two formalizations.
+
+**The rule, set before the build.** Step 58 stays if on `eval32/`, with
+doubtful conflicts set aside: of the planted conflicts that are found
+without the mark, the mark doubts at most one in twenty; and of the
+conflicts that nobody planted, it doubts more than half. If the runs have
+no such conflict, the step has shown no gain. A step that does not meet
+its rule is taken out (the user, 2026-11-29).
 
 Small things that are open:
 
@@ -2767,6 +2831,9 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
+- [~] **Step 58 — do two rules that clash say so in their own words?**
+      (2.15): `eval32/` is written; the form of the question is chosen on
+      saved runs next
 - [x] **Step 57 — with how many symbol sets a finding was found, in a
       project in parts too** (2.14): **tried and taken out.** `eval31/`
       first. Counted on saved runs before (T64, T65) and tried on
