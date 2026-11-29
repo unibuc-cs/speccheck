@@ -437,6 +437,23 @@ translation like this one demands nothing.
    symbol only if such a translation uses it. So a second read that helps
    no rule changes nothing.
 
+The same is done for a rule whose translation can never be obeyed. Without
+a symbol for what a rule demands, the model sometimes writes the demand as
+`false`, or uses one symbol for two things:
+
+```
+"WHEN a call of `declare_storm_day` is made THEN the agent making it is the safety agent"
+first    declare_storm_day_made => false
+again    declare_storm_day_made => (= declare_storm_day_agent declare_storm_day_agent_safety_agent)
+```
+
+The first line says that the tool is never called, and every rule that
+makes it called clashes with it. Z3 finds such a translation: the condition
+can hold, and the condition and the demand cannot hold together. The rule
+is not rejected for it, because some rules are right that way ("it is never
+made in an emergency run"). It goes through steps 2 to 4 above, and keeps
+its first translation unless the new one is accepted and can be obeyed.
+
 The three ways together, as a diagram:
 
 ```mermaid
@@ -1797,6 +1814,32 @@ had been found only through the condition of a third rule; it is reported
 as doubtful now. We keep the change: seven false conflicts fewer, for one
 that is now doubtful.
 
+Two more changes were tested on three larger projects (`eval29`: 38 or 39
+rules in a document, as a part of the real project has):
+
+| | Before | A higher limit for the question about a chain | And the second read of 3.1 |
+|---|---|---|---|
+| planted conflicts found | 33 of 36 | 33 of 36 | 35 of 36 |
+| questions about a chain: asked, left out | 1,365, 828 | 2,165, 10 | 2,448, 0 |
+| rules in the checks whose translation can never be obeyed | 5 | 5 | 2 |
+
+- The question about a chain stopped at 40 for a document. On the real
+  project that left out one question in three, by the place of a rule in
+  the document. It is asked up to 200 times now. On this test that gains
+  no planted conflict: the pairs with a rule of the change are asked
+  first, and what we planted was among the first 40. It adds two conflicts
+  that nobody planted. The rule we had set before the build is not met;
+  the limit is kept because it was asked for.
+- The question about two outcomes still stops at 40 pairs. Asked of up to
+  300 on the real project, it added 5 conflicts, 4 of them on a change
+  that can be built. On this test it finds the 3 planted conflicts that
+  are missed, and doubles the conflicts that nobody planted.
+- 9 rules had a translation that can never be obeyed, and 7 took a new one
+  from the second read.
+- Every change of this set has a conflict about it in every run: two rules
+  of the form "the agent making it is the X agent", which we wrote into
+  every spec file (6.4).
+
 **A real project of an agent system** (5.2):
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents). It has 33 spec
 files with 465 scenarios, and four open changes that each add a workflow.
@@ -1809,39 +1852,43 @@ application:
 
 | Change | Conflicts, not doubtful | Among the rules of the change, with the parts that found each | With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful |
 |---|---|---|---|---|---|
-| cannot be built | 5 | 3: in 14, 1 and 1 of 24 parts | 2 | 0 | 17 |
-| can be built | 2 | 1: in 2 of 24 parts | 1 | 0 | 30 |
-| can be built | 4 | 4: each in 1 of 23 parts | 0 | 2 | 26 |
-| can be built | 1 | 0 | 1 | 1 | 17 |
+| cannot be built | 5 | 2: in 17 and 1 of 24 parts | 3 | 0 | 14 |
+| can be built | 2 | 1: in 1 of 24 parts | 1 | 0 | 23 |
+| can be built | 2 | 2: in 2 and 1 of 23 parts | 0 | 0 | 33 |
+| can be built | 1 | 1: in 2 of 24 parts | 0 | 1 | 10 |
 
-- The conflict found in 14 parts is the first of the authors' four reasons,
+- The conflict found in 17 parts is the first of the authors' four reasons,
   two rules of the change that contradict each other. The report explains
   it correctly and says that the system cannot be built as written.
 - A second reason is in that report since the question about a chain
   (5.1). A run of the new workflow takes a page down in a plan; an existing
   rule says that what goes down in a plan was approved; the change says
-  that such a run asks nobody. It is one of the 2 conflicts with a rule of
+  that such a run asks nobody. It is one of the 3 conflicts with a rule of
   another spec file.
-- This is the third time the project was formalized. The two runs before
-  it, with the same checks, have 6, 4, 2 and 1 conflicts, and 5, 2, 1 and
-  1: 13 and 9 in all, where this run has 12. Two findings are in all
-  three, the two reasons above. So half of what one report shows is not in
-  the next one.
-- The third change had 6 conflicts, each in 1 of its 23 parts, and we read
-  them. 2 set an example against a rule in a situation that the example
-  does not describe; the second question about an example marks them now.
-  2 of the 4 that are left hold under one reading of an ambiguous rule,
-  and the report says so. The other 2 rest on a rule whose demand the
-  model wrote as `false` (6.4).
+- This is the fourth time the project was formalized. The three runs
+  before it have 13, 9 and 12 conflicts in all, and this one 10. Two
+  findings are in all four, the two reasons above. So half of what one
+  report shows is not in the next one.
+- The third change had 6 conflicts three runs ago, each in 1 of its 23
+  parts, and we read them. 2 set an example against a rule in a situation
+  that the example does not describe; the second question about an example
+  marks those. 2 rested on a rule whose demand the model had written as
+  `false`; in this run that rule has a symbol for what it demands in every
+  part. The change has 2 conflicts now.
+- 66 rules of this run had a translation that can never be obeyed and were
+  read again; 42 took a new one (3.1).
 - The number of conflicts does not tell the four changes apart. The number
-  of parts does: nothing else is found in more than 2, in any of the three
+  of parts does: nothing else is found in more than 2, in any of the four
   runs.
+- One conflict looks like the authors' third reason and is not: two rules
+  about who makes a call, where "the agent making it" is one fact about
+  the whole run (6.4).
 - The 9 spec files of the project's test harness add more conflicts of that
   kind, which is what `--against` is for.
 - The other two reasons are not found. One needs rules of three spec files,
   and one is arithmetic over the steps of a run.
-- The doubtful conflicts, 17 to 30 for a change, are all marked for an
-  example. They are in the report, after the others.
+- The doubtful conflicts, 10 to 33 for a change, are in the report, after
+  the others.
 
 ### 6.3 The goals
 
@@ -1852,7 +1899,7 @@ The project has five goals. This is where each one stands:
 | G1: a minimal working prototype of Kiro's formal analysis | done |
 | G2: it works on any spec, in any format | done for the prototype: 2 formats, 63 small specs, two long ones, and changes checked against existing specs, removals included (part 5). Specs about the runs of an agent have options of their own, and a project of 479 scenarios is checked in parts (5.1, 5.2) |
 | G3: code and documents a person can read | done for the current state |
-| G4: research for a paper, on the local model | well under way: 29 tests on specs the design had not seen, four of them on changes of a real project. Still one main model, one real OpenSpec project and one real project of an agent system |
+| G4: research for a paper, on the local model | well under way: 31 tests on specs the design had not seen, four of them on changes of a real project. Still one main model, one real OpenSpec project and one real project of an agent system |
 | G5: only the formal part | done: an LLM review of the text was built, measured, and switched off |
 
 ### 6.4 What does not work yet
@@ -1870,15 +1917,16 @@ The project has five goals. This is where each one stands:
 | with a whole run as the situation, the question about two outcomes is asked of many more pairs | also of two rules about two unrelated happenings, and a wrong answer gives a conflict between the two. Since the question says what does not count, the 9 such conflicts on the real project are gone (6.2); on our own test 3 of 24 runs still have one |
 | the link step guesses how a system works too | "every batch is listed as turned" became the link "if the cellar is closed, `turn_batch` must have been called" (6.2) |
 | the question about a chain still says yes to a rule about two calls, now and then | 6 of 540 askings on `eval26`. The model calls it given by the condition, so no conflict comes of it (point 6 in 5.1); the fact is still wrong |
-| the question about a chain is asked at most 40 times for a document | enough on our sets. On the four changes of the real project, 2,008 of 5,004 questions were left out (6.2). And a chain is found only across the spec files of one part |
+| the question about a chain is asked at most 200 times for a document | 40 until lately, which left out one question in three on the real project; 200 leaves out 15 of 2,719. No planted conflict was gained by it on `eval29` (6.2). A chain is found only across the spec files of one part |
+| the question about two outcomes is asked of at most 40 pairs | a part of the real project has 200. Asked of up to 300 there, it added 5 conflicts, 4 of them on a change that can be built. The report says how many pairs the limit left out |
 | on real specs the question about a chain still takes wrong steps | 3 of the 30 it said yes to on the real project, read after step 48 and not read again since. Two take one refusal for another ("the job is refused", and the statement that the approver refused). One is about a statement marked FALSE: the model says that the fact is true, and then answers "yes". None of the three adds a conflict there |
 | a rule that reacts to either of two events has no trigger | the model lists it once for each event, and the copies are kept as one rule (5.1). Where a situation is one moment, a conflict between it and a rule about another event is then not marked as two events at once (3.3). A label that comes back twice with two different texts still stops the run; that was not seen |
 | a right step can still give an artefact | "a call that is refused was made" is right. Its conflict on the real project has a call that succeeds in its situation, which the example excludes in words and the formulas do not: "refused" and "succeeds" are two symbols. Since an example counts only in its own case (5.2), that conflict is marked doubtful; between two rules that are not examples such a conflict has no mark |
 | a conflict can rest on one reading of an ambiguous rule | "it never succeeds for a protected page" became "it never succeeds" in 5 of 8 translations, and an example in which a page is taken down then breaks it. The rule is reported as ambiguous and the conflict says that it is gone with the other reading; it is still a conflict in the report. 3 of the 12 on the real project are of this kind (6.2) |
-| a translation can be impossible to obey | where no symbol stands for what a rule demands, the model writes the demand as `false`, and "only live pages are taken down" becomes "a takedown never succeeds". Such a rule clashes with every rule that makes its condition true, and hides every conflict where its condition holds: 27 to 42 of about 3,250 rules on the real project, 2 of 36,708 on our own sets. Leaving these rules out removes 2 false conflicts there and uncovers 2 others, so it is not built |
+| a translation can be impossible to obey | where no symbol stands for what a rule demands, the model writes the demand as `false`, and "only live pages are taken down" becomes "a takedown never succeeds". Such a rule clashes with every rule that makes its condition true, and hides every conflict where its condition holds: 27 to 42 of about 3,250 rules on the real project, 2 of 36,708 on our own sets. Such a rule is read a second time now (3.1): 42 of 66 took a new translation on the real project, 7 of 9 on `eval29`. The others stay as they were |
 | an outcome of an example can get a symbol of its own | "`move_hive` succeeds once for h8" became a symbol of its own, and a rule about every `move_hive` that succeeds does not meet it: 2 of 12 planted conflicts of that kind on `eval28` |
 | two examples of one case with opposite outcomes are missed in 7 of 12 runs | "called once" and "never called" became a count and "the call did not succeed", which can hold together (6.2) |
-| an attribute of one call becomes an attribute of the run | "the token the call was made with": two rules about two different calls then clash |
+| an attribute of one call becomes an attribute of the run | "the token the call was made with", "the agent making it": two rules about two different calls then clash. On `eval29`, where every spec file has such a rule, every change has such a conflict in every run |
 | the question about two conditions also doubts real conflicts | in the order spec of part 2, a run made today marks R1 against R5 as doubtful: the model holds that a canceled order cannot be a submitted one. The Kiro blog reports that conflict. Two flags of one command are called impossible too (6.2) |
 | a voted rule can say less than its words | "display success message with archived name and list of updated specs" is kept as "the success message is displayed" (3.1). And a split that the vote settles is not asked about any more: 5 of the 36 planted ambiguities of `eval18` were voted on, and 1 was still found |
 | the cheaper way to check a change reads a new rule with little around it | shown only the saved symbols, the model sometimes ties a new rule to a saved event that the rule does not name. That cost 4 of 54 planted conflicts on `eval14`. On `eval15` it cost none, but one such rule was ambiguous in 3 of 3 runs (6.2). Either way, a project can have about 140 scenarios at most |
@@ -1968,13 +2016,11 @@ The full list is in research.md, section 5.
 ### 6.6 What is next
 
 1. **The specs of an agent system**: what the real project still shows.
-   First the rules whose translation can never be obeyed: such a rule
-   lacks a symbol, and could be read again, as a rule whose translation
-   demands nothing is (6.4). Then the
-   link step, which still guesses how a system works, and a property of
-   one call that becomes a property of the whole run. An attribute that belongs to one call. The limit of 40
-   questions for a document, which a project in parts reaches in nearly
-   every part. And the two reasons that are not found: a conflict that
+   First a property of one call that becomes a property of the whole
+   run ("the agent making it"), which gave most of the conflicts that
+   nobody planted on the last set. Then what an example says with a symbol
+   of its own, and the link step, which still guesses how a system works.
+   And the two reasons that are not found: a conflict that
    needs rules of three spec files, and arithmetic over the steps of a run.
 2. **Real specs**: a mode that is read as an event and makes a real conflict
    doubtful. Then a larger evaluation, with another main model and another
@@ -2042,14 +2088,14 @@ The folders:
 speccheck/          the tool (the 8 files above; refine.py is the review that is switched off)
 specs/              3 small specs the prompts were developed on, with their saved output,
                     and auth_change, the example of part 5
-tests/              138 tests that need no LLM
+tests/              142 tests that need no LLM
 experiments/
   sets/             the 11 evaluation sets, eval to eval10 and eval12 (297 spec versions), two long specs,
                     eval16 to eval18 (eighteen specs written like real ones), real1 to real3 (48 changes of a real project),
                     real4 and real5 (21 more real changes, each also with a planted conflict),
                     eval19 (six specs with conditions that exclude each other),
                     and for the change check eval11, eval13, eval14, eval15, mixed (one larger project),
-                    eval20 to eval28 (thirty-six projects about an assistant that calls tools)
+                    eval20 to eval29 (thirty-nine projects about an assistant that calls tools)
                     and change_dev (old specs as projects)
   results/          every experiment: the raw data (.json) and its tables (.md)
   examples/         saved runs that the documents quote

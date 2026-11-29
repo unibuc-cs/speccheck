@@ -6,6 +6,8 @@ Change `add-returns`, checked against the specs that exist: 4 scenario(s) added,
 
 Shown are the findings that involve an added or modified rule (R8, R9, R10, R11). 2 other finding(s), among the existing requirements alone, are in findings.json.
 
+Not every pair of rules was asked about. Left out by the limit of questions for a document: 11 about two outcomes.
+
 ## 1. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting Requests for Same Parcel
 
 The requirements state that if Dana asks to ship parcel k7 and the address has no postcode, the system must not call the shipping function (R5). However, if Dana asks to return parcel k7 and it was delivered, the system must call the return booking function (R8). The finding indicates that these two requirements cannot be obeyed simultaneously in a single run where both a ship request and a return request are received for the same parcel. This conflict may be a false alarm because it relies on the unstated assumption that a single run cannot be both a ship request and a return request; if the system processes these as separate, distinct runs, the conflict does not exist.

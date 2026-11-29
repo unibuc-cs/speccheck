@@ -606,9 +606,20 @@ cannot be built, for four reasons.
   the real project 2 false contradictions go, and 2 others that had been
   hidden appear; the real one is found in 15 of 24 parts, where 14. No
   fewer false contradictions, so it is not built.
-- **Still open.** Such a rule lacks a name. A rule whose translation
-  demands nothing is read again for a missing name (entry 4); this kind
-  could be too.
+- **What we did then.** Such a rule lacks a name, like a rule whose
+  translation demands nothing (entry 4). So it is read a second time in
+  the same way: alone, with the names so far, and the model is told that a
+  name is missing. It takes the new translation only if the eight new
+  answers agree and the result can be obeyed. Otherwise it stays as it
+  was, so a rule that was right as "... THEN false" loses nothing.
+- **The result.** On the real project 42 of 66 such rules took a new
+  translation. "Only live pages are taken down" now has a name for the
+  state of the page at the start, in every part. The four reports have 10
+  contradictions, where 12. On a new test set 7 of 9 were repaired, and 35
+  of 36 planted contradictions were found, where 33 (E39, T57).
+- **Still open.** For about half of these rules the model offers no new
+  name, among them the ones that are wrong because one name stands for two
+  things with an id.
 
 ### 37. A finding that depends on how one unclear rule is read
 
@@ -625,6 +636,37 @@ cannot be built, for four reasons.
   It now has a column for them. On the real project: 3 of the 12
   contradictions of the last run, none of them among the two real ones.
 
+### 38. Questions that were silently left out
+
+- **The problem.** Three of the questions to the model are asked for pairs
+  of rules. Each stopped after 40 questions for a document. In a spec of
+  six rules that never matters. In a large project it does, and nothing in
+  the report said so.
+- **Example.** One part of the real project has 26 rules, and 200 pairs of
+  rules whose outcomes could exclude each other. 40 were asked about, the
+  first ones in the document. For the question "does what this rule
+  demands make that rule apply?", one question in three was never asked.
+  Whether a contradiction of three rules is found then depends on where
+  its rule stands.
+- **What we did.** First we asked every question once on saved runs of the
+  real project, 22,166 questions, and looked at what the ones past 40 say.
+  - "Does a rule apply": 27 more steps, one more contradiction, and that
+    one is false. The limit is 200 now, which asks them all.
+  - "Can these two outcomes both be true": 273 more facts and 5 more
+    contradictions, 4 of them on a change that can be built, for 4.5 times
+    the questions. This limit stays at 40. (On the new test set a limit of
+    300 found 3 more planted contradictions, 36 of 36, and doubled the
+    ones nobody planted.)
+  - The report now says how many questions a limit left out.
+- **The result, said plainly.** On a new test set of larger projects the
+  higher limit found no planted contradiction more (33 of 36 either way)
+  and added two that nobody planted. The rule we had set before building
+  was not met. The limit was raised because it was asked for; the tests do
+  not show a gain from it (E38, T55).
+- **The lesson.** The questions about a change are asked first, so what a
+  change breaks was mostly inside the first 40 already. And more questions
+  to the model mean more wrong answers as well as more right ones.
+
 ---
 
 ## G. Not solved
@@ -633,9 +675,10 @@ cannot be built, for four reasons.
 |---|---|
 | Two of the four reasons of the real project are not found | one needs rules of three spec files; one is arithmetic: the size of a batch against two budgets of steps |
 | A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other |
-| The model writes "false" for a demand it has no name for | entry 36 |
+| The model writes "false" for a demand it has no name for | read a second time now; about a third stay as they were (entry 36) |
+| "The agent making it" is one fact about the whole run | two rules about who makes two different calls then contradict each other: every change of the last test set, in every run (E38) |
 | What an example says gets a name of its own | "the call succeeds once for h8" is not "the call succeeds" to the solver: entry 35 |
-| The questions are asked 40 times for a document at most | in a large project that leaves out most pairs |
+| The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions (entry 38) |
 | There is no time in the logic | "then", "after" and "until" are not modelled |
 | "Delete" against "keep for N years" | entry 10 |
 | Half of the ambiguities are missed with one model | entry 1 |

@@ -102,7 +102,11 @@ Where the project stands:
   contradiction that needs three rules is found in 12 of 12 runs, where 3.
   An example is set against a rule only where its own case breaks the
   rule: on a ninth set, changes that should give no conflict have one in
-  1 of 36 runs, where 8
+  1 of 36 runs, where 8. A rule whose translation can never be obeyed is
+  read a second time, and the question whether a rule applies is asked up
+  to 200 times for a document, where 40: on a tenth set, of larger
+  projects, 35 of 36 planted conflicts are found, and the higher limit by
+  itself gains none
   ([Specs about the runs of an agent](#specs-about-the-runs-of-an-agent));
 - all of that is on specs we wrote. On 69 changes of a real project it does
   worse. What we planted in 21 of them is found: 46 of 52 conflicts with a
@@ -120,16 +124,16 @@ Where the project stands:
   spec files, 465 scenarios and four open changes, one of which its authors
   say cannot be built, for four reasons. Each change is checked in 32 or 33
   parts. Two of the reasons are in its report: a contradiction between two
-  rules of the change, found in 14 to 16 of the 24 parts of the
+  rules of the change, found in 14 to 17 of the 24 parts of the
   application's specs, and an approval that an existing rule demands and
   the change forbids, a chain of three rules. Nothing else among the rules
   of a change is found in more than 2 parts. The other two reasons
   are not found. The four reports had 9, 3, 3 and 3 conflicts that are not
   doubtful, half of them from wrong answers of the model about what can be
   true together. Since that question says what does not count, and an
-  example counts only in its own case, three formalizations of the project
-  give 13, 9 and 12 in all; only the two reasons above come back in every
-  one
+  example counts only in its own case, four formalizations of the project
+  give 13, 9, 12 and 10 in all; only the two reasons above come back in
+  every one
   ([A real project of that kind](#a-real-project-of-that-kind-testingtheagents)).
 
 | Read next | For |
@@ -353,6 +357,26 @@ and the model is told that a symbol is missing. Here it added
 `file_write_failed => error_bubbles_up_with_path`. A rule takes its new
 translation only if it is accepted now (the eight agree, or the vote above
 settles them), and a new symbol is kept only if such a translation uses it.
+
+A rule can also get a translation that can never be obeyed, for the same
+reason. In a project of ours about a festival, with the two readings of
+the model:
+
+```
+"WHEN cleo asks to issue a pass for order o81 THEN `issue_pass` is called once AND ..."
+    first    (and (not (and issue_pass_made issue_pass_made)) issue_pass_made ...)     made, and not made
+    again    (and issue_pass_called_once answer_gives_pickup_point)
+"WHEN a call of `declare_storm_day` is made THEN the agent making it is the safety agent"
+    first    declare_storm_day_made => false
+    again    declare_storm_day_made => (= declare_storm_day_agent declare_storm_day_agent_safety_agent)
+```
+
+The first translation of the second rule says that the tool is never
+called, and every rule that makes it called then clashes with it. Such a
+rule is not rejected, because some are right that way ("it is never made in
+an emergency run" is `made_in_emergency_run => false`). It is read a second
+time with the rules that demand nothing, and takes the new translation only
+if that one is accepted and can be obeyed.
 
 Until the author answers, the checks use reading A, and some findings may
 exist only because of that choice. So each ambiguous rule is tried once more
@@ -929,7 +953,7 @@ written once AND `check_in_guest` succeeds once AND `ask_manager` is never
 called" breaks R1, but "succeeds once" became a count and R1 is about "a
 call succeeds", so the example did not make R1 apply and its conflict was
 marked doubtful. Asked with the example's words, the model says that it
-does. The question is asked at most 40 times for a document, and for a
+does. The question is asked at most 200 times for a document, and for a
 change only of pairs with one of its rules.
 
 **No option: a scenario that reacts to either of two calls.** In an
@@ -1106,6 +1130,7 @@ Nothing in the code or in the prompts is about orders.
 | `experiments/sets/eval26` | four more, each with the four changes of `eval22` and `eval23` together: two that need a step from one rule to another, two that must not get one | the test of the question whether a rule applies, asked three times in each of two forms |
 | `experiments/sets/eval27` | four more in the form of `eval26` | the test of the read step told that a situation is a run |
 | `experiments/sets/eval28` | four more, each with a rule that a call never succeeds for an item that is held back, and five changes: a chain, an example that says its item is held back, and three examples that should give no conflict | the test of the second question about an example's own case |
+| `experiments/sets/eval29` | three larger ones: four spec files of eight scenarios each, and five changes that each add a workflow of six or seven scenarios in a spec file of its own | the tests of the limit on the questions about pairs of rules, and of the second read for a rule whose translation can never be obeyed |
 
 ## How reliable is it
 
@@ -1496,45 +1521,72 @@ Some notes on these numbers:
     seven false conflicts for one that it now calls doubtful. In that run
     the example's "succeeds once for h8" has a symbol of its own, and the
     conflict had been found only through the condition of a third rule.
+- The questions about pairs of rules stopped at 40 for a document, and one
+  rule in a hundred of a real project got a translation that can never be
+  obeyed. Both were changed, and tested on three larger projects of ours
+  (`eval29/`: 38 or 39 rules in a document, 45 runs for a version; E38,
+  E39):
+  - the question whether a rule applies, and the one about two conditions,
+    are asked up to 200 times. On the real project 40 had left out one
+    question in three, by the place of a rule in the document. On the test
+    no planted conflict is gained: 33 of 36 are found with either limit,
+    because the pairs with a rule of the change are asked first and what we
+    planted was among the first 40. Two conflicts that nobody planted are
+    added. **So the rule we had set before the build is not met.** The
+    limit is kept because it was asked for; it is one number,
+    `MAX_QUESTIONS` in `probe.py`;
+  - the question about two outcomes stays at 40 pairs (`MAX_PAIRS`). Asked
+    of up to 300 on the real project, it gave 5 more conflicts, 4 of them
+    on a change that can be built (T55). On the test it finds the 3
+    planted conflicts that are missed, 36 of 36, and doubles the conflicts
+    that nobody planted, 182 where 92;
+  - a rule whose translation can never be obeyed is read a second time
+    ([Ambiguities](#ambiguities)): 7 of 9 such rules took a new
+    translation, and the planted conflicts are found in 35 of 36 runs,
+    where 33. The rule set for it is met;
+  - in this set every change has a conflict about it in every run, with
+    any version, between two rules of the form "the agent making it is the
+    X agent" ([Known limits](#known-limits)).
 - That project, TestingTheAgents, run from scratch by the commands
   [above](#a-real-project-of-that-kind-testingtheagents), each change
-  against the 24 spec files of the application, with the checks as they
-  are now (T51, T54):
+  against the 24 spec files of the application (T57):
 
   | Change | Conflicts, not doubtful | In the spec files of the change, with the parts that found each | With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful |
   |---|---|---|---|---|---|
-  | `add-instant-bulk-takedown-workflow`, cannot be built | 5 | 3: in 14, 1 and 1 of 24 parts | 2 | 0 | 17 |
-  | `add-licence-expiry-sweep-workflow`, can be built | 2 | 1: in 2 of 24 parts | 1 | 0 | 30 |
-  | `add-page-retirement-workflow`, can be built | 4 | 4: each in 1 of 23 parts | 0 | 2 | 26 |
-  | `add-scheduled-batch-republish-workflow`, can be built | 1 | 0 | 1 | 1 | 17 |
+  | `add-instant-bulk-takedown-workflow`, cannot be built | 5 | 2: in 17 and 1 of 24 parts | 3 | 0 | 14 |
+  | `add-licence-expiry-sweep-workflow`, can be built | 2 | 1: in 1 of 24 parts | 1 | 0 | 23 |
+  | `add-page-retirement-workflow`, can be built | 2 | 2: in 2 and 1 of 23 parts | 0 | 0 | 33 |
+  | `add-scheduled-batch-republish-workflow`, can be built | 1 | 1: in 2 of 24 parts | 0 | 1 | 10 |
 
   - Two of the authors' four reasons are in the first report. The conflict
-    found in 14 parts is the contradiction between two rules of the change.
-    One of the 2 with a rule of another spec file is the missing approval:
+    found in 17 parts is the contradiction between two rules of the change.
+    One of the 3 with a rule of another spec file is the missing approval:
     the existing rule that nothing goes live or down in a plan without an
     approval, against the change's rule that such a run asks nobody.
-  - **How much two runs differ.** This is the third formalization of the
-    project. The two before it, brought to the same checks, give 6, 4, 2
-    and 1 conflicts, and 5, 2, 1 and 1: 13 and 9 in all, where this one has
-    12. What comes back in all three is the two reasons above: the two
-    contracts in 16, 16 and 14 of 24 parts, and the missing approval.
-    Nothing else among the rules of a change is found in more than 2 parts,
-    in any of the three.
+  - **How much two runs differ.** This is the fourth formalization of the
+    project. The three before it give 13, 9 and 12 conflicts in all, and
+    this one 10. What comes back in all four is the two reasons above: the
+    two contracts in 16, 16, 14 and 17 of 24 parts, and the missing
+    approval. Nothing else among the rules of a change is found in more
+    than 2 parts, in any of the four.
   - So the number of conflicts does not tell the changes apart; the number
-    of parts does. The page retirement change had 6 conflicts, each in 1
-    of its 23 parts, and we read them (T52). 2 set an example against a
-    rule in a situation that the example does not describe, and the second
-    question now marks them. Of the 4 that are left, 2 hold under one
-    reading of an ambiguous rule, which the report says of each: in one,
-    "it never succeeds for a protected page" was translated without "for
-    a protected page" in 5 of 8 translations; in the other an example lost
-    the "while" part of its condition. The other 2 rest on a rule whose
-    demand the model wrote as `false` ([Known limits](#known-limits)).
+    of parts does. The page retirement change had 6 conflicts three runs
+    ago, each in 1 of its 23 parts, and we read them (T52). 2 set an
+    example against a rule in a situation that the example does not
+    describe; the second question about an example marks those. 2 rested
+    on a rule whose demand the model had written as `false`, "only live
+    pages are taken down"; in this run it has a symbol for the state of
+    the page at the start in all 23 parts. The change has 2 conflicts now.
+  - In this run 66 rules had a translation that can never be obeyed and
+    were read again, and 42 took a new one.
   - The other conflicts with a rule of another spec file set a property of
-    one call against a property of another call, or rest on an answer
-    about how a system works. Against all 33 spec files, the 9 of the
-    project's test harness add more. The doubtful ones are all marked for
-    an example.
+    one call against a property of another call. One of them looks like
+    the authors' third reason and is not: the change's rule that
+    translation jobs are cancelled by the translation agent after a
+    hand-over, against the existing rule that the agent who plans is the
+    orchestrator. "The agent making it" is one fact about the whole run.
+    Against all 33 spec files, the 9 of the project's test harness add
+    more.
   - The authors' other two reasons are not found: one needs rules of three
     spec files, and one is arithmetic over the steps of a run.
 - The numbers are small: the specs were written by us, there is one main
@@ -1560,18 +1612,18 @@ Some notes on these numbers:
 | The question about two conditions also doubts real conflicts | in the order example above, a run made today marks R1 against R5 as doubtful: "An order that has been canceled and refunded cannot currently be an active submitted order with available inventory." The Kiro blog reports that conflict. And it calls two flags of one command impossible ("--default" and "--no-default"), where what the tool does with both is a fair question. A doubtful conflict stays in the report, with the sentence it is doubted for |
 | The second read adds symbols that are about one rule | `openspec_dir_created` next to `openspec_dir_exists`. The rule can be written then, but it clashes with another rule only through the assumed facts. A rule with no usable translation at all is not read again |
 | A voted translation can say less than the rule | when the eight translations differ only in their symbols, the rule is kept with what more than half of them entail. "Display success message with archived name and list of updated specs" became "the success message is displayed". `formal.json` marks such a rule (`"voted": "7/7"`), the report does not. A split that the vote settles is no longer a question to the author: on `eval18/` that happened to 5 of 36 planted ambiguities, and 1 was still found |
-| With `--whole-run`, the question about two outcomes is asked of many more pairs | it is asked of rules that react to two different happenings too, and a wrong answer gives a conflict between two unrelated rules. Since the question says what does not count, the 9 such conflicts in the four reports of TestingTheAgents are gone; on our own test 3 of 24 runs still have one. In a document of 30 rules the limit of 40 pairs cuts off most of about 175 |
+| With `--whole-run`, the question about two outcomes is asked of many more pairs | it is asked of rules that react to two different happenings too, and a wrong answer gives a conflict between two unrelated rules. Since the question says what does not count, the 9 such conflicts in the four reports of TestingTheAgents are gone; on our own test 3 of 24 runs still have one. In a document of 30 rules the limit of 40 pairs (`MAX_PAIRS` in `probe.py`) cuts off most of about 200, and the report says how many. A limit of 300 was tried on TestingTheAgents and left: 4.5 times the questions, and 5 more conflicts, 4 of them on a change that can be built |
 | The link step guesses how a system works too | "every batch is listed as turned at the end of the run" became the link "if the cellar is closed, `turn_batch` must have been called", and a rule that the tool is never called then contradicts it. The question about two outcomes no longer makes that guess; the link step still does (1 of 24 runs on `eval25/`) |
 | The question whether a rule applies still says yes to a rule about two calls | "WHEN a call of this tool or of that tool is made", and the statement that the second is made: 5 or 6 of 8 answers in 6 of 540 askings on `eval26/`, and once on TestingTheAgents. The model calls it given by the condition, so the fact is about the condition and no conflict comes of it; the fact is still wrong |
-| The question whether a rule applies is asked 40 times for a document at most | on our sets that is enough. In a project in parts it is not: on the four changes of TestingTheAgents, 2,008 of 5,004 questions were left out. A chain of three rules is found only if its pair is among those asked about, and only across the spec files of one part |
+| The question whether a rule applies is asked 200 times for a document at most | 40 until lately, which left out one question in three on TestingTheAgents, by the place of a rule in the document; with 200, 15 of 2,719 (`MAX_QUESTIONS` in `probe.py`). The higher limit found no planted conflict more on our test of it, and added two conflicts that nobody planted (E38). A chain of three rules is found only across the spec files of one part |
 | On real specs the question whether a rule applies still takes wrong steps | 3 of the 30 it said yes to on TestingTheAgents, read after step 48 (T44) and not read again since. Two take one refusal for another: "the job is refused", and the statement that the approver refused. One is about a statement marked FALSE: the model says that the fact is true, and then answers "yes". None of the three adds a conflict there. None on our own sets |
 | A rule that reacts to either of two events has no trigger | "WHEN a call of `order_lenses` or `order_frame` is made THEN ...": the model lists it once for each event, and the copies are kept as one rule without a trigger. Where a situation is one moment, a conflict between it and a rule about another event is then not marked as two events at once. A label that comes back twice with two different texts still stops the run; that was not seen in 3,191 saved runs |
 | A step from one rule to another can be right and its conflict still an artefact | "a call that is refused was made" is right. The conflict it gave on the real project has a call that succeeds in its situation, which the example excludes in words and the formulas do not: "refused" and "succeeds" are two symbols. Since an example counts only in its own case, that conflict is marked doubtful; between two rules that are not examples such a conflict has no mark |
 | A conflict can rest on one reading of an ambiguous rule | "WHEN any call of the takedown tool is made THEN it never succeeds for a protected page" became "it never succeeds" in 5 of 8 translations, and an example in which a page is taken down then breaks it. The rule is reported as ambiguous, and the conflict says that it is gone with the other reading; it is still a conflict in the report. 3 of the 12 conflicts on TestingTheAgents are of this kind, and the table of a project counts them |
-| A translation can be impossible to obey | where no symbol stands for what a rule demands, the model writes the demand as `false`: "WHEN a takedown succeeds THEN the page was live at the start of the run" became "a takedown never succeeds". Or one symbol stands for two objects, and "x12 is lent AND x30 is not lent" contradicts itself. Such a rule clashes with every rule that makes its condition true, and hides every conflict where its condition holds. 27 to 42 of about 3,250 rules in a formalization of TestingTheAgents, 11 of 7,049 on the real OpenSpec changes, 2 of 36,708 on our own sets. Leaving these rules out was tried on saved runs: 2 false conflicts go and 2 that were hidden appear, so it is not built |
+| A translation can be impossible to obey | where no symbol stands for what a rule demands, the model writes the demand as `false`: "WHEN a takedown succeeds THEN the page was live at the start of the run" became "a takedown never succeeds". Or one symbol stands for two objects, and "x12 is lent AND x30 is not lent" contradicts itself. Such a rule clashes with every rule that makes its condition true, and hides every conflict where its condition holds. 27 to 42 of about 3,250 rules in a formalization of TestingTheAgents, 11 of 7,049 on the real OpenSpec changes, 2 of 36,708 on our own sets. Such a rule is now read a second time ([Ambiguities](#ambiguities)): 42 of 66 took a new translation in a run of TestingTheAgents, 7 of 9 on `eval29/`. The others stay: for some the model offers no symbol, and some are right as they are |
 | An outcome of an example can get a symbol of its own | "`move_hive` succeeds once for h8" became `move_hive_succeeded_once_for_h8`, and a rule about `move_hive_succeeded` does not meet it. The planted conflict is then not found, or found only through the condition of a third rule and reported as doubtful: 2 of 12 runs on `eval28/` |
 | Two examples of one case with opposite outcomes are missed in 7 of 12 runs | "called once" and "never called" became a count and "the call did not succeed", which can hold together (E30) |
-| An attribute of one call becomes an attribute of the whole run | "the token the call was made with", "the agent that made it", "the file the function is in": two rules about two different calls then clash |
+| An attribute of one call becomes an attribute of the whole run | "the token the call was made with", "the agent that made it", "the file the function is in": two rules about two different calls then clash. On `eval29/`, where every spec file has a rule "the agent making it is the X agent", every change has such a conflict in every run (E38) |
 | A project in parts is checked against one other spec file at a time | a conflict that needs rules of three spec files is not found; scenarios are not looked for; a part that the model cannot read is left out (4 and 7 of 131 in two runs of the real project, all named in the reports) |
 | The cheaper way to check a change reads a new rule with little around it | by default the specs are formalized again for each change, so that old and new rules share their symbols. `--incremental` avoids that. Shown only the saved symbols, the LLM sometimes ties a new rule to a saved event that the rule does not name. That cost 4 of 54 planted conflicts on `eval14/`, and none of 72 on `eval15/`, where one such rule was ambiguous in 3 of 3 runs. Either way, a project is bounded by the read step's room, about 140 scenarios |
 
@@ -1597,8 +1649,8 @@ research.md, section 5.
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch` | start the vLLM servers on the cluster: the main model, the second model |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model, started directly on a machine with free GPUs, without the queue |
-| `tests/` | 138 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval28`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
+| `tests/` | 142 tests of everything that needs no LLM |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval29`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |

@@ -5969,6 +5969,177 @@ obeyed.
 
 ---
 
+## E38 — Held-out `eval29/`: checks 5 and 6 with a limit of 200 (2026-11-29)
+
+**Question.** Does the higher limit of checks 5 and 6 (T55, plan.md 2.11)
+meet the rule that was set before the build?
+
+**How.** `eval29/` was run once with the code before the two steps, with
+`--whole-run --examples "^Example:"`: 15 changes, 3 runs each, 45 runs of 38
+or 39 rules, all finished (69 minutes on two GPUs, 270 requests for a change
+on average). Checks 4, 5 and 6 were then asked again on the same runs with
+the frozen code of step 54, limits 40, 200 and 200, and a third time with a
+limit of 300 for check 4 as well. Doubtful conflicts are set aside.
+
+| | Limit 40 | Checks 5 and 6 with 200 | Check 4 with 300 as well |
+|---|---|---|---|
+| a contradiction in other words, against the first spec file: found | 9 of 9 | 9 of 9 | 9 of 9 |
+| the same against the last spec file | 9 of 9 | 9 of 9 | 9 of 9 |
+| a chain of three rules | 9 of 9 | 9 of 9 | 9 of 9 |
+| an example that breaks a rule of the last spec file | 6 of 9 | 6 of 9 | 9 of 9 |
+| all planted conflicts | 33 of 36 | 33 of 36 | 36 of 36 |
+| the change that should give no conflict: runs with one | 9 of 9 | 9 of 9 | 9 of 9 |
+| the same, not counting conflicts between two rules about who makes a call | 0 of 9 | 1 of 9 | 1 of 9 |
+| conflicts that nobody planted and that are not of that kind, all 45 runs | 0 | 2 | 2 |
+| conflicts that nobody planted, of any kind, all 45 runs | 90 | 92 | 182 |
+| questions of check 6: asked, left out | 1,365, 828 | 2,165, 10 | |
+| questions of check 5: asked, left out | 654, 42 | 696, 0 | |
+| pairs of check 4: asked, left out | 1,800, 24,969 | the same | 13,500, 13,269 |
+
+- **Nothing planted hung on a question that the limit of 40 left out.** The
+  pairs with a rule of the change are asked first, and the steps that the
+  chains and the examples need were among the first 40. The contradictions
+  in other words are found without check 4, also against the last spec
+  file: the link of the new rule gives them ("no message is sent to any
+  airline" in the words of the other rules is "the airline is not sent a
+  confirmation", 5.3). So the set does not show what the limit is for.
+- **Every change has a conflict about it in every run**, with any limit: 90
+  conflicts that nobody planted. They are between two rules of the form
+  "WHEN a call of X is made THEN the agent making it is the Y agent". We
+  wrote one into every spec file and one into every workflow, and "the
+  agent making it" becomes one fact about the whole run (the limit about an
+  attribute of one call). The set shows that limit more than any before.
+- **The 800 more questions of check 6** give 2 conflicts that are not of
+  that kind: one between two rules of a workflow, and one, on a change that
+  should give none, between "it never succeeds for a room that is closed
+  for repairs" and the workflow's rule about a booking that succeeds.
+- **The 3 examples that are missed** say "the plan is written once", and the
+  rule speaks of "a run with a plan": two symbols, and no step between
+  them.
+- **Check 4 with a limit of 300** (the last column; not what step 54 does)
+  finds those 3 as well, 36 of 36: asked of the pair, the model says that
+  "an earlier call was approved" and "the call is never made" cannot both
+  be. It asks 7.5 times as many pairs, and the conflicts that nobody
+  planted double, 182 where 92. All but 2 of them are between two rules
+  about who makes a call: with more pairs asked about, more of those rules
+  are set against each other.
+- The tables of such a set take nine hours to make one after the other: 50
+  seconds to score a document of 39 rules, 45 runs, 12 configurations.
+  `evaluate.py` now scores the runs of a set with a long document in
+  processes side by side.
+
+**The rule, set before the build** (plan.md 2.11). Not met in its first
+half: the planted conflicts are found in 33 of 36 runs with either limit,
+not in more. The second half holds as written, 9 of 9 runs either way; by
+the finer count the higher limit adds one.
+
+**Decision.** By the rule, and by gains against losses, step 54 would not
+stay: no planted conflict more, two conflicts more that nobody planted, and
+19 requests more for a change of 270. It stays because the limit was raised
+at the user's request (2026-11-28), and because what it is for is not what
+this set measures: on the real project one question in three of check 6 was
+left out by the place of its rule (T55). The limit is one number,
+`probe.MAX_QUESTIONS`. Check 4 stays at 40, as decided on the trial, before
+this set was run; here a limit of 300 would have found 3 planted conflicts
+more and doubled the others. It is one number too, `probe.MAX_PAIRS`.
+
+---
+
+## E39 — Held-out `eval29/`: a rule whose translation can never be obeyed is read again (2026-11-29)
+
+**Question.** Does the second read of such rules (T56, plan.md 2.12) meet
+the rule that was set before the build?
+
+**How.** `eval29/` was run from scratch with the frozen code of step 55,
+which has step 54: 45 runs, all finished (76 minutes on two GPUs). They are
+compared with the runs of E38 under the limits of step 54, which is the
+same code but for the second read. Doubtful conflicts are set aside.
+
+| | Step 54 | Step 55 |
+|---|---|---|
+| rules in the checks whose translation can never be obeyed | 5 of 1,692 | 2 of 1,690 |
+| rules read again for that reason, and of them with a new translation | | 9, 7 |
+| a contradiction in other words: found | 18 of 18 | 18 of 18 |
+| a chain of three rules | 9 of 9 | 9 of 9 |
+| an example that breaks a rule | 6 of 9 | 8 of 9 |
+| all planted conflicts | 33 of 36 | 35 of 36 |
+| the change that should give no conflict: runs with one | 9 of 9 | 9 of 9 |
+| the same, not counting conflicts between two rules about who makes a call | 1 of 9 | 0 of 9 |
+
+- **The 5 of the runs before are right as they are**: all are "WHEN any call
+  of X is made THEN it never succeeds for an item that is held back",
+  written as `(and made succeeded held_back) => false`. No rule that was
+  wrong in this way took part in the checks there.
+- **The 9 of the runs with step 55.** Three are examples with "is called
+  once", written as "called and not called" or with a count the list had
+  no symbol for; all three take a new translation, two with a symbol
+  `..._called_once`. Three are "the agent making it is the pass agent"
+  written as `=> false`; two of them now have a symbol for the agent of
+  that call, which also takes the rule out of the conflicts between rules
+  about who calls. Two are "the band is sent a confirmation", and both
+  take a new translation. One is a rule that is right as it is. So two
+  keep their translation: that one, and one "the agent making it".
+- **Two more planted conflicts are found**, both examples that break a rule.
+  The runs are two sets of formalizations, so this may be the second read
+  or the difference between two runs; the set cannot tell.
+
+**The rule, set before the build** (plan.md 2.12). Met on its three points:
+fewer such rules in the checks, 2 where 5; planted conflicts found in no
+fewer runs, 35 where 33; the change that should give no conflict with one
+in no more runs. Two of the three say little here: the 5 were right as
+they were, and the third count is 9 of 9 either way, for the reason given
+under E38.
+
+**Decision.** Step 55 stays.
+
+---
+
+## T57 — TestingTheAgents from scratch with steps 54 and 55 (2026-11-29)
+
+**Question.** What do the reports of the four changes say with the two
+steps?
+
+**How.** The four changes were run from scratch with the frozen code,
+against the 24 spec files of the application (`--against "fs-*"`, 95 parts;
+27 to 48 minutes for a change on two GPUs). It is the fourth formalization
+of the project.
+
+| Change | Conflicts, not doubtful | In the spec files of the change, with the parts that found each | With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful |
+|---|---|---|---|---|---|
+| `add-instant-bulk-takedown-workflow`, cannot be built | 5 | 2: in 17 and 1 of 24 parts | 3 | 0 | 14 |
+| `add-licence-expiry-sweep-workflow`, can be built | 2 | 1: in 1 of 24 parts | 1 | 0 | 23 |
+| `add-page-retirement-workflow`, can be built | 2 | 2: in 2 and 1 of 23 parts | 0 | 0 | 33 |
+| `add-scheduled-batch-republish-workflow`, can be built | 1 | 1: in 2 of 24 parts | 0 | 1 | 10 |
+
+- **10 conflicts that are not doubtful**, where the three formalizations
+  before have 13, 9 and 12 under the checks of step 53. The two reasons of
+  the authors that the tool finds are in this one too: the two contracts on
+  one function in 17 of 24 parts, and the missing approval.
+- **The second read.** 66 rules had a translation that can never be obeyed
+  and were read again; 42 took a new one. 16 such rules are in the checks,
+  where 22 in the same 95 parts of the run before. "Only live pages are
+  taken down", which was `takedown_succeeded => false` in one part of that
+  run, has a symbol for the state of the page at the start in all 23 parts
+  now, in 2 of them from the second read.
+- **The page retirement change has 2 conflicts**, where 6 two steps ago and
+  4 after step 53. Both are in 1 or 2 of its 23 parts.
+- **A conflict that looks like the authors' third reason, and is not.** The
+  change's rule that translation jobs are cancelled by the translation
+  agent after a hand-over from publishing, against the existing rule that
+  the agent who plans or asks for approval is the orchestrator. "The agent
+  making it" is one fact about the run, so two rules about two calls
+  clash. The third reason is the hand-over itself, against a rule of a
+  third spec file.
+- **Check 6** asked 2,704 questions and left out 15 (2,114 and 1,127 in the
+  run before); check 5 asked all 640. Check 4 asked 3,769 pairs and left
+  out 14,097, which the reports now say.
+- No part failed to be read (the 7 that failed in the run before are all
+  spec files of the test harness, which this run leaves out).
+
+**Decision.** The reports of README.md are those of this run.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

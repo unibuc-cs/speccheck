@@ -6,6 +6,8 @@ Change `rules-for-next-season`, checked against the specs that exist: 5 scenario
 
 Shown are the findings that involve an added or modified rule (R7, R11, R19, R20, R21, R22, R25), and the gaps that a removed rule (X1, X2, X3) leaves open. 6 other finding(s), among the existing requirements alone, are in findings.json.
 
+Not every pair of rules was asked about. Left out by the limit of questions for a document: 274 about two outcomes.
+
 ## 1. Conflict: Conflict between bib handout and payment status
 
 The requirements contain a direct contradiction regarding what happens when a runner collects a bib while their entry fee is unpaid. Requirement R1 states that if a runner collects a bib and is cleared to start, the system must hand out the bib and timing chip. However, Requirement R22 states that if the entry fee is unpaid, the system must not hand out any bib. In the situation where a cleared runner with an unpaid fee collects a bib, the system is forced to both hand out the bib and not hand out the bib, which is impossible.
