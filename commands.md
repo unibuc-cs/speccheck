@@ -7,7 +7,7 @@ options do and what the output means is in [README.md](README.md).
 
 ```
 uv sync                      # on a "hardlink" error: set UV_LINK_MODE=copy and retry
-python -m pytest tests       # 148 tests, no LLM
+python -m pytest tests       # 147 tests, no LLM
 ```
 
 ## 2. Try it without a GPU
@@ -98,12 +98,9 @@ is checked in parts, without an option: one document for each spec file that
 the change does not touch, holding that file and the files of the change. The
 parts are formalized at the same time and give one report, in which a finding
 among the rules of the change says in how many parts it was found, and what
-is not doubtful comes first. With `--symbol-sets 2` every part is formalized
-twice, and a finding also says with how many of the two symbol sets it was
-found; the saved parts of two runs, given to `--formal` together, are two
-symbol sets as well. Not with `--second-base-url` or `--review`.
-`--incremental` does not split a project: its saved model holds all the
-specs, which must fit one document.
+is not doubtful comes first. Not with `--symbol-sets`, `--second-base-url` or
+`--review`. `--incremental` does not split a project: its saved model holds
+all the specs, which must fit one document.
 
 ## 6. What comes out
 
@@ -196,15 +193,6 @@ done
 # 3. one table for the four changes
 python -m experiments.agents.tally $T out/agents
 python -m experiments.agents.tally $T out/agents_all
-
-# 4. optional: a second run (step 1 into out/agents_all_2), and both as two symbol sets, without a model
-for change in $T/add-*; do
-    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*" \
-        --formal "out/agents_all/$(basename $change)/parts/formal_*.json" \
-                 "out/agents_all_2/$(basename $change)/parts/formal_*.json" \
-        --out out/agents_both/$(basename $change)
-done
-python -m experiments.agents.tally $T out/agents_both       # with a column: not doubtful with every symbol set
 ```
 
 For one change, replace the loop by its name: `--change

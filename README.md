@@ -110,12 +110,9 @@ Where the project stands:
   longer a plain conflict: on an eleventh set, changes that should give no
   conflict have one in 0 of 24 runs, where 13
   ([Specs about the runs of an agent](#specs-about-the-runs-of-an-agent)).
-  A large project can be formalized twice, and a finding then says whether
-  both times found it: on a real project that leaves the two real reasons
-  and 1 other conflict, where one time has 7 and the other 9. On a twelfth
-  set of ours the same count would lose planted conflicts if it were used
-  to drop findings, so it only orders them
-  ([Several symbol sets](#several-symbol-sets));
+  Formalizing a large project twice, to keep what both times find, was
+  tried and taken out: on a twelfth set of ours it lost planted conflicts
+  ([How reliable is it](#how-reliable-is-it));
 - all of that is on specs we wrote. On 69 changes of a real project it does
   worse. What we planted in 21 of them is found: 46 of 52 conflicts with a
   copied condition, 10 of 16 with a condition of their own. But one rule in
@@ -651,30 +648,23 @@ question the Kiro blog shows for this spec:
 The saved run is in
 [experiments/examples/delete_property_links](experiments/examples/delete_property_links).
 
-The count is of the symbol sets that have the finding as it is shown: a
-conflict that is doubtful with two of three and not with the third says
-"found with 1 of 3". What is not doubtful comes first, then what more
-symbol sets have. The first symbol set is read as usual, the others at a
-higher temperature, so that the model picks other symbols.
+The first symbol set is read as usual, the others at a higher temperature,
+so that the model picks other symbols. Three symbol sets cost three runs.
 
-**What the count is good for, and what not.** On a held-out set
-(`eval31/`, 20 changes, each run twice with three symbol sets), with
+**The count is not a filter.** On a later set (`eval31/`, 20 changes about
+an assistant that calls tools, each run twice with three symbol sets), with
 doubtful conflicts set aside:
 
 | | Planted conflicts found | Conflicts that nobody planted |
 |---|---|---|
 | the first symbol set alone | 14 of 16 | 0 |
-| found with any of the three | 16 of 16 | 4 |
-| found with most of the three | 12 of 16 | 0 |
+| with any of the three | 16 of 16 | 4 |
+| not doubtful with at least two of the three | 12 of 16 | 0 |
 
 Every conflict that all three symbol sets had was a planted one, and every
 conflict that nobody planted had one of three. But a quarter of the planted
 ones had one of three too: an example that breaks a rule is found by one
-reading about half of the time. So read the count as an order, what all
-symbol sets have first, and do not drop a finding for a low count. The
-rule we had set for this step, that "most of three" finds no fewer planted
-conflicts than one symbol set, is not met (E41). Three symbol sets cost
-three runs.
+reading about half of the time (E41).
 
 ## Checking a change against existing specs
 
@@ -1084,11 +1074,6 @@ the change only against the spec files whose name matches (`"billing-*"`).
 What this way cannot find is a conflict that needs rules of three spec
 files. A part that cannot be formalized is left out and named in the report.
 
-With `--symbol-sets 2` every part is formalized twice, and a finding says
-both counts: "found with 2 of 2 symbol sets, found in 17 of 24 parts". The
-saved parts of two runs can be put together the same way, without a model:
-`--formal "first/parts/formal_*.json" "second/parts/formal_*.json"`.
-
 ### A real project of that kind: TestingTheAgents
 
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents) is a testbed for the
@@ -1124,19 +1109,7 @@ done
 # 3. one table for the four changes
 python -m experiments.agents.tally $T out/agents
 python -m experiments.agents.tally $T out/agents_all
-
-# 4. optional: a second run (step 1 into out/agents_all_2), and both as two symbol sets.
-#    The table then says how many conflicts both runs have
-for change in $T/add-*; do
-    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*" \
-        --formal "out/agents_all/$(basename $change)/parts/formal_*.json" \
-                 "out/agents_all_2/$(basename $change)/parts/formal_*.json" \
-        --out out/agents_both/$(basename $change)
-done
-python -m experiments.agents.tally $T out/agents_both
 ```
-
-Step 1 with `--symbol-sets 2` does the same in one run of twice the time.
 
 Each `out/.../<change>` folder then holds `report.md`, `findings.json` and
 `merged.md`, and after step 1 also `parts/`, the document and the formal
@@ -1229,7 +1202,7 @@ Nothing in the code or in the prompts is about orders.
 | `experiments/sets/eval26` | four more, each with the four changes of `eval22` and `eval23` together: two that need a step from one rule to another, two that must not get one | the test of the question whether a rule applies, asked three times in each of two forms |
 | `experiments/sets/eval27` | four more in the form of `eval26` | the test of the read step told that a situation is a run |
 | `experiments/sets/eval28` | four more, each with a rule that a call never succeeds for an item that is held back, and five changes: a chain, an example that says its item is held back, and three examples that should give no conflict | the test of the second question about an example's own case |
-| `experiments/sets/eval31` | four more, of the form of `eval28` | the test of the count of symbol sets: each change is run with three |
+| `experiments/sets/eval31` | four more, of the form of `eval28` | the test of several symbol sets for a project in parts, each change run with three. The step failed it and was taken out |
 | `experiments/sets/eval30` | four more, of three spec files; each spec file has a rule about who makes the calls of its tool and one about the token a call carries. Four changes: a call of an existing tool made by another agent, or with another token, in one kind of run; and such a rule about the workflow's own call, which should give no conflict | the test of the question whether two rules that clash speak of the same thing |
 | `experiments/sets/eval29` | three larger ones: four spec files of eight scenarios each, and five changes that each add a workflow of six or seven scenarios in a spec file of its own | the tests of the limit on the questions about pairs of rules, and of the second read for a rule whose translation can never be obeyed |
 
@@ -1699,20 +1672,13 @@ Some notes on these numbers:
   - So the number of conflicts does not tell the changes apart; the number
     of parts does. The 4 conflicts on the three changes that can be built
     are each in 1 or 2 parts, or between two examples of two spec files.
-  - **With a second symbol set** (every part formalized once more, T67):
-    the two sets have 7 and 9 conflicts that are not doubtful, 13 different
-    ones, and 3 in common. On the change that cannot be built both have
-    the two reasons above and nothing else. On the three changes that can
-    be built the two have 4 and 6, and 1 in common: two examples of one
-    request, the second with a circumstance of its own that the
-    translation leaves out.
-
-    | Change | First symbol set | Second | With either | With both |
-    |---|---|---|---|---|
-    | `add-instant-bulk-takedown-workflow`, cannot be built | 3 | 3 | 4 | 2 |
-    | `add-licence-expiry-sweep-workflow`, can be built | 2 | 3 | 5 | 0 |
-    | `add-page-retirement-workflow`, can be built | 1 | 3 | 3 | 1 |
-    | `add-scheduled-batch-republish-workflow`, can be built | 1 | 0 | 1 | 0 |
+  - **Tried and taken out: the project formalized twice** (step 57; T67,
+    E41). Two formalizations have 7 and 9 conflicts that are not doubtful,
+    and 3 in common: the two reasons above, and 1 on the three changes
+    that can be built, where the two have 4 and 6. But on a held-out set
+    of ours, "found with most of three symbol sets" found 12 of 16 planted
+    conflicts where one symbol set found 14, against the rule set for the
+    step. Several symbol sets for a project in parts are not in the tool.
   - In this run 66 rules had a translation that can never be obeyed and
     were read again, and 42 took a new one.
   - Against all 33 spec files, the 9 of the project's test harness add
@@ -1756,7 +1722,7 @@ Some notes on these numbers:
 | An attribute of one call becomes an attribute of the whole run | "the token the call was made with", "the agent that made it", "the file the function is in": two rules about two different calls then clash. On `eval29/`, where every spec file has a rule "the agent making it is the X agent", every change has such a conflict in every run (E38). The formulas are still written that way; the conflict is now marked doubtful, because the model is asked whether the two rules speak of the same thing ([above](#specs-about-the-runs-of-an-agent)). Telling the first step to name the call in the symbol was tried and cost planted conflicts (T58, T59) |
 | The question whether two rules speak of the same thing can doubt a real conflict | 3 of 90 planted pairs on saved runs were called "different" by most answers, among them "an earlier call of `request_signoff` was approved" against "`request_signoff` is not called". The conflict stays in the report, as doubtful |
 | Whether one call can carry two tokens is not in the words | "it carries the token of the cashier" and "it carries the token of the night warden", planted for one call, are found as a conflict in 2 of 12 runs on `eval30/`: half of the answers say that a call can carry several tokens |
-| "Found with most symbol sets" loses planted conflicts | on `eval31/`, 12 of 16 where one symbol set finds 14: a reading finds an example that breaks a rule half of the time, so two rarely agree. And the symbol sets after the first, read at a higher temperature to get other symbols, find fewer (17 of 24 over two sets, where 21) and report more that nobody planted. The count orders a report; nothing is dropped for it (E41) |
+| With several symbol sets, "found with most" is not a filter | on `eval31/`, 12 of 16 planted conflicts are not doubtful with at least two of three symbol sets, where the first alone finds 14: a reading finds an example that breaks a rule half of the time, so two rarely agree. And the symbol sets after the first, read at a higher temperature to get other symbols, find fewer (17 of 24 over two sets, where 21) and report more that nobody planted (E41) |
 | Where a conflict has two explanations, the solver names one | "show with no arguments: the prompt is shown" cannot be obeyed with either of two other rules where all three apply, and which pair the report names depends on what Z3 was asked before. A faster search for conflicts gave the same findings to the letter in 8,749 of 8,954 saved analyses, another example or another fact as the reason in 191, and something counted in 14, among them a conflict more or less in 3 (research_log.md T63) |
 | A project in parts is checked against one other spec file at a time | a conflict that needs rules of three spec files is not found; scenarios are not looked for; a part that the model cannot read is left out (4 and 7 of 131 in two runs of the real project, all named in the reports) |
 | The cheaper way to check a change reads a new rule with little around it | by default the specs are formalized again for each change, so that old and new rules share their symbols. `--incremental` avoids that. Shown only the saved symbols, the LLM sometimes ties a new rule to a saved event that the rule does not name. That cost 4 of 54 planted conflicts on `eval14/`, and none of 72 on `eval15/`, where one such rule was ambiguous in 3 of 3 runs. Either way, a project is bounded by the read step's room, about 140 scenarios |
@@ -1783,7 +1749,7 @@ research.md, section 5.
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch` | start the vLLM servers on the cluster: the main model, the second model |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model, started directly on a machine with free GPUs, without the queue |
-| `tests/` | 148 tests of everything that needs no LLM |
+| `tests/` | 147 tests of everything that needs no LLM |
 | `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval31`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |

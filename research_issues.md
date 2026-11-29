@@ -553,8 +553,8 @@ cannot be built, for four reasons.
   16, 16 and 14 of 24 in the three runs; nothing else has more than 2.
 - **The lesson.** For a large spec, trust what comes back, not what shows
   up once. The count of parts is the tool's way of saying so (T51).
-- **What we did next.** The whole project can now be read twice, and a
-  finding says whether both times found it.
+- **What we tried next, and took out.** Read the whole project twice, and
+  let a finding say whether both times found it.
 - **The result on the real project.** One time gives 7 contradictions, the
   other 9. Both have 3: the two real reasons, and one false one. On the
   three changes that can be built, the false contradictions go from 4 and
@@ -566,11 +566,12 @@ cannot be built, for four reasons.
   reading about half of the time, so two readings rarely agree on it. And
   the extra readings, which are told to pick other names, are worse than
   the first.
-- **So what the count is for.** It orders a report: what every reading
-  found comes first. Nothing is dropped for a low count. A mistake that
-  the model makes every time comes back every time: on real OpenSpec
-  changes read twice, half of the false contradictions are in both
-  readings (T65).
+- **Why it is not in the tool.** It failed the rule we had set for it.
+  Keeping it as an option was considered and decided against: code that
+  failed its test still has to be read and maintained. And a mistake that
+  the model makes every time comes back every time anyway: on real
+  OpenSpec changes read twice, half of the false contradictions are in
+  both readings (T65).
 - **Still open.** Reading the extra times exactly as the first time was
   not tried.
 

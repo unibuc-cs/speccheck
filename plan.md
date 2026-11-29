@@ -151,16 +151,15 @@ this order. The first is new, from the real project of an agent system
      where they are an explanation;
    - **two formalizations of the same specs give two reports** (T51, T57).
      On the real project only the authors' two reasons came back in all
-     four. Done in step 57 (2.14), as an option: a project in parts can be
-     formalized with several symbol sets too, and a finding says with how
-     many it was found. On the real project, what two symbol sets both
-     have is the authors' two reasons and 1 conflict on the changes that
-     can be built, where one set has 4 and the other 6 (T67). On `eval31/`
-     the rule for it is not met: "most of three" finds 12 of 16 planted
-     conflicts, where the first set alone finds 14 (E41). So the count
-     orders a report and removes nothing. Left: the other symbol sets are
-     read at a higher temperature and are worse than the first (17 of 24
-     planted conflicts, where 21); reading them as the first was not tried;
+     four. Tried in step 57 (2.14) and taken out: a project in parts
+     formalized with several symbol sets, and a finding counted by the
+     sets that have it. On `eval31/` the rule for it is not met: "most of
+     three" finds 12 of 16 planted conflicts, where the first set alone
+     finds 14 (E41). On the real project two symbol sets had the authors'
+     two reasons and 1 other conflict in common, where one set has 7 and
+     the other 9 (T67). The symbol sets after the first are read at a
+     higher temperature and are worse (17 of 24 planted conflicts, where
+     21); reading them as the first was not tried;
 
 1. **A larger evaluation** (G4): another main model, the second reader on
    more sets, specs we did not write, and results counted per planted
@@ -1122,7 +1121,7 @@ planted. On the real project it adds 5 conflicts to the 7 of a limit of 40:
 one from check 6, the missing approval once more, and 3 on a change that
 can be built. It stays at 40.
 
-### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (built, an option; held-out result in E41: the rule is not met)
+### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (tried and taken out; held-out result in E41: the rule is not met)
 
 **The problem.** Two formalizations of the same specs give two different
 reports (T51, T57). On the real project the authors' two reasons were in
@@ -1197,10 +1196,12 @@ doubtful, and 3 in common: the authors' two reasons on the change that
 cannot be built, and 1 on the three changes that can be built, where the
 two sets have 4 and 6.
 
-So the count is kept for what it shows, the order of a report: what every
-symbol set has comes first, and nothing is dropped for a low count. The
-code stays as an option; one symbol set is the default, and a run with one
-is unchanged. `eval31/` is development data now.
+**Taken out.** The step was first kept as an option that is off, for what
+it does on the real project. The user decided against it: a step that
+fails its rule is not kept, not as an option either, because its code
+still has to be read and maintained. The tool is as before the step
+(`--symbol-sets` for one document, not for a project in parts); the code
+of the step is in commit f52e12d. `eval31/` is development data now.
 
 Small things that are open:
 
@@ -1605,7 +1606,7 @@ Around the package:
 
 | File | Job |
 |---|---|
-| `tests/` | 148 tests of everything that needs no LLM |
+| `tests/` | 147 tests of everything that needs no LLM |
 | `experiments/make_eval.py` | writes the evaluation sets `eval` to `eval30`, `size`, `size2` and `mixed` into `experiments/sets/` (clean specs and planted defects) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs the pipeline on a set of specs and scores it against the planted defects; adds the second reader to saved runs; re-scores saved runs without a GPU |
@@ -1965,15 +1966,10 @@ ruled out   A_q and A_r  satisfiable,  but  A_q and A_r and C_r  unsatisfiable
   K-1 times with the read step at a higher temperature, so that it picks
   other symbols
 - all K formal models must list the same rules
-- a project that is checked in parts (5.10) can have several symbol sets
-  too: every part is formalized K times, the parts of each symbol set are
-  put together as for one, and the K lists are merged. The saved parts of
-  several runs, given to `--formal` together, are several symbol sets
-- the count is of the symbol sets that have a finding as it is shown: a
-  conflict that is doubtful with two of three and not with the third says
-  "found with 1 of 3". What is not doubtful comes first, then what more
-  symbol sets have. Nothing is dropped for a low count: on `eval31/` a
-  quarter of the planted conflicts had one symbol set of three (E41)
+- the count is not a filter: on `eval31/` a quarter of the planted
+  conflicts had one symbol set of three, and "found with most" lost them
+  (E41). Several symbol sets for a project in parts were tried there and
+  taken out (2.14)
 
 ```
 formal model 1 ─► findings ─┐
@@ -2768,15 +2764,15 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
 - [x] **Step 57 — with how many symbol sets a finding was found, in a
-      project in parts too** (2.14; an option, one symbol set stays the
-      default): `eval31/` first. Counted on saved runs before (T64, T65)
-      and tried on `eval28/` with three symbol sets (T66). Held out on
-      `eval31/` (E41): **the rule is not met**, "most of three" finds 12
-      of 16 planted conflicts where the first symbol set alone finds 14,
-      and neither reports one that nobody planted. On the real project,
-      two symbol sets have the authors' two reasons and 1 other conflict
-      in common, where each alone has 4 and 6 on the changes that can be
-      built (T67). The count orders a report; it removes nothing
+      project in parts too** (2.14): **tried and taken out.** `eval31/`
+      first. Counted on saved runs before (T64, T65) and tried on
+      `eval28/` with three symbol sets (T66). Held out on `eval31/` (E41):
+      **the rule is not met**, "most of three" finds 12 of 16 planted
+      conflicts where the first symbol set alone finds 14, and neither
+      reports one that nobody planted. On the real project two symbol
+      sets had the authors' two reasons and 1 other conflict in common,
+      where each alone has 4 and 6 on the changes that can be built
+      (T67). Its code is in commit f52e12d, not in the tool
 - [x] **The search for conflicts made faster** (T63; no check changes): two
       solvers made once answer for every group of rules (`checks._Screen`).
       8 times faster on documents of about 40 rules. Compared with the code

@@ -799,9 +799,8 @@ finding says how many of the three found it:
 
 In the evaluation, the findings that most symbol sets agreed on were never wrong.
 A finding of one symbol set can still be right: on a later set, a quarter of
-the planted conflicts had one symbol set of three (E41). So the count orders
-the findings, and none is dropped for it. A large project that is checked in
-parts (5.2) can have several symbol sets too.
+the planted conflicts had one symbol set of three (E41). So the count is not
+a filter.
 
 ### 3.5 Recap
 
@@ -2144,7 +2143,7 @@ The folders:
 speccheck/          the tool (the 8 files above; refine.py is the review that is switched off)
 specs/              3 small specs the prompts were developed on, with their saved output,
                     and auth_change, the example of part 5
-tests/              148 tests that need no LLM
+tests/              147 tests that need no LLM
 experiments/
   sets/             the 11 evaluation sets, eval to eval10 and eval12 (297 spec versions), two long specs,
                     eval16 to eval18 (eighteen specs written like real ones), real1 to real3 (48 changes of a real project),

@@ -19,8 +19,8 @@ Four functions, used in this order:
 "models" below is the list of formal models of the document (formal.json
 dicts). There is one, unless several symbol sets were asked for; a finding
 then says in "model" which one its witness is written in. A change that is
-checked in parts (change.parts) has one model for each part, or one for each
-part and symbol set, and a finding says in the same way which it is from.
+checked in parts (change.parts) has one model for each part, and a finding
+says in the same way which part it is from.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -324,7 +324,7 @@ def judge(llm: LLM, scenarios: list[dict], models: list[dict], spec_text: str) -
 
 
 def render(findings: list[dict], models: list[dict], title: str, note: list[str] = (),
-           parts: int = 0, sets: int = 1) -> str:
+           parts: bool = False) -> str:
     """Build the Markdown report. Works with or without the LLM wording.
 
     The report is the formal analysis: what the solver proved. If the optional
@@ -333,9 +333,8 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
 
     note   lines to put under the summary line (the check of a change says
            there which findings it shows, see change.report_lines)
-    parts  the models are those of this many parts of one large project
+    parts  the models are those of the parts of one large project
            (change.parts), not symbol sets of one document
-    sets   for such a project: the symbol sets each part was formalized with
     """
     solver = [f for f in findings if f["type"] != "review"]
     notes = [f for f in findings if f["type"] == "review"]
@@ -351,8 +350,7 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         f"# Requirements analysis: {title}",
         "",
         f"{len({rule['id'] for model in models for rule in model['rules']})} requirements analysed"
-        + (f" in {parts} part(s)" + (f" with {sets} symbol sets" if sets > 1 else "") if parts
-           else f" with {len(models)} symbol sets" if len(models) > 1 else "")
+        + (f" in {len(models)} part(s)" if parts else f" with {len(models)} symbol sets" if len(models) > 1 else "")
         + f": {counts['conflict']} conflict(s)"
         + (f" ({doubtful['conflict']} doubtful)" if doubtful["conflict"] else "")
         + f", {counts['gap']} gap(s)"

@@ -6669,12 +6669,11 @@ the two files have the same rows).
 **Decision.** By the rule, "found with most" is not a way to read a report
 on specs like ours: it loses the planted conflicts that a reading finds
 half of the time, and takes away nothing that the first symbol set had.
-What the count does is order a report: every conflict that all three
-symbol sets have is a planted one, and every conflict that nobody planted
-has one of three. The code stays, as an option: one symbol set is the
-default and is unchanged, and the documents say that the count orders the
-findings and removes none. T67 is the real project. Not tried: the other
-symbol sets read at temperature 0, as the first is.
+Every conflict that all three symbol sets have is a planted one, and every
+conflict that nobody planted has one of three; but a quarter of the
+planted ones have one of three too. **Step 57 is taken out**: T67 has the
+real project, and what was removed. Not tried: the other symbol sets read
+at temperature 0, as the first is.
 
 ---
 
@@ -6722,8 +6721,18 @@ Conflicts that are not doubtful:
 **Decision.** On this project two symbol sets do what T65 let expect: what
 both have is the authors' two reasons and one conflict more, and 10
 conflicts that one of the two has are not in the other. It costs a second
-run. README.md says both: this, and that on our own sets the count must
-not be used to drop a finding (E41).
+run.
+
+**Taken out, the same day.** The step was first kept as an option that is
+off, for this result. The user decided against it: the rule set for it is
+not met, and code that failed its test still has to be read and
+maintained. So step 57 is a failed attempt, and its code is not in the
+tool: `checks.combine`, `cli.py`, `explain.render`, `evaluate.py` and
+`experiments/agents/tally.py` are as before the step. The code is in
+commit f52e12d, with which the tables of E41 and of this entry can be made
+again. `--symbol-sets` is as it was: for one document, counting the symbol
+sets that have a finding at all. What stays of the step is `eval31/`, the
+result files and these entries.
 
 ---
 

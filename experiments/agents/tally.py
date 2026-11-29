@@ -18,11 +18,6 @@ not the number of conflicts. So for each change this prints one row:
       under one reading                those that are gone with the other reading
                                        of an ambiguous rule; the report says so
                                        of each (checks._try_other_readings)
-      with every symbol set            those that are not doubtful with each of
-                                       the K symbol sets of a run made with
-                                       --symbol-sets K, or of K runs whose parts
-                                       were given together (the K is in brackets;
-                                       with one symbol set this is all of them)
     Doubtful                           conflicts with a mark (checks.is_doubtful)
     Ambiguous, not checked             rules of the change
 
@@ -56,12 +51,9 @@ def row(changes: Path, out: Path) -> str:
     ambiguous = [f for f in findings if f["type"] == "ambiguity"]
     unchecked = sum(f.get("found_by") == "empty" for f in ambiguous)
     one_reading = sum(bool(f.get("depends_on_reading")) for f in plain)
-    # "support" is "2/3": found with 2 of 3 symbol sets (checks.combine); a run with one set has none.
-    sets = max((int(f["support"].split("/")[1]) for f in conflicts if "support" in f), default=1)
-    every = sum(int(f.get("support", "1/1").split("/")[0]) == sets for f in plain)
     return (f"| {name} | {parts.group(1) if parts else 1} | {len(plain)} | {len(inside)}"
             + (f" ({', '.join(counts)})" if counts else "")
-            + f" | {len(plain) - len(inside)} | {one_reading} | {every} (of {sets}) | {len(conflicts) - len(plain)}"
+            + f" | {len(plain) - len(inside)} | {one_reading} | {len(conflicts) - len(plain)}"
             + f" | {len(ambiguous) - unchecked} | {unchecked} |")
 
 
@@ -74,10 +66,9 @@ def main() -> None:
         folders += [given] if (given / "findings.json").exists() else sorted(
             folder for folder in given.iterdir() if (folder / "findings.json").exists())
     print("| Change | Parts | Conflicts, not doubtful | Among the rules of the change (parts that found each) "
-          "| With a rule of another spec file | Under one reading of an ambiguous rule "
-          "| Not doubtful with every symbol set (of how many) | Doubtful "
+          "| With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful "
           "| Ambiguous rules | Rules not checked |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|")
     for folder in folders:
         print(row(changes, folder))
 

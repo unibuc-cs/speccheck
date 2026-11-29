@@ -32,7 +32,6 @@ built on that: conflicts force antecedents to hold, gaps force them not to.
 """
 
 import itertools
-from collections import Counter
 
 import z3
 
@@ -939,14 +938,8 @@ def combine(findings_per_model: list[list[dict]]) -> list[dict]:
     rules, an ambiguity by its rule, a scenario by its verdict and rules.
     Each merged finding gets:
 
-        "support"  e.g. "3/5": found with 3 of the 5 symbol sets. A finding
-                   is shown as its strongest occurrence has it, and the
-                   count is of the symbol sets that have it so: a conflict
-                   that is doubtful with two symbol sets and not with the
-                   third says "1/3"
-        "model"    index of the formal model its witness is written in. A
-                   finding that has one already keeps it (a project in
-                   parts: the part, see cli.py)
+        "support"  e.g. "3/5": found with 3 of the 5 symbol sets
+        "model"    index of the formal model its witness is written in
 
     Gaps cannot be matched (a gap is a situation over one model's own
     symbols), so the gaps of the first model are kept as they are.
@@ -957,35 +950,26 @@ def combine(findings_per_model: list[list[dict]]) -> list[dict]:
         return findings_per_model[0]
 
     merged: dict[tuple, dict] = {}   # key -> the finding shown for it
-    seen_in: Counter = Counter()     # key -> number of symbol sets that have it
-    sure_in: Counter = Counter()     # key -> number of symbol sets that have it and do not doubt it
+    seen_in: dict[tuple, int] = {}   # key -> number of models that have it
     for index, findings in enumerate(findings_per_model):
-        keys, sure = set(), set()
         for finding in findings:
-            finding = {"model": index, **finding}
             if finding["type"] == "gap":
                 if index == 0:
-                    merged[("gap", len(merged))] = finding
+                    merged[("gap", len(merged))] = {**finding, "model": 0}
                 continue
             if finding["type"] == "ambiguity":
                 key = ("ambiguity", finding["rule"])
             else:  # conflict or scenario
                 key = (finding["type"], finding.get("verdict"), frozenset(finding["rules"]))
-            keys.add(key)
-            if not is_doubtful(finding):
-                sure.add(key)
+            seen_in[key] = seen_in.get(key, 0) + 1
             # Show the first occurrence, unless a later one is stronger.
             if key not in merged or weakness(finding) < weakness(merged[key]):
-                merged[key] = finding
-        seen_in.update(keys)
-        sure_in.update(sure)
+                merged[key] = {**finding, "model": index}
 
     for key, finding in merged.items():
-        if key[0] != "gap":
-            found = seen_in[key] if is_doubtful(finding) else sure_in[key]
-            finding["support"] = f"{found}/{total}"
-    # The usual order of types. Within a type, what is not doubtful comes
-    # first, and then the finding of most symbol sets.
+        if key in seen_in:
+            finding["support"] = f"{seen_in[key]}/{total}"
+    # Keep the usual order of types; within a type, best supported first.
     order = {"ambiguity": 0, "conflict": 1, "gap": 2, "scenario": 3}
     return sorted(merged.values(),
-                  key=lambda f: (order[f["type"]], is_doubtful(f), -int(f.get("support", "0/1").split("/")[0])))
+                  key=lambda f: (order[f["type"]], -int(f.get("support", "0/1").split("/")[0])))
