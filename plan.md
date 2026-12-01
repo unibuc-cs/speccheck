@@ -1228,7 +1228,7 @@ so this set shows that the check costs nothing (96 questions in 120 runs),
 and the gain is the one of the saved runs and of the real project (T69).
 Step 58 stays. `eval32/` is development data now.
 
-### 2.16 Step 59: numbers that do not fit (planned; `eval33/` is written and not read yet)
+### 2.16 Step 59: numbers that do not fit (built and frozen; `eval33/` is not read yet)
 
 **The problem.** One of the four reasons why a change of the real project
 cannot be built is arithmetic. The same in a greenhouse of ours
@@ -1284,6 +1284,17 @@ audit_count n) (= delegation_count n) ...)`. Two things are missing:
 
 The form of the question is chosen on saved runs before the freeze, as the
 forms of checks 6, 7 and 8 were.
+
+**What the trials gave** (T70). The search alone gains and loses no
+conflict on 10,067 saved models; in 6 a conflict no longer "depends on the
+reading" of an ambiguous rule, because it is there with the other reading
+too, at an end. The question was asked 2,626 times on saved parts
+and runs, in its first form: 48 facts, of which 1 is doubtful, and no
+conflict on a change that can be built or on our own sets. On the change
+of the real project that cannot be built the arithmetic reason is found in
+9 of 24 parts, where in none: as the budget of a run in 8, and as the
+budget of one agent in 1. With the fact written by hand it is 9 as well.
+That form is built (`checks._Screen.end_that_clashes`, `probe.parts`).
 
 **What is not planned.** A range whose end is a setting that another rule
 gives a value ("n up to `max_batch`", and a rule that `max_batch` is 60)
@@ -2881,7 +2892,8 @@ Open, in this order (section 2):
 
 - [~] **Step 59 — arithmetic** (2.16): numbers that do not fit, where no
       rule says the opposite of another. `eval33/` is written and run with
-      the code before; the design is tried on saved runs next
+      the code before; the two halves were tried on saved runs (T70) and
+      are built and frozen. `eval33/` is run with the frozen code next
 - [ ] **A change next to two spec files at once**
 - [ ] **For the paper**: a second real project of an agent system, and a
       second main model

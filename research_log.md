@@ -6929,6 +6929,97 @@ aside.
 
 ---
 
+## T70 — Development: numbers that do not fit. The ends of a range, and a total and its parts (2026-12-01)
+
+**Question.** Step 59 (plan.md 2.16) has two halves. Does the search at the
+ends of a range change anything on the saved runs, which have no range
+against a limit? And what does the model answer when it is asked whether
+one count is a part of another, and what do the facts of its answers add?
+
+**How.** (a) No model: every saved formal model of every result file,
+10,067, analysed with the code before and with the search
+(`.scratch/speed_all.py`, `speed_compare.py`). (b) The question, in its
+first form, on the saved parts of the four changes of the real project (95
+parts) and on the saved runs of seven result files whose rules have
+numbers (540 runs): 2,626 questions (`.scratch/parts_trial.py`,
+`parts_score.py`). Every fact was read. The reports of the project were
+made again from the parts, with no model.
+
+(a) The search alone. The models have 16,452 conflicts with either code:
+none is gained and none is lost. 10,061 of 10,067 models have the same
+findings to the letter. The other 6 (4 runs, two of them saved twice)
+differ in one mark: a conflict no longer "depends on the reading" of an
+ambiguous rule. An example: "WHEN a comment receives its third report",
+read as "exactly 3" and as "3 or more". With the second reading the old
+search found no conflict, because with 4 reports the rules can be obeyed;
+at the smallest value, 3, they clash as with the first reading. So the
+conflict is there with both readings, and the report no longer says that
+it is gone with one.
+
+The first version asked the solver for the largest value in the context in
+which conflicts are explained, and 44 models then showed another example
+or named another fact (the solver's choice, T63). The questions are now
+asked in the context of the quick test (`checks._Screen`), and those 44
+are as before.
+
+(b) The question:
+
+| Saved models | Questions | Facts | Conflicts that the facts add |
+|---|---|---|---|
+| the real project, the change that cannot be built, 24 parts | 1,361 | 19, in 16 parts | the arithmetic reason, in 9 parts |
+| ... the three changes that can be built, 71 parts | 856 | 21, all on one change | none |
+| `eval20/` (E29), 48 runs | 255 | 3 | none |
+| real OpenSpec changes, `real4/`, `real5/` (E27, E28), 84 runs | 97 | 1 | none |
+| `eval8/`, `eval10/`, `eval12/` (E13, E16, E18), 288 runs | 53 | 0 | none |
+| `eval32/`, the runs before step 58 (E42), 120 runs | 4 | 4 | none |
+
+- **The facts are right.** 48 facts, 36 different ones. 46 say what the
+  two descriptions say: the steps of a run are at least its delegations,
+  or at least its audited calls and its delegations together; the calls
+  of a tool are at least its calls that succeeded. 1 reads "the agent" as
+  the agent that delegates. 1 is doubtful: "the number of times the tool
+  was audited" names no tool, and 5 of 8 answers take the audits of two
+  tools for parts of it. No conflict comes of that one.
+- **A setting counts nothing.** "The configured maximum number of tool
+  calls" against a count: "other" in 8 of 8 answers, for each of five
+  counts of one part. The number of pages that a request names is called a
+  part of no count.
+- **The arithmetic reason is found in 9 of 24 parts**, and in none before.
+  In 8 it is the budget of a run: the rule about the batch, the rule that
+  a run stays inside its budget, and the rule that the budget is 40, "if
+  the assumed facts hold", at the largest batch, 60. In 1, the part of the
+  spec file that has the budgets, it is the budget of one agent, 12,
+  against 60 delegations. With the fact written by hand the search finds
+  it in 9 parts too: the question loses nothing there.
+- **Where it is not found**, 15 parts: the rule about the batch is
+  rejected in 9; its first reading has no range in 3; the range is one
+  yes/no symbol in 1 ("n is in the range 1 to 60"); the rule has no
+  numbers in 1; and in 1 another conflict of that rule is found first.
+- **The reports of the project**, conflicts that are not doubtful:
+
+  | Change | Before (T69) | With the search alone | With the question |
+  |---|---|---|---|
+  | `add-instant-bulk-takedown-workflow`, cannot be built | 3 | 3 | 5 |
+  | ... among the rules of the change, with the parts that found each | 2: in 17 and 1 of 24 | the same | 3: in 17, 8 and 1 of 24 |
+  | ... with a rule of another spec file | 1 | 1 | 2 |
+  | `add-licence-expiry-sweep-workflow`, can be built | 1 | 1 | 1 |
+  | `add-page-retirement-workflow`, can be built | 1 | 1 | 1 |
+  | `add-scheduled-batch-republish-workflow`, can be built | 0 | 0 | 0 |
+
+  The 5 on the change that cannot be built are three of the authors' four
+  reasons and nothing else. One more conflict of that change is doubtful:
+  an example of another request, "the case takes at most 8 steps", against
+  the batch.
+- **What it costs.** 57 questions for a part of the change that cannot be
+  built, whose rules use 10 numbers in the middle part, 28 for a part of
+  the fourth change, and 1 to 5 for the other two. A run of our own sets
+  has none to 10.
+
+**Decision.** The design of plan.md 2.16 is frozen with the question in
+its first form. One try.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
