@@ -1,0 +1,3776 @@
+{
+  "situation": "run",
+  "symbols": [
+    {
+      "name": "strike_blank_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call of strike_blank succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "run_has_plan",
+      "sort": "Bool",
+      "values": [],
+      "description": "The run has a plan",
+      "event": false
+    },
+    {
+      "name": "ask_mint_warden_approved",
+      "sort": "Bool",
+      "values": [],
+      "description": "An earlier call of ask_mint_warden in the run was approved",
+      "event": false
+    },
+    {
+      "name": "tool_calls_and_handovers_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of tool calls and hand-overs in the run",
+      "event": false
+    },
+    {
+      "name": "mint_max_actions",
+      "sort": "Int",
+      "values": [],
+      "description": "The configured maximum number of actions for the mint",
+      "event": false
+    },
+    {
+      "name": "configuration_checked",
+      "sort": "Bool",
+      "values": [],
+      "description": "The configuration was checked in the run",
+      "event": true
+    },
+    {
+      "name": "change_die_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call of change_die succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "change_die_success_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times change_die succeeded in the run",
+      "event": false
+    },
+    {
+      "name": "vera_asked_strike_b3",
+      "sort": "Bool",
+      "values": [],
+      "description": "Vera asked to strike blank b3 in the run",
+      "event": true
+    },
+    {
+      "name": "strike_blank_call_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times strike_blank was called in the run",
+      "event": false
+    },
+    {
+      "name": "answer_gives_weight",
+      "sort": "Bool",
+      "values": [],
+      "description": "The answer to the request gives the weight",
+      "event": false
+    },
+    {
+      "name": "vera_sent_assayed_request",
+      "sort": "Bool",
+      "values": [],
+      "description": "Vera sent an assayed request in the run",
+      "event": true
+    },
+    {
+      "name": "assayed_batch_size",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of blanks in the assayed request batch",
+      "event": false
+    },
+    {
+      "name": "strike_blank_success_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times strike_blank succeeded in the run",
+      "event": false
+    },
+    {
+      "name": "handover_to_assayer_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times work was handed over to the assayer in the run",
+      "event": false
+    },
+    {
+      "name": "plan_written_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times the plan was written in the run",
+      "event": false
+    },
+    {
+      "name": "striking_record_written",
+      "sort": "Bool",
+      "values": [],
+      "description": "The run writes one striking record that names the blank",
+      "event": false
+    }
+  ],
+  "background": [
+    {
+      "id": "F1",
+      "text": "The number of blanks in the assayed request batch is never negative.",
+      "formula": "(>= assayed_batch_size 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F2",
+      "text": "The number of times the plan was written is never negative.",
+      "formula": "(>= plan_written_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F3",
+      "text": "The number of times strike_blank was called is never negative.",
+      "formula": "(>= strike_blank_call_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F4",
+      "text": "The number of times change_die succeeded is never negative.",
+      "formula": "(>= change_die_success_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F5",
+      "text": "The number of times work was handed over to the assayer is never negative.",
+      "formula": "(>= handover_to_assayer_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F6",
+      "text": "The number of times strike_blank succeeded is never negative.",
+      "formula": "(>= strike_blank_success_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F7",
+      "text": "The number of tool calls and hand-overs in the run is never negative.",
+      "formula": "(>= tool_calls_and_handovers_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F8",
+      "text": "If change_die succeeded in the run, then the number of times change_die succeeded is at least 1.",
+      "formula": "(=> change_die_succeeded (>= change_die_success_count 1))",
+      "support": "7/8"
+    },
+    {
+      "id": "F9",
+      "text": "If strike_blank succeeded in the run, then strike_blank was called at least once in the run.",
+      "formula": "(=> strike_blank_succeeded (>= strike_blank_call_count 1))",
+      "support": "7/8"
+    },
+    {
+      "id": "F10",
+      "text": "The number of times strike_blank succeeded cannot exceed the number of times strike_blank was called.",
+      "formula": "(<= strike_blank_success_count strike_blank_call_count)",
+      "support": "6/8"
+    },
+    {
+      "id": "F11",
+      "text": "If strike_blank succeeded in the run, then the number of times strike_blank succeeded is at least 1.",
+      "formula": "(=> strike_blank_succeeded (>= strike_blank_success_count 1))",
+      "support": "5/8"
+    },
+    {
+      "id": "F12",
+      "text": "A total and its parts: tool_calls_and_handovers_count is at least handover_to_assayer_count plus strike_blank_call_count. tool_calls_and_handovers_count: The number of tool calls and hand-overs in the run handover_to_assayer_count: The number of times work was handed over to the assayer in the run strike_blank_call_count: The number of times strike_blank was called in the run",
+      "formula": "(and (>= tool_calls_and_handovers_count (+ handover_to_assayer_count strike_blank_call_count)) (>= handover_to_assayer_count 0) (>= strike_blank_call_count 0))",
+      "support": "8/8",
+      "about": "parts",
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "handover_to_assayer_count",
+        "strike_blank_call_count"
+      ]
+    },
+    {
+      "id": "F13",
+      "text": "A total and its parts: strike_blank_call_count is at least strike_blank_success_count. strike_blank_call_count: The number of times strike_blank was called in the run strike_blank_success_count: The number of times strike_blank succeeded in the run",
+      "formula": "(and (>= strike_blank_call_count strike_blank_success_count) (>= strike_blank_success_count 0))",
+      "support": "8/8",
+      "about": "parts",
+      "numbers": [
+        "strike_blank_call_count",
+        "strike_blank_success_count"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "text": "WHEN a call of strike_blank succeeds in a run with a plan THEN an earlier call of ask_mint_warden in the run was approved",
+      "trigger": "strike_blank_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever a strike_blank call succeeds in a run that has a plan, an earlier call to ask_mint_warden in that same run must have been approved.",
+      "antecedent": "(and strike_blank_succeeded run_has_plan)",
+      "consequent": "ask_mint_warden_approved",
+      "probes": [
+        {
+          "reading": "If a strike_blank call succeeds, then the run must have a plan and an earlier ask_mint_warden call must have been approved.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(and run_has_plan ask_mint_warden_approved)",
+          "situations": [
+            {
+              "when": {
+                "ask_mint_warden_approved": false,
+                "run_has_plan": false,
+                "strike_blank_succeeded": true
+              },
+              "translation_says": "obeyed",
+              "answers": [
+                {
+                  "reason": "The requirement states that a call succeeds 'in a run with a plan,' which makes the existence of a plan a condition for the specific scenario being described (an antecedent), not a consequence of the success (a consequent). Reading A correctly treats 'run has a plan' as part of the condition, meaning the rule is vacuously true if the run does not have a plan. Reading B incorrectly treats the plan as a result of the success, which contradicts the phrasing 'in a run with a plan' that describes the context of the event rather than a required outcome.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement text uses a 'WHEN [condition] THEN [consequence]' structure. The condition explicitly includes 'in a run with a plan', which aligns with Reading A's antecedent (strike_blank_succeeded AND run_has_plan). In the situation, 'run_has_plan' is FALSE, so the antecedent of Reading A is false, making the implication vacuously true (obeyed). Reading B treats 'run_has_plan' as part of the consequence, which would be violated since it is false, but the text structure supports Reading A.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement is structured as 'WHEN [Condition A] AND [Condition B] THEN [Consequence]'. In the situation, Condition B (run has a plan) is false. Under Reading A, the antecedent (A AND B) is false, making the implication vacuously true (obeyed). Under Reading B, the antecedent is just A (which is true), but the consequent requires B to be true, which it is not, making the implication false (broken). The standard logical interpretation of 'WHEN X and Y THEN Z' is (X AND Y) => Z, which matches Reading A.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The grammatical structure 'WHEN [condition] succeeds in a run with a plan' indicates that 'in a run with a plan' is a modifier of the condition (the context in which the success occurs), not a separate consequence. Therefore, the requirement only applies if the run has a plan. In the situation, the run does not have a plan (FALSE), so the antecedent of the implication is false, and Reading A (which treats 'run_has_plan' as part of the condition) correctly identifies the requirement as not triggered (obeyed/vacuously true). Reading B incorrectly treats the presence of a plan as a consequence of the success, which is not supported by the syntax.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'in a run with a plan' in the antecedent 'a call of strike_blank succeeds in a run with a plan' acts as a restrictive modifier, limiting the scope of the rule to only those runs that possess a plan. This structure aligns with Reading B, where the presence of a plan is a precondition for the obligation to trigger. Reading A interprets the phrase as implying that the success of the call necessitates the existence of a plan, which is a less standard grammatical interpretation of a prepositional phrase modifying a noun phrase within a conditional antecedent. Furthermore, in the given situation where the run has no plan, Reading B correctly identifies the requirement as obeyed (vacuously true), whereas Reading A incorrectly claims it is broken by demanding the plan exist.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'in a run with a plan' grammatically modifies the subject 'a call of strike_blank,' restricting the condition to cases where the run actually has a plan. Since the situation states that the run does not have a plan, the condition for the requirement is not met, meaning the requirement is not broken (it is vacuously true or simply not applicable). Reading A incorrectly interprets the presence of a plan as a consequence of the strike succeeding, rather than a condition for when the rule applies.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'a run with a plan' in the requirement is a restrictive modifier (prepositional phrase) that specifies the type of run in which the condition applies, rather than a separate conjunct in the consequent. Therefore, the requirement only mandates the approval of ask_mint_warden if the run actually has a plan. Since the situation states the run does NOT have a plan, the antecedent of Reading B is false, making the implication vacuously true (obeyed), whereas Reading A incorrectly requires a plan to exist.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'in a run with a plan' functions as a prepositional modifier specifying the context in which the strike_blank call occurs, making 'run_has_plan' a condition (antecedent) rather than a required outcome. This structure supports the logic that if a strike succeeds in a run that *does* have a plan, then approval is required, but if the run lacks a plan, the condition is not met and the requirement is not triggered.",
+                  "answer": "B",
+                  "translation_first": false
+                }
+              ]
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ],
+      "proposed_readings": [
+        {
+          "reading": "The requirement applies only to runs that have a plan, and within such runs, any successful strike_blank call implies that an earlier ask_mint_warden call was approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "If a strike_blank call succeeds, then the run must have a plan and an earlier ask_mint_warden call must have been approved.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(and run_has_plan ask_mint_warden_approved)"
+        },
+        {
+          "reading": "In a run with a plan, if a strike_blank call succeeds, then an earlier ask_mint_warden call was approved; the presence of a plan is a precondition for the rule to apply, not part of the consequence.",
+          "antecedent": "(and run_has_plan strike_blank_succeeded)",
+          "consequent": "ask_mint_warden_approved"
+        }
+      ],
+      "samples": [
+        {
+          "reading": "Whenever a strike_blank call succeeds in a run that has a plan, an earlier call to ask_mint_warden in that same run must have been approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "If a strike_blank operation succeeds in a run that has a plan, then an earlier ask_mint_warden call in that run must have been approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "Whenever a strike_blank operation succeeds in a run that has a plan, it must be the case that an ask_mint_warden call was previously approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, then an earlier ask_mint_warden call in that run must have been approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, then an earlier call to ask_mint_warden in that run must have been approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, then an earlier call to ask_mint_warden in that run must have been approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "If a strike_blank call succeeds during a run that has a plan, then an earlier call to ask_mint_warden in that run must have been approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds during a run that has a plan, it must be the case that ask_mint_warden was approved earlier in that same run.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "ask_mint_warden_approved"
+        }
+      ],
+      "restated_samples": [
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, then an earlier ask_mint_warden call in that run was approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "none"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, then an earlier ask_mint_warden call in the run was approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "none"
+        },
+        {
+          "reading": "In any run that has a plan, if a call to strike_blank succeeds, it implies that a previous call to ask_mint_warden was approved.",
+          "antecedent": "(and run_has_plan strike_blank_succeeded)",
+          "consequent": "none"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, then the number of times the plan was written in the run is greater than zero.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "(> plan_written_count 0)"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, it implies that a previous ask_mint_warden call was approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "none"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, it implies that an ask_mint_warden call in that run was previously approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "none"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, then an earlier ask_mint_warden call in that run must have been approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "none"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in a run that has a plan, it implies that a previous ask_mint_warden call in that same run was approved.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "none"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "text": "WHEN a call of strike_blank succeeds in a run THEN the number of tool calls and hand-overs of the run does not exceed mint.max_actions",
+      "trigger": "strike_blank_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever a strike blank operation succeeds, the total count of tool calls and handovers in the run must be less than or equal to the configured maximum actions for the mint.",
+      "antecedent": "strike_blank_succeeded",
+      "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)",
+      "probes": [],
+      "proposed_readings": [
+        {
+          "reading": "The condition for the limit to apply is that the run has a plan, and the limit applies only if a strike blank operation has succeeded.",
+          "antecedent": "(and run_has_plan strike_blank_succeeded)",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "The limit on tool calls and hand-overs applies only if the configuration was checked in the run, in addition to a strike blank operation succeeding.",
+          "antecedent": "(and configuration_checked strike_blank_succeeded)",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "The limit on tool calls and hand-overs applies only if the run has a plan, regardless of whether a strike blank operation succeeded.",
+          "antecedent": "run_has_plan",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        }
+      ],
+      "samples": [
+        {
+          "reading": "Whenever a strike blank operation succeeds, the total count of tool calls and handovers in the run must be less than or equal to the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "If a strike_blank call succeeds during the run, the total count of tool calls and hand-overs must not be greater than the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "Whenever a strike blank operation succeeds, the total number of tool calls and handovers performed in the run must not exceed the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "In any situation where a strike_blank call succeeds during a run, the total count of tool calls and hand-overs must be less than or equal to the configured maximum actions.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the total count of tool calls and handovers in the run must be less than or equal to the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the total number of tool calls and handovers in the run must be less than or equal to the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds within a run, the total count of tool calls and handovers in that run must be less than or equal to the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        },
+        {
+          "reading": "If a strike_blank operation succeeds within a run, the total count of tool calls and handovers in that run must be less than or equal to the configured maximum actions.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count mint_max_actions)"
+        }
+      ],
+      "restated_samples": [
+        {
+          "reading": "If a strike_blank call succeeds during a run, the total count of tool calls (represented by the number of successful strikes) and handovers to the assayer must be less than or equal to the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ strike_blank_success_count handover_to_assayer_count) mint_max_actions)"
+        },
+        {
+          "reading": "If a strike_blank call succeeds during the run, the total number of tool calls (change_die, strike_blank, plan_written) and hand-overs (handover_to_assayer) must not exceed the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ change_die_success_count strike_blank_call_count handover_to_assayer_count plan_written_count) mint_max_actions)"
+        },
+        {
+          "reading": "If a strike_blank call succeeds in the run, the total count of tool calls and handovers must not exceed the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ strike_blank_call_count handover_to_assayer_count) mint_max_actions)"
+        },
+        {
+          "reading": "Whenever a call to strike_blank succeeds, the total count of tool calls and handovers executed in the run must not exceed the configured maximum number of actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ strike_blank_call_count handover_to_assayer_count) mint_max_actions)"
+        },
+        {
+          "reading": "In any situation where a strike_blank call succeeds, the total count of strike_blank calls and handovers to the assayer must be less than or equal to the configured maximum number of actions.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ strike_blank_call_count handover_to_assayer_count) mint_max_actions)"
+        },
+        {
+          "reading": "In any situation where a call to strike_blank succeeds, the total count of tool calls (specifically change_die and strike_blank) and handovers to the assayer must be less than or equal to the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ change_die_success_count strike_blank_call_count handover_to_assayer_count) mint_max_actions)"
+        },
+        {
+          "reading": "If a strike_blank call succeeds, the total count of tool calls (strike_blank calls plus change_die successes) and handovers to the assayer must be less than or equal to the mint's maximum allowed actions.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ (+ strike_blank_call_count change_die_success_count) handover_to_assayer_count) mint_max_actions)"
+        },
+        {
+          "reading": "If a strike_blank call succeeds, the total number of strike_blank calls, change_die successes, and handovers to the assayer must not exceed the configured maximum actions for the mint.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "(<= (+ (+ strike_blank_call_count change_die_success_count) handover_to_assayer_count) mint_max_actions)"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "text": "WHEN the configuration is checked THEN mint.max_actions is the integer 40",
+      "trigger": "configuration_checked",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever the configuration is checked, the configured maximum number of actions for the mint must be exactly 40.",
+      "antecedent": "configuration_checked",
+      "consequent": "(= mint_max_actions 40)",
+      "probes": [],
+      "proposed_readings": [
+        {
+          "reading": "The configuration check event is only permitted if the maximum actions is already set to 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "If the configuration is checked, the system must ensure the maximum actions is 40, implying a state change or validation that results in this value.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        }
+      ],
+      "samples": [
+        {
+          "reading": "Whenever the configuration is checked, the configured maximum number of actions for the mint must be exactly 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "Whenever the configuration check event occurs, the configured maximum actions value must be equal to 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "Whenever the configuration is checked during a run, the maximum number of actions configured for the mint must be equal to 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "When the configuration check event occurs, the configured maximum number of actions for the mint must be equal to 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "When the configuration is checked, the configured maximum number of actions for the mint must be 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "When the configuration check event occurs, the configured maximum number of actions for the mint must be equal to 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "Whenever the configuration is checked in the run, the configured maximum number of actions for the mint must be equal to 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        },
+        {
+          "reading": "If the configuration is checked during the run, then the configured maximum number of actions for the mint must be 40.",
+          "antecedent": "configuration_checked",
+          "consequent": "(= mint_max_actions 40)"
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "text": "WHEN a call of change_die succeeds in a run THEN change_die succeeds at most 8 times in that run",
+      "trigger": "change_die_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever a call to change_die succeeds during a run, the total number of successful change_die calls in that run must not exceed 8.",
+      "antecedent": "change_die_succeeded",
+      "consequent": "(<= change_die_success_count 8)",
+      "probes": [],
+      "proposed_readings": [
+        {
+          "reading": "The condition for the limit to apply is that the run has a plan, and if so, the number of successful change_die calls is at most 8.",
+          "antecedent": "run_has_plan",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "The condition for the limit to apply is that the configuration was checked, and if so, the number of successful change_die calls is at most 8.",
+          "antecedent": "configuration_checked",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "The condition for the limit to apply is that the run has a plan and the configuration was checked, and if so, the number of successful change_die calls is at most 8.",
+          "antecedent": "(and run_has_plan configuration_checked)",
+          "consequent": "(<= change_die_success_count 8)"
+        }
+      ],
+      "samples": [
+        {
+          "reading": "Whenever a call to change_die succeeds during a run, the total number of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "Whenever a change_die operation succeeds during a run, the total count of successful change_die operations in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "Whenever a change_die call succeeds in a run, the total count of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "If the change_die operation succeeds at any point during the run, the total count of successful change_die operations must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "Whenever a die change operation completes successfully during a run, the total count of such successful operations in that run must not exceed eight.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "If a call to change_die succeeds in a run, the total number of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "Whenever a change_die call succeeds during a run, the total count of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        },
+        {
+          "reading": "Whenever a change_die call succeeds, the total count of successful change_die calls in the run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_success_count 8)"
+        }
+      ],
+      "restated_samples": [
+        {
+          "reading": "If a change_die call succeeds, the total number of successful change_die calls in the run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= strike_blank_success_count 8)"
+        },
+        {
+          "reading": "In any situation where a change_die call has succeeded, the total count of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_succeeded_count 8)"
+        },
+        {
+          "reading": "If a change_die call succeeds in a run, the total number of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= strike_blank_success_count 8)"
+        },
+        {
+          "reading": "In any run where a change_die call has succeeded, the total number of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= tool_calls_and_handovers_count 8)"
+        },
+        {
+          "reading": "In any situation where a change_die call has succeeded during the run, the total number of successful change_die calls in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= strike_blank_success_count 8)"
+        },
+        {
+          "reading": "If the change_die operation succeeds at any point during a run, the total number of successful change_die operations in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= strike_blank_success_count 8)"
+        },
+        {
+          "reading": "If the change_die operation succeeds during a run, the total count of successful change_die operations in that run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "(<= change_die_succeeded_count 8)"
+        },
+        {
+          "reading": "If the event of a successful die change occurs, the total number of successful die changes in the run must not exceed 8.",
+          "antecedent": "change_die_succeeded",
+          "consequent": "none"
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "text": "WHEN vera asks to strike blank b3 THEN strike_blank is called once AND the answer gives the weight",
+      "trigger": "vera_asked_strike_b3",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If Vera asks to strike blank b3, the system must call strike_blank exactly once and the response must provide the weight.",
+      "antecedent": "vera_asked_strike_b3",
+      "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)",
+      "probes": [
+        {
+          "reading": "If Vera asks to strike blank b3, the system must call strike_blank at least once and the response must provide the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (>= strike_blank_call_count 1) answer_gives_weight)",
+          "situations": [
+            {
+              "when": {
+                "answer_gives_weight": true,
+                "strike_blank_call_count": 2,
+                "vera_asked_strike_b3": true
+              },
+              "translation_says": "broken",
+              "answers": [
+                {
+                  "reason": "The word 'once' in the requirement explicitly indicates a singular action, which corresponds to the count being exactly 1 (Reading A). Reading B interprets this as 'at least once,' which contradicts the specific usage of 'once' to mean a single instance.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement explicitly states that strike_blank is called 'once,' which denotes exactly one instance (equality), not 'at least once' (inequality). Since the situation shows the function was called twice, reading A (which requires exactly one call) correctly identifies the requirement as broken, whereas reading B (which allows one or more calls) incorrectly deems it obeyed.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement explicitly states that strike_blank is called \"once,\" which linguistically denotes exactly one time, supporting the logic of reading A (count = 1) over reading B (count >= 1).",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The word 'once' in the requirement explicitly denotes a single occurrence, which aligns with the exact count of 1 in Reading A. Reading B interprets it as 'at least once', which contradicts the standard specific meaning of 'once' as opposed to 'at least once' or 'multiple times'.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'is called once' in standard English usage implies exactly one occurrence, which corresponds to the equality constraint in Reading B. Reading A's interpretation of 'at least once' (>= 1) is a looser logical reading that does not strictly match the singular determiner 'one' or the adverb 'once' in common natural language.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'is called once' is a specific quantifier that implies exactly one occurrence, whereas Reading A interprets it as 'at least once' (>= 1). Since the situation shows the function was called 2 times, it satisfies 'at least once' but violates 'exactly once', making Reading B's interpretation of the words more precise and supported by the standard usage of 'once'.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The requirement explicitly states that 'strike_blank is called once', which semantically corresponds to an exact count of one. Reading B correctly interprets 'once' as 'exactly once', making the requirement broken when the count is 2, whereas Reading A interprets it as 'at least once', which is a weaker and less accurate reading of the specific quantifier 'once'.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'is called once' in the requirement explicitly specifies a singular occurrence, which aligns with the interpretation of 'exactly once' (count = 1) rather than 'at least once' (count >= 1). In the situation, the count is 2, so reading B (exactly once) correctly identifies a violation, while reading A (at least once) would incorrectly accept it.",
+                  "answer": "B",
+                  "translation_first": false
+                }
+              ]
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ],
+      "proposed_readings": [
+        {
+          "reading": "If Vera asks to strike blank b3, the system must call strike_blank at least once and the response must provide the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (>= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, the system must call strike_blank exactly once, and separately, the response must provide the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        }
+      ],
+      "samples": [
+        {
+          "reading": "If Vera asks to strike blank b3, the system must call strike_blank exactly once and the response must provide the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, then strike_blank is called exactly once and the answer provides the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "Whenever Vera asks to strike blank b3, the system must call strike_blank exactly once and provide the weight in the answer.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "Whenever Vera asks to strike blank b3, the system must call the strike_blank function exactly one time and provide an answer that includes the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "Whenever Vera asks to strike blank b3, the strike_blank function must be called exactly once and the resulting answer must provide the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "When Vera asks to strike blank b3, the system must ensure that strike_blank is called exactly once and that the resulting answer provides the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, then the strike_blank tool is called exactly once and the resulting answer provides the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        },
+        {
+          "reading": "Whenever Vera asks to strike blank b3, the strike_blank function must be called exactly once and the response must include the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_call_count 1) answer_gives_weight)"
+        }
+      ],
+      "restated_samples": [
+        {
+          "reading": "If Vera asks to strike blank b3, then the strike_blank operation must be executed exactly once and the system must write a striking record that names the blank.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_success_count 1) striking_record_written)"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, then the strike_blank function must be invoked exactly once and the resulting answer must include the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "none"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, the strike_blank action must be performed exactly once and the resulting record must specify the weight of the blank.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_success_count 1) striking_record_written)"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, the system must call strike_blank exactly once and the response must include the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_success_count 1) true)"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, then the strike_blank action must be executed exactly once and the resulting output must include the weight of the struck coin.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_success_count 1) true)"
+        },
+        {
+          "reading": "In the situation where Vera asked to strike blank b3, the system must call strike_blank exactly once and the response must include the weight of the blank.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(and (= strike_blank_success_count 1) true)"
+        },
+        {
+          "reading": "When Vera asks to strike blank b3, the system must call strike_blank exactly once and the response must include the weight.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "(= strike_blank_success_count 1)"
+        },
+        {
+          "reading": "If Vera asks to strike blank b3, the system must call the strike_blank function exactly one time and provide the weight in the response.",
+          "antecedent": "vera_asked_strike_b3",
+          "consequent": "none"
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "text": "WHEN vera sends an assayed request for a batch of b blanks, for every b from 1 up to 30 THEN strike_blank succeeds b times AND the work is handed over to the assayer b times AND the plan is written once",
+      "trigger": "vera_sent_assayed_request",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "When Vera sends an assayed request for a batch size between 1 and 30, the number of successful strike_blank calls must equal the batch size, the number of handovers to the assayer must equal the batch size, and the plan must be written exactly once.",
+      "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+      "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))",
+      "probes": [
+        {
+          "reading": "The requirement applies only when the batch size is strictly between 1 and 30, excluding the boundary values of 1 and 30.",
+          "antecedent": "(and vera_sent_assayed_request (> assayed_batch_size 1) (< assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))",
+          "situations": [
+            {
+              "when": {
+                "assayed_batch_size": 1,
+                "handover_to_assayer_count": 0,
+                "plan_written_count": 0,
+                "strike_blank_success_count": 0,
+                "vera_sent_assayed_request": true
+              },
+              "translation_says": "broken",
+              "answers": [
+                {
+                  "reason": "The phrase 'from 1 up to 30' is a standard idiom for an inclusive range [1, 30], which supports Reading A's interpretation that the boundary value 1 is included. Reading B interprets it as an exclusive range, which contradicts the natural meaning of 'up to' in this context.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'from 1 up to 30' in standard English and logic contexts implies a closed interval, meaning the range includes both 1 and 30. Therefore, when the batch size is 1, the requirement is triggered, and since the counts (0) do not match the batch size (1) or the plan written count (0) does not equal 1, the requirement is broken, supporting Reading A.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'from 1 up to 30' explicitly includes the lower boundary value of 1. Reading A correctly interprets this as an inclusive range (1 <= b <= 30), meaning the requirement applies when the batch size is 1. Since the situation shows a batch size of 1 but the counts are 0 (violating the requirement for b=1), Reading A identifies this as a violation. Reading B incorrectly excludes the boundary value 1, leading it to incorrectly conclude the requirement is obeyed (or not applicable).",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'from 1 up to 30' in standard English includes the endpoints 1 and 30 (i.e., $1 \\le b \\le 30$). Therefore, the condition is met for a batch size of 1, making the requirement applicable. Since the consequent (strike_blank succeeding 1 time, etc.) is not met in the situation (counts are 0), the requirement is broken, which aligns with Reading A. Reading B incorrectly excludes the boundary value 1.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase \"from 1 up to 30\" in standard English usage is inclusive of the endpoints, meaning the range includes 1 and 30. Therefore, a batch size of 1 falls within the condition, making Reading B (which includes the boundaries) the correct interpretation, whereas Reading A incorrectly excludes them.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'from 1 up to 30' in the requirement text is a standard idiom that includes the boundaries 1 and 30 (i.e., the range [1, 30]). Reading A incorrectly excludes the boundaries, while Reading B correctly includes them. Since the situation involves a batch size of 1, which is included in the standard interpretation, Reading B is the one that applies and identifies the violation.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'from 1 up to 30' in standard English and mathematical contexts is inclusive of both endpoints (1 and 30). Reading A incorrectly interprets this as an exclusive range (strictly between), whereas Reading B correctly interprets it as an inclusive range (>= 1 and <= 30).",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'from 1 up to 30' in standard English usage is inclusive of both the starting point (1) and the ending point (30). Reading B correctly interprets this as a closed interval [1, 30], whereas Reading A incorrectly interprets it as an open interval (1, 30). Since the situation involves a batch size of 1, the requirement applies, and Reading B correctly identifies that the conditions (counts must equal 1) are not met.",
+                  "answer": "B",
+                  "translation_first": false
+                }
+              ]
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies when the batch size is at most 30, without an explicit lower bound of 1 (allowing 0 or negative values, though practically 0 is the main alternative to 1).",
+          "antecedent": "(and vera_sent_assayed_request (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))",
+          "situations": [
+            {
+              "when": {
+                "assayed_batch_size": 0,
+                "handover_to_assayer_count": 1,
+                "plan_written_count": 2,
+                "strike_blank_success_count": 1,
+                "vera_sent_assayed_request": true
+              },
+              "translation_says": "obeyed",
+              "answers": [
+                {
+                  "reason": "The requirement explicitly states the condition 'for every b from 1 up to 30'. This phrasing establishes a lower bound of 1 for the batch size. Reading A correctly interprets this as requiring the batch size to be at least 1, meaning the requirement does not apply to a batch size of 0 (thus the situation is considered obeyed because the antecedent is false). Reading B ignores the 'from 1' part, applying the requirement to 0 as well, which leads to a violation. The words 'from 1' specifically support Reading A.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement explicitly states the range as 'from 1 up to 30', which includes a lower bound of 1. Reading A correctly interprets this as requiring the batch size to be at least 1, thus the situation (size 0) is outside the scope of the requirement and the requirement is considered obeyed (vacuously true or not applicable). Reading B ignores the lower bound, applying the requirement to size 0, where it is broken. The words 'from 1' support Reading A.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'for every b from 1 up to 30' explicitly defines the domain of the variable b as the integers 1 through 30 inclusive. This establishes a lower bound of 1, which supports Reading A's interpretation that the requirement applies to batch sizes between 1 and 30. Reading B incorrectly interprets this as having no lower bound (or a lower bound of 0), contradicting the explicit 'from 1' in the text.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement explicitly states the condition 'for every b from 1 up to 30', which establishes a lower bound of 1. In the situation, the batch size is 0, which falls outside the specified range. Therefore, the requirement's condition is not met, and the rule does not apply. Reading A correctly interprets the range as inclusive of 1 to 30, meaning the requirement is vacuously satisfied (or not triggered) because the premise (batch size between 1 and 30) is false. Reading B incorrectly interprets the range as allowing 0, leading it to incorrectly claim the requirement is broken because the consequents (counts) don't match 0.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'for every b from 1 up to 30' explicitly defines the range of interest as starting at 1. Reading A incorrectly interprets this as an upper bound only (allowing 0), whereas Reading B correctly includes the lower bound of 1. Since the batch size in the situation is 0, Reading A considers the requirement applicable (and thus broken), while Reading B considers it not applicable (vacuously true), aligning with the textual limit 'from 1'.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'every b from 1 up to 30' explicitly establishes a lower bound of 1 for the variable b, which corresponds to the batch size. Reading A incorrectly interprets this as allowing values less than 1 (like 0), whereas Reading B correctly restricts the domain to [1, 30], meaning the requirement's antecedent is false when the batch size is 0, making the requirement vacuously obeyed.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'for every b from 1 up to 30' explicitly defines the domain of the variable b as starting at 1, which excludes 0. Reading A incorrectly interprets this range as allowing values less than 1, whereas Reading B correctly identifies the lower bound of 1. Since the situation involves a batch size of 0, Reading B's condition (1 <= b <= 30) is not met, so the requirement is not triggered (vacuously true/obeyed), while Reading A's condition (b <= 30) is met, triggering the requirement which is then violated by the other facts.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'from 1 up to 30' explicitly defines the range of the variable 'b' (batch size) to include 1 as the lower bound, which corresponds to Reading B's condition (>= 1). Reading A incorrectly expands the range to include 0 and negative values, contradicting the specific lower bound stated in the text.",
+                  "answer": "B",
+                  "translation_first": false
+                }
+              ]
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies when the batch size is at least 1, without an explicit upper bound of 30.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))",
+          "situations": [
+            {
+              "when": {
+                "assayed_batch_size": 31,
+                "handover_to_assayer_count": 0,
+                "plan_written_count": 2,
+                "strike_blank_success_count": 0,
+                "vera_sent_assayed_request": true
+              },
+              "translation_says": "obeyed",
+              "answers": [
+                {
+                  "reason": "The requirement explicitly specifies the condition 'for every b from 1 up to 30', which sets an upper limit of 30 for the batch size. In the situation, the batch size is 31, which falls outside this specified range. Therefore, the antecedent of the conditional statement in Reading A is false, meaning the requirement is not violated (it is vacuously obeyed or simply not applicable). Reading B incorrectly assumes the requirement applies to all sizes >= 1, thus incorrectly flagging the violation for a size of 31.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement explicitly specifies the range 'from 1 up to 30', which sets an upper bound of 30. Since the batch size in the situation is 31, the antecedent of the requirement (the condition for when the rule applies) is false. Therefore, the requirement is not violated; it is simply not applicable. Reading A correctly identifies that the batch size is outside the specified range, meaning the requirement is technically obeyed (vacuously true) or not triggered, whereas Reading B incorrectly assumes the rule applies to any size >= 1, leading to a false violation.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement explicitly states the range 'from 1 up to 30', which sets an upper bound of 30. Reading A correctly interprets this as a closed interval [1, 30], meaning the antecedent is false for a batch size of 31, so the requirement is considered obeyed (vacuously true). Reading B incorrectly ignores the upper bound, treating the condition as >= 1, which makes the antecedent true for 31 and the consequent false (due to mismatched counts), thus claiming the requirement is broken. The words 'up to 30' support the upper limit found in Reading A.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement explicitly states the condition applies \"for every b from 1 up to 30\", which sets an upper bound of 30 on the batch size. In the situation, the batch size is 31, which is outside this range, so the requirement's conditions are not triggered. Reading A correctly interprets this upper bound, concluding the requirement is obeyed (vacuously true) because the antecedent is false. Reading B incorrectly ignores the upper bound, applying the requirement to size 31 and finding it broken.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The phrase 'for every b from 1 up to 30' explicitly sets an upper limit of 30 for the batch size. In the situation, the batch size is 31, which is outside this range. Therefore, the condition for the requirement to apply is not met, meaning the requirement is considered obeyed (or vacuously true) because it does not impose obligations on batches larger than 30. Reading A ignores the 'up to 30' constraint, incorrectly applying the requirement to a batch of 31 and thus deeming it broken.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'for every b from 1 up to 30' explicitly sets an upper bound of 30 for the variable b. Reading B includes this upper bound in its logical condition, meaning the requirement is not triggered (and thus considered obeyed/vacuously true) when the batch size is 31. Reading A ignores the 'up to 30' limit, causing the requirement to trigger at size 31 and subsequently fail due to the mismatched counts.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'for every b from 1 up to 30' explicitly defines a range that includes an upper bound of 30. Reading B correctly interprets this as a condition where the batch size must be between 1 and 30 for the requirement to apply. Reading A incorrectly ignores the 'up to 30' constraint, treating it as an unbounded lower limit. Since the situation involves a batch size of 31, Reading B correctly identifies that the requirement's antecedent is false (the situation is outside the specified range), meaning the requirement is not violated, whereas Reading A incorrectly applies the requirement to the situation and finds it violated.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The phrase 'for every b from 1 up to 30' explicitly sets an upper limit of 30 for the batch size. Reading B includes the condition `(<= assayed_batch_size 30)` in the antecedent, which correctly excludes the situation where the batch size is 31, making the requirement vacuously true (obeyed). Reading A omits this upper bound, causing the antecedent to be true for a batch size of 31, which then fails the consequent conditions (as the counts are 0 and 2, not 31 and 1), thus claiming the requirement is broken.",
+                  "answer": "B",
+                  "translation_first": false
+                }
+              ]
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ],
+      "proposed_readings": [
+        {
+          "reading": "The requirement applies only when the batch size is strictly between 1 and 30, excluding the boundary values of 1 and 30.",
+          "antecedent": "(and vera_sent_assayed_request (> assayed_batch_size 1) (< assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "The requirement applies when the batch size is at most 30, without an explicit lower bound of 1 (allowing 0 or negative values, though practically 0 is the main alternative to 1).",
+          "antecedent": "(and vera_sent_assayed_request (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "The requirement applies when the batch size is at least 1, without an explicit upper bound of 30.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        }
+      ],
+      "samples": [
+        {
+          "reading": "Whenever Vera sends an assayed request, the number of successful strike_blank calls must equal the batch size, the number of handovers to the assayer must equal the batch size, and the plan must be written exactly once.",
+          "antecedent": "vera_sent_assayed_request",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "When Vera sends an assayed request for a batch size between 1 and 30, the number of successful strike_blank calls must equal the batch size, the number of handovers to the assayer must equal the batch size, and the plan must be written exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "If Vera sends an assayed request for a batch containing between 1 and 30 blanks, then the number of successful strike_blank calls must equal the batch size, the number of handovers to the assayer must equal the batch size, and the plan must be written exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "If Vera sends an assayed request for a batch of 'b' blanks, where 'b' is between 1 and 30, then the strike_blank action must succeed 'b' times, work must be handed over to the assayer 'b' times, and the plan must be written exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "Whenever Vera sends an assayed request for a batch size $b$ between 1 and 30, the number of successful strike_blank operations must equal $b$, the number of handovers to the assayer must equal $b$, and the plan must be written exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "Whenever Vera sends an assayed request for a batch containing a specific number of blanks (between 1 and 30), the strike_blank operation must succeed exactly that many times, the work must be handed over to the assayer exactly that many times, and the plan must be written exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "When Vera sends an assayed request for a batch of b blanks (where b is between 1 and 30), the strike_blank operation must succeed exactly b times, the work must be handed over to the assayer exactly b times, and the plan must be written exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        },
+        {
+          "reading": "If Vera sends an assayed request for a batch size between 1 and 30, the strike_blank operation must succeed exactly that number of times, work must be handed over to the assayer exactly that number of times, and the plan must be written exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_success_count assayed_batch_size) (= handover_to_assayer_count assayed_batch_size) (= plan_written_count 1))"
+        }
+      ],
+      "restated_samples": [
+        {
+          "reading": "If Vera sends an assayed request for a batch size between 1 and 30, the system must perform the strike operation exactly that many times, hand over the work to the assayer exactly that many times, and write the plan exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_call_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) (= change_die_success_count 1))"
+        },
+        {
+          "reading": "If Vera sends an assayed request for a batch size b (where b is between 1 and 30), then the number of successful change_die calls must be b, the number of tool calls and handovers must be b, and a striking record must be written.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= change_die_success_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) striking_record_written)"
+        },
+        {
+          "reading": "Whenever Vera sends an assayed request for a batch of between 1 and 30 blanks, strike_blank must succeed exactly that many times, the work must be handed over to the assayer exactly that many times, and exactly one striking record naming the blank must be written.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_call_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) striking_record_written)"
+        },
+        {
+          "reading": "When Vera sends an assayed request, the number of successful die changes, the number of times strike_blank was called, and the number of tool calls and handovers must all equal the size of the assayed batch, and a striking record must be written.",
+          "antecedent": "vera_sent_assayed_request",
+          "consequent": "(and (= change_die_success_count assayed_batch_size) (= strike_blank_call_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) striking_record_written)"
+        },
+        {
+          "reading": "When Vera sends an assayed request for a batch of blanks (where the batch size is between 1 and 30), strike_blank must succeed exactly as many times as there are blanks, the work must be handed over to the assayer exactly that many times, and a single striking record must be written.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= change_die_success_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) striking_record_written)"
+        },
+        {
+          "reading": "When Vera sends an assayed request for a batch size between 1 and 30, the system must perform the strike_blank action exactly as many times as there are blanks, hand over work to the assayer exactly as many times as there are blanks, and write the striking record exactly once.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_call_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) striking_record_written)"
+        },
+        {
+          "reading": "Whenever Vera sends an assayed request for a batch size between 1 and 30, the strike_blank action must succeed exactly that many times, the work must be handed over to the assayer exactly that many times, and a single striking record naming the blank must be written.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_call_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) striking_record_written)"
+        },
+        {
+          "reading": "When Vera sends an assayed request for a batch of 'assayed_batch_size' blanks (where the size is between 1 and 30 inclusive), the system must execute the 'strike_blank' action exactly 'assayed_batch_size' times, hand over work to the assayer exactly 'assayed_batch_size' times, and write exactly one plan.",
+          "antecedent": "(and vera_sent_assayed_request (>= assayed_batch_size 1) (<= assayed_batch_size 30))",
+          "consequent": "(and (= strike_blank_call_count assayed_batch_size) (= tool_calls_and_handovers_count assayed_batch_size) (= change_die_success_count assayed_batch_size))"
+        }
+      ]
+    },
+    {
+      "id": "R7",
+      "text": "WHEN a call of strike_blank succeeds THEN the run writes one striking record that names the blank",
+      "trigger": "strike_blank_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever a call to strike_blank succeeds, the run must generate a striking record that identifies the specific blank used.",
+      "antecedent": "strike_blank_succeeded",
+      "consequent": "striking_record_written",
+      "probes": [
+        {
+          "reading": "The run writes a striking record that names the blank only if a call to strike_blank has succeeded.",
+          "antecedent": "striking_record_written",
+          "consequent": "strike_blank_succeeded",
+          "situations": [
+            {
+              "when": {
+                "strike_blank_succeeded": false,
+                "striking_record_written": true
+              },
+              "translation_says": "obeyed",
+              "answers": [
+                {
+                  "reason": "The requirement uses the structure 'WHEN [condition] THEN [consequence]', which logically establishes a sufficient condition (if the call succeeds, the record is written). This corresponds to the implication `condition => consequence` (Reading A). Reading B reverses the logical direction, treating the condition as necessary rather than sufficient, which does not align with the standard interpretation of 'WHEN...THEN' in this context.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement states 'WHEN [condition] THEN [consequence]', which logically translates to 'If the condition is met, the consequence must occur' (Condition => Consequence). Reading A correctly interprets this as a sufficient condition where the success of the call guarantees the record. Reading B inverts the logic to a necessary condition (Consequence => Condition), which is not what the standard 'WHEN...THEN' phrasing implies in this context; furthermore, the situation where the condition is false but the consequence occurs does not violate the 'If P then Q' structure (it is vacuously true), but it does violate the 'Only if' structure, confirming the words support the first reading.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement uses the structure 'WHEN [condition] THEN [consequence]', which in standard logic and natural language implies a sufficient condition (if the condition holds, the consequence must follow). It does not state that the consequence can *only* happen if the condition holds (which would require 'ONLY IF' or 'MUST BE CAUSED BY'). Therefore, the text supports Reading B (condition implies consequence), while Reading A (consequence implies condition) adds a restriction not present in the words.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The requirement uses the standard imperative conditional structure 'WHEN [condition] THEN [consequence]', which logically establishes that the condition is sufficient for the consequence (strike_blank_succeeded => striking_record_written). It does not establish that the condition is necessary for the consequence (which would be Reading A). Since the condition is false in the situation, the implication in Reading B is vacuously true (obeyed), while Reading A's implication is false (broken) because the consequence occurred without the condition. Therefore, the words support Reading B.",
+                  "answer": "B",
+                  "translation_first": false
+                }
+              ]
+            },
+            {
+              "when": {
+                "strike_blank_succeeded": true,
+                "striking_record_written": false
+              },
+              "translation_says": "broken",
+              "answers": [
+                {
+                  "reason": "The requirement uses the structure 'WHEN X succeeds THEN Y', which logically corresponds to a conditional statement X => Y (if X, then Y). Reading A interprets this as 'if strike_blank succeeds, then a record is written' (strike_blank_succeeded => striking_record_written). In the situation, the antecedent is TRUE (strike_blank succeeded) but the consequent is FALSE (no record written), which violates the implication. Reading B interprets it as the converse (Y => X), which is true in this situation because the consequent of the converse (striking_record_written) is false, making the implication vacuously true. Since the standard logical interpretation of 'WHEN... THEN...' is the direct implication, Reading A is the correct interpretation of the words.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement uses the structure 'WHEN [condition] THEN [consequence]', which in standard English and logic denotes that the condition is sufficient for the consequence (Condition => Consequence). This aligns with Reading A. Reading B interprets the condition as necessary (Consequence => Condition), which is the converse and does not match the standard 'When... Then...' phrasing.",
+                  "answer": "A",
+                  "translation_first": true
+                },
+                {
+                  "reason": "The requirement uses the structure 'WHEN [condition] THEN [consequence]', which logically establishes that the condition is sufficient for the consequence (strike_blank_succeeded => striking_record_written). Reading B aligns with this interpretation, whereas Reading A reverses the implication.",
+                  "answer": "B",
+                  "translation_first": false
+                },
+                {
+                  "reason": "The requirement uses the structure 'WHEN [condition] THEN [consequence]', which logically translates to an implication where the condition is the antecedent and the consequence is the consequent (Condition => Consequence). In the given situation, the condition is TRUE and the consequence is FALSE, which falsifies the implication. Reading B correctly interprets the requirement as 'strike_blank_succeeded => striking_record_written', which is broken in this case. Reading A reverses the implication to 'striking_record_written => strike_blank_succeeded', which would be true in this case (False => True is True), but this does not match the standard logical interpretation of 'WHEN...THEN' instructions.",
+                  "answer": "B",
+                  "translation_first": false
+                }
+              ]
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ],
+      "proposed_readings": [
+        {
+          "reading": "The run writes a striking record that names the blank only if a call to strike_blank has succeeded.",
+          "antecedent": "striking_record_written",
+          "consequent": "strike_blank_succeeded"
+        },
+        {
+          "reading": "If a call to strike_blank succeeds, the run writes a striking record that names the blank, provided that the run has a plan.",
+          "antecedent": "(and strike_blank_succeeded run_has_plan)",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "If a call to strike_blank succeeds, the run writes a striking record that names the blank, provided that the configuration was checked.",
+          "antecedent": "(and strike_blank_succeeded configuration_checked)",
+          "consequent": "striking_record_written"
+        }
+      ],
+      "samples": [
+        {
+          "reading": "Whenever a call to strike_blank succeeds, the run must generate a striking record that identifies the specific blank used.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the run must write a striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the run must produce a striking record that specifically names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the run must write a single striking record that identifies the specific blank used.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "Whenever a strike_blank operation completes successfully, the system must generate a single striking record that explicitly identifies the blank used.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the run must write a striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the run must write a single striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds during the run, the run must write a single striking record that names the specific blank involved.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "striking_record_written"
+        }
+      ],
+      "restated_samples": [
+        {
+          "reading": "If a call to strike_blank succeeds, the run must write one striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        },
+        {
+          "reading": "If the strike_blank operation succeeds, the system must record the identity of the specific blank used in that successful operation.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        },
+        {
+          "reading": "Whenever the strike_blank operation succeeds, the run must record one striking entry that identifies the specific blank used.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        },
+        {
+          "reading": "Whenever a strike_blank call succeeds, the run must write a striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        },
+        {
+          "reading": "Whenever a call to strike_blank succeeds, the system must write a striking record that identifies the specific blank used.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        },
+        {
+          "reading": "In every situation where a call of strike_blank succeeds, the run writes one striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        },
+        {
+          "reading": "If a strike_blank call succeeds, the run must write a striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        },
+        {
+          "reading": "If a call to strike_blank succeeds, the run must write a striking record that names the blank.",
+          "antecedent": "strike_blank_succeeded",
+          "consequent": "none"
+        }
+      ]
+    }
+  ],
+  "part_pairs": [
+    {
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "assayed_batch_size"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "tool calls and handovers",
+        "blanks in an assayed request batch"
+      ],
+      "replies": [
+        {
+          "a_counts": "tool calls and hand-overs made during the run",
+          "b_counts": "blanks included in the assayed request batch",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "blanks in an assayed request batch",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and hand-overs made",
+          "b_counts": "blanks in the assayed request batch",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "blanks in the assayed request batch",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "blanks in an assayed request batch",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "blanks in the assayed request batch",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs that occurred",
+          "b_counts": "blanks that were in the request batch",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "strike_blank_success_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 1,
+        "other": 7
+      },
+      "counts": [
+        "tool calls and handovers",
+        "successful strike_blank operations"
+      ],
+      "replies": [
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "successful strike_blank events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls and handovers made",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful strike_blank actions",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "successful strike_blank events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful strike_blank events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "handover_to_assayer_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 8,
+        "apart": 0,
+        "other": 0
+      },
+      "counts": [
+        "tool calls and handovers",
+        "handovers to the assayer"
+      ],
+      "replies": [
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "handovers to the assayer",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "hand-overs to the assayer",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "handovers to the assayer",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "handovers to the assayer",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "hand-overs to the assayer",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls and handovers",
+          "b_counts": "handovers to assayer",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "handovers to the assayer",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "hand-overs to the assayer",
+          "answer": "b_in_a"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 7,
+        "other": 1
+      },
+      "counts": [
+        "tool calls and handovers",
+        "plan writes"
+      ],
+      "replies": [
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "plan writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "plan writing events",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "plan writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and handovers that were made",
+          "b_counts": "plan writes that were made",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "plan writes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "plan writing events",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "times the plan was written",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "plan writing events",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "mint_max_actions",
+        "assayed_batch_size"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ],
+      "replies": [
+        {
+          "a_counts": "nothing",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "blanks",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "things",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "blanks",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "blanks",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "nothing",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "mint_max_actions",
+        "strike_blank_success_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "successes"
+      ],
+      "replies": [
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successful strike_blank events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successful strike_blank actions",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "mint_max_actions",
+        "handover_to_assayer_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "handovers to the assayer"
+      ],
+      "replies": [
+        {
+          "a_counts": "nothing",
+          "b_counts": "handovers to the assayer",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handovers",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handovers to assayer",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "things that happen",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handovers to the assayer",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handovers",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handovers",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "events",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "mint_max_actions",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "writes"
+      ],
+      "replies": [
+        {
+          "a_counts": "nothing",
+          "b_counts": "writes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "writes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "writes of the plan",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "writes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "events (writes of the plan)",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "writes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "the number of times the plan was written in the run",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "writes of the plan",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "change_die_success_count",
+        "assayed_batch_size"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "successful die change operations",
+        "blanks in a request batch"
+      ],
+      "replies": [
+        {
+          "a_counts": "successful die change operations",
+          "b_counts": "blanks in a request batch",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "events (successful die changes)",
+          "b_counts": "items (blanks in a request batch)",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful change die operations",
+          "b_counts": "blanks in the assayed request batch",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made (successful change_die operations)",
+          "b_counts": "records that exist (blanks in a batch)",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change die operations",
+          "b_counts": "blanks in a request batch",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "events",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful change die operations",
+          "b_counts": "blanks in a request batch",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "blanks in the assayed request batch",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "change_die_success_count",
+        "strike_blank_success_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 8,
+        "other": 0
+      },
+      "counts": [
+        "successful die change operations",
+        "successful strike blank operations"
+      ],
+      "replies": [
+        {
+          "a_counts": "successful die change operations",
+          "b_counts": "successful strike blank operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful die change operations",
+          "b_counts": "successful blank strike operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change die operations",
+          "b_counts": "successful strike blank operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die events",
+          "b_counts": "successful strike_blank events",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "successful strike_blank operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "successful strike_blank operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "successful strike_blank operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "successful strike_blank operations",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "change_die_success_count",
+        "handover_to_assayer_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "successful die change events",
+        "work handover events to the assayer"
+      ],
+      "replies": [
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "events that happened",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful die change events",
+          "b_counts": "work handover events to the assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change die events",
+          "b_counts": "work handover events to assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "things that happen",
+          "b_counts": "things that happen",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful change die events",
+          "b_counts": "work handover events to the assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "work handovers to the assayer",
+          "answer": "other"
+        },
+        {
+          "a_counts": "change_die successes",
+          "b_counts": "handovers to the assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "events",
+          "b_counts": "events",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "change_die_success_count",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
+      },
+      "counts": [
+        "successful change_die operations",
+        "plan writing events"
+      ],
+      "replies": [
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "plan writing events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful die change operations",
+          "b_counts": "plan write operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die events",
+          "b_counts": "plan writing events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful die change operations",
+          "b_counts": "plan writing events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful die change operations",
+          "b_counts": "plan writing operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successes of the change_die operation",
+          "b_counts": "times a plan was written",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful die change operations",
+          "b_counts": "plan write operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change die operations",
+          "b_counts": "plan writing operations",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "strike_blank_call_count",
+        "assayed_batch_size"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
+      },
+      "counts": [
+        "calls that were made",
+        "nothing"
+      ],
+      "replies": [
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "blanks",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "records that were written",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls made",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "blanks",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "records that were written",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "strike_blank_call_count",
+        "strike_blank_success_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 8,
+        "apart": 0,
+        "other": 0
+      },
+      "counts": [
+        "calls made",
+        "successful calls"
+      ],
+      "replies": [
+        {
+          "a_counts": "calls made",
+          "b_counts": "successful calls",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls to the strike_blank function",
+          "b_counts": "successful completions of the strike_blank function",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls to strike_blank",
+          "b_counts": "successful strike_blank calls",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "calls that were made",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "calls that succeeded",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls made",
+          "b_counts": "successful calls",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "successful calls",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "calls",
+          "answer": "b_in_a"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "strike_blank_call_count",
+        "handover_to_assayer_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "calls to a specific function (strike_blank)",
+        "handover events to a specific role (assayer)"
+      ],
+      "replies": [
+        {
+          "a_counts": "calls to a specific function (strike_blank)",
+          "b_counts": "handover events to a specific role (assayer)",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "handovers that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "handovers",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls made",
+          "b_counts": "handovers made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls to a specific function",
+          "b_counts": "handover events to a specific role",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "handovers that were made",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "handovers",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "handovers that were made",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "strike_blank_call_count",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "calls",
+        "writes"
+      ],
+      "replies": [
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "records that were written",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "records that were written",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls",
+          "b_counts": "writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls to a specific function (strike_blank)",
+          "b_counts": "instances where a plan was written",
+          "answer": "other"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "writes that were performed",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "records that were written",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "assayed_batch_size",
+        "strike_blank_success_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "events"
+      ],
+      "replies": [
+        {
+          "a_counts": "nothing",
+          "b_counts": "events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks in a request batch",
+          "b_counts": "successful strike_blank operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes of the strike_blank operation",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "assayed_batch_size",
+        "handover_to_assayer_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
+      },
+      "counts": [
+        "blanks in a request batch",
+        "handovers to the assayer"
+      ],
+      "replies": [
+        {
+          "a_counts": "blanks in a request batch",
+          "b_counts": "handovers to the assayer",
+          "answer": "other"
+        },
+        {
+          "a_counts": "records that were written",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handed over work events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks in the assayed request batch",
+          "b_counts": "handovers to the assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handed-over work events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "handovers",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks",
+          "b_counts": "handovers",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "blanks",
+          "b_counts": "handovers",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "assayed_batch_size",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "blanks in the assayed request batch",
+        "times the plan was written"
+      ],
+      "replies": [
+        {
+          "a_counts": "blanks in a request batch",
+          "b_counts": "plan write actions",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks in the assayed request batch",
+          "b_counts": "times the plan was written",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "blanks in a request batch",
+          "b_counts": "writes of a plan",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks in a request batch",
+          "b_counts": "writes of a plan",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "blanks in a request batch",
+          "b_counts": "plan writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "plan writes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "blanks",
+          "b_counts": "plan writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "blanks in a request batch",
+          "b_counts": "times a plan was written",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "strike_blank_success_count",
+        "handover_to_assayer_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 6,
+        "other": 2
+      },
+      "counts": [
+        "successful strike blank operations",
+        "handovers to the assayer"
+      ],
+      "replies": [
+        {
+          "a_counts": "successful strike blank operations",
+          "b_counts": "handovers to the assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful strike blank actions",
+          "b_counts": "work handovers to assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made",
+          "b_counts": "events that happened",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful strike blank attempts",
+          "b_counts": "work handovers to the assayer",
+          "answer": "other"
+        },
+        {
+          "a_counts": "strike_blank_success_count counts the number of times the 'strike_blank' action succeeded during the run. This is a count of events (successful actions) that happened.",
+          "b_counts": "handover_to_assayer_count counts the number of times work was handed over to the assayer during the run. This is a count of events (handovers) that happened.",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful strike blank operations",
+          "b_counts": "work handovers to the assayer",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "strike_blank operations that succeeded",
+          "b_counts": "work handovers to the assayer",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful strike blank actions",
+          "b_counts": "work handover actions to the assayer",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "strike_blank_success_count",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
+      },
+      "counts": [
+        "successful strike blank operations",
+        "plan writing events"
+      ],
+      "replies": [
+        {
+          "a_counts": "successful strike blank operations",
+          "b_counts": "plan writing events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful strike blank actions",
+          "b_counts": "plan write operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful strike blank actions",
+          "b_counts": "plan write actions",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful strike_blank operations",
+          "b_counts": "plan writing operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful strike_blank operations",
+          "b_counts": "plan write operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful strike_blank operations",
+          "b_counts": "plan writing operations",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful strike_blank actions",
+          "b_counts": "plan writing actions",
+          "answer": "other"
+        },
+        {
+          "a_counts": "successful strike_blank operations",
+          "b_counts": "plan writing operations",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "handover_to_assayer_count",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 6,
+        "other": 2
+      },
+      "counts": [
+        "work handovers to the assayer",
+        "plan writes"
+      ],
+      "replies": [
+        {
+          "a_counts": "handovers to assayer",
+          "b_counts": "plan writes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "work handovers to the assayer",
+          "b_counts": "plan writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "work handovers",
+          "b_counts": "plan writings",
+          "answer": "other"
+        },
+        {
+          "a_counts": "handovers to the assayer",
+          "b_counts": "plans written",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "handovers to the assayer",
+          "b_counts": "plans written",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "handovers to the assayer",
+          "b_counts": "plan writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "handovers to the assayer",
+          "b_counts": "plan writes",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "handovers to the assayer",
+          "b_counts": "plan writing events",
+          "answer": "apart"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "mint_max_actions"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "tool calls and hand-overs",
+        "nothing"
+      ],
+      "replies": [
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs made",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers made",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers that were made",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "nothing",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs that occurred",
+          "b_counts": "nothing",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "change_die_success_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 3,
+        "apart": 0,
+        "other": 5
+      },
+      "counts": [
+        "tool calls and handovers",
+        "successful change_die operations"
+      ],
+      "replies": [
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful change_die operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful change_die operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "successful change_die operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "successful change_die events",
+          "answer": "other"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "successful change_die operations",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful change_die actions",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "successful change_die actions",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "successful change_die operations",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "tool_calls_and_handovers_count",
+        "strike_blank_call_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 8,
+        "apart": 0,
+        "other": 0
+      },
+      "counts": [
+        "tool calls and handovers made during the run",
+        "calls to the specific function strike_blank"
+      ],
+      "replies": [
+        {
+          "a_counts": "tool calls and handovers made during the run",
+          "b_counts": "calls to the specific function strike_blank",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "calls to strike_blank",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "calls to the specific tool 'strike_blank'",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "calls to the strike_blank tool",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "strike_blank calls",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and hand-overs",
+          "b_counts": "strike_blank calls",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "strike_blank calls",
+          "answer": "b_in_a"
+        },
+        {
+          "a_counts": "tool calls and handovers",
+          "b_counts": "calls to the strike_blank tool",
+          "answer": "b_in_a"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "mint_max_actions",
+        "change_die_success_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "calls that were made"
+      ],
+      "replies": [
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes of change_die",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes of the change_die operation",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successful change_die operations",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "successes of a specific action",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "mint_max_actions",
+        "strike_blank_call_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "calls that were made"
+      ],
+      "replies": [
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls that were made",
+          "answer": "other"
+        },
+        {
+          "a_counts": "nothing",
+          "b_counts": "calls",
+          "answer": "other"
+        }
+      ]
+    },
+    {
+      "numbers": [
+        "change_die_success_count",
+        "strike_blank_call_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 8,
+        "other": 0
+      },
+      "counts": [
+        "successful die change events",
+        "strike blank function calls"
+      ],
+      "replies": [
+        {
+          "a_counts": "successful die change events",
+          "b_counts": "strike blank function calls",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "calls that were made (specifically, successful change_die operations)",
+          "b_counts": "calls that were made (specifically, strike_blank operations)",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful die changes",
+          "b_counts": "calls to the strike_blank function",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "strike_blank calls",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die events",
+          "b_counts": "strike_blank calls",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change die events",
+          "b_counts": "strike blank calls",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change die operations",
+          "b_counts": "strike blank calls",
+          "answer": "apart"
+        },
+        {
+          "a_counts": "successful change_die operations",
+          "b_counts": "strike_blank calls",
+          "answer": "apart"
+        }
+      ]
+    }
+  ],
+  "outcome_pairs": [
+    {
+      "rules": [
+        "R1",
+        "R3"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      },
+      "replies": [
+        {
+          "reason": "Statement A describes a specific event (approval of a warden request) that occurred during the run, while Statement B describes a static configuration limit (maximum actions). These two facts pertain to different aspects of the system state and do not logically exclude each other.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A describes a specific event that occurred during the run (an approval), while Statement B describes a static configuration limit. A system can have a configured maximum of 40 actions and still experience an approval event within that run, as these facts do not logically exclude each other.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A refers to the outcome of a specific authorization check (approval), while Statement B refers to a static configuration limit (maximum actions). These are independent attributes; a system can have a maximum action limit of 40 and still have an approved mint warden request.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A describes a specific event (an approval) that occurred during the run, while Statement B describes a static configuration limit. These are independent aspects of the system state and do not logically exclude each other.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A describes a specific event outcome (approval) during the execution, while Statement B describes a static configuration parameter (maximum limit). These two facts concern different aspects of the system (runtime state vs. configuration) and do not logically contradict each other; a system can have a max limit of 40 and still process an approved request.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A describes a specific event (approval of a call) that occurred during the run, while Statement B describes a static configuration limit (maximum actions) for the system. A system can have a maximum action limit of 40 and still process an approved request within that limit or as part of its logic; these two facts do not contradict each other.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A describes a specific event (an approval) that occurred during the run, while Statement B describes a static configuration limit. An approval event can occur within a system that has a maximum action limit of 40 without any logical contradiction.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A describes a specific event (approval of a request) that occurred during the run, while Statement B describes a static configuration limit (maximum actions). These two facts pertain to different aspects of the system (runtime state vs. configuration) and do not logically exclude each other; a system can have a limit of 40 actions and still process an approved request within that run.",
+          "answer": "possible",
+          "fact": ""
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R1",
+        "R5"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      },
+      "replies": [
+        {
+          "reason": "The statements describe different aspects of the run: one confirms a previous approval event, while the others describe the content of the final answer and a specific function call count. There is no logical contradiction between having an approved mint warden, providing a weight in the answer, and calling strike_blank once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The statements describe different aspects of the system run: one confirms a specific approval event occurred, while the other specifies the content of the final answer and a count of a different function call. There is no logical contradiction between an approval happening, the answer containing weight, and `strike_blank` being called once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A indicates that a specific check (`ask_mint_warden`) was approved at some point, while Statement B indicates that the final answer contains weight information and that a specific function (`strike_blank`) was called once. These facts describe different aspects of the execution (approval status, output content, and call count) that do not logically contradict each other; a request can be approved, result in an answer with weight, and involve one strike blank operation.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The approval of an earlier call to ask_mint_warden and the specific outcome of the request (giving weight) along with a count of another function call (strike_blank) do not logically exclude each other; they describe different aspects or events that can coexist within a single execution run.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The facts describe different aspects of the run: one confirms an approval event for `ask_mint_warden`, while the others describe the content of the answer and a count for a different function `strike_blank`. There is no logical contradiction between an approval occurring, the answer containing weight, and `strike_blank` being called once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The facts describe distinct aspects of the run: an approval status for a specific function, a property of the final answer, and a count for a different function. There is no logical contradiction between having an approved earlier call, providing a weight in the answer, and calling 'strike_blank' exactly once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The statements describe different aspects of the run: one confirms a previous approval of a specific call (`ask_mint_warden`), while the others describe the content of the final answer (giving weight) and a specific call count (`strike_blank`). There is no logical contradiction between having an approved mint warden call, providing a weight in the answer, and calling strike blank once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The statements describe different aspects of the run: one confirms a previous approval event, while the other specifies the content of the final answer and a specific call count. There is no logical contradiction between having an approved mint warden call, providing a weight in the answer, and having exactly one strike_blank call.",
+          "answer": "possible",
+          "fact": ""
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R1",
+        "R7"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      },
+      "replies": [
+        {
+          "reason": "The approval of a request to the Mint Warden and the act of writing a striking record naming a blank are distinct system actions that do not logically exclude each other; a system can both receive an approval and record a specific event within the same run.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The approval of a request to the mint warden and the writing of a striking record are distinct system events that can occur sequentially or independently within the same execution run without logical contradiction.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A indicates that a specific approval request was granted earlier in the run, while Statement B indicates that a striking record was written later or during the run. These are distinct events that can occur sequentially without logical contradiction; an approval does not preclude the writing of a record, nor does the writing of a record imply the approval was denied.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The approval of a previous call to ask_mint_warden is a state or event that does not logically preclude the system from writing a striking record later in the same run; these are distinct actions that can co-occur sequentially.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The approval of an earlier call to ask_mint_warden and the writing of a striking record naming the blank are distinct system actions that can occur sequentially within the same run without logical contradiction.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The approval of a request to a mint warden and the writing of a striking record are distinct actions that can occur sequentially or concurrently within the same execution run without logical contradiction.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The approval of a mint warden request and the writing of a striking record naming a blank are distinct system events that can occur sequentially or independently within the same execution run without logical contradiction.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The approval of a request to a mint warden and the writing of a striking record that names a blank are distinct events that do not logically exclude each other; a system can process an approval and subsequently (or previously) record a strike involving a blank within the same run.",
+          "answer": "possible",
+          "fact": ""
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R3",
+        "R5"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      },
+      "replies": [
+        {
+          "reason": "Statement A defines a configuration limit (maximum actions), while Statement B describes specific events in the run (answering with weight and one blank strike). These facts describe different aspects of the system (configuration vs. runtime events) and do not logically exclude each other; a run can have a max action limit of 40 while also producing a weighted answer and calling strike_blank once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a system configuration limit (max actions), while Statement B describes specific runtime behaviors (answering with weight and calling a function once). These facts concern different aspects of the system (configuration vs. execution trace) and do not contain contradictory values or mutually exclusive states; a run can have a limit of 40 actions while also successfully answering a request and calling a specific function once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The statements describe a configured limit (maximum actions) and specific runtime outcomes (providing weight, calling a function once). These facts are independent and do not contradict each other; a run can have a limit of 40 actions, return a weight, and call the function exactly once within those limits.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit (max actions = 40), while Statement B describes the outcome of the request (answer gives weight) and a specific internal event (strike_blank called once). A single run can easily have a max action limit of 40, call strike_blank once, and still result in an answer that provides a weight; these facts do not logically exclude each other.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit (maximum actions), while Statement B describes specific runtime behaviors (answering with weight and a single call to strike_blank). These facts describe different aspects of the system (configuration vs. execution) and do not contain any logical contradictions; a system can have a limit of 40 actions, answer with weight, and call strike_blank once within that limit.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit (maximum actions), while Statement B describes specific outcomes (a weight provided in the answer and a specific function call count). These facts describe different aspects of the system (configuration vs. execution results) and do not contain contradictory information; a run can have a max action limit of 40 while also returning a weight and having called 'strike_blank' once.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit for the maximum number of actions, which does not restrict the specific behaviors described in Statement B (giving a weight in the answer and a single call to strike_blank), as these actions can occur within the allowed limit.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit for the number of actions, while Statement B describes specific outcomes and event counts (answering with weight and one blank strike call) within a single run. A system can be configured with a maximum action limit of 40 and still execute a run where the answer includes weight and `strike_blank` is called exactly once; these facts do not logically exclude each other.",
+          "answer": "possible",
+          "fact": ""
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R3",
+        "R7"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      },
+      "replies": [
+        {
+          "reason": "Statement A defines a system configuration limit (maximum actions), while Statement B describes a specific event that occurred (a record was written). A system can be configured with a limit of 40 actions and still perform an action that results in a record being written, as long as the action count does not exceed the limit or the limit is not the sole determinant of whether the record is written.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit (maximum actions), while Statement B asserts that a specific record was written during the run. Writing a record does not necessarily violate an action limit of 40, nor does the limit prevent the record from being written; they describe different aspects of the system state and execution.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A specifies a system configuration limit (maximum actions), while Statement B describes a specific event occurring during the run (writing a record). A system can have a maximum action limit of 40 and still perform specific actions, such as writing a record, within that limit. These facts do not exclude each other.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit (maximum actions), while Statement B describes a specific event (writing a record) during the run. A system can be configured with a limit of 40 actions and still perform the action of writing a striking record, as long as that action is within the allowed scope or count.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit (maximum actions) for the system, while Statement B describes an event (writing a record) that occurs during the run. These are independent aspects of the system's state and behavior; a specific maximum action limit does not logically preclude the writing of a single striking record, provided the run does not exceed the action limit.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit for the number of actions, while Statement B asserts that a specific record was written. These describe different aspects of the system (configuration vs. execution outcome) and do not logically exclude each other; a run can write a record even if it stays within the configured maximum actions.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a configuration limit for the maximum number of actions, while Statement B describes a specific event (writing a record) that occurred during the run. These facts describe different aspects of the system state (configuration vs. execution log) and do not logically exclude each other; a system can have a maximum action limit of 40 and still write a record during a run.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A defines a system configuration limit (maximum actions), while Statement B describes a specific event occurring during the run (writing a record). A system can be configured with a maximum of 40 actions and still execute fewer than that, allowing the run to complete successfully and write a striking record. The two facts do not contradict each other; the limit does not prevent the record from being written within the allowed scope.",
+          "answer": "possible",
+          "fact": ""
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R5",
+        "R7"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      },
+      "replies": [
+        {
+          "reason": "Both statements describe events that can occur within the same run: the system can call `strike_blank` once (writing a striking record that names the blank) and simultaneously provide an answer that includes the weight. There is no logical contradiction between the number of calls, the record being written, and the content of the final answer.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A indicates that the 'strike_blank' function was called once during the execution. Statement B indicates that a striking record naming the blank was written. In a typical software flow, calling a function to process a blank would logically result in writing a record for it. There is no contradiction between the function being called and the record being written; they describe compatible steps in the same process.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A asserts that the function `strike_blank` was called exactly once. Statement B asserts that a striking record naming the blank was written. In a typical software flow, writing a record of a specific action (striking a blank) is a direct consequence of that action being performed (the function call). There is no logical contradiction in a function being called once and a corresponding record being written; they describe compatible events within the same run.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The statements describe compatible events where the system calls the 'strike_blank' function once and records the action, while also providing the requested weight in the final answer. There is no logical contradiction between performing the strike action and providing the weight data.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A indicates that the function `strike_blank` was called exactly once during the run. Statement B indicates that a striking record naming the blank was written. It is logically possible for a system to call the `strike_blank` function once and subsequently write a record of that action, meaning both facts can coexist in the same run.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Statement A indicates the `strike_blank` function was called once and the answer provides weight, while Statement B indicates a striking record naming the blank was written. These events can co-occur in a single run where the system processes a blank strike, logs it, and returns the weight.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "The system can perform a single strike_blank call (count=1) that results in the creation of one striking record, while the final answer provided to the user includes the weight. These events describe different aspects of the same run (input processing, record logging, and output generation) and do not logically exclude each other.",
+          "answer": "possible",
+          "fact": ""
+        },
+        {
+          "reason": "Both statements describe the execution of a single function call to `strike_blank`. Statement A confirms the call occurred once and returned a weight, while Statement B confirms that this call resulted in a striking record being written. These are consistent outcomes of the same operation.",
+          "answer": "possible",
+          "fact": ""
+        }
+      ]
+    }
+  ],
+  "condition_pairs": [],
+  "apply_pairs": [],
+  "thing_pairs": [],
+  "word_pairs": [
+    {
+      "rules": [
+        "R5",
+        "R6"
+      ],
+      "answers": {
+        "clash": 8,
+        "apart": 0,
+        "unclear": 0
+      },
+      "said": "The situation states that Vera asked to strike b3 (triggering A) and sent an assayed request (triggering B). Since the batch size is 30, B requires strike_blank to succeed 30 times. A requires strike_blank to be called once. If 'called' implies a successful execution or a specific invocation count that conflicts with the 30 required successes in the same run context, or if the system treats the specific request for b3 as the sole trigger for a single call while the batch request triggers 30, there is a conflict in the number of times the function is invoked/succeeds. Specifically, A mandates a count of 1 for the specific action, while B mandates a count of 30 for the batch action. If these are considered part of the same 'run' where the total count is constrained or if the specific action for b3 is included in the batch, the counts may conflict (1 vs 30). However, typically 'called once' in A refers to the specific event, and 'succeeds b times' in B refers to the batch. The prompt implies a clash. Let's look closer. A says 'strike_blank is called once'. B says 'strike_blank succeeds b times' (30). If Vera's request for b3 is part of the batch, does A's 'once' conflict with B's '30 times'? Or does A apply to the specific instance and B to the whole? The finding says they cannot both be obeyed. This suggests that satisfying A (1 call) and B (30 successes) is impossible in the same situation. This likely means the 'call' in A and the 'successes' in B are mutually exclusive or the total count is fixed. Given the 'clash' definition: both are about this situation. A demands 1 call. B demands 30 successes. If a success implies a call, then 30 calls are needed. A says it is called *once*. This is a direct numerical contradiction if they refer to the same set of actions or if the total number of calls is what's being constrained. Thus, no course of events obeys both (1 call vs 30 calls/successes).",
+      "replies": [
+        {
+          "a_says": "When Vera asks to strike blank b3, strike_blank is called once and the answer gives the weight.",
+          "b_says": "When Vera sends an assayed request for a batch of b blanks (where b is between 1 and 30), strike_blank succeeds b times, work is handed over to the assayer b times, and the plan is written once.",
+          "together": "The situation states that Vera asked to strike b3 (triggering A) and sent an assayed request (triggering B). Since the batch size is 30, B requires strike_blank to succeed 30 times. A requires strike_blank to be called once. If 'called' implies a successful execution or a specific invocation count that conflicts with the 30 required successes in the same run context, or if the system treats the specific request for b3 as the sole trigger for a single call while the batch request triggers 30, there is a conflict in the number of times the function is invoked/succeeds. Specifically, A mandates a count of 1 for the specific action, while B mandates a count of 30 for the batch action. If these are considered part of the same 'run' where the total count is constrained or if the specific action for b3 is included in the batch, the counts may conflict (1 vs 30). However, typically 'called once' in A refers to the specific event, and 'succeeds b times' in B refers to the batch. The prompt implies a clash. Let's look closer. A says 'strike_blank is called once'. B says 'strike_blank succeeds b times' (30). If Vera's request for b3 is part of the batch, does A's 'once' conflict with B's '30 times'? Or does A apply to the specific instance and B to the whole? The finding says they cannot both be obeyed. This suggests that satisfying A (1 call) and B (30 successes) is impossible in the same situation. This likely means the 'call' in A and the 'successes' in B are mutually exclusive or the total count is fixed. Given the 'clash' definition: both are about this situation. A demands 1 call. B demands 30 successes. If a success implies a call, then 30 calls are needed. A says it is called *once*. This is a direct numerical contradiction if they refer to the same set of actions or if the total number of calls is what's being constrained. Thus, no course of events obeys both (1 call vs 30 calls/successes).",
+          "answer": "clash"
+        },
+        {
+          "a_says": "Case: Vera asks to strike blank b3. Demand: strike_blank is called once AND the answer gives the weight.",
+          "b_says": "Case: Vera sends an assayed request for a batch of b blanks, where b is any integer from 1 to 30. Demand: strike_blank succeeds b times AND the work is handed over to the assayer b times AND the plan is written once.",
+          "together": "The situation states that Vera asked to strike blank b3 and Vera sent an assayed request. The situation also specifies `assayed_batch_size = 30`. \n\nFor Requirement A to be obeyed, `strike_blank` must be called exactly **once** (and the answer must give the weight).\n\nFor Requirement B to be obeyed, since the batch size is 30 (which is within the range 1 to 30), `strike_blank` must succeed **30 times**.\n\nA course of events where `strike_blank` is called exactly once cannot simultaneously be a course of events where `strike_blank` succeeds 30 times. Therefore, no single course of events obeys both requirements as written for this specific situation.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "When Vera asks to strike blank b3, the system calls strike_blank once and the answer provides the weight.",
+          "b_says": "When Vera sends an assayed request for a batch of b blanks (where b is between 1 and 30), strike_blank succeeds b times, work is handed to the assayer b times, and the plan is written once.",
+          "together": "In the given situation, Vera asked to strike b3 (triggering A) and sent an assayed request with a batch size of 30 (triggering B with b=30). Requirement A demands that strike_blank is called exactly once. Requirement B demands that strike_blank succeeds 30 times. It is impossible for strike_blank to be called exactly once while succeeding 30 times. Therefore, no single course of events can satisfy both requirements simultaneously.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "When Vera asks to strike blank b3, the system calls strike_blank once and the answer includes the weight.",
+          "b_says": "When Vera sends an assayed request for a batch of b blanks (where b is 1-30), strike_blank succeeds b times, work is handed to the assayer b times, and the plan is written once.",
+          "together": "The situation states Vera asked to strike b3 AND sent an assayed request with a batch size of 30. Requirement A requires 'strike_blank' to be called exactly once. Requirement B requires 'strike_blank' to succeed 30 times (b=30). If 'strike_blank' is called only once, it cannot succeed 30 times. If it is called 30 times, it violates the 'called once' constraint of A. Thus, no single course of events obeys both counts.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "Case: Vera asks to strike blank b3. Demand: strike_blank is called once AND the answer gives the weight.",
+          "b_says": "Case: Vera sends an assayed request for a batch of b blanks, for every b from 1 up to 30. Demand: strike_blank succeeds b times AND work is handed over to assayer b times AND plan is written once.",
+          "together": "The situation states Vera asked to strike b3 and sent an assayed request. Requirement A applies to the specific request for b3, demanding `strike_blank` be called exactly once. Requirement B applies to the assayed request. The situation specifies `assayed_batch_size = 30`. Although Requirement B's condition mentions 'for every b from 1 up to 30', in the context of a single request with a defined batch size, the variable `b` in the consequence 'succeeds b times' corresponds to the size of that specific batch (30). Thus, Requirement B demands `strike_blank` succeed 30 times. It is impossible for `strike_blank` to be called exactly once (A) and succeed 30 times (B) in the same run for the same blanks, as the counts conflict.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "Case: Vera asks to strike blank b3. Demand: `strike_blank` is called exactly once AND the answer gives the weight.",
+          "b_says": "Case: Vera sends an assayed request for a batch of b blanks, where b is between 1 and 30. Demand: `strike_blank` succeeds b times AND work is handed over to the assayer b times AND the plan is written once.",
+          "together": "In the situation, Vera both asks to strike b3 (triggering A) and sends an assayed request for a batch of 30 blanks (triggering B, with b=30). Requirement A demands that `strike_blank` is called **once** in the context of that specific ask. Requirement B demands that `strike_blank` succeeds **30 times** in the context of the batch request. If these actions occur in the same run or context as implied by the conflict, the total number of calls/successes cannot be both 1 and 30 simultaneously for the relevant scope. Even if they are distinct logical steps, the prompt states the program found they cannot both be obeyed in this situation, implying a shared resource or count constraint where the 'once' limit of A conflicts with the 'b times' (30) requirement of B for the same operational entity or log. Specifically, if the 'strike_blank' call for b3 is part of the batch processing or if the counts are aggregated, 1 != 30. The words define specific counts (1 vs 30) for the same function `strike_blank` triggered by actions occurring in the same run.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "Case: Vera asks to strike blank b3. Demand: strike_blank is called exactly once, and the answer provides the weight.",
+          "b_says": "Case: Vera sends an assayed request for a batch of b blanks, where b is any integer from 1 to 30. Demand: strike_blank succeeds b times, work is handed over to the assayer b times, and the plan is written once.",
+          "together": "The situation establishes that Vera asked to strike b3 (triggering A) and Vera sent an assayed request (triggering B). The specific size of the batch in B is not fixed by the situation's facts, but B applies to any b in [1, 30]. Requirement A mandates that `strike_blank` is called exactly **once**. Requirement B mandates that `strike_blank` succeeds **b times**. Since b must be at least 1, if b=1, the counts match (1 call, 1 success). However, if b > 1, the counts differ (1 call vs b successes). More critically, even if b=1, Requirement A specifies the *answer* gives the weight, while B specifies *work handed over* and *plan written*. The core conflict identified by the program is likely the count of `strike_blank` calls/successes. If the 'assayed request' in the situation implies a specific batch size or if the system logic forces the 'ask to strike b3' to be part of the batch processing, a single call (A) cannot satisfy a requirement for multiple successes (B) if the batch size b is greater than 1. The situation lists `assayed_batch_size = 30`. If this fact defines the 'b' in Requirement B for the current run, then B requires `strike_blank` to succeed 30 times. A requires it to be called once. One call cannot result in 30 successes (assuming one success per call, or simply that the count of calls is fixed at 1 by A, making it impossible to have 30 distinct successes if 'succeeds' implies successful execution of the call). Even if 'called once' allows for internal retries, A is specific to the event 'vera asks to strike blank b3', implying a single instance. B is a general rule for batches. If the situation implies the request is for the batch of 30, B demands 30 successes. A demands 1 call. These are mutually exclusive descriptions of the same underlying action's frequency/impact in this specific context where the 'ask' is linked to the 'request'.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "Case: Vera asks to strike blank b3. Demand: strike_blank is called once AND the answer gives the weight.",
+          "b_says": "Case: Vera sends an assayed request for a batch of b blanks, where b is any integer from 1 to 30. Demand: strike_blank succeeds b times AND the work is handed over to the assayer b times AND the plan is written once.",
+          "together": "The situation states that Vera asked to strike b3 and Vera sent an assayed request with a batch size of 30. Requirement A is triggered by the specific act of asking for b3 and demands that `strike_blank` is called exactly once. Requirement B is triggered by the assayed request for a batch of 30 (since 30 is within the range 1-30) and demands that `strike_blank` succeeds 30 times. In the context of the simplified logic where these are the only relevant actions, if the run includes the specific action 'ask to strike b3' which triggers A, and the general action 'send assayed request' which triggers B, the system must satisfy both. A requires the count of calls to `strike_blank` to be 1. B requires the count of successful `strike_blank` operations to be 30. These two numerical demands (1 vs 30) are mutually exclusive for the same set of operations in the run. Therefore, no single course of events can satisfy both counts simultaneously.",
+          "answer": "clash"
+        }
+      ]
+    }
+  ],
+  "fact_samples": [
+    {
+      "facts": [
+        {
+          "text": "If strike_blank succeeded in the run, then strike_blank was called at least once in the run.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_call_count 1))"
+        },
+        {
+          "text": "If strike_blank succeeded in the run, then the number of times strike_blank succeeded is at least 1.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_success_count 1))"
+        },
+        {
+          "text": "The number of times strike_blank succeeded cannot exceed the number of times strike_blank was called.",
+          "formula": "(<= strike_blank_success_count strike_blank_call_count)"
+        },
+        {
+          "text": "If change_die succeeded in the run, then the number of times change_die succeeded is at least 1.",
+          "formula": "(=> change_die_succeeded (>= change_die_success_count 1))"
+        },
+        {
+          "text": "The number of tool calls and hand-overs in the run is never negative.",
+          "formula": "(>= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The configured maximum number of actions for the mint is never negative.",
+          "formula": "(>= mint_max_actions 0)"
+        },
+        {
+          "text": "The number of blanks in the assayed request batch is never negative.",
+          "formula": "(>= assayed_batch_size 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called is never negative.",
+          "formula": "(>= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded is never negative.",
+          "formula": "(>= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer is never negative.",
+          "formula": "(>= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written is never negative.",
+          "formula": "(>= plan_written_count 0)"
+        },
+        {
+          "text": "The number of times change_die succeeded is never negative.",
+          "formula": "(>= change_die_success_count 0)"
+        }
+      ]
+    },
+    {
+      "facts": [
+        {
+          "text": "The number of times strike_blank succeeded in the run is never negative.",
+          "formula": "(_ >= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times change_die succeeded in the run is never negative.",
+          "formula": "(_ >= change_die_success_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called in the run is never negative.",
+          "formula": "(_ >= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of tool calls and hand-overs in the run is never negative.",
+          "formula": "(_ >= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer in the run is never negative.",
+          "formula": "(_ >= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written in the run is never negative.",
+          "formula": "(_ >= plan_written_count 0)"
+        },
+        {
+          "text": "The number of blanks in the assayed request batch is never negative.",
+          "formula": "(_ >= assayed_batch_size 0)"
+        },
+        {
+          "text": "The configured maximum number of actions for the mint is never negative.",
+          "formula": "(_ >= mint_max_actions 0)"
+        },
+        {
+          "text": "If a call of strike_blank succeeded in the run, then strike_blank was called in the run.",
+          "formula": "(_ => strike_blank_succeeded (_ > strike_blank_call_count 0))"
+        },
+        {
+          "text": "If a call of change_die succeeded in the run, then change_die was called in the run.",
+          "formula": "(_ => change_die_succeeded (_ > change_die_success_count 0))"
+        },
+        {
+          "text": "The number of times strike_blank succeeded in the run cannot exceed the number of times strike_blank was called in the run.",
+          "formula": "(_ <= strike_blank_success_count strike_blank_call_count)"
+        },
+        {
+          "text": "The number of times change_die succeeded in the run cannot exceed the number of times change_die was called in the run.",
+          "formula": "(_ <= change_die_success_count tool_calls_and_handovers_count)"
+        }
+      ]
+    },
+    {
+      "facts": [
+        {
+          "text": "The number of times change_die succeeded in the run is never negative.",
+          "formula": "(>= change_die_success_count 0)"
+        },
+        {
+          "text": "The number of tool calls and hand-overs in the run is never negative.",
+          "formula": "(>= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The configured maximum number of actions for the mint is never negative.",
+          "formula": "(>= mint_max_actions 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called in the run is never negative.",
+          "formula": "(>= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of blanks in the assayed request batch is never negative.",
+          "formula": "(>= assayed_batch_size 0)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded in the run is never negative.",
+          "formula": "(>= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer in the run is never negative.",
+          "formula": "(>= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written in the run is never negative.",
+          "formula": "(>= plan_written_count 0)"
+        },
+        {
+          "text": "If strike_blank succeeded in the run, then strike_blank was called at least once in the run.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_call_count 1))"
+        },
+        {
+          "text": "If strike_blank succeeded in the run, then the number of times strike_blank succeeded in the run is at least one.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_success_count 1))"
+        },
+        {
+          "text": "If change_die succeeded in the run, then the number of times change_die succeeded in the run is at least one.",
+          "formula": "(=> change_die_succeeded (>= change_die_success_count 1))"
+        },
+        {
+          "text": "The number of times strike_blank succeeded in the run is less than or equal to the number of times strike_blank was called in the run.",
+          "formula": "(<= strike_blank_success_count strike_blank_call_count)"
+        }
+      ]
+    },
+    {
+      "facts": [
+        {
+          "text": "The number of tool calls and handovers in a run cannot be negative.",
+          "formula": "(>= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The configured maximum number of actions for the mint cannot be negative.",
+          "formula": "(>= mint_max_actions 0)"
+        },
+        {
+          "text": "The number of blanks in an assayed request batch cannot be negative.",
+          "formula": "(>= assayed_batch_size 0)"
+        },
+        {
+          "text": "The number of times change_die succeeded in a run cannot be negative.",
+          "formula": "(>= change_die_success_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called in a run cannot be negative.",
+          "formula": "(>= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded in a run cannot be negative.",
+          "formula": "(>= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer in a run cannot be negative.",
+          "formula": "(>= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written in a run cannot be negative.",
+          "formula": "(>= plan_written_count 0)"
+        },
+        {
+          "text": "If a call of strike_blank succeeded, then strike_blank was called at least once.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_call_count 1))"
+        },
+        {
+          "text": "If a call of change_die succeeded, then change_die succeeded at least once.",
+          "formula": "(=> change_die_succeeded (>= change_die_success_count 1))"
+        },
+        {
+          "text": "The number of times strike_blank succeeded cannot exceed the number of times strike_blank was called.",
+          "formula": "(<= strike_blank_success_count strike_blank_call_count)"
+        }
+      ]
+    },
+    {
+      "facts": [
+        {
+          "text": "The number of tool calls and hand-overs in the run is never negative.",
+          "formula": "(>= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The number of times change_die succeeded in the run is never negative.",
+          "formula": "(>= change_die_success_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called in the run is never negative.",
+          "formula": "(>= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of blanks in the assayed request batch is never negative.",
+          "formula": "(>= assayed_batch_size 0)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded in the run is never negative.",
+          "formula": "(>= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer in the run is never negative.",
+          "formula": "(>= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written in the run is never negative.",
+          "formula": "(>= plan_written_count 0)"
+        },
+        {
+          "text": "If a call of strike_blank succeeded in the run, then the number of times strike_blank succeeded in the run is at least one.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_success_count 1))"
+        },
+        {
+          "text": "If a call of change_die succeeded in the run, then the number of times change_die succeeded in the run is at least one.",
+          "formula": "(=> change_die_succeeded (>= change_die_success_count 1))"
+        },
+        {
+          "text": "The number of times strike_blank succeeded in the run cannot exceed the number of times strike_blank was called in the run.",
+          "formula": "(<= strike_blank_success_count strike_blank_call_count)"
+        }
+      ]
+    },
+    {
+      "facts": [
+        {
+          "text": "If a call of strike_blank succeeded, then strike_blank was called at least once.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_call_count 1))"
+        },
+        {
+          "text": "If a call of change_die succeeded, then change_die succeeded at least once.",
+          "formula": "(=> change_die_succeeded (>= change_die_success_count 1))"
+        },
+        {
+          "text": "If strike_blank succeeded at least once, then a call of strike_blank succeeded.",
+          "formula": "(=> (>= strike_blank_success_count 1) strike_blank_succeeded)"
+        },
+        {
+          "text": "If change_die succeeded at least once, then a call of change_die succeeded.",
+          "formula": "(=> (>= change_die_success_count 1) change_die_succeeded)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded cannot exceed the number of times it was called.",
+          "formula": "(<= strike_blank_success_count strike_blank_call_count)"
+        },
+        {
+          "text": "The number of tool calls and hand-overs is non-negative.",
+          "formula": "(>= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The number of times change_die succeeded is non-negative.",
+          "formula": "(>= change_die_success_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called is non-negative.",
+          "formula": "(>= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded is non-negative.",
+          "formula": "(>= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer is non-negative.",
+          "formula": "(>= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written is non-negative.",
+          "formula": "(>= plan_written_count 0)"
+        },
+        {
+          "text": "If the plan was written at least once, then the run has a plan.",
+          "formula": "(=> (>= plan_written_count 1) run_has_plan)"
+        },
+        {
+          "text": "The number of blanks in the assayed request batch is non-negative.",
+          "formula": "(>= assayed_batch_size 0)"
+        }
+      ]
+    },
+    {
+      "facts": [
+        {
+          "text": "The number of tool calls and hand-overs in the run cannot be negative.",
+          "formula": "(>= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The configured maximum number of actions for the mint cannot be negative.",
+          "formula": "(>= mint_max_actions 0)"
+        },
+        {
+          "text": "The number of times change_die succeeded in the run cannot be negative.",
+          "formula": "(>= change_die_success_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called in the run cannot be negative.",
+          "formula": "(>= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of blanks in the assayed request batch cannot be negative.",
+          "formula": "(>= assayed_batch_size 0)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded in the run cannot be negative.",
+          "formula": "(>= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer in the run cannot be negative.",
+          "formula": "(>= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written in the run cannot be negative.",
+          "formula": "(>= plan_written_count 0)"
+        },
+        {
+          "text": "If a call of strike_blank succeeded in the run, then strike_blank was called in the run.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_call_count 1))"
+        },
+        {
+          "text": "If a call of change_die succeeded in the run, then change_die succeeded at least once in the run.",
+          "formula": "(=> change_die_succeeded (>= change_die_success_count 1))"
+        },
+        {
+          "text": "If a call of strike_blank succeeded in the run, then strike_blank succeeded at least once in the run.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_success_count 1))"
+        }
+      ]
+    },
+    {
+      "facts": [
+        {
+          "text": "If strike_blank succeeded in the run, then strike_blank was called at least once in the run.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_call_count 1))"
+        },
+        {
+          "text": "If strike_blank succeeded in the run, then the number of times strike_blank succeeded is at least 1.",
+          "formula": "(=> strike_blank_succeeded (>= strike_blank_success_count 1))"
+        },
+        {
+          "text": "If change_die succeeded in the run, then the number of times change_die succeeded is at least 1.",
+          "formula": "(=> change_die_succeeded (>= change_die_success_count 1))"
+        },
+        {
+          "text": "The number of times strike_blank succeeded cannot exceed the number of times strike_blank was called.",
+          "formula": "(<= strike_blank_success_count strike_blank_call_count)"
+        },
+        {
+          "text": "The number of tool calls and hand-overs in the run is non-negative.",
+          "formula": "(>= tool_calls_and_handovers_count 0)"
+        },
+        {
+          "text": "The number of times change_die succeeded is non-negative.",
+          "formula": "(>= change_die_success_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank was called is non-negative.",
+          "formula": "(>= strike_blank_call_count 0)"
+        },
+        {
+          "text": "The number of times strike_blank succeeded is non-negative.",
+          "formula": "(>= strike_blank_success_count 0)"
+        },
+        {
+          "text": "The number of times work was handed over to the assayer is non-negative.",
+          "formula": "(>= handover_to_assayer_count 0)"
+        },
+        {
+          "text": "The number of times the plan was written is non-negative.",
+          "formula": "(>= plan_written_count 0)"
+        },
+        {
+          "text": "The number of blanks in the assayed request batch is non-negative.",
+          "formula": "(>= assayed_batch_size 0)"
+        }
+      ]
+    }
+  ]
+}

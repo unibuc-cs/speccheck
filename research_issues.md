@@ -814,13 +814,50 @@ cannot be built, for four reasons.
   where a contradiction rests on a guess about how a system works, the
   model makes the same guess when it reads the words.
 
+### 42. Numbers that do not fit, and no rule says "no"
+
+- **The problem.** A contradiction can sit in numbers. No rule says the
+  opposite of another; added up, they ask for more than is allowed. One of
+  the four reasons why a change of the real project cannot be built is of
+  this kind, and the tool could not find it.
+- **Example.** In a mint of ours: "the tool calls and hand-overs of a run
+  do not exceed 40", and a new rule "for every batch of b blanks, b from 1
+  up to 30, the press strikes b times and hands the work to the assayer b
+  times". With 30 blanks that is 60. Each count alone fits; together they
+  do not.
+- **Why it was missed.** Two things. For the solver the total, the strikes
+  and the hand-overs were three unrelated numbers. And the solver reports a
+  contradiction only where rules cannot be obeyed at all; here they can,
+  with 5 blanks.
+- **What we did.** (1) Where a rule holds for a range of numbers, the
+  solver also tries the largest and the smallest number of the range. (2)
+  The model is asked, for every two numbers, whether everything that one
+  counts is also counted by the other. "Every hand-over is one of the tool
+  calls and hand-overs" becomes an assumed fact, which the report quotes.
+- **The result.** On a new test set: planted contradictions of this kind
+  found in 32 of 40 runs, where none before. Changes that should give
+  nothing: none of 60 runs has a contradiction, before and after. On the
+  real project, asked on its saved parts: the arithmetic reason is found in
+  9 of 24 parts. So three of the authors' four reasons are found now. The
+  three changes that can be built are as they were (E43, T70).
+- **What it cost.** 12 more requests to the model for a change (58 where
+  46). And 40 more doubtful contradictions in 120 runs, all marked: the
+  project's own example ("the press is called once") set against the new
+  rule with 30 blanks, and a wrong restatement by the model ("weighing a
+  container" taken for "sounding the horn").
+- **Still open.** 8 of 40 were missed. In 6 the translation left "from 1
+  to 25" out of the condition, so there was no range to try. In 2 the
+  model did not say that starting a roll is an action. And a range whose
+  upper end is a setting ("up to the batch limit") is not followed.
+
 ---
 
 ## G. Not solved
 
 | Issue | Example |
 |---|---|
-| Two of the four reasons of the real project are not found | one is arithmetic: a batch may hold 60 items, each costs the run two steps, and a run may take 40. It is what is next. One needs rules of three spec files, and comes after it |
+| One of the four reasons of the real project is not found | it needs rules of three spec files, and a large project is checked against one other file at a time. It is what is next |
+| A range that the translation leaves out is not tried | "for any n from 1 to 25" was not in the condition in 6 of 40 runs; the rule is then reported as ambiguous (entry 42) |
 | A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other. The formulas are still written that way; the finding is marked doubtful since entry 39 |
 | The model writes "false" for a demand it has no name for | read a second time now; about a third stay as they were (entry 36) |
 | The question "the same thing?" can doubt a real contradiction | 3 of 90 planted pairs on saved runs (entry 39) |

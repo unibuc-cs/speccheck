@@ -1,0 +1,76 @@
+[
+  {
+    "type": "conflict",
+    "rules": [
+      "R5",
+      "R6"
+    ],
+    "facts": [
+      "F10"
+    ],
+    "when": {
+      "assayed_batch_size": 30,
+      "vera_asked_strike_b3": true,
+      "vera_sent_assayed_request": true
+    },
+    "at_end": {
+      "symbol": "assayed_batch_size",
+      "value": 30,
+      "end": "largest"
+    },
+    "beyond_example": [
+      "R5"
+    ],
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R2",
+      "R3",
+      "R6"
+    ],
+    "facts": [
+      "F10",
+      "F12"
+    ],
+    "when": {
+      "assayed_batch_size": 30,
+      "configuration_checked": true,
+      "run_has_plan": true,
+      "strike_blank_succeeded": true,
+      "vera_sent_assayed_request": true
+    },
+    "at_end": {
+      "symbol": "assayed_batch_size",
+      "value": 30,
+      "end": "largest"
+    },
+    "about_change": true
+  },
+  {
+    "type": "gap",
+    "event": "vera_sent_assayed_request",
+    "when": {
+      "assayed_batch_size": 31,
+      "change_die_succeeded": false,
+      "configuration_checked": false,
+      "strike_blank_succeeded": false,
+      "vera_asked_strike_b3": false,
+      "vera_sent_assayed_request": true
+    },
+    "about_change": true
+  },
+  {
+    "type": "gap",
+    "when": {
+      "change_die_succeeded": false,
+      "configuration_checked": false,
+      "strike_blank_succeeded": false,
+      "vera_asked_strike_b3": false,
+      "vera_sent_assayed_request": false
+    },
+    "quiet": true,
+    "about_change": false
+  }
+]

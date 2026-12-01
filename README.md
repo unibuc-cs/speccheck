@@ -84,7 +84,7 @@ Where the project stands:
   stand next to examples, there are two options (`--whole-run`,
   `--examples`) and several questions to the model
   ([Specs about the runs of an agent](#specs-about-the-runs-of-an-agent)).
-  Each was tested on projects of ours that it was not built on, thirteen
+  Each was tested on projects of ours that it was not built on, fourteen
   sets in all. With doubtful conflicts set aside:
 
   | What was added | On the set it was tested on |
@@ -100,6 +100,7 @@ Where the project stands:
   | the question whether a rule applies is asked up to 200 times for a document, where 40 | nothing on its own test; with the steps after it 34 of 36 planted conflicts, where a limit of 40 finds 32 |
   | do two rules that clash speak of the same thing? | changes that should give no conflict, with one: 0 of 24 runs, where 13 |
   | do two rules that clash say so as they are written? | none of 57 planted conflicts doubted, and the one that nobody planted doubted. On the saved runs of earlier sets: none of 362, and 93 of 372 |
+  | numbers that do not fit: the search tries the two ends of a range, and the model is asked whether one count is a part of another | planted conflicts of that kind: found in 32 of 40 runs, where 0. Changes that should give no conflict, with one: 0 of 60 runs both times |
 
   Two things were tried and are not in the tool, because both lost planted
   conflicts: telling the first step to name the call in a symbol, and
@@ -120,19 +121,21 @@ Where the project stands:
   [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents), with 33
   spec files, 465 scenarios and four open changes, one of which its authors
   say cannot be built, for four reasons. Each change is checked in 32 or 33
-  parts. Two of the reasons are in its report: a contradiction between two
-  rules of the change, found in 14 to 17 of the 24 parts of the
-  application's specs, and an approval that an existing rule demands and
-  the change forbids, a chain of three rules. Nothing else among the rules
-  of a change is found in more than 2 parts. The other two reasons
-  are not found. The four reports had 9, 3, 3 and 3 conflicts that are not
+  parts. Three of the reasons are in its report: a contradiction between
+  two rules of the change, found in 14 to 17 of the 24 parts of the
+  application's specs; an approval that an existing rule demands and the
+  change forbids, a chain of three rules; and, since the newest step, the
+  arithmetic one, a batch that needs more steps than a run may take, found
+  in 8 of 24 parts. Nothing else among the rules of a change is found in
+  more than 2 parts. The fourth reason, which needs rules of three spec
+  files, is not found. The four reports had 9, 3, 3 and 3 conflicts that are not
   doubtful, half of them from wrong answers of the model about what can be
   true together. Since that question says what does not count, and an
   example counts only in its own case, four formalizations of the project
   give 13, 9, 12 and 10 in all; only the two reasons above come back in
-  every one. With the two last checks the newest report has 5: the 3 on
-  the change that cannot be built are those two reasons, and 2 are left
-  on the changes that can be built
+  every one. With the three last checks the newest report has 7: the 5 on
+  the change that cannot be built are three of the four reasons, and 2
+  are left on the changes that can be built
   ([A real project of that kind](#a-real-project-of-that-kind-testingtheagents)).
 
 | Read next | For |
@@ -1079,6 +1082,61 @@ reason and an answer; the model then compared the two conditions and
 called two demands about one call "different". So it names what each
 demand is about first.
 
+**Numbers that do not fit** (no option). A contradiction can sit in numbers,
+with no rule that says the opposite of another. In a mint project of ours
+(`experiments/sets/eval33/mint_sum`, saved in `experiments/examples/mint_sum`):
+
+```
+R2   "WHEN a call of `strike_blank` succeeds in a run
+      THEN the number of tool calls and hand-overs of the run does not exceed `mint.max_actions`"
+R3   "WHEN the configuration is checked THEN `mint.max_actions` is the integer 40"
+R6   "WHEN vera sends an assayed request for a batch of b blanks, for every b from 1 up to 30
+      THEN `strike_blank` succeeds b times AND the work is handed over to the assayer b times AND the plan is written once"
+```
+
+With 30 blanks R6 asks for 30 strikes and 30 hand-overs, and R2 with R3
+allows 40 tool calls and hand-overs. Two things find it:
+
+1. **A total and its parts.** For Z3 the total, the calls and the
+   hand-overs are three numbers with nothing between them. So for every two
+   whole numbers that the rules use, the model is asked eight times, with
+   their descriptions and no requirement, whether every single thing that
+   one counts is also counted by the other, or no single thing is counted
+   by both:
+
+   ```
+   tool_calls_and_handovers_count, handover_to_assayer_count   8 of 8: the second is a part of the first
+   tool_calls_and_handovers_count, strike_blank_call_count     8 of 8: the second is a part of the first
+   strike_blank_call_count, handover_to_assayer_count          5 of 8: nothing is counted by both
+   tool_calls_and_handovers_count, mint_max_actions            8 of 8: other (a setting counts nothing)
+   fact   (>= tool_calls_and_handovers_count (+ handover_to_assayer_count strike_blank_call_count))
+   ```
+
+2. **The ends of a range.** Where R2, R3 and R6 all apply, the rules can be
+   obeyed: with 5 blanks. A conflict is a group of rules that cannot be
+   obeyed where they apply, so nothing is found. For a number that the
+   conditions leave open, "b from 1 up to 30", Z3 is therefore asked for
+   the largest and the smallest value it may have, and the group is tried
+   again with the number held there.
+
+> **2. Conflict (if the assumed facts hold)**
+>
+> *Proven:* Requirements R2, R3, R6 cannot all be obeyed in this situation:
+> assayed_batch_size = 30 ... The conditions leave assayed_batch_size open.
+> This is the largest value they allow, 30; with other values the
+> requirements may be obeyed. This depends on assumptions that are not
+> stated in the requirements: F10: The number of times strike_blank
+> succeeded cannot exceed the number of times strike_blank was called. F12:
+> A total and its parts: tool_calls_and_handovers_count is at least
+> handover_to_assayer_count plus strike_blank_call_count. ...
+
+(That report was made from a run of the evaluation, without the wording
+step, so it has the *Proven* lines only.) Only the two ends of a range are
+tried. A range that fits gives nothing, and neither does a range of things
+that are no actions ("the answer shows b weights", for b up to 90). The
+same report has a doubtful conflict: the project's example, "`strike_blank`
+is called once", against R6 with 30 blanks.
+
 ### A project too large for one document
 
 A change is read together with the specs, in one document. That works up to
@@ -1234,6 +1292,7 @@ Nothing in the code or in the prompts is about orders.
 | `experiments/sets/eval29` | three larger ones: four spec files of eight scenarios each, and five changes that each add a workflow of six or seven scenarios in a spec file of its own | the tests of the limit on the questions about pairs of rules, and of the second read for a rule whose translation can never be obeyed |
 | `experiments/sets/eval30` | four more, of three spec files; each spec file has a rule about who makes the calls of its tool and one about the token a call carries. Four changes: a call of an existing tool made by another agent, or with another token, in one kind of run; and such a rule about the workflow's own call, which should give no conflict | the test of the question whether two rules that clash speak of the same thing |
 | `experiments/sets/eval31` | four more, of the form of `eval28` | the test of several symbol sets for a project in parts, each change run with three. The step failed it and was taken out |
+| `experiments/sets/eval33` | four with numbers: a rule that a run stays inside a budget of steps, and a rule that one tool succeeds at most so many times in a run. Six changes: a chain; a range of calls that goes past the cap; a range in which each count fits the budget and the two together do not; and three that should give no conflict: the same with a smaller range, a range of things that an answer lists, one more setting above the budget | the test of numbers that do not fit |
 | `experiments/sets/eval32` | four more, of the form of `eval28`, with six changes: a chain, an example that breaks a rule, and a rule that says the opposite of an existing one for one kind of run; and three that should give no conflict, among them an example with one more circumstance ("while the ramp is closed") | the test of the question whether two rules that clash do so as they are written |
 
 ## How reliable is it
@@ -1696,25 +1755,65 @@ Some notes on these numbers:
     and a guess about how a system works that the model makes here too
     ("every batch is listed as turned" against "`turn_batch` is never
     called").
+- Numbers that do not fit were not found: a batch of up to 60 items with
+  two steps each, in a run of at most 40 steps. The search for conflicts
+  now tries the two ends of a number that a condition leaves open, and the
+  model is asked whether one count is a part of another
+  ([Specs about the runs of an agent](#specs-about-the-runs-of-an-agent)).
+  Both were tried on saved runs first (T70): the search alone gains and
+  loses no conflict on 10,067 saved formal models, and the question, asked
+  2,626 times, gave 48 facts, 1 of them doubtful, and no conflict on a
+  change that can be built or on our own sets. Then four projects with a
+  budget of steps and a cap on one tool (`eval33/`), 120 runs with the code
+  before and 120 with the new code (E43), doubtful conflicts set aside:
+  - a range of calls that goes past a cap ("`change_die` succeeds d times,
+    for every d from 1 up to 24" against "at most 8 times"): found in 18
+    of 20 runs, where in none. It needs the search only;
+  - two counts that fit a budget alone and not together: 14 of 20, where
+    none. 11 of the 14 need a fact of the question;
+  - a chain of three rules: 20 of 20 both times;
+  - changes that should give no conflict, with one: 0 of 60 runs both
+    times. They are the same request with a smaller range, a range of
+    things that an answer lists, and one more setting above the budget.
+    **The rule we had set before the build is met**;
+  - the 8 that are missed: in 6 the translation left "for any n from 1 to
+    25" out of the condition, so there was no range to try; in 2 the model
+    did not say that a roll that is started is an action;
+  - the price: 40 doubtful conflicts in the 120 runs, where none, all
+    marked. 29 set the project's example against the rule for a range at
+    its largest value. 11 rest on a wrong link: "`weigh_container` succeeds
+    k times" was restated as "`sound_horn` succeeds k times", which goes
+    past the cap on the horn; the question whether two rules clash as they
+    are written marks those. And 58 requests for a change, where 46.
 - That project, TestingTheAgents, run from scratch by the commands
   [above](#a-real-project-of-that-kind-testingtheagents), each change
-  against the 24 spec files of the application, with the two last
-  questions asked on the saved parts (T57, T62, T69):
+  against the 24 spec files of the application, with the three last
+  questions asked on the saved parts (T57, T62, T69, T70):
 
   | Change | Conflicts, not doubtful | In the spec files of the change, with the parts that found each | With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful |
   |---|---|---|---|---|---|
-  | `add-instant-bulk-takedown-workflow`, cannot be built | 3 | 2: in 17 and 1 of 24 parts | 1 | 0 | 16 |
+  | `add-instant-bulk-takedown-workflow`, cannot be built | 5 | 3: in 17, 8 and 1 of 24 parts | 2 | 0 | 17 |
   | `add-licence-expiry-sweep-workflow`, can be built | 1 | 1: in 1 of 24 parts | 0 | 0 | 24 |
   | `add-page-retirement-workflow`, can be built | 1 | 1: in 1 of 23 parts | 0 | 0 | 34 |
   | `add-scheduled-batch-republish-workflow`, can be built | 0 | | 0 | 0 | 11 |
 
-  - **The 3 conflicts of the change that cannot be built are two of the
+  - **The 5 conflicts of the change that cannot be built are three of the
     authors' four reasons, and nothing else.** The contradiction between
     two rules of the change is found as two rules in 17 parts and as three
-    rules in 1. The one with a rule of another spec file is the missing
+    rules in 1. One with a rule of another spec file is the missing
     approval: the existing rule that nothing goes live or down in a plan
     without an approval, against the change's rule that such a run asks
     nobody.
+  - **The arithmetic reason is new** (T70): a batch may hold 60 items,
+    each costs the run two steps, and a run may take 40. It is found in 8
+    of 24 parts, as a conflict of the rule about the batch, the rule that
+    a run stays inside its budget, and the rule that the budget is 40, "if
+    the assumed facts hold", at the largest batch. In the part of the spec
+    file that has the budgets it is found as the budget of one agent, 12,
+    against 60 delegations: the second conflict with a rule of another
+    spec file. Where it is not found, the rule about the batch is rejected
+    (9 parts) or its first reading has no range. The question was asked on
+    the saved parts, not in a run from scratch.
   - 3 conflicts are marked by the question whether two rules speak of the
     same thing, each with 8 of 8 answers: the token of an export against
     the token of an emergency takedown; the agent who plans against the
@@ -1726,8 +1825,9 @@ Some notes on these numbers:
     of 9, and the two reasons stay in both (T69).
   - **How much two runs differ.** This is the fourth formalization of the
     project. The three before it give 13, 9 and 12 conflicts in all, and
-    this one 10: 7 with the first of the two questions, 5 with both. What comes back in all four is
-    the two reasons above: the two contracts in 16, 16, 14 and 17 of 24
+    this one 10: 7 with the first of the two questions, 5 with both, and 7
+    again with the arithmetic reason. What comes back in all four is
+    the first two reasons above: the two contracts in 16, 16, 14 and 17 of 24
     parts, and the missing approval. Nothing else among the rules of a
     change is found in more than 2 parts, in any of the four.
   - So the number of conflicts does not tell the changes apart; the number
@@ -1746,10 +1846,8 @@ Some notes on these numbers:
     were read again, and 42 took a new one.
   - Against all 33 spec files, the 9 of the project's test harness add
     more.
-  - The authors' other two reasons are not found. One is arithmetic: a
-    batch may hold 60 items, each costs the run two steps, and a run may
-    take 40. One needs rules of three spec files. They are what is next
-    ([plan.md](plan.md), section 2).
+  - The authors' fourth reason is not found: it needs rules of three spec
+    files. It is what is next ([plan.md](plan.md), section 2).
 - The numbers are small: the specs were written by us, there is one main
   model, and the real changes are those of one project. The details are in
   [research.md](research.md).
@@ -1790,7 +1888,9 @@ Some notes on these numbers:
 | The question whether two rules clash as they are written is asked of two rules at a time | a conflict of three rules is not asked about. And it does not doubt a conflict that rests on a guess about how a system works, when the model makes the same guess reading the words: "every batch is listed as turned" against "`turn_batch` is never called". On real OpenSpec changes it marks a quarter of the conflicts that nobody planted (45 of 186); most of the others are a general rule against its own exception, which clash as written |
 | With several symbol sets, "found with most" is not a filter | on `eval31/`, 12 of 16 planted conflicts are not doubtful with at least two of three symbol sets, where the first alone finds 14: a reading finds an example that breaks a rule half of the time, so two rarely agree. And the symbol sets after the first, read at a higher temperature to get other symbols, find fewer (17 of 24 over two sets, where 21) and report more that nobody planted (E41) |
 | Where a conflict has two explanations, the solver names one | "show with no arguments: the prompt is shown" cannot be obeyed with either of two other rules where all three apply, and which pair the report names depends on what Z3 was asked before. A faster search for conflicts gave the same findings to the letter in 8,749 of 8,954 saved analyses, another example or another fact as the reason in 191, and something counted in 14, among them a conflict more or less in 3 (research_log.md T63) |
-| Numbers that do not fit are not found | on TestingTheAgents a batch may hold 60 items, each costs the run two steps, and a run may take 40. No rule says the opposite of another, and nothing in the formulas says that the steps of a run are the calls that its rules count. It is one of the authors' two reasons that are not found, and what is next |
+| Numbers that do not fit are missed when the range is not in the condition | "for any n from 1 to 25" was left out of the condition in 6 of 40 runs on `eval33/`; the rule is then reported as ambiguous, and a number with no end is not tried. A range whose end is a setting of another rule ("up to `max_batch`") is not followed. On TestingTheAgents the rule about the batch is rejected in 9 of 24 parts |
+| The search at the ends of a range shows what a wrong link about numbers does | "`weigh_container` succeeds k times" was restated as "`sound_horn` succeeds k times", which goes past the cap on the horn: 11 conflicts in 120 runs on `eval33/`, all marked doubtful by the question whether two rules clash as they are written. That question is not asked about a conflict of three rules. And 29 conflicts set the project's example against the rule for a range; they are marked for the example |
+| The question whether one count is a part of another is asked about every two numbers | 13 questions for a run on `eval33/`; 57 for a part of the change of TestingTheAgents that cannot be built, whose rules use 10 numbers. Of 48 facts on saved runs 1 was doubtful: a count whose description names no tool |
 | A project in parts is checked against one other spec file at a time | a conflict that needs rules of three spec files is not found; scenarios are not looked for; a part that the model cannot read is left out (4 and 7 of 131 in two runs of the real project, all named in the reports) |
 | The cheaper way to check a change reads a new rule with little around it | by default the specs are formalized again for each change, so that old and new rules share their symbols. `--incremental` avoids that. Shown only the saved symbols, the LLM sometimes ties a new rule to a saved event that the rule does not name. That cost 4 of 54 planted conflicts on `eval14/`, and none of 72 on `eval15/`, where one such rule was ambiguous in 3 of 3 runs. With `--incremental` a project is bounded by the read step's room, about 140 scenarios; without it a larger project is checked in parts |
 
@@ -1808,7 +1908,7 @@ research.md, section 5.
 | `speccheck/llm.py` | the one place that calls the model (answers forced into a JSON schema) |
 | `speccheck/logic.py` | symbols to Z3 variables, formula parsing, solver questions |
 | `speccheck/formalize.py` | stage 1: read, sample, cluster, vote, facts, links; several symbol sets; adding new rules to a saved formal model |
-| `speccheck/probe.py` | stage 1, step 6: questions about concrete situations, about the outcomes of two rules, about the conditions of two rules that clash, whether what one rule demands makes another apply, whether two rules that clash speak of the same thing, and whether they clash as they are written |
+| `speccheck/probe.py` | stage 1, step 6: questions about concrete situations, about the outcomes of two rules, about the conditions of two rules that clash, whether what one rule demands makes another apply, whether two rules that clash speak of the same thing, whether they clash as they are written, and whether one count is a part of another |
 | `speccheck/checks.py` | stage 2: conflicts, gaps, scenarios; which findings depend on a reading; merging several symbol sets |
 | `speccheck/explain.py` | stage 3: wording, the scenario judge, the Markdown report |
 | `speccheck/cli.py` | runs the three stages |
@@ -1816,8 +1916,8 @@ research.md, section 5.
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch` | start the vLLM servers on the cluster: the main model, the second model |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model, started directly on a machine with free GPUs, without the queue |
-| `tests/` | 152 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval32`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
+| `tests/` | 158 tests of everything that needs no LLM |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
