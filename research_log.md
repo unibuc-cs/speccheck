@@ -6887,6 +6887,48 @@ is not read; the question is asked there next.
 
 ---
 
+## E42 — Held-out `eval32/`: do two rules that clash say so in their own words? (2026-12-01)
+
+**Question.** Does check 8 leave the planted conflicts alone, and mark the
+conflicts that nobody planted?
+
+**How.** `eval32/`: four projects of the form of `eval28/` in new domains,
+24 changes, each run five times with the code before step 58 (0068f2d): 120
+runs, all finished, 58 requests for a run. Check 8 was asked on these runs
+with the frozen code (c6b6ede): 96 questions, less than one for a run. The
+same runs are scored without and with its mark, doubtful conflicts set
+aside.
+
+| | Without the mark | With the mark |
+|---|---|---|
+| planted conflicts found | 57 of 60 | 57 of 60 |
+| ... a chain of three rules | 20 of 20 | 20 of 20 |
+| ... a rule that says the opposite for one kind of run | 20 of 20 | 20 of 20 |
+| ... an example that breaks a rule | 17 of 20 | 17 of 20 |
+| conflicts that nobody planted | 1 | 0 |
+| changes that should give no conflict, with one | 0 of 60 | 0 of 60 |
+
+- **The rule set before the build is met.** None of the 57 planted
+  conflicts that are found is doubted, where one in twenty was allowed;
+  and the one conflict that nobody planted is doubted.
+- **One conflict is little.** With the code before, the 60 runs of the
+  changes that should give no conflict had none: an example next to a rule
+  with a restriction, and an example with one more circumstance, came out
+  right every time. So this set shows that the check costs nothing, and
+  its gain rests on one case here. The weight is on the saved runs, 93 of
+  372 conflicts that nobody planted, and on the real project (T69), which
+  are not held out.
+- The one: "it never succeeds for a film that is under embargo" against "a
+  screening that succeeds in an open-air run names the square", in a
+  situation with a film under embargo and a screening that succeeded. 7 of
+  7 answers say "apart": the situation breaks the first rule by itself.
+- Of the 96 questions, 93 were answered "clash" by most answers and 2
+  "apart"; 1 had no majority.
+
+**Decision.** Step 58 stays. `eval32/` is development data now.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

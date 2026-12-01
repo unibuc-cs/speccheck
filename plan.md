@@ -26,7 +26,7 @@ projects have them (5.10).
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios, as in Kiro's formal part. Gaps are asked once for each event, and all 18 planted gaps of `eval8/` were found. Both Kiro blog examples found by the solver (`delete_property`: 3 of 3 in the last runs; a wrong voted fact can still hide it). Ambiguities: about half with one model; with the optional second reader 30 and 32 of 36 (held-out `eval4/`, `eval7/`), at up to one extra question per spec |
 | **G2** Data-driven: any spec, any format | **Done for the prototype.** 63 base specs in two formats (Kiro EARS, OpenSpec), no change to code or prompts; specs of 30 and of 100 requirements went as well as the small ones (E13, E14), and the read step has room for about 140. An OpenSpec *change* is checked against the specs that exist (`--change`, 5.10): on held-out `eval11/`, 36 of 36 planted conflicts and 36 of 36 planted gaps, and nothing else reported about a change (E17). A gap that a removal opens is reported as the change's, 18 of 18 on held-out `eval13/`, and a conflict the specs had before is never blamed on the change (E19). With `--incremental` a change is checked on a saved model of the specs, for a sixth to a seventh of the cost. It found 50 against 54 planted conflicts on held-out `eval14/` (E20) and, after one change to its read prompt, 72 against 72 on held-out `eval15/` (E21). The specs of an agent system, whose rules are about whole runs and stand next to examples, have two options (`--whole-run`, `--examples`), and a project too large for one document is checked in parts (steps 44 and 45; 5.2, 5.10): on held-out `eval20/` the conflicts between rules about two calls of one run went from 0 to 12 of 12, and the changes that should give nothing from 17 of 24 with a conflict to none (E29). On a real project of that kind, 33 spec files and 465 scenarios, the contradiction between two rules that makes one change impossible to build is found in 16 of 24 parts, and nothing else among the rules of its four changes in more than 2 (T38) |
 | **G3** Code and documents a person can read | **Done** for the current state. GUIDE.md and README.md were revised after a point-by-point review (2026-11-22): each mechanism is a short list of steps on one real example |
-| **G4** Research for a paper, on the local model | **Well under way.** 33 held-out tests (E5, E7 to E13, E15 to E21, E24 to E41). On the 10 before the questions about outcomes: 61 to 100% of planted conflicts found; with doubtful conflicts set aside, at most 1 false alarm in 18 clean runs, apart from a real conflict we wrote into an `eval9/` clean spec by mistake (2 runs, E15). With those questions (E18, conflicts said in other words): 34 of 36, and 3 of 18 clean runs with a conflict that was not planted. Planted gaps 18 of 18 in each of the three sets E13, E15, E16. On real specs (E23 to E28): what is planted is found in 46 of 52 runs with a copied condition and 10 of 16 with a condition of its own, but of 20 conflicts that nobody planted none is a contradiction (T32). On the specs of an agent system (E29, E30, T38): what the two options are for is found or set aside as planned. A contradiction that is a chain of three rules, and an example that breaks a rule, are found since step 46: 12 of 12 runs each on held-out `eval22/`, 2 and 0 without the new check (E31). The question behind both took a wrong step on real specs, where a rule applies in several cases; put as a statement to judge it does not: 6 of 12 runs with a wrong conflict before, none after, on held-out `eval23/` (E32). Of the four reasons why a change of the real project cannot be built, two are found, in each of three formalizations; the other conflicts of its reports, 13, 9, 12 and 10 in four formalizations, are mostly other ones in each (T51, T54, T57); with step 56 the last one has 7, and the 3 on the change that cannot be built are the two reasons (T62). Still small: one main model, one real OpenSpec project, one real project of an agent system |
+| **G4** Research for a paper, on the local model | **Well under way.** 34 held-out tests (E5, E7 to E13, E15 to E21, E24 to E42). On the 10 before the questions about outcomes: 61 to 100% of planted conflicts found; with doubtful conflicts set aside, at most 1 false alarm in 18 clean runs, apart from a real conflict we wrote into an `eval9/` clean spec by mistake (2 runs, E15). With those questions (E18, conflicts said in other words): 34 of 36, and 3 of 18 clean runs with a conflict that was not planted. Planted gaps 18 of 18 in each of the three sets E13, E15, E16. On real specs (E23 to E28): what is planted is found in 46 of 52 runs with a copied condition and 10 of 16 with a condition of its own, but of 20 conflicts that nobody planted none is a contradiction (T32). On the specs of an agent system (E29, E30, T38): what the two options are for is found or set aside as planned. A contradiction that is a chain of three rules, and an example that breaks a rule, are found since step 46: 12 of 12 runs each on held-out `eval22/`, 2 and 0 without the new check (E31). The question behind both took a wrong step on real specs, where a rule applies in several cases; put as a statement to judge it does not: 6 of 12 runs with a wrong conflict before, none after, on held-out `eval23/` (E32). Of the four reasons why a change of the real project cannot be built, two are found, in each of three formalizations; the other conflicts of its reports, 13, 9, 12 and 10 in four formalizations, are mostly other ones in each (T51, T54, T57); with step 56 the last one has 7, and the 3 on the change that cannot be built are the two reasons (T62). Still small: one main model, one real OpenSpec project, one real project of an agent system |
 | **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
 
 In short: the pipeline works end to end, finds what Kiro's blog finds, and
@@ -166,9 +166,15 @@ this order. The first is new, from the real project of an agent system
      the conflicts that nobody planted come from now (T52, T66, E41, T67):
      "it never succeeds for a vehicle that is flagged" written as "it
      never succeeds", or an example "... while another page links to it"
-     with the condition of the example before it. Planned as step 58
-     (2.15): the model is asked, about two rules that the solver finds to
-     clash, whether they clash as they are written.
+     with the condition of the example before it. Done in step 58
+     (2.15): the model is asked, about a conflict of two rules that is
+     found, whether the two clash as they are written, and the conflict
+     is doubtful if not. On `eval32/` none of 57 planted conflicts is
+     doubted, and the one that nobody planted is (E42); on saved runs 93
+     of 372 such conflicts are marked and none of 362 planted ones; on
+     the real project the conflicts on the changes that can be built go
+     from 4 to 2 (T69). What stays: a conflict of three rules is not asked
+     about, and a guess about how a system works that the model shares;
 
 1. **A larger evaluation** (G4): another main model, the second reader on
    more sets, specs we did not write, and results counted per planted
@@ -208,8 +214,8 @@ this order. The first is new, from the real project of an agent system
 
    A larger invented project with a change that does everything at once is
    done (step 36).
-   All thirty-one sets, the three real batches, `real4/` and `real5/` have
-   been read (E41). A new design needs `eval32/`, written first, and a test
+   All thirty-two sets, the three real batches, `real4/` and `real5/` have
+   been read (E42). A new design needs `eval33/`, written first, and a test
    on real changes needs another project: the 8 changes of `real5/` were
    the last of this one that fit, and the four changes of the project of an
    agent system have been read too.
@@ -1212,7 +1218,7 @@ still has to be read and maintained. The tool is as before the step
 (`--symbol-sets` for one document, not for a project in parts); the code
 of the step is in commit f52e12d. `eval31/` is development data now.
 
-### 2.15 Step 58: do two rules that clash say so in their own words? (built; `eval32/` is not read yet)
+### 2.15 Step 58: do two rules that clash say so in their own words? (built; held-out result in E42)
 
 **The problem.** Every check so far sets formulas against formulas. A
 formula can say more than the words of its rule, and the conflicts that
@@ -1277,6 +1283,15 @@ without the mark, the mark doubts at most one in twenty; and of the
 conflicts that nobody planted, it doubts more than half. If the runs have
 no such conflict, the step has shown no gain. A step that does not meet
 its rule is taken out (the user, 2026-11-29).
+
+**The result** (E42, research_log.md). The rule is met. On `eval32/`, with
+doubtful conflicts set aside, 57 of 60 planted conflicts are found without
+the mark and with it: none is doubted. The runs have one conflict that
+nobody planted, and the mark doubts it. One conflict is little: the 60 runs
+of the changes that should give no conflict had none with the code before,
+so this set shows that the check costs nothing (96 questions in 120 runs),
+and the gain is the one of the saved runs and of the real project (T69).
+Step 58 stays. `eval32/` is development data now.
 
 Small things that are open:
 
@@ -2840,10 +2855,16 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
-- [~] **Step 58 — do two rules that clash say so in their own words?**
-      (2.15): `eval32/` is written and run with the code before; the form
-      of the question was chosen on saved runs (T69) and check 8 is built
-      and frozen. The question is asked on the runs of `eval32/` next
+- [x] **Step 58 — do two rules that clash say so in their own words?**
+      (2.15): `eval32/` first. Check 8 of step 6 asks, about a conflict of
+      two rules that is found, whether the two clash as they are written,
+      and marks the conflict as doubtful if not. The form of the question
+      was chosen on saved runs (T69): none of 362 planted conflicts
+      marked, 93 of 372 that nobody planted. Held out on `eval32/` (E42),
+      the same 120 runs scored both ways: planted conflicts 57 of 60
+      either way, the one conflict that nobody planted doubted. On the
+      real project the conflicts on the changes that can be built go from
+      4 to 2
 - [x] **Step 57 — with how many symbol sets a finding was found, in a
       project in parts too** (2.14): **tried and taken out.** `eval31/`
       first. Counted on saved runs before (T64, T65) and tried on
