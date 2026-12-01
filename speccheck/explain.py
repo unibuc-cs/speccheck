@@ -368,10 +368,13 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         *([""] if note else []), *note,
     ]
     # The questions of step 6 that the limit for a document left out
-    # (probe.MAX_PAIRS): what they could have found is not in this report.
+    # (probe.MAX_PAIRS, MAX_QUESTIONS): what they could have found is not in
+    # this report.
     left_out = {what: sum(model.get(f"{key}_pairs_skipped", 0) for model in models)
                 for what, key in (("two outcomes", "outcome"), ("two conditions", "condition"),
-                                  ("whether a rule applies", "apply"))}
+                                  ("whether a rule applies", "apply"),
+                                  ("whether two rules speak of the same thing", "thing"),
+                                  ("whether two rules clash as they are written", "word"))}
     if any(left_out.values()):
         lines += ["", "Not every pair of rules was asked about. Left out by the limit of questions for a document: "
                   + ", ".join(f"{count} about {what}" for what, count in left_out.items() if count) + "."]

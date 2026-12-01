@@ -145,8 +145,8 @@ specs we wrote ourselves are in `experiments/sets/`.
   only use the names of the other rules. 8 of 8 answers said "not retained
   in the database". That sentence, a *link*, is tested once more before it
   is used.
-- **The result.** The blog's contradiction is found, in 3 of the last 3
-  runs (T5, E5).
+- **The result.** The blog's contradiction is found: in 8 of 8 runs when
+  the step was built (E5), and in 3 of the last 3 (T11).
 
 ### 9. Opposite outcomes that no fact connected
 
@@ -160,7 +160,8 @@ specs we wrote ourselves are in `experiments/sets/`.
 - **The result.** On a test set where every contradiction is said in other
   words: 34 of 36 found, 27 without the question (E18).
 - **Still open.** The question also adds contradictions that nobody planted:
-  3 of 18 clean specs got one, none without it. Entry 30 is about that.
+  3 of 18 clean specs got one, none without it. Entries 30, 39 and 41 are
+  about that.
 
 ### 10. "Delete it" against "keep it for seven years"
 
@@ -234,7 +235,7 @@ specs we wrote ourselves are in `experiments/sets/`.
 - **What we did.** The gap in which no event happens is marked as such. A
   gap that the assumed facts exclude is marked doubtful.
 - **The result.** 71 of 72 planted gaps found. Clean specs still got a false
-  gap in 0 to 5 of 18 runs; the mark caught 2 of 13 of them (E13, E16).
+  gap in 3 to 5 of 18 runs; the mark caught 2 of 13 of them (T20, E16).
 
 ### 15. The findings depend on the names the model chose
 
@@ -372,8 +373,8 @@ cannot be built, for four reasons.
 
 ### 26. The project is too large to read at once
 
-- **The problem.** One document holds about 100 scenarios before the
-  translations get worse. The project has 465.
+- **The problem.** One document was tested with up to 100 scenarios, and
+  the model's answer has room for about 140. The project has 465.
 - **What we did.** A change is checked in parts: one document for each spec
   file it does not touch, next to the files it does. A finding says in how
   many parts it was found.
@@ -547,10 +548,12 @@ cannot be built, for four reasons.
 
 - **The problem.** The model does not pick the same names and formulas
   twice. On a large project that changes a good part of the report.
-- **Example.** The real project was formalized three times. With the same
-  questions each time, its four reports show 14, 9 and 14 contradictions in
-  all (13, 9 and 12 since entry 35). Only two findings are in all three: the two contracts on one
-  function, and the missing approval. They are the two real reasons.
+- **Example.** The real project was first formalized three times. With the
+  same questions each time, its four reports show 14, 9 and 14
+  contradictions in all (13, 9 and 12 since entry 35). Only two findings
+  are in all three: the two contracts on one function, and the missing
+  approval. They are the two real reasons. The formalizations made since
+  then say the same.
 - **What we did.** A large project is checked in parts, and the rules of a
   change are translated once for each part. A finding among them says in
   how many parts it was found: "found in 14 of 24 parts". The real one has
@@ -642,7 +645,7 @@ cannot be built, for four reasons.
   state of the page at the start, in every part. The four reports have 10
   contradictions, where 12. On a new test set 7 of 9 were repaired, and 35
   of 36 planted contradictions were found, where 33 (E39, T57).
-- **Still open.** For about half of these rules the model offers no new
+- **Still open.** For about a third of these rules the model offers no new
   name, among them the ones that are wrong because one name stands for two
   things with an id.
 
@@ -663,8 +666,9 @@ cannot be built, for four reasons.
 
 ### 38. Questions that were silently left out
 
-- **The problem.** Three of the questions to the model are asked for pairs
-  of rules. Each stopped after 40 questions for a document. In a spec of
+- **The problem.** Three of the questions to the model were asked for
+  pairs of rules (two more came later, entries 39 and 41). Each stopped
+  after 40 questions for a document. In a spec of
   six rules that never matters. In a large project it does, and nothing in
   the report said so.
 - **Example.** One part of the real project has 26 rules, and 200 pairs of
@@ -676,12 +680,15 @@ cannot be built, for four reasons.
 - **What we did.** First we asked every question once on saved runs of the
   real project, 22,166 questions, and looked at what the ones past 40 say.
   - "Does a rule apply": 27 more steps, one more contradiction, and that
-    one is false. The limit is 200 now, which asks them all.
+    one is false. The limit is 200 now, which asks them all. Every question
+    about two rules but the next one has that limit.
   - "Can these two outcomes both be true": 273 more facts and 5 more
     contradictions, 4 of them on a change that can be built, for 4.5 times
     the questions. This limit stays at 40. (On the new test set a limit of
     300 found 3 more planted contradictions, 36 of 36, and doubled the
-    ones nobody planted.)
+    ones nobody planted. Since the question of entry 39 it adds none there;
+    on the real project it still adds 5, 3 of them on a change that can be
+    built, and none of the missing reasons: T61, T62.)
   - The report now says how many questions a limit left out.
 - **The result, said plainly.** On a new test set of larger projects the
   higher limit found no planted contradiction more (33 of 36 either way)
@@ -813,17 +820,21 @@ cannot be built, for four reasons.
 
 | Issue | Example |
 |---|---|
-| Two of the four reasons of the real project are not found | one needs rules of three spec files; one is arithmetic: the size of a batch against two budgets of steps |
-| A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other |
+| Two of the four reasons of the real project are not found | one is arithmetic: a batch may hold 60 items, each costs the run two steps, and a run may take 40. It is what is next. One needs rules of three spec files, and comes after it |
+| A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other. The formulas are still written that way; the finding is marked doubtful since entry 39 |
 | The model writes "false" for a demand it has no name for | read a second time now; about a third stay as they were (entry 36) |
 | The question "the same thing?" can doubt a real contradiction | 3 of 90 planted pairs on saved runs (entry 39) |
 | Can one call carry two tokens? | the words do not say; half of the answers say yes (entry 39) |
 | What an example says gets a name of its own | "the call succeeds once for h8" is not "the call succeeds" to the solver: entry 35 |
-| The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions (entry 38) |
+| The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions on the real project and none of the missing reasons (entry 38) |
 | Reading the specs several times does not vote a finding in or out | a planted contradiction can be found by one reading of three; a false one can be found by all (entry 34) |
 | A contradiction of three rules is not checked against the words of its rules | the question of entry 41 is asked of two rules at a time |
 | Which of two explanations of a contradiction is named is the solver's choice | it depends on what the solver was asked before: entry 40 |
+| The step that restates a rule guesses how a system works, and so does the model when it reads two rules | "every batch is listed as turned" became "if the cellar is closed, the turning tool must have been called" (entries 30, 41) |
+| A state taken for an event marks a real contradiction as doubtful | "WHEN a member is suspended" (entry 11) |
+| The question about two conditions can doubt a real contradiction | in the Kiro blog's order example the model holds that a canceled order cannot be a submitted one (entry 12) |
+| A voted rule can say less than its words | "display success message with archived name and list of updated specs": the list is not in the formula (entry 3) |
 | There is no time in the logic | "then", "after" and "until" are not modelled |
 | "Delete" against "keep for N years" | entry 10 |
 | Half of the ambiguities are missed with one model | entry 1 |
-| The evaluation is small | the specs with known answers were written by us; one main model; two real projects |
+| The evaluation is small | the specs with known answers were written by us; one main model; two real projects, one of them of an agent system. A paper needs a second project of that kind and a second model |

@@ -2,9 +2,10 @@
 
 Why: earlier steps keep whatever most of 8 LLM answers say. But 8 answers
 from the same model often repeat the same mistake. So here the LLM gets a
-different, simpler question, about ONE requirement at a time.
+different, simpler question: about ONE requirement at a time (checks 1 to
+3), or about two (checks 4 to 8).
 
-Seven checks. Each question is asked 8 times and the answers are counted.
+Eight checks. Each question is asked 8 times and the answers are counted.
 
 1. Does the requirement really mean what we translated?
 
@@ -152,12 +153,13 @@ MAX_READINGS = 3
 # evaluation have 2 to 5 pairs each; a part of a real project has 200, and
 # with a limit of 300 it asks 4.5 times as much there. That was tried: it
 # added 5 conflicts to the reports of four changes, 4 of them to a change
-# that can be built (research_log.md, T55). So this limit stays; the report
-# says how many pairs it left out.
+# that can be built (research_log.md, T55; with check 7, 3 of them, T62). So
+# this limit stays; the report says how many pairs it left out.
 MAX_PAIRS = 40
-# Checks 5 and 6 ask at most this many questions for a document. With 40,
+# Checks 5 to 8 ask at most this many questions for a document. With 40,
 # one question in three of check 6 was left out in the parts of that
 # project, by the place of a rule in the document; with 200, none (T55).
+# Only check 6 has reached it.
 MAX_QUESTIONS = 200
 
 READINGS_SYSTEM = """\

@@ -74,8 +74,8 @@ python -m speccheck --change path/to/openspec/changes/<name> --base-url http://l
 The first is the full run: all the specs with the change applied. The second
 is cheaper and finds a little less. It formalizes the specs once, keeps them
 in `openspec/.speccheck/base.json`, and formalizes only the new scenarios of
-each change. It cannot be combined with `--symbol-sets`, `--second-base-url`
-or `--review`.
+each change. It cannot be combined with `--symbol-sets`, `--second-base-url`,
+`--review` or `--against`.
 
 **Specs about the runs of an agent.** For an assistant that calls tools, with
 rules about what a whole run may contain ("WHEN a call of `ship_parcel`
@@ -154,11 +154,14 @@ python -m experiments.evaluate --rescore experiments/results/my_run.json        
 python -m experiments.evaluate --rescore experiments/results/my_run.json --second-base-url http://localhost:18201/v1    # add the second model to saved runs
 python -m experiments.evaluate --rescore experiments/results/my_run.json --conditions-base-url http://localhost:18200/v1 --name my_run_conditions    # ask the question about two conditions on saved runs that were made without it
 python -m experiments.evaluate --rescore experiments/results/my_run.json --applies-base-url http://localhost:18200/v1 --name my_run_applies    # the same for the question whether what one rule demands makes another rule apply
-python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-again-base-url http://localhost:18200/v1 --name my_run_again    # ask the three questions about pairs of rules again on runs that have them (to compare two prompts on the same runs)
+python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-base-url http://localhost:18200/v1 --name my_run_outcomes    # the same for the question about two outcomes
+python -m experiments.evaluate --rescore experiments/results/my_run.json --things-base-url http://localhost:18200/v1 --name my_run_things    # the same for the question whether two rules that clash speak of the same thing
+python -m experiments.evaluate --rescore experiments/results/my_run.json --words-base-url http://localhost:18200/v1 --name my_run_words    # the same for the question whether two rules that clash do so as they are written
+python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-again-base-url http://localhost:18200/v1 --name my_run_again    # ask the questions about two outcomes, two conditions and whether a rule applies again on runs that have them (to compare two prompts on the same runs)
 ```
 
-The changes of the real project (`experiments/sets/real1` to `real5`) are run
-the same way, once each, and read with two more scripts:
+The changes of the OpenSpec tool's own repository (`experiments/sets/real1`
+to `real5`) are run the same way, once each, and read with two more scripts:
 
 ```
 python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/real2 --runs 1 --symbol-sets 1 --name my_real_run
