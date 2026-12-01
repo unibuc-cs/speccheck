@@ -10,7 +10,7 @@ from pathlib import Path
 from speccheck.change import after_model, base_document, changed_rules, merge
 from speccheck.checks import analyze
 from speccheck.formalize import (FACTS_SYSTEM, FORMALIZE_SYSTEM, READ_MORE, READ_SYSTEM, formalize)
-from speccheck.probe import APPLIES_SYSTEM, CONDITIONS_SYSTEM, OUTCOMES_SYSTEM, READINGS_SYSTEM
+from speccheck.probe import APPLIES_SYSTEM, CONDITIONS_SYSTEM, OUTCOMES_SYSTEM, READINGS_SYSTEM, WORDS_SYSTEM
 from tests.test_change import project
 
 
@@ -61,6 +61,9 @@ class FakeLLM:
         if system == APPLIES_SYSTEM:  # check 6: does what one rule demands make another rule apply?
             self.calls.append(("applies", user))
             return [{"reason": "", "answer": "no", "fact": ""}] * samples
+        if system == WORDS_SYSTEM:  # check 8: do two rules that clash say so in their own words?
+            self.calls.append(("words", user))
+            return [{"a_says": "", "b_says": "", "together": "", "answer": "clash"}] * samples
         assert system == OUTCOMES_SYSTEM
         self.calls.append(("outcomes", user))
         return [{"reason": "", "answer": "impossible", "fact": "A payment cannot be taken and refused."}] * samples

@@ -95,7 +95,7 @@ DEFAULT = {"sets": 1, "rule": "any", "facts": True, "max_group": 3,
            "questions": True, "link_checks": True, "doubtful": True, "settle": 0.5,
            "second": False, "repair": True, "outcomes": True, "conditions": True,
            "whole_run": True, "examples": True, "renames": True, "every_example": True, "applies": True,
-           "own_case": True, "things": True}
+           "own_case": True, "things": True, "words": True}
 
 CONFIGURATIONS = [
     ("default (1 symbol set)",               {}),
@@ -125,6 +125,9 @@ CONFIGURATIONS = [
     # Step 56: without the answers of check 7 (in runs made with it, or to which it was added).
     ("without the question whether two rules speak of the same thing, doubtful set aside",
      {"things": False, "doubtful": False}),
+    # Step 58: without the answers of check 8 (in runs made with it, or to which it was added).
+    ("without the question whether two rules clash as they are written, doubtful set aside",
+     {"words": False, "doubtful": False}),
     # Step 46: without the facts of check 6 (in runs made with it, or to which it was added).
     ("without the questions whether a rule applies", {"applies": False}),
     ("without the questions whether a rule applies, doubtful set aside", {"applies": False, "doubtful": False}),
@@ -268,6 +271,7 @@ def collect(base_url: str, specs_root: Path, runs: int, symbol_sets: int, temper
                     "conditions": probe_module.CONDITIONS_SYSTEM,
                     "applies": probe_module.APPLIES_SYSTEM,
                     "things": probe_module.THINGS_SYSTEM,
+                    "words": probe_module.WORDS_SYSTEM,
                     "read_more": formalize_module.READ_MORE},
         "specs": specs,
         "runs": [{"spec": name, **result} for name, result in zip(jobs, results)],
@@ -383,6 +387,16 @@ def things_one(job: tuple) -> dict:
         return {"error": str(error)}
 
 
+def words_one(job: tuple) -> dict:
+    """Probe check 8 on one saved formal model, as things_one does check 7; job[3]: the rules of the change."""
+    base_url, model, temperature, first = job
+    try:
+        probe_module.words(LLM(base_url), model, temperature, keep_answers=True, first=first)
+        return model
+    except Exception as error:
+        return {"error": str(error)}
+
+
 def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
     """Probe check 4 (or 5 or 6, with what="conditions" or "applies") on every saved formal model, with the
     model at `base_url`.
@@ -411,9 +425,12 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
         elif what == "things":  # check 7 gives no fact: asked again, its answers stand for the earlier ones
             model.pop("thing_pairs", None)
             model.pop("thing_pairs_skipped", None)
+        elif what == "words":  # check 8 neither
+            model.pop("word_pairs", None)
+            model.pop("word_pairs_skipped", None)
     temperature = data.get("temperature", 0.7)
     one = {"outcomes": outcomes_one, "conditions": conditions_one, "applies": applies_one, "again": again_one,
-           "things": things_one}[what]
+           "things": things_one, "words": words_one}[what]
     with ProcessPoolExecutor(max_workers=32) as pool:
         done = list(pool.map(one, [(base_url, model, temperature, first) for model, first in pairs]))
     failed = 0
@@ -423,7 +440,8 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
         else:
             model.update(result)
     asked = {"outcomes": probe_module.OUTCOMES_SYSTEM, "conditions": probe_module.CONDITIONS_SYSTEM,
-             "applies": probe_module.APPLIES_SYSTEM, "things": probe_module.THINGS_SYSTEM}
+             "applies": probe_module.APPLIES_SYSTEM, "things": probe_module.THINGS_SYSTEM,
+             "words": probe_module.WORDS_SYSTEM}
     data["prompts"].update({name: asked[name] for name in ("outcomes", "conditions", "applies")}
                            if what == "again" else {what: asked[what]})
     data[f"{what}_added"] = datetime.now().isoformat(timespec="seconds")
@@ -452,9 +470,9 @@ def additions(data: dict, source: Path, what: str = "outcomes") -> dict:
     """What add_outcomes added to the runs saved in `source`, as a file of its own."""
     lists = PAIR_LISTS if what == "again" else (
         {"outcomes": "outcome_pairs", "conditions": "condition_pairs", "applies": "apply_pairs",
-         "things": "thing_pairs"}[what],)
+         "things": "thing_pairs", "words": "word_pairs"}[what],)
     added = ((lambda fact: "between" in fact) if what in ("outcomes", "again")
-             else (lambda fact: False) if what == "things"  # check 7 gives no fact
+             else (lambda fact: False) if what in ("things", "words")  # checks 7 and 8 give no fact
              else (lambda fact: fact.get("about") == what))
     prompts = ("outcomes", "conditions", "applies") if what == "again" else (what,)
     return {
@@ -553,7 +571,7 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
                                 link_checks=config["link_checks"], settle=config["settle"],
                                 second=config["second"], readings=False,
                                 every_example=config["every_example"], own_case=config["own_case"],
-                                things=config["things"])
+                                things=config["things"], words=config["words"])
                         for model in models])
     return models, findings
 
@@ -688,6 +706,7 @@ CHANGE_CONFIGURATIONS_44 = ("a run read as one moment, doubtful set aside",
                             "one example of a conflict is enough, doubtful set aside",
                             "an example need not exclude the other rules, doubtful set aside",
                             "without the question whether two rules speak of the same thing, doubtful set aside",
+                            "without the question whether two rules clash as they are written, doubtful set aside",
                             "without the questions whether a rule applies",
                             "without the questions whether a rule applies, doubtful set aside")
 
@@ -1063,6 +1082,8 @@ def main() -> None:
                                                    "makes another rule apply, asked at this server, under --name")
     parser.add_argument("--things-base-url", help="with --rescore: add the question whether two rules that clash "
                                                   "speak of the same thing, asked at this server, under --name")
+    parser.add_argument("--words-base-url", help="with --rescore: add the question whether two rules that clash "
+                                                 "do so as they are written, asked at this server, under --name")
     parser.add_argument("--outcomes-again-base-url",
                         help="with --rescore: on runs that have them, ask the questions about two outcomes again, and "
                              "after them those about two conditions and whether a rule applies; save them under --name")
@@ -1083,7 +1104,7 @@ def main() -> None:
             raw_file.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         for what, base_url in (("outcomes", args.outcomes_base_url), ("conditions", args.conditions_base_url),
                                ("applies", args.applies_base_url), ("again", args.outcomes_again_base_url),
-                               ("things", args.things_base_url)):
+                               ("things", args.things_base_url), ("words", args.words_base_url)):
             if base_url:
                 add_outcomes(data, base_url, what)
                 raw_file = Path("experiments/results") / f"{args.name}.json"  # the old file stays as it is

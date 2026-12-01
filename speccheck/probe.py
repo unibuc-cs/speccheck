@@ -94,10 +94,20 @@ Seven checks. Each question is asked 8 times and the answers are counted.
                 "different", the conflict of the two is doubtful (see
                 `things`).
 
+    Check 8     for a conflict of two rules that is found: do the two clash
+                as they are written? A formula can say more than the words
+                of its rule: "it never succeeds for a vehicle that is
+                flagged" written as "it never succeeds", or an example "...
+                while the ramp is closed" written with the condition of the
+                example before it. The model gets the words of the two rules
+                and the situation of the conflict. If most answers say that
+                the words keep the two apart, the conflict is doubtful (see
+                `words`).
+
 In formal.json the answers end up under "probes" (in a rule), "check" (in a
-link or a fact), "outcome_pairs", "condition_pairs", "apply_pairs" and
-"thing_pairs"; a fact of checks 4 to 6 has "between", one of check 5 also
-"about": "conditions", and one of check 6 "about": "applies".
+link or a fact), "outcome_pairs", "condition_pairs", "apply_pairs",
+"thing_pairs" and "word_pairs"; a fact of checks 4 to 6 has "between", one of
+check 5 also "about": "conditions", and one of check 6 "about": "applies".
 
 A spec about an agent that calls tools has rules about a whole run ("WHEN a
 call of ship_parcel succeeds in a run with a plan THEN an earlier
@@ -113,6 +123,7 @@ from typing import NamedTuple
 
 import z3
 
+from .checks import analyze, is_doubtful
 from .llm import LLM
 from .logic import Vocabulary, describe
 
@@ -1083,6 +1094,148 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         if keep_answers:
             record["replies"] = answers
         formal["thing_pairs"].append(record)
+
+
+# ------------------------------------------------------------------- check 8
+
+
+WORDS_SYSTEM = """\
+You check a finding about two requirements of one specification. A program \
+works on a simplified form of the requirements, and it found that the two \
+cannot both be obeyed in one situation. The simplified form can leave out a \
+part of a requirement: a circumstance of its condition ("while the gate is \
+closed", "for the second time", "in a night shift"), or a restriction of \
+what it demands ("... for a letter that is registered"). So the finding is \
+checked against the words.
+
+You get the two requirements as they were written, and the situation. A \
+requirement is a rule for every case it names, or an example: one concrete \
+case. The situation is a list of facts, each marked TRUE or FALSE, or given \
+a value. A fact marked FALSE is not the case. Facts that are not listed may \
+be either way.
+
+Fill in, in this order:
+
+- a_says, b_says: what each requirement says as written, in a few words: the \
+case it is about, with every circumstance its words name, and what it \
+demands there, with every restriction its words name.
+- together: for the situation given, what has to happen for A to be obeyed \
+as written, what for B, and whether one course of events does both.
+- answer:
+  - "clash": both are about this situation as written, also if one of them \
+only through what the other makes necessary, and no course of events obeys \
+both. A general rule and a rule for a special case of it that demands the \
+opposite clash: the general rule does not say "unless".
+  - "apart": one course of events obeys both as written. The words of one of \
+them name a circumstance that the situation does not have, or restrict what \
+is demanded to cases or items that the situation does not say this is. Also \
+"apart": the situation by itself already breaks one of the two, whatever the \
+other demands. Then the two do not clash with each other.
+  - "unclear": the words do not decide.
+
+Do not assume how the system works. Judge only what the words say.
+
+Example. A: "WHEN a clerk sends a letter THEN it is never sent unstamped for \
+a letter that goes abroad". B: "WHEN mia sends the letter to the town hall \
+THEN it is sent unstamped". Situation: mia sends the letter to the town \
+hall. A demands a stamp only for a letter that goes abroad, and nothing says \
+that this letter does, so sending it unstamped obeys both: "apart". With B \
+"WHEN mia sends the letter to Lisbon, which is abroad, THEN it is sent \
+unstamped": "clash"."""
+
+WORDS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "a_says": {"type": "string"},
+        "b_says": {"type": "string"},
+        "together": {"type": "string"},
+        "answer": {"enum": ["clash", "apart", "unclear"]},
+    },
+    "required": ["a_says", "b_says", "together", "answer"],
+    "additionalProperties": False,
+}
+
+
+def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False,
+          only: set | None = None, first: set | None = None) -> None:
+    """Step 6, check 8: does a conflict of two rules hold in the words of the two?
+
+    Every other check sets formulas against formulas. A formula can say more
+    than the words of its rule, and then a conflict is found that the words
+    do not have:
+
+        R2   "WHEN any call of board_vehicle is made THEN it never succeeds for a vehicle
+              that is flagged by customs at the start of the run"
+             board_vehicle_called => (not board_vehicle_succeeded)        "for a vehicle that is flagged" is gone
+        R6   "WHEN lena asks to board vehicles v4 and v9 while v9 is flagged by customs at the
+              start of the run THEN v4 is boarded AND v9 is not boarded AND ..."
+
+    R2 and R6 clash as formulas: v4 is boarded, and no boarding succeeds. As
+    written they do not. The other shape is a circumstance of a condition:
+    an example "... while the ramp is closed" written with the condition of
+    the example before it, which has the opposite outcome.
+
+    So for each conflict of two rules that the checks find and do not doubt
+    (checks.analyze, on the formal model as it is now), the model gets the
+    words of the two rules and the situation of the conflict, and is asked
+    whether the two clash as they are written. What was learned about the
+    question on saved runs (research_log.md, T69):
+
+    - asked about one rule at a time ("does the formula say more than the
+      words here?"), the model doubted one planted conflict in nine: a
+      formula that says less than its words was taken for one that says more;
+    - the model first writes down what each rule says and what has to happen
+      for both to be obeyed, and answers then. Without that step it said
+      "clash" of two rules whose words it had just told apart;
+    - a situation that breaks one of the two rules by itself is not a clash
+      of the two, and the prompt says so.
+
+    Adds to formal:
+
+        "word_pairs"  every conflict asked about, with the count of its
+                      answers, and what an answer of the larger side says
+                      about obeying both:
+                          {"rules": ["R2", "R6"], "answers": {"clash": 1, "apart": 7, "unclear": 0},
+                           "said": "A demands no success only for a flagged vehicle; v4 is not flagged ..."}
+
+    No fact comes of it. checks.py marks a conflict of exactly the two rules
+    of a record as doubtful when more than half of the answers say "apart"
+    (checks._mark_apart).
+
+    keep_answers, only, first: as in `applies`. At most MAX_QUESTIONS questions.
+    """
+    by_id = {rule["id"]: rule for rule in formal["rules"]}
+    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    # words=False: asked again, the answers of an earlier asking do not decide what is asked.
+    found = [finding for finding in analyze(formal, readings=False, words=False)
+             if finding["type"] == "conflict" and len(finding["rules"]) == 2 and not is_doubtful(finding)
+             and (only is None or only & set(finding["rules"]))
+             and (not first or first & set(finding["rules"]))]
+    if len(found) > MAX_QUESTIONS:
+        formal["word_pairs_skipped"] = len(found) - MAX_QUESTIONS
+        found = found[:MAX_QUESTIONS]
+
+    def ask(finding: dict) -> list[dict]:
+        a, b = (by_id[name] for name in finding["rules"])
+        prompt = (f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}\n\n"
+                  "The situation in which the program says they cannot both be obeyed:\n"
+                  f"{describe(finding['when'], descriptions)}")
+        return llm.ask(WORDS_SYSTEM, prompt, WORDS_SCHEMA, ANSWERS, temperature)
+
+    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
+        replies = list(pool.map(ask, found))
+
+    formal["word_pairs"] = [] if only is None else list(formal.get("word_pairs", []))
+    for finding, answers in zip(found, replies):
+        counts = Counter({choice: 0 for choice in WORDS_SCHEMA["properties"]["answer"]["enum"]})
+        counts.update(reply["answer"] for reply in answers)
+        larger = max(counts, key=counts.get)
+        said = next((reply for reply in answers if reply["answer"] == larger), {})
+        record = {"rules": list(finding["rules"]), "answers": dict(counts),
+                  "said": " ".join(said.get("together", "").split())}
+        if keep_answers:
+            record["replies"] = answers
+        formal["word_pairs"].append(record)
 
 
 def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:

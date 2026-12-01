@@ -6809,6 +6809,84 @@ leave one rule in ten of the real project unchecked. What goes is
 
 ---
 
+## T69 — Development: do two rules that clash say so in their own words? The form of the question (2026-11-29, 2026-12-01)
+
+**Question.** Which form of the question marks the conflicts that nobody
+planted, and no planted one?
+
+**How.** A pool from saved runs: the conflicts of two rules that are not
+doubtful, each with a known answer. 480 from the sets about an agent
+(`eval20/` to `eval31/`), from the real OpenSpec changes with a planted
+conflict (`real4/`, `real5/`) and from two formalizations of the real
+project: 271 planted, 209 not. Each was put to the model eight times
+(`.scratch/words_pool.py`, `words_trial.py`). Marked means: more than half
+of the answers.
+
+| Form | Planted conflicts marked | Not planted: our sets | ... real OpenSpec changes | ... the real project |
+|---|---|---|---|---|
+| one rule at a time: its words, its formula and the situation; "does the formula say more than the words here?" | 31 of 271 | 6 of 13 | 51 of 186 | 8 of 10 |
+| the two rules together: their words and the situation; "do they clash as they are written?" | 1 of 271 | 4 of 13 | 57 of 186 | 8 of 10 |
+| the same, second round: the model first writes what has to happen for each rule to be obeyed; and a situation that breaks one rule by itself is no clash | 0 of 271 | 11 of 13 | 45 of 186 | 6 of 10 |
+
+- **One rule at a time doubts planted conflicts.** A formula that says less
+  than its words, "succeeds once for v9" written as "succeeds", was taken
+  for one that says more.
+- **What the first round of the second form missed.** "It never succeeds
+  for a vehicle that is flagged" against "a boarding that succeeds in a
+  night run names the deck", in a situation with a flagged vehicle and a
+  boarding that succeeded: 8 of 8 "clash". That situation breaks the first
+  rule by itself, and the two do not clash with each other; the solver's
+  own test for this had been passed because a fact of check 6 was tied to
+  the second rule being obeyed. And the same rule against the example of
+  two vehicles: the model told the two apart in its summary, and answered
+  "clash" in half of its answers.
+- **A check on the older kinds of sets**, with the form of the second round:
+  551 conflicts of `eval8/` to `eval19/`, `size2/` and `mixed/`. 6 of 358
+  planted conflicts were marked, all of them two rules of `eval18/` with
+  the one condition "no engineer is on duty". The trial showed it as
+  "engineer_on_duty is FALSE (At least one engineer is currently on duty.)",
+  and the model read the description and missed FALSE. The tool writes
+  "FALSE: engineer_on_duty (...)" for that reason (`logic.describe`), and
+  the check as built uses it.
+
+**The check as built** (`probe.words`), asked on the saved runs of 16 result
+files and on the saved parts of the real project. Doubtful conflicts are set
+aside (`.scratch/words_score.py`):
+
+| Saved runs | Formalizations | Planted conflicts found: without the mark, with it | Conflicts that nobody planted: without, with |
+|---|---|---|---|
+| the sets about an agent, `eval20/` to `eval31/` (ten result files) | 452 | 183, 183 of 215 | 13, 2 |
+| `eval12/`, `eval14/`, `eval18/`, `eval19/` | 396 | 151, 151 of 162 | 173, 136 |
+| real OpenSpec changes, `real4/` and `real5/` | 84 | 28, 28 of 42 | 186, 141 |
+| all | 932 | 362, 362 of 419 | 372, 279 |
+
+- **No planted conflict is marked**, of 362 that are found.
+- The two that stay on the sets about an agent are guesses about how a
+  system works that the model also makes here: "every batch is listed as
+  turned" against "`turn_batch` is never called".
+- **The real project**, the reports made again from the parts with the
+  answers; conflicts that are not doubtful, without the mark and with it:
+
+  | Change | The first formalization | The second |
+  |---|---|---|
+  | `add-instant-bulk-takedown-workflow`, cannot be built | 3, 3 | 3, 2 |
+  | `add-licence-expiry-sweep-workflow`, can be built | 2, 1 | 3, 1 |
+  | `add-page-retirement-workflow`, can be built | 1, 1 | 3, 2 |
+  | `add-scheduled-batch-republish-workflow`, can be built | 1, 0 | 0, 0 |
+
+  The authors' two reasons stay in both. On the three changes that can be
+  built the conflicts go from 4 to 2 and from 6 to 3. A conflict of three
+  rules is not asked about.
+
+**Decision.** The form of the second round is built as check 8 of step 6.
+It is asked of every conflict of two rules that the checks find and do not
+doubt, in any spec, with the situation written as the tool writes it. That
+took two rounds for the form, a check on the older sets, and one asking of
+the check as built. `eval32/` was run with the code before, 120 runs, and
+is not read; the question is asked there next.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

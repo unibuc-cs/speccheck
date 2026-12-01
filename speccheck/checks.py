@@ -14,8 +14,9 @@ A conflict with a "facts" list holds only if those assumed facts are true; a
 conflict without one is proven from the requirements alone. A conflict that
 is likely a false alarm is kept but marked doubtful, with "doubted_by" (see
 find_conflicts), "simultaneous_events" (see _simultaneous_events),
-"beyond_example" (see _mark_examples) or "different_things" (see
-_mark_different_things); is_doubtful tests the four. A conflict
+"beyond_example" (see _mark_examples), "different_things" (see
+_mark_different_things) or "apart_in_words" (see _mark_apart); is_doubtful
+tests the five. A conflict
 or gap that is gone with the other reading of an ambiguous rule says so in
 "depends_on_reading", and the ambiguity lists what its other reading changes
 in "other_reading" (see _try_other_readings).
@@ -45,7 +46,7 @@ SETTLE = 0.5
 MAX_GAPS = 3
 
 # The marks of a finding that is likely a false alarm (see the module docstring).
-DOUBTS = ("doubted_by", "simultaneous_events", "beyond_example", "different_things")
+DOUBTS = ("doubted_by", "simultaneous_events", "beyond_example", "different_things", "apart_in_words")
 
 
 def is_doubtful(finding: dict) -> bool:
@@ -56,7 +57,7 @@ def is_doubtful(finding: dict) -> bool:
 def analyze(formal: dict, max_group: int = 3, questions: bool = True,
             link_checks: bool = True, settle: float = SETTLE, second: bool = True,
             readings: bool = True, every_example: bool = True, own_case: bool = True,
-            things: bool = True) -> list[dict]:
+            things: bool = True, words: bool = True) -> list[dict]:
     """Run every check on one formal.json and return all findings.
 
     max_group    how many rules may be triggered together when hunting conflicts
@@ -74,6 +75,9 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
     things       use the answers of step 6, check 7: a conflict of two rules
                  whose demands are about two different things is doubtful
                  (see _mark_different_things)
+    words        use the answers of step 6, check 8: a conflict of two rules
+                 that do not clash as they are written is doubtful (see
+                 _mark_apart)
 
     The switches exist so that the experiments can score the same formal
     models with and without steps 6 and 7, and can skip `readings` where only
@@ -100,6 +104,8 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
                    every_example, own_case)
     if things:
         _mark_different_things(formal, conflicts)
+    if words:
+        _mark_apart(formal, conflicts)
     # The rules that a change removes (change.after_model). They take no part
     # in any check; they only show which gap the change opened.
     lost = [vocab.rule(rule) for rule in formal.get("removed_rules", []) if rule.get("status") != "rejected"]
@@ -215,6 +221,35 @@ def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
         if pair["answers"].get("different", 0) * 2 > total:
             finding["different_things"] = {"answers": f"{pair['answers']['different']}/{total}",
                                            "about": dict(zip(pair["rules"], pair.get("about", ["", ""])))}
+
+
+def _mark_apart(formal: dict, conflicts: list[dict]) -> None:
+    """Mark the conflicts of two rules that do not clash as they are written ("apart_in_words").
+
+    Step 6, check 8 (probe.words) asks about each conflict of two rules, with
+    the words of the two and the situation of the conflict:
+
+        R2   "WHEN any call of board_vehicle is made THEN it never succeeds for a vehicle
+              that is flagged by customs at the start of the run"
+        R6   "WHEN lena asks to board vehicles v4 and v9 while v9 is flagged by customs at the
+              start of the run THEN v4 is boarded AND v9 is not boarded AND ..."
+
+    The formula of R2 had lost "for a vehicle that is flagged", so the two
+    clash as formulas and not as words. Where more than half of the answers
+    say that the two are apart as written, the conflict of exactly these two
+    rules is kept and marked as doubtful:
+
+        "apart_in_words": {"answers": "7/8",
+                           "said": "A demands no success only for a flagged vehicle; v4 is not flagged ..."}
+    """
+    asked = {frozenset(pair["rules"]): pair for pair in formal.get("word_pairs", [])}
+    for finding in conflicts:
+        pair = asked.get(frozenset(finding["rules"]))
+        if pair is None:
+            continue
+        total = sum(pair["answers"].values())
+        if pair["answers"].get("apart", 0) * 2 > total:
+            finding["apart_in_words"] = {"answers": f"{pair['answers']['apart']}/{total}", "said": pair.get("said", "")}
 
 
 def weakness(finding: dict) -> tuple:

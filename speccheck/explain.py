@@ -196,6 +196,12 @@ def evidence(finding: dict, formal: dict) -> str:
             text += ("\nBut asked which thing each of the two requirements demands something of, the model says "
                      f"that they speak of two different things ({mark['answers']} answers)"
                      + (f": {said}" if said else "") + ". So the conflict may be a false alarm.")
+        if finding.get("apart_in_words"):
+            mark = finding["apart_in_words"]
+            text += ("\nBut asked whether the two requirements clash in this situation as they are written, the "
+                     f"model says that they do not ({mark['answers']} answers)"
+                     + (f": {mark['said']}" if mark.get("said") else ".")
+                     + " The formulas may say more than the words. So the conflict may be a false alarm.")
         if finding.get("special_case"):
             general, special = finding["special_case"]["general"], finding["special_case"]["special"]
             text += (f"\n{special} applies only where {general} applies: its condition is a special case of "
@@ -403,6 +409,8 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
             remarks.append("doubtful: the situation says more than the example does")
         if finding.get("different_things"):
             remarks.append("doubtful: the two requirements speak of two different things")
+        if finding.get("apart_in_words"):
+            remarks.append("doubtful: as they are written, the two requirements do not clash")
         if finding.get("quiet"):
             remarks.append("no event happens")
         if finding.get("opened_by"):

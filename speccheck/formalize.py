@@ -36,7 +36,7 @@ and counting below is done by this file:
                 the outcomes of the other rules ("the record is retained").
                 If most answers agree ("not retained"), that meaning becomes
                 an assumed fact, a "link" (example: _links).
-    6. probe    seven checks by simple questions (probe.py). About one
+    6. probe    eight checks by simple questions (probe.py). About one
                 requirement: is the translation the only reading of the
                 words? does the rule demand what its link claims? does it
                 agree with the facts that make it impossible to obey? About
@@ -48,7 +48,9 @@ and counting below is done by this file:
                 apply? If so, that is an assumed fact. And in a spec about
                 runs, about two rules that clash and have each a condition
                 of its own: is what they demand about the same thing? If
-                not, the clash is doubtful.
+                not, the clash is doubtful. And about a conflict of two
+                rules that the checks find: do the two clash as they are
+                written? If not, the conflict is doubtful.
     7. second   optional: a second model, of another family, translates every
                 rule N times as in step 2. For each answer Z3 is asked whether
                 it means the same as the translation; if no more than half
@@ -73,7 +75,7 @@ import z3
 
 from .llm import LLM
 from .logic import Rule, Vocabulary
-from .probe import MAJORITY, applies, conditions, outcomes, question, things
+from .probe import MAJORITY, applies, conditions, outcomes, question, things, words
 
 # Entropy thresholds for the cluster step (natural logarithm).
 # With 8 samples:  8/0 -> 0.00, 7/1 -> 0.38   accepted
@@ -478,6 +480,10 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     # and have each a condition of its own speak of the same thing
     # ("thing_pairs"). No fact comes of it; checks.py marks the conflict.
     things(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
+    # Its eighth check asks, about each conflict of two rules that the checks
+    # find in the model as it is now, whether the two clash as they are
+    # written ("word_pairs"). No fact comes of it; checks.py marks the conflict.
+    words(llm, formal, temperature, keep_samples, only=new, first=first)
     # Step 7 (optional) adds "second" to the rules.
     if second is not None and not base:
         second_reading(second, formal, samples, temperature, keep_samples)

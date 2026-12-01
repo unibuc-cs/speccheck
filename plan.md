@@ -1212,7 +1212,7 @@ still has to be read and maintained. The tool is as before the step
 (`--symbol-sets` for one document, not for a project in parts); the code
 of the step is in commit f52e12d. `eval31/` is development data now.
 
-### 2.15 Step 58: do two rules that clash say so in their own words? (plan; `eval32/` is written)
+### 2.15 Step 58: do two rules that clash say so in their own words? (built; `eval32/` is not read yet)
 
 **The problem.** Every check so far sets formulas against formulas. A
 formula can say more than the words of its rule, and the conflicts that
@@ -1239,11 +1239,20 @@ eight answers say that a circumstance or a restriction of the words keeps
 the two apart, the conflict of exactly these two rules is kept and marked
 as doubtful, as check 7 marks it. No fact comes of the answers.
 
-Two forms of the question are tried on saved runs before the freeze (T69),
-as the form of check 6 was chosen (T39): one about a rule at a time, with
-the situation that the solver found; and one with the words of the two
-rules alone. The one that marks more of the conflicts that nobody planted,
-and no planted one, is built.
+Two forms of the question were tried on saved runs before the freeze (T69),
+as the form of check 6 was chosen (T39). Asked about one rule at a time,
+"does the formula say more than the words here?", the model doubted 31 of
+271 planted conflicts. Asked about the two rules together, with the
+situation of the conflict, it doubted 1, and none in a second round, in
+which it first writes down what has to happen for each rule to be obeyed.
+That form is built (`probe.words`, `checks._mark_apart`): it is asked of
+every conflict of two rules that the checks find and do not doubt, in any
+spec. On the saved runs of 16 result files it marks none of 362 planted
+conflicts that are found, and 93 of 372 that nobody planted (11 of 13 on
+the sets about an agent, 45 of 186 on real OpenSpec changes). On the real
+project the authors' two reasons stay, and the conflicts on the three
+changes that can be built go from 4 to 2 in one formalization and from 6
+to 3 in the other.
 
 **How it is tested.**
 
@@ -2832,8 +2841,9 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
 - [~] **Step 58 — do two rules that clash say so in their own words?**
-      (2.15): `eval32/` is written; the form of the question is chosen on
-      saved runs next
+      (2.15): `eval32/` is written and run with the code before; the form
+      of the question was chosen on saved runs (T69) and check 8 is built
+      and frozen. The question is asked on the runs of `eval32/` next
 - [x] **Step 57 — with how many symbol sets a finding was found, in a
       project in parts too** (2.14): **tried and taken out.** `eval31/`
       first. Counted on saved runs before (T64, T65) and tried on
