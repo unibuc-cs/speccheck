@@ -7020,6 +7020,79 @@ its first form. One try.
 
 ---
 
+## E43 — Held-out `eval33/`: numbers that do not fit (2026-12-01)
+
+**Question.** Does step 59 meet the rule that was set before the build
+(plan.md 2.16)?
+
+**How.** `eval33/`: four projects with a budget of steps and a cap on one
+tool, 24 changes. Each change was run five times with the code before
+(98a510b) and five times with the frozen code (d875a72), with `--whole-run
+--examples "^Example:"`: 120 runs each, all finished, 46 minutes each on
+two GPUs. A change costs 46 requests before and 58 after. Check 9 asks 13
+questions for a run on average (1,549 in 120 runs), from 4 for a `chain`
+change to 20 for a `sum` change, and gives 178 facts. Doubtful conflicts
+are set aside.
+
+| | Code before | Frozen code |
+|---|---|---|
+| planted conflicts found | 20 of 60 | 52 of 60 |
+| ... a chain of three rules | 20 of 20 | 20 of 20 |
+| ... a range of calls that goes past a cap (`direct`) | 0 of 20 | 18 of 20 |
+| ... two counts that fit the budget alone and not together (`sum`) | 0 of 20 | 14 of 20 |
+| changes that should give no conflict, with one | 0 of 60 | 0 of 60 |
+| conflicts that nobody planted | 0 | 0 |
+| doubtful conflicts about a change, not planted | 0 | 40 |
+
+The runs of the frozen code, scored without one half of the step:
+
+| | Planted found | `direct` | `sum` |
+|---|---|---|---|
+| as they are | 52 of 60 | 18 of 20 | 14 of 20 |
+| without the facts of check 9 | 41 of 60 | 18 of 20 | 3 of 20 |
+| without the search at the ends of a range | 20 of 60 | 0 of 20 | 0 of 20 |
+
+- **The rule is met on its three points.** The planted conflicts of
+  `direct` and `sum` are found in 32 of 40 runs, where in none, and 10 were
+  asked. No change that should give no conflict has one, where 3 runs of
+  60 were allowed. The chains are found in 20 of 20 runs both times.
+- **`direct` needs the search only.** Its 18 conflicts are of two rules,
+  the cap and the rule for a range, with no fact: "`change_die` succeeds
+  at most 8 times" against "`change_die` succeeds d times, for every d
+  from 1 up to 24", at d = 24.
+- **`sum` needs both halves.** Its 14 conflicts are found at the largest
+  value, with assumed facts. 11 need a fact of check 9; in 3 the facts
+  step or a link had the total already. In one run of the mint: `strike_blank`
+  succeeds 30 times and the work is handed over 30 times; the calls of
+  `strike_blank` are at least those that succeeded (a voted fact); the tool
+  calls and hand-overs of the run are at least the hand-overs plus the
+  calls of `strike_blank` (check 9, 8 of 8 and 8 of 8 answers, "apart" 5
+  of 8); and the budget is 40.
+- **The 8 that are missed.** In 6, all in the greenhouse project, the
+  first reading of the change's rule has no range: "for any n from 1 to
+  25" is not in its condition. The rule is reported as ambiguous, and a
+  number with no end is not tried. In 2, in the weaving mill, the model
+  does not say that a roll that is started is an action, so the two counts
+  are not added up.
+- **The 40 doubtful conflicts are new, and all are marked.** 29 set the
+  project's example ("`strike_blank` is called once") against the rule for
+  a range at its largest value; they are marked for the example (step 44).
+  11, all in the harbour project, rest on a wrong link: "`weigh_container`
+  succeeds k times" was restated as "`sound_horn` succeeds k times", which
+  goes past the cap on the horn at the largest k. Check 8 marks them: as
+  they are written, the two rules do not clash.
+- **The runs of the code before, scored with the frozen checks**: the
+  search is used and the question was never asked in them. `direct` is
+  found in 19 of 20 and `sum` in none. They have 7 conflicts that nobody
+  planted and that are not doubtful, in 2 of 60 runs of changes that should
+  give none: the wrong link of the harbour project. Checks 7 and 8 were
+  asked in those runs before the search existed; in the runs of the frozen
+  code check 8 is asked about such a conflict, and marks it.
+
+**Decision.** Step 59 stays. `eval33/` is development data now.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
