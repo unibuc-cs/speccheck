@@ -770,6 +770,43 @@ cannot be built, for four reasons.
   explanation. That changes what some saved runs report, so it needs a
   test set of its own.
 
+### 41. A formula that says more than the words of its rule
+
+- **The problem.** The solver compares formulas. A formula can lose a part
+  of its rule, and then two rules contradict each other as formulas and
+  not as they were written.
+- **Example.** "WHEN any call of release_load is made THEN it never
+  succeeds for a load that is marked for rewash" was written as "a call of
+  release_load never succeeds". An example says that load l3 is released
+  and load l7, which is marked, is not. The two then contradict each
+  other: l3 is released, and no release succeeds. The words do not: l3 is
+  not marked.
+- **What we tried first.** Ask about one rule at a time: "does the formula
+  say more than the words?" The model then doubted one planted
+  contradiction in nine. It took a formula that says less than its words
+  ("succeeds once for v9" written as "succeeds") for one that says more.
+- **What we did.** For a contradiction of two rules that is found, the
+  model gets the two rules as they were written and the situation. It
+  first writes down what has to happen for each rule to be obeyed, and
+  then says whether the two clash. If most of 8 answers say they do not,
+  the finding is marked doubtful. It stays in the report.
+- **A detail that mattered, again.** The trial wrote a fact as
+  "engineer_on_duty is FALSE (At least one engineer is currently on
+  duty.)", and the model read the sentence in brackets: it called 6
+  planted contradictions apart. Written as "FALSE: engineer_on_duty
+  (...)", none.
+- **The result.** On saved runs with known answers: none of 362 planted
+  contradictions is doubted, and 93 of 372 false ones are (11 of 13 on our
+  sets about an assistant that calls tools, 45 of 186 on real OpenSpec
+  changes). On a new test set: 57 of 60 planted ones found with and
+  without the mark, and its one false contradiction doubted. One is
+  little; that set mostly shows that the check costs nothing. On the real
+  project the two real reasons stay, and the false contradictions on the
+  three changes that can be built go from 4 to 2 (T69, E42).
+- **Still open.** A contradiction of three rules is not asked about. And
+  where a contradiction rests on a guess about how a system works, the
+  model makes the same guess when it reads the words.
+
 ---
 
 ## G. Not solved
@@ -784,6 +821,7 @@ cannot be built, for four reasons.
 | What an example says gets a name of its own | "the call succeeds once for h8" is not "the call succeeds" to the solver: entry 35 |
 | The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions (entry 38) |
 | Reading the specs several times does not vote a finding in or out | a planted contradiction can be found by one reading of three; a false one can be found by all (entry 34) |
+| A contradiction of three rules is not checked against the words of its rules | the question of entry 41 is asked of two rules at a time |
 | Which of two explanations of a contradiction is named is the solver's choice | it depends on what the solver was asked before: entry 40 |
 | There is no time in the logic | "then", "after" and "until" are not modelled |
 | "Delete" against "keep for N years" | entry 10 |

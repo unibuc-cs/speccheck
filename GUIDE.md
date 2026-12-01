@@ -779,6 +779,29 @@ fact        (or slot_is_free slot_is_taken)                                     
 Such a gap is marked as doubtful when the model has proposed that fact. It
 rarely does, so most gaps of this kind stay unmarked (6.2).
 
+One more shape has nothing to do with the snapshot: a formula that says
+more than the words of its rule. In a laundry project of ours
+(`experiments/sets/eval31/laundry_pair`):
+
+```
+R2   "WHEN any call of `release_load` is made THEN it never succeeds for a load that is marked for rewash at the start of the run"
+     release_load_called => (not release_load_succeeded)          "for a load that is marked for rewash" is gone
+R6   "WHEN mira asks to release loads l3 and l7 while l7 is marked for rewash at the start of the run
+      THEN l3 is released AND l7 is not released AND the answer names l7 as not released"
+```
+
+1. As formulas, R2 and R6 clash: l3 is released, and no release succeeds.
+   As they are written they do not: R2 speaks of a load that is marked.
+2. Our code takes each conflict of two rules that the checks find and do
+   not doubt, and gives the model the words of the two rules and the
+   situation of the conflict.
+3. The model first writes down what each rule says and what has to happen
+   for each to be obeyed. Then it answers "clash", "apart" or "unclear",
+   eight times. Here 8 of 8 say "apart": "a course of events where l3 is
+   released and l7 is not released satisfies both".
+4. If more than half of the answers say "apart", the conflict is marked:
+   "doubtful: as they are written, the two requirements do not clash".
+
 In every case the finding stays in the report, with the word "doubtful" and
 the reason. It is marked and not deleted because the mark is itself a guess:
 in the evaluation it also landed, a few times, on real conflicts that we had
@@ -1896,6 +1919,24 @@ carry two tokens. Asked on the saved runs of eight earlier sets, the
 question marks 79 of 81 conflicts that nobody planted, and 3 of 179 planted
 ones.
 
+The conflicts that nobody planted and that were left came from a formula
+that says more than the words of its rule (3.3). The question whether two
+rules clash as they are written was chosen on saved runs and tested on four
+more projects (`eval32`), 120 runs, each scored without and with its
+answers:
+
+| | Without | With the question |
+|---|---|---|
+| planted conflicts found | 57 of 60 | 57 of 60 |
+| conflicts that nobody planted | 1 | 0 |
+| on the saved runs of 16 earlier result files: planted conflicts that are found | 362 | 362 |
+| ... conflicts that nobody planted | 372 | 279 |
+
+The rule we had set is met: no planted conflict is doubted, and the one
+conflict that nobody planted is. One is little, so the weight is on the
+saved runs: 11 of 13 such conflicts on the sets about an agent, 45 of 186
+on real OpenSpec changes.
+
 **A real project of an agent system** (5.2):
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents). It has 33 spec
 files with 465 scenarios, and four open changes that each add a workflow.
@@ -1909,9 +1950,9 @@ application:
 | Change | Conflicts, not doubtful | Among the rules of the change, with the parts that found each | With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful |
 |---|---|---|---|---|---|
 | cannot be built | 3 | 2: in 17 and 1 of 24 parts | 1 | 0 | 16 |
-| can be built | 2 | 1: in 1 of 24 parts | 1 | 0 | 23 |
+| can be built | 1 | 1: in 1 of 24 parts | 0 | 0 | 24 |
 | can be built | 1 | 1: in 1 of 23 parts | 0 | 0 | 34 |
-| can be built | 1 | 1: in 2 of 24 parts | 0 | 1 | 10 |
+| can be built | 0 | | 0 | 0 | 11 |
 
 - The 3 conflicts of the change that cannot be built are two of the
   authors' four reasons, and nothing else. The conflict found in 17 parts
@@ -1928,9 +1969,11 @@ application:
   agent who plans against the agent who cancels translation jobs, and one
   on the third change. The second had looked like the authors' third
   reason.
+- The question whether two rules clash as they are written (3.3) marks 2
+  more, one on the second change and one on the fourth.
 - This is the fourth time the project was formalized. The three runs
-  before it have 13, 9 and 12 conflicts in all, and this one 10, or 7 with
-  the question about two rules. Two findings are in all four, the two
+  before it have 13, 9 and 12 conflicts in all, and this one 10: 7 with
+  the question about two rules, 5 with both questions. Two findings are in all four, the two
   reasons above. So half of what one report shows is not in the next one.
 - 66 rules of this run had a translation that can never be obeyed and were
   read again; 42 took a new one (3.1).
@@ -2144,14 +2187,14 @@ The folders:
 speccheck/          the tool (the 8 files above; refine.py is the review that is switched off)
 specs/              3 small specs the prompts were developed on, with their saved output,
                     and auth_change, the example of part 5
-tests/              147 tests that need no LLM
+tests/              152 tests that need no LLM
 experiments/
   sets/             the 11 evaluation sets, eval to eval10 and eval12 (297 spec versions), two long specs,
                     eval16 to eval18 (eighteen specs written like real ones), real1 to real3 (48 changes of a real project),
                     real4 and real5 (21 more real changes, each also with a planted conflict),
                     eval19 (six specs with conditions that exclude each other),
                     and for the change check eval11, eval13, eval14, eval15, mixed (one larger project),
-                    eval20 to eval31 (forty-seven projects about an assistant that calls tools)
+                    eval20 to eval32 (fifty-one projects about an assistant that calls tools)
                     and change_dev (old specs as projects)
   results/          every experiment: the raw data (.json) and its tables (.md)
   examples/         saved runs that the documents quote

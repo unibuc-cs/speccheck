@@ -1698,7 +1698,7 @@ Around the package:
 
 | File | Job |
 |---|---|
-| `tests/` | 147 tests of everything that needs no LLM |
+| `tests/` | 152 tests of everything that needs no LLM |
 | `experiments/make_eval.py` | writes the evaluation sets `eval` to `eval30`, `size`, `size2` and `mixed` into `experiments/sets/` (clean specs and planted defects) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs the pipeline on a set of specs and scores it against the planted defects; adds the second reader to saved runs; re-scores saved runs without a GPU |
@@ -2074,7 +2074,7 @@ formal model K ─► findings ─┘
 - gaps cannot be matched (a gap is a situation over one model's own symbols):
   the gaps of the first model are kept
 
-### 5.7 Six checks by questions (`probe.py`, step 6)
+### 5.7 Eight checks by questions (`probe.py`, step 6)
 
 - all 8 samples can agree and still be wrong: one model tends to make the same
   choice every time
@@ -2350,6 +2350,42 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   of its rules. One question for a change on `eval30/`, five for a part of
   the real project
 
+**Check 8: do two rules that clash say so in their own words?** (step 58,
+`probe.words`)
+
+- every other check sets formulas against formulas, and a formula can say
+  more than the words of its rule:
+  ```
+  R2   "WHEN any call of `release_load` is made THEN it never succeeds for a load that is marked for rewash at the start of the run"
+       release_load_called => (not release_load_succeeded)
+  R6   "WHEN mira asks to release loads l3 and l7 while l7 is marked for rewash ... THEN l3 is released AND l7 is not released AND ..."
+  ```
+  "for a load that is marked" is gone, and the two clash as formulas: l3 is
+  released, and no release succeeds
+- asked about every conflict of two rules that the checks find and do not
+  doubt, in the formal model as it is at the end of step 6
+  (`checks.analyze`); for a change, only those with one of its rules. A
+  conflict of three rules is not asked about
+- the model gets the words of the two rules and the situation of the
+  conflict. It fills in what each rule says as written, then what has to
+  happen for each to be obeyed in the situation, then the answer: clash,
+  apart or unclear. A general rule and a special case of it that demands
+  the opposite clash; a situation that breaks one of the two by itself is
+  no clash of the two
+- no fact comes of the answers. If more than half say "apart", the
+  conflict of exactly these two rules is marked (`apart_in_words`, 5.2):
+  "doubtful: as they are written, the two requirements do not clash"
+- the form was chosen on saved runs (T69). Asked about one rule at a time,
+  "does the formula say more than the words here?", the model doubted 31
+  of 271 planted conflicts: a formula that says less was taken for one
+  that says more. Asked about the two together it doubted 1, and none
+  when it writes down first what has to happen for each
+- on the saved runs of 16 result files: none of 362 planted conflicts that
+  are found is marked, 93 of 372 that nobody planted (T69). On held-out
+  `eval32/`: 57 of 60 planted conflicts found either way, and the one
+  conflict that nobody planted doubted (E42)
+- less than one question for a run on `eval32/`
+
 ### 5.8 A second reader (`formalize.py`, step 7, optional)
 
 - one model's 8 samples can agree with each other even on a rule that two
@@ -2614,8 +2650,10 @@ It is the only input of `checks.py`, so the solver stage can be re-run without a
   has `simultaneous_events` (the events it needs at once), `doubted_by` (the
   facts that say its situation cannot happen), `beyond_example` (the
   examples among its rules that do not describe the whole situation,
-  5.2) or `different_things` (its two rules speak of two different things,
-  as most answers of check 7 say, 5.7). A conflict between a rule and a
+  5.2), `different_things` (its two rules speak of two different things,
+  as most answers of check 7 say, 5.7) or `apart_in_words` (its two rules
+  do not clash as they are written, as most answers of check 8 say, 5.7).
+  A conflict between a rule and a
   special case of it has `special_case`, with the ids of the `general` and the
   `special` rule (5.2); that is a remark, not a doubt.
 - An ambiguity has `found_by`: `samples` (5.1), `questions` (5.7) or `models` (5.8).

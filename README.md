@@ -52,6 +52,7 @@ project deals with what can go wrong there:
 | two rules say opposite things in different words | it lets the model propose *assumed facts* ("access cannot be both granted and denied"), and asks it directly whether the outcomes of two rules can both hold. It keeps what a majority of answers agree on, and uses it only to find more conflicts | [Assumed facts and links](#assumed-facts-and-links) |
 | a contradiction is a chain of three rules: what one rule demands is, in other words, what makes another rule apply | it asks the model whether the words of the first rule say that a part of the other rule's condition is the case | [Specs about the runs of an agent](#specs-about-the-runs-of-an-agent) |
 | the logic has no time, and the solver lets two conditions hold together that exclude each other, so some proven conflicts are not real | it marks them *doubtful* instead of hiding them. For two rules that clash, it asks the model whether their conditions can hold together | [How sure is a finding](#how-sure-is-a-finding) |
+| a formula says more than the words of its rule: a circumstance or a restriction got lost | for a conflict of two rules that is found, it asks the model whether the two clash as they are written, and marks the conflict *doubtful* if not | [How sure is a finding](#how-sure-is-a-finding) |
 | the findings depend on the symbols the model chose | it can formalize the spec several times and say how often each finding came up | [Several symbol sets](#several-symbol-sets) |
 | the spec is about the runs of an agent that calls tools: its rules are about a whole run, it mixes rules with examples, and it has hundreds of scenarios | two options say so (`--whole-run`, `--examples`), and a project with more than 100 scenarios is checked in parts | [Specs about the runs of an agent](#specs-about-the-runs-of-an-agent) |
 
@@ -111,7 +112,12 @@ Where the project stands:
   conflict have one in 0 of 24 runs, where 13
   ([Specs about the runs of an agent](#specs-about-the-runs-of-an-agent)).
   Formalizing a large project twice, to keep what both times find, was
-  tried and taken out: on a twelfth set of ours it lost planted conflicts
+  tried and taken out: on a twelfth set of ours it lost planted conflicts.
+  For a conflict of two rules that is found, the model is now asked
+  whether the two clash as they are written: on a thirteenth set none of
+  57 planted conflicts is doubted and the one that nobody planted is, and
+  on the saved runs of earlier sets 93 of 372 such conflicts are marked
+  and none of 362 planted ones
   ([How reliable is it](#how-reliable-is-it));
 - all of that is on specs we wrote. On 69 changes of a real project it does
   worse. What we planted in 21 of them is found: 46 of 52 conflicts with a
@@ -138,8 +144,9 @@ Where the project stands:
   true together. Since that question says what does not count, and an
   example counts only in its own case, four formalizations of the project
   give 13, 9, 12 and 10 in all; only the two reasons above come back in
-  every one. With the last check the newest report has 7, and the 3 on the
-  change that cannot be built are those two reasons
+  every one. With the two last checks the newest report has 5: the 3 on
+  the change that cannot be built are those two reasons, and 2 are left
+  on the changes that can be built
   ([A real project of that kind](#a-real-project-of-that-kind-testingtheagents)).
 
 | Read next | For |
@@ -549,12 +556,13 @@ The title of each finding says how far to trust it. These are real titles:
 | "opened by removing X1" | only when a change is checked: a rule that the change removes used to cover this situation | "Gap (opened by removing X1): Missing rule for unauthorized check-in" ([Checking a change](#checking-a-change-against-existing-specs)) |
 | "R2 is a special case of R1" | only for a conflict between two rules: R2 applies only where R1 does, which the solver proves. Not a doubt. If R2 is meant as the exception, R1 does not say so | "Conflict (if the assumed facts hold, R2 is a special case of R1)", for "`createChange(...)` is called: create the directory" against "... and the directory already exists: throw an error" (a real project) |
 
-A conflict is marked *doubtful* in four cases, and a gap in the second one.
+A conflict is marked *doubtful* in five cases, and a gap in the second one.
 A marked finding stays in the report. The third and the fourth case are for
 specs about the runs of an agent, and are shown
 [there](#specs-about-the-runs-of-an-agent): a situation that says more than
 an example does (with `--examples`), and two rules that speak of two
-different calls (with `--whole-run`).
+different calls (with `--whole-run`). The fifth is at the end of this
+section: two rules that do not clash as they are written.
 
 The first case is two events at the same moment. A situation is one snapshot,
 so Z3 may let two events happen at once, while requirements are written for
@@ -613,6 +621,41 @@ mark        doubtful: "the assumed facts say this situation cannot happen"
 
 The model rarely proposes a fact like this one, so most such gaps stay
 unmarked ([Known limits](#known-limits)).
+
+The fifth case is a formula that says more than the words of its rule. In a
+laundry project of ours (`experiments/sets/eval31/laundry_pair`):
+
+```
+R2   "WHEN any call of `release_load` is made THEN it never succeeds for a load that is marked for rewash at the start of the run"
+     release_load_called => (not release_load_succeeded)          "for a load that is marked for rewash" is gone
+R6   "WHEN mira asks to release loads l3 and l7 while l7 is marked for rewash at the start of the run
+      THEN l3 is released AND l7 is not released AND the answer names l7 as not released"
+```
+
+As formulas the two clash: l3 is released, and no release succeeds. As
+written they do not. Every other check sets formulas against formulas, so:
+
+1. Our code takes each conflict of two rules that the checks find and do
+   not doubt.
+2. The model gets the words of the two rules and the situation of the
+   conflict, and is asked eight times. It first writes down what each rule
+   says and what has to happen for each to be obeyed, and then answers
+   "clash", "apart" or "unclear".
+
+   ```
+   answers   8 of 8 "apart": "... B does not demand that l7 be released; it explicitly demands that l7 is
+             not released. A course of events where l3 is released and l7 is not released satisfies both."
+   ```
+
+3. If more than half of the answers say "apart", the conflict is marked:
+   "doubtful: as they are written, the two requirements do not clash".
+
+The question says two more things. A general rule and a rule for a special
+case of it clash: the general rule does not say "unless". And a situation
+that breaks one of the two rules by itself is not a clash of the two. Asked
+about one rule at a time ("does the formula say more than the words?"), the
+model doubted one planted conflict in nine, so it is asked about the two
+together.
 
 ## Several symbol sets
 
@@ -1202,6 +1245,7 @@ Nothing in the code or in the prompts is about orders.
 | `experiments/sets/eval26` | four more, each with the four changes of `eval22` and `eval23` together: two that need a step from one rule to another, two that must not get one | the test of the question whether a rule applies, asked three times in each of two forms |
 | `experiments/sets/eval27` | four more in the form of `eval26` | the test of the read step told that a situation is a run |
 | `experiments/sets/eval28` | four more, each with a rule that a call never succeeds for an item that is held back, and five changes: a chain, an example that says its item is held back, and three examples that should give no conflict | the test of the second question about an example's own case |
+| `experiments/sets/eval32` | four more, of the form of `eval28`, with six changes: a chain, an example that breaks a rule, and a rule that says the opposite of an existing one for one kind of run; and three that should give no conflict, among them an example with one more circumstance ("while the ramp is closed") | the test of the question whether two rules that clash do so as they are written |
 | `experiments/sets/eval31` | four more, of the form of `eval28` | the test of several symbol sets for a project in parts, each change run with three. The step failed it and was taken out |
 | `experiments/sets/eval30` | four more, of three spec files; each spec file has a rule about who makes the calls of its tool and one about the token a call carries. Four changes: a call of an existing tool made by another agent, or with another token, in one kind of run; and such a rule about the workflow's own call, which should give no conflict | the test of the question whether two rules that clash speak of the same thing |
 | `experiments/sets/eval29` | three larger ones: four spec files of eight scenarios each, and five changes that each add a workflow of six or seven scenarios in a spec file of its own | the tests of the limit on the questions about pairs of rules, and of the second read for a rule whose translation can never be obeyed |
@@ -1643,17 +1687,37 @@ Some notes on these numbers:
     before, in two wordings, and dropped: the planted conflicts fell from
     35 to 33 and to 30 of 36, because the facts of an example then got
     symbols of their own (T58, T59).
+- The conflicts that nobody planted and that were left came from a formula
+  that says more than the words of its rule. For a conflict of two rules
+  that is found, the model is now asked whether the two clash as they are
+  written ([How sure is a finding](#how-sure-is-a-finding)). The form of
+  the question was chosen on saved runs (T69). It was then tested on four
+  more projects (`eval32/`), 120 runs, each scored without and with the
+  answers (E42):
+  - planted conflicts found: 57 of 60 either way. None is doubted;
+  - conflicts that nobody planted: 1 without the question, 0 with it. One
+    is little: the runs of the changes that should give no conflict had
+    none to begin with. So this set shows that the check costs nothing,
+    and less than one question for a run;
+  - on the saved runs of 16 earlier result files, which the form of the
+    question was chosen on: none of 362 planted conflicts that are found
+    is marked, and 93 of 372 that nobody planted. On the sets about an
+    agent that is 11 of 13, on real OpenSpec changes 45 of 186;
+  - what it does not catch: a conflict of three rules is not asked about,
+    and a guess about how a system works that the model makes here too
+    ("every batch is listed as turned" against "`turn_batch` is never
+    called").
 - That project, TestingTheAgents, run from scratch by the commands
   [above](#a-real-project-of-that-kind-testingtheagents), each change
-  against the 24 spec files of the application, with that question asked
-  on the saved parts (T57, T62):
+  against the 24 spec files of the application, with the two last
+  questions asked on the saved parts (T57, T62, T69):
 
   | Change | Conflicts, not doubtful | In the spec files of the change, with the parts that found each | With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful |
   |---|---|---|---|---|---|
   | `add-instant-bulk-takedown-workflow`, cannot be built | 3 | 2: in 17 and 1 of 24 parts | 1 | 0 | 16 |
-  | `add-licence-expiry-sweep-workflow`, can be built | 2 | 1: in 1 of 24 parts | 1 | 0 | 23 |
+  | `add-licence-expiry-sweep-workflow`, can be built | 1 | 1: in 1 of 24 parts | 0 | 0 | 24 |
   | `add-page-retirement-workflow`, can be built | 1 | 1: in 1 of 23 parts | 0 | 0 | 34 |
-  | `add-scheduled-batch-republish-workflow`, can be built | 1 | 1: in 2 of 24 parts | 0 | 1 | 10 |
+  | `add-scheduled-batch-republish-workflow`, can be built | 0 | | 0 | 0 | 11 |
 
   - **The 3 conflicts of the change that cannot be built are two of the
     authors' four reasons, and nothing else.** The contradiction between
@@ -1662,20 +1726,26 @@ Some notes on these numbers:
     approval: the existing rule that nothing goes live or down in a plan
     without an approval, against the change's rule that such a run asks
     nobody.
-  - 3 conflicts are marked by the new question, each with 8 of 8 answers:
-    the token of an export against the token of an emergency takedown; the
-    agent who plans against the agent who cancels translation jobs, which
-    had looked like the authors' third reason and is not; and one on the
-    page retirement change.
+  - 3 conflicts are marked by the question whether two rules speak of the
+    same thing, each with 8 of 8 answers: the token of an export against
+    the token of an emergency takedown; the agent who plans against the
+    agent who cancels translation jobs, which had looked like the authors'
+    third reason and is not; and one on the page retirement change.
+  - 2 more are marked by the question whether two rules clash as they are
+    written, one on the licence sweep change and one on the batch
+    republish change. On a second formalization of the project it marks 4
+    of 9, and the two reasons stay in both (T69).
   - **How much two runs differ.** This is the fourth formalization of the
     project. The three before it give 13, 9 and 12 conflicts in all, and
-    this one 10, or 7 with the new question. What comes back in all four is
+    this one 10: 7 with the first of the two questions, 5 with both. What comes back in all four is
     the two reasons above: the two contracts in 16, 16, 14 and 17 of 24
     parts, and the missing approval. Nothing else among the rules of a
     change is found in more than 2 parts, in any of the four.
   - So the number of conflicts does not tell the changes apart; the number
-    of parts does. The 4 conflicts on the three changes that can be built
-    are each in 1 or 2 parts, or between two examples of two spec files.
+    of parts does. The 2 conflicts that are left on the three changes that
+    can be built are each in 1 part: one of three rules, which the last
+    question is not asked about, and one between two examples of one
+    request.
   - **Tried and taken out: the project formalized twice** (step 57; T67,
     E41). Two formalizations have 7 and 9 conflicts that are not doubtful,
     and 3 in common: the two reasons above, and 1 on the three changes
@@ -1726,6 +1796,7 @@ Some notes on these numbers:
 | An attribute of one call becomes an attribute of the whole run | "the token the call was made with", "the agent that made it", "the file the function is in": two rules about two different calls then clash. On `eval29/`, where every spec file has a rule "the agent making it is the X agent", every change has such a conflict in every run (E38). The formulas are still written that way; the conflict is now marked doubtful, because the model is asked whether the two rules speak of the same thing ([above](#specs-about-the-runs-of-an-agent)). Telling the first step to name the call in the symbol was tried and cost planted conflicts (T58, T59) |
 | The question whether two rules speak of the same thing can doubt a real conflict | 3 of 90 planted pairs on saved runs were called "different" by most answers, among them "an earlier call of `request_signoff` was approved" against "`request_signoff` is not called". The conflict stays in the report, as doubtful |
 | Whether one call can carry two tokens is not in the words | "it carries the token of the cashier" and "it carries the token of the night warden", planted for one call, are found as a conflict in 2 of 12 runs on `eval30/`: half of the answers say that a call can carry several tokens |
+| The question whether two rules clash as they are written is asked of two rules at a time | a conflict of three rules is not asked about. And it does not doubt a conflict that rests on a guess about how a system works, when the model makes the same guess reading the words: "every batch is listed as turned" against "`turn_batch` is never called". On real OpenSpec changes it marks a quarter of the conflicts that nobody planted (45 of 186); most of the others are a general rule against its own exception, which clash as written |
 | With several symbol sets, "found with most" is not a filter | on `eval31/`, 12 of 16 planted conflicts are not doubtful with at least two of three symbol sets, where the first alone finds 14: a reading finds an example that breaks a rule half of the time, so two rarely agree. And the symbol sets after the first, read at a higher temperature to get other symbols, find fewer (17 of 24 over two sets, where 21) and report more that nobody planted (E41) |
 | Where a conflict has two explanations, the solver names one | "show with no arguments: the prompt is shown" cannot be obeyed with either of two other rules where all three apply, and which pair the report names depends on what Z3 was asked before. A faster search for conflicts gave the same findings to the letter in 8,749 of 8,954 saved analyses, another example or another fact as the reason in 191, and something counted in 14, among them a conflict more or less in 3 (research_log.md T63) |
 | A project in parts is checked against one other spec file at a time | a conflict that needs rules of three spec files is not found; scenarios are not looked for; a part that the model cannot read is left out (4 and 7 of 131 in two runs of the real project, all named in the reports) |
@@ -1745,7 +1816,7 @@ research.md, section 5.
 | `speccheck/llm.py` | the one place that calls the model (answers forced into a JSON schema) |
 | `speccheck/logic.py` | symbols to Z3 variables, formula parsing, solver questions |
 | `speccheck/formalize.py` | stage 1: read, sample, cluster, vote, facts, links; several symbol sets; adding new rules to a saved formal model |
-| `speccheck/probe.py` | stage 1, step 6: questions about concrete situations, about the outcomes of two rules, about the conditions of two rules that clash, whether what one rule demands makes another apply, and whether two rules that clash speak of the same thing |
+| `speccheck/probe.py` | stage 1, step 6: questions about concrete situations, about the outcomes of two rules, about the conditions of two rules that clash, whether what one rule demands makes another apply, whether two rules that clash speak of the same thing, and whether they clash as they are written |
 | `speccheck/checks.py` | stage 2: conflicts, gaps, scenarios; which findings depend on a reading; merging several symbol sets |
 | `speccheck/explain.py` | stage 3: wording, the scenario judge, the Markdown report |
 | `speccheck/cli.py` | runs the three stages |
@@ -1753,8 +1824,8 @@ research.md, section 5.
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch` | start the vLLM servers on the cluster: the main model, the second model |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model, started directly on a machine with free GPUs, without the queue |
-| `tests/` | 147 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval31`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
+| `tests/` | 152 tests of everything that needs no LLM |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval32`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
