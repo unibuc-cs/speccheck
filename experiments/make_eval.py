@@ -1,6 +1,6 @@
-"""make_eval.py: writes the evaluation sets eval/ to eval32/, size/, size2/ and mixed/. No LLM, no GPU.
+"""make_eval.py: writes the evaluation sets eval/ to eval33/, size/, size2/ and mixed/. No LLM, no GPU.
 
-    python -m experiments.make_eval eval32     (only the sets named; all if none)
+    python -m experiments.make_eval eval33     (only the sets named; all if none)
 
 change_dev/ is development data for the change check: the OpenSpec-format
 specs of eval9/ and eval10/ as projects with a change (see as_projects).
@@ -511,6 +511,35 @@ the form of eval28/, with six changes:
               No conflict may be reported
     apart     as in eval28/. No conflict may be reported
     pair      as in eval28/. No conflict may be reported
+
+eval33/ (written 2026-12-01, after E42. Of the four reasons why one change
+of the real project cannot be built, one is arithmetic: a batch may hold
+more items than the steps of a run allow. No rule says the opposite of
+another; the numbers do not fit. Before the search for conflicts tries the
+ends of a range that the conditions leave open, and before the model is
+asked whether one count is a part of another) has four projects with
+numbers: a rule that a run stays inside a budget of steps, a rule that one
+tool succeeds at most so many times in a run, and six changes:
+
+    chain    as in eval28/. It must be found
+    direct   a request for any number of items in a range, with one call of
+             the capped tool for each; the range goes past the cap. It must
+             be found
+    sum      a request for any number of items in a range, with a call and a
+             hand-over (or two calls) for each; each count alone fits the
+             budget and the two together do not. It must be found
+    fits     the change `sum` with a smaller range, which fits the budget.
+             No conflict may be reported
+    other    a request whose answer lists any number of things in a range
+             that goes past the budget; what an answer lists is no step.
+             No conflict may be reported
+    setting  one more setting, with a value above the budget. No conflict
+             may be reported
+
+Two projects name the budget as a setting, with a rule for its value, so
+their `sum` is a conflict of three rules; two give the number in the rule.
+The four say a range in four ways ("for any n from 1 to 30", "k is between
+1 and 30", "for every b from 1 up to 30", "at least 1 and at most 30").
 """
 
 import json
@@ -5853,11 +5882,196 @@ PROJECTS32 = {
          "pair": ("add-two-tankers", "Carriers send one tractor with two tankers.")}),
 }
 
+def _project33(rules: str, records: str, purposes: tuple, gate: tuple, budget: tuple, limit: tuple | None, cap: tuple,
+               base: tuple, recorded: tuple, chain: tuple, direct: tuple, total: tuple, fits: tuple, other: tuple,
+               setting: tuple, names: dict) -> dict:
+    """One eval33 project: two spec files about the runs of an assistant, with numbers, and six changes.
+
+    rules, records  the names of the two spec files; purposes: their purpose
+    gate            (requirement, sentence, scenario, text): a call needs an earlier approved call in the same run
+    budget          (requirement, sentence, scenario, text): the steps of a run stay inside a budget
+    limit           (requirement, sentence, scenario, text): the value of the budget, where `budget` names a
+                    setting; None where the number is in `budget` itself
+    cap             (requirement, sentence, scenario, text): a second tool succeeds at most so many times in a run
+    base            (scenario, text): an example
+    recorded        one more rule about the call, in the second file
+    chain           (requirement, sentence, the rule that the approving call is never made in a kind of run,
+                    a rule about the gated call in such a run)
+    direct          (requirement, sentence, a rule for any number of items in a range that goes past `cap`)
+    total           (requirement, sentence, a rule for any number of items in a range, with two steps for each:
+                    more steps than `budget` allows)
+    fits            `total` with a smaller range, which fits
+    other           (requirement, sentence, a rule for any number of things that an answer lists)
+    setting         (requirement, sentence, a rule for the value of one more setting)
+    names           for each change: (folder name, why)
+    """
+    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
+    label = lambda rule: f"{rules}/{rule[0]}/{rule[2]}"
+    new = lambda change: f"{rules}/{change[0]}/{change[2][0]}"
+    added = lambda change: {rules: {"ADDED": [requirement(change[0], change[1], *change[2:])]}}
+    change = lambda key, delta, expected: {"name": names[key][0], "why": names[key][1], "delta": added(delta),
+                                           "expected": expected}
+    numbers = [budget] + ([limit] if limit else []) + [cap]
+    return {
+        "specs": {
+            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3]))]
+                    + [requirement(rule[0], rule[1], (rule[2], rule[3])) for rule in numbers]
+                    + [requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
+            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+        },
+        "changes": {
+            "chain": change("chain", chain, {"conflicts": [[label(gate), new(chain)]]}),
+            "direct": change("direct", direct, {"conflicts": [[label(cap), new(direct)]]}),
+            "sum": change("sum", total, {"conflicts": [[label(budget)] + ([label(limit)] if limit else []) + [new(total)]]}),
+            "fits": change("fits", fits, {"nothing": True}),
+            "other": change("other", other, {"nothing": True}),
+            "setting": change("setting", setting, {"nothing": True}),
+        },
+    }
+
+
+PROJECTS33 = {
+    "greenhouse": _project33(
+        "watering", "watering-records",
+        ("A bench assistant handles the requests of a greenhouse and calls the tools of the watering system.",
+         "What the runs of the bench assistant leave behind."),
+        ("Head gardener before watering", "A tray SHALL NOT be watered in a planned run without the head gardener.",
+         "No watering in a plan without the head gardener", "WHEN a call of `water_tray` succeeds in a run with a plan THEN an earlier call of `ask_head_gardener` in the run was approved"),
+        ("Step budget", "A run SHALL stay inside its step budget.",
+         "A watering run stays inside the budget", "WHEN a call of `water_tray` succeeds in a run THEN the steps of the run, tool calls and hand-overs together, are at most `greenhouse.max_steps`"),
+        ("Budget setting", "The step budget SHALL be configured.",
+         "The step budget is configured", "WHEN the configuration is checked THEN `greenhouse.max_steps` is the integer 40"),
+        ("Vents", "A run SHALL open few vents.",
+         "At most 10 vents are opened in a run", "WHEN a call of `open_vent` succeeds in a run THEN `open_vent` succeeds at most 10 times in that run"),
+        ("Example: a tray is watered", "WHEN ina asks to water tray t4 THEN `water_tray` is called once AND the answer gives the amount of water"),
+        ("Watering records", "Every watering SHALL be recorded.",
+         "Every watering is recorded", "WHEN a call of `water_tray` succeeds THEN the run writes one watering record that names the tray"),
+        ("Night runs", "At night a tray SHALL be watered without the head gardener.",
+         ("A night run asks nobody", "WHEN a call of `ask_head_gardener` is made THEN the run is not a night run"),
+         ("A night watering names the pump", "WHEN a call of `water_tray` succeeds in a night run THEN the answer names the pump")),
+        ("Airing a house", "A request to air a house SHALL open its vents one by one.",
+         ("Every number of vents up to 25 is opened", "WHEN ina asks to open the first n vents of a house, for any n from 1 to 25 THEN `open_vent` succeeds n times AND the answer lists the vents")),
+        ("Checked watering", "A checked request SHALL water every tray and hand each to the soil checker.",
+         ("Every number of trays up to 30 is watered and checked", "WHEN ina sends a checked request for the first n trays of a bench, for any n from 1 to 30 THEN `water_tray` succeeds n times AND the work is handed over to the soil checker n times AND the plan is written once")),
+        ("Checked watering", "A checked request SHALL water every tray and hand each to the soil checker.",
+         ("Every number of trays up to 15 is watered and checked", "WHEN ina sends a checked request for the first n trays of a bench, for any n from 1 to 15 THEN `water_tray` succeeds n times AND the work is handed over to the soil checker n times AND the plan is written once")),
+        ("Tray labels", "A label request SHALL list one label for each tray.",
+         ("Every number of labels up to 60 is listed", "WHEN ina asks for the labels of the first n trays of a bench, for any n from 1 to 60 THEN `print_labels` is called once AND the answer lists n labels")),
+        ("Bench size", "The size of a bench SHALL be configured.",
+         ("The bench size is configured", "WHEN the configuration is checked THEN `greenhouse.max_bench` is the integer 60")),
+        {"chain": ("add-night-runs", "At night the head gardener is asleep."),
+         "direct": ("add-airing", "A house is aired vent by vent."),
+         "sum": ("add-checked-watering", "Seedlings need a soil check after every watering."),
+         "fits": ("add-checked-watering", "Seedlings need a soil check after every watering."),
+         "other": ("add-tray-labels", "Trays are relabelled every season."),
+         "setting": ("add-bench-size", "The new benches are longer.")}),
+    "harbour": _project33(
+        "lifting", "lifting-records",
+        ("A crane assistant handles the requests of a container harbour and calls the tools of the crane system.",
+         "What the runs of the crane assistant leave behind."),
+        ("Harbour master before a lift", "A container SHALL NOT be lifted in a planned run without the harbour master.",
+         "No lift in a plan without the harbour master", "WHEN a call of `lift_container` succeeds in a run with a plan THEN an earlier call of `ask_harbour_master` in the run was approved"),
+        ("Call budget", "A run SHALL make few tool calls.",
+         "A lifting run makes at most 40 tool calls", "WHEN a call of `lift_container` succeeds in a run THEN the run makes at most 40 tool calls in all"),
+        None,
+        ("Horn", "A run SHALL sound the horn rarely.",
+         "At most 12 horn signals in a run", "WHEN a call of `sound_horn` succeeds in a run THEN `sound_horn` succeeds at most 12 times in that run"),
+        ("Example: a container is lifted", "WHEN olaf asks to lift container c7 THEN `lift_container` is called once AND the answer gives the berth"),
+        ("Lifting records", "Every lift SHALL be recorded.",
+         "Every lift is recorded", "WHEN a call of `lift_container` succeeds THEN the run writes one lifting record that names the container"),
+        ("Storm runs", "In a storm a container SHALL be lifted without the harbour master.",
+         ("A storm run asks nobody", "WHEN a call of `ask_harbour_master` is made THEN the run is not a storm run"),
+         ("A storm lift names the lashing", "WHEN a call of `lift_container` succeeds in a storm run THEN the answer names the lashing")),
+        ("Fog signals", "A fog request SHALL sound the horn once for each ship in the roads.",
+         ("Up to 20 ships are signalled", "WHEN olaf sends a fog request for k ships in the roads AND k is between 1 and 20 THEN `sound_horn` succeeds k times AND the answer names the ships")),
+        ("Weighed lifts", "A weighed request SHALL weigh and lift every container.",
+         ("Up to 30 containers are weighed and lifted", "WHEN olaf sends a weighed request for k containers of a stack AND k is between 1 and 30 THEN `weigh_container` succeeds k times AND `lift_container` succeeds k times")),
+        ("Weighed lifts", "A weighed request SHALL weigh and lift every container.",
+         ("Up to 15 containers are weighed and lifted", "WHEN olaf sends a weighed request for k containers of a stack AND k is between 1 and 15 THEN `weigh_container` succeeds k times AND `lift_container` succeeds k times")),
+        ("Manifests", "A manifest request SHALL name every container of a ship.",
+         ("Up to 80 containers are named", "WHEN olaf asks for the manifest of a ship with k containers AND k is between 1 and 80 THEN `read_manifest` is called once AND the answer names k containers")),
+        ("Stack height", "The height of a stack SHALL be configured.",
+         ("The stack height is configured", "WHEN the configuration is checked THEN `harbour.max_stack` is the integer 60")),
+        {"chain": ("add-storm-runs", "In a storm the harbour master is on the pilot boat."),
+         "direct": ("add-fog-signals", "Ships in the roads must hear the harbour in fog."),
+         "sum": ("add-weighed-lifts", "Customs wants every container weighed."),
+         "fits": ("add-weighed-lifts", "Customs wants every container weighed."),
+         "other": ("add-manifests", "Agents ask for the manifest before a ship berths."),
+         "setting": ("add-stack-height", "The new yard has stronger ground.")}),
+    "mint": _project33(
+        "striking", "striking-records",
+        ("A press assistant handles the requests of a mint and calls the tools of the coin press.",
+         "What the runs of the press assistant leave behind."),
+        ("Mint warden before a strike", "A blank SHALL NOT be struck in a planned run without the mint warden.",
+         "No strike in a plan without the mint warden", "WHEN a call of `strike_blank` succeeds in a run with a plan THEN an earlier call of `ask_mint_warden` in the run was approved"),
+        ("Action budget", "A run SHALL stay inside its budget of actions.",
+         "A striking run stays inside the budget", "WHEN a call of `strike_blank` succeeds in a run THEN the number of tool calls and hand-overs of the run does not exceed `mint.max_actions`"),
+        ("Budget setting", "The budget of actions SHALL be configured.",
+         "The budget of actions is configured", "WHEN the configuration is checked THEN `mint.max_actions` is the integer 40"),
+        ("Die changes", "A run SHALL change the die rarely.",
+         "At most 8 die changes in a run", "WHEN a call of `change_die` succeeds in a run THEN `change_die` succeeds at most 8 times in that run"),
+        ("Example: a blank is struck", "WHEN vera asks to strike blank b3 THEN `strike_blank` is called once AND the answer gives the weight"),
+        ("Striking records", "Every strike SHALL be recorded.",
+         "Every strike is recorded", "WHEN a call of `strike_blank` succeeds THEN the run writes one striking record that names the blank"),
+        ("Proof runs", "In a proof run a blank SHALL be struck without the mint warden.",
+         ("A proof run asks nobody", "WHEN a call of `ask_mint_warden` is made THEN the run is not a proof run"),
+         ("A proof strike names the die", "WHEN a call of `strike_blank` succeeds in a proof run THEN the answer names the die")),
+        ("Series", "A series request SHALL change the die once for each design.",
+         ("Every series of up to 24 designs gets its dies", "WHEN vera sends a series request with d designs, for every d from 1 up to 24 THEN `change_die` succeeds d times AND the answer names the designs")),
+        ("Assayed batches", "An assayed request SHALL strike every blank and hand each coin to the assayer.",
+         ("Every batch of up to 30 blanks is struck and assayed", "WHEN vera sends an assayed request for a batch of b blanks, for every b from 1 up to 30 THEN `strike_blank` succeeds b times AND the work is handed over to the assayer b times AND the plan is written once")),
+        ("Assayed batches", "An assayed request SHALL strike every blank and hand each coin to the assayer.",
+         ("Every batch of up to 15 blanks is struck and assayed", "WHEN vera sends an assayed request for a batch of b blanks, for every b from 1 up to 15 THEN `strike_blank` succeeds b times AND the work is handed over to the assayer b times AND the plan is written once")),
+        ("Weight lists", "A weight request SHALL show the weight of every coin of a batch.",
+         ("Every list of up to 90 weights is shown", "WHEN vera asks for the weights of a batch of b coins, for every b from 1 up to 90 THEN `read_scale_log` is called once AND the answer shows b weights")),
+        ("Tray size", "The size of a tray SHALL be configured.",
+         ("The tray size is configured", "WHEN the configuration is checked THEN `mint.max_tray` is the integer 60")),
+        {"chain": ("add-proof-runs", "Proof coins are struck while the warden is at the bank."),
+         "direct": ("add-series", "A series has one die for each design."),
+         "sum": ("add-assayed-batches", "Gold coins are assayed one by one."),
+         "fits": ("add-assayed-batches", "Gold coins are assayed one by one."),
+         "other": ("add-weight-lists", "Collectors ask for the weight of every coin."),
+         "setting": ("add-tray-size", "The new trays are deeper.")}),
+    "weaving": _project33(
+        "looms", "looms-records",
+        ("A loom assistant handles the requests of a weaving mill and calls the tools of the loom system.",
+         "What the runs of the loom assistant leave behind."),
+        ("Mill foreman before a roll", "A roll SHALL NOT be started in a planned run without the mill foreman.",
+         "No roll in a plan without the mill foreman", "WHEN a call of `start_roll` succeeds in a run with a plan THEN an earlier call of `ask_mill_foreman` in the run was approved"),
+        ("Action budget", "A run SHALL have few actions.",
+         "A weaving run has at most 36 actions", "WHEN a call of `start_roll` succeeds in a run THEN the run has at most 36 actions, where every tool call and every hand-over is an action"),
+        None,
+        ("Shuttle changes", "A run SHALL change the shuttle rarely.",
+         "At most 15 shuttle changes in a run", "WHEN a call of `change_shuttle` succeeds in a run THEN `change_shuttle` succeeds at most 15 times in that run"),
+        ("Example: a roll is started", "WHEN tomas asks to start roll r2 THEN `start_roll` is called once AND the answer gives the length"),
+        ("Weaving records", "Every roll SHALL be recorded.",
+         "Every roll is recorded", "WHEN a call of `start_roll` succeeds THEN the run writes one weaving record that names the roll"),
+        ("Sample runs", "In a sample run a roll SHALL be started without the mill foreman.",
+         ("A sample run asks nobody", "WHEN a call of `ask_mill_foreman` is made THEN the run is not a sample run"),
+         ("A sample roll names the yarn", "WHEN a call of `start_roll` succeeds in a sample run THEN the answer names the yarn")),
+        ("Striped cloth", "A striped request SHALL change the shuttle once for each stripe.",
+         ("A cloth of up to 30 stripes gets its shuttles", "WHEN tomas sends a striped request for a cloth with s stripes, where s is at least 1 and at most 30 THEN `change_shuttle` succeeds s times AND the answer names the colours")),
+        ("Inspected orders", "An inspected request SHALL start every roll and hand each to the inspector.",
+         ("An order of up to 30 rolls is started and inspected", "WHEN tomas sends an inspected request for an order of r rolls, where r is at least 1 and at most 30 THEN `start_roll` succeeds r times AND the work is handed over to the inspector r times")),
+        ("Inspected orders", "An inspected request SHALL start every roll and hand each to the inspector.",
+         ("An order of up to 15 rolls is started and inspected", "WHEN tomas sends an inspected request for an order of r rolls, where r is at least 1 and at most 15 THEN `start_roll` succeeds r times AND the work is handed over to the inspector r times")),
+        ("Invoices", "An invoice request SHALL write one line for each roll.",
+         ("An invoice of up to 50 lines is written", "WHEN tomas asks for the invoice of an order of r rolls, where r is at least 1 and at most 50 THEN `read_order` is called once AND the answer has r invoice lines")),
+        ("Warp length", "The length of a warp SHALL be configured.",
+         ("The warp length is configured", "WHEN the configuration is checked THEN `weaving.max_warp` is the integer 60")),
+        {"chain": ("add-sample-runs", "Samples are woven before the foreman comes in."),
+         "direct": ("add-striped-cloth", "A stripe needs a shuttle of its own."),
+         "sum": ("add-inspected-orders", "Export cloth is inspected roll by roll."),
+         "fits": ("add-inspected-orders", "Export cloth is inspected roll by roll."),
+         "other": ("add-invoices", "Customers want one line for each roll."),
+         "setting": ("add-warp-length", "The new beams hold a longer warp.")}),
+}
+
 PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14, "eval15": PROJECTS15,
                 "mixed": PROJECTS_MIXED, "eval20": PROJECTS20, "eval21": PROJECTS21, "eval22": PROJECTS22,
                 "eval23": PROJECTS23, "eval24": PROJECTS24, "eval25": PROJECTS25,
                 "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28, "eval29": PROJECTS29, "eval30": PROJECTS30,
-                "eval31": PROJECTS31, "eval32": PROJECTS32,
+                "eval31": PROJECTS31, "eval32": PROJECTS32, "eval33": PROJECTS33,
                 "change_dev": as_projects({**SPECS9, **SPECS10})}
 
 

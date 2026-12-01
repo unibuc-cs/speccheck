@@ -68,8 +68,8 @@ project of an agent system cannot be built (research.md 4.9):
    project. Two things are missing. Nothing says that the steps of a run
    are at least the calls that its rules count. And a conflict is reported
    only when no situation of the rules' conditions can obey them all,
-   where this one is there for the larger batches only. A new design needs
-   `eval33/`, written first; the plan comes with it, as 2.16.
+   where this one is there for the larger batches only. `eval33/` is
+   written, and the plan is 2.16.
 2. **A change next to two spec files at once** (G2). A project in parts
    sets the change against one spec file at a time (5.10), so a
    contradiction that needs a rule of the change and rules of two other
@@ -1228,6 +1228,100 @@ so this set shows that the check costs nothing (96 questions in 120 runs),
 and the gain is the one of the saved runs and of the real project (T69).
 Step 58 stays. `eval32/` is development data now.
 
+### 2.16 Step 59: numbers that do not fit (planned; `eval33/` is written and not read yet)
+
+**The problem.** One of the four reasons why a change of the real project
+cannot be built is arithmetic. The same in a greenhouse of ours
+(`experiments/sets/eval33/greenhouse_sum`):
+
+```
+R2   "WHEN a call of `water_tray` succeeds in a run
+      THEN the steps of the run, tool calls and hand-overs together, are at most `greenhouse.max_steps`"
+R3   "WHEN the configuration is checked THEN `greenhouse.max_steps` is the integer 40"
+R7   "WHEN ina sends a checked request for the first n trays of a bench, for any n from 1 to 30
+      THEN `water_tray` succeeds n times AND the work is handed over to the soil checker n times AND the plan is written once"
+```
+
+For 20 trays or more R7 asks for 40 calls and hand-overs and a plan, and R2
+with R3 allows 40 steps. No rule says the opposite of another: the numbers
+do not fit.
+
+On the saved parts of the real project the rule about the budget is
+translated with numbers in 24 of 24 parts, `(<= run_steps_count
+max_run_tool_calls)`, and the rule about the batch in 8 of 24 and as one of
+two readings in 7 more: `(and request (>= n 1) (<= n 60)) => (and (=
+audit_count n) (= delegation_count n) ...)`. Two things are missing:
+
+1. Nothing says that the steps of a run are at least the calls and
+   hand-overs that the other rule counts. The facts step proposes that in 3
+   of 24 parts.
+2. A conflict is a group of rules whose conditions can hold together and
+   that cannot all be obeyed where they do (5.2). "For any n from 1 to 30"
+   is a condition that leaves n open, and with n = 5 the rules can be
+   obeyed. So the search finds nothing.
+
+**The plan.** Two changes, one for each.
+
+1. **The ends of a range** (`checks._search`, Z3 only). Take a group whose
+   conditions can hold and whose rules can be obeyed. If a condition of the
+   group has a number that the conditions and the facts hold between two
+   values, the group is tried twice more: with that number at its largest
+   value, and at its smallest. If the rules cannot be obeyed there, that is
+   a conflict in that situation ("n = 30"), and the finding says which end
+   it was found at. A number with no end on a side is not tried on that
+   side. A group that has a conflict already is as before.
+2. **Is one count a part of another?** A ninth check of step 6
+   (`probe.parts`), asked before checks 4 to 8, whose findings it can
+   change. For two numbers that the rules use, the model gets the two
+   descriptions and says how they are related: everything that the first
+   counts is also counted by the second, or the other way round, or nothing
+   is counted by both, or none of these (a limit, a setting, a size that a
+   request names, an age). Eight answers, and more than half decide. A
+   total T with two parts P1 and P2, of which nothing is counted by both,
+   gives an assumed fact `(>= T (+ P1 P2))`; one part gives `(>= T P1)`. It
+   is used like every assumed fact: the conflict says "if the assumed facts
+   hold" and quotes it.
+
+The form of the question is chosen on saved runs before the freeze, as the
+forms of checks 6, 7 and 8 were.
+
+**What is not planned.** A range whose end is a setting that another rule
+gives a value ("n up to `max_batch`", and a rule that `max_batch` is 60)
+would need one more rule in the group. And a rule that is rejected, as the
+rule about the batch is in 9 of 24 parts of the real project, stays out of
+the checks.
+
+**How it is tested.**
+
+- Before the freeze, with no model: the ends of a range on every saved
+  run. No older set has a range against a limit, so nothing should change
+  there, and what changes is read.
+- Before the freeze, with the model: the question on the saved parts of
+  the change of the real project that cannot be built, and on the saved
+  runs of the sets whose rules have numbers. Every fact it gives is read.
+- Held out: `eval33/` (make_eval.py), four projects with a budget of steps
+  and a cap on one tool, and six changes. Three must be found: `chain`, as
+  before; `direct`, a range of calls of the capped tool that goes past the
+  cap; `sum`, a range in which each count fits the budget and the two
+  together do not. Three must give no conflict: `fits`, the change `sum`
+  with a smaller range; `other`, a range of things that an answer lists,
+  which are no steps; `setting`, one more setting, above the budget. Each
+  change is run 5 times with the code before and 5 times with the frozen
+  code, 120 runs each.
+- The real project, which is no held-out test: its reports are made again
+  from the saved parts, with the question asked on them.
+
+**The rule, set before the build.** Step 59 stays if on `eval33/`, with
+doubtful conflicts set aside:
+
+- the planted conflicts of `direct` and `sum` are found in more runs than
+  with the code before, and in at least 10 of their 40 runs;
+- the changes that should give no conflict have one in at most 3 runs of 60
+  more than with the code before;
+- the chains are found in at most 2 runs of 20 fewer.
+
+A step that does not meet its rule is taken out (the user, 2026-11-29).
+
 ### Small things, and the decisions so far
 
 Small things that are open:
@@ -1680,7 +1774,7 @@ Around the package:
 | File | Job |
 |---|---|
 | `tests/` | 152 tests of everything that needs no LLM |
-| `experiments/make_eval.py` | writes the evaluation sets `eval` to `eval32`, `size`, `size2` and `mixed` into `experiments/sets/` (clean specs and planted defects) |
+| `experiments/make_eval.py` | writes the evaluation sets `eval` to `eval33`, `size`, `size2` and `mixed` into `experiments/sets/` (clean specs and planted defects) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs the pipeline on a set of specs and scores it against the planted defects; adds the second reader to saved runs; re-scores saved runs without a GPU |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch` | start the main model and the second model on the cluster (section 8) |
@@ -2785,8 +2879,9 @@ Legend: `[x]` done and verified, `[~]` in progress, `[ ]` not started.
 
 Open, in this order (section 2):
 
-- [ ] **Step 59 — arithmetic**: numbers that do not fit, where no rule
-      says the opposite of another. `eval33/` first
+- [~] **Step 59 — arithmetic** (2.16): numbers that do not fit, where no
+      rule says the opposite of another. `eval33/` is written and run with
+      the code before; the design is tried on saved runs next
 - [ ] **A change next to two spec files at once**
 - [ ] **For the paper**: a second real project of an agent system, and a
       second main model
