@@ -57,7 +57,7 @@ def is_doubtful(finding: dict) -> bool:
 def analyze(formal: dict, max_group: int = 3, questions: bool = True,
             link_checks: bool = True, settle: float = SETTLE, second: bool = True,
             readings: bool = True, every_example: bool = True, own_case: bool = True,
-            things: bool = True, words: bool = True) -> list[dict]:
+            things: bool = True, words: bool = True, ends: bool = True) -> list[dict]:
     """Run every check on one formal.json and return all findings.
 
     max_group    how many rules may be triggered together when hunting conflicts
@@ -78,6 +78,8 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
     words        use the answers of step 6, check 8: a conflict of two rules
                  that do not clash as they are written is doubtful (see
                  _mark_apart)
+    ends         try a group of rules also with a number of its conditions at
+                 each end of its range (see _Screen.end_that_clashes)
 
     The switches exist so that the experiments can score the same formal
     models with and without steps 6 and 7, and can skip `readings` where only
@@ -98,7 +100,7 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
     # A spec about whole runs ("situation": "run", formalize): several things
     # happen in a run, so two events in one conflict are no reason for doubt.
     whole_run = formal.get("situation") == "run"
-    conflicts = find_conflicts(vocab, rules, facts, max_group, whole_run)
+    conflicts = find_conflicts(vocab, rules, facts, max_group, whole_run, ends)
     _mark_special_cases(vocab, rules, conflicts)
     _mark_examples(vocab, rules, facts, conflicts, {rule["id"] for rule in formal["rules"] if rule.get("example")},
                    every_example, own_case)
@@ -111,7 +113,7 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
     lost = [vocab.rule(rule) for rule in formal.get("removed_rules", []) if rule.get("status") != "rejected"]
     gaps = find_gaps(vocab, rules, doubt=facts, lost=lost)
     if readings:
-        _try_other_readings(vocab, decided, rules, facts, max_group, ambiguities, conflicts, gaps, whole_run)
+        _try_other_readings(vocab, decided, rules, facts, max_group, ambiguities, conflicts, gaps, whole_run, ends)
         # The ambiguities whose answer changes another finding come first.
         ambiguities.sort(key=lambda finding: not any(finding.get("other_reading", {}).values()))
     return ambiguities + conflicts + gaps
@@ -359,7 +361,7 @@ def find_ambiguities(rules: list[dict]) -> list[dict]:
 
 def _try_other_readings(vocab: Vocabulary, decided: list[dict], rules: list[Rule], facts: dict,
                         max_group: int, ambiguities: list[dict], conflicts: list[dict],
-                        gaps: list[dict], whole_run: bool = False) -> None:
+                        gaps: list[dict], whole_run: bool = False, ends: bool = True) -> None:
     """Say which findings depend on the reading chosen for an ambiguous rule.
 
     An ambiguous rule has two readings, and the checks use the first one.
@@ -406,7 +408,7 @@ def _try_other_readings(vocab: Vocabulary, decided: list[dict], rules: list[Rule
         variant = [reading if compiled.id == rule["id"] else compiled for compiled in rules]
 
         found = {frozenset(conflict["rules"])
-                 for conflict in find_conflicts(vocab, variant, facts, max_group, whole_run)}
+                 for conflict in find_conflicts(vocab, variant, facts, max_group, whole_run, ends)}
         for conflict in conflicts:
             if frozenset(conflict["rules"]) not in found:
                 conflict.setdefault("depends_on_reading", {})[rule["id"]] = other.get("reading", "")
@@ -432,7 +434,7 @@ def _try_other_readings(vocab: Vocabulary, decided: list[dict], rules: list[Rule
 
 
 def find_conflicts(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
-                   whole_run: bool = False) -> list[dict]:
+                   whole_run: bool = False, ends: bool = True) -> list[dict]:
     """Find situations in which the rules cannot all be obeyed.
 
     The search (see _search) runs twice:
@@ -455,10 +457,10 @@ def find_conflicts(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group:
     solver; the fact that they exclude each other marks the resulting
     conflict as doubtful.
     """
-    proven = _search(vocab, rules, {}, max_group, doubt=facts, whole_run=whole_run)
+    proven = _search(vocab, rules, {}, max_group, doubt=facts, whole_run=whole_run, ends=ends)
     if not facts:
         return proven
-    assumed = _search(vocab, rules, facts, max_group, whole_run=whole_run)
+    assumed = _search(vocab, rules, facts, max_group, whole_run=whole_run, ends=ends)
     return proven + [
         finding for finding in assumed
         if "facts" in finding
@@ -503,7 +505,7 @@ def _mark_special_cases(vocab: Vocabulary, rules: list[Rule], conflicts: list[di
 
 
 def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
-            doubt: dict | None = None, whole_run: bool = False) -> list[dict]:
+            doubt: dict | None = None, whole_run: bool = False, ends: bool = True) -> list[dict]:
     """One conflict search, taking the given facts (id -> formula) as true.
 
     Asking "can all rules hold together?" is not enough: implications are all
@@ -513,9 +515,15 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
         1. Can that situation happen at all?           (must be satisfiable)
         2. Can all rules be obeyed in that situation?  (a conflict if not)
 
+    A condition can leave a number open: "for any n from 1 to 30". With n = 5
+    the rules may be obeyed and with n = 30 not, so such a group is also
+    tried with the number at each end of its range (_Screen.end_that_clashes).
+
     doubt  facts that are NOT taken as true here, but checked against each
            conflict found: those that rule its situation out are listed in the
            finding's "doubted_by".
+    ends   False leaves out the search at the ends of a range (the experiments
+           score the same formal models with and without it).
     """
     findings = []
     # Groups of rule ids already known to trigger a conflict. Any bigger group
@@ -523,6 +531,9 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
     known_triggers: list[set] = []
     family = _families(vocab, rules, facts)
     screen = _Screen(rules, list(facts.values()))
+    # The whole numbers in the condition of each rule: nearly always none.
+    numbers = {id(rule): sorted(name for name in vocab.symbols_in(rule.antecedent)
+                                if ends and z3.is_int(vocab.variables[name])) for rule in rules}
 
     for size in range(1, max_group + 1):
         for group in itertools.combinations(rules, size):
@@ -531,8 +542,14 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
                 continue
             if len({family[id(rule)] for rule in group}) > 1:
                 continue  # rules with no symbol in common cannot clash (see _families)
+            antecedents = [rule.antecedent for rule in group]
+            end = None  # a number of the conditions, held at one end of its range
             if not screen.may_clash(group):
-                continue  # nearly every group: the two questions below would find nothing
+                open_numbers = sorted({name for rule in group for name in numbers[id(rule)]})
+                end = screen.end_that_clashes(group, {name: vocab.variables[name] for name in open_numbers})
+                if end is None:
+                    continue  # nearly every group: the two questions below would find nothing
+                antecedents.append(vocab.variables[end["symbol"]] == end["value"])
             # If one rule alone rules the situation out, the rules do not clash:
             # the situation is simply one the spec forbids. This happens when a
             # symbol is both a condition in one rule and a demand in another,
@@ -540,12 +557,11 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
             # administrator, when another rule says "never lock administrators".
             # The same holds for one rule together with the facts, so a conflict
             # that depends on facts always involves at least two rules.
-            if screen.forbidden(group):
+            if screen.forbidden(group, antecedents[len(group):]):
                 continue
 
             # Question 1: a situation where every rule of the group applies
             # (and which the facts allow).
-            antecedents = [rule.antecedent for rule in group]
             firing = list(facts.values()) + antecedents
             situation = vocab.model(firing)
             if situation is None:
@@ -564,6 +580,8 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
             if culprit_facts:  # the key is present only when the proof needs a fact
                 finding["facts"] = culprit_facts
             finding["when"] = vocab.witness(situation, relevant)
+            if end:  # {"symbol": "n", "value": 30, "end": "largest"}
+                finding["at_end"] = end
             # Do the facts in `doubt` say that these rules can never apply
             # together? (No rules are passed: only the situation is tested.)
             excluded = _minimal_conflict(vocab, antecedents, [], doubt) if doubt else None
@@ -620,6 +638,7 @@ class _Screen:
     def __init__(self, rules: list[Rule], given: list):
         # given  the facts taken as true, as formulas
         self.ctx = z3.Context()
+        self.given = [formula.translate(self.ctx) for formula in given]
         self.allowed = self._solver(given)
         self.obeyed = self._solver(given + [rule.formula for rule in rules])
         # By the Python object, not by the rule's id: ids come from the LLM and may repeat.
@@ -632,15 +651,62 @@ class _Screen:
         solver.add(*[formula.translate(self.ctx) for formula in formulas])
         return solver
 
-    def may_clash(self, group) -> bool:
+    def _situation(self, group, more) -> list:
+        # more  formulas that hold besides the conditions of the group (a number at an end of its range)
+        return [self.condition[id(rule)] for rule in group] + [formula.translate(self.ctx) for formula in more]
+
+    def may_clash(self, group, more=()) -> bool:
         """True when the group's situation can happen and the rules cannot all be obeyed in it."""
-        conditions = [self.condition[id(rule)] for rule in group]
+        conditions = self._situation(group, more)
         return self.allowed.check(*conditions) == z3.sat and self.obeyed.check(*conditions) == z3.unsat
 
-    def forbidden(self, group) -> bool:
+    def forbidden(self, group, more=()) -> bool:
         """True when one rule alone, with the facts, rules the group's situation out."""
-        conditions = [self.condition[id(rule)] for rule in group]
+        conditions = self._situation(group, more)
         return any(self.allowed.check(*conditions, formula) == z3.unsat for formula in self.formulas)
+
+    def end_that_clashes(self, group, numbers: dict) -> dict | None:
+        """A number that the conditions of a group leave open, at an end of its range where the rules clash.
+
+        A condition can hold for many values of a number:
+
+            R7  "WHEN ina sends a checked request for the first n trays of a bench, for any n from 1 to 30
+                 THEN `water_tray` succeeds n times AND the work is handed over to the soil checker n times"
+            R2  "WHEN a call of `water_tray` succeeds in a run THEN the steps of the run are at most 40"
+
+        Where both apply, the rules can be obeyed: with 5 trays. So the two
+        questions of _search find nothing. With 30 trays they cannot be obeyed
+        (once the facts say that calls and hand-overs are steps), and that is a
+        situation the conditions allow as well. So for each whole number in the
+        conditions (numbers: name -> variable), Z3 is asked for the largest and
+        for the smallest value that the conditions and the facts leave it, and
+        the group is tried again with the number held there.
+
+        Only the two ends are tried: limits and sums grow with the number, so a
+        clash is at an end if it is anywhere. A number with no end on a side (n
+        is at least 1, and nothing says at most) is not tried on that side.
+
+        Returns {"symbol": "n", "value": 30, "end": "largest"} for the first end
+        at which the rules clash, or None. Asked in this context, like the
+        other questions of the screen.
+        """
+        conditions = self._situation(group, ())
+        for name, variable in numbers.items():
+            number = variable.translate(self.ctx)
+            for end in ("largest", "smallest"):
+                search = z3.Optimize(ctx=self.ctx)
+                search.set("timeout", SOLVER_TIMEOUT_MS)
+                search.add(*self.given, *conditions)
+                goal = search.maximize(number) if end == "largest" else search.minimize(number)
+                if search.check() != z3.sat:
+                    return None  # the situation of the group cannot happen
+                value = search.upper(goal) if end == "largest" else search.lower(goal)
+                if not z3.is_int_value(value):
+                    continue  # no end on this side
+                held = conditions + [number == value]
+                if self.allowed.check(*held) == z3.sat and self.obeyed.check(*held) == z3.unsat:
+                    return {"symbol": name, "value": value.as_long(), "end": end}
+        return None
 
 
 def _families(vocab: Vocabulary, rules: list[Rule], facts: dict) -> dict[int, int]:

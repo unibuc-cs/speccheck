@@ -36,7 +36,7 @@ and counting below is done by this file:
                 the outcomes of the other rules ("the record is retained").
                 If most answers agree ("not retained"), that meaning becomes
                 an assumed fact, a "link" (example: _links).
-    6. probe    eight checks by simple questions (probe.py). About one
+    6. probe    nine checks by simple questions (probe.py). About one
                 requirement: is the translation the only reading of the
                 words? does the rule demand what its link claims? does it
                 agree with the facts that make it impossible to obey? About
@@ -50,7 +50,10 @@ and counting below is done by this file:
                 of its own: is what they demand about the same thing? If
                 not, the clash is doubtful. And about a conflict of two
                 rules that the checks find: do the two clash as they are
-                written? If not, the conflict is doubtful.
+                written? If not, the conflict is doubtful. And about two
+                whole numbers: is one count a part of the other? If so,
+                that is an assumed fact (asked before the questions about
+                two rules).
     7. second   optional: a second model, of another family, translates every
                 rule N times as in step 2. For each answer Z3 is asked whether
                 it means the same as the translation; if no more than half
@@ -75,7 +78,7 @@ import z3
 
 from .llm import LLM
 from .logic import Rule, Vocabulary
-from .probe import MAJORITY, applies, conditions, outcomes, question, things, words
+from .probe import MAJORITY, applies, conditions, outcomes, parts, question, things, words
 
 # Entropy thresholds for the cluster step (natural logarithm).
 # With 8 samples:  8/0 -> 0.00, 7/1 -> 0.38   accepted
@@ -468,6 +471,9 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     # Step 6 (probe.py) adds "probes" to the rules, and a "check" to the links
     # and to the facts it tests.
     question(llm, formal, vocab, shown, temperature, keep_samples, only=new)
+    # Its ninth check, asked before those about two rules, adds assumed facts
+    # that say which count is a part of which ("about": "parts").
+    parts(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
     # Its fourth check adds assumed facts about pairs of outcomes ("between").
     outcomes(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
     # Its fifth check adds assumed facts about the conditions of two rules that

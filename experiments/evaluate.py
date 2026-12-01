@@ -95,7 +95,7 @@ DEFAULT = {"sets": 1, "rule": "any", "facts": True, "max_group": 3,
            "questions": True, "link_checks": True, "doubtful": True, "settle": 0.5,
            "second": False, "repair": True, "outcomes": True, "conditions": True,
            "whole_run": True, "examples": True, "renames": True, "every_example": True, "applies": True,
-           "own_case": True, "things": True, "words": True}
+           "own_case": True, "things": True, "words": True, "parts": True, "ends": True}
 
 CONFIGURATIONS = [
     ("default (1 symbol set)",               {}),
@@ -128,6 +128,11 @@ CONFIGURATIONS = [
     # Step 58: without the answers of check 8 (in runs made with it, or to which it was added).
     ("without the question whether two rules clash as they are written, doubtful set aside",
      {"words": False, "doubtful": False}),
+    # Step 59: without the facts of check 9, and without the search at the ends of a range.
+    ("without the question whether one count is a part of another, doubtful set aside",
+     {"parts": False, "doubtful": False}),
+    ("without the ends of a range, doubtful set aside", {"ends": False, "doubtful": False}),
+    ("without both of step 59, doubtful set aside", {"parts": False, "ends": False, "doubtful": False}),
     # Step 46: without the facts of check 6 (in runs made with it, or to which it was added).
     ("without the questions whether a rule applies", {"applies": False}),
     ("without the questions whether a rule applies, doubtful set aside", {"applies": False, "doubtful": False}),
@@ -566,12 +571,15 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
     if not config["applies"]:  # those of check 6 have "about": "applies"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "applies"]}
                   for model in models]
+    if not config["parts"]:  # those of check 9 have "about": "parts"
+        models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "parts"]}
+                  for model in models]
     # readings=False: only the counts are needed here (see reading_effects).
     findings = combine([analyze(model, config["max_group"], questions=config["questions"],
                                 link_checks=config["link_checks"], settle=config["settle"],
                                 second=config["second"], readings=False,
                                 every_example=config["every_example"], own_case=config["own_case"],
-                                things=config["things"], words=config["words"])
+                                things=config["things"], words=config["words"], ends=config["ends"])
                         for model in models])
     return models, findings
 
@@ -707,6 +715,9 @@ CHANGE_CONFIGURATIONS_44 = ("a run read as one moment, doubtful set aside",
                             "an example need not exclude the other rules, doubtful set aside",
                             "without the question whether two rules speak of the same thing, doubtful set aside",
                             "without the question whether two rules clash as they are written, doubtful set aside",
+                            "without the question whether one count is a part of another, doubtful set aside",
+                            "without the ends of a range, doubtful set aside",
+                            "without both of step 59, doubtful set aside",
                             "without the questions whether a rule applies",
                             "without the questions whether a rule applies, doubtful set aside")
 

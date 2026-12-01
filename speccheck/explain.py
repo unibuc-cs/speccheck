@@ -168,6 +168,10 @@ def evidence(finding: dict, formal: dict) -> str:
     if finding["type"] == "conflict":
         text = (f"Requirements {', '.join(finding['rules'])} cannot all be obeyed "
                 f"in this situation:{situation(finding['when'])}")
+        if finding.get("at_end"):  # found with a number at an end of its range (checks._Screen.end_that_clashes)
+            end = finding["at_end"]
+            text += (f"\nThe conditions leave {end['symbol']} open. This is the {end['end']} value they allow, "
+                     f"{end['value']}; with other values the requirements may be obeyed.")
         # A conflict that needs assumed facts is only as true as those facts,
         # so they are spelled out as part of what was proven.
         fact_texts = {fact["id"]: fact["text"] for fact in formal.get("background", [])}
@@ -374,7 +378,8 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
                 for what, key in (("two outcomes", "outcome"), ("two conditions", "condition"),
                                   ("whether a rule applies", "apply"),
                                   ("whether two rules speak of the same thing", "thing"),
-                                  ("whether two rules clash as they are written", "word"))}
+                                  ("whether two rules clash as they are written", "word"),
+                                  ("whether one count is a part of another", "part"))}
     if any(left_out.values()):
         lines += ["", "Not every pair of rules was asked about. Left out by the limit of questions for a document: "
                   + ", ".join(f"{count} about {what}" for what, count in left_out.items() if count) + "."]

@@ -3,9 +3,10 @@
 Why: earlier steps keep whatever most of 8 LLM answers say. But 8 answers
 from the same model often repeat the same mistake. So here the LLM gets a
 different, simpler question: about ONE requirement at a time (checks 1 to
-3), or about two (checks 4 to 8).
+3), about two (checks 4 to 8), or about two numbers of the formal model
+(check 9).
 
-Eight checks. Each question is asked 8 times and the answers are counted.
+Nine checks. Each question is asked 8 times and the answers are counted.
 
 1. Does the requirement really mean what we translated?
 
@@ -105,10 +106,23 @@ Eight checks. Each question is asked 8 times and the answers are counted.
                 the words keep the two apart, the conflict is doubtful (see
                 `words`).
 
+    Check 9     for two whole numbers that the rules use: is one count a
+                part of the other? "The steps of a run are at most 40" and
+                "water_tray succeeds n times, and the work is handed over n
+                times, for any n from 1 to 30" do not fit, and to Z3 the
+                steps, the calls and the hand-overs are three numbers with
+                nothing between them. The model gets the two descriptions.
+                If most answers say that everything one counts is also
+                counted by the other, that is an assumed fact: the total is
+                at least its part, or at least the sum of two parts of which
+                nothing is counted by both. It is asked before checks 4 to
+                8, whose findings its facts can change (see `parts`).
+
 In formal.json the answers end up under "probes" (in a rule), "check" (in a
 link or a fact), "outcome_pairs", "condition_pairs", "apply_pairs",
-"thing_pairs" and "word_pairs"; a fact of checks 4 to 6 has "between", one of
-check 5 also "about": "conditions", and one of check 6 "about": "applies".
+"thing_pairs", "word_pairs" and "part_pairs"; a fact of checks 4 to 6 has
+"between", one of check 5 also "about": "conditions", one of check 6
+"about": "applies", and one of check 9 "about": "parts".
 
 A spec about an agent that calls tools has rules about a whole run ("WHEN a
 call of ship_parcel succeeds in a run with a plan THEN an earlier
@@ -121,6 +135,8 @@ be in one run, and their prompts say "run" where they say "snapshot" (_about).
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
+
+import itertools
 
 import z3
 
@@ -156,7 +172,7 @@ MAX_READINGS = 3
 # that can be built (research_log.md, T55; with check 7, 3 of them, T62). So
 # this limit stays; the report says how many pairs it left out.
 MAX_PAIRS = 40
-# Checks 5 to 8 ask at most this many questions for a document. With 40,
+# Checks 5 to 9 ask at most this many questions for a document. With 40,
 # one question in three of check 6 was left out in the parts of that
 # project, by the place of a rule in the document; with 200, none (T55).
 # Only check 6 has reached it.
@@ -1096,6 +1112,155 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         if keep_answers:
             record["replies"] = answers
         formal["thing_pairs"].append(record)
+
+
+# ------------------------------------------------------------------- check 9
+# (asked before checks 4 to 8: its facts can change what they find)
+
+PARTS_SYSTEM = """\
+You get two numbers, A and B, from the description of ONE snapshot of a \
+software system. Each has a name and a description.
+
+First say in a few words what each number counts, if it counts things that \
+happen or exist there: calls that were made, messages that were sent, records \
+that were written. Write "nothing" for a number that counts no such things: a \
+limit, a setting, a size or an amount that a request asks for, an age, an id.
+
+Then answer how the two are related. Judge only by what the descriptions say:
+- a_in_b: both count things, and every single thing that A counts is also \
+counted by B (A: the letters posted on Monday. B: the letters posted in that \
+week).
+- b_in_a: both count things, and every single thing that B counts is also \
+counted by A.
+- apart: both count things, and no single thing is counted by both (the \
+letters posted in a week; the parcels posted in that week).
+- other: one of them counts nothing (the letters posted in a week; the most \
+letters a box may hold. Or: the letters posted; the letters a customer asked \
+to send), or the two count the same things, or they overlap in part, or the \
+descriptions do not say. Do not assume how the system works: that one thing \
+is done for each of another is no reason (a receipt may be written for each \
+letter, and a receipt is still not a letter)."""
+
+PARTS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "a_counts": {"type": "string"},
+        "b_counts": {"type": "string"},
+        "answer": {"enum": ["a_in_b", "b_in_a", "apart", "other"]},
+    },
+    "required": ["a_counts", "b_counts", "answer"],
+    "additionalProperties": False,
+}
+
+
+def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+          keep_answers: bool = False, only: set | None = None, first: set | None = None) -> None:
+    """Step 6, check 9: is one count a part of another?
+
+    Numbers can fail to fit where no rule says the opposite of another:
+
+        R2   "WHEN a call of water_tray succeeds in a run THEN the steps of the run, tool calls and
+              hand-overs together, are at most greenhouse.max_steps"       (<= run_steps max_steps)
+        R3   "... greenhouse.max_steps is the integer 40"                  (= max_steps 40)
+        R7   "WHEN ina sends a checked request for the first n trays of a bench, for any n from 1 to 30
+              THEN water_tray succeeds n times AND the work is handed over to the soil checker n times ..."
+             (= water_tray_successes n), (= soil_checker_handovers n)
+
+    With 30 trays R7 asks for 60 calls and hand-overs, and R2 with R3 allows
+    40 steps. To Z3 `run_steps`, `water_tray_successes` and
+    `soil_checker_handovers` are three numbers with nothing between them. So
+    the model is asked, for every two whole numbers that the rules use, how
+    the two are related: with their names and descriptions, and no
+    requirement. It first writes what each one counts.
+
+    Adds to formal:
+        "part_pairs"  every pair asked about, with the count of its answers and
+                      what an answer of the larger side says each counts:
+                          {"numbers": ["run_steps", "water_tray_successes"],
+                           "answers": {"a_in_b": 0, "b_in_a": 7, "apart": 0, "other": 1},
+                           "counts": ["the steps of the run", "the calls of water_tray that succeeded"]}
+        "background"  for a total and its parts, by more than half of the
+                      answers, one assumed fact, with "about": "parts":
+                          (and (>= run_steps (+ water_tray_successes soil_checker_handovers))
+                               (>= water_tray_successes 0) (>= soil_checker_handovers 0))
+                      Two parts are added up only if most answers call the two
+                      "apart"; a part that overlaps another gives a fact of
+                      its own, (>= total part).
+
+    A rejected rule takes no part. keep_answers, only, first: as in `outcomes`;
+    a pair counts as a rule's when the rule uses one of its two numbers. At
+    most MAX_QUESTIONS questions.
+    """
+    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    used: dict[str, set] = {}  # a whole number -> the ids of the rules in the checks that use it
+    for data in formal["rules"]:
+        if data.get("status") == "rejected":
+            continue
+        for name in vocab.symbols_in(vocab.rule(data).formula):
+            if z3.is_int(vocab.variables[name]):
+                used.setdefault(name, set()).add(data["id"])
+    names = [s["name"] for s in formal["symbols"] if s["name"] in used]
+    pairs = [(a, b) for a, b in itertools.combinations(names, 2)
+             if only is None or (used[a] | used[b]) & only]
+    if first:
+        pairs.sort(key=lambda pair: not ((used[pair[0]] | used[pair[1]]) & first))
+    if len(pairs) > MAX_QUESTIONS:
+        formal["part_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
+        pairs = pairs[:MAX_QUESTIONS]
+    system = _about(PARTS_SYSTEM, formal)
+
+    def ask(pair: tuple) -> list[dict]:
+        a, b = pair
+        prompt = f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}"
+        return llm.ask(system, prompt, PARTS_SCHEMA, ANSWERS, temperature)
+
+    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
+        replies = list(pool.map(ask, pairs))
+
+    formal["part_pairs"] = [] if only is None else list(formal.get("part_pairs", []))
+    for (a, b), answers in zip(pairs, replies):
+        counts = Counter({choice: 0 for choice in PARTS_SCHEMA["properties"]["answer"]["enum"]})
+        counts.update(reply["answer"] for reply in answers)
+        larger = max(counts, key=counts.get)
+        said = next((reply for reply in answers if reply["answer"] == larger), {})
+        record = {"numbers": [a, b], "answers": dict(counts),
+                  "counts": [said.get("a_counts", "").strip(), said.get("b_counts", "").strip()]}
+        if keep_answers:
+            record["replies"] = answers
+        formal["part_pairs"].append(record)
+
+    inside: dict[str, list] = {}  # a total -> its parts, with the votes for each
+    apart = set()                 # two numbers of which nothing is counted by both
+    for record in formal["part_pairs"]:
+        (a, b), counts, asked = record["numbers"], record["answers"], sum(record["answers"].values())
+        if counts["a_in_b"] > MAJORITY * asked:
+            inside.setdefault(b, []).append((a, f"{counts['a_in_b']}/{asked}"))
+        elif counts["b_in_a"] > MAJORITY * asked:
+            inside.setdefault(a, []).append((b, f"{counts['b_in_a']}/{asked}"))
+        elif counts["apart"] > MAJORITY * asked:
+            apart.add(frozenset((a, b)))
+    known = {fact["formula"] for fact in formal["background"]}
+    for total, its_parts in inside.items():
+        together = []  # parts of which no two overlap: the total is at least their sum
+        for part in its_parts:
+            if all(frozenset((part[0], other)) in apart for other, _ in together):
+                together.append(part)
+        for group in [together] + [[part] for part in its_parts if part not in together]:
+            numbers = [name for name, _ in group]
+            least = f"(+ {' '.join(numbers)})" if len(numbers) > 1 else numbers[0]
+            formula = f"(and (>= {total} {least}) " + " ".join(f"(>= {name} 0)" for name in numbers) + ")"
+            if formula in known:
+                continue  # formalize with `base`: the pairs of the saved model were counted before
+            formal["background"].append({
+                "id": f"F{len(formal['background']) + 1}",
+                "text": (f"A total and its parts: {total} is at least {' plus '.join(numbers)}. "
+                         f"{total}: {descriptions[total]} "
+                         + " ".join(f"{name}: {descriptions[name]}" for name in numbers)),
+                "formula": formula,
+                "support": min(votes for _, votes in group),
+                "about": "parts",
+                "numbers": [total] + numbers,
+            })
 
 
 # ------------------------------------------------------------------- check 8
