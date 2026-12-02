@@ -2097,8 +2097,16 @@ newest questions asked on its saved parts:
   runs.
 - The 9 spec files of the project's test harness add more conflicts, which
   is what `--against` is for.
-- The fourth reason is not found. It needs rules of three spec files,
-  and is what is next (6.6).
+- The reason that is left is not found: a hand-over from one specialist
+  to another, where only the orchestrator may delegate. Its authors name
+  three spec files for it, and a project in parts sets a change against
+  one file at a time. So we put the change and the two files in one
+  document and ran it three times from scratch: the three reasons above
+  are in 3 of 3 runs, and this one in none. By the scenario lines it is no
+  contradiction. The only line that says who may delegate is written for
+  "a run without a plan", and a run of the new workflow has a plan; the
+  clause under that scenario, which a checker runs, asks it of every run.
+  The tool reads the lines.
 - The doubtful conflicts, 11 to 34 for a change, are in the report, after
   the others.
 
@@ -2118,7 +2126,9 @@ The project has five goals. This is where each one stands:
 
 | Limit | Example |
 |---|---|
-| in a project in parts, a contradiction that needs rules of three spec files is not found | a part holds the change and one other spec file (5.2). The one reason of the real project that is not found (6.2), and what is next (6.6) |
+| a contradiction that is in the clause of a scenario, and not in its WHEN and THEN lines, is not found | the one reason of the real project that is left: "only the orchestrator delegates" is written for "a run without a plan", and its clause asks it of every run (6.2) |
+| in a project in parts, a contradiction that needs rules of three spec files is not found | a part holds the change and one other spec file (5.2). No case that needs one is known: the reason above was thought to, and does not. A change with two spec files is also over the window of one read at times |
+| what one rule demands can make the condition of another false | a rule that a run without a plan has at most one delegation, against a rule that demands 60 delegations and that the plan is written once: a conflict in 3 of 3 runs of that trial, and it is none. "The run has a plan" and "the plan was written once" are two symbols |
 | numbers that do not fit are missed when the range is not in the condition | "for any n from 1 to 25" was left out of the condition in 6 of 40 runs on `eval33`; the rule is then reported as ambiguous, and a number with no end is not tried. A range whose end is a setting of another rule ("up to `max_batch`") is not followed either. On the real project the rule about the batch is rejected in 9 of 24 parts (6.2) |
 | the search at the ends of a range shows what a wrong link about numbers does | "`weigh_container` succeeds k times" was restated as "`sound_horn` succeeds k times", and that goes past the cap on the horn: 11 conflicts in 120 runs, all marked doubtful by the question whether two rules clash as written (6.2). A conflict of three rules would not be asked about |
 | the question about a total is asked about every two numbers | 13 questions for a run on `eval33`; 57 for a part of the change of the real project that cannot be built, whose rules use 10 numbers |
@@ -2139,7 +2149,7 @@ The project has five goals. This is where each one stands:
 | on real specs the question about a chain still takes wrong steps | 3 of the 30 it said yes to on the real project, read after step 48 and not read again since. Two take one refusal for another ("the job is refused", and the statement that the approver refused). One is about a statement marked FALSE: the model says that the fact is true, and then answers "yes". None of the three adds a conflict there |
 | a rule that reacts to either of two events has no trigger | the model lists it once for each event, and the copies are kept as one rule (5.1). Where a situation is one moment, a conflict between it and a rule about another event is then not marked as two events at once (3.3). A label that comes back twice with two different texts still stops the run; that was not seen |
 | a right step can still give an artefact | "a call that is refused was made" is right. Its conflict on the real project has a call that succeeds in its situation, which the example excludes in words and the formulas do not: "refused" and "succeeds" are two symbols. Since an example counts only in its own case (5.1), that conflict is marked doubtful; between two rules that are not examples such a conflict has no mark |
-| a conflict can rest on one reading of an ambiguous rule | "it never succeeds for a protected page" became "it never succeeds" in 5 of 8 translations, and an example in which a page is taken down then breaks it. The rule is reported as ambiguous and the conflict says that it is gone with the other reading; it is still a conflict in the report. 3 of the 12 in an earlier run of the real project were of this kind, and none of the 5 in the newest (6.2) |
+| a conflict can rest on one reading of an ambiguous rule | "it never succeeds for a protected page" became "it never succeeds" in 5 of 8 translations, and an example in which a page is taken down then breaks it. The rule is reported as ambiguous and the conflict says that it is gone with the other reading; it is still a conflict in the report. 3 of the 12 in an earlier run of the real project were of this kind, and none of the 7 in the newest (6.2) |
 | a translation can be impossible to obey | where no symbol stands for what a rule demands, the model writes the demand as `false`, and "only live pages are taken down" becomes "a takedown never succeeds". Such a rule clashes with every rule that makes its condition true, and hides every conflict where its condition holds: 27 to 42 of about 3,250 rules on the real project, 2 of 36,708 on our own sets. Such a rule is read a second time now (3.1): 42 of 66 took a new translation on the real project, 7 of 9 on `eval29`. The others stay as they were |
 | an outcome of an example can get a symbol of its own | "`move_hive` succeeds once for h8" became a symbol of its own, and a rule about every `move_hive` that succeeds does not meet it: 2 of 12 planted conflicts of that kind on `eval28` |
 | two examples of one case with opposite outcomes are missed in 7 of 12 runs | "called once" and "never called" became a count and "the call did not succeed", which can hold together (6.2) |
@@ -2237,16 +2247,17 @@ The full list is in research.md, section 5.
 
 ### 6.6 What is next
 
-1. **A change next to two spec files at once.** The one reason that is
-   still not found on the real project needs rules of three spec files,
-   and a project in parts sets a change against one file at a time (5.2).
-2. **For a paper: a second real project of an agent system, and a second
+1. **For a paper: a second real project of an agent system, and a second
    main model.** Every number here is from one model.
+2. **Not decided: the clause of a scenario.** The reason that is left on
+   the real project is in a clause and not in the lines (6.2). The tool
+   could set the two side by side and report where they differ.
 
-Arithmetic, which stood first in this list, is done (5.1). Not next,
-because tried: formalizing a project several times (6.5), and asking more
-pairs of rules about their outcomes (6.4). What else is open is the table
-of 6.4.
+Arithmetic, which stood first in this list, is done (5.1). A change next
+to two spec files at once stood second: it was tried on the real project
+before building, and is not built (6.2). Not next either, because tried:
+formalizing a project several times (6.5), and asking more pairs of rules
+about their outcomes (6.4). What else is open is the table of 6.4.
 
 ---
 

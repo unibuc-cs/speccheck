@@ -68,8 +68,9 @@ Where the project stands:
   in other words, it found 34 of 36. That is with a newer step, the questions
   about two outcomes, which also reports more conflicts that nobody planted
   (3 of 18 clean runs). Since that question says what does not count, it
-  finds 32 of 36 there, and half as many conflicts that nobody planted;
-- it found 71 of the 72 planted gaps on the four sets that have them, and
+  finds 32 of 36 there, and a third fewer conflicts that nobody planted;
+- it found 71 of the 72 planted gaps on the four of these sets that have
+  them, and
   reported a gap that is not one in 0 to 5 of 18 clean runs;
 - it finds about half of the planted ambiguities, and 30 to 32 of 36 with a
   second model, at the price of up to one extra question per spec;
@@ -127,13 +128,14 @@ Where the project stands:
   change forbids, a chain of three rules; and, since the newest step, the
   arithmetic one, a batch that needs more steps than a run may take, found
   in 8 of 24 parts. Nothing else among the rules of a change is found in
-  more than 2 parts. The fourth reason, which needs rules of three spec
-  files, is not found. The four reports had 9, 3, 3 and 3 conflicts that are not
+  more than 2 parts. The one reason that is left, a hand-over from one
+  specialist to another, is not found: it is in the clause of a scenario,
+  not in the WHEN and THEN lines that the tool reads. The four reports had 9, 3, 3 and 3 conflicts that are not
   doubtful, half of them from wrong answers of the model about what can be
   true together. Since that question says what does not count, and an
   example counts only in its own case, four formalizations of the project
-  give 13, 9, 12 and 10 in all; only the two reasons above come back in
-  every one. With the three last checks the newest report has 7: the 5 on
+  give 13, 9, 12 and 10 in all; only the first two reasons above come back
+  in every one. With the three last checks the newest report has 7: the 5 on
   the change that cannot be built are three of the four reasons, and 2
   are left on the changes that can be built
   ([A real project of that kind](#a-real-project-of-that-kind-testingtheagents)).
@@ -243,7 +245,10 @@ To find conflicts, the check takes every rule, every pair and every group of
 three rules whose conditions can hold together, and asks Z3 whether all rules
 can be obeyed while those conditions hold. If they cannot, Z3 names the rules
 it needed for the contradiction, and our code cuts that list down to the
-smallest set that still clashes. The first three findings above are the ones
+smallest set that still clashes. Where a condition leaves a number open
+("for any n from 1 to 30"), the group is also tried with the number at its
+largest and at its smallest value
+([Specs about the runs of an agent](#specs-about-the-runs-of-an-agent)). The first three findings above are the ones
 the Kiro blog reports for this spec.
 
 These files were saved before the model was asked about the conditions of
@@ -540,7 +545,7 @@ The title of each finding says how far to trust it. These are real titles:
 | "doubtful: ..." | proven, but probably an artefact of the formulas | the cases below |
 | "depends on the reading of R4" | proven with the first reading of R4, which is ambiguous; gone with its other reading | "Gap (depends on the reading of R4): Unclear PIN lock trigger", the gap at the fourth wrong PIN in the top-up spec ([Ambiguities](#ambiguities)) |
 | "found with k of K symbol sets" | optional: the spec was translated K times, each time with other symbols, and k of them found it | "Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention" |
-| "found in k of K parts" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown | "Conflict (found in 18 of 32 parts, R479 is a special case of R477)", for two contracts of one function, in a change to a real project of 479 scenarios ([below](#a-real-project-of-that-kind-testingtheagents)) |
+| "found in k of K parts" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown | "Conflict (found in 18 of 32 parts, R479 is a special case of R477)", for two contracts of one function, in a change to a real project of 465 scenarios ([below](#a-real-project-of-that-kind-testingtheagents)) |
 | "Not checked: ..." | not a finding about the spec: the requirement could not be written in logic, because no symbol stands for what it demands, and it took no part in the checks | "Not checked: Uncheckable Success Message Requirement", for a rule that demands a message with three prompts in it (a real project, below) |
 | "opened by removing X1" | only when a change is checked: a rule that the change removes used to cover this situation | "Gap (opened by removing X1): Missing rule for unauthorized check-in" ([Checking a change](#checking-a-change-against-existing-specs)) |
 | "R2 is a special case of R1" | only for a conflict between two rules: R2 applies only where R1 does, which the solver proves. Not a doubt. If R2 is meant as the exception, R1 does not say so | "Conflict (if the assumed facts hold, R2 is a special case of R1)", for "`createChange(...)` is called: create the directory" against "... and the directory already exists: throw an error" (a real project) |
@@ -1220,6 +1225,7 @@ python -m speccheck specs/order/requirements.md --formal specs/order/formal.json
 python -m speccheck --change specs/auth_change/openspec/changes/admin-never-locked --formal specs/auth_change/formal.json --out out
 python -m speccheck --change experiments/sets/eval20/parcels_cross/openspec/changes/add-express-shipping --examples "^Example:" --formal experiments/examples/parcels_cross/formal.json --out out
 python -m speccheck --change experiments/sets/eval22/hotel_chain/openspec/changes/add-late-arrivals --examples "^Example:" --formal experiments/examples/hotel_chain/formal.json --out out
+python -m speccheck --change experiments/sets/eval33/mint_sum/openspec/changes/add-assayed-batches --examples "^Example:" --formal experiments/examples/mint_sum/formal.json --out out
 python -m pytest tests
 ```
 
@@ -1262,7 +1268,7 @@ The output is written next to the spec, or into `--out`:
 A 5-rule spec takes under a minute, and about a minute with 3 symbol sets. A
 spec of 100 requirements took about 10 minutes; the read step has room for
 about 140 requirements (`READ_MAX_TOKENS` in `formalize.py`). A change to a
-project of 479 scenarios, checked in 33 parts, took about 40 minutes on two
+project of 465 scenarios, checked in 33 parts, took about 40 minutes on two
 GPUs.
 When you are done, cancel the server job: it holds the account's two GPUs.
 
@@ -1822,22 +1828,24 @@ Some notes on these numbers:
   - 2 more are marked by the question whether two rules clash as they are
     written, one on the licence sweep change and one on the batch
     republish change. On a second formalization of the project it marks 4
-    of 9, and the two reasons stay in both (T69).
+    of 9, and the first two reasons stay in both (T69).
   - **How much two runs differ.** This is the fourth formalization of the
     project. The three before it give 13, 9 and 12 conflicts in all, and
     this one 10: 7 with the first of the two questions, 5 with both, and 7
     again with the arithmetic reason. What comes back in all four is
     the first two reasons above: the two contracts in 16, 16, 14 and 17 of 24
-    parts, and the missing approval. Nothing else among the rules of a
-    change is found in more than 2 parts, in any of the four.
+    parts, and the missing approval. Apart from the arithmetic reason,
+    which this one has in 8 parts since the newest step, nothing else
+    among the rules of a change is found in more than 2 parts, in any of
+    the four.
   - So the number of conflicts does not tell the changes apart; the number
     of parts does. The 2 conflicts that are left on the three changes that
-    can be built are each in 1 part: one of three rules, which the last
-    question is not asked about, and one between two examples of one
-    request.
+    can be built are each in 1 part: one of three rules, which the
+    question whether two rules clash as they are written is not asked
+    about, and one between two examples of one request.
   - **Tried and taken out: the project formalized twice** (step 57; T67,
     E41). Two formalizations have 7 and 9 conflicts that are not doubtful,
-    and 3 in common: the two reasons above, and 1 on the three changes
+    and 3 in common: the first two reasons above, and 1 on the three changes
     that can be built, where the two have 4 and 6. But on a held-out set
     of ours, "found with most of three symbol sets" found 12 of 16 planted
     conflicts where one symbol set found 14, against the rule set for the
@@ -1846,8 +1854,21 @@ Some notes on these numbers:
     were read again, and 42 took a new one.
   - Against all 33 spec files, the 9 of the project's test harness add
     more.
-  - The authors' fourth reason is not found: it needs rules of three spec
-    files. It is what is next ([plan.md](plan.md), section 2).
+  - **The reason that is left is not found, and by the scenario lines it
+    is no contradiction** (T71): a hand-over from one specialist to
+    another, where only the orchestrator may delegate. Its authors name
+    three spec files for it, and a project in parts sets a change against
+    one file at a time. So the change and the two files were put in one
+    document of 50 scenarios and run three times from scratch, with the
+    newest code. The three reasons above are in 3 of 3 runs, the
+    arithmetic one too, and this one in none. The only scenario that says
+    who may delegate is about a run without a plan (there, at most one
+    delegation, and by the orchestrator only), and a run of the new
+    workflow has a plan. The clause under that scenario, which the
+    project's checker runs, asks it of every run. Those three runs also
+    have a conflict that is none: the rule that a run without a plan has
+    at most one delegation, against the batch of 60, whose rule also
+    demands that the plan is written once ([Known limits](#known-limits)).
 - The numbers are small: the specs were written by us, there is one main
   model, and the real changes are those of one project. The details are in
   [research.md](research.md).
@@ -1862,7 +1883,7 @@ Some notes on these numbers:
 | Some proven conflicts are artefacts of the model | two events at the same moment ("a visitor signs up" while "a subscriber changes the address"); "at least 24 hours" and "less than 24 hours" as two symbols, both true. These are marked *doubtful* |
 | The *doubtful* mark needs the LLM to name the event each rule reacts to | a state taken for an event ("WHEN a member is suspended") marks a real conflict too |
 | "Remove" against "keep" is still missed when "keep for N years" becomes only a number | "delete the listing" becomes a yes/no symbol, `listing_deleted`, and "keep every listing for seven years" becomes a number of years. For Z3 nothing connects the two, and the question about the two outcomes is answered "possible" as often as not (GUIDE.md, section 6.4). Since the question about two outcomes says that a setting and what happened are two things, it answers "possible" here more firmly: on `eval12/` this case was found on a vote of 5 to 3, and is not found now |
-| The questions about two outcomes also report conflicts that nobody planted | "release the coat when the guest shows the token" against "list a coat as unclaimed after 30 days": in one snapshot a coat collected late falls under both. No mark catches this kind yet. On a long spec only the first 40 pairs of rules are asked about |
+| The questions about two outcomes also report conflicts that nobody planted | "release the coat when the guest shows the token" against "list a coat as unclaimed after 30 days": in one snapshot a coat collected late falls under both. No mark caught this kind until the question whether two rules clash as they are written, which now marks a quarter of the conflicts that nobody planted on saved runs (93 of 372). On a long spec only the first 40 pairs of rules are asked about |
 | Gaps depend on the symbols, and on the events the LLM marks | "free" and "taken" as two symbols give a false gap, and it is rarely marked doubtful. The gap in which no event happens, which almost every spec has, is marked as such and is rarely something to fix |
 | One snapshot, no time | "then", "after" and "until" are not modelled |
 | A reworded scenario is the change's, whatever its new words are | if its old words gave the same finding, the finding is still shown as the change's |
@@ -1878,8 +1899,8 @@ Some notes on these numbers:
 | On real specs the question whether a rule applies still takes wrong steps | 3 of the 30 it said yes to on TestingTheAgents, read after step 48 (T44) and not read again since. Two take one refusal for another: "the job is refused", and the statement that the approver refused. One is about a statement marked FALSE: the model says that the fact is true, and then answers "yes". None of the three adds a conflict there. None on our own sets |
 | A rule that reacts to either of two events has no trigger | "WHEN a call of `order_lenses` or `order_frame` is made THEN ...": the model lists it once for each event, and the copies are kept as one rule without a trigger. Where a situation is one moment, a conflict between it and a rule about another event is then not marked as two events at once. A label that comes back twice with two different texts still stops the run; that was not seen in 3,191 saved runs |
 | A step from one rule to another can be right and its conflict still an artefact | "a call that is refused was made" is right. The conflict it gave on the real project has a call that succeeds in its situation, which the example excludes in words and the formulas do not: "refused" and "succeeds" are two symbols. Since an example counts only in its own case, that conflict is marked doubtful; between two rules that are not examples such a conflict has no mark |
-| A conflict can rest on one reading of an ambiguous rule | "WHEN any call of the takedown tool is made THEN it never succeeds for a protected page" became "it never succeeds" in 5 of 8 translations, and an example in which a page is taken down then breaks it. The rule is reported as ambiguous, and the conflict says that it is gone with the other reading; it is still a conflict in the report. 3 of the 12 conflicts in an earlier run of TestingTheAgents were of this kind, and none of the 5 in the newest; the table of a project counts them |
-| A translation can be impossible to obey | where no symbol stands for what a rule demands, the model writes the demand as `false`: "WHEN a takedown succeeds THEN the page was live at the start of the run" became "a takedown never succeeds". Or one symbol stands for two objects, and "x12 is lent AND x30 is not lent" contradicts itself. Such a rule clashes with every rule that makes its condition true, and hides every conflict where its condition holds. 27 to 42 of about 3,250 rules in a formalization of TestingTheAgents, 11 of 7,049 on the real OpenSpec changes, 2 of 36,708 on our own sets. Such a rule is now read a second time ([Ambiguities](#ambiguities)): 42 of 66 took a new translation in a run of TestingTheAgents, 7 of 9 on `eval29/`. The others stay: for some the model offers no symbol, and some are right as they are |
+| A conflict can rest on one reading of an ambiguous rule | "WHEN any call of the takedown tool is made THEN it never succeeds for a protected page" became "it never succeeds" in 5 of 8 translations, and an example in which a page is taken down then breaks it. The rule is reported as ambiguous, and the conflict says that it is gone with the other reading; it is still a conflict in the report. 3 of the 12 conflicts in an earlier run of TestingTheAgents were of this kind, and none of the 7 in the newest; the table of a project counts them |
+| A translation can be impossible to obey | where no symbol stands for what a rule demands, the model writes the demand as `false`: "WHEN a takedown succeeds THEN the page was live at the start of the run" became "a takedown never succeeds". Or one symbol stands for two objects, and "x12 is lent AND x30 is not lent" contradicts itself. Such a rule clashes with every rule that makes its condition true, and hides every conflict where its condition holds. 27 to 42 of about 3,250 rules that the checks use, in each of three formalizations of TestingTheAgents, 11 of 7,049 on the real OpenSpec changes, 2 of 36,708 on our own sets. Such a rule is now read a second time ([Ambiguities](#ambiguities)): in a fourth formalization 66 rules had such a translation before that second read, and 42 took a new one; 7 of 9 on `eval29/`. The others stay: for some the model offers no symbol, and some are right as they are |
 | An outcome of an example can get a symbol of its own | "`move_hive` succeeds once for h8" became `move_hive_succeeded_once_for_h8`, and a rule about `move_hive_succeeded` does not meet it. The planted conflict is then not found, or found only through the condition of a third rule and reported as doubtful: 2 of 12 runs on `eval28/` |
 | Two examples of one case with opposite outcomes are missed in 7 of 12 runs | "called once" and "never called" became a count and "the call did not succeed", which can hold together (E30) |
 | An attribute of one call becomes an attribute of the whole run | "the token the call was made with", "the agent that made it", "the file the function is in": two rules about two different calls then clash. On `eval29/`, where every spec file has a rule "the agent making it is the X agent", every change has such a conflict in every run (E38). The formulas are still written that way; the conflict is now marked doubtful, because the model is asked whether the two rules speak of the same thing ([above](#specs-about-the-runs-of-an-agent)). Telling the first step to name the call in the symbol was tried and cost planted conflicts (T58, T59) |
@@ -1891,6 +1912,8 @@ Some notes on these numbers:
 | Numbers that do not fit are missed when the range is not in the condition | "for any n from 1 to 25" was left out of the condition in 6 of 40 runs on `eval33/`; the rule is then reported as ambiguous, and a number with no end is not tried. A range whose end is a setting of another rule ("up to `max_batch`") is not followed. On TestingTheAgents the rule about the batch is rejected in 9 of 24 parts |
 | The search at the ends of a range shows what a wrong link about numbers does | "`weigh_container` succeeds k times" was restated as "`sound_horn` succeeds k times", which goes past the cap on the horn: 11 conflicts in 120 runs on `eval33/`, all marked doubtful by the question whether two rules clash as they are written. That question is not asked about a conflict of three rules. And 29 conflicts set the project's example against the rule for a range; they are marked for the example |
 | The question whether one count is a part of another is asked about every two numbers | 13 questions for a run on `eval33/`; 57 for a part of the change of TestingTheAgents that cannot be built, whose rules use 10 numbers. Of 48 facts on saved runs 1 was doubtful: a count whose description names no tool |
+| A contradiction that is in the clause of a scenario, not in its WHEN and THEN lines, is not found | on TestingTheAgents every scenario carries a clause that a checker runs. "Only the orchestrator delegates" is written for "a run without a plan", and its clause asks it of every run; the hand-over that the change adds is in a run with a plan. That is the one reason of the authors that is left (T71) |
+| What one rule demands can make the condition of another false | a rule that a run without a plan has at most one delegation, against a rule that demands 60 delegations and that the plan is written once. A run that obeys the second is no run without a plan, but "the run has a plan" and "the plan was written once" are two symbols: a conflict in 3 of 3 runs of T71, and it is none |
 | A project in parts is checked against one other spec file at a time | a conflict that needs rules of three spec files is not found; scenarios are not looked for; a part that the model cannot read is left out (4 and 7 of 131 in two runs of the real project, all named in the reports) |
 | The cheaper way to check a change reads a new rule with little around it | by default the specs are formalized again for each change, so that old and new rules share their symbols. `--incremental` avoids that. Shown only the saved symbols, the LLM sometimes ties a new rule to a saved event that the rule does not name. That cost 4 of 54 planted conflicts on `eval14/`, and none of 72 on `eval15/`, where one such rule was ambiguous in 3 of 3 runs. With `--incremental` a project is bounded by the read step's room, about 140 scenarios; without it a larger project is checked in parts |
 
@@ -1909,7 +1932,7 @@ research.md, section 5.
 | `speccheck/logic.py` | symbols to Z3 variables, formula parsing, solver questions |
 | `speccheck/formalize.py` | stage 1: read, sample, cluster, vote, facts, links; several symbol sets; adding new rules to a saved formal model |
 | `speccheck/probe.py` | stage 1, step 6: questions about concrete situations, about the outcomes of two rules, about the conditions of two rules that clash, whether what one rule demands makes another apply, whether two rules that clash speak of the same thing, whether they clash as they are written, and whether one count is a part of another |
-| `speccheck/checks.py` | stage 2: conflicts, gaps, scenarios; which findings depend on a reading; merging several symbol sets |
+| `speccheck/checks.py` | stage 2: conflicts (also at the two ends of a number that a condition leaves open), gaps, scenarios; which findings depend on a reading; merging several symbol sets |
 | `speccheck/explain.py` | stage 3: wording, the scenario judge, the Markdown report |
 | `speccheck/cli.py` | runs the three stages |
 | `speccheck/change.py` | for `--change`: applies an OpenSpec change to the specs, labels the scenarios, sets apart what the change removes, selects the findings about the change; splits a large project into parts and puts their findings together |

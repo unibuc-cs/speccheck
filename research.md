@@ -302,8 +302,9 @@ In short:
   third, the arithmetic one. The newest reports have 7 conflicts that are
   not doubtful: 5 on the change that cannot be built, which are the three
   reasons and nothing else, and 1, 1 and 0 on the three that can be built
-  (T70). The reason that is not found is a contradiction that needs rules
-  of three spec files (4.9).
+  (T70). The reason that is not found is a hand-over between two
+  specialists: it is in the clause of a scenario, not in the lines that
+  the tool reads (4.9, T71).
 - **One step failed its test and was taken out**: several symbol sets for a
   project in parts (4.11).
 
@@ -1191,7 +1192,7 @@ What the first two batches showed, before the vote:
 - **A gap is hard to read at this size**: it lists every other event as
   FALSE, 20 to 40 lines.
 
-### 4.9 What the specs of an agent system show (T36 to T70, E29 to E43)
+### 4.9 What the specs of an agent system show (T36 to T71, E29 to E43)
 
 One project of that kind, and fourteen sets of our own.
 
@@ -1203,9 +1204,25 @@ One project of that kind, and fourteen sets of our own.
   budget of a run in 8, and as the budget of one agent, 12, in 1 (T70). In
   the 15 others the rule about the batch is rejected (9), its first reading
   has no range (3), the range is one yes/no symbol (1), the rule has no
-  numbers (1), or another conflict of that rule is found first (1). The
-  fourth reason needs rules of three spec files, and is what is next
-  (plan.md, section 2).
+  numbers (1), or another conflict of that rule is found first (1).
+- **The reason that is left is not in the lines that the tool reads**
+  (T71): a hand-over from one specialist to another, where only the
+  orchestrator may delegate. The authors name three spec files for it. Set
+  next to the two others in one document, 50 scenarios, the change gives
+  the three reasons above in 3 of 3 runs from scratch, and this one in
+  none. The only scenario that says who may delegate is about a run
+  without a plan (there, at most one delegation, and by the orchestrator
+  only), and a run of the new workflow has a plan. The clause under
+  that scenario asks it of every run. So a change next to two spec files
+  at once, which was to be the next step, is not built; and that document
+  is over the window of the read step by a little.
+- **What one rule demands can make the condition of another false** (T71):
+  the rule that a run without a plan has at most one delegation, against
+  the rule for a batch, which demands 60 delegations and that the plan is
+  written once.
+  A run that obeys the second is no run without a plan; "the run has a
+  plan" and "the plan was written once" are two symbols. A conflict in 3
+  of 3 runs, and the question of 3.22 says "clash".
 - **Half of a report is not in the next one** (T51, T54, T57). Three
   formalizations of the project, brought to the same questions, have 13, 9
   and 12 conflicts that are not doubtful over the four changes (14, 9 and
@@ -1472,7 +1489,7 @@ the prompts, so it can be scored again without a GPU.
 | E42 | `eval32/`, held-out: for a conflict of two rules that is found, the model is asked whether the two clash as they are written (T69); the same runs scored without and with the mark | 120 runs | with doubtful conflicts set aside: planted conflicts found 57 of 60 either way; conflicts that nobody planted 1 without, 0 with. The rule is met; the gain on this set is one case (3.22) |
 | E43 | `eval33/`, held-out: the search tries the ends of a range, and the model is asked whether one count is a part of another (T70); the code before and the frozen code | 2 x 120 runs | with doubtful conflicts set aside: a range of calls that goes past a cap 0 of 20 before and 18 of 20 after; two counts that do not fit a budget together 0 and 14 of 20; chains 20 of 20 both times; changes that should give no conflict, with one, 0 of 60 both times. 40 doubtful conflicts more, and 58 requests for a change where 46 (3.23) |
 
-The trials (T1 to T70; there is no T34) were run on development data
+The trials (T1 to T71; there is no T34) were run on development data
 between these experiments. Among the last: T17 compared temperatures 0.3, 0.5 and 0.7 (3.1);
 T18 found that the first read answer, at temperature 0, was usable for all
 204 specs, so the read step's retry is never needed on them; T19 found that
@@ -1515,8 +1532,9 @@ form of the question about two different things, and T61 and T62 asked it
 on `eval29/` and on the project (4.9). T63 made the search for conflicts
 faster (4.10). T64 to T67 counted what repeated runs and several symbol
 sets have in common (4.11), T68 counted two earlier steps again (3.15,
-4.9), T69 chose the form of the question of 3.22, and T70 tried the two
-halves of 3.23 on saved runs.
+4.9), T69 chose the form of the question of 3.22, T70 tried the two
+halves of 3.23 on saved runs, and T71 set the change of the real project
+next to two spec files at once (4.9).
 research_log.md
 has them in order, together with the bugs that
 changed results before they were fixed (L1 to L10) and the open threats to

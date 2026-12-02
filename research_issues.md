@@ -856,7 +856,8 @@ cannot be built, for four reasons.
 
 | Issue | Example |
 |---|---|
-| One of the four reasons of the real project is not found | it needs rules of three spec files, and a large project is checked against one other file at a time. It is what is next |
+| One of the four reasons of the real project is not found | a hand-over from one specialist to another, where only the orchestrator may delegate. It is not in the lines the tool reads: the rule is written for "a run without a plan", and the checker's clause under it says it for every run. Putting the change next to both spec files in one document found the other three reasons in 3 of 3 runs, and this one in none (T71) |
+| What one rule demands can make another rule's condition false | a rule that a run without a plan has at most one delegation, against a rule that asks for 60 delegations and for the plan to be written once: reported as a contradiction, and it is none (T71) |
 | A range that the translation leaves out is not tried | "for any n from 1 to 25" was not in the condition in 6 of 40 runs; the rule is then reported as ambiguous (entry 42) |
 | A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other. The formulas are still written that way; the finding is marked doubtful since entry 39 |
 | The model writes "false" for a demand it has no name for | read a second time now; about a third stay as they were (entry 36) |

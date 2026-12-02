@@ -7093,6 +7093,62 @@ The runs of the frozen code, scored without one half of the step:
 
 ---
 
+## T71 — The change of the real project next to two spec files at once (2026-12-02)
+
+**Question.** One of the authors' four reasons is not found: a hand-over
+from one specialist to another, where only the orchestrator may delegate.
+Their account of it names three spec files: the change, the one about
+routing and the one about roles. A project in parts sets a change against
+one spec file at a time. Is the reason found when the three are one
+document? This was asked before building anything (plan.md, section 2).
+
+**How.** A small project with the change and those two spec files: 50
+scenarios, one document of 29,000 characters. It does not fit the read
+step as it is: the server's window is 32,768 tokens and 24,576 are kept
+for the answer. For this trial the answer got 16,000
+(`.scratch/tta/three_run.py`). Three runs from scratch with the code of
+step 59, 8 to 9 minutes each on two GPUs.
+
+| What the report has | Runs, of 3 |
+|---|---|
+| the two contracts on one function | 3 |
+| the missing approval | 3 |
+| the arithmetic reason: the budget of a run against the largest batch | 3 |
+| the hand-over between two specialists | 0 |
+| a conflict that is not one (below) | 3 |
+
+- **The three reasons that the tool finds are found from scratch, in
+  every run.** For the arithmetic one this is the first run from scratch
+  on the project: T70 had asked the question of step 59 on saved parts.
+- **The hand-over is not found, and by the scenario lines it is no
+  contradiction.** The only scenario that says who may delegate is about a
+  run without a plan (there, at most one delegation, and by the
+  orchestrator only), and a run of the new workflow has a plan. The clause under that scenario says more than its
+  lines: it asks that only the orchestrator delegates in every such run,
+  with a plan or without. The authors' reason rests on that clause, and on
+  the procedure of a skill, which the spec file about roles states as a
+  rule about a text that is inspected, not about a run. The tool formalizes
+  the WHEN and THEN lines.
+- **The conflict that is not one**: the rule that a run without a plan
+  has at most one delegation, against the rule for a batch, at its largest
+  value, 60 delegations. The rule for a batch also demands that the plan is written
+  once, so a run that obeys it is no run without a plan. "The run has a
+  plan" and "the plan was written once" are two symbols with nothing
+  between them, and check 8 says "clash" in 7 of 8 answers. In the 24 parts
+  of T70 the first of the two rules was rejected, so the conflict was not
+  there.
+- **Two spec files and a change do not always fit one read.** These three
+  are over the window by a little, because of the clauses, which are in
+  the document.
+
+**Decision.** "A change next to two spec files at once" is not built. On
+the real project it would not find the reason it was meant for, and its
+documents do not all fit. What that reason needs is another thing: the
+clause of a scenario, where it says more than the lines. Whether to build
+that is for the user to decide.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
