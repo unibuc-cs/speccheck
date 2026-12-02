@@ -1113,7 +1113,7 @@ def second_reading(llm: LLM, formal: dict, samples: int = 8, temperature: float 
     formal  the formal model, changed in place
 
     The 8 samples of step 2 come from one model, which makes the same choice
-    again and again, also where a reader would hesitate (research.md 4.1). A
+    again and again, also where a reader would hesitate (experiments.md 9.3). A
     second model is an independent reader. It gets exactly the prompt of
     step 2: the same symbols and the same requirement, 8 times. The
     translation is confirmed when more than half of its 8 answers mean the

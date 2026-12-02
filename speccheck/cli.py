@@ -110,7 +110,7 @@ def main() -> None:
     parser.add_argument("--incremental", action="store_true",
                         help="with --change: the cheaper way, off by default. The specs that exist are formalized "
                              "once and kept in openspec/.speccheck/base.json; for the change, only its new "
-                             "scenarios are formalized. Finds a little less than the full run (README.md)")
+                             "scenarios are formalized. Finds a little less than the full run (experiments.md 7.3)")
     parser.add_argument("--base-url", help="OpenAI-compatible server, e.g. http://localhost:18200/v1")
     parser.add_argument("--model", help="model name (default: the model the server offers)")
     parser.add_argument("--samples", type=int, default=8, help="answers drawn per rule and for the domain facts")

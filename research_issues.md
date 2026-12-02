@@ -881,25 +881,6 @@ cannot be built, for four reasons.
 
 ## G. Not solved
 
-| Issue | Example |
-|---|---|
-| One of the four reasons of the real project is not found | a hand-over from one specialist to another, where only the orchestrator may delegate. It is not in the lines the tool reads: the rule is written for "a run without a plan", and the checker's clause under it says it for every run. Putting the change next to both spec files in one document found the other three reasons in 3 of 3 runs, and this one in none (T71). Four ways to use the clause did not work (entry 43) |
-| What one rule demands can make another rule's condition false | a rule that a run without a plan has at most one delegation, against a rule that asks for 60 delegations and for the plan to be written once: reported as a contradiction, and it is none (T71) |
-| A range that the translation leaves out is not tried | "for any n from 1 to 25" was not in the condition in 6 of 40 runs; the rule is then reported as ambiguous (entry 42) |
-| A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other. The formulas are still written that way; the finding is marked doubtful since entry 39 |
-| The model writes "false" for a demand it has no name for | read a second time now; about a third stay as they were (entry 36) |
-| The question "the same thing?" can doubt a real contradiction | 3 of 90 planted pairs on saved runs (entry 39) |
-| Can one call carry two tokens? | the words do not say; half of the answers say yes (entry 39) |
-| What an example says gets a name of its own | "the call succeeds once for h8" is not "the call succeeds" to the solver: entry 35 |
-| The question about two outcomes is asked of 40 pairs for a document at most | in a large project that leaves out four pairs in five; asking more added false contradictions on the real project and none of the missing reasons (entry 38) |
-| Reading the specs several times does not vote a finding in or out | a planted contradiction can be found by one reading of three; a false one can be found by all (entry 34) |
-| A contradiction of three rules is not checked against the words of its rules | the question of entry 41 is asked of two rules at a time |
-| Which of two explanations of a contradiction is named is the solver's choice | it depends on what the solver was asked before: entry 40 |
-| The step that restates a rule guesses how a system works, and so does the model when it reads two rules | "every batch is listed as turned" became "if the cellar is closed, the turning tool must have been called" (entries 30, 41) |
-| A state taken for an event marks a real contradiction as doubtful | "WHEN a member is suspended" (entry 11) |
-| The question about two conditions can doubt a real contradiction | in the Kiro blog's order example the model holds that a canceled order cannot be a submitted one (entry 12) |
-| A voted rule can say less than its words | "display success message with archived name and list of updated specs": the list is not in the formula (entry 3) |
-| There is no time in the logic | "then", "after" and "until" are not modelled |
-| "Delete" against "keep for N years" | entry 10 |
-| Half of the ambiguities are missed with one model | entry 1 |
-| The evaluation is small | the specs with known answers were written by us; one main model; two real projects, one of them of an agent system. A paper needs a second project of that kind and a second model |
+What the tool still does not do is one list: section 9 of
+[experiments.md](experiments.md), each limit with an example and its size.
+The entries here that end in "Still open" tell the same limits at length.

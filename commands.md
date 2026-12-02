@@ -1,7 +1,7 @@
 # speccheck: the commands on one page
 
-Every command is run from the project folder, inside its `.venv`. What the
-options do and what the output means is in [README.md](README.md).
+Every command is run from the project folder, inside its `.venv`. How to
+read a report is in [README.md](README.md).
 
 ## 1. Set up (once)
 
@@ -105,14 +105,8 @@ all the specs, which must fit one document.
 
 ## 6. What comes out
 
-| File | Content |
-|---|---|
-| `report.md` | the findings in plain language (also printed) |
-| `findings.json` | what the solver proved, with its wording |
-| `formal.json` | the spec as logic: symbols, rules, assumed facts (`formal_2.json` ... with `--symbol-sets`) |
-| `merged.md` | with `--change`: the specs with the change applied, every scenario labelled |
-| `new.md` | with `--change --incremental`: the new scenarios of the change |
-| `parts/merged_01.md`, `parts/formal_01.json`, ... | a large project, checked in parts: the document and the formal model of each part |
+`report.md`, `findings.json` and `formal.json`, next to the spec or in
+`--out`. README.md lists every file that can be written ("Run it").
 
 To run the solver again after editing `formal.json` by hand (to remove a
 wrong assumed fact, for example):
@@ -201,8 +195,7 @@ python -m experiments.agents.tally $T out/agents_all
 
 For one change, replace the loop by its name: `--change
 $T/add-instant-bulk-takedown-workflow`. Which of the four can be built is in
-`$T/README.md`; what speccheck finds is in README.md, under "How reliable is
-it".
+`$T/README.md`; what speccheck finds is in experiments.md, section 8.
 
 ## 10. When you are done
 
