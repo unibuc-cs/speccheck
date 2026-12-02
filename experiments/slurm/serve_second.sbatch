@@ -13,6 +13,13 @@
 #     ssh -N -L 18201:hpc-nodegpu01:18201 <user>@hpc-ctrl01.acc-ub.local
 # and give speccheck --second-base-url http://localhost:18201/v1
 #
+# The same server can stand in for the main model (--base-url), as in the
+# experiment with a second main model (research_log.md, E44). Then the window
+# must hold a whole document and the answer of the read step:
+#     sbatch --time=04:00:00 --export=ALL,MAX_MODEL_LEN=16384 serve_second.sbatch
+# and the read step must ask for an answer that fits it (READ_MAX_TOKENS in
+# speccheck/formalize.py: 8192 in that experiment).
+#
 #SBATCH --job-name=speccheck-second
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:2
@@ -50,6 +57,8 @@ export VLLM_API_KEY=$(cat "$HOME/speccheck/api_key")
 # answered, and it is small (2.3 GiB with the defaults), hence:
 # --max-model-len 6144      a translation prompt is about 1000 tokens for a small spec and about
 #                           4,300 for one of 100 requirements, plus up to 1024 for the answer
+#                           (MAX_MODEL_LEN sets another window; a GPU has room for about
+#                           36,000 tokens of requests in all)
 # --kv-cache-dtype fp8      the cache in 8 bits: twice as many tokens fit
 # --dtype bfloat16          needed by the 8-bit cache (the model's config names no type,
 #                           and vLLM would pick float16)
@@ -58,7 +67,7 @@ vllm serve "$MODEL" \
   --host 0.0.0.0 --port "$PORT" \
   --data-parallel-size "${SLURM_GPUS_ON_NODE:-1}" \
   --quantization fp8 \
-  --max-model-len 6144 \
+  --max-model-len "${MAX_MODEL_LEN:-6144}" \
   --kv-cache-dtype fp8 \
   --dtype bfloat16 \
   --max-num-seqs 32 \
