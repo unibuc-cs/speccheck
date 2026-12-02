@@ -70,14 +70,16 @@ tried on the real project before anything was built, and is not built
    counted for each planted conflict: the runs of one spec mostly agree,
    so more specs help more than more runs.
 
-Not agreed yet, and for the user to decide: **the clause of a scenario.**
-In the real project every scenario carries a clause that a checker runs,
-and the one reason that is still not found is in a clause, not in the WHEN
-and THEN lines that the tool formalizes. The rule that only the
-orchestrator delegates is written for "a run without a plan"; its clause
-asks it of every run, and a run of the new workflow has a plan. The tool
-could set the clause next to the lines and report where the two differ.
-That would be a new kind of finding, for specs that carry clauses.
+**The clause of a scenario: tried in four forms, not built** (T72). In the
+real project every scenario carries a clause that a checker runs, and the
+one reason that is still not found is in a clause, not in the WHEN and
+THEN lines that the tool formalizes. The user chose this direction on
+2026-12-02. On saved data of the project: asked whether the lines and the
+clause say the same, the model says "differs" for 58 of 197 scenarios, and
+for 67 when it has to name a case; nearly all are details. With the clause
+translated as a second reading and compared by Z3, 16 in 100 rules are not
+confirmed, most for other symbols. Told to follow the clause, the read step
+changes no rule text. So nothing is built, and the reason stays not found.
 
 **A change next to two spec files at once: tried, not built** (T71). The
 change of the real project that cannot be built was set next to the two
@@ -3043,8 +3045,9 @@ Open, in this order (section 2):
 - [x] **A change next to two spec files at once**: tried on the real
       project before building (T71), and not built: the reason it was meant
       for is in the clause of a scenario, not in its lines
-- [ ] **To decide: the clause of a scenario**, where it says more than the
-      WHEN and THEN lines (section 2)
+- [x] **The clause of a scenario**, where it says more than the WHEN and
+      THEN lines: tried in four forms on saved data of the real project
+      (T72), none kept, nothing built
 - [ ] **For the paper**: a second real project of an agent system, and a
       second main model
 

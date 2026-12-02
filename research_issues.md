@@ -850,13 +850,40 @@ cannot be built, for four reasons.
   model did not say that starting a roll is an action. And a range whose
   upper end is a setting ("up to the batch limit") is not followed.
 
+### 43. The exact rule is in a clause, and the tool reads the sentence
+
+- **The problem.** In the real project every rule is written twice: as a
+  WHEN ... THEN ... sentence, and under it as a clause that the project's
+  checker runs. The tool reads the sentence. One of the authors' four
+  reasons is only in a clause.
+- **Example.** The sentence: in a run without a plan there is at most one
+  delegation, and only the orchestrator delegates. Its clause: only the
+  orchestrator delegates, in every run; the limit of one is for a run
+  without a plan. The new workflow has a plan and lets one specialist hand
+  work to another. By the sentence that is allowed; by the clause it is
+  not.
+- **What we tried, four ways, on saved data.** (1) Ask the model whether
+  the sentence and the clause say the same: it said "no" for 58 of 197
+  rules. The real one is among them, and so are dozens of details, such as
+  "the sentence says a call that succeeds, the clause does not say which
+  calls". (2) Make it name one concrete case: 67. (3) Translate the clause
+  and let the solver compare: 16 rules in 100 differ, mostly because the
+  clause was written with other names; the real case cannot be written at
+  all, because the names were chosen from the sentence. (4) Tell the first
+  step to follow the clause: it copies the sentence anyway.
+- **The result, said plainly.** None of the four works, and nothing was
+  built. The clause is the more exact statement almost everywhere, so
+  "where do they differ" has no short answer (T72).
+- **Still open.** That reason stays not found. A tool that reads the
+  clauses themselves would be another tool.
+
 ---
 
 ## G. Not solved
 
 | Issue | Example |
 |---|---|
-| One of the four reasons of the real project is not found | a hand-over from one specialist to another, where only the orchestrator may delegate. It is not in the lines the tool reads: the rule is written for "a run without a plan", and the checker's clause under it says it for every run. Putting the change next to both spec files in one document found the other three reasons in 3 of 3 runs, and this one in none (T71) |
+| One of the four reasons of the real project is not found | a hand-over from one specialist to another, where only the orchestrator may delegate. It is not in the lines the tool reads: the rule is written for "a run without a plan", and the checker's clause under it says it for every run. Putting the change next to both spec files in one document found the other three reasons in 3 of 3 runs, and this one in none (T71). Four ways to use the clause did not work (entry 43) |
 | What one rule demands can make another rule's condition false | a rule that a run without a plan has at most one delegation, against a rule that asks for 60 delegations and for the plan to be written once: reported as a contradiction, and it is none (T71) |
 | A range that the translation leaves out is not tried | "for any n from 1 to 25" was not in the condition in 6 of 40 runs; the rule is then reported as ambiguous (entry 42) |
 | A property of one call becomes a property of the whole run | "the token the call was made with": two rules about two different calls then contradict each other. The formulas are still written that way; the finding is marked doubtful since entry 39 |

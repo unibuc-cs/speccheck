@@ -2126,7 +2126,7 @@ The project has five goals. This is where each one stands:
 
 | Limit | Example |
 |---|---|
-| a contradiction that is in the clause of a scenario, and not in its WHEN and THEN lines, is not found | the one reason of the real project that is left: "only the orchestrator delegates" is written for "a run without a plan", and its clause asks it of every run (6.2) |
+| a contradiction that is in the clause of a scenario, and not in its WHEN and THEN lines, is not found | the one reason of the real project that is left: "only the orchestrator delegates" is written for "a run without a plan", and its clause asks it of every run (6.2). Four ways to use the clause were tried and none works (6.5) |
 | in a project in parts, a contradiction that needs rules of three spec files is not found | a part holds the change and one other spec file (5.2). No case that needs one is known: the reason above was thought to, and does not. A change with two spec files is also over the window of one read at times |
 | what one rule demands can make the condition of another false | a rule that a run without a plan has at most one delegation, against a rule that demands 60 delegations and that the plan is written once: a conflict in 3 of 3 runs of that trial, and it is none. "The run has a plan" and "the plan was written once" are two symbols |
 | numbers that do not fit are missed when the range is not in the condition | "for any n from 1 to 25" was left out of the condition in 6 of 40 runs on `eval33`; the rule is then reported as ambiguous, and a number with no end is not tried. A range whose end is a setting of another rule ("up to `max_batch`") is not followed either. On the real project the rule about the batch is rejected in 9 of 24 parts (6.2) |
@@ -2201,6 +2201,7 @@ explain decisions you will meet in the code:
 | one more sentence in that question, about rules that apply in several cases | nothing changed: the wrong step had 7 of 8 answers before and after. The model's reasons showed that it took the fact as given, which a sentence about several cases does not touch. What helped was to show the fact as a statement to judge (5.1; T42 and T43 in research_log.md) |
 | telling the first step to name the call in a symbol ("the agent making the call of X") | tried in two wordings. The planted conflicts that are found fell from 35 of 36 to 33 and to 30, because the facts of an example then got symbols of their own. So the conflict is looked at where it is found, by the question about two rules (5.1; T58 and T59 in research_log.md) |
 | formalizing a large project three times and keeping what most of the three find | on four new projects it found 12 of 16 planted conflicts, where the first formalization alone finds 14. It had failed the rule set before the build, and its code was taken out: what fails is not kept as an option either, because it still has to be read and maintained (6.2; E41 in research_log.md) |
+| using the clause that stands under every scenario of the real project, in four forms | asked whether the lines and the clause say the same, the model said "differs" for 58 of 197 scenarios, and for 67 when it had to name a case: the one real difference is among them, with dozens of details (the lines say "a call that succeeds", the clause does not say which calls). With the clause translated and compared by Z3, 16 rules in 100 differed, mostly for other symbols. Told to follow the clause, the first step still copied the lines. Nothing was built (T72 in research_log.md) |
 | asking about one rule at a time whether its formula says more than its words | the model doubted 31 of 271 planted conflicts: a formula that says less was taken for one that says more. Asked about the two rules of a conflict together, it doubts none (3.3; T69 in research_log.md) |
 
 **The sentence we tried for "remove" against "keep".** The symbols are picked
@@ -2249,13 +2250,11 @@ The full list is in research.md, section 5.
 
 1. **For a paper: a second real project of an agent system, and a second
    main model.** Every number here is from one model.
-2. **Not decided: the clause of a scenario.** The reason that is left on
-   the real project is in a clause and not in the lines (6.2). The tool
-   could set the two side by side and report where they differ.
 
 Arithmetic, which stood first in this list, is done (5.1). A change next
 to two spec files at once stood second: it was tried on the real project
-before building, and is not built (6.2). Not next either, because tried:
+before building, and is not built (6.2). Using the clause of a scenario
+was tried next, in four forms, and none works (6.5). Not next either, because tried:
 formalizing a project several times (6.5), and asking more pairs of rules
 about their outcomes (6.4). What else is open is the table of 6.4.
 

@@ -1192,7 +1192,7 @@ What the first two batches showed, before the vote:
 - **A gap is hard to read at this size**: it lists every other event as
   FALSE, 20 to 40 lines.
 
-### 4.9 What the specs of an agent system show (T36 to T71, E29 to E43)
+### 4.9 What the specs of an agent system show (T36 to T72, E29 to E43)
 
 One project of that kind, and fourteen sets of our own.
 
@@ -1216,6 +1216,13 @@ One project of that kind, and fourteen sets of our own.
   that scenario asks it of every run. So a change next to two spec files
   at once, which was to be the next step, is not built; and that document
   is over the window of the read step by a little.
+- **The clause of a scenario could not be used** (T72). Four forms on saved
+  data: asked whether the lines and the clause say the same, the model says
+  "differs" for 58 of 197 scenarios (67 when it must name a case), nearly
+  all of them details; the clause as a second reading, compared by Z3, is
+  not confirmed for 16 in 100 rules, mostly for other symbols, and the rule
+  above keeps its "without a plan"; told to follow the clause, the read
+  step changes no rule text. Nothing is built.
 - **What one rule demands can make the condition of another false** (T71):
   the rule that a run without a plan has at most one delegation, against
   the rule for a batch, which demands 60 delegations and that the plan is
@@ -1434,6 +1441,9 @@ and maintained. Its code is in commit f52e12d.
 | In a spec about runs, telling the read step to name the call in a symbol | two wordings: the planted conflicts found fell from 35 of 36 to 33 and to 30, because the facts of an example got symbols of their own (4.9) | T58, T59 |
 | The question about two different things without "which thing is each demand about" | the model compared the two conditions: 7 of 90 planted pairs called different, where 3 (4.9) | T60 |
 | The question of 3.22 asked about one rule at a time: "does the formula say more than the words here?" | 31 of 271 planted conflicts doubted, where none with the two rules together | T69 |
+| The clause under a scenario of the real project: a question whether it says what the lines say, in two wordings | "differs" for 58 and 67 of 197 scenarios; nearly all are details (which calls a clause is run on, an integer against a range), and the one real case is among them | T72 |
+| The clause as a second reading of its rule, compared by Z3 as the second reader is | not confirmed for 16 in 100 rules, mostly because the block is translated with other symbols; the symbols come from the lines, and the real case cannot be written with them | T72 |
+| Telling the read step to write a rule as its clause has it | no rule text changed, in 3 of 3 runs | T72 |
 | An LLM review of the text (Kiro's "refinement") | finds `delete_property` in 40 of 40 runs, misses two conflicts the solver finds. Built, then switched off by decision: the project is about the formal check | T4, E3, D1 |
 
 ---
@@ -1489,7 +1499,7 @@ the prompts, so it can be scored again without a GPU.
 | E42 | `eval32/`, held-out: for a conflict of two rules that is found, the model is asked whether the two clash as they are written (T69); the same runs scored without and with the mark | 120 runs | with doubtful conflicts set aside: planted conflicts found 57 of 60 either way; conflicts that nobody planted 1 without, 0 with. The rule is met; the gain on this set is one case (3.22) |
 | E43 | `eval33/`, held-out: the search tries the ends of a range, and the model is asked whether one count is a part of another (T70); the code before and the frozen code | 2 x 120 runs | with doubtful conflicts set aside: a range of calls that goes past a cap 0 of 20 before and 18 of 20 after; two counts that do not fit a budget together 0 and 14 of 20; chains 20 of 20 both times; changes that should give no conflict, with one, 0 of 60 both times. 40 doubtful conflicts more, and 58 requests for a change where 46 (3.23) |
 
-The trials (T1 to T71; there is no T34) were run on development data
+The trials (T1 to T72; there is no T34) were run on development data
 between these experiments. Among the last: T17 compared temperatures 0.3, 0.5 and 0.7 (3.1);
 T18 found that the first read answer, at temperature 0, was usable for all
 204 specs, so the read step's retry is never needed on them; T19 found that
@@ -1533,8 +1543,9 @@ on `eval29/` and on the project (4.9). T63 made the search for conflicts
 faster (4.10). T64 to T67 counted what repeated runs and several symbol
 sets have in common (4.11), T68 counted two earlier steps again (3.15,
 4.9), T69 chose the form of the question of 3.22, T70 tried the two
-halves of 3.23 on saved runs, and T71 set the change of the real project
-next to two spec files at once (4.9).
+halves of 3.23 on saved runs, T71 set the change of the real project
+next to two spec files at once, and T72 tried four ways to use the clause
+of a scenario (4.9).
 research_log.md
 has them in order, together with the bugs that
 changed results before they were fixed (L1 to L10) and the open threats to

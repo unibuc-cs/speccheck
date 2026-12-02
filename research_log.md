@@ -7149,6 +7149,61 @@ that is for the user to decide.
 
 ---
 
+## T72 — Development: the clause of a scenario. Four forms, none kept (2026-12-02)
+
+**Question.** In the real project a scenario carries, under its WHEN and
+THEN lines, a block in a formal notation: the clause that the project's
+checker runs. 197 scenarios of the application's spec files and of the
+four changes have a block that states a rule (the others name a recorded
+case). The one reason that is not found is in such a block (T71). Can the
+tool use the block: say where it differs from the lines, or take it as a
+second reading of the rule? The user chose this direction on 2026-12-02.
+
+**How.** On saved data of the project, before a plan and before a set.
+(1), (2) A question about one scenario, with its lines and its block, 8
+answers: asked once for each of the 197. (3) The block translated 8 times
+with the prompt of step 2 and one more paragraph, and Z3 asked whether the
+translations mean what the rule's own translation means, as for the second
+reader of step 7: 1,572 rules in the 95 saved parts. (4) One more paragraph
+for the read step, which tells it to write a rule as its block has it where
+the two differ: the part with the spec file about routing, three runs from
+scratch.
+
+| Form | What it gave |
+|---|---|
+| 1: "do the lines and the block say the same?" | "differs" for 58 of 197, "same" for 130, no majority for 9 |
+| 2: the same, and the model names one case that the two judge differently | "differs" for 67, "same" for 111, no majority for 19 |
+| 3: the block as a second reading, compared by Z3 | not confirmed for 250 of 1,572 rules; about 210 accepted rules would become ambiguous |
+| 3 and 1 together: both must say that the two differ | 115 of 1,572 rules, 30 different scenarios |
+| 4: the read step is told to follow the block | 0 of 31 rule texts changed, in 3 of 3 runs |
+
+- **The rule of T71 is seen by forms 1 and 2**: 7 of 8 answers say
+  "differs", and the block is restated rightly (every delegation is the
+  orchestrator's in every such run; the limit of one delegation is for a
+  run without a plan). But it is one of 58. Most of the others are details
+  that no author would call a difference: the lines say "a call that
+  succeeds" and the block does not say which calls it is run on; "an
+  integer between 1 and 5" against a range that 3.5 would pass; a comment
+  that holds a forbidden word. Some are misreadings of "not A or B".
+- **Asking for a concrete case does not cut them.** With form 2 the model
+  finds such a case for more scenarios, not fewer.
+- **The symbols come from the lines** (form 3). Where a part has one
+  symbol for "a read tool succeeds in a run without a plan", the reading
+  of the block cannot be written, and its translation keeps "without a
+  plan". And where the block is translated with other symbols than the
+  rule, Z3 calls the two different: one rule of a change is flagged in 7 of
+  15 parts, another in 10 of 24, most in none or a few.
+- **The read step copies the lines** (form 4), as its prompt asks first.
+  The added paragraph changes no rule text.
+
+**Decision.** Nothing is built. In this project the block is the more
+exact statement nearly everywhere, so "where do the two differ" has no
+short answer, and the formal model is made from the lines. A contradiction
+that is only in a block stays out of reach: a limit of reading the
+scenario lines.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
