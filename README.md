@@ -70,7 +70,9 @@ Where the project stands:
   [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents), whose
   authors give four reasons why one of its changes cannot be built, three
   of the four are found.
-- Every number is from one local model.
+- Every number is from one local model, Qwen, and the prompts were written
+  with it. A second local model that does every step, with nothing changed
+  for it, finds 29 of 162 planted conflicts where Qwen finds 147.
 
 What was tried to get there, what failed, and what the tool cannot do is in
 [experiments.md](experiments.md), one row for each idea.

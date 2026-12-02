@@ -134,6 +134,16 @@ ssh -N -L 18201:hpc-nodegpu01:18201 <user>@hpc-ctrl01.acc-ub.local
 python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --second-base-url http://localhost:18201/v1
 ```
 
+To let that model do every step in Qwen's place (experiment E44), its
+server needs a longer window, and the answer of the read step must fit into
+it (`READ_MAX_TOKENS = 8192` in `speccheck/formalize.py`, in the copy of
+the code that the run is made from):
+
+```
+cd ~/speccheck && sbatch --time=04:00:00 --export=ALL,MAX_MODEL_LEN=16384 serve_second.sbatch
+python -m speccheck path/to/spec.md --base-url http://localhost:18201/v1
+```
+
 ## 8. Run an evaluation
 
 A set is a folder with one sub-folder for each spec, and the expected
@@ -146,6 +156,7 @@ python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs expe
 python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval15 --runs 3 --symbol-sets 1 --name my_run_incremental --incremental
 python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval20 --runs 3 --symbol-sets 1 --name my_run_agents --whole-run --examples "^Example:"    # specs about the runs of an agent
 python -m experiments.evaluate --rescore experiments/results/my_run.json          # score saved runs again, no LLM
+python -m experiments.two_models experiments/results/E44_eval12_qwen.json experiments/results/E44_eval12_next70b.json    # one set run with two models, in one table (no LLM)
 python -m experiments.evaluate --rescore experiments/results/my_run.json --second-base-url http://localhost:18201/v1    # add the second model to saved runs
 python -m experiments.evaluate --rescore experiments/results/my_run.json --conditions-base-url http://localhost:18200/v1 --name my_run_conditions    # ask the question about two conditions on saved runs that were made without it
 python -m experiments.evaluate --rescore experiments/results/my_run.json --applies-base-url http://localhost:18200/v1 --name my_run_applies    # the same for the question whether what one rule demands makes another rule apply

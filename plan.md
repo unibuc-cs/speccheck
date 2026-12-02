@@ -30,53 +30,28 @@ Each document has one job, and a fact is told in one of them:
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios; both examples of the Kiro blog are found by the solver |
 | **G2** Data-driven: any spec, any format | **Done for the prototype.** Kiro EARS and OpenSpec, with no change to code or prompts; a change checked against the specs that exist (5.10); specs about the runs of an agent system, and a project too large for one document, in parts (5.2, 5.10) |
 | **G3** Code and documents a person can read | **Done** for the current state: one job for each document (the table above) |
-| **G4** Research for a paper, on the local model | **Well under way.** 35 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system three of its authors' four reasons are found (experiments.md, section 8). Still small: one main model, one real project of each kind |
+| **G4** Research for a paper, on the local model | **Well under way.** 35 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system three of its authors' four reasons are found (experiments.md, section 8). A second model, with nothing changed for it, finds a fifth of what Qwen finds (E44). Still small: one real project of each kind |
 | **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
 
 ---
 
 ## 2. What is next
 
-1. **For the paper: a second main model, and a second real project of an
-   agent system** (G4). Every number is from one model, and the four
-   changes of the one real project of that kind have been read. Results are
-   to be counted for each planted conflict: the runs of one spec mostly
-   agree, so more specs help more than more runs.
+1. **For the paper: a second real project of an agent system** (G4). The
+   four changes of the one real project of that kind have been read.
+   Results are to be counted for each planted conflict: the runs of one
+   spec mostly agree, so more specs help more than more runs.
 
-   **The second main model: how it is measured** (experiment E44; written
-   on 2026-12-02, before the run).
-
-   1. *The model.* `thelamapi/next-70b` (Llama architecture, 70B, run in 8
-      bits), on the two GPUs of the queue. Until now it was only the
-      optional second reader. Here it does every step that Qwen does: it
-      lists the symbols, translates, proposes facts and links, answers the
-      questions and words the findings.
-   2. *Nothing is tuned for it.* The code and the prompts are those of
-      commit `3baffdb`. One setting follows from its server: next to the
-      model a GPU has room for about 36,000 tokens of requests, so its
-      window is 16,384 tokens, where Qwen's is 32,768, and the answer of
-      the read step gets 8,192 tokens, where 24,576
-      (`READ_MAX_TOKENS`). The documents of these sets are short, at most
-      2,300 characters.
-   3. *The sets*: one for each kind of work, every version 3 times.
-      - `specs/`: the development specs, with the two examples of the Kiro
-        blog;
-      - `eval12/`: 36 versions of single specs, with conflicts said in
-        other words, unclear rules and gaps;
-      - `eval15/`: 36 changes to OpenSpec projects;
-      - `eval33/`: 24 changes to projects about an assistant that calls
-        tools, with numbers.
-   4. *The comparison*: Qwen with the same code on the same sets. For
-      `specs/`, `eval12/` and `eval15/` it is run again, 3 times, because
-      their saved runs were made by older code. For `eval33/` the runs of
-      E43 are from this code (5 for each change).
-   5. *What is counted*, for each model: the runs that finish; the planted
-      conflicts, gaps and unclear rules that are found, by run and by
-      planted defect (in all 3 runs, in some, in none); the clean versions
-      and the changes that should give nothing, with a conflict; the rules
-      of no use to the checks.
-   6. *There is no rule to keep or drop*, because nothing is built. If the
-      second model does worse, that is the result.
+   The other item for the paper, **a second main model**, is measured
+   (E44, 2026-12-03). `thelamapi/next-70b` did every step with nothing
+   changed for it, and finds 29 of 162 planted conflicts where Qwen finds
+   147. Its first step copies the sentence of a requirement where the
+   prompt asks for the scenario, and its translations use names that it
+   did not list (experiments.md 1.14; the plan as it was written before
+   the run, and the tables, are in research_log.md under E44). Two things
+   could follow, each a design step with a new set first: to take the text
+   of a rule from the parsed document, and to hold a translation to the
+   names of the list. Neither is agreed.
 
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
@@ -1302,6 +1277,8 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
   `thelamapi/next-70b`, which was already in the cluster's model cache. It
   needs both GPUs, so it runs in its own job (`experiments/slurm/serve_second.sbatch`,
   port 18201), after Qwen's, and the experiments add its answers to saved runs.
+  In experiment E44 it did every step in Qwen's place, with a window of
+  16,384 tokens (`MAX_MODEL_LEN`).
 - **2 GPUs:** the account's limit, for all its jobs together: a second job
   waits with `QOSGrpGRES` (seen 2026-11-22). `--data-parallel-size 2` gives
   two replicas behind one address, so the Python code needs no load balancing.

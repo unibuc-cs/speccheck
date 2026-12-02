@@ -104,6 +104,7 @@ counted again later, and gain (2.10, 4.11).
 | 1.11 | A scenario that the model lists once for each of two events is one rule | 11 of 36 runs stopped for "WHEN a call of this tool or of that tool is made" | 36 of 36 runs finish, where 25; planted contradictions found 23 of 24, where 14 | kept | | step 49; T45, E33 |
 | 1.12 | For a change checked on a saved model: one more paragraph, to read a new rule by its own words | a new rule tied to a saved event that it does not name | cured the case it was written on (54 of 54 on that set, where 50); on its own test 72 of 72, where 71, and a new rule is tied to a saved event as often as before (6 of 18 both ways) | kept, weak | showing the model the scenarios that exist, next to their names (not tried) | step 35; T25, E21 |
 | 1.13 | Telling the step to write a rule as its clause has it, where the clause differs from the lines | 8.2 | no rule text changed, in 3 of 3 runs: the step copies the lines, as its prompt asks first | dropped | see 8.2 | T72 |
+| 1.14 | Another model does every step, with nothing changed for it (`thelamapi/next-70b`, 70B) | every number is from one model | it can do every step (292 of 300 runs finish) and gives no false alarm (0 of 72 runs of a version that should give no conflict), but it finds 29 of 162 planted conflicts, where Qwen finds 147. The cause is here, in the first step: it copies the sentence of a requirement and not the scenario under it ("A run SHALL sound the horn rarely" for "at most 12 times"); its translations use names that it did not list (20% and 37% of them on two sets; Qwen: 6 in 11,376); it lists a state said with WHEN as an event | measured | the two things of 9.25, as a design step with a new set first | E44 |
 
 ### 2. Translating one rule
 
@@ -263,8 +264,8 @@ research_issues.md tells most of them in plain words.
 | 9.21 | A project in parts sets a change against one other spec file at a time | a contradiction that needs rules of three files is not found (no case is known, 7.5); 4 to 7 of 131 parts cannot be read; scenarios are not looked for | T38, T51 |
 | 9.22 | A change checked on a saved model must fit one read | about 140 scenarios (7.3) | E20 |
 | 9.23 | There is no time in the logic | "then", "after", "until" are not modelled: a situation is one snapshot, or one whole run | plan.md, section 2 |
-| 9.24 | One main model, and one real project of each kind | every number is from one model; this is what a paper still needs | plan.md, section 2 |
-| 9.25 | Not tried at all | to repair the parentheses of a translation as those of a fact (3.8); to read again a rule that has no usable translation at all (2.10); a first question "does this number count anything?" (4.18); to show the saved scenarios to the cheaper change check (1.12) | |
+| 9.24 | The numbers are those of the tool with Qwen, and of one real project of each kind | the prompts were written and tried with Qwen only: another model, with nothing changed for it, finds 29 of 162 planted conflicts where Qwen finds 147 (1.14). A second real project of an agent system is what a paper still needs | E44; plan.md, section 2 |
+| 9.25 | Not tried at all | to repair the parentheses of a translation as those of a fact (3.8); to read again a rule that has no usable translation at all (2.10); a first question "does this number count anything?" (4.18); to show the saved scenarios to the cheaper change check (1.12); to take the text of a rule from the parsed document and not from the model's copy, and to hold a translation to the names that the first step listed (1.14) | |
 
 ### 10. Running the experiments
 

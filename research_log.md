@@ -7207,6 +7207,166 @@ scenario lines.
 
 ---
 
+## E44 — A second main model: `thelamapi/next-70b` does every step (2026-12-02, 2026-12-03)
+
+**Question.** Every number so far is from one model, Qwen. What does the
+tool find when another local model does all of its steps, with nothing
+changed for it? (The plan was written before the run: commit 4dd7145, and
+the "How" below.)
+
+**How.**
+
+1. *The model.* `thelamapi/next-70b` (Llama architecture, 70B). Until now
+   it was only the optional second reader. Here it lists the symbols,
+   translates, proposes facts and links, answers the questions of step 6
+   and words the findings. It runs with 8-bit weights, and its server
+   keeps the cache of a request in 8 bits too; vLLM warns that this may
+   cost accuracy.
+2. *Nothing is tuned for it.* The code and the prompts are those of commit
+   3baffdb. Two settings follow from its server and are not in the tool:
+   next to the model a GPU has room for about 31,000 tokens of requests,
+   so its window is 16,384 tokens, where Qwen's is 32,768, and the answer
+   of the read step gets 8,192 tokens, where 24,576. The documents of
+   these sets are at most 2,300 characters.
+3. *The sets*, every version 3 times: `specs/` (the development specs,
+   with the two examples of the Kiro blog), `eval12/` (36 single specs),
+   `eval15/` (36 changes to OpenSpec projects) and `eval33/` (24 changes
+   to projects about an assistant that calls tools, with `--whole-run
+   --examples "^Example:"`).
+4. *The comparison.* Qwen with the same code: run again 3 times on
+   `specs/`, `eval12/` and `eval15/`, whose saved runs were made by older
+   code; for `eval33/` the first 3 of the 5 runs of E43.
+5. *The count.* Doubtful findings are set aside. A run that does not
+   finish counts as a run that finds nothing. A planted defect is counted
+   by run, and by how many of its 3 runs find it.
+   `python -m experiments.two_models A.json B.json` makes the table of one
+   set.
+6. *No rule to keep or drop* was set, because nothing is built.
+
+Two GPUs of the queue, one model after the other: about an hour for each.
+
+| | Qwen | next-70b |
+|---|---|---|
+| runs that finish | 300 of 300 | 292 of 300 |
+| planted conflicts found, `specs/` | 15 of 18 | 2 of 18 (5 by hand, see below) |
+| ... `eval12/` | 31 of 36 | 18 of 36 |
+| ... `eval15/` | 69 of 72 | 7 of 72 |
+| ... `eval33/` | 32 of 36 | 2 of 36 |
+| ... the four sets | 147 of 162 | 29 of 162 |
+| the 54 planted conflicts: found in all 3 runs / in some / in none | 48 / 3 / 3 | 6 / 8 / 40 |
+| planted conflicts found, the doubtful ones counted too | 153 of 162 | 53 of 162 |
+| planted gaps found, `eval12/` and `eval15/` | 18 of 18, 18 of 18 | 15 of 18, 7 of 18 |
+| planted unclear rules found, `eval12/` | 20 of 36 | 20 of 36 |
+| versions that should give no conflict, with one | 1 of 72 | 0 of 72 |
+| conflicts that nobody planted | 10 | 9 |
+| rules whose translations are thrown out | 5 of 1,962 | 559 of 1,907 |
+| requests for one run, `eval12/`, `eval15/`, `eval33/` | 40, 73, 58 | 23, 32, 29 |
+
+By kind of planted conflict, by run:
+
+| Set | Kind | Qwen | next-70b |
+|---|---|---|---|
+| `eval12/` | two rules that clash in the same words (`direct`) | 13 of 18 | 14 of 18 |
+| | a condition said in other words (`overlap`) | 18 of 18 | 4 of 18 |
+| `eval15/` | `direct`, `modified`, `property`, `status` | 18, 18, 18, 15 of 18 | 6, 0, 1, 0 of 18 |
+| `eval33/` | `chain`, `direct`, `sum` | 12, 10, 10 of 12 | 2, 0, 0 of 12 |
+
+- **The second model can do every step, and it raises no false alarm.**
+  292 of 300 runs finish. No version that should give no conflict gets one
+  that is not doubtful. But it finds 29 of the 162 planted conflicts,
+  where Qwen finds 147.
+- **Where the two are close.** Single specs in the Kiro format: two rules
+  that clash in the same words (14 and 13 of 18), the planted gaps of
+  `eval12/` (15 and 18 of 18), the planted unclear rules (20 of 36 each).
+- **Cause 1: the first step copies the sentence of a requirement, not its
+  scenario.** Its prompt says: "one scenario is one rule. Copy its text
+  word for word". The harbour project has the requirement "A run SHALL
+  sound the horn rarely." and under it the scenario "WHEN a call of
+  `sound_horn` succeeds in a run THEN `sound_horn` succeeds at most 12
+  times in that run". Qwen copies the scenario, in every rule of
+  `specs/`, `eval15/` and `eval33/` (30, 864 and 480). next-70b copies the
+  sentence: alone in 480 of 480 rules of `eval33/`; alone in 234 and in
+  front of the scenario in 475 of the 802 rules of `eval15/`. The 12 is
+  gone, and the eight translations of "rarely" are `<= 4`, `< 4` three
+  times, `< 3`, `< 2` twice and `= 0`: they do not agree, and the rule is
+  thrown out. Where a requirement has a title and no sentence (the
+  OpenSpec versions of `eval12/`) next-70b copies the scenario, in 273 of
+  277 rules.
+- **Cause 2: the translations use names that are not in the list of
+  symbols.** Such a translation cannot be read and has no vote. For "WHEN
+  the feeding time comes AND the feeder is empty, THE Tank Controller
+  SHALL alert the keeper" the list of next-70b has `keeper_alerted`; 6 of
+  its 8 translations write `alert_keeper`, one `alert` and one
+  `tank_controller_alerts_keeper`, and the rule is thrown out although the
+  eight mean the same. For the rule before it the list has no name at all
+  for "release a portion of food", and the eight make up six. Its list is
+  also shorter: 10.6 symbols for a run of `eval12/` where Qwen lists 13.6,
+  12.1 where 16.7 on `eval15/`.
+
+  | Translations with a name that is not in the list | Qwen | next-70b |
+  |---|---|---|
+  | `eval12/` | 2 of 4,464 | 872 of 4,448 (20%) |
+  | `eval15/` | 4 of 6,912 | 2,339 of 6,400 (37%) |
+  | `eval33/` | 6 of 3,840 | 92 of 3,817 (2%) |
+
+  Of the 79 rules of `eval12/` that are thrown out, 64 have such a name in
+  half or more of their answers; of the 314 of `eval15/`, 229. In
+  `eval33/` it is cause 1 that throws the 156 out.
+- **Cause 3, smaller: a state is listed as an event.** "WHEN a
+  performance is running THEN the system holds back all coats" names a
+  state with the word WHEN. next-70b lists `performance_running` as an
+  event, and the conflict with "WHEN a guest shows a token THEN the system
+  releases the coat" then needs two events in one moment, which the tool
+  marks as doubtful. Of its symbols 41% are events on `eval12/`, 55% on
+  `eval15/` and 58% on `eval33/`, where 24%, 26% and 30% of Qwen's. 15 of
+  the planted conflicts that it finds carry that mark, where 3 of Qwen's;
+  the 12 of `eval12/` and `eval15/` are all of this kind ("WHEN a league
+  match is on", "WHEN the telescope mirror is being cleaned").
+- **The question whether two rules clash as they are written (check 8)
+  costs one conflict.** In `order`, "WHEN an order is submitted AND
+  inventory is unavailable, THE Order System SHALL place the order on
+  backorder" against "THE Order System SHALL NOT place any order on
+  backorder" is found in 3 of 3 runs and marked "apart" by 8 of 8 answers
+  each time: the situation is shown as "FALSE: inventory_available (The
+  inventory for the ordered items is available.)", and the answers read it
+  as "inventory is unavailable, which is false here". Two more planted
+  conflicts carry the mark, in `eval15/`, and there it is right about the
+  texts it was given: "keep the air of the workshop clean" and "keep the
+  workshop quiet" are the sentences of cause 1.
+- **The 8 runs that stop**, all in `eval15/`: the first step leaves out
+  the last scenario or two of the document ("the read step did not keep
+  the scenario labels R8").
+- **One count is wrong by the way it is made.** A planted conflict of a
+  single spec is named by the position of its rules. In `auth_openspec`
+  next-70b lists 8 rules where the document has 5 scenarios (three
+  sentences of requirements are rules of their own), so the positions
+  shift. The planted conflict "at 5 failed attempts the account is locked"
+  against "an administrator's account is not locked" is there in 3 of 3
+  runs under other numbers, and is counted among the conflicts that nobody
+  planted. Matched by hand: 5 of 18 on `specs/` and 32 of 162 in all; 6
+  conflicts that nobody planted, where 9. In `eval12/` the positions are
+  the same for both models, and a change is matched by its labels.
+- **Qwen, run again with today's code**, is where it was: 69 of 72 on
+  `eval15/` (E21: 69 of 72 in its first three runs), 31 of 36 on `eval12/`
+  (E18, scored with today's checks: 34 of 36). Its 3 misses on `specs/`
+  are Kiro's second conflict of `order`, found in 3 of 3 runs and marked
+  doubtful because it rests on an assumed fact that the checks doubt. Its
+  10 conflicts that nobody planted are all in `eval12/`.
+
+**What it means.** The numbers of this project are those of the tool with
+Qwen. The prompts were written and tried with Qwen only, and what the
+second model does otherwise is in the first step: which line it copies as
+a rule, which names it lists, what it calls an event. Every later step
+works on that. Nothing was built or changed. Two things are not tried
+(experiments.md 9.25): to take the text of a rule from the parsed
+document, not from the model's copy; and to hold a translation to the
+names of the list. Either is a design step and needs a new set first.
+
+**Decision.** None to make: no rule was set. The four sets were
+development data before.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

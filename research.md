@@ -15,8 +15,9 @@ text is in the history, `git show e547286:research.md`.
 ## 1. The setting
 
 - **Models.** One local model does all the work: `Qwen/Qwen3.8-27B-FP8` on
-  vLLM, on 2 GPUs. Only the optional second reader (`--second-model`) uses a second
+  vLLM, on 2 GPUs. Only the optional second reader (`--second-base-url`) uses a second
   local model, `thelamapi/next-70b` (Llama architecture, 70B, run in 8 bits).
+  In one experiment, E44, that model does all the work in Qwen's place.
 - **Development specs** (`specs/`). The prompts were developed on three small
   specs: `order` (Kiro EARS, the blog's 2 conflicts), `auth_openspec` (a login
   spec in OpenSpec format, 2 conflicts planted by us) and `delete_property`
@@ -124,6 +125,7 @@ the prompts, so it can be scored again without a GPU.
 | E41 | `eval31/`, held-out: a finding is counted by the symbol sets that have it as it is shown, also in a project in parts (T64 to T66); each change twice with three symbol sets | 40 runs | with doubtful conflicts set aside: planted conflicts found 14 of 16 with the first symbol set, 12 of 16 with most of three, 16 of 16 with any; conflicts that nobody planted 0, 0 and 4. The rule is not met; the step was taken out |
 | E42 | `eval32/`, held-out: for a conflict of two rules that is found, the model is asked whether the two clash as they are written (T69); the same runs scored without and with the mark | 120 runs | with doubtful conflicts set aside: planted conflicts found 57 of 60 either way; conflicts that nobody planted 1 without, 0 with. The rule is met; the gain on this set is one case |
 | E43 | `eval33/`, held-out: the search tries the ends of a range, and the model is asked whether one count is a part of another (T70); the code before and the frozen code | 2 x 120 runs | with doubtful conflicts set aside: a range of calls that goes past a cap 0 of 20 before and 18 of 20 after; two counts that do not fit a budget together 0 and 14 of 20; chains 20 of 20 both times; changes that should give no conflict, with one, 0 of 60 both times. 40 doubtful conflicts more, and 58 requests for a change where 46 |
+| E44 | `specs/`, `eval12/`, `eval15/` and `eval33/`, all development data: a second main model, `thelamapi/next-70b`, does every step with nothing changed for it; Qwen with the same code next to it | 2 x 300 runs | with doubtful conflicts set aside: planted conflicts found 147 of 162 with Qwen and 29 of 162 with the second model (48 and 6 of the 54 in all 3 runs); versions that should give no conflict, with one, 1 and 0 of 72; planted gaps 36 and 22 of 36; planted unclear rules 20 of 36 each. Its first step copies the sentence of a requirement where Qwen copies the scenario, and its translations use names that are not in its list |
 
 The trials (T1 to T72; there is no T34) were run between these experiments,
 on data that had been seen. experiments.md names the trials behind each
@@ -140,8 +142,12 @@ E3).
 
 ## 3. What limits validity
 
-1. **One main model.** Every number is from `Qwen/Qwen3.8-27B-FP8`. No
-   second main model was run.
+1. **One main model.** Every number but those of E44 is from
+   `Qwen/Qwen3.8-27B-FP8`, and every prompt was written and tried with it.
+   A second model that does every step with nothing changed for it,
+   `thelamapi/next-70b`, finds 29 of 162 planted conflicts where Qwen finds
+   147 (E44). So the numbers are those of the tool with Qwen, not of the
+   method with any model. One second model was run, with 8-bit weights.
 2. **We wrote the specs that have a known answer, and planted the
    defects.** Eleven sets with 66 base specs (297 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs

@@ -879,7 +879,49 @@ cannot be built, for four reasons.
 
 ---
 
-## G. Not solved
+## G. The same tool with another model
+
+### 44. A second model does every step, and finds a fifth of what the first finds
+
+- **The problem.** Every number in this list is from one model, Qwen, and
+  every prompt was written and tried with it. Nobody knew what the tool
+  does with another model.
+- **What we did.** A second local model, `thelamapi/next-70b`, did all the
+  work in Qwen's place: the same code and the same prompts, with nothing
+  changed for it. Four of our sets, each version three times, and Qwen
+  with the same code next to it.
+- **The result.** The second model can do every step: 292 of 300 runs
+  finish. It gives no false alarm: none of 72 runs of a version that
+  should give no contradiction has one. But it finds 29 of the 162 planted
+  contradictions, where Qwen finds 147. Only on single specs with two
+  rules that clash in the same words are the two equal (14 and 13 of 18).
+- **Example, and why.** The loss is in the first step, where the model
+  lists the rules and the names.
+  1. A project has the requirement "A run SHALL sound the horn rarely" and
+     under it the scenario "WHEN a call of `sound_horn` succeeds in a run
+     THEN `sound_horn` succeeds at most 12 times in that run". The prompt
+     says to copy the scenario. Qwen does, in every rule. The second model
+     copies the sentence above it, in 480 of 480 rules of that set. The 12
+     is gone, and its eight translations of "rarely" say "at most 4",
+     "fewer than 2", "never".
+  2. For "... SHALL alert the keeper" it lists the name `keeper_alerted`,
+     and then writes `alert_keeper` in 6 of its 8 translations. A name
+     that is not in the list cannot be read, so the rule is thrown out
+     although the eight agree. One translation in five has such a name on
+     one set and more than one in three on another; with Qwen, 6 in
+     11,376.
+- **What it means.** The numbers are those of the tool with Qwen. An
+  instruction that one model follows to the letter ("copy its text word
+  for word") another model does not.
+- **Still open.** Nothing was changed. Two things could be tried, with a
+  new test set first: to take the text of a rule from the parsed document
+  and not from the model's copy, and to hold a translation to the names of
+  the list. And one second model was run, with 8-bit weights; a third may
+  behave otherwise (E44).
+
+---
+
+## H. Not solved
 
 What the tool still does not do is one list: section 9 of
 [experiments.md](experiments.md), each limit with an example and its size.
