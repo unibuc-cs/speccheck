@@ -7594,6 +7594,127 @@ and the second), whether one scenario is one rule (the third).
 step that a state named with WHEN is a state would be a design step with a
 new set; `eval34/` is used up by step 60.
 
+## E46 — Step 60 on `eval34/`: the first step holds to the document. The rule is not met (2026-12-03)
+
+**Question.** In E44 the second model lost most planted conflicts in the
+first step: it copies the sentence of a requirement where the prompt asks
+for the scenario, and its translations use names that it did not list.
+Step 60 takes the words of a labelled rule from the document, and reads a
+rule again that is not accepted and whose translations use such names
+(T73). Does the second model find more with it, and does Qwen lose
+nothing?
+
+**How.** The set, the runs and the rule were written before the build
+(commit 06ecdcb), and the design was frozen before the runs (77d0045).
+
+1. *The set.* `eval34/`: four OpenSpec projects with six changes each,
+   where every requirement has a sentence above its scenarios, and four
+   single specs in six versions each. New domains. Planted: 24 conflicts,
+   8 gaps, 8 unclear rules.
+2. *The runs.* Every version 3 times, with the code before the step and
+   with the frozen code. With Qwen, and with `next-70b` (a window of
+   16,384 tokens and a read limit of 8,192, as in E44).
+3. *The rule*, with doubtful findings set aside, counted by run. The step
+   stays if all three hold:
+   1. with `next-70b`, at least 15 more of the 72 planted conflicts are
+      found with the step than without;
+   2. with Qwen, at most 3 fewer of the 72 are found, at most 1 more of
+      the 24 runs of a clean version has a conflict, and no fewer runs
+      finish;
+   3. with `next-70b`, at most 2 more of the 24 runs of a clean version
+      have a conflict.
+
+Two GPUs of the queue: 42 minutes for each run of Qwen, 26 and 28 minutes
+for the second model.
+
+| | Qwen, before | Qwen, with the step | next-70b, before | next-70b, with the step |
+|---|---|---|---|---|
+| runs that finish | 144 of 144 | 144 of 144 | 144 of 144 | 144 of 144 |
+| planted conflicts found | 64 of 72 | 67 of 72 | 23 of 72 | 34 of 72 |
+| the 24 planted conflicts: found in all 3 runs / in some / in none | 20 / 2 / 2 | 21 / 2 / 1 | 6 / 3 / 15 | 9 / 6 / 9 |
+| planted conflicts found, the doubtful ones counted too | 70 of 72 | 71 of 72 | 33 of 72 | 50 of 72 |
+| planted gaps found | 23 of 24 | 24 of 24 | 14 of 24 | 21 of 24 |
+| planted unclear rules found | 10 of 24 | 14 of 24 | 12 of 24 | 14 of 24 |
+| runs of a clean version, with a conflict | 0 of 24 | 0 of 24 | 0 of 24 | 1 of 24 |
+| conflicts that nobody planted | 0 | 0 | 3 | 2 |
+| rules that are accepted | 937 of 948 | 935 of 948 | 738 of 948 | 848 of 948 |
+| rules that are read again | 0 | 0 | 149 | 282 |
+| requests for one run | 59 | 58 | 30 | 33 |
+
+The second model by kind of planted conflict, before and with the step:
+`direct` 15 and 19 of 24, `modified` 0 and 3 of 12, `overlap` 2 and 1,
+`property` 4 and 4, `status` 2 and 7.
+
+**The rule.**
+
+1. With `next-70b`, 11 more planted conflicts are found (34, where 23).
+   Asked: at least 15. **Not met.**
+2. With Qwen, 3 more are found (67, where 64), no run of a clean version
+   has a conflict, and every run finishes. Met.
+3. With `next-70b`, 1 more of the 24 runs of a clean version has a
+   conflict. Met.
+
+**Step 60 is taken out.**
+
+- **The step did what it was built for.** Before it, in the 72 runs on a
+  change, the second model's copy of a labelled rule is the scenario in
+  288 of 576 rules (often in an order of its own: "The system sharpens the
+  skates at once WHEN a skater hands in skates AND the grinder is free"),
+  the sentence above the scenario in 195, both in 16, and a sentence of
+  its own in 77 ("The system SHALL inform the boatman."). With the step
+  all 576 are the scenario. 282 rules are read again, where 149; 848 of
+  the 948 rules are accepted, where 738; 61 are thrown out, where 167.
+- **Example of a gain.** A change says "WHEN the farrier is shoeing the
+  horses THEN the system shows a notice at the yard gate and does not
+  assign any horse to riders", under the sentence "The system SHALL
+  announce the farrier." A spec that exists says "WHEN a rider books a
+  lesson AND a horse is free at that hour THEN the system assigns the
+  horse to the rider". Before the step the second model's rule is the
+  sentence, translated in one run as `farrier_at_work => notice_shown`: "does not
+  assign any horse" is gone, and the conflict is found in none of 3 runs.
+  With the step it is found in 3 of 3.
+- **Why 11 and not 15: the cause that the step does not touch.** With the
+  doubtful conflicts counted the gain is 17 (50, where 33). 16 of the 50
+  are found and set aside, 13 of them because they need two events in one
+  moment. "WHEN the lines of the ice are being painted THEN the system
+  shows a notice at the door and does not let any skater onto the ice"
+  against "WHEN a skater shows a ticket at the door AND the ice has room
+  THEN the system lets the skater onto the ice": with the step both rules
+  are translated rightly in 2 of 3 runs, the model lists
+  `lines_being_painted` as an event, and the conflict is set aside in
+  both. 54% of this model's symbols are events on this set (Qwen: 27%).
+  This is cause 3 of E44 and cause 1 of E45.
+- **22 of the 72 are not found at all. A rule that is accepted is not a
+  rule that is right.** In the third run of the same change, "WHEN a
+  skater shows a ticket at the door AND the ice has room THEN the system
+  lets the skater onto the ice" is accepted as `skater_shows_ticket =>
+  ice_has_room`.
+- **The one run of a clean version with a conflict** is of that kind too:
+  "WHEN a horse comes back from a ride THEN the system turns the horse out
+  into the paddock" is accepted as `is_ride_booked => is_horse_free`, and so
+  is in a conflict of three rules.
+- **For Qwen the step changes nothing.** All 576 labelled rules are the
+  scenario before the step, and no rule is read again, before it or with
+  it. 64 and 67 are what two runs of the same code differ by.
+
+**What it means.** The words of a rule and the names of a translation were
+two of the three causes of E44, and the step repairs both: 110 more rules
+are accepted, and 7 more of 24 planted gaps are found. The planted
+conflicts then meet the third cause, which is in the list of symbols and
+not in the rules. The gain is real and below what was set for it. The
+tool is used with Qwen, for which the step does nothing, so it would be
+code to read and to maintain for a model that nobody uses.
+
+**Taken out.** `formalize.py`, `logic.py` and the tests are as before the
+step. Its code is in commit `77d0045`, with which these tables can be made
+again. What stays of the step is `eval34/`, the result files, T73 and
+this entry. `eval34/` is development data now.
+
+**What would have to be different.** A state named with WHEN is listed as
+an event by both other models (E44, E45, and here). A step for that would
+be about the list of symbols or about the mark "two events in one moment",
+with `eval35/` first. Step 60 is not tried again in another form.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
@@ -7770,6 +7891,16 @@ first. What each step tried and gave is also in experiments.md, one row for each
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
+- [x] **Step 60 — the first step holds to the document**: **tried and
+      taken out.** `eval34/` first. Built for a second model, which copies
+      the sentence of a requirement where the prompt asks for the
+      scenario, and writes names in its translations that it did not list
+      (E44): the words of a labelled rule were taken from the document,
+      and a rule that is not accepted and has such names was read again.
+      The form was chosen on saved runs (T73). Held out on `eval34/`
+      (E46): **the rule is not met.** The second model finds 34 of 72
+      planted conflicts, where 23; the rule asked for 15 more. For Qwen
+      nothing changes. Its code is in commit 77d0045, not in the tool
 - [x] **Step 59 — arithmetic** (2.16): numbers that do not fit, where no
       rule says the opposite of another. `eval33/` first. The search for
       conflicts tries the two ends of a number that the conditions leave

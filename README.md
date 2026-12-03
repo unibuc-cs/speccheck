@@ -71,8 +71,8 @@ Where the project stands:
   authors give four reasons why one of its changes cannot be built, three
   of the four are found.
 - Every number is from one local model, Qwen, and the prompts were written
-  with it. A second local model that does every step, with nothing changed
-  for it, finds 29 of 162 planted conflicts where Qwen finds 147.
+  with it. Two other local models that do every step, with nothing changed
+  for them, find 29 and 90 of 162 planted conflicts where Qwen finds 147.
 
 What was tried to get there, what failed, and what the tool cannot do is in
 [experiments.md](experiments.md), one row for each idea.
@@ -366,7 +366,7 @@ what to look for in each of its files.
 | `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third), started directly on a machine with free GPUs, without the queue |
 | `specs/` | the three small specs the prompts were developed on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
 | `tests/` | 158 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |

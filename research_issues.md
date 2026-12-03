@@ -957,6 +957,39 @@ cannot be built, for four reasons.
   first step that a state named with WHEN is a state would be a design
   step, with a new test set first (E45).
 
+### 46. Holding the first step to the document (tried and dropped)
+
+- **The problem.** The second model lost most planted contradictions in
+  the first step (entry 44): it copied the wrong line as the rule, and its
+  translations used names that it had not listed.
+- **What we did.** Two repairs that do not depend on the model, tried
+  together on a new test set.
+  1. The words of a rule are taken from the document. Under "The system
+     SHALL announce the farrier." a scenario says "WHEN the farrier is
+     shoeing the horses THEN the system shows a notice at the yard gate
+     and does not assign any horse to riders". The rule gets the
+     scenario, whatever the model copied.
+  2. A rule that is thrown out because its translations use names that
+     are not in the list is read once more, so that the model can add the
+     name it lacks.
+- **The result.** Both repairs do what they were built for. With the
+  second model every rule has the words of its scenario, where half had;
+  848 of 948 rules get a translation that is kept, where 738. It finds 34 of the 72
+  planted contradictions, where 23, and 21 of the 24 planted gaps, where
+  14. One of 24 runs of a clean version has a contradiction, where none.
+  For Qwen nothing changes: it copied the scenario already, and none of
+  its rules is read again.
+- **Why it was dropped.** The rule written before the test asked for 15
+  more planted contradictions with the second model, and there are 11.
+  With the farrier the contradiction is now found in 3 of 3 runs, where in
+  none. But 16 others are found and set aside as doubtful, 13 of them for
+  the reason of entry 45: "WHEN the lines of the ice are being painted" is
+  listed as an event, and a contradiction that needs two events in one
+  moment is not reported.
+- **What it means.** A repair of the first step helps another model, and
+  the next cause stops it. The tool is used with Qwen, for which the
+  repair does nothing, so it is not kept (E46).
+
 ---
 
 ## H. Not solved

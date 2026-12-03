@@ -67,6 +67,7 @@ text is in the history, `git show e547286:research.md`.
   | `eval31/` | 20 changes on 4 more projects of the form of `eval28/`; each change is run with three symbol sets | 8 conflicts: 4 that are a chain of three rules, 4 between a rule and an example that says its item is held back; 12 changes of one example that should give no conflict | E41 |
   | `eval32/` | 24 changes on 4 more projects of the form of `eval28/`, among them an example with one more circumstance, "while the ramp is closed" | 12 conflicts: 4 that are a chain of three rules, 4 between a rule and an example that says its item is held back, 4 with a rule that says the opposite for one kind of run; 12 changes of one example that should give no conflict | E42 |
   | `eval33/` | 24 changes on 4 projects of that kind with numbers: a budget of steps, and a cap on one tool | 12 conflicts: 4 that are a chain of three rules, 4 where a range of calls goes past the cap, 4 where two counts fit the budget alone and not together; 12 changes that should give no conflict: a smaller range, a range of things that an answer lists, one more setting | E43 |
+  | `eval34/` | 24 changes on 4 OpenSpec projects in the form of `eval15/`, where every requirement has a sentence above its scenarios; and 4 single specs in 6 versions each, in the form of `eval12/` | 24 conflicts, 8 gaps, 8 unclear rules | E46 |
   | `mixed/` | 1 change on one larger project, 39 scenarios in four spec files; the change adds, rewrites, removes and renames at once | 3 conflicts, 3 gaps | E22 (not held-out: no design was tuned on it) |
   | `size/` | 4 versions of one spec of 30 requirements | 2 conflicts, 1 gap | E13 |
   | `size2/` | 4 versions of one spec of 100 requirements | 2 conflicts, 1 gap | E14 (not held-out: no design was tuned on it) |
@@ -129,6 +130,7 @@ the prompts, so it can be scored again without a GPU.
 | E43 | `eval33/`, held-out: the search tries the ends of a range, and the model is asked whether one count is a part of another (T70); the code before and the frozen code | 2 x 120 runs | with doubtful conflicts set aside: a range of calls that goes past a cap 0 of 20 before and 18 of 20 after; two counts that do not fit a budget together 0 and 14 of 20; chains 20 of 20 both times; changes that should give no conflict, with one, 0 of 60 both times. 40 doubtful conflicts more, and 58 requests for a change where 46 |
 | E44 | `specs/`, `eval12/`, `eval15/` and `eval33/`, all development data: a second main model, `thelamapi/next-70b`, does every step with nothing changed for it; Qwen with the same code next to it | 2 x 300 runs | with doubtful conflicts set aside: planted conflicts found 147 of 162 with Qwen and 29 of 162 with the second model (48 and 6 of the 54 in all 3 runs); versions that should give no conflict, with one, 1 and 0 of 72; planted gaps 36 and 22 of 36; planted unclear rules 20 of 36 each. Its first step copies the sentence of a requirement where Qwen copies the scenario, and its translations use names that are not in its list |
 | E45 | the four sets of E44: a third main model, `openai/gpt-oss-120b`, does every step with nothing changed for it; next to the runs of E44 | 300 runs | with doubtful conflicts set aside: planted conflicts found 90 of 162 (23 of the 54 in all 3 runs), where 147 and 29; with the doubtful ones counted 130, where 153 and 53; versions that should give no conflict, with one, 2 of 72; planted gaps 36 of 36; planted unclear rules 17 of 36. Its first step follows the prompt as Qwen's does. It lists a state said with WHEN as an event, so 40 planted conflicts are found and set aside; and 10 of 72 runs of `eval33/` stop, because a scenario with two demands comes back as two rules |
+| E46 | `eval34/`, held-out: the words of a labelled rule are taken from the document, and a rule whose translations use names that are not listed is read again (T73); the code before and the frozen code, with Qwen and with the second model | 4 x 144 runs | with doubtful conflicts set aside: with the second model planted conflicts found 23 of 72 before and 34 of 72 after, where the rule asked for 15 more; planted gaps 14 and 21 of 24; runs of a clean version with a conflict 0 and 1 of 24. With Qwen 64 and 67 of 72, and no rule is read again either way. The rule is not met, and the step is taken out |
 
 The trials (T1 to T73; there is no T34) were run between these experiments,
 on data that had been seen. experiments.md names the trials behind each
@@ -145,17 +147,22 @@ E3).
 
 ## 3. What limits validity
 
-1. **One main model.** Every number but those of E44 is from
+1. **One main model.** Every number but those of E44, E45 and E46 is from
    `Qwen/Qwen3.8-27B-FP8`, and every prompt was written and tried with it.
-   A second model that does every step with nothing changed for it,
-   `thelamapi/next-70b`, finds 29 of 162 planted conflicts where Qwen finds
-   147 (E44). So the numbers are those of the tool with Qwen, not of the
-   method with any model. One second model was run, with 8-bit weights.
+   Two other models did every step with nothing changed for them:
+   `thelamapi/next-70b` (with 8-bit weights) finds 29 of 162 planted
+   conflicts and `openai/gpt-oss-120b` (with 4-bit weights) 90, where Qwen
+   finds 147 (E44, E45). So the numbers are those of the tool with Qwen,
+   not of the method with any model. What differs is the first step: which
+   line is copied as a rule, and whether a state that is said with WHEN is
+   listed as a state. A step that takes the words of a rule from the
+   document gave the second model 34 of 72 where 23, less than was set for
+   it, and is not in the tool (E46).
 2. **We wrote the specs that have a known answer, and planted the
-   defects.** Eleven sets with 66 base specs (297 versions), eighteen specs
+   defects.** Twelve sets with 70 base specs (321 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs
-   with conditions that exclude each other (30 versions), twenty-five
-   OpenSpec projects with 139 changes, and fifty-five projects about an
+   with conditions that exclude each other (30 versions), twenty-nine
+   OpenSpec projects with 163 changes, and fifty-five projects about an
    assistant that calls tools with 227 changes.
 3. **Two real projects, and neither is a clean test.** For the 69 changes
    of the OpenSpec tool's own repository no answer is known: we read 20 of
