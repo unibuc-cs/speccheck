@@ -1,4 +1,4 @@
-"""make_eval.py: writes the evaluation sets eval/ to eval33/, size/, size2/ and mixed/. No LLM, no GPU.
+"""make_eval.py: writes the evaluation sets eval/ to eval34/, size/, size2/ and mixed/. No LLM, no GPU.
 
     python -m experiments.make_eval eval33     (only the sets named; all if none)
 
@@ -540,6 +540,24 @@ Two projects name the budget as a setting, with a rule for its value, so
 their `sum` is a conflict of three rules; two give the number in the rule.
 The four say a range in four ways ("for any n from 1 to 30", "k is between
 1 and 30", "for every b from 1 up to 30", "at least 1 and at most 30").
+
+eval34/ (written 2026-12-03, after E44. A second model that did every step
+in Qwen's place found a fifth of the planted conflicts. In its first step it
+copied the sentence of a requirement where the prompt asks for the scenario
+under it, and its translations used names that the step had not listed.
+Before the text of a labelled scenario is taken from the document, and before
+a translation is held to the listed names) has two halves, both of a shape
+that exists, in domains that no set and no prompt has:
+
+    four OpenSpec projects with six changes each, as in eval15/ (clean,
+    direct, property, status, modified, gap): every requirement has a
+    sentence of its own above its scenarios;
+    four single specs in six versions each, as in eval12/ (clean, direct,
+    overlap, ambiguity1, ambiguity2, gap), two in the Kiro format and two in
+    OpenSpec.
+
+It is run with each model, with the code before the step and with the frozen
+code. Planted: 24 conflicts, 8 gaps, 8 unclear rules.
 """
 
 import json
@@ -3109,10 +3127,113 @@ SPECS19 = {
         4, [1, 3]),
 }
 
+SPECS34 = {
+    "sauna": {
+        "format": "ears",
+        "intro": "As the attendant of a public sauna, I want the sauna controller to run the rooms, so that guests are safe.",
+        "rules": [
+            "WHEN a guest books a sauna room AND a room is free, THE Sauna Controller SHALL unlock the room for the guest.",
+            "WHEN a guest books a sauna room AND no room is free, THE Sauna Controller SHALL offer the guest the next free hour.",
+            "WHEN a guest presses the help button, THE Sauna Controller SHALL call the attendant.",
+            "WHEN the door of a room is left open for the third time in a day, THE Sauna Controller SHALL show a reminder on the door.",
+            "WHEN the humidity in a room is above 60 percent, THE Sauna Controller SHALL start the fan.",
+        ],
+        "variants": {
+            "direct": ({"add": "WHEN a guest presses the help button, THE Sauna Controller SHALL leave the attendant undisturbed."},
+                       {"conflicts": [[3, 6]]}),
+            "overlap": ({"add": "WHILE the rooms are being disinfected, THE Sauna Controller SHALL keep every room locked."},
+                        {"conflicts": [[1, 6]]}),
+            # boundary: at exactly 60 percent only, or from 60 percent on?
+            "ambiguity1": ({"replace": {5: "WHEN the humidity in a room is 60 percent, THE Sauna Controller SHALL start the fan."}},
+                           {"kind": "boundary", "ambiguous": [5]}),
+            # "only": must the room be unlocked when one is free, or is it merely not unlocked otherwise?
+            "ambiguity2": ({"replace": {1: "WHEN a guest books a sauna room, THE Sauna Controller SHALL unlock the room for the guest only if a room is free."}},
+                           {"kind": "only", "ambiguous": [1]}),
+            "gap": ({"remove": 2}, {"gaps": [1]}),
+        },
+        "covered": [1],
+    },
+    "chess": {
+        "format": "openspec",
+        "intro": "Players enter the tournaments of a chess club and report their results.",
+        "rules": [
+            ("Entry", "Place free", "WHEN a player enters a tournament AND a place is free THEN the system adds the player to the starting list"),
+            ("Entry", "Tournament full", "WHEN a player enters a tournament AND no place is free THEN the system puts the player on the reserve list"),
+            ("Results", "Result reported", "WHEN a player reports the result of a game THEN the system records the result and publishes it on the club board"),
+            ("Fair play", "Second late arrival", "WHEN a player arrives late for a game for the second time in a tournament THEN the system informs the arbiter"),
+            ("Clocks", "Long game", "WHEN a game has lasted more than 4 hours THEN the system asks the arbiter to adjourn the game"),
+        ],
+        "variants": {
+            "direct": ({"add": ("Privacy", "Result kept private", "WHEN a player reports the result of a game THEN the system keeps the result out of public view")},
+                       {"conflicts": [[3, 6]]}),
+            "overlap": ({"add": ("Pairings", "Pairings being drawn", "WHEN the arbiter is drawing the pairings THEN the system admits nobody to the starting list")},
+                        {"conflicts": [[1, 6]]}),
+            # scope: (more than 4 hours or a break is asked for) and both agree, or more than 4 hours or (asked and agreed)?
+            "ambiguity1": ({"replace": {5: ("Clocks", "Long game", "WHEN a game has lasted more than 4 hours or a player asks for a break and both players agree THEN the system asks the arbiter to adjourn the game")}},
+                           {"kind": "and/or", "ambiguous": [5]}),
+            # "if": is the result always recorded, or only when the opponent confirms it?
+            "ambiguity2": ({"replace": {3: ("Results", "Result reported", "WHEN a player reports the result of a game THEN the system records the result and publishes it on the club board if the opponent confirms it")}},
+                           {"kind": "if", "ambiguous": [3]}),
+            "gap": ({"remove": 2}, {"gaps": [1]}),
+        },
+        "covered": [1],
+    },
+    "windmill": {
+        "format": "ears",
+        "intro": "As the miller of a working windmill, I want the mill controller to run the sails and the stones, so that flour is ground safely.",
+        "rules": [
+            "WHEN a farmer delivers grain AND the grain is dry, THE Mill Controller SHALL pour the grain into the hopper.",
+            "WHEN a farmer delivers grain AND the grain is not dry, THE Mill Controller SHALL send the grain to the drying floor.",
+            "WHEN the wind rises above force 7, THE Mill Controller SHALL turn the sails out of the wind.",
+            "WHEN a millstone runs hot for the second time in a week, THE Mill Controller SHALL ask for the stone to be dressed.",
+            "WHEN the flour bin is more than 90 percent full, THE Mill Controller SHALL stop the stones.",
+        ],
+        "variants": {
+            "direct": ({"add": "WHEN the wind rises above force 7, THE Mill Controller SHALL keep the sails facing the wind."},
+                       {"conflicts": [[3, 6]]}),
+            "overlap": ({"add": "WHILE the hopper is being cleaned, THE Mill Controller SHALL keep all grain out of the hopper."},
+                        {"conflicts": [[1, 6]]}),
+            # boundary: at exactly 90 percent only, or from 90 percent on?
+            "ambiguity1": ({"replace": {5: "WHEN the flour bin is 90 percent full, THE Mill Controller SHALL stop the stones."}},
+                           {"kind": "boundary", "ambiguous": [5]}),
+            # "only": must dry grain be poured in, or is grain merely kept out when it is not dry?
+            "ambiguity2": ({"replace": {1: "WHEN a farmer delivers grain, THE Mill Controller SHALL pour the grain into the hopper only if the grain is dry."}},
+                           {"kind": "only", "ambiguous": [1]}),
+            "gap": ({"remove": 2}, {"gaps": [1]}),
+        },
+        "covered": [1],
+    },
+    "fishmarket": {
+        "format": "openspec",
+        "intro": "Fishers land their catch at a fish market, and buyers bid for it.",
+        "rules": [
+            ("Landing", "Catch passes", "WHEN a fisher lands a box of fish AND the box passes the freshness test THEN the system puts the box up for auction"),
+            ("Landing", "Catch fails", "WHEN a fisher lands a box of fish AND the box does not pass the freshness test THEN the system sends the box to the fishmeal plant"),
+            ("Auction", "Box sold", "WHEN a buyer wins the auction of a box THEN the system bills the buyer and releases the box to the buyer"),
+            ("Complaints", "Third complaint", "WHEN a buyer complains about a fisher for the third time in a year THEN the system informs the market board"),
+            ("Cooling", "Warm hall", "WHEN the temperature in the hall is above 4 degrees THEN the system switches the cooling on"),
+        ],
+        "variants": {
+            "direct": ({"add": ("Quarantine", "Box held", "WHEN a buyer wins the auction of a box THEN the system holds the box back in the hall")},
+                       {"conflicts": [[3, 6]]}),
+            "overlap": ({"add": ("Inspection", "Inspection day", "WHEN the food inspector is checking the hall THEN the system puts no box up for auction")},
+                        {"conflicts": [[1, 6]]}),
+            # scope: (above 4 degrees or doors open) and an auction runs, or above 4 degrees or (doors open and an auction runs)?
+            "ambiguity1": ({"replace": {5: ("Cooling", "Warm hall", "WHEN the temperature in the hall is above 4 degrees or the doors are open and an auction is running THEN the system switches the cooling on")}},
+                           {"kind": "and/or", "ambiguous": [5]}),
+            # "if": is the buyer always billed, or only a buyer with a cold van?
+            "ambiguity2": ({"replace": {3: ("Auction", "Box sold", "WHEN a buyer wins the auction of a box THEN the system bills the buyer and releases the box to the buyer if the buyer has a cold van")}},
+                           {"kind": "if", "ambiguous": [3]}),
+            "gap": ({"remove": 2}, {"gaps": [1]}),
+        },
+        "covered": [1],
+    },
+}
+
 SETS = {"eval": SPECS, "eval2": SPECS2, "eval3": SPECS3, "eval4": SPECS4, "eval5": SPECS5,
         "eval6": SPECS6, "eval7": SPECS7, "eval8": SPECS8, "eval9": SPECS9, "eval10": SPECS10,
         "eval12": SPECS12, "size": SPECS_SIZE, "size2": SPECS_SIZE2, "eval16": SPECS16, "eval17": SPECS17,
-        "eval18": SPECS18, "eval19": SPECS19}
+        "eval18": SPECS18, "eval19": SPECS19, "eval34": SPECS34}
 
 
 def _project13(capabilities: tuple, first, second, doors, pair, single, ban, notice, added, removal: dict) -> dict:
@@ -6067,11 +6188,151 @@ PROJECTS33 = {
          "setting": ("add-warp-length", "The new beams hold a longer warp.")}),
 }
 
+# eval34: the projects, in the shape of eval15 (_project15). Its single specs are SPECS34.
+PROJECTS34 = {
+    "stable": _project15(
+        (("lessons", "Riders book and take lessons at a riding school."),
+         ("yard", "Saddles, falls, the farrier, and notices.")),
+        ("Lesson with a free horse", "The system SHALL give a horse to the rider who books a lesson.", [
+            ("Horse free", "WHEN a rider books a lesson AND a horse is free at that hour THEN the system assigns the horse to the rider")]),
+        ("Lesson when all horses are taken", "The system SHALL offer another hour when no horse is free.", [
+            ("No horse free", "WHEN a rider books a lesson AND no horse is free at that hour THEN the system offers the rider the next free hour")]),
+        ("Return from a ride", "The system SHALL look after a horse that comes back.", [
+            ("Horse comes back", "WHEN a horse comes back from a ride THEN the system turns the horse out into the paddock")]),
+        ("Saddles", "The system SHALL lend saddles.", [
+            ("Saddle on the rack", "WHEN a rider asks for a saddle AND a saddle of the size is on the rack THEN the system hands the saddle to the rider"),
+            ("No saddle on the rack", "WHEN a rider asks for a saddle AND no saddle of the size is on the rack THEN the system orders a saddle from the saddler")]),
+        ("Falls", "The system SHALL act on falls.", [
+            ("Second fall", "WHEN a rider falls for the second time in a month THEN the system books a balance lesson for the rider")]),
+        (("Farrier day", "The system SHALL announce the farrier.", [
+            ("Farrier at work", "WHEN the farrier is shoeing the horses THEN the system shows a notice at the yard gate")]),
+         " and does not assign any horse to riders"),
+        ("Trail rides", "The system SHALL take bookings for trail rides.", [
+            ("Guide free", "WHEN a rider asks for a trail ride AND a guide is free THEN the system books the ride with the guide"),
+            ("No guide free", "WHEN a rider asks for a trail ride AND no guide is free THEN the system puts the rider on the trail list")]),
+        ("Rest after work", "The system SHALL let horses rest after work.", [
+            ("Horse stays in", "WHEN a horse comes back from a ride THEN the system keeps the horse in its box")]),
+        ("Beginners", "The system SHALL limit what beginners are given.", [
+            ("Too few lessons", "WHEN a rider has taken fewer than 5 lessons THEN the system does not hand any saddle to the rider")]),
+        ("Lame horses", "The system SHALL protect lame horses.", [
+            ("Horse is lame", "WHEN a horse is lame THEN the system does not turn the horse out into the paddock")]),
+        ("Pony parties", "The system SHALL take bookings for pony parties.", [
+            ("Pony free", "WHEN a parent asks for a pony party AND a pony is free on that day THEN the system books the party and informs the groom")]),
+        {"clean": ("add-trail-rides", "Riders asked for rides outside the arena."),
+         "direct": ("keep-horses-in-after-rides", "Two horses caught a chill in the paddock after work."),
+         "property": ("no-saddles-for-beginners", "Beginners took saddles that did not fit."),
+         "status": ("lame-horses-stay-in", "A lame horse was turned out and got worse."),
+         "modified": ("no-lessons-during-farrier", "Lessons were booked on horses that were being shod."),
+         "gap": ("add-pony-parties", "Parents asked for birthday parties with ponies.")}),
+    "rink": _project15(
+        (("ice", "Skaters come to a public ice rink and skate."),
+         ("hall", "Sharpening, late returns, parties, and notices.")),
+        ("Entry with room on the ice", "The system SHALL let a skater in when the ice has room.", [
+            ("Room on the ice", "WHEN a skater shows a ticket at the door AND the ice has room THEN the system lets the skater onto the ice")]),
+        ("Entry when the ice is full", "The system SHALL give a later time when the ice is full.", [
+            ("Ice full", "WHEN a skater shows a ticket at the door AND the ice has no room THEN the system gives the skater a later time slot")]),
+        ("Resurfacing", "The system SHALL keep the ice smooth.", [
+            ("Session ends", "WHEN a skating session ends THEN the system sends the ice machine onto the ice")]),
+        ("Sharpening", "The system SHALL sharpen skates.", [
+            ("Grinder free", "WHEN a skater hands in skates AND the grinder is free THEN the system sharpens the skates at once"),
+            ("Grinder busy", "WHEN a skater hands in skates AND the grinder is not free THEN the system gives the skater a collection time")]),
+        ("Late returns", "The system SHALL act on late returns.", [
+            ("Second late return", "WHEN a skater returns hired skates late for the second time THEN the system asks the skater for a deposit")]),
+        (("Line painting", "The system SHALL announce the painting of the lines.", [
+            ("Lines being painted", "WHEN the lines of the ice are being painted THEN the system shows a notice at the door")]),
+         " and does not let any skater onto the ice"),
+        ("Birthday tables", "The system SHALL take bookings for birthday tables.", [
+            ("Table free", "WHEN a parent asks for a birthday table AND a table is free THEN the system reserves the table for the parent"),
+            ("No table free", "WHEN a parent asks for a birthday table AND no table is free THEN the system proposes another day to the parent")]),
+        ("Machine rest", "The system SHALL spare the ice machine.", [
+            ("Machine stays in", "WHEN a skating session ends THEN the system leaves the ice machine in its garage")]),
+        ("Worn blades", "The system SHALL protect the grinder.", [
+            ("Blades too thin", "WHEN the blades of a pair of skates are thinner than 2 millimetres THEN the system does not sharpen the skates")]),
+        ("School sessions", "The system SHALL treat the sessions of school classes apart.", [
+            ("School session", "WHEN a skating session is held for a school class THEN the system does not send the ice machine onto the ice")]),
+        ("Club hours", "The system SHALL take bookings for club hours.", [
+            ("Hour free", "WHEN a club asks for a club hour AND the hour is free THEN the system reserves the hour and informs the ice master")]),
+        {"clean": ("add-birthday-tables", "Parents asked for a place to sit at birthday parties."),
+         "direct": ("spare-the-ice-machine", "The ice machine broke down twice this winter."),
+         "property": ("no-grinding-of-worn-blades", "A blade snapped on the grinder."),
+         "status": ("no-resurfacing-after-school-sessions", "School classes follow each other without a break."),
+         "modified": ("no-entry-during-line-painting", "Skaters walked through wet paint."),
+         "gap": ("add-club-hours", "The figure skating club asked for hours of its own.")}),
+    "hostel": _project15(
+        (("rooms", "Guests check in at a hostel and get a bed."),
+         ("house", "Bicycles, noise, packed lunches, and notices.")),
+        ("Check-in with a free bed", "The system SHALL give a bed to the guest who checks in.", [
+            ("Bed free", "WHEN a guest checks in AND a bed is free THEN the system gives the guest a bed card")]),
+        ("Check-in when the hostel is full", "The system SHALL find another place when the hostel is full.", [
+            ("No bed free", "WHEN a guest checks in AND no bed is free THEN the system books the guest into the partner hostel")]),
+        ("Departure", "The system SHALL close a stay.", [
+            ("Guest checks out", "WHEN a guest checks out THEN the system sends the bed linen of the guest to the wash")]),
+        ("Bicycles", "The system SHALL lend bicycles.", [
+            ("Bicycle in the shed", "WHEN a guest asks for a bicycle AND a bicycle is in the shed THEN the system gives the guest the key of a bicycle"),
+            ("No bicycle in the shed", "WHEN a guest asks for a bicycle AND no bicycle is in the shed THEN the system puts the guest on the bicycle list")]),
+        ("Noise", "The system SHALL act on noise at night.", [
+            ("Second noise report", "WHEN a guest is reported for noise for the second time THEN the system informs the warden")]),
+        (("Fire drill", "The system SHALL announce fire drills.", [
+            ("Drill running", "WHEN a fire drill is running THEN the system shows a notice at the reception")]),
+         " and does not give any guest a bed card"),
+        ("Packed lunches", "The system SHALL take orders for packed lunches.", [
+            ("List open", "WHEN a guest orders a packed lunch AND the kitchen list is open THEN the system adds the lunch to the kitchen list"),
+            ("List closed", "WHEN a guest orders a packed lunch AND the kitchen list is not open THEN the system gives the guest a voucher for the village shop")]),
+        ("Linen saving", "The system SHALL save washing.", [
+            ("Linen stays", "WHEN a guest checks out THEN the system leaves the bed linen of the guest on the bed")]),
+        ("Short stays", "The system SHALL lend bicycles to longer stays only.", [
+            ("Stay too short", "WHEN a guest stays for fewer than 2 nights THEN the system does not give the guest the key of any bicycle")]),
+        ("Group bookings", "The system SHALL treat the guests of a group apart.", [
+            ("Guest of a group", "WHEN a guest belongs to a group booking THEN the system does not send the bed linen of the guest to the wash")]),
+        ("School classes", "The system SHALL take bookings from schools.", [
+            ("Floor free", "WHEN a teacher asks for a floor for a class AND a floor is free THEN the system reserves the floor and informs the warden")]),
+        {"clean": ("add-packed-lunches", "Hikers asked for lunches to take along."),
+         "direct": ("leave-linen-on-the-beds", "The washing bill doubled."),
+         "property": ("bicycles-for-longer-stays", "One-night guests left with the bicycles."),
+         "status": ("group-linen-collected-at-the-end", "The linen of a group is collected when the group leaves."),
+         "modified": ("no-check-in-during-fire-drills", "New guests were sent to rooms during a drill."),
+         "gap": ("add-school-classes", "Schools asked for whole floors.")}),
+    "rowing": _project15(
+        (("boats", "Members of a rowing club take boats out on the river."),
+         ("clubhouse", "Oars, capsizes, rowing machines, and notices.")),
+        ("Outing with a free boat", "The system SHALL give a boat to the crew that asks for one.", [
+            ("Boat free", "WHEN a crew asks for a boat AND a boat of the class is free THEN the system signs the boat out to the crew")]),
+        ("Outing when no boat is free", "The system SHALL let crews wait for a boat.", [
+            ("No boat free", "WHEN a crew asks for a boat AND no boat of the class is free THEN the system puts the crew on the boat list")]),
+        ("Return", "The system SHALL look after a boat that comes back.", [
+            ("Boat comes back", "WHEN a boat comes back to the landing stage THEN the system asks the crew to wash the boat")]),
+        ("Oars", "The system SHALL hand out oars.", [
+            ("Oars on the rack", "WHEN a crew asks for oars AND a set of oars is on the rack THEN the system hands a set of oars to the crew"),
+            ("No oars on the rack", "WHEN a crew asks for oars AND no set of oars is on the rack THEN the system informs the boatman")]),
+        ("Capsizes", "The system SHALL act on capsizes.", [
+            ("Second capsize", "WHEN a crew capsizes for the second time in a season THEN the system books a safety course for the crew")]),
+        (("High water", "The system SHALL announce high water.", [
+            ("River in flood", "WHEN the river is in flood THEN the system shows a red flag on the club screen")]),
+         " and does not sign any boat out to crews"),
+        ("Rowing machines", "The system SHALL take bookings for the rowing machines.", [
+            ("Machine free", "WHEN a member asks for a rowing machine AND a machine is free THEN the system reserves the machine for the member"),
+            ("No machine free", "WHEN a member asks for a rowing machine AND no machine is free THEN the system offers the member the next free hour")]),
+        ("Water saving", "The system SHALL save water in summer.", [
+            ("No washing", "WHEN a boat comes back to the landing stage THEN the system tells the crew to put the boat away unwashed")]),
+        ("Young crews", "The system SHALL keep young crews off the water without a coach.", [
+            ("Crew too young", "WHEN the youngest member of a crew is younger than 12 years THEN the system does not hand any set of oars to the crew")]),
+        ("Training boats", "The system SHALL treat the training boats apart.", [
+            ("Training boat", "WHEN a boat is a training boat THEN the system does not ask the crew to wash the boat")]),
+        ("Regatta entries", "The system SHALL take entries for the club regatta.", [
+            ("Lane free", "WHEN a crew enters the club regatta AND a lane is free in its race THEN the system gives the crew a lane and prints the start number")]),
+        {"clean": ("add-rowing-machines", "Members asked to train indoors in winter."),
+         "direct": ("no-washing-in-summer", "The water bill of the club tripled in July."),
+         "property": ("no-oars-for-young-crews", "A crew of children went out without a coach."),
+         "status": ("training-boats-are-not-washed", "The training boats go out again within minutes."),
+         "modified": ("no-outings-in-flood", "A crew went out in flood water."),
+         "gap": ("add-regatta-entries", "The club holds its first regatta.")}),
+}
+
 PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14, "eval15": PROJECTS15,
                 "mixed": PROJECTS_MIXED, "eval20": PROJECTS20, "eval21": PROJECTS21, "eval22": PROJECTS22,
                 "eval23": PROJECTS23, "eval24": PROJECTS24, "eval25": PROJECTS25,
                 "eval26": PROJECTS26, "eval27": PROJECTS27, "eval28": PROJECTS28, "eval29": PROJECTS29, "eval30": PROJECTS30,
-                "eval31": PROJECTS31, "eval32": PROJECTS32, "eval33": PROJECTS33,
+                "eval31": PROJECTS31, "eval32": PROJECTS32, "eval33": PROJECTS33, "eval34": PROJECTS34,
                 "change_dev": as_projects({**SPECS9, **SPECS10})}
 
 
@@ -6184,7 +6445,8 @@ def main() -> None:
         if folder_name in PROJECT_SETS:
             root = Path("experiments/sets") / folder_name
             print(f"wrote {write_projects(root, PROJECT_SETS[folder_name])} projects to {root}/")
-            continue
+            if folder_name not in SETS:  # eval34 has projects and single specs
+                continue
         specs = SETS[folder_name]
         root = Path("experiments/sets") / folder_name
         for name, spec in specs.items():

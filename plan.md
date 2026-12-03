@@ -51,7 +51,76 @@ Each document has one job, and a fact is told in one of them:
    the run, and the tables, are in research_log.md under E44). Two things
    could follow, each a design step with a new set first: to take the text
    of a rule from the parsed document, and to hold a translation to the
-   names of the list. Neither is agreed.
+   names of the list. Both are item 3 now.
+
+2. **A third main model** (experiment E45; the user, 2026-12-03: "I want
+   to do 1 and 2"; written on 2026-12-03, before the run). Is the second
+   model the exception, or does the tool fit only Qwen?
+
+   1. *The model.* `openai/gpt-oss-120b`, of a third family, with 4-bit
+      weights as its makers publish them (61 GiB). It is the strongest
+      model in the cluster's cache that fits one GPU; the strongest open
+      models of today need several hundred GiB.
+   2. *Nothing is tuned for it.* The code and the prompts are those of E44
+      (commit `a3aae57`). Its window is 32,768 tokens, as Qwen's. One thing
+      is different and cannot be switched off: this model always reasons
+      before it answers, and the reasoning counts against the token limit
+      of a request. It runs at its own default length of reasoning; the
+      tool sends no setting for it. An answer that is cut off by the limit
+      is dropped, as the tool drops it, and how many were cut is counted.
+      If a first trial on `specs/` loses more than one answer in ten that
+      way, the token limits are doubled in the copy of the code that the
+      run is made from, and that is said (for the second model the read
+      limit was lowered in the same way).
+   3. *The sets and the counts* are those of E44: `specs/`, `eval12/`,
+      `eval15/` and `eval33/`, every version 3 times; planted conflicts,
+      gaps and unclear rules by run and by planted defect, with doubtful
+      findings set aside. It stands next to the runs of Qwen and of
+      `next-70b` in E44.
+   4. *No rule to keep or drop*: nothing is built.
+
+3. **Step 60: the first step holds to the document** (written on
+   2026-12-03, before the build; test set `eval34/`). In E44 the second
+   model lost most of the planted conflicts in the first step. Two things
+   are tried, so that the tool depends less on the model:
+
+   1. *The text of a rule comes from the document.* In a change check
+      every scenario has a label ("#### Scenario R4: ..."), and the first
+      step returns the label as the id of the rule. The text of that rule
+      is then the lines of the scenario as the document has them, not the
+      model's copy. Example: under "A run SHALL sound the horn rarely" the
+      scenario R3 says "at most 12 times"; the rule R3 gets the scenario,
+      whatever the model copied.
+   2. *A translation holds to the listed names.* For "... SHALL alert the
+      keeper" the list has `keeper_alerted`, and 6 of 8 translations of
+      the second model write `alert_keeper`. The form is chosen on the
+      saved runs of E44, which are development data: either the rule is
+      translated once more and told which of its names are not in the
+      list, or it is read again for a missing symbol as a rule that
+      demands nothing is today (5.1). A half that gains nothing on those
+      runs is not built.
+
+   *The set.* `eval34/`: four OpenSpec projects with six changes each, in
+   the shape of `eval15/` (every requirement has a sentence above its
+   scenarios), and four single specs in six versions each, in the shape of
+   `eval12/`. New domains. Planted: 24 conflicts, 8 gaps, 8 unclear rules.
+
+   *The runs.* Every version 3 times, with the code before the step and
+   with the frozen code, with Qwen and with `next-70b`. If E45 shows that
+   the third model can do every step, also with it: the step was never
+   tried on that model.
+
+   *The rule*, with doubtful findings set aside, counted by run, a run
+   that does not finish counted as one that finds nothing (as in E44).
+   The step stays if all three hold:
+   1. with `next-70b`, at least 15 more of the 72 planted conflicts are
+      found with the step than without;
+   2. with Qwen, at most 3 fewer of the 72 are found, at most 1 more of
+      the 24 runs of a clean version has a conflict, and no fewer runs
+      finish;
+   3. with `next-70b`, at most 2 more of the 24 runs of a clean version
+      have a conflict.
+   The third model is reported and decides nothing.
 
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
@@ -60,9 +129,9 @@ Every attempt gets a row there, also one that fails.
 
 How a step is made:
 
-1. A new test set is written and committed first (`eval34/` is the next
-   one), with the rule that decides whether the step stays. No example of a
-   test set goes into a prompt.
+1. A new test set is written and committed first (`eval34/` is written,
+   for step 60; the next one is `eval35/`), with the rule that decides
+   whether the step stays. No example of a test set goes into a prompt.
 2. The design is tried on saved runs, then frozen.
 3. The frozen design is run on the new set. A step that misses its rule is
    taken out of the code, not kept as an option.
