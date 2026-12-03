@@ -144,6 +144,18 @@ cd ~/speccheck && sbatch --time=04:00:00 --export=ALL,MAX_MODEL_LEN=16384 serve_
 python -m speccheck path/to/spec.md --base-url http://localhost:18201/v1
 ```
 
+A third model, `openai/gpt-oss-120b`, did every step in experiment E45. It
+has a server script of its own (port 18202), and `serve_direct.sh` can
+start it outside the queue. Nothing in the code changes for it:
+
+```
+cd ~/speccheck && sbatch --time=04:00:00 serve_third.sbatch                        # on the cluster
+ssh -N -L 18202:hpc-nodegpu01:18202 <user>@hpc-ctrl01.acc-ub.local
+python -m speccheck path/to/spec.md --base-url http://localhost:18202/v1
+
+MODEL=openai/gpt-oss-120b GPU_MEMORY=0.92 GPUS=0,1 nohup bash serve_direct.sh > serve_direct.log 2>&1 &    # without a queue
+```
+
 ## 8. Run an evaluation
 
 A set is a folder with one sub-folder for each spec, and the expected

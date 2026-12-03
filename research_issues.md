@@ -916,8 +916,46 @@ cannot be built, for four reasons.
 - **Still open.** Nothing was changed. Two things could be tried, with a
   new test set first: to take the text of a rule from the parsed document
   and not from the model's copy, and to hold a translation to the names of
-  the list. And one second model was run, with 8-bit weights; a third may
-  behave otherwise (E44).
+  the list (both were tried next: entry 46). And one second model was
+  run, with 8-bit weights; a third behaves otherwise (entry 45) (E44).
+
+### 45. A third model follows the instructions, and still finds less: the word WHEN
+
+- **The problem.** After the second model nobody knew whether it was the
+  exception, or whether the tool works only with Qwen.
+- **What we did.** A third local model of another family,
+  `openai/gpt-oss-120b`, did all the work on the same four sets, again
+  with nothing changed for it.
+- **The result.** It does what the first step asks, as Qwen does: it
+  copies the scenario and not the sentence above it, and its translations
+  keep to the names it listed (2 of 14,685 do not). It finds 90 of the 162
+  planted contradictions, where Qwen finds 147 and the second model 29.
+  2 of 72 runs of a version that should give no contradiction have one.
+- **Example, and why.** "WHEN an air show is taking place THEN the system
+  shows the programme at the clubhouse and does not clear any pilot for
+  launch" against "WHEN a pilot asks for a launch AND the winch is free
+  THEN the system clears the pilot for launch".
+  1. Both models translate the two rules in the same way.
+  2. Qwen lists "an air show is taking place" as a state, something that
+     lasts. The third model lists it as an event, something that happens
+     at one moment: the sentence says WHEN.
+  3. The contradiction then needs two events at the same moment, the air
+     show and the pilot asking. The tool cannot know that two events
+     happen together, so it sets such a finding aside as doubtful.
+
+  40 planted contradictions are found and set aside in this way; with them
+  the third model has 130 of 162, where Qwen has 153. A second cause: the
+  scenario "... THEN `weigh_container` succeeds k times AND
+  `lift_container` succeeds k times" comes back as two rules, one for each
+  demand. The check of a change needs every scenario once, so 10 of 72
+  runs of one set stop.
+- **What it means.** The tool does not fit only Qwen. But 147, 90 and 29
+  of 162 are three different tools to a user, and each time the first step
+  decides: which line is copied as a rule, whether "an air show is taking
+  place" is a state, whether one scenario is one rule.
+- **Still open.** Nothing was changed for the third model. To tell the
+  first step that a state named with WHEN is a state would be a design
+  step, with a new test set first (E45).
 
 ---
 

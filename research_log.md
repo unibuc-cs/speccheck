@@ -7367,6 +7367,233 @@ development data before.
 
 ---
 
+## T73 — Development: step 60 on saved runs. Where the words of a rule come from, and a name that is not listed (2026-12-03)
+
+**Question.** In E44 the second model lost most planted conflicts in the
+first step: it copies the sentence of a requirement where the prompt asks
+for the scenario, and its translations use names that it did not list.
+Step 60 (plan.md, section 2) takes the words of a labelled rule from the
+document, and holds a translation to the listed names in one of two forms.
+Two things were looked at on saved runs before the build: what the first
+half does to Qwen's rules, and which form of the second half helps.
+
+**1. The words of a scenario, next to Qwen's copies.** The saved runs of
+Qwen on every set with changes (71 result files) hold 30,362 rules that
+carry the label of a scenario. Compared are the letters and digits of
+Qwen's copy and of the lines that the document has under the header.
+
+| Where the scenario ends | The same | Qwen's copy is shorter | Qwen's copy is longer | Other |
+|---|---|---|---|---|
+| at the next header | 30,164 | 180 | 0 | 18 |
+| at the first empty line | 30,258 | 5 | 87 | 12 |
+| at the next header, or before a paragraph of its own after an empty line | 30,307 | 5 | 38 | 12 |
+
+- Every difference is in the real projects. In our own sets the copy is
+  the lines, in every rule.
+- *At the next header* takes in a sentence that stands after the scenario
+  and is about something else: after "... AND validation tools SHALL flag
+  duplicate headers as errors" comes a new paragraph, "Requirement headers
+  SHALL serve as unique identifiers ...", with no header of its own. Qwen
+  leaves it out, rightly.
+- *At the first empty line* cuts a scenario that has two WHEN and THEN
+  groups with an empty line between them (49 of the 87).
+- The third way is built. Of its 38 longer copies, 30 are a template in a
+  code block after "SHALL explicitly describe each change:", which the
+  step now leaves out.
+- The marks: Qwen writes a scenario without the list marks and the bold,
+  and without the code marks in 15,172 rules where the document has them
+  (it keeps them in 3,924). The step writes it that way: 25,687 of
+  the 30,362 rules are the same to the letter.
+
+**2. The second model, from the read step of its 292 saved runs (E44).**
+The symbols and the rules are those that the saved run has. A rule whose
+words change is translated again, 8 times, and judged. A rule that is then
+not accepted, and of whose translations half or more use a name that is
+not in the list, is tried in two forms: *told* (translated once more, with
+one more paragraph that names the names that are not in the list), and
+*read again* (the second read of step 3, which adds symbols, and then
+translated with the longer list). Script: `.scratch/try60.py`.
+
+| | `specs/` | `eval12/` | `eval15/` | `eval33/` | all |
+|---|---|---|---|---|---|
+| rules | 69 | 556 | 802 | 480 | 1,907 |
+| accepted, as saved | 57 | 444 | 449 | 268 | 1,218 |
+| the document's words are not the model's copy | 15 | 0 | 730 | 480 | 1,225 |
+| accepted with the document's words | 55 | 444 | 411 | 349 | 1,259 |
+| not accepted, with a name that is not listed | 5 | 67 | 315 | 31 | 418 |
+| of these, accepted when told | 2 | 8 | 36 | 12 | 58 |
+| of these, accepted when read again | 3 | 49 | 232 | 17 | 301 |
+| not accepted for another reason | 9 | 45 | 76 | 100 | 230 |
+
+- **Example.** "WHEN the feeding time comes AND the feeder is empty, THE
+  Tank Controller SHALL alert the keeper." The list of that run has no
+  symbol for the alert, and the eight translations write `alert`,
+  `alert_keeper` and `tank_controller_alerts_keeper`. Told that these are
+  not in the list, the model writes such names again, and the rule stays
+  rejected. Read again, it adds `keeper_alerted`, and the rule is accepted
+  as `(and feeding_time feeder_empty) => keeper_alerted`.
+- **Telling does not help because there is nothing to hold to.** 3,026 of
+  the 3,340 translations that were told have such a name again. The name
+  is missing from the list; in most rules it is not a listed name written
+  another way.
+- **With the document's words fewer rules of `eval15/` are accepted at
+  first** (411 where 449). The model made its list for the sentences it
+  copied, so what the scenario says has no symbol. The second read then
+  adds it (232 of 315).
+- **Accepted is not right.** "... THEN the system offers the pilot another
+  glider" was accepted after the second read as `... =>
+  pilot_asks_for_another_glider`. This trial counts rules; it does not run
+  the facts, the questions or the checks. What the step finds, and what it
+  costs in false alarms, is for `eval34/` to say.
+
+**Chosen:** the second read, for a rule that is not accepted. Both halves
+are built and frozen (commit `77d0045`).
+
+**A bug of the script, not of the tool.** Its first two starts ended
+after four seconds with no error text. The client library asks Windows
+for its version at the first request of a process, and 16 threads doing
+that at once end the process. In the tool the first request of a run is
+the single read request, so this does not happen there.
+
+## E45 — A third main model: `openai/gpt-oss-120b` does every step (2026-12-03)
+
+**Question.** In E44 a second model, with nothing changed for it, found a
+fifth of what Qwen finds. Is that model the exception, or does the tool fit
+only Qwen? (The user, 2026-12-03: "I want to do 1 and 2". The plan was
+written before the run: commit 06ecdcb, and the "How" below.)
+
+**How.**
+
+1. *The model.* `openai/gpt-oss-120b`, of a third family, with 4-bit
+   weights as its makers publish them (61 GiB). It is the strongest model
+   in the cluster's cache that fits one GPU; the strongest open models of
+   today need several hundred GiB.
+2. *Nothing is tuned for it.* The code and the prompts are those of E44.
+   Its window is 32,768 tokens, as Qwen's. One thing is different and
+   cannot be switched off: this model always reasons before it answers,
+   and the reasoning counts against the token limit of a request. The tool
+   sends no setting for it, so it reasons at its own default length (a
+   default of the server changed nothing in a trial: 8 answers took 1,882
+   tokens with the default "low", 960 with "low" in the request). An
+   answer that is cut off by the limit is dropped, as the tool drops it.
+   The plan said: if a first trial on `specs/` loses more than one answer
+   in ten that way, the token limits are doubled. It lost none of 504, so
+   they stayed; in all runs 3 of 15,192 translations were dropped.
+3. *The sets and the counts* are those of E44: `specs/`, `eval12/`,
+   `eval15/` and `eval33/`, every version 3 times; doubtful findings set
+   aside; a run that does not finish counts as one that finds nothing. The
+   columns of Qwen and of `next-70b` are the runs of E44.
+4. *No rule to keep or drop*: nothing is built.
+
+Two GPUs outside the queue. The 300 runs took 2 hours and 17 minutes; a
+run writes 65,000 to 125,000 tokens, where Qwen writes 20,000 to 31,000.
+
+| | Qwen | next-70b | gpt-oss-120b |
+|---|---|---|---|
+| runs that finish | 300 of 300 | 292 of 300 | 290 of 300 |
+| planted conflicts found, `specs/` | 15 of 18 | 2 of 18 (5 by hand) | 6 of 18 (9 by hand, see below) |
+| ... `eval12/` | 31 of 36 | 18 of 36 | 23 of 36 |
+| ... `eval15/` | 69 of 72 | 7 of 72 | 36 of 72 |
+| ... `eval33/` | 32 of 36 | 2 of 36 | 25 of 36 |
+| ... the four sets | 147 of 162 | 29 of 162 | 90 of 162 |
+| the 54 planted conflicts: found in all 3 runs / in some / in none | 48 / 3 / 3 | 6 / 8 / 40 | 23 / 14 / 17 |
+| planted conflicts found, the doubtful ones counted too | 153 of 162 | 53 of 162 | 130 of 162 |
+| planted gaps found, `eval12/` and `eval15/` | 36 of 36 | 22 of 36 | 36 of 36 |
+| planted unclear rules found, `eval12/` | 20 of 36 | 20 of 36 | 17 of 36 |
+| versions that should give no conflict, with one | 1 of 72 | 0 of 72 | 2 of 72 |
+| conflicts that nobody planted | 10 | 9 | 12 |
+| rules whose translations are thrown out | 5 of 1,962 | 559 of 1,907 | 9 of 1,899 |
+| requests for one run, `eval12/`, `eval15/`, `eval33/` | 40, 73, 58 | 23, 32, 29 | 43, 61, 71 |
+
+By kind of planted conflict, by run:
+
+| Set | Kind | Qwen | next-70b | gpt-oss-120b |
+|---|---|---|---|---|
+| `eval12/` | two rules that clash in the same words (`direct`) | 13 of 18 | 14 of 18 | 14 of 18 |
+| | a condition said in other words (`overlap`) | 18 of 18 | 4 of 18 | 9 of 18 |
+| `eval15/` | `direct`, `modified`, `property`, `status` | 18, 18, 18, 15 of 18 | 6, 0, 1, 0 of 18 | 18, 3, 9, 6 of 18 |
+| `eval33/` | `chain`, `direct`, `sum` | 12, 10, 10 of 12 | 2, 0, 0 of 12 | 12, 11, 2 of 12 |
+
+- **The second model is the exception in the first step.** The third
+  model does what the prompt of the first step asks, as Qwen does. It
+  copies the scenario and not the sentence above it: in 848 of the 864
+  rules of `eval15/` and in 407 of 414 of `eval33/` (Qwen in all of them;
+  `next-70b` in 93 of 802 and in none of 480). Its translations hold to
+  the names it listed: on `eval12/`, `eval15/` and `eval33/`, 2 of 14,685
+  have a name that is not in the list (Qwen 12 of 15,216; `next-70b` 3,303
+  of 14,665). Its list is as long as Qwen's (16.6 symbols for a run of
+  `eval15/`, where 16.7 and 12.1). 9 of its 1,899 rules are thrown out.
+- **It finds less than Qwen all the same: 90 of 162, where 147.** With the
+  doubtful conflicts counted, 130 where 153. Most of the difference is one
+  decision of the first step.
+- **Cause 1: a state is listed as an event.** "WHEN an air show is taking
+  place THEN the system shows the programme at the clubhouse and does not
+  clear any pilot for launch" against "WHEN a pilot asks for a launch AND
+  the winch is free THEN the system clears the pilot for launch". Both
+  models translate the two rules in the same way. Qwen lists
+  `air_show_taking_place` as a state; the third model lists it as an
+  event, something that happens at one moment. The conflict then needs two
+  events in one moment, and the tool marks it as doubtful. 40 planted
+  conflicts are found and set aside for this (33 in `eval15/`, 4 in
+  `eval12/`, 3 in `specs/`), where 3 of Qwen's. Not many more of its
+  symbols are events (27%, 33% and 31% on `eval12/`, `eval15/` and
+  `eval33/`, where 24%, 26% and 30% of Qwen's); they are the states that
+  a document names with the word WHEN, and those are what the planted
+  conflicts of `eval15/` are about. This is cause 3 of E44.
+- **Cause 2: a scenario with two demands is returned as two rules.** "WHEN
+  olaf sends a weighed request for k containers of a stack AND k is
+  between 1 and 15 THEN `weigh_container` succeeds k times AND
+  `lift_container` succeeds k times" has the label R5. The third model
+  returns the rules R5.1 and R5.2, one for each demand. A change check
+  needs every label once, so the run stops ("the read step did not keep
+  the scenario labels R4, R5"). 10 of the 72 runs of `eval33/` stop this
+  way, in six versions, and with them 3 planted conflicts. No run of the
+  other sets stops.
+- **Cause 3: the numbers that do not fit (`sum` in `eval33/`): 2 of 12,
+  where Qwen has 10.** Three of the twelve runs are among those that
+  stop. In the others the conflict is not there at all, also not as a
+  doubtful one.
+- **Cause 4: two names for one thing, and the question about them.** "THE
+  Tank Controller SHALL release a portion of food into the tank" is
+  written with `release_food`, and "WHILE the tank is being treated with
+  medicine, THE Tank Controller SHALL keep all food out of the tank" with
+  a name of its own, `food_allowed`. The link between the two is made
+  (step 5: not allowed means not released). The question that checks a
+  link then asks whether "food is not allowed" and "food is released" can
+  both be the case, and in 2 of the 3 runs the model answers that they can
+  (8 of 8 answers, and 4 of 8: "one says food is not permitted, the other
+  that food was released"). The link is dropped, and the conflict with it.
+  In the third run the link stands and the conflict is not reported
+  either; that was not followed further. In `eval12/` 9 of the 18
+  conflicts of this kind are found, and 4 more are found and set aside for
+  cause 1.
+- **No false alarm to speak of.** 2 of the 72 runs of a version that
+  should give no conflict have one (Qwen 1). The planted gaps are all
+  found, 36 of 36.
+- **One count is wrong by the way it is made**, as in E44. In
+  `auth_openspec` the third model lists 6 rules where the document has 5
+  scenarios: the sentence "The system SHALL authenticate users by
+  password." is a rule of its own, so the places of the rules shift. The
+  planted conflict "at 5 failed attempts the account is locked" against
+  "an administrator's account is not locked" is found in 3 of 3 runs and
+  counted among the conflicts that nobody planted. Matched by the scenario
+  of each rule: 9 of 18 on `specs/` and 93 of 162 in all; 9 conflicts that
+  nobody planted, where 12. In `eval12/` the two ways of counting give the
+  same, for all three models.
+
+**What it means.** The tool does not fit only Qwen: a model of another
+family, with nothing changed for it, does every step, follows the prompts
+of the first step and finds three times what the second model finds. But
+the numbers of this project are still those of the tool with Qwen: 147,
+90 and 29 of 162 are three different tools to a user. What decides is the
+first step: which line is copied as a rule (the second model), whether
+"WHEN an air show is taking place" is a happening or a state (the third,
+and the second), whether one scenario is one rule (the third).
+
+**Not done.** Nothing was changed for the third model. To tell the first
+step that a state named with WHEN is a state would be a design step with a
+new set; `eval34/` is used up by step 60.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

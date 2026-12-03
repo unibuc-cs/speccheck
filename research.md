@@ -17,7 +17,9 @@ text is in the history, `git show e547286:research.md`.
 - **Models.** One local model does all the work: `Qwen/Qwen3.8-27B-FP8` on
   vLLM, on 2 GPUs. Only the optional second reader (`--second-base-url`) uses a second
   local model, `thelamapi/next-70b` (Llama architecture, 70B, run in 8 bits).
-  In one experiment, E44, that model does all the work in Qwen's place.
+  In one experiment, E44, that model does all the work in Qwen's place;
+  in another, E45, a third local model does, `openai/gpt-oss-120b` (run
+  with the 4-bit weights of its makers).
 - **Development specs** (`specs/`). The prompts were developed on three small
   specs: `order` (Kiro EARS, the blog's 2 conflicts), `auth_openspec` (a login
   spec in OpenSpec format, 2 conflicts planted by us) and `delete_property`
@@ -126,8 +128,9 @@ the prompts, so it can be scored again without a GPU.
 | E42 | `eval32/`, held-out: for a conflict of two rules that is found, the model is asked whether the two clash as they are written (T69); the same runs scored without and with the mark | 120 runs | with doubtful conflicts set aside: planted conflicts found 57 of 60 either way; conflicts that nobody planted 1 without, 0 with. The rule is met; the gain on this set is one case |
 | E43 | `eval33/`, held-out: the search tries the ends of a range, and the model is asked whether one count is a part of another (T70); the code before and the frozen code | 2 x 120 runs | with doubtful conflicts set aside: a range of calls that goes past a cap 0 of 20 before and 18 of 20 after; two counts that do not fit a budget together 0 and 14 of 20; chains 20 of 20 both times; changes that should give no conflict, with one, 0 of 60 both times. 40 doubtful conflicts more, and 58 requests for a change where 46 |
 | E44 | `specs/`, `eval12/`, `eval15/` and `eval33/`, all development data: a second main model, `thelamapi/next-70b`, does every step with nothing changed for it; Qwen with the same code next to it | 2 x 300 runs | with doubtful conflicts set aside: planted conflicts found 147 of 162 with Qwen and 29 of 162 with the second model (48 and 6 of the 54 in all 3 runs); versions that should give no conflict, with one, 1 and 0 of 72; planted gaps 36 and 22 of 36; planted unclear rules 20 of 36 each. Its first step copies the sentence of a requirement where Qwen copies the scenario, and its translations use names that are not in its list |
+| E45 | the four sets of E44: a third main model, `openai/gpt-oss-120b`, does every step with nothing changed for it; next to the runs of E44 | 300 runs | with doubtful conflicts set aside: planted conflicts found 90 of 162 (23 of the 54 in all 3 runs), where 147 and 29; with the doubtful ones counted 130, where 153 and 53; versions that should give no conflict, with one, 2 of 72; planted gaps 36 of 36; planted unclear rules 17 of 36. Its first step follows the prompt as Qwen's does. It lists a state said with WHEN as an event, so 40 planted conflicts are found and set aside; and 10 of 72 runs of `eval33/` stop, because a scenario with two demands comes back as two rules |
 
-The trials (T1 to T72; there is no T34) were run between these experiments,
+The trials (T1 to T73; there is no T34) were run between these experiments,
 on data that had been seen. experiments.md names the trials behind each
 idea, and research_log.md has them in order, with the bugs that changed
 results before they were fixed (L1 to L10).
