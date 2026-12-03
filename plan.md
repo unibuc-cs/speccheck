@@ -100,6 +100,15 @@ Each document has one job, and a fact is told in one of them:
       demands nothing is today (5.1). A half that gains nothing on those
       runs is not built.
 
+      *Chosen on 2026-12-03, before the runs on `eval34/`:* the second
+      read. On the 292 saved runs of the second model, 418 rules are not
+      accepted and have such a name in half or more of their translations.
+      Read again, 301 of them are accepted; told their names, 58 (and 3,026
+      of the 3,340 new translations have such a name again). A rule is read
+      again only if it is not accepted. Both halves are built, and the code
+      is frozen in the commit that brought this paragraph (research_log.md,
+      T73).
+
    *The set.* `eval34/`: four OpenSpec projects with six changes each, in
    the shape of `eval15/` (every requirement has a sentence above its
    scenarios), and four single specs in six versions each, in the shape of

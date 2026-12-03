@@ -6,7 +6,9 @@ and counting below is done by this file:
 
     1. read     one LLM call lists the atomic rules of the document, with the
                 event each one reacts to (its trigger), and the symbols
-                (variables) needed to express them.
+                (variables) needed to express them. Where the document gives
+                a scenario a label, the words of that rule are taken from
+                the document, not from the model's copy (_scenario_texts).
     2. sample   each rule is translated to logic N times, independently.
     3. cluster  the N translations are put in groups that mean the same: two
                 go together when Z3 proves that no situation tells them apart.
@@ -26,7 +28,9 @@ and counting below is done by this file:
                 So is a rule whose chosen translation can never be obeyed
                 where the rule applies ("... => false"): it takes the new
                 translation if that one is accepted and can be obeyed, and
-                stays as it was otherwise.
+                stays as it was otherwise. And so is a rule that is not
+                accepted, where half or more of its translations use a name
+                that is not in the list of symbols (_names_missing).
     4. facts    the LLM is asked N times which domain facts connect the
                 symbols ("a door cannot be open and closed"). A fact is kept
                 when Z3 proves that it follows from more than half of the N
@@ -409,10 +413,13 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     # takes its new translation only if it is accepted now and can be obeyed,
     # and a new symbol stays only if a translation that was taken uses it. So
     # a second read that helps no rule leaves the run exactly as it was.
-    # Two kinds of rule lack a symbol: one of which a translation demands
-    # nothing, and one whose chosen translation can never be obeyed (_judge).
+    # Three kinds of rule lack a symbol: one of which a translation demands
+    # nothing, one whose chosen translation can never be obeyed (_judge), and
+    # one that is not accepted because its translations use names that are
+    # not in the list (_names_missing).
     again = [index for index, rule in enumerate(formal_rules)
-             if rule.get("demand_nothing") or rule.get("never_obeyed")]
+             if rule.get("demand_nothing") or rule.get("never_obeyed")
+             or rule["status"] != "accepted" and _names_missing(vocab, answers_per_rule[index])]
     broken = [rules[index]["id"] for index in again if formal_rules[index].get("never_obeyed")]
     offered = _read_again(llm, [rules[index] for index in again], symbols, read_temperature, whole_run)
     other_answers = {}  # index of a rule -> the eight answers that its translation does not come from
@@ -575,6 +582,10 @@ def _read(llm: LLM, spec_text: str, first_temperature: float,
           whole_run: bool = False) -> tuple[list[dict], list[dict]]:
     """Step 1: extract the rules and the symbols, retrying if the symbols are unusable.
 
+    The model is asked to copy the text of each rule word for word. Where the
+    document gives a scenario a label, the rule with that label gets the
+    words of the document instead (_scenario_texts).
+
     existing  the symbols of a formal model that the document adds to. The
               model is shown them and asked to use them (READ_MORE). Returned
               are the rules of the document, and all symbols: the existing
@@ -589,6 +600,7 @@ def _read(llm: LLM, spec_text: str, first_temperature: float,
     user = (f"Symbols of the system so far:\n{_symbol_list(existing)}\n\nDocument:\n{spec_text}"
             if existing else spec_text)
     known = {symbol["name"] for symbol in existing}
+    texts = _scenario_texts(spec_text)
     error = None
     # If the symbol list of the first answer is broken (duplicate or illegal
     # names), ask again with more randomness to get a different one: a little
@@ -605,12 +617,71 @@ def _read(llm: LLM, spec_text: str, first_temperature: float,
             symbols, renamed = _usable(list(existing) + [symbol for symbol in answers[0]["symbols"]
                                                          if symbol["name"] not in known])
             Vocabulary(symbols)  # raises ValueError on what _usable does not repair
-            rules = [{**rule, "trigger": renamed.get(rule["trigger"], rule["trigger"])}
+            rules = [{**rule, "trigger": renamed.get(rule["trigger"], rule["trigger"]),
+                      "text": texts.get(rule["id"]) or rule["text"]}
                      for rule in answers[0]["rules"]]
             return _once(rules), symbols
         except ValueError as problem:
             error = problem
     raise RuntimeError(f"could not get a usable symbol list: {error}")
+
+
+# The header of a scenario with its label, as change.merge writes it, and a
+# line that is an item of a list.
+LABELLED = re.compile(r"^####\s+Scenario\s+(\S+):")
+LIST_ITEM = re.compile(r"^\s*([-*]|\d+\.)\s")
+
+
+def _scenario_texts(document: str) -> dict[str, str]:
+    """The words of each labelled scenario of a document, by its label.
+
+    In a change check every scenario header carries a label (change.merge):
+
+        ### Requirement: Horn
+        A run SHALL sound the horn rarely.
+
+        #### Scenario R3: Horn limit
+        - **WHEN** a call of `sound_horn` succeeds in a run
+        - **THEN** `sound_horn` succeeds at most 12 times in that run
+
+    The read step returns R3 as the id of the rule, and is asked to copy its
+    text word for word. One model does. Another copies the sentence above
+    the scenario, "A run SHALL sound the horn rarely.", in 480 of 480 rules
+    of one set, and the 12 is gone before a rule is translated
+    (research_log.md, E44). So the words are taken from the document:
+
+        {"R3": "WHEN a call of sound_horn succeeds in a run THEN sound_horn succeeds at most 12 times in that run"}
+
+    They are the lines below the header, joined into one sentence, without
+    the list marks, the bold and the code marks. The scenario ends at the
+    next header, or before a paragraph of its own that follows an empty
+    line: in real specs a sentence about something else can stand there.
+    This is how the first model copies a scenario: in 30,307 of the 30,362
+    rules of its saved runs its copy has the same letters and digits, so for
+    that model the step changes next to nothing.
+
+    A document without labelled scenarios (a plain spec) gives {}.
+    """
+    texts: dict[str, list[str]] = {}
+    label, fenced, gap = None, False, False
+    for line in document.split("\n"):
+        fence = line.lstrip().startswith(("```", "~~~"))  # a code block: a header in it is text
+        header = None if fenced or fence else LABELLED.match(line)
+        if header:
+            label, gap = header.group(1), False
+            texts[label] = []
+        elif not fenced and not fence and line.startswith("#"):
+            label = None
+        elif label and not line.strip():
+            gap = True
+        elif label and gap and texts[label] and not fenced and not LIST_ITEM.match(line):
+            label = None
+        elif label and not fence:
+            gap = False
+            texts[label].append(re.sub(r"^\s*[-*]\s+", "", line).replace("**", "").replace("`", "").strip())
+        if fence:
+            fenced = not fenced
+    return {label: " ".join(part for part in parts if part) for label, parts in texts.items()}
 
 
 def _once(rules: list[dict]) -> list[dict]:
@@ -642,6 +713,24 @@ def _once(rules: list[dict]) -> list[dict]:
         elif kept[key]["trigger"] != rule["trigger"]:
             kept[key]["trigger"] = ""
     return list(kept.values())
+
+
+def _names_missing(vocab: Vocabulary, answers: list[dict]) -> bool:
+    """Do half or more of the translations of a rule use a name that is not in the list of symbols?
+
+    A translation with such a name cannot be parsed, so it does not count
+    when the rule is judged. For "... SHALL alert the keeper" one model lists
+    the symbol keeper_alerted and then writes alert_keeper in 6 of its 8
+    translations; the rule is thrown out although the eight agree. Such a
+    rule lacks a symbol in the model's own eyes, and it is read again
+    (_read_again). Told instead which of its names are not in the list, the
+    model writes such a name again: on the saved runs of that model a second
+    read got 301 of 418 such rules accepted, and telling it 58
+    (research_log.md, T73).
+    """
+    unlisted = sum(bool(vocab.unlisted(f"{answer.get('antecedent', '')} {answer.get('consequent', '')}"))
+                   for answer in answers)
+    return bool(answers) and 2 * unlisted >= len(answers)
 
 
 def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], temperature: float,

@@ -20,6 +20,10 @@ import z3
 # clashing with SMT-LIB syntax or with the internal names used in checks.py.
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
+# The words of SMT-LIB that a formula may hold next to its symbols, and "none",
+# which a translation answers when the symbols cannot say what a rule demands.
+_WORDS = {"and", "or", "not", "true", "false", "ite", "distinct", "xor", "div", "mod", "abs", "let", "none"}
+
 # Z3 gives up on a single question after this many milliseconds. Specs produce
 # tiny problems, so a timeout only happens if the LLM wrote something exotic.
 SOLVER_TIMEOUT_MS = 5000
@@ -226,6 +230,14 @@ class Vocabulary:
                 found.add(node.decl().name())
             todo.extend(node.children())
         return found
+
+    def unlisted(self, text: str) -> set[str]:
+        """The names in an SMT-LIB text that are no symbols of the list (and no values of one).
+
+        Example: with keeper_alerted in the list, "(=> horn_sounded alert_keeper)"
+        gives {"alert_keeper"}. Such a text cannot be parsed.
+        """
+        return set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text)) - set(self._names) - _WORDS
 
     def witness(self, model: z3.ModelRef, names) -> dict:
         """Read the values of the given symbols out of a Z3 model, as JSON values."""
