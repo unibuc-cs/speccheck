@@ -19,8 +19,11 @@
 # VENV         the Python environment with vLLM (default ~/.venv)
 # PORT         default 18300
 # GPU_MEMORY   the share of each GPU's memory to take (default 0.85)
+# MODEL        default Qwen/Qwen3.8-27B-FP8. The one other model it can start is
+#              openai/gpt-oss-120b, the third model of experiment E45 (it needs
+#              GPU_MEMORY=0.92)
 
-MODEL=Qwen/Qwen3.8-27B-FP8
+MODEL=${MODEL:-Qwen/Qwen3.8-27B-FP8}
 PORT=${PORT:-18300}
 GPUS=${GPUS:?name the GPUs to use, for example GPUS=0,1}
 source "${VENV:-$HOME/.venv}/bin/activate"
@@ -38,15 +41,24 @@ export VLLM_API_KEY=$(python -c "import secrets; print(secrets.token_hex(16))")
 echo "$VLLM_API_KEY" > "$HOME/speccheck/api_key_$PORT"
 echo $$ > "$HOME/speccheck/serve_direct.pid"
 
-# The options are those of serve.sbatch; one copy of the model for each GPU named.
+# What each model needs is explained in its own script: serve.sbatch for Qwen,
+# serve_third.sbatch for the third model.
+if [ "$MODEL" = openai/gpt-oss-120b ]; then
+  export NCCL_CUMEM_ENABLE=0
+  export NCCL_NVLS_ENABLE=0
+  OPTIONS=(--revision b5c939de8f754692c1647ca79fbf85e8c1e70f8a --enforce-eager
+           --attention-backend TRITON_ATTN --moe-backend humming --no-enable-prefix-caching)
+else
+  OPTIONS=(--gdn-prefill-backend triton --enable-prefix-caching --reasoning-parser qwen3
+           --default-chat-template-kwargs '{"enable_thinking": false}'
+           --limit-mm-per-prompt '{"image": 0, "video": 0}')
+fi
+
+# One copy of the model for each GPU named; window and requests at once as in serve.sbatch.
 exec vllm serve "$MODEL" \
   --host 127.0.0.1 --port "$PORT" \
   --data-parallel-size "$(echo "$GPUS" | tr ',' '\n' | wc -l)" \
   --max-model-len 32768 \
   --max-num-seqs 128 \
-  --gdn-prefill-backend triton \
   --gpu-memory-utilization "${GPU_MEMORY:-0.85}" \
-  --enable-prefix-caching \
-  --reasoning-parser qwen3 \
-  --default-chat-template-kwargs '{"enable_thinking": false}' \
-  --limit-mm-per-prompt '{"image": 0, "video": 0}'
+  "${OPTIONS[@]}"

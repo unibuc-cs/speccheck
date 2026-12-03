@@ -52,10 +52,13 @@ export VLLM_API_KEY=$(cat "$HOME/speccheck/api_key")
 # --enforce-eager, --attention-backend TRITON_ATTN, --moe-backend humming
 #                           what this model needs on this node, where nothing can be
 #                           compiled at startup (the options it was served with here before)
-# --default-chat-template-kwargs
-#                           this model always reasons before it answers; "low" is the
-#                           shortest reasoning it has. (Qwen is served with its thinking off.)
-#                           The answer still has to fit the token limit of each request.
+#
+# This model always reasons before it answers, and the reasoning counts against
+# the token limit of a request. (Qwen is served with its thinking off.) How long
+# it reasons can only be set in a request ("reasoning_effort"); as a default of
+# the server it changed nothing in a trial (8 answers: 1,882 tokens with the
+# default set to "low", 960 with "low" in the request, 1,932 with "medium").
+# speccheck sends no such setting, so the model reasons at its own default.
 vllm serve "$MODEL" \
   --revision "$REVISION" \
   --host 0.0.0.0 --port "$PORT" \
@@ -66,5 +69,4 @@ vllm serve "$MODEL" \
   --attention-backend TRITON_ATTN \
   --moe-backend humming \
   --gpu-memory-utilization "${GPU_MEMORY:-0.92}" \
-  --no-enable-prefix-caching \
-  --default-chat-template-kwargs '{"reasoning_effort": "low"}'
+  --no-enable-prefix-caching
