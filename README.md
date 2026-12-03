@@ -59,7 +59,7 @@ Where the project stands:
 
 - It finds what the Kiro blog finds, on both of the blog's examples.
 - On small specs that we wrote, each with a defect planted in it, most
-  planted conflicts and gaps are found. On the two newest sets, projects
+  planted conflicts and gaps are found. On the two newest sets of projects
   about an assistant that calls tools: 57 of 60 and 52 of 60 planted
   conflicts, and no change that should give nothing has a conflict.
 - On real OpenSpec changes it does worse. What we plant in them is found
@@ -369,6 +369,7 @@ what to look for in each of its files.
 | `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
+| `experiments/two_models.py` | puts two saved results on the same set into one table: two models, or the code before a step and with it |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
 | `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, and the script that puts its reports into one table |
 | `experiments/stability.py`, `fact_threshold.py` | the earlier experiments |
