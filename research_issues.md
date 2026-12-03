@@ -978,7 +978,8 @@ cannot be built, for four reasons.
   planted contradictions, where 23, and 21 of the 24 planted gaps, where
   14. One of 24 runs of a clean version has a contradiction, where none.
   For Qwen nothing changes: it copied the scenario already, and none of
-  its rules is read again.
+  its rules is read again. Nor for the third model, which finds 38 of 72
+  before the repairs and with them.
 - **Why it was dropped.** The rule written before the test asked for 15
   more planted contradictions with the second model, and there are 11.
   With the farrier the contradiction is now found in 3 of 3 runs, where in

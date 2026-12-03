@@ -7613,7 +7613,8 @@ nothing?
    8 gaps, 8 unclear rules.
 2. *The runs.* Every version 3 times, with the code before the step and
    with the frozen code. With Qwen, and with `next-70b` (a window of
-   16,384 tokens and a read limit of 8,192, as in E44).
+   16,384 tokens and a read limit of 8,192, as in E44). And with
+   `gpt-oss-120b`, which decides nothing.
 3. *The rule*, with doubtful findings set aside, counted by run. The step
    stays if all three hold:
    1. with `next-70b`, at least 15 more of the 72 planted conflicts are
@@ -7625,7 +7626,8 @@ nothing?
       have a conflict.
 
 Two GPUs of the queue: 42 minutes for each run of Qwen, 26 and 28 minutes
-for the second model.
+for the second model. Two GPUs outside the queue: 51 minutes for each run
+of the third model.
 
 | | Qwen, before | Qwen, with the step | next-70b, before | next-70b, with the step |
 |---|---|---|---|---|
@@ -7696,6 +7698,14 @@ The second model by kind of planted conflict, before and with the step:
 - **For Qwen the step changes nothing.** All 576 labelled rules are the
   scenario before the step, and no rule is read again, before it or with
   it. 64 and 67 are what two runs of the same code differ by.
+- **For the third model it changes nothing either.** It finds 38 of the 72
+  planted conflicts before the step and 38 with it, and 65 both times
+  with the doubtful ones counted; all 24 planted gaps both times; 7 and 5
+  of the 24 planted unclear rules; no run of a clean version has a
+  conflict, and all 144 runs finish. Its copy is the scenario in all 576
+  labelled rules, and 5 and 3 rules are read again. 27 planted conflicts
+  are found and set aside each time, every one of them because it needs
+  two events in one moment (cause 1 of E45).
 
 **What it means.** The words of a rule and the names of a translation were
 two of the three causes of E44, and the step repairs both: 110 more rules
@@ -7711,7 +7721,9 @@ again. What stays of the step is `eval34/`, the result files, T73 and
 this entry. `eval34/` is development data now.
 
 **What would have to be different.** A state named with WHEN is listed as
-an event by both other models (E44, E45, and here). A step for that would
+an event by both other models (E44, E45, and here: it holds back 27 of
+the third model's 72 planted conflicts and 13 of the second's, where 4 of
+Qwen's). A step for that would
 be about the list of symbols or about the mark "two events in one moment",
 with `eval35/` first. Step 60 is not tried again in another form.
 
