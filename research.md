@@ -172,7 +172,7 @@ E3).
    that kind has not been run.
 4. **A set is a test once.** Each was written and committed before the
    change it tests, with the rule that decides, and its results were read
-   afterwards: all sets are development data now. 35 held-out tests, from
+   afterwards: all sets are development data now. 36 held-out tests, from
    16 runs to a few hundred each.
 5. **The runs of one spec mostly agree**, so a number rests on fewer cases
    than it seems to. Of the 79 planted conflicts of the first ten held-out
