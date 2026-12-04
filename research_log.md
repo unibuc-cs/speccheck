@@ -7867,13 +7867,16 @@ saved example of the same spec has the contradiction without that mark.
 **What a clone weighs.** About 300 MB to download and 1.7 GB on disk; 1.3
 GB of it is `experiments/results/`, the saved runs of the experiments.
 
-**After it, the same day, on the user's word.** The raw runs
-(`experiments/results/*.json`, 245 files) are no longer in the repository:
-git ignores them, and they stay on the machine where the work is done.
-Their tables (`.md`) stay in the repository, and the runs made until this
-day are in its history, at commit `1ab9d3a`. The page for testers clones
-without the history (`git clone --depth 1`). The repository got the MIT
-licence, and the three hand-over notes moved to `docs/handover/`.
+**After it, the same day, on the user's word.** The repository got the MIT
+licence, and the three hand-over notes moved to `docs/handover/`. The large
+files went out of the history: the raw runs (`experiments/results/*.json`,
+245 files, 1.3 GB) and the 7 zip files of `docs/management/` (324 MB). They
+are on GitHub on a ref of their own, `refs/data/large-files`, which a clone
+does not fetch (`experiments/large_files.sh`). The history of `main` was
+written again without them and pushed over the old one, so every commit has
+a new hash. The hashes named in this file and in the other documents are
+the new ones; `docs/handover/commits_2026-12-04.txt` has the old one next
+to the new one.
 
 ## Lessons from bugs that changed results
 

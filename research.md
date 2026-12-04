@@ -82,9 +82,10 @@ text is in the history, `git show e547286:research.md`.
 
 Every experiment has a table in `experiments/results/` (`.md`), and a file
 of its raw runs (`.json`) with the formalizations and the prompts, so it
-can be scored again without a GPU. The raw runs are 1.3 GB and are kept out
-of the repository since 2026-12-04. Those made until then are in its
-history, at commit `1ab9d3a`.
+can be scored again without a GPU. The raw runs are 1.3 GB, too large for
+the history of the repository. They are on GitHub on a ref of their own,
+which a clone does not fetch: `bash experiments/large_files.sh load` brings
+them into `experiments/results/`.
 
 | | What | Size | Main result |
 |---|---|---|---|

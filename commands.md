@@ -158,9 +158,14 @@ MODEL=openai/gpt-oss-120b GPU_MEMORY=0.92 GPUS=0,1 nohup bash serve_direct.sh > 
 
 A set is a folder with one sub-folder for each spec, and the expected
 findings next to it. The results go to `experiments/results/<name>.json` (the
-raw runs) and `<name>.md` (the tables). Only the tables are in the
-repository: a command below that reads a `.json` needs a run that you made,
-or one of ours from the history (research.md, section 2).
+raw runs) and `<name>.md` (the tables). A clone has only the tables. The
+raw runs of our experiments come with one command, and a new one is saved
+with the other:
+
+```
+bash experiments/large_files.sh load     # fetch the raw runs (1.3 GB) into experiments/results/
+bash experiments/large_files.sh save     # after an evaluation: put the new raw runs on GitHub
+```
 
 ```
 python -m experiments.make_eval eval20          # write a set again from the script (no LLM); all sets if none is named

@@ -1022,8 +1022,9 @@ cannot be built, for four reasons.
   tells a tester that two runs give two reports.
 - **Still open.** Each of these is one run.
 - **One more thing a stranger meets first.** A clone weighed 1.7 GB, nearly
-  all of it the raw runs of our experiments. They are out of the repository
-  now, and only their tables are in it.
+  all of it the raw runs of our experiments and the zip files of the
+  papers. They are now on a ref of their own in the same repository, which
+  a clone does not fetch.
 
 ---
 

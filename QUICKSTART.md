@@ -11,17 +11,13 @@ libraries that the tool uses, the Z3 solver and the OpenAI client, and
 Python itself if yours is older than 3.12.
 
 ```
-git clone --depth 1 https://github.com/unibuc-cs/spelcheck
+git clone https://github.com/unibuc-cs/spelcheck
 cd spelcheck
 uv sync
 uv run python -m pytest tests -q
 ```
 
 The last command must end with `158 passed`. The tests need no model.
-
-`--depth 1` leaves the history out: the clone is then about 150 MB to
-download and 350 MB on disk, nearly all of it the papers and slides under
-`docs/management/`.
 
 If `uv sync` stops with a "hardlink" error on Windows, set
 `UV_LINK_MODE=copy` and run it again.

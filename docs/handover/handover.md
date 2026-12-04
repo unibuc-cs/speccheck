@@ -8,8 +8,9 @@ the repository.
 
 ## 1. State
 
-- GitHub (`unibuc-cs/spelcheck`) has everything but the raw runs of the
-  experiments (pushed on 2026-12-04; section 6).
+- GitHub (`unibuc-cs/spelcheck`) has everything (pushed on 2026-12-04).
+  The large files are there on a ref of their own, not on `main`
+  (section 6).
 - New on 2026-12-04: the newest check of the real project is in the
   repository, in `experiments/TestingAgents/` (T74). Until then its texts
   were kept out; the user asked for them to be in.
@@ -18,8 +19,9 @@ the repository.
   clone, and the four changes of the real project were checked from
   scratch by its command; that run is what the folder holds now (T75).
 - The same day, on the user's word: the repository got the MIT licence
-  (`LICENSE`), these notes moved to `docs/handover/`, and the raw runs of
-  the experiments went out of the repository (section 6).
+  (`LICENSE`), these notes moved to `docs/handover/`, and the large files
+  went out of the history of `main`, which was written again for it. So
+  every commit has a new hash (section 6).
 - The twelve commits before that (`4dd7145` to `8784832`): two other main
   models (E44, E45) and one design step that was tried and taken out
   (step 60: T73, E46). The tool does what it did at `3baffdb`: since then
@@ -141,13 +143,23 @@ been read.
 
 ## 6. Where the data of the real project is, and what is not in git
 
-- **Not in git since 2026-12-04: the raw runs of the experiments**,
-  `experiments/results/*.json` (245 files, 1.3 GB). They made a clone 1.7
-  GB. They are on the machine where the work is done, ignored by git, and
-  nowhere else, so they need a copy of their own. Those made until that day
-  are also in the history, at commit `1ab9d3a`. The tables
-  (`experiments/results/*.md`) stay in git. Scoring saved runs again, which
-  is how a clean-up is checked, reads the local files.
+- **On no branch since 2026-12-04: the large files.** The raw runs of the
+  experiments (`experiments/results/*.json`, 245 files, 1.3 GB) and the 7
+  zip files of `docs/management/` (324 MB) made a clone 1.7 GB. Git ignores
+  them now. They are on GitHub on a ref of their own,
+  `refs/data/large-files`, which a clone does not fetch.
+  `bash experiments/large_files.sh load` brings them back, and `save` puts
+  new ones there: **run `save` after every evaluation**, or its raw runs
+  exist on one machine only. The tables (`experiments/results/*.md`) are
+  on `main`. Scoring saved runs again, which is how a clean-up is checked,
+  reads the local files.
+- **The history of `main` was written again on 2026-12-04**, without those
+  files, and pushed over the old one. Every commit kept its text and its
+  date and got a new hash. The documents name the new hashes;
+  `docs/handover/commits_2026-12-04.txt` lists the old one next to the new
+  one for every commit. The files under `docs/management/` were not
+  edited, so a hash named there is an old one. A clone made before that
+  day must be made again.
 - **In git since 2026-12-04, the newest check of the four changes of the
   real project**: `experiments/TestingAgents/`. For each change: the rules
   (`merged.md`), the documents sent to the model and what came back
