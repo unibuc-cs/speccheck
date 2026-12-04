@@ -51,12 +51,13 @@ it at the entry that a row of `experiments.md` names.
    `research_log.md`, also one that fails. A new problem gets an entry in
    `research_issues.md`. README, GUIDE and plan change only when what they
    hold changes.
-7. Never edit `docs/management/`. Never revert, and never commit, the
-   edits in `speccheck/formalize.py`, `tests/test_vote.py` and
-   `research_log.md` that are in the working tree and in no commit: they
-   are the user's.
-8. Texts and names from the real project of an agent system stay out of
-   this repository; its data is under `.scratch/`.
+7. Never edit `docs/management/`. An edit in the working tree that you did
+   not make is the user's: never revert it, and do not commit it unless
+   asked.
+8. The newest check of the real project of an agent system is in
+   `experiments/TestingAgents/`, and holds the latest result only: a new
+   result replaces it, and the earlier ones are told in `research_log.md`.
+   The other data of that project is under `.scratch/`.
 9. GPUs: look at the queue and at the machine outside the queue before a
    run, never touch another person's job, say how long a run will take
    before you start it, stop the server afterwards, and run from a copy

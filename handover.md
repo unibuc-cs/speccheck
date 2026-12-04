@@ -1,17 +1,21 @@
 # speccheck: where we are and what is next
 
-Written on 2026-12-03, to start a new working session from. It holds only
-what a session needs at its start; everything else has a file of its own
-(section 2).
+Written on 2026-12-03 and brought up to date on 2026-12-04, to start a new
+working session from. It holds only what a session needs at its start;
+everything else has a file of its own (section 2).
 
 ## 1. State
 
-- GitHub (`unibuc-cs/spelcheck`) has everything (`8784832`, pushed on
-  2026-12-03).
-- The last twelve commits (`4dd7145` to `8784832`): two other main
+- GitHub (`unibuc-cs/spelcheck`) has everything, this file too (pushed on
+  2026-12-04).
+- New on 2026-12-04: the newest check of the real project is in the
+  repository, in `experiments/TestingAgents/` (T74). Until then its texts
+  were kept out; the user asked for them to be in.
+- The twelve commits before that (`4dd7145` to `8784832`): two other main
   models (E44, E45) and one design step that was tried and taken out
-  (step 60: T73, E46). The tool itself is as it was at `3baffdb`: the code
-  under `speccheck/` has not changed.
+  (step 60: T73, E46). The tool does what it did at `3baffdb`: since then
+  the code under `speccheck/` has changed in its comments and in the name
+  of one function only (section 7).
 - **E44, a second model** (`thelamapi/next-70b`), with nothing changed for
   it: 29 of 162 planted conflicts found, where Qwen finds 147. Its first
   step copies the sentence of a requirement where the prompt asks for the
@@ -33,8 +37,7 @@ what a session needs at its start; everything else has a file of its own
   model neither (38 of 72 before the step and with it).
 - 158 tests pass, and the 12 saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
-- Not committed: this file, and edits that were made outside the working
-  sessions (section 7).
+- Nothing is left uncommitted.
 
 ## 2. Read first
 
@@ -44,7 +47,8 @@ what a session needs at its start; everything else has a file of its own
 | `GUIDE.md` | how the tool works, from examples |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem (46 entries) |
-| `research_log.md` | the archive: every experiment and trial (up to E46 and T73), the list of steps, the plan of each step from 44 on |
+| `research_log.md` | the archive: every experiment and trial (up to E46 and T74), the list of steps, the plan of each step from 44 on |
+| `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
 ## 3. What it is, and the goal
@@ -112,8 +116,9 @@ been read.
   at the top of `plan.md`; the user, 2026-12-02). A new result goes into
   `experiments.md` and `research_log.md`, and into `research_issues.md` if
   it is a new problem; not into README, GUIDE or plan.
-- Results on TestingTheAgents are told in our own words and in numbers,
-  never with its identifiers or the text of its specs.
+- The texts of TestingTheAgents are in `experiments/TestingAgents/` and
+  nowhere else in the repository. In the other documents its results are
+  told in our own words and in numbers.
 - `docs/management/` belongs to the user and is never edited.
 - Commit or push only when asked.
 - Reports in chat are in plain words, with one real example and counts, and
@@ -122,16 +127,17 @@ been read.
   run, say how long it will take, stop the server afterwards, and run from
   a copy of one commit (a git worktree), not from the folder being edited.
 
-## 6. Where things are that are not in git
+## 6. Where the data of the real project is, and what is not in git
 
-- **The current state of the four changes of the real project**:
-  `experiments/TestingAgents/` (in the working folder, not committed: it
-  holds the project's spec texts). For each change: the rules
+- **In git since 2026-12-04, the newest check of the four changes of the
+  real project**: `experiments/TestingAgents/`. For each change: the rules
   (`merged.md`), the documents sent to the model and what came back
-  (`parts/`), and the newest report. Its README says how they were made.
-  It is a copy of `t70_final`, of the documents of `fresh55` and of the
-  answers of `out59`, all named below.
-- **The clone of the real project and the runs on it**: `.scratch/tta/`.
+  (`parts/`), and the newest report. It is a copy of `t70_final`, of the
+  documents of `fresh55` and of the answers of `out59`, all named below. A
+  new result on the project replaces what is there; the earlier ones are
+  told in `research_log.md` only.
+- **The clone of the real project and the earlier runs on it**:
+  `.scratch/tta/`.
   - `fresh55`: the last run from scratch, parts and reports.
   - `out56`, `out58`, `out59`: the same parts with the questions of steps
     56, 58 and 59 added; `t70_final` holds the newest reports (the 7
@@ -163,17 +169,17 @@ been read.
 - **`.scratch/saved_examples.py`** runs the saved examples that README
   quotes, offline.
 
-## 7. To look at: edits in the working tree that are not committed
+## 7. The user's own edits in the code (commit `0a0c892`)
 
-They were not made in the working sessions, and are in no commit and in no
-experiment (those run from the committed code):
+They were made outside the working sessions, and were committed by the
+user on 2026-12-04:
 
 - `speccheck/formalize.py`: docstrings and comments rewritten; the function
   `_vote` renamed to `_try_symbol_vote`, with a line in `tests/test_vote.py`
   and two in `research_log.md` that follow the rename. The tests pass with
   it.
-- In the same file, **one stray space after a backslash** in the
-  translation prompt (line 262 today, "... like this: \ "). It makes Python
-  print a warning, and it puts a backslash and a line break into the prompt
-  that is sent to the model when the tool is run from this folder. It looks
-  like a slip.
+- That commit also carried one stray space after a backslash in the
+  translation prompt, which put a backslash and a line break into the
+  prompt. It was taken out the same day. Every prompt of the file is again,
+  word for word, that of commit `8784832`, which the experiments ran with
+  (`python .scratch/prompts_same.py 8784832 speccheck/formalize.py`).

@@ -220,6 +220,19 @@ For one change, replace the loop by its name: `--change
 $T/add-instant-bulk-takedown-workflow`. Which of the four can be built is in
 `$T/README.md`; what speccheck finds is in experiments.md, section 8.
 
+The newest such check is saved in `experiments/TestingAgents/`, one folder
+for each change (its README says what the files are). Without a GPU, the
+reports and the table are made again from it, the same to the letter:
+
+```
+for change in $T/add-*; do
+    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*" \
+        --formal "experiments/TestingAgents/$(basename $change)/parts/formal_*.json" \
+        --out out/agents/$(basename $change)
+done
+python -m experiments.agents.tally $T experiments/TestingAgents
+```
+
 ## 10. When you are done
 
 The server holds its GPUs until it is stopped.

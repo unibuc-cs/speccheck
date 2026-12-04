@@ -1440,6 +1440,11 @@ the application, without the 9 of its test harness. What is lost in parts is
 a conflict that needs rules of three spec files, and the scenarios of part 2,
 which are consequences of one whole document.
 
+The files of such a check are saved in
+[experiments/TestingAgents/](experiments/TestingAgents/), for the four
+changes of that project: the merged text with its labels, the documents of
+the parts, the model's answers for each, and the report.
+
 ---
 
 ## 6. Where we are

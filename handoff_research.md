@@ -87,10 +87,10 @@ found, doubtful findings set aside:
   model; one false alarm in 24 clean runs).
 - The download of Gemma 4 31B: yes or no.
 - Which of the questions of section 4 comes next.
-- Edits in `speccheck/formalize.py` that were made outside the working
-  sessions and are in no commit. One is a stray space after a backslash in
-  the translation prompt (line 262), which changes what is sent to the
-  model.
+
+(Until 2026-12-04 this list also named edits in `speccheck/formalize.py`
+that were in no commit. The user committed them, and the one slip among
+them, a stray space in the translation prompt, was taken out.)
 
 ## 6. What to read, in this order
 
@@ -104,10 +104,11 @@ found, doubtful findings set aside:
 
 ## 7. State of the repository
 
-- GitHub (`unibuc-cs/spelcheck`, `main`) has everything up to commit
-  `8784832` (pushed on 2026-12-03).
-- The code under `speccheck/` is the same as before today: the step that
-  failed is out. 158 tests pass, and the 12 saved examples give the same
-  findings offline.
-- Not in git: `handover.md`, this file, `handoff_prompt.md`, and the
-  edits named in section 5.
+- GitHub (`unibuc-cs/spelcheck`, `main`) has everything, the three
+  hand-over files too (pushed on 2026-12-04).
+- The code under `speccheck/` does what it did before 2026-12-03: the step
+  that failed is out. 158 tests pass, and the 12 saved examples give the
+  same findings offline.
+- New on 2026-12-04: the newest check of the real project is in the
+  repository, `experiments/TestingAgents/`. Its README gives the latest
+  result, where the rules come from and how the documents hang together.

@@ -7727,6 +7727,59 @@ Qwen's). A step for that would
 be about the list of symbols or about the mark "two events in one moment",
 with `eval35/` first. Step 60 is not tried again in another form.
 
+---
+
+## T74 — The check of the real project goes into the repository, and what one check costs (2026-12-04)
+
+**Question.** Where are the rules and the documents of a check of the real
+project, and where does the time of a check go?
+
+**What was done.** No run. The newest state of the four changes was put
+into `experiments/TestingAgents/`, one folder for each change: the merged
+text, the report and the findings as T70 left them; the documents of the
+run from scratch of T57; and the formal models of those documents, with
+the questions of steps 56, 58 and 59 added on them since (T62, T70). The
+reports made again from that folder, without a model, are the same to the
+letter as the saved ones, for all four changes. Until this day the texts
+of the project were kept out of this repository; the user asked for them
+to be in it. The folder holds the latest result only. Earlier results on
+the project are in this file: T36 to T38, T40, T41, T44, T51, T54, T57,
+T62, T67 and T70 to T72.
+
+**What one check costs.** Counted on the first change, the one that cannot
+be built, against the 24 spec files of the application, in the run of T57
+(41 minutes on two GPUs of the queue):
+
+| | |
+|---|---|
+| rules | 275: 261 that exist, and 14 of the change |
+| documents | 24, of 18 to 33 rules (25 in the middle one) |
+| rules to translate | 597 = 261 + 14 × 24. A rule that exists is in one document, a rule of the change in all 24 |
+| translations | 4,776: each of the 597 is translated 8 times |
+| what came of the 597 | 538 accepted, 28 ambiguous, 31 rejected; 36 were read again |
+| symbols | 1,224 over the 24 documents, 40 to 67 a document |
+| questions about two rules | 2,015, of 44 to 131 a document, each answered 8 times: 960 about two outcomes (check 4), 137 about two conditions (check 5), 918 about whether a rule applies (check 6). The limit of check 4 left out 3,440 pairs |
+| the report from saved answers | about a minute, without a model |
+
+- **Nearly all of the time is the model.** About 21,000 answers are
+  written for one change, 4,776 translations and 8 answers to each of
+  2,015 questions.
+- **336 of the 597 rules to translate are the 14 rules of the change**,
+  once for every document.
+- **261 of the 275 rules did not change, and are translated again at
+  every run.** The saved model of step 34 (9 requests for a change where
+  68) holds for a project that fits one document. For a project in parts
+  it is not built.
+
+**Also on this day: a stray space in a prompt.** Commit `0a0c892` brought
+a space after a backslash into the translation prompt
+(`FORMALIZE_SYSTEM`, the line "Compare an Enum symbol with one of its
+values like this:"). It put a backslash and a line break into the prompt
+that is sent to the model. It was taken out the same day. Every prompt of
+`formalize.py` is again, word for word, that of commit `8784832`, and no
+experiment was run with the other text: the experiments run from a copy of
+a commit, and none was made from this one.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

@@ -69,7 +69,9 @@ Where the project stands:
 - On a real project of an agent system,
   [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents), whose
   authors give four reasons why one of its changes cannot be built, three
-  of the four are found.
+  of the four are found. The rules, the documents, the model's answers and
+  the reports of that check are in
+  [experiments/TestingAgents/](experiments/TestingAgents/).
 - Every number is from one local model, Qwen, and the prompts were written
   with it. Two other local models that do every step, with nothing changed
   for them, find 29 and 90 of 162 planted conflicts where Qwen finds 147.
@@ -372,6 +374,8 @@ what to look for in each of its files.
 | `experiments/two_models.py` | puts two saved results on the same set into one table: two models, or the code before a step and with it |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
 | `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, and the script that puts its reports into one table |
+| `experiments/TestingAgents/` | the newest check of the four changes of that project: for each change its rules in one text, the documents it was checked in, the model's answers and the report. Its README says where the rules come from and how the documents hang together |
+| `handover.md`, `handoff_research.md`, `handoff_prompt.md` | notes for whoever takes the work over: where it stands, what is open, the working rules |
 | `experiments/stability.py`, `fact_threshold.py` | the earlier experiments |
 | `experiments/examples/` | saved runs referred to above and in research_log.md |
 | `docs/management/` | a paper and a slide deck about the project, with their LaTeX sources, the evidence files behind their numbers, two snapshots of the source they describe, and the packaged editions (`speccheck-management-*.zip`, about 60 MB each). Start with its own README |
