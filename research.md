@@ -8,7 +8,7 @@ What each idea was and what came of it is in
 trial in full, with its tables and prompts, is in
 [research_log.md](research_log.md) under the code of its row here (E5,
 T22). Until 2026-12-02 this file also told the findings at length; that
-text is in the history, `git show e547286:research.md`.
+text is in the history, `git show 9d67ec4:research.md`.
 
 ---
 

@@ -61,7 +61,7 @@ found, doubtful findings set aside:
    translations used names that were not listed. With it the second model
    finds 34 of 72 on `eval34/`, where 23. The rule written before asked
    for 15 more, so the step is not in the tool (its code is in commit
-   `77d0045`). For Qwen and for the third model it changed nothing.
+   `3b76024`). For Qwen and for the third model it changed nothing.
 
 ## 4. Open research questions
 

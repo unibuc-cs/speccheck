@@ -22,9 +22,9 @@ the repository.
   (`LICENSE`), these notes moved to `docs/handover/`, and the large files
   went out of the history of `main`, which was written again for it. So
   every commit has a new hash (section 6).
-- The twelve commits before that (`4dd7145` to `8784832`): two other main
+- The twelve commits before that (`3390bc8` to `821b977`): two other main
   models (E44, E45) and one design step that was tried and taken out
-  (step 60: T73, E46). The tool does what it did at `3baffdb`: since then
+  (step 60: T73, E46). The tool does what it did at `40f4cf6`: since then
   the code under `speccheck/` has changed in its comments and in the name
   of one function only (section 7).
 - **E44, a second model** (`thelamapi/next-70b`), with nothing changed for
@@ -43,7 +43,7 @@ the repository.
   names that are not listed read again). On its test set `eval34/` the
   second model finds 34 of 72 planted conflicts with it, where 23. The
   rule written before asked for 15 more, so the step is out of the code
-  (its code is in commit `77d0045`; `experiments.md` 1.16 and 2.14;
+  (its code is in commit `3b76024`; `experiments.md` 1.16 and 2.14;
   `research_log.md`, E46). For Qwen it changed nothing, and for the third
   model neither (38 of 72 before the step and with it).
 - 158 tests pass, and the 12 saved examples give the same findings offline
@@ -203,7 +203,7 @@ been read.
 - **`.scratch/saved_examples.py`** runs the saved examples that README
   quotes, offline.
 
-## 7. The user's own edits in the code (commit `0a0c892`)
+## 7. The user's own edits in the code (commit `b004150`)
 
 They were made outside the working sessions, and were committed by the
 user on 2026-12-04:
@@ -215,5 +215,5 @@ user on 2026-12-04:
 - That commit also carried one stray space after a backslash in the
   translation prompt, which put a backslash and a line break into the
   prompt. It was taken out the same day. Every prompt of the file is again,
-  word for word, that of commit `8784832`, which the experiments ran with
-  (`python .scratch/prompts_same.py 8784832 speccheck/formalize.py`).
+  word for word, that of commit `821b977`, which the experiments ran with
+  (`python .scratch/prompts_same.py 821b977 speccheck/formalize.py`).

@@ -9,7 +9,7 @@ built, and one cannot, for four reasons that they give in
 This folder holds the newest check of the four changes by speccheck: what
 went in, what the model answered, and the reports. Each change was checked
 by one command, on 2026-12-04, from a fresh clone of this repository
-(commit `ed13922`). The folder holds the latest result only; the earlier
+(commit `d021f69`). The folder holds the latest result only; the earlier
 ones are told in [research_log.md](../../research_log.md).
 
 ## The result

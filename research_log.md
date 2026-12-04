@@ -1564,7 +1564,7 @@ All seven sets have been read, and T15 showed two things to change: the gaps
 say nothing (all 140 on `eval7/` are "nothing is happening"), and the solver
 stage slows down fast with the number of rules. The order of work:
 
-**1. The sets were written first** (commit `5b4ad6a`, before any code of step 26).
+**1. The sets were written first** (commit `70c9ce5`, before any code of step 26).
 
 - `eval8/`: six new domains (recycling, tolls, laundry, clinic, donations,
   meters), each clean, with one planted conflict (7 in all), two planted
@@ -1616,7 +1616,7 @@ new one, are scored on the same runs.
 
 ## E13 — The held-out set `eval8/`, and the 30-requirement spec (2026-11-20)
 
-**Setup.** The design of step 26, frozen in D8 (commit `78f107d`). `eval8/`: 30
+**Setup.** The design of step 26, frozen in D8 (commit `81f6100`). `eval8/`: 30
 spec versions, 3 runs each, 1 symbol set: 90 runs, none failed. `size/`: 4
 versions of one 30-requirement spec, 3 runs each: 12 runs, none failed. One
 server job of 31 minutes (the 90 runs took 16 minutes, the 12 long ones
@@ -1757,10 +1757,10 @@ so its answer grows with the document. For 30 requirements it was 4,000 to
 5,000 tokens, against a limit of 8192. Does a document of 100 requirements fit
 with a higher limit, and what happens to the findings and the time?
 
-**Setup.** `size2/` was written first (commit `6f4e350`): a ferry line of 100
+**Setup.** `size2/` was written first (commit `0704e3d`): a ferry line of 100
 requirements in four versions, clean, direct, overlap and gap; 20 events have
 both of their cases written ("covered"). Then the design of step 27 (commit
-`00b253c`): the read answer may have 24576 tokens instead of 8192, and the LLM
+`859e523`): the read answer may have 24576 tokens instead of 8192, and the LLM
 client waits up to 30 minutes instead of 10. Nothing else changed since E13.
 3 runs per version, 1 symbol set: 12 runs, none failed. Two servers with the
 same model, vLLM 0.31.0 and flags: a cluster job with 2 GPUs (clean, direct)
@@ -1845,7 +1845,7 @@ lower value better?
 
 **Setup.** `eval8/` (development data), 3 runs per version, 1 symbol set, 90
 runs per temperature, none failed; `evaluate.py --temperature` (commit
-`52eefe3`). The read step stays at temperature 0, so the symbols are drawn as
+`5ca90d1`). The read step stays at temperature 0, so the symbols are drawn as
 before. 0.5 and then 0.7 ran on the workstation server, 0.3 on a new cluster
 job, all on the same day and with the same model and flags. E13 (two days
 earlier, the same design for specs of this size) is a second run at 0.7, which
@@ -1972,10 +1972,10 @@ is a formula without its outer parentheses (`>= count 0`). The facts vote now
 adds them back. Does that change any finding, on the saved runs and on specs
 it was not built on?
 
-**Setup.** `eval9/` was written and committed first (e96592d): six new domains
+**Setup.** `eval9/` was written and committed first (6fd8a23): six new domains
 (level crossing, research grants, animal shelter, swimming pool, phone
 top-up, kindergarten pick-up), the same design as `eval8/`, 30 versions. Then
-the repair was committed (3d25117), with a configuration of `evaluate.py`
+the repair was committed (dd80bb1), with a configuration of `evaluate.py`
 that scores the same runs as if the vote had not repaired anything (it keeps
 only the facts the old vote keeps; step 6 still ran with all of them). 90 runs
 (3 per version, 1 symbol set, temperature 0.7) on one cluster job, 2 GPUs,
@@ -2041,7 +2041,7 @@ then be neither, so "a resident books a slot" has a situation no rule covers.
 A voted fact `(or slot_is_free slot_is_taken)` rules that situation out. Can
 such facts mark these gaps as doubtful, the way conflicts are marked?
 
-**Change** (`eval10/` was written and committed first, a3666f7):
+**Change** (`eval10/` was written and committed first, 3f7b939):
 - The facts prompt (step 4) gets one more typical case: "one of two things is
   always the case, because each is the opposite of the other (a switch is
   either on or off)".
@@ -2088,12 +2088,12 @@ T20_eval9.json and T20_specs.json, each with its table.
 
 **Question.** Does the design of T20 hold on specs it was not built on?
 
-**Setup.** `eval10/` was written first (a3666f7): six new domains (baggage
+**Setup.** `eval10/` was written first (3f7b939): six new domains (baggage
 drop, allotment gardens, car inspection, hospital visitors, fuel station,
 passport office), the same design as `eval9/`, 30 versions. Three of them
 have a pair of complementary conditions in two words: "within the weight
 limit" / "overweight", "passes" / "fails", "still valid" / "expired". Then
-the design was frozen (167b1d6). 90 runs (3 per version, 1 symbol set,
+the design was frozen (defbdef). 90 runs (3 per version, 1 symbol set,
 temperature 0.7) on one cluster job, 2 GPUs, 17 minutes.
 
 **Results on `eval10/`.**
@@ -2147,7 +2147,7 @@ the pipeline say what a change breaks in the specs that exist, without being
 changed itself?
 
 **Design** (plan.md 5.10; the held-out set `eval11/` was written first,
-f4215c9):
+f6d97ce):
 
 1. Our code (`speccheck/change.py`) applies the change to the specs, matching
    requirements by name, and writes one document. In it every scenario header
@@ -2194,7 +2194,7 @@ specs and one report, one cluster job of 19 minutes.
 - The three development specs gave 15 of 15 conflicts, as expected: no prompt
   changed.
 
-**Decision.** Frozen as built (58599e4). Noted and not changed: every
+**Decision.** Frozen as built (1e5a59d). Noted and not changed: every
 scenario of a modified requirement counts as changed, also one whose text
 stayed the same.
 
@@ -2209,8 +2209,8 @@ and T21_specs.json, each with its table; the saved run of the example is in
 **Question.** Does the change check of T21 hold on projects it was not built
 on?
 
-**Setup.** `eval11/` was written first (f4215c9) and the design frozen in
-58599e4. The set has six OpenSpec projects in new domains (museum, coworking
+**Setup.** `eval11/` was written first (f6d97ce) and the design frozen in
+1e5a59d. The set has six OpenSpec projects in new domains (museum, coworking
 space, marina, cinema, conference, food bank). Each has two or three spec
 files with six existing scenarios, in OpenSpec's own format: a SHALL sentence
 under each requirement, and scenarios with WHEN / THEN bullets. Each project
@@ -2291,7 +2291,7 @@ is open ("list the facts that connect these symbols") and often does not
 mention the pair that matters; 45% of its answers are an empty list (T19).
 
 **Design: probe check 4** (`probe.outcomes`; `eval12/` was written first,
-c6e2231). The existing prompts do not change.
+19ecb49). The existing prompts do not change.
 
 1. Our code and Z3 pick the pairs of rules to ask about: both rules can apply
    in one situation that the facts allow; they do not react to two different
@@ -2363,8 +2363,8 @@ which has rows with and without the check) and T22_specs.json.
 **Question.** Does check 4 of T22 find conflicts worded in other words, on
 specs it was not built on, and what does it cost?
 
-**Setup.** `eval12/` was written first (c6e2231) and the design frozen in
-f2bb7ed. Six new domains (hospital beds, timesheets, aquarium, theatre
+**Setup.** `eval12/` was written first (19ecb49) and the design frozen in
+13f81a9. Six new domains (hospital beds, timesheets, aquarium, theatre
 cloakroom, wind turbine, payroll), 36 versions: each spec has a clean, a
 direct, an overlap, two ambiguity and a gap version. All 12 planted conflicts
 say the opposite outcome in other words ("switch the heater on" / "cut the
@@ -2439,7 +2439,7 @@ requirement counted as changed, so an old conflict of a scenario whose words
 had not changed was shown as the change's (2 runs in T21). Can both go,
 without touching the prompts?
 
-**Design** (plan.md 5.10; `eval13/` was written first, f1dd15f):
+**Design** (plan.md 5.10; `eval13/` was written first, c0d6831):
 
 1. Our code (`change.merge`) gives every scenario one of four states.
    Inside a MODIFIED requirement the scenarios are matched by name: the same
@@ -2508,8 +2508,8 @@ fixed step 4). A report of a change with a removal is saved in
 is a gap that a removal opens tied to the change, and is an old conflict
 left alone?
 
-**Setup.** `eval13/` was written first (f1dd15f) and the design frozen in
-07ecd38. Six OpenSpec projects in new domains (student dormitory, language
+**Setup.** `eval13/` was written first (c0d6831) and the design frozen in
+bac4295. Six OpenSpec projects in new domains (student dormitory, language
 school, blood bank, building permits, newsroom, makerspace), each with two
 spec files and nine existing scenarios. Each project has one conflict among
 its existing scenarios ("unlock the room door" when a valid card is shown,
@@ -2580,7 +2580,7 @@ again, so that old and new rules share their symbols. Can a change be checked
 by formalizing only its new scenarios, on top of a formal model of the specs
 that is made once, without losing findings?
 
-**Design** (plan.md 5.10; `eval14/` was written first, 881d1bb):
+**Design** (plan.md 5.10; `eval14/` was written first, 35d0a38):
 
 1. **The base.** The specs that exist are formalized as today, as one
    labelled document (`change.base_document`). `speccheck --change
@@ -2660,8 +2660,8 @@ T24_eval13_incremental.json and T24_specs.json, each with its table.
 what the full run finds, on projects it was not built on, and what does it
 save?
 
-**Setup.** `eval14/` was written first (881d1bb) and the design frozen in
-373ae4c. Six OpenSpec projects in new domains (tennis club, brewery, music
+**Setup.** `eval14/` was written first (35d0a38) and the design frozen in
+bfd8945. Six OpenSpec projects in new domains (tennis club, brewery, music
 school, driving school, climbing hall, flower shop), each with two spec files
 and seven existing scenarios, and six changes:
 
@@ -2780,7 +2780,7 @@ be a listed event.", is replaced by:
 > listed event ("the brightness of the lamp", not "the brightness of the lamp
 > that was switched on").
 
-`eval15/` was written and committed before this change (4883766).
+`eval15/` was written and committed before this change (beaafa8).
 
 **Results on development data**, the saved-model way, 3 runs per change:
 
@@ -2840,8 +2840,8 @@ T25_eval11_incremental.json and T25_specs.json, each with its table.
 were not written on, and does the saved-model way now find what the full run
 finds?
 
-**Setup.** `eval15/` was written first (4883766) and the design frozen in
-f0cd5a7. Six OpenSpec projects in new domains (bakery, observatory, bowling
+**Setup.** `eval15/` was written first (beaafa8) and the design frozen in
+42b6b1c. Six OpenSpec projects in new domains (bakery, observatory, bowling
 alley, tailor, gliding club, escape room), each with two spec files and seven
 existing scenarios, and six changes. `clean`, `direct`, `modified` and `gap`
 are as in `eval14/`. The two new ones are aimed at the miss of E20:
@@ -2853,7 +2853,7 @@ are as in `eval14/`. The two new ones are aimed at the miss of E20:
 
 The 36 changes were run three ways, 3 times each, in one cluster job (60
 minutes): the saved-model way with the new sentences; the saved-model way
-with the old sentence (the code of commit 4883766, run from a git worktree);
+with the old sentence (the code of commit beaafa8, run from a git worktree);
 and the full run.
 
 **Results.**
@@ -2982,7 +2982,7 @@ rules is a lot to read. One run of one document, so a first sign.
 project of 7 to 9 scenarios. Does the check still work when the project is
 larger and one change adds, rewrites, removes and renames at the same time?
 
-**Setup.** `mixed/` was written and committed before it was run (4f33e59); no
+**Setup.** `mixed/` was written and committed before it was run (90a7ad7); no
 design change goes with it. One invented project, a city marathon: four spec
 files (`registration`, `race-day`, `results`, `volunteers`), 28 requirements,
 39 scenarios. The specs have one conflict from before the change ("publishes
@@ -3241,7 +3241,7 @@ experiments/real/translations.py.
 rules. Two remedies are built (plan.md 2.1). Do they do what they are meant
 to, and what do they cost on our own documents?
 
-**The two changes.** `eval16/` was written and committed first (cc0396f).
+**The two changes.** `eval16/` was written and committed first (4f4c897).
 
 1. *A rule that demands nothing is rejected.* In step 3, if the "then" part
    of the chosen translation is always true, the rule gets the status
@@ -3335,9 +3335,9 @@ T28_specs.json and T28_real_batch1.json, each with its table.
 
 **Question.** Do the two changes of T28 help on specs they were not built on?
 
-**Setup.** `eval16/` was written first (cc0396f) and the design frozen in
-bcc1ff5. Two held-out sets, each run with the design before the two changes
-(the code of cc0396f, from a git worktree) and after them:
+**Setup.** `eval16/` was written first (4f4c897) and the design frozen in
+97a74af. Two held-out sets, each run with the design before the two changes
+(the code of 4f4c897, from a git worktree) and after them:
 
 - `eval16/`: six specs written like real tool specs (a backup tool, a
   package registry, a log shipping agent, a thumbnail service, a build
@@ -3426,7 +3426,7 @@ bcc1ff5. Two held-out sets, each run with the design before the two changes
   usable rules on the held-out batch is no larger than the difference
   between two runs of the old design. It also costs on our own long
   documents (T28: conflicts that nobody planted, a state read as an event).
-  The code is in commit bcc1ff5.
+  The code is in commit 97a74af.
 
 What reading in pieces showed is kept as a finding: the read step can be
 made to give a real rule its symbols (0.8 to 2.3 for each outcome, 0.2 to
@@ -3473,7 +3473,7 @@ All 20 are values of an enum that the document gives in quotes: the model
 keeps the spelling of the document.
 
 **The change** (`formalize._usable`, no prompt changes). `eval17/` was written
-and committed first (8ad8d6e). Before the list is checked:
+and committed first (190111a). Before the list is checked:
 
 1. a name or a value that is not a word is made one: every character that is
    not a letter, a digit or "_" becomes "_" (`timed out` to `timed_out`); one
@@ -3524,13 +3524,13 @@ with its table.
 **Question.** Does the repair of T29 let specs run that it was not built on,
 and is what we planted in them found?
 
-**Setup.** `eval17/` was written first (8ad8d6e) and the design frozen in
-83328d5. Six specs of 10 scenarios (a deployment tool, an issue tracker, a
+**Setup.** `eval17/` was written first (190111a) and the design frozen in
+8862ab5. Six specs of 10 scenarios (a deployment tool, an issue tracker, a
 DNS service, a payment gateway, a mail queue, a feature-flag service), each
 with states, codes, regions or labels in quotes that are not words
 (`rolled back`, `in review`, `pending-sync`, `auth-only`, `50-50`,
 `kind:bug`, 402), in a clean, a direct, an overlap and a gap version. 2 runs
-each, with the code before the repair (commit 8ad8d6e, from a git worktree,
+each, with the code before the repair (commit 190111a, from a git worktree,
 on the workstation login) and after it (on the cluster), at the same time.
 
 **Results.**
@@ -3582,7 +3582,7 @@ general and a specific symbol for one outcome, and the eight translations use
 different ones. Can the rule be kept with what the translations share?
 
 **The change** (`formalize._try_symbol_vote`, in step 3; no prompt changes). `eval18/`
-and `real3/` were written and committed first (bccfaf5).
+and `real3/` were written and committed first (050cf17).
 
 ```
 "WHEN move succeeds THEN display success message with archived name and list of updated specs"
@@ -3653,7 +3653,7 @@ rule that splits 5 to 3 between "= 5" and ">= 5" has a majority too.
 - **On our own sets little moves**: 2 rules voted on in `eval8/`, 10 in
   `eval7/`, 5 in `eval17/`.
 
-**Frozen** with the commit of this entry (831254e). Next: held-out `eval18/`
+**Frozen** with the commit of this entry (3b691fc). Next: held-out `eval18/`
 and `real3/` with the code before and after (E26).
 
 **Raw data.** experiments/results/T30_real2.json, T30_eval17.json,
@@ -3666,8 +3666,8 @@ T30_eval8.json, T30_eval7.json and T30_specs.json, each with its table.
 **Question.** Does the vote of T30 make more rules usable on real changes it
 was not built on, and what does it cost in planted ambiguities?
 
-**Setup.** `eval18/` and `real3/` were written first (bccfaf5) and the design
-frozen in 831254e. The code before the vote (commit 1732c04, from a git
+**Setup.** `eval18/` and `real3/` were written first (050cf17) and the design
+frozen in 3b691fc. The code before the vote (commit 23b977a, from a git
 worktree, on the cluster) and after it (on the workstation login) ran at the
 same time.
 
@@ -3778,7 +3778,7 @@ below): 172 of the 1,052 rules of the third real batch (E26, with the vote),
 project and the development specs, 2 of 1,203 in the 100-requirement spec.
 
 **The change** (`formalize._read_again`, between steps 3 and 4). `real4/` was
-written and committed first (8d60f61).
+written and committed first (118f423).
 
 ```
 "WHEN file write fails THEN let the error bubble up naturally with file path"
@@ -3854,7 +3854,7 @@ counted before step 2 above.
   (1 and 4 of 8), in which no symbol was added, so the miss is not the
   second read's; in E14 it had 6 to 8 of 8.
 
-**Frozen** in 0110641, after T31b. Next: held-out `real4/`, twice, with the
+**Frozen** in d5c7685, after T31b. Next: held-out `real4/`, twice, with the
 code before and after (E27).
 
 **Raw data.** experiments/results/T31_real3.json, T31_real2.json,
@@ -3868,15 +3868,15 @@ T31_size2.json, each with its table.
 **Question.** Does the second read of T31 leave fewer rules of no use on real
 changes it was not built on, and is a conflict planted in a real spec found?
 
-**Setup.** `real4/` was written first (8d60f61) and the design frozen in
-0110641. `real4/`: the 13 changes of the real project that create a new spec
+**Setup.** `real4/` was written first (118f423) and the design frozen in
+d5c7685. `real4/`: the 13 changes of the real project that create a new spec
 of 14 to 31 scenarios, which the pool of the three batches had left out
 because nothing existed before them. Each is there twice: as it is, and with
 one scenario of ours that repeats the condition of one of its scenarios and
 demands the opposite ("... with a key that does not exist THEN print nothing
 AND exit with code 1" against "... THEN print `undefined` AND exit with code
 0"). 26 cases, 553 rules, 2 runs each, with the code before the second read
-(commit 8d60f61, from a git worktree, on the cluster) and after it (on the
+(commit 118f423, from a git worktree, on the cluster) and after it (on the
 workstation login).
 
 **Results** (the two runs of each arm side by side).
@@ -4014,7 +4014,7 @@ situation that cannot happen (T32). Can the model say so when it is asked
 about the two conditions, without calling a real conflict impossible?
 
 **The change** (`probe.conditions`, check 5 of step 6, after the other four).
-`eval19/` and `real5/` were written and committed first (7ddb391).
+`eval19/` and `real5/` were written and committed first (6f1363e).
 
 ```
 R5   "WHEN agent reads tasks.md AND incomplete tasks are found THEN display warning ..."
@@ -4106,8 +4106,8 @@ to; T33_specs, T33_size and T34_specs are full runs. Each has its table.
 cannot happen, on specs it was not built on, and does it leave the conflicts
 alone that we planted between rules whose conditions can hold together?
 
-**Setup.** `eval19/` and `real5/` were written first (7ddb391) and the design
-frozen in 30513fc. One arm: the new facts are marked, so each run is scored
+**Setup.** `eval19/` and `real5/` were written first (6f1363e) and the design
+frozen in 9309554. One arm: the new facts are marked, so each run is scored
 with them and without them, and "without" is the pipeline before the step.
 
 - `eval19/`: six specs of 8 scenarios (a playlist service, a greenhouse
@@ -6638,7 +6638,7 @@ that nobody planted?
 
 **How.** `eval31/`: four projects of the form of `eval28/` in new domains,
 20 changes. Each change twice with three symbol sets, with the frozen code
-(f52e12d), in two halves on the two machines (`E41a`, `E41b`; 30 minutes
+(7ce1817), in two halves on the two machines (`E41a`, `E41b`; 30 minutes
 each). Doubtful conflicts set aside (`.scratch/sets_trial.py`; the tables of
 the two files have the same rows).
 
@@ -6732,7 +6732,7 @@ not met, and code that failed its test still has to be read and
 maintained. So step 57 is a failed attempt, and its code is not in the
 tool: `checks.combine`, `cli.py`, `explain.render`, `evaluate.py` and
 `experiments/agents/tally.py` are as before the step. The code is in
-commit f52e12d, with which the tables of E41 and of this entry can be made
+commit 7ce1817, with which the tables of E41 and of this entry can be made
 again. `--symbol-sets` is as it was: for one document, counting the symbol
 sets that have a finding at all. What stays of the step is `eval31/`, the
 result files and these entries.
@@ -6896,9 +6896,9 @@ is not read; the question is asked there next.
 conflicts that nobody planted?
 
 **How.** `eval32/`: four projects of the form of `eval28/` in new domains,
-24 changes, each run five times with the code before step 58 (0068f2d): 120
+24 changes, each run five times with the code before step 58 (38b258f): 120
 runs, all finished, 58 requests for a run. Check 8 was asked on these runs
-with the frozen code (c6b6ede): 96 questions, less than one for a run. The
+with the frozen code (8464fd3): 96 questions, less than one for a run. The
 same runs are scored without and with its mark, doubtful conflicts set
 aside.
 
@@ -7030,7 +7030,7 @@ its first form. One try.
 
 **How.** `eval33/`: four projects with a budget of steps and a cap on one
 tool, 24 changes. Each change was run five times with the code before
-(98a510b) and five times with the frozen code (d875a72), with `--whole-run
+(657c66a) and five times with the frozen code (51c4635), with `--whole-run
 --examples "^Example:"`: 120 runs each, all finished, 46 minutes each on
 two GPUs. A change costs 46 requests before and 58 after. Check 9 asks 13
 questions for a run on average (1,549 in 120 runs), from 4 for a `chain`
@@ -7211,7 +7211,7 @@ scenario lines.
 
 **Question.** Every number so far is from one model, Qwen. What does the
 tool find when another local model does all of its steps, with nothing
-changed for it? (The plan was written before the run: commit 4dd7145, and
+changed for it? (The plan was written before the run: commit 3390bc8, and
 the "How" below.)
 
 **How.**
@@ -7223,7 +7223,7 @@ the "How" below.)
    keeps the cache of a request in 8 bits too; vLLM warns that this may
    cost accuracy.
 2. *Nothing is tuned for it.* The code and the prompts are those of commit
-   3baffdb. Two settings follow from its server and are not in the tool:
+   40f4cf6. Two settings follow from its server and are not in the tool:
    next to the model a GPU has room for about 31,000 tokens of requests,
    so its window is 16,384 tokens, where Qwen's is 32,768, and the answer
    of the read step gets 8,192 tokens, where 24,576. The documents of
@@ -7447,7 +7447,7 @@ translated with the longer list). Script: `.scratch/try60.py`.
   costs in false alarms, is for `eval34/` to say.
 
 **Chosen:** the second read, for a rule that is not accepted. Both halves
-are built and frozen (commit `77d0045`).
+are built and frozen (commit `3b76024`).
 
 **A bug of the script, not of the tool.** Its first two starts ended
 after four seconds with no error text. The client library asks Windows
@@ -7460,7 +7460,7 @@ the single read request, so this does not happen there.
 **Question.** In E44 a second model, with nothing changed for it, found a
 fifth of what Qwen finds. Is that model the exception, or does the tool fit
 only Qwen? (The user, 2026-12-03: "I want to do 1 and 2". The plan was
-written before the run: commit 06ecdcb, and the "How" below.)
+written before the run: commit 3d2002e, and the "How" below.)
 
 **How.**
 
@@ -7605,7 +7605,7 @@ rule again that is not accepted and whose translations use such names
 nothing?
 
 **How.** The set, the runs and the rule were written before the build
-(commit 06ecdcb), and the design was frozen before the runs (77d0045).
+(commit 3d2002e), and the design was frozen before the runs (3b76024).
 
 1. *The set.* `eval34/`: four OpenSpec projects with six changes each,
    where every requirement has a sentence above its scenarios, and four
@@ -7716,7 +7716,7 @@ tool is used with Qwen, for which the step does nothing, so it would be
 code to read and to maintain for a model that nobody uses.
 
 **Taken out.** `formalize.py`, `logic.py` and the tests are as before the
-step. Its code is in commit `77d0045`, with which these tables can be made
+step. Its code is in commit `3b76024`, with which these tables can be made
 again. What stays of the step is `eval34/`, the result files, T73 and
 this entry. `eval34/` is development data now.
 
@@ -7771,12 +7771,12 @@ be built, against the 24 spec files of the application, in the run of T57
   68) holds for a project that fits one document. For a project in parts
   it is not built.
 
-**Also on this day: a stray space in a prompt.** Commit `0a0c892` brought
+**Also on this day: a stray space in a prompt.** Commit `b004150` brought
 a space after a backslash into the translation prompt
 (`FORMALIZE_SYSTEM`, the line "Compare an Enum symbol with one of its
 values like this:"). It put a backslash and a line break into the prompt
 that is sent to the model. It was taken out the same day. Every prompt of
-`formalize.py` is again, word for word, that of commit `8784832`, and no
+`formalize.py` is again, word for word, that of commit `821b977`, and no
 experiment was run with the other text: the experiments run from a copy of
 a commit, and none was made from this one.
 
@@ -7798,7 +7798,7 @@ one command, once.
    GPU, what a model server must offer, the commands for one's own specs,
    how to read a report, what to send back. README.md and commands.md
    point to it and no longer say the same.
-2. A fresh clone of commit `ed13922` was set up with `uv sync`, and every
+2. A fresh clone of commit `d021f69` was set up with `uv sync`, and every
    command of the page was run in it as it is written. The 158 tests pass.
 3. Without a model: the order spec, the small change, and the three saved
    examples of commands.md. Each ends without an error in about a second.
@@ -8063,7 +8063,7 @@ first. What each step tried and gave is also in experiments.md, one row for each
       The form was chosen on saved runs (T73). Held out on `eval34/`
       (E46): **the rule is not met.** The second model finds 34 of 72
       planted conflicts, where 23; the rule asked for 15 more. For Qwen
-      nothing changes. Its code is in commit 77d0045, not in the tool
+      nothing changes. Its code is in commit 3b76024, not in the tool
 - [x] **Step 59 — arithmetic** (2.16): numbers that do not fit, where no
       rule says the opposite of another. `eval33/` first. The search for
       conflicts tries the two ends of a number that the conditions leave
@@ -8092,7 +8092,7 @@ first. What each step tried and gave is also in experiments.md, one row for each
       reports one that nobody planted. On the real project two symbol
       sets had the authors' two reasons and 1 other conflict in common,
       where each alone has 4 and 6 on the changes that can be built
-      (T67). Its code is in commit f52e12d, not in the tool
+      (T67). Its code is in commit 7ce1817, not in the tool
 - [x] **The search for conflicts made faster** (T63; no check changes): two
       solvers made once answer for every group of rules (`checks._Screen`).
       8 times faster on documents of about 40 rules. Compared with the code
@@ -9257,7 +9257,7 @@ it does on the real project. The user decided against it: a step that
 fails its rule is not kept, not as an option either, because its code
 still has to be read and maintained. The tool is as before the step
 (`--symbol-sets` for one document, not for a project in parts); the code
-of the step is in commit f52e12d. `eval31/` is development data now.
+of the step is in commit 7ce1817. `eval31/` is development data now.
 
 ### 2.15 Step 58: do two rules that clash say so in their own words? (built; held-out result in E42)
 
@@ -9757,7 +9757,7 @@ against 6), because every piece is one more read answer that can have an
 unusable symbol list. The gain in usable rules (44% of no use against 57%
 and 47%) is no larger than the difference between two runs of the old
 design, and our own long documents got conflicts that nobody planted (T28).
-The code is in commit bcc1ff5.
+The code is in commit 97a74af.
 
 Decided on 2026-11-25: **the read step of `--incremental` is told to read a
 new rule by its own words** (step 35). On `eval14/` that way had lost a
