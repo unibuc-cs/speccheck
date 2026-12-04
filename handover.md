@@ -1,0 +1,179 @@
+# speccheck: where we are and what is next
+
+Written on 2026-12-03, to start a new working session from. It holds only
+what a session needs at its start; everything else has a file of its own
+(section 2).
+
+## 1. State
+
+- GitHub (`unibuc-cs/spelcheck`) has everything (`8784832`, pushed on
+  2026-12-03).
+- The last twelve commits (`4dd7145` to `8784832`): two other main
+  models (E44, E45) and one design step that was tried and taken out
+  (step 60: T73, E46). The tool itself is as it was at `3baffdb`: the code
+  under `speccheck/` has not changed.
+- **E44, a second model** (`thelamapi/next-70b`), with nothing changed for
+  it: 29 of 162 planted conflicts found, where Qwen finds 147. Its first
+  step copies the sentence of a requirement where the prompt asks for the
+  scenario, and its translations use names that it did not list
+  (`experiments.md` 1.14).
+- **E45, a third model** (`openai/gpt-oss-120b`), with nothing changed for
+  it: 90 of 162. It follows the first step as Qwen does. It loses 40
+  planted conflicts to one thing: a state that is said with WHEN ("WHEN an
+  air show is taking place") is listed as an event, and a conflict that
+  needs two events in one moment is set aside as doubtful
+  (`experiments.md` 1.15).
+- **Step 60, the first step holds to the document** (the words of a
+  labelled rule taken from the document; a rule whose translations use
+  names that are not listed read again). On its test set `eval34/` the
+  second model finds 34 of 72 planted conflicts with it, where 23. The
+  rule written before asked for 15 more, so the step is out of the code
+  (its code is in commit `77d0045`; `experiments.md` 1.16 and 2.14;
+  `research_log.md`, E46). For Qwen it changed nothing, and for the third
+  model neither (38 of 72 before the step and with it).
+- 158 tests pass, and the 12 saved examples give the same findings offline
+  (`python .scratch/saved_examples.py`).
+- Not committed: this file, and edits that were made outside the working
+  sessions (section 7).
+
+## 2. Read first
+
+| File | For |
+|---|---|
+| `experiments.md` | **before you plan anything.** Everything that was tried, one row for each idea: what came of it, whether it stayed, what would have to be different before trying it again. Its section 8 is the real project, its section 9 the list of what the tool does not do |
+| `GUIDE.md` | how the tool works, from examples |
+| `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
+| `research_issues.md` | the story in plain words, one real example for each problem (46 entries) |
+| `research_log.md` | the archive: every experiment and trial (up to E46 and T73), the list of steps, the plan of each step from 44 on |
+| the memory notes of this project | the GPU machines, the real project, the full list of working rules |
+
+## 3. What it is, and the goal
+
+`speccheck` is a small rebuild of Kiro's formal requirements check. A local
+model (Qwen3.8-27B-FP8 on vLLM) writes each requirement as logic, Z3 proves
+conflicts and gaps, and the model words the findings. It also checks an
+OpenSpec change against the specs that exist.
+
+The concrete goal is to make it useful on
+[TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents),
+`trace-eval/openspec`: 33 spec files, 465 scenarios, 4 open changes. Its
+authors say that one change, `add-instant-bulk-takedown-workflow`, cannot
+be built, for four reasons:
+
+| The authors' reason | Found? |
+|---|---|
+| 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 9 of 24 parts |
+| 2. no approval, against the rule about plans | yes |
+| 3. a hand-over between two specialists, against the rule about who delegates | **no**, and out of reach: it is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario. Two ways to reach it were tried and closed (T71: the change next to two spec files; T72: the clauses, in four forms) |
+| 4. two contracts on one function | yes, in 17 of 24 parts |
+
+The newest reports: 5 contradictions that are not doubtful on that change,
+all of them the authors' reasons, and 1, 1 and 0 on the three changes that
+can be built. Two runs on the same specs still give two reports: only
+reasons 2 and 4 came back in every reading of the project.
+
+## 4. What is next
+
+1. **For the user to decide, after E45 and E46.** None is agreed:
+   - a step for the state that is listed as an event. It is what both
+     other models lose most to, and what stopped step 60. It would be
+     about the list of symbols or about the mark "two events in one
+     moment", and needs `eval35` first. Qwen loses little to it (4 of 72
+     on `eval34/`), so the gain would be for other models;
+   - a fourth model. `google/gemma-4-31B-it` was named as the strongest
+     one that fits the GPUs; it is not in the cluster's cache (about 62 GB
+     from Hugging Face). **Ask before downloading**;
+   - leave the other models as a measured limit and go on to item 2.
+2. **For the paper**: a second real project of an agent system, as a
+   test nobody has seen. Ask before cloning one.
+3. **Push, when asked.** Before every push: read README.md in full and
+   bring it up to date, run the saved examples offline, scan for secrets
+   and personal details.
+
+A new design needs a new test set, `eval35`: every set up to `eval34` has
+been read.
+
+## 5. Working rules
+
+- Every LLM call goes to the local model.
+- A new set is committed before a design change, with the rule that decides
+  whether the change stays. No example from a test set goes into a prompt.
+- The protocol: the set, the frozen design, the run on the new set, the
+  results. Each is a local commit, with no Claude attribution.
+- One try for a fix. If the gains are larger than the losses the new
+  version stays, and the loss is documented. A rule that is not met is said
+  plainly.
+- A step that fails its rule is taken out of the code, not kept as an
+  option (the user, 2026-11-29). It is written up as a failed attempt.
+- Every attempt gets a row in `experiments.md`, also one that fails (the
+  user, 2026-12-02: failed experiments must not be repeated, by a person or
+  by an AI). Look an idea up there before proposing it.
+- Each document has one job, and a fact is told in one of them (the table
+  at the top of `plan.md`; the user, 2026-12-02). A new result goes into
+  `experiments.md` and `research_log.md`, and into `research_issues.md` if
+  it is a new problem; not into README, GUIDE or plan.
+- Results on TestingTheAgents are told in our own words and in numbers,
+  never with its identifiers or the text of its specs.
+- `docs/management/` belongs to the user and is never edited.
+- Commit or push only when asked.
+- Reports in chat are in plain words, with one real example and counts, and
+  no internal shorthand.
+- GPUs: look at the queue and at the machine outside the queue before a
+  run, say how long it will take, stop the server afterwards, and run from
+  a copy of one commit (a git worktree), not from the folder being edited.
+
+## 6. Where things are that are not in git
+
+- **The current state of the four changes of the real project**:
+  `experiments/TestingAgents/` (in the working folder, not committed: it
+  holds the project's spec texts). For each change: the rules
+  (`merged.md`), the documents sent to the model and what came back
+  (`parts/`), and the newest report. Its README says how they were made.
+  It is a copy of `t70_final`, of the documents of `fresh55` and of the
+  answers of `out59`, all named below.
+- **The clone of the real project and the runs on it**: `.scratch/tta/`.
+  - `fresh55`: the last run from scratch, parts and reports.
+  - `out56`, `out58`, `out59`: the same parts with the questions of steps
+    56, 58 and 59 added; `t70_final` holds the newest reports (the 7
+    contradictions).
+  - `second58`, `t69_second`: a second reading of the project.
+  - `three/`: the change next to two spec files (T71).
+    `clause_read/`: the first step told to follow the clause (T72).
+  - Reports are made again from saved parts, without a model:
+    `.scratch/tta/offline_reports.sh PARTS OUT`.
+- **The data of the last trials**: `.scratch/parts_trial1.json` (T70),
+  `.scratch/clause_trial1.json`, `clause_trial2.json`,
+  `clause_reading1.json` (T72). They hold texts of the real project, which
+  is why they have no file in `experiments/results/`.
+- **The logs of the model sessions**: `.scratch/logs59/`, `logs60/`,
+  `logs61/` (E44, with the plans of its runs), `logs62/` (E45), `logs63/`
+  (T73), `logs64/` (E46).
+- **`.scratch/session3.sh`** starts a model server on one of the two
+  machines, runs a plan and stops the server. For the second model as the
+  main one: `SERVE=serve_second.sbatch PORT=18201
+  EXPORT=ALL,MAX_MODEL_LEN=16384`, from a copy of the code in which
+  `READ_MAX_TOKENS` is 8192 (`commands.md`, section 7). For the third
+  model outside the queue: `WSMODEL=openai/gpt-oss-120b WSMEM=0.92
+  WSGPUS=0,1` with `ws` in place of `cluster`.
+- **The scripts behind the numbers of E45, T73 and E46**:
+  `.scratch/e45_table.py`, `.scratch/by_hand.py`, `.scratch/try60.py`,
+  `.scratch/e46_table.py`, `.scratch/e46_copy.py`. The copies of the code
+  that the runs were made from are git worktrees under `.scratch/wt_*`
+  (`wt_60` is the code with step 60).
+- **`.scratch/saved_examples.py`** runs the saved examples that README
+  quotes, offline.
+
+## 7. To look at: edits in the working tree that are not committed
+
+They were not made in the working sessions, and are in no commit and in no
+experiment (those run from the committed code):
+
+- `speccheck/formalize.py`: docstrings and comments rewritten; the function
+  `_vote` renamed to `_try_symbol_vote`, with a line in `tests/test_vote.py`
+  and two in `research_log.md` that follow the rename. The tests pass with
+  it.
+- In the same file, **one stray space after a backslash** in the
+  translation prompt (line 262 today, "... like this: \ "). It makes Python
+  print a warning, and it puts a backslash and a line break into the prompt
+  that is sent to the model when the tool is run from this folder. It looks
+  like a slip.

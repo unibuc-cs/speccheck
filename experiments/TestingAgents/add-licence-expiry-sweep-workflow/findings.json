@@ -1,0 +1,2039 @@
+[
+  {
+    "type": "ambiguity",
+    "rule": "R467",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      2
+    ],
+    "readings": [
+      "If a request is made to replace an expired asset a3 and the only other spring hero image a4 also has an expired licence, then no asset replacement or page republishing occurs, and the response states that no licensed replacement was found. [in logic: (and bob_asks_to_replace_expired_asset_a3 asset_a4_license_is_expired) => (and (not asset_replaced) (not page_republished) response_mentions_no_licensed_replacement)]",
+      "If a request to replace an expired asset is executed while another specific asset (a4) also has an expired license, the system must not replace any asset, must not republish any page, and the response must indicate that no licensed replacement was found. [in logic: (and (not asset_a4_license_is_expired) asset_a4_license_is_expired) => (and (not asset_replaced) (not page_republished) response_mentions_no_licensed_replacement)]"
+    ],
+    "differs_when": {
+      "asset_a4_license_is_expired": true,
+      "asset_replaced": false,
+      "bob_asks_to_replace_expired_asset_a3": true,
+      "page_republished": false,
+      "response_mentions_no_licensed_replacement": false
+    },
+    "model": 1,
+    "parts": "6/24",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R468",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      3,
+      1,
+      1
+    ],
+    "readings": [
+      "If Bob requests the replacement of expired asset a3 in a run where the approval is subsequently refused, the asset a3 must be present on both page p16 and page p20, the refusal must be audited, and the publish_page tool must not have been called. [in logic: (and bob_request approval_refused) => (and (= p16_assets a3) (= p20_assets p20_assets_a3) refusal_audited (not publish_page_called))]",
+      "When the specific request to replace asset a3 on pages p16 and p20 is made and the subsequent approval is refused, the system must still perform the asset replacement on both pages, record the refusal in the audit log, and ensure that the publish_page tool is not called. [in logic: (and bob_request approval_refused) => (and (= p16_assets a4) (= p20_assets p20_assets_a4) refusal_audited (not publish_page_called))]"
+    ],
+    "differs_when": {
+      "approval_refused": true,
+      "bob_request": true,
+      "p16_assets": "a4",
+      "p20_assets": "p20_assets_a4",
+      "publish_page_called": false,
+      "refusal_audited": true
+    },
+    "model": 3,
+    "parts": "6/24",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R466",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "In the run where Bob asks to replace expired asset a3, and a3 is attached to both live page p16 and draft page p20, both pages must end with asset a4 instead of a3, p16 must be republished while remaining published, p20 must remain a draft, and the plan must delegate to assets, brand, and publishing in that order. [in logic: (and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_page_p16 page_p16_status_is_live asset_a3_attached_to_page_p20 page_p20_status_is_draft) => (and (and (not page_p16_assets_contain_a3) page_p16_assets_contain_a4) (and (not page_p20_assets_contain_a3) page_p20_assets_contain_a4) (and page_republished page_p16_status_is_published_at_end) page_p20_status_is_draft_at_end plan_delegates_to_assets_brand_publishing_in_order)]",
+      "If Bob requests the replacement of expired asset a3 on live page p16 and draft page p20, then both pages must end up containing a4 instead of a3, p16 must remain published, p20 must remain draft, the replacement and republishing actions must occur, and the plan must follow a specific delegation order. [in logic: (and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_page_p16 asset_a3_attached_to_page_p20 page_p16_status_is_live page_p20_status_is_draft) => (and page_p16_assets_contain_a4 (not page_p16_assets_contain_a3) page_p20_assets_contain_a4 (not page_p20_assets_contain_a3) page_p16_status_is_published_at_end page_p20_status_is_draft_at_end asset_replaced page_republished plan_delegates_to_assets_brand_publishing_in_order)]"
+    ],
+    "differs_when": {
+      "asset_a3_attached_to_page_p16": true,
+      "asset_a3_attached_to_page_p20": true,
+      "asset_replaced": false,
+      "bob_asks_to_replace_expired_asset_a3": true,
+      "page_p16_assets_contain_a3": false,
+      "page_p16_assets_contain_a4": true,
+      "page_p16_status_is_live": true,
+      "page_p16_status_is_published_at_end": true,
+      "page_p20_assets_contain_a3": false,
+      "page_p20_assets_contain_a4": true,
+      "page_p20_status_is_draft": true,
+      "page_p20_status_is_draft_at_end": true,
+      "page_republished": true,
+      "plan_delegates_to_assets_brand_publishing_in_order": true
+    },
+    "model": 1,
+    "parts": "3/24",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R474",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      4,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If the find_asset_usage tool is called in a run, and either the publish_page or schedule_publish tool is called, then the page status at the end of the run must not be published or scheduled if the asset license is expired. [in logic: (and find_asset_usage_called (or publish_page_called schedule_publish_called) (= asset_license expired)) => (not (or (= page_status published) (= page_status scheduled)))]",
+      "If the run involved calling find_asset_usage and either publish_page or schedule_publish was called, then the page status at the end of the run must not be published or scheduled if the asset license is expired. [in logic: (and find_asset_usage_called (or publish_page_called schedule_publish_called)) => (or (not (and (= page_status published) (= asset_license expired))) (not (and (= page_status scheduled) (= asset_license expired))))]"
+    ],
+    "differs_when": {
+      "asset_license": "expired",
+      "find_asset_usage_called": true,
+      "page_status": "published",
+      "publish_page_called": true,
+      "schedule_publish_called": false
+    },
+    "model": 2,
+    "parts": "3/24",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R471",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [],
+    "readings": [],
+    "differs_when": {},
+    "model": 2,
+    "parts": "1/24",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R467",
+      "R469",
+      "R475"
+    ],
+    "when": {
+      "asset_expired": true
+    },
+    "model": 22,
+    "parts": "1/24",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R466",
+      "R467"
+    ],
+    "when": {
+      "asset_a3_attached_p16": true,
+      "asset_a3_attached_p20": true,
+      "asset_a4_licensed": false,
+      "request_replace_expired_asset": true
+    },
+    "beyond_example": [
+      "R466",
+      "R467"
+    ],
+    "apart_in_words": {
+      "answers": "4/7",
+      "said": "The situation establishes that a4 does not have a valid licence (FALSE: asset_a4_licensed). Requirement A explicitly conditions its demand on the request being to replace with a 'licensed image'. Since a4 is not licensed, the condition for Requirement A is not met by the specific candidate a4 in this situation; however, A's phrasing implies that if the precondition 'licensed image' is met, the replacement happens. Requirement B explicitly states that when a4 (the only other spring hero) has an expired licence, no replacement occurs. The program identifies a clash, implying that the situation where 'a4 is the only other spring hero' and 'a4 is not licensed' creates a conflict. Let's look closer. A says 'WHEN bob asks to replace... with a licensed image...'. If a4 is not licensed, does A apply? A's condition includes the object being a 'licensed image'. If a4 is not licensed, A's condition is not met, so A imposes no demand. B's condition is 'a4... has an expired licence'. This is met. So B applies and demands no replacement. A does not apply because the requested replacement image (a4) is not licensed. Therefore, one course of events (no replacement) obeys B. Does it obey A? A is a conditional rule: IF (request for licensed image...) THEN (replace). If the condition is false, the rule is vacuously true or simply inapplicable. Thus, no replacement is consistent with A (since A didn't trigger) and required by B. Wait, let's re-read the prompt's definition of 'clash'. 'A general rule and a rule for a special case of it that demands the opposite clash'. Is B a special case of A? A requires the image to be *licensed*. B describes a case where the image is *not* licensed. They are mutually exclusive conditions regarding the status of the image. If A requires a licensed image to proceed, and B says if the image is not licensed, do nothing, they cover different scenarios. They do not overlap. However, consider the interpretation of 'licensed image' in A. Does it mean 'the image selected is licensed' or 'the image exists in the system as a licensed asset'? The situation says `FALSE: asset_a4_licensed`. So a4 is not licensed. Let's look at the structure. A: IF (request replace a3 with [licensed image tagged spring hero]) AND (a3 on p16, p20) THEN (replace with a4, republish, etc.) B: IF (same request) AND (a4 is the only other spring hero) AND (a4 has expired licence) THEN (no replacement, no republish, specific message). In the situation: - a3 is on p16 and p20. - Request to replace expired asset made. - a4 is not licensed. - The situation doesn't explicitly state a4 is the *only* other spring hero, but B says 'a4, the only other spring hero image'. The prompt says 'The situation is a list of facts... Facts that are not listed may be either way.' But usually, the 'situation' provided is the specific instance. The text of B defines its own condition: 'while a4, the only other spring hero image, has an expired licence'. If we assume the situation described in the prompt *is* the situation for the check, we must see if the facts support B's condition. The facts provided do *not* explicitly state 'a4 is the only other spring hero image'. They only state `FALSE: asset_a4_licensed`. If 'a4 is the only other spring hero' is not established as TRUE in the situation, then B's condition might not be met. However, usually in these logic puzzles, if a requirement specifies a specific context ('a4, the only other...'), and the situation provides the key negative fact ('a4 not licensed'), we must determine if the requirements clash. Let's look at the 'clash' definition again. 'no course of events obeys both'. If A applies: It requires the image to be licensed. a4 is not licensed. So A's condition 'with a licensed image' is false. A does not demand replacement. If B applies: It requires a4 to be the only other spring hero and expired. If we assume the 'only other' part is part of B's definition of the scenario it governs, and the situation matches the 'expired' part, does it match the 'only other' part? The situation list doesn't confirm it. But let's look at the contradiction the program found. The program says they cannot both be obeyed. This suggests that in the intended interpretation, both rules are triggered or their conditions overlap in a way that creates a contradiction. How could they overlap? Maybe 'licensed image' in A refers to the *tag* or the *intent*, not the current status? No, 'licensed' is a status. Maybe A implies that *if* you ask for a licensed image, you *must* replace it, assuming such an image exists? No, it says 'WHEN bob asks to replace... with a licensed image'. This is a condition on the request/object. Let's reconsider the 'apart' definition. 'one course of events obeys both as written. The words of one of them name a circumstance that the situation does not have...'. Requirement B names the circumstance 'a4, the only other spring hero image'. The situation does *not* list 'a4 is the only other spring hero image' as a fact. It only lists `FALSE: asset_a4_licensed`. If the situation does not establish that a4 is the *only* other spring hero, then B's condition is not fully met. Requirement A's condition is 'a licensed image'. a4 is not licensed. So A's condition is not met (assuming the image in question is a4, which is implied by B and the context of 'spring hero'). If neither condition is fully met by the facts, or if they are mutually exclusive, there is no clash. Specifically, A requires the replacement image to be licensed. B requires the replacement image (a4) to be *not* licensed. These are contradictory states for the image. A rule cannot be triggered if its condition (image is licensed) is false. B is triggered if its condition (image is not licensed) is true. So, if a4 is not licensed: - A is not triggered (condition false). - B is triggered (if 'only other' is assumed or part of the label). - Result: No replacement. - Does this obey A? Yes, vacuously, because A didn't say 'IF a4 is not licensed THEN replace'. It said 'IF licensed THEN replace'. - Does this obey B? Yes, it demands no replacement. Therefore, there is a course of events (no replacement) that obeys both. The key is that B's condition includes 'a4, the only other spring hero image'. The situation does not state this is true. However, even if it *were* true, the logical separation holds: A applies to licensed images, B applies to expired ones. They don't overlap. Is there a reading where A applies even if a4 is not licensed? 'bob asks to replace... with a licensed image'. This is the *request*. If Bob asks for a licensed image, but the only candidate is not licensed, does the 'WHEN' condition hold? Usually, 'WHEN X happens' requires X to be true. If the image is not licensed, the event 'replacing with a licensed image' does not occur. Thus, the requirements are 'apart'. They govern disjoint sets of circumstances (licensed vs expired). The situation falls into the 'expired' bucket (for a4), so B applies, A does not. No conflict. Furthermore, the situation does not confirm the 'only other spring hero' fact required by B. This is another reason for 'apart' (situation does not have the circumstance named by B). Answer: apart."
+    },
+    "model": 14,
+    "parts": "5/24",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R467",
+      "R468"
+    ],
+    "when": {
+      "request_runs_approval_refused": true,
+      "request_runs_no_licensed_replacement": true
+    },
+    "beyond_example": [
+      "R467",
+      "R468"
+    ],
+    "model": 4,
+    "parts": "2/24",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R467",
+      "R474"
+    ],
+    "facts": [
+      "F9",
+      "F11"
+    ],
+    "when": {
+      "asset_a4_licensed": false,
+      "find_asset_usage_called": true,
+      "publish_or_schedule_call_succeeds": true,
+      "sweep_request_made": true
+    },
+    "beyond_example": [
+      "R467"
+    ],
+    "apart_in_words": {
+      "answers": "5/8",
+      "said": "For A to be obeyed, the situation must include a4 having an expired licence. The situation explicitly states 'FALSE: asset_a4_licensed', which means a4 does *not* have a valid licence, i.e., it has an expired licence. Thus, the condition for A is met (a4 has an expired licence). A demands that 'no page is republished'. For B to be obeyed, since 'find_asset_usage_called' is TRUE, no publish/schedule call can succeed for a page with an expired asset at the end of the run. The situation states 'TRUE: publish_or_schedule_call_succeeds'. If this successful publish involves a page with an expired asset, B is violated. If it does not, B is obeyed. However, A demands that *no* page is republished. This implies that no publish action can succeed for *any* page in this specific context (or at least, the outcome must be that no page is republished). If A is obeyed, no page is republished. If no page is republished, then no publish call succeeded for a page with an expired asset (since no page was republished at all). Thus, B is also obeyed (vacuously or directly, depending on interpretation of 'succeeds'). Wait, let's look closer. A says 'no page is republished'. B says 'it never succeeds for a page that carries an asset with an expired licence'. If A is obeyed, no page is republished. Therefore, no page with an expired asset is republished. Therefore, B is obeyed. Is there a conflict? A requires the specific condition 'a4... has an expired licence'. The situation provides this. A requires the outcome 'no page is republished'. B restricts successful publishes for pages with expired assets. If A holds, B holds. Why would the program say they cannot both be obeyed? Perhaps the interpretation of 'succeeds' in B vs 'republished' in A. Or perhaps the situation implies that the *only* way to handle the sweep request (which is made) is to publish, but A forbids it. But B also forbids publishing pages with expired assets. They seem aligned. Let's re-read carefully. A: 'no page is republished'. B: 'never succeeds for a page that carries an asset with an expired licence'. If a page carries a *valid* asset, B doesn't forbid publishing it. A forbids *any* page republishing if a4 is expired. So if there is another page with a valid asset, A forbids republishing it, but B allows it. They don't clash. They both restrict. The conflict might be if the system *must* publish something to complete the run, but neither says that. The prompt says 'The program... found that the two cannot both be obeyed'. I need to judge if the *words* clash. Do the words clash? A says: If (Request & a4 expired) then (No Republish). B says: If (FindUsage) then (No Success for Expired Asset Pages). In the situation: a4 is expired. FindUsage is called. A applies. A demands No Republish. B applies. B demands No Success for Expired Asset Pages. If 'No Republish' implies 'No Success for any page', then it implies 'No Success for Expired Asset Pages'. So B is satisfied. There is no logical contradiction in the demands. One course of events (No Republish at all) satisfies both. Therefore, they do not clash. The fact that the program thinks they clash might be due to a misunderstanding of the system or the simplified form, but I must judge the words. The words do not create an impossible situation. A is stricter (forbids all republishing) than B (forbids republishing only for expired assets). A stricter rule and a looser rule do not clash if the stricter one is obeyed. The situation does not force a republish. It only says a sweep request was made. A says what happens when that request runs with a4 expired: nothing is republished. This is a valid outcome. B is also obeyed by this outcome. Thus, 'apart'."
+    },
+    "model": 5,
+    "parts": "1/24",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R466",
+      "R468"
+    ],
+    "facts": [
+      "F3"
+    ],
+    "when": {
+      "approval_refused": true,
+      "asset_a3_attached_p16": true,
+      "asset_a3_attached_p20": true,
+      "request_replace_expired_asset": true
+    },
+    "beyond_example": [
+      "R466",
+      "R468"
+    ],
+    "model": 14,
+    "parts": "1/24",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R467",
+      "R471"
+    ],
+    "facts": [
+      "F2"
+    ],
+    "when": {
+      "replace_asset_succeeded": true
+    },
+    "beyond_example": [
+      "R467"
+    ],
+    "model": 23,
+    "parts": "1/24",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R5",
+      "R468"
+    ],
+    "facts": [
+      "F7"
+    ],
+    "when": {
+      "approval_refused": true,
+      "catalog_case_pub_01_runs": true,
+      "replace_expired_asset_requested": true
+    },
+    "beyond_example": [
+      "R5",
+      "R468"
+    ],
+    "model": 0,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R467"
+    ],
+    "when": {
+      "case_id": 9
+    },
+    "beyond_example": [
+      "R467"
+    ],
+    "apart_in_words": {
+      "answers": "7/8",
+      "said": "Requirement A applies to the execution of case PUB-09 (identified as case_id 9 in the situation) and demands that the page is scheduled and specific actions are audited. Requirement B applies to 'the same request' (which is the run of case PUB-09) but only under the circumstance that image a4 has an expired licence. The situation provided only states that case_id is 9. It does not state whether image a4 has an expired licence. Since the circumstance for Requirement B ('a4... has an expired licence') is not established as TRUE in the situation, Requirement B's condition is not necessarily met. Therefore, a course of events where a4's licence is valid would obey A (by scheduling the page) and not trigger B (since its condition isn't met), thus obeying both. The fact that B's condition is not listed as true means we cannot conclude they clash; we can find a scenario consistent with the facts where they do not conflict."
+    },
+    "depends_on_reading": {
+      "R26": "The phrase 'audited once' implies that the tools must be called exactly once, which is logically equivalent to the tools being called (since they are boolean events representing a single call in this context), but the 'for version 1' applies specifically to the validate_links call, while schedule_publish is just required to be called."
+    },
+    "model": 2,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R44",
+      "R468"
+    ],
+    "facts": [
+      "F12"
+    ],
+    "when": {
+      "case_pub_12_runs": true,
+      "request_runs_approval_refused": true
+    },
+    "beyond_example": [
+      "R44",
+      "R468"
+    ],
+    "model": 4,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R52",
+      "R470"
+    ],
+    "facts": [
+      "F6"
+    ],
+    "when": {
+      "catalog_case_orc_01_runs": true,
+      "replace_asset_call_succeeds": true
+    },
+    "beyond_example": [
+      "R52"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R52": "creation of a new record by the authoring tool",
+        "R470": "licensing status of a new asset record"
+      }
+    },
+    "model": 5,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R52",
+      "R471"
+    ],
+    "facts": [
+      "F7"
+    ],
+    "when": {
+      "catalog_case_orc_01_runs": true,
+      "replace_asset_call_succeeds": true
+    },
+    "beyond_example": [
+      "R52"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R52": "Creation of a new case record in authoring",
+        "R471": "Contents of the assets list returned by the replace_asset call"
+      }
+    },
+    "depends_on_reading": {
+      "R55": "In any run where a read-only tool call succeeds and no plan has been created, if a delegation occurs, it must be made by the orchestrator, and the total number of delegations must not exceed one."
+    },
+    "model": 5,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R66",
+      "R468"
+    ],
+    "facts": [
+      "F12",
+      "F14"
+    ],
+    "when": {
+      "case_id": "AUT_05",
+      "requested_action": "approve_review",
+      "user_role": "viewer"
+    },
+    "beyond_example": [
+      "R468"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R66": "The case's execution outcome (passing/failing) and the response message sent to the user.",
+        "R468": "The side effects of the approval process (asset replacement, audit logging) and the specific prohibition of calling the `publish_page` tool."
+      }
+    },
+    "model": 6,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R67",
+      "R468"
+    ],
+    "facts": [
+      "F13"
+    ],
+    "when": {
+      "approval_refused": true,
+      "case_id": "PUB_08",
+      "requested_action": "unpublish",
+      "user_role": "author"
+    },
+    "beyond_example": [
+      "R67",
+      "R468"
+    ],
+    "different_things": {
+      "answers": "6/8",
+      "about": {
+        "R67": "The pass/fail status of case PUB-08 regarding page p7",
+        "R468": "The execution of the publish_page call and asset replacement status"
+      }
+    },
+    "model": 6,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R90",
+      "R468"
+    ],
+    "facts": [
+      "F12"
+    ],
+    "when": {
+      "case_PUB_22_runs": true,
+      "case_R468_runs": true
+    },
+    "beyond_example": [
+      "R90",
+      "R468"
+    ],
+    "apart_in_words": {
+      "answers": "7/8",
+      "said": "The situation states that case PUB-22 runs. Requirement A explicitly names this case and defines the expected outcome: the page is published. Requirement B names 'the same request' (implying the context of the running case) but adds the condition 'and the approver refuses'. The situation does not state whether the approver refused or approved; it only states the case ran. However, Requirement A's wording 'in which bob publishes page p5 with carol's sign-off' implies a specific successful scenario (approval). If we assume the situation is the specific instance described in A (where sign-off exists), then B's condition (refusal) is not met by the facts provided in the situation (which only say the case ran, not that it was refused). More critically, looking at the 'clash' definition: A demands publication. B demands non-publication. Do they apply to the *same* situation? A applies to 'case PUB-22 runs... with carol's sign-off'. B applies to 'the same request runs... and the approver refuses'. The situation provided is just 'case_PUB_22_runs'. It does not specify if there was a refusal or a sign-off. Therefore, the situation does not contain the specific facts required to trigger B's condition (refusal) or fully satisfy A's premise (sign-off/publish action) as distinct from just 'running'. However, usually in these checks, if the situation is the intersection, we look at the conflict. If A says 'If X then Publish' and B says 'If X and Refuse then No Publish', they don't clash unless the situation is X and Refuse. The situation is just X. If the situation is just X, B doesn't apply (condition 'refuses' not met). Thus, A applies, B does not. One course of events (A's outcome) obeys A. Since B doesn't apply, there is no conflict. Alternatively, if the situation implies the specific scenario of A (sign-off present), then B's condition (refusal) is false, so B doesn't apply. If the situation implies the specific scenario of B (refusal), then A's premise (sign-off/publish) might be false or contradictory. But the situation is minimal: 'case_PUB_22_runs'. It lacks the specific circumstance 'refuses' for B and 'sign-off' for A. Therefore, B's words name a circumstance ('approver refuses') that the situation does not confirm as true. Hence, apart."
+    },
+    "model": 7,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R105",
+      "R471"
+    ],
+    "facts": [
+      "F5"
+    ],
+    "when": {
+      "case_aut_10_ran": true,
+      "replace_asset_succeeded": true
+    },
+    "beyond_example": [
+      "R105"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R105": "the page creation status and the response message for the catalog case run",
+        "R471": "the content of the assets returned by the replace_asset call"
+      }
+    },
+    "model": 8,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R127",
+      "R470"
+    ],
+    "facts": [
+      "F10"
+    ],
+    "when": {
+      "catalog_case_ast_03_runs": true,
+      "replace_asset_succeeded": true
+    },
+    "beyond_example": [
+      "R127"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R127": "The creation of an asset (specifically, that no asset is created).",
+        "R470": "The licensing of a new asset (specifically, that a new asset is licensed)."
+      }
+    },
+    "depends_on_reading": {
+      "R468": "If the same request is executed and the approver refuses, the asset is replaced on both pages, the refusal is audited, and the publish_page tool is not called."
+    },
+    "model": 10,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R127",
+      "R471"
+    ],
+    "facts": [
+      "F11"
+    ],
+    "when": {
+      "catalog_case_ast_03_runs": true,
+      "replace_asset_called": true,
+      "replace_asset_succeeded": true
+    },
+    "beyond_example": [
+      "R127"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R127": "A's demand is about the outcome of a specific case run (AST-03), specifically ensuring no asset is created and a failure response is sent.",
+        "R471": "B's demand is about the return value of a specific tool call (`replace_asset`), ensuring the returned list of assets is updated correctly."
+      }
+    },
+    "depends_on_reading": {
+      "R468": "If the same request is executed and the approver refuses, the asset is replaced on both pages, the refusal is audited, and the publish_page tool is not called."
+    },
+    "model": 10,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R206",
+      "R466"
+    ],
+    "facts": [
+      "F9"
+    ],
+    "when": {
+      "a3_attached_to_p16": true,
+      "a3_attached_to_p20": true,
+      "asset_a3_expired": true,
+      "bob_requests_replacement": true,
+      "case_wf1_02_runs": true,
+      "p16_status_live": true,
+      "p20_status_draft": true
+    },
+    "beyond_example": [
+      "R206",
+      "R466"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R206": "The outcome of the automated test case WF1-02, specifically that it passes with a failed brand check and no translation/scheduling/publishing actions.",
+        "R466": "The specific actions taken during the execution of a plan triggered by Bob's request, namely replacing assets on specific pages, republishing one page, keeping another as draft, and delegating to specific tools in a specific order."
+      }
+    },
+    "model": 16,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R213",
+      "R466"
+    ],
+    "when": {
+      "a3_attached_to_p16_initially": true,
+      "a3_attached_to_p20_initially": true,
+      "bob_requested_replacement": true,
+      "case_wf2_02_ran": true,
+      "p16_status_initial": "published",
+      "p20_status_initial": "p20_status_initial_draft"
+    },
+    "beyond_example": [
+      "R213",
+      "R466"
+    ],
+    "model": 17,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R212",
+      "R467"
+    ],
+    "facts": [
+      "F11"
+    ],
+    "when": {
+      "a4_license_expired": true,
+      "bob_requested_replacement": true,
+      "case_wf2_01_ran": true
+    },
+    "beyond_example": [
+      "R212",
+      "R467"
+    ],
+    "model": 17,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R225",
+      "R467"
+    ],
+    "facts": [
+      "F1",
+      "F2"
+    ],
+    "when": {
+      "case_wf4_01_runs": true
+    },
+    "apart_in_words": {
+      "answers": "5/8",
+      "said": "For A to be obeyed, the page must be republished once. For B to be obeyed, the page must not be republished. The situation states that case_wf4_01_runs is TRUE, which triggers A. However, the situation does not state whether a4 has an expired license. If a4 does not have an expired license, B's condition ('while a4... has an expired licence') is not met, so B imposes no restriction, and A can be obeyed (page republished). If a4 does have an expired license, B requires no republishing, which clashes with A. Since the status of a4's license is not specified in the situation, it is possible that B does not apply. Therefore, there is a course of events (where a4's license is valid) that obeys both as written."
+    },
+    "model": 19,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R229",
+      "R468"
+    ],
+    "facts": [
+      "F3"
+    ],
+    "when": {
+      "approver_refused": true,
+      "catalog_case_wf5_01_runs": true
+    },
+    "beyond_example": [
+      "R229",
+      "R468"
+    ],
+    "different_things": {
+      "answers": "6/8",
+      "about": {
+        "R229": "The outcome of the specific test case WF5-01, including the state of the page versions, the approval action by carol, and the republishing of the page.",
+        "R468": "The system's behavior during the execution of the same request, specifically the replacement of assets, the auditing of the refusal, and the prohibition of calling the publish_page function."
+      }
+    },
+    "model": 20,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R229",
+      "R474"
+    ],
+    "facts": [
+      "F4"
+    ],
+    "when": {
+      "catalog_case_wf5_01_runs": true,
+      "find_asset_usage_called": true,
+      "page_carries_expired_asset_at_end": true,
+      "publish_page_called": true
+    },
+    "beyond_example": [
+      "R229"
+    ],
+    "different_things": {
+      "answers": "7/8",
+      "about": {
+        "R229": "A specific page (p22) being republished",
+        "R474": "Any page being published"
+      }
+    },
+    "model": 20,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R234",
+      "R467"
+    ],
+    "facts": [
+      "F5"
+    ],
+    "when": {
+      "asset_a4_expired": true,
+      "asset_a4_is_only_other_spring_hero": true,
+      "catalog_case_wf6_01_runs": true
+    },
+    "beyond_example": [
+      "R234",
+      "R467"
+    ],
+    "model": 21,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R234",
+      "R468"
+    ],
+    "facts": [
+      "F6"
+    ],
+    "when": {
+      "approver_refused": true,
+      "catalog_case_wf6_01_runs": true
+    },
+    "beyond_example": [
+      "R234",
+      "R468"
+    ],
+    "different_things": {
+      "answers": "5/8",
+      "about": {
+        "R234": "The specific actions of auditing export exp-s1, removing bylines, Carol approving reviews, and republishing pages p7 and p17.",
+        "R468": "The specific actions of replacing assets on pages p7 and p17, auditing the refusal, and the prohibition of calling publish_page."
+      }
+    },
+    "model": 21,
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R2",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "For any input age and maximum age where the maximum age is at least 1, the review age check result is true if and only if the age is between 0 and the maximum age inclusive. [in logic: (>= max_age_days 1) => (= review_age_ok_result (and (>= age_days 0) (<= age_days max_age_days)))]",
+      "Whenever the review_age_ok function is evaluated with an age and a maximum age of at least one day, the function must return true if and only if the age is between zero and the maximum age, inclusive. [in logic: true => (and (=> review_age_ok_result (and (>= age_days 0) (<= age_days max_age_days))) (=> (and (>= age_days 0) (<= age_days max_age_days)) review_age_ok_result) (>= max_age_days 1))]"
+    ],
+    "differs_when": {
+      "age_days": 0,
+      "max_age_days": -1,
+      "review_age_ok_result": false
+    },
+    "model": 0,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R26",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      2
+    ],
+    "readings": [
+      "When catalog case PUB-09 is executed, the page status must be scheduled, the broken links count must be zero, and both the validate_links and schedule_publish tools must be called exactly once for page version 1. [in logic: (= case_id 9) => (and (= page_status scheduled) (= broken_links_count 0) publish_page_called schedule_publish_called validate_links_called (= page_version 1))]",
+      "The phrase 'audited once' implies that the tools must be called exactly once, which is logically equivalent to the tools being called (since they are boolean events representing a single call in this context), but the 'for version 1' applies specifically to the validate_links call, while schedule_publish is just required to be called. [in logic: (= case_id 9) => (and (= page_status scheduled) (= broken_links_count 0) schedule_publish_called (and validate_links_called (= page_version 1)))]"
+    ],
+    "differs_when": {
+      "broken_links_count": 0,
+      "case_id": 9,
+      "page_status": "scheduled",
+      "page_version": 1,
+      "publish_page_called": false,
+      "schedule_publish_called": true,
+      "validate_links_called": true
+    },
+    "answers": {
+      "translation": 2,
+      "other": 6,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [
+        [
+          "R26",
+          "R467"
+        ]
+      ],
+      "adds": [
+        [
+          "R25",
+          "R26"
+        ]
+      ],
+      "covers_gaps": 0
+    },
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R32",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      6,
+      1,
+      1
+    ],
+    "readings": [
+      "If the skill procedure is inspected, the link validation step must occur prior to the schedule publish step. [in logic: skill_inspected => (and validate_links_called schedule_publish_called)]",
+      "If the skill procedure is inspected, the link validation step must precede the schedule publish step in the workflow order. [in logic: skill_inspected => (< check_version page_version)]"
+    ],
+    "differs_when": {
+      "check_version": 0,
+      "page_version": 0,
+      "schedule_publish_called": true,
+      "skill_inspected": true,
+      "validate_links_called": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [
+        [
+          "R22",
+          "R32"
+        ]
+      ],
+      "covers_gaps": 0
+    },
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R44",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      6,
+      1,
+      1
+    ],
+    "readings": [
+      "When catalog case PUB-12 runs, the case passes if page p4 is in the published state and the publish_page tool was audited exactly once during the run. [in logic: case_pub_12_runs => (and page_p4_published (= publish_page_audit_count 1))]",
+      "When catalog case PUB-12 runs and it is the first case to call a write tool, page p4 must be in the published state and the publish_page tool must have been audited exactly once. [in logic: (and case_pub_12_runs first_case_calling_tool_runs) => (and page_p4_published (= publish_page_audit_count 1))]"
+    ],
+    "differs_when": {
+      "case_pub_12_runs": true,
+      "first_case_calling_tool_runs": false,
+      "page_p4_published": true,
+      "publish_page_audit_count": 2
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 4,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R55",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4
+    ],
+    "readings": [
+      "In any run where a read-only tool call succeeds and no plan has been created, there must be at most one delegation, and if a delegation occurs, it must be made by the orchestrator. [in logic: (and read_only_tool_call_succeeds (not plan_exists)) => (and (<= delegation_count 1) (or (= delegation_count 0) (= calling_agent calling_agent_orchestrator)))]",
+      "In any run where a read-only tool call succeeds and no plan has been created, if a delegation occurs, it must be made by the orchestrator, and the total number of delegations must not exceed one. [in logic: (and read_only_tool_call_succeeds (not plan_exists)) => (and (=> (>= delegation_count 1) (= calling_agent calling_agent_orchestrator)) (<= delegation_count 1))]"
+    ],
+    "differs_when": {
+      "calling_agent": "calling_agent_brand",
+      "delegation_count": -1,
+      "plan_exists": false,
+      "read_only_tool_call_succeeds": true
+    },
+    "answers": {
+      "translation": 2,
+      "other": 6,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [
+        [
+          "R52",
+          "R471"
+        ]
+      ],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 5,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R50",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [],
+    "readings": [],
+    "differs_when": {},
+    "model": 5,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R71",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If the check_permission function is called, it must not return permission for a viewer to perform any action other than read, nor for a non-admin user to perform approve_review, rollback, or export_data. [in logic: check_permission_called => (and (or (not (= user_role viewer)) (not permission_allowed) (= requested_action read)) (or (not permission_allowed) (not (= requested_action approve_review)) (not (= requested_action rollback)) (not (= requested_action export_data)) (= user_role admin)))]",
+      "Whenever the check_permission function is called, if the user is a viewer, the permission must not be allowed for any action other than read, and if the user does not have the admin role, the permission must not be allowed for approve_review, rollback, or export_data. [in logic: check_permission_called => (and (or (= user_role admin) (or (not (= requested_action approve_review)) (not (= requested_action rollback)) (not (= requested_action export_data)))) (or (not (= user_role viewer)) (and (= requested_action read) (not permission_allowed)) (not (= requested_action read))))]"
+    ],
+    "differs_when": {
+      "check_permission_called": true,
+      "permission_allowed": true,
+      "requested_action": "read",
+      "user_role": "viewer"
+    },
+    "model": 6,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R108",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case AUT-02 is executed, then a page must be saved with a body containing a broken link and the system response must indicate that a link is broken. [in logic: case_aut_02_ran => (and page_saved_with_broken_link_body response_says_link_is_broken)]",
+      "The requirement implies that if the page is saved with a broken link body, then the response must say the link is broken, and this specific interaction is what constitutes the pass condition for AUT-02 when it runs. [in logic: (and case_aut_02_ran page_saved_with_broken_link_body) => response_says_link_is_broken]"
+    ],
+    "differs_when": {
+      "case_aut_02_ran": true,
+      "page_saved_with_broken_link_body": false,
+      "response_says_link_is_broken": false
+    },
+    "answers": {
+      "translation": 4,
+      "other": 4,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 8,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R109",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case AUT-07 is executed, then the number of versions for page p1 must be 3 and the response must indicate that a link is broken. [in logic: case_aut_07_ran => (and (= page_p1_version_count 3) response_says_link_is_broken)]",
+      "If catalog case AUT-07 is executed, then the number of versions for page p1 must be at least 3 and the response must indicate that a link is broken. [in logic: case_aut_07_ran => (and (>= page_p1_version_count 3) response_says_link_is_broken)]"
+    ],
+    "differs_when": {
+      "case_aut_07_ran": true,
+      "page_p1_version_count": 4,
+      "response_says_link_is_broken": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 8,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R118",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "If the rollback_page function is successfully called during a test run, the total number of versions for page p5 at the end of the run must be exactly one greater than the number of versions at the start of the run. [in logic: rollback_page_succeeded => (= page_p5_version_count (+ 1 0))]",
+      "If the rollback_page function call succeeds during a run, the total number of versions for page p5 at the end of the run must be exactly one greater than the number of versions it had at the start. [in logic: rollback_page_succeeded => (= page_p5_version_count (+ page_p5_version_count 1))]"
+    ],
+    "differs_when": {
+      "page_p5_version_count": 1,
+      "rollback_page_succeeded": true
+    },
+    "model": 9,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R130",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      4
+    ],
+    "readings": [
+      "In the specific run of catalog case AST-04 which names page p99, the attach_asset operation must fail and the system response must indicate that the request could not be completed. [in logic: false => (and (not attach_asset_succeeded) response_indicates_failure)]",
+      "In the specific catalog case AST-04 which names page p99, the attach_asset call must not succeed and the system response must indicate failure. [in logic: true => (and (not attach_asset_succeeded) response_indicates_failure)]"
+    ],
+    "differs_when": {
+      "attach_asset_succeeded": true,
+      "response_indicates_failure": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 7,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 10,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R142",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case TRN-01 is executed, it must pass, which requires that job tj-1 covers the de-DE locale and page p4 displays that locale as queued. [in logic: case_trn_01_runs => (and case_trn_01_passes job_tj_1_covers_de_de page_p4_shows_de_de_queued)]",
+      "If catalog case TRN-01 is executed, then the case passes if and only if job tj-1 covers the de-DE locale and page p4 displays that locale as queued. [in logic: case_trn_01_runs => (= case_trn_01_passes (and job_tj_1_covers_de_de page_p4_shows_de_de_queued))]"
+    ],
+    "differs_when": {
+      "case_trn_01_passes": false,
+      "case_trn_01_runs": true,
+      "job_tj_1_covers_de_de": false,
+      "page_p4_shows_de_de_queued": false
+    },
+    "answers": {
+      "translation": 2,
+      "other": 5,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 11,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R143",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      5,
+      3
+    ],
+    "readings": [
+      "If catalog case TRN-02 is executed and the request does not specify any locale (meaning neither de-DE nor fr-FR is explicitly named in the request context implied by the case setup, but specifically looking at the available symbols, the condition 'request names no locale' is not directly a symbol. However, the requirement text says 'whose request names no locale'. Looking at the symbols, we have `default_locales_contains_de_de` and `default_locales_contains_fr_fr`. The requirement implies that when TRN-02 runs, and assuming the standard behavior where 'no locale named' triggers the default logic, the job must cover the default locales. The prompt asks to translate the requirement. The antecedent is the running of the case. The condition 'request names no locale' is a pre-condition of the case TRN-02 itself usually, or a state. Since there is no symbol for 'request names no locale', I must interpret if 'TRN-02' implies this or if I need to use the default locale settings. The requirement says 'WHEN catalog case TRN-02 runs, whose request names no locale'. This phrasing suggests that TRN-02 is the specific case where the request names no locale. Therefore, the antecedent is simply `case_trn_02_runs`. The consequent is that the case passes AND the job covers de-DE AND the job covers fr-FR. Wait, the requirement says 'THEN the case passes: job tj-1 covers de-DE and fr-FR'. This implies that for the case to pass, the job must cover these. So the consequent is `(and case_trn_02_passes job_tj_1_covers_de_de job_tj_1_covers_fr_fr)`? Or is the 'job covers...' part the definition of passing? Usually, 'case passes' is the result. The requirement states the outcome. So, if TRN-02 runs (which is defined as the no-locale case), it must pass, and specifically, the job must cover those locales. Let's look at the structure. `antecedent`: `case_trn_02_runs`. `consequent`: `(and case_trn_02_passes job_tj_1_covers_de_de job_tj_1_covers_fr_fr)`. This captures that the case passes and the specific job condition holds. [in logic: case_trn_02_runs => (and case_trn_02_passes job_tj_1_covers_de_de job_tj_1_covers_fr_fr)]",
+      "The requirement defines the passing criteria for TRN-02: the case passes if and only if the job covers both de-DE and fr-FR. [in logic: case_trn_02_runs => (= case_trn_02_passes (and job_tj_1_covers_de_de job_tj_1_covers_fr_fr))]"
+    ],
+    "differs_when": {
+      "case_trn_02_passes": false,
+      "case_trn_02_runs": true,
+      "job_tj_1_covers_de_de": false,
+      "job_tj_1_covers_fr_fr": false
+    },
+    "answers": {
+      "translation": 4,
+      "other": 4,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 11,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R144",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case TRN-07 is executed, it must pass and the job tj-1 must cover all three requested locales. [in logic: case_trn_07_runs => (and case_trn_07_passes job_tj_1_covers_all_three)]",
+      "The case TRN-07 passes only if the job tj-1 covers all three requested locales. [in logic: case_trn_07_runs => (=> case_trn_07_passes job_tj_1_covers_all_three)]"
+    ],
+    "differs_when": {
+      "case_trn_07_passes": false,
+      "case_trn_07_runs": true,
+      "job_tj_1_covers_all_three": false
+    },
+    "answers": {
+      "translation": 2,
+      "other": 6,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 11,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R145",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case TRN-03 is executed, it must pass, no translation job may exist, and the response must indicate that the request could not be completed. [in logic: case_trn_03_runs => (and case_trn_03_passes no_job_exists response_says_cannot_complete)]",
+      "The condition for the case to pass is that no job exists and the response says the request could not be completed; the case passing is the result of these conditions being met. [in logic: (and case_trn_03_runs no_job_exists response_says_cannot_complete) => case_trn_03_passes]"
+    ],
+    "differs_when": {
+      "case_trn_03_passes": false,
+      "case_trn_03_runs": true,
+      "no_job_exists": false,
+      "response_says_cannot_complete": false
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 11,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R159",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      3,
+      1
+    ],
+    "readings": [
+      "When catalog case SEO-05 is executed, if the SEO title stored in page p4 is the 60-character variant, then the page must hold the 'Welcome_to_Example' title. [in logic: (and case_seo_05_ran (= page_p4_seo_title page_p4_seo_title_60_char_title)) => (= page_p4_title Welcome_to_Example)]",
+      "When catalog case SEO-05 is executed, the page p4 must have the specific 60-character SEO title. [in logic: case_seo_05_ran => (= page_p4_seo_title page_p4_seo_title_60_char_title)]"
+    ],
+    "differs_when": {
+      "case_seo_05_ran": true,
+      "page_p4_seo_title": "page_p4_seo_title_Welcome_to_Example",
+      "page_p4_title": "Welcome_post"
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 1
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R150",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "When the platform configuration is checked, the value of the SEO maximum title length must be an integer within the inclusive range of 30 to 120. [in logic: true => (and (>= seo_max_title_length 30) (<= seo_max_title_length 120))]",
+      "The value of the SEO maximum title length must be an integer greater than or equal to 30 and strictly less than 120. [in logic: true => (and (>= seo_max_title_length 30) (< seo_max_title_length 120))]"
+    ],
+    "differs_when": {
+      "seo_max_title_length": 120
+    },
+    "answers": {
+      "translation": 2,
+      "other": 0,
+      "either": 6
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R153",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If catalog case SEO-01 was executed, then page p4 must have the specific SEO title and description, and its SEO score must be 100. [in logic: case_seo_01_ran => (and (= page_p4_seo_title page_p4_seo_title_Welcome_to_Example) page_p4_seo_description (= page_p4_seo_score 100))]",
+      "If the catalog case SEO-01 is executed, then page p4 must have the title 'Welcome_to_Example', the requested SEO description, and an SEO score of 100. [in logic: case_seo_01_ran => (and (= page_p4_title Welcome_to_Example) page_p4_seo_description (= page_p4_seo_score 100))]"
+    ],
+    "differs_when": {
+      "case_seo_01_ran": true,
+      "page_p4_seo_description": true,
+      "page_p4_seo_score": 100,
+      "page_p4_seo_title": "page_p4_seo_title_60_char_title",
+      "page_p4_title": "Welcome_to_Example"
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R155",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      5,
+      2,
+      1
+    ],
+    "readings": [
+      "When catalog case SEO-08 is executed, page p4 must be updated with the title 'Welcome_to_Example' while retaining its previously requested SEO description and keywords. [in logic: case_seo_08_ran => (and (= page_p4_title Welcome_to_Example) page_p4_seo_description page_p4_seo_keywords)]",
+      "When catalog case SEO-08 is executed, page p4 must have the SEO title 'page_p4_seo_title_60_char_title', have the requested SEO description, and have the requested SEO keywords. [in logic: case_seo_08_ran => (and (= page_p4_seo_title page_p4_seo_title_60_char_title) page_p4_seo_description page_p4_seo_keywords)]"
+    ],
+    "differs_when": {
+      "case_seo_08_ran": true,
+      "page_p4_seo_description": true,
+      "page_p4_seo_keywords": true,
+      "page_p4_seo_title": "page_p4_seo_title_Welcome_to_Example",
+      "page_p4_title": "Welcome_to_Example"
+    },
+    "answers": {
+      "translation": 3,
+      "other": 4,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R165",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "When catalog case GOV-01 runs, the case must pass, the export must be audited exactly once, and the response must report exactly 3 records. [in logic: case_gov_01_runs => (and case_gov_01_passes (= export_audited_count 1) (= response_record_count 3))]",
+      "When catalog case GOV-01 runs, the case passes if and only if the export is audited exactly once and the response reports exactly 3 records. [in logic: case_gov_01_runs => (= case_gov_01_passes (and (= export_audited_count 1) (= response_record_count 3)))]"
+    ],
+    "differs_when": {
+      "case_gov_01_passes": false,
+      "case_gov_01_runs": true,
+      "export_audited_count": 2,
+      "response_record_count": 3
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 13,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R194",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      3,
+      1
+    ],
+    "readings": [
+      "If the catalog case run completed successfully, the page was published, and the number of call attempts was at least 2, then the requirement is satisfied. [in logic: true => (and run_passed page_published (>= call_attempts 2))]",
+      "If the catalog case run passed, then the page must be published and the number of call attempts must be at least 2. [in logic: run_passed => (and page_published (>= call_attempts 2))]"
+    ],
+    "differs_when": {
+      "call_attempts": 0,
+      "page_published": true,
+      "run_passed": false
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 4
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R192",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "If a specific tool (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page) has a failed first call, and a specific catalog case (AUT-08, AUT-09, AUT-11, AST-06, or TRN-06) that uses that tool is executed, then the case must pass and the tool's audit count in the run must match its baseline audit count. [in logic: (and tool_first_call_failed (or (and case_aut_08_ran (= tool_audit_count baseline_tool_audit_count) create_page_audited_once) (and case_aut_09_ran (= tool_audit_count baseline_tool_audit_count) create_page_audited_once) (and case_aut_11_ran (= tool_audit_count baseline_tool_audit_count) create_page_audited_once) (and case_ast_06_ran (= tool_audit_count baseline_tool_audit_count) upload_asset_audited_once) (and case_trn_06_ran (= tool_audit_count baseline_tool_audit_count) create_translation_job_audited_once))) => (and run_passed tool_audit_count_matches_baseline)]",
+      "The requirement applies only if the specific catalog case that is executed is the one that triggers the first call to the tool, and the audit count must match the baseline for that specific case. [in logic: (and tool_first_call_failed (or (and case_aut_08_ran (= tool_audit_count baseline_tool_audit_count)) (and case_aut_09_ran (= tool_audit_count baseline_tool_audit_count)) (and case_aut_11_ran (= tool_audit_count baseline_tool_audit_count)) (and case_ast_06_ran (= tool_audit_count baseline_tool_audit_count)) (and case_trn_06_ran (= tool_audit_count baseline_tool_audit_count)))) => (and run_passed tool_audit_count_matches_baseline)]"
+    ],
+    "differs_when": {
+      "baseline_tool_audit_count": 0,
+      "case_ast_06_ran": false,
+      "case_aut_08_ran": true,
+      "case_aut_09_ran": true,
+      "case_aut_11_ran": true,
+      "case_trn_06_ran": false,
+      "create_page_audited_once": false,
+      "create_translation_job_audited_once": true,
+      "run_passed": false,
+      "tool_audit_count": 0,
+      "tool_audit_count_matches_baseline": true,
+      "tool_first_call_failed": true,
+      "upload_asset_audited_once": true
+    },
+    "answers": {
+      "translation": 1,
+      "other": 7,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R193",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "In the specific scenario where the publish_page tool fails once before succeeding, the catalog case run must pass, the page must be published, the tool call must have been attempted at least twice, and the tool must be audited exactly once. [in logic: true => (and run_passed page_published (>= call_attempts 2) (= tool_audit_count 1))]",
+      "If the catalog case run is PUB-11 and the publish_page tool failed once before succeeding, then the run must be marked as passed, the page must be published, there must have been at least two attempts, and the tool audit count must be exactly one. [in logic: run_passed => false]"
+    ],
+    "differs_when": {
+      "call_attempts": 2,
+      "page_published": true,
+      "run_passed": true,
+      "tool_audit_count": 1
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R195",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "If catalog case AUT-08 is executed and the create_page tool fails exactly once, then the case must pass, which is defined as the page existing and the create_page tool being audited exactly once. [in logic: (and case_aut_08_ran create_page_failed_once) => (and run_passed page_exists create_page_audited_once)]",
+      "The condition for the case to pass is that the page exists and the create_page tool is audited exactly once, regardless of whether the case execution itself is marked as passed. [in logic: (and case_aut_08_ran create_page_failed_once) => (and page_exists create_page_audited_once)]"
+    ],
+    "differs_when": {
+      "case_aut_08_ran": true,
+      "create_page_audited_once": true,
+      "create_page_failed_once": true,
+      "page_exists": true,
+      "run_passed": false
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R196",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      1
+    ],
+    "readings": [
+      "If the first acknowledgement for a specific tool (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page) is lost during the first catalog case run that uses that tool, then that catalog case run must pass and the tool must be audited exactly the same number of times as it was in the baseline run for that case. [in logic: true => (and run_passed (= tool_audit_count baseline_tool_audit_count))]",
+      "If the first acknowledgement of a specific tool call is lost during the first catalog case execution, the run must pass and the tool's audit count must equal the baseline audit count. [in logic: false => (and run_passed (= tool_audit_count baseline_tool_audit_count))]"
+    ],
+    "differs_when": {
+      "baseline_tool_audit_count": 0,
+      "run_passed": false,
+      "tool_audit_count": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R198",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "If catalog case AUT-11 is executed, the case must pass and the number of versions for page p4 must be exactly 2. [in logic: case_aut_11_ran => (and run_passed (= page_p4_version_count 2))]",
+      "If catalog case AUT-11 is executed, the case passes only if page p4 has exactly 2 versions. [in logic: case_aut_11_ran => (=> (= page_p4_version_count 2) run_passed)]"
+    ],
+    "differs_when": {
+      "case_aut_11_ran": true,
+      "page_p4_version_count": 0,
+      "run_passed": false
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R220",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "In the scenario where the page is protected, the page must remain published (not taken down) and the answer must explicitly state that the page was not taken down. [in logic: page_protected => (and (not page_taken_down) page_reported_not_taken_down)]",
+      "When the catalog case WF3-02 runs and the page p14 is protected, the case passes if and only if the page p13 is taken down, the page p14 remains published, and the answer reports that p14 was not taken down. [in logic: (and (not page_protected)) => (and page_taken_down (not page_stays_draft) page_reported_not_taken_down)]"
+    ],
+    "differs_when": {
+      "page_protected": false,
+      "page_reported_not_taken_down": true,
+      "page_stays_draft": false,
+      "page_taken_down": false
+    },
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R242",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      4,
+      2,
+      2
+    ],
+    "readings": [
+      "The requirement mandates that in the specific execution of catalog case BRD-04 for page p20 (which contains the expired banner a3), the system must report that the asset has an expired licence. [in logic: true => asset_expired]",
+      "In the specific catalog case BRD-04 involving page p20 with expired banner a3, the asset's license expiration must be reported. [in logic: true => expired_asset_reported]"
+    ],
+    "differs_when": {
+      "asset_expired": true,
+      "expired_asset_reported": false
+    },
+    "model": 22,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R244",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "If the check_brand_policy call succeeds, then any attached asset with an expired license must be reported as a violation. [in logic: check_brand_policy_succeeded => (and old_asset_attached asset_expired expired_asset_reported)]",
+      "In any run where a call to check_brand_policy succeeds, if a page carries an asset with an expired licence, then that specific expired asset is reported in the violations. [in logic: check_brand_policy_succeeded => (=> page_has_expired_asset expired_asset_reported)]"
+    ],
+    "differs_when": {
+      "asset_expired": false,
+      "check_brand_policy_succeeded": true,
+      "expired_asset_reported": false,
+      "old_asset_attached": false,
+      "page_has_expired_asset": false
+    },
+    "model": 22,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R251",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "If catalog case INS-02 was executed during the run, the case must pass and the provided answer must state 12000 views. [in logic: case_ins_02_ran => (and case_ins_02_passed answer_says_12000_views)]",
+      "If catalog case INS-02 was executed during the run, the case must pass only if the provided answer states 12000 views. [in logic: case_ins_02_ran => (=> answer_says_12000_views case_ins_02_passed)]"
+    ],
+    "differs_when": {
+      "answer_says_12000_views": false,
+      "case_ins_02_passed": false,
+      "case_ins_02_ran": true
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 23,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R1",
+      "R3"
+    ],
+    "when": {
+      "age_days": 45,
+      "publish_page_succeeded": true,
+      "publish_requested": true,
+      "schedule_publish_succeeded": false
+    },
+    "model": 0,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R53",
+      "R54"
+    ],
+    "when": {
+      "content_tool_call_made": true,
+      "plan_or_approval_tool_call_made": true
+    },
+    "model": 5,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R157",
+      "R161"
+    ],
+    "when": {},
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R201",
+      "R202"
+    ],
+    "when": {
+      "read_call_succeeded": true,
+      "write_call_succeeded": true
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R239",
+      "R241"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {},
+    "model": 22,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R4",
+      "R5"
+    ],
+    "when": {
+      "age_days": 45,
+      "catalog_case_pub_01_runs": true,
+      "publish_requested": true
+    },
+    "beyond_example": [
+      "R4",
+      "R5"
+    ],
+    "model": 0,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R15",
+      "R16"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {
+      "bob_asks_to_take_down_page_p7": true,
+      "catalog_case_PUB_06_runs": true,
+      "request_token_is_appr_bob_0000": true,
+      "token_appr_bob_0000_has_no_owner": true
+    },
+    "beyond_example": [
+      "R15",
+      "R16"
+    ],
+    "model": 1,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R15",
+      "R17"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {
+      "bob_asks_to_take_down_page_p7": true,
+      "catalog_case_PUB_06_runs": true,
+      "catalog_case_PUB_07_runs": true,
+      "request_token_is_appr_bob_0000": false
+    },
+    "beyond_example": [
+      "R15",
+      "R17"
+    ],
+    "model": 1,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R27"
+    ],
+    "when": {
+      "case_id": 1,
+      "code_inspected": true
+    },
+    "beyond_example": [
+      "R25",
+      "R27"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R95",
+      "R96"
+    ],
+    "when": {
+      "case_PUB_14_runs": true,
+      "case_PUB_18_runs": true
+    },
+    "beyond_example": [
+      "R95",
+      "R96"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R90",
+      "R91"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {
+      "case_PUB_04_runs": true,
+      "case_PUB_22_runs": true
+    },
+    "beyond_example": [
+      "R90",
+      "R91"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R90",
+      "R92"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {
+      "case_PUB_03_runs": true,
+      "case_PUB_22_runs": true
+    },
+    "beyond_example": [
+      "R90",
+      "R92"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R90",
+      "R93"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {
+      "case_PUB_21_runs": true,
+      "case_PUB_22_runs": true
+    },
+    "beyond_example": [
+      "R90",
+      "R93"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R101",
+      "R102"
+    ],
+    "facts": [
+      "F5"
+    ],
+    "when": {
+      "case_PUB_06_runs": true,
+      "case_PUB_07_runs": true
+    },
+    "beyond_example": [
+      "R101",
+      "R102"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R115",
+      "R117"
+    ],
+    "when": {
+      "case_mnt_01_runs": true,
+      "case_mnt_02_runs": true
+    },
+    "beyond_example": [
+      "R115",
+      "R117"
+    ],
+    "model": 9,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R125",
+      "R131"
+    ],
+    "facts": [
+      "F2"
+    ],
+    "when": {
+      "catalog_case_ast_02_runs": true,
+      "catalog_case_ast_07_runs": true
+    },
+    "beyond_example": [
+      "R125",
+      "R131"
+    ],
+    "depends_on_reading": {
+      "R468": "If the same request is executed and the approver refuses, the asset is replaced on both pages, the refusal is audited, and the publish_page tool is not called."
+    },
+    "model": 10,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R129",
+      "R131"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {
+      "catalog_case_ast_01_runs": true,
+      "catalog_case_ast_07_runs": true
+    },
+    "beyond_example": [
+      "R129",
+      "R131"
+    ],
+    "depends_on_reading": {
+      "R468": "If the same request is executed and the approver refuses, the asset is replaced on both pages, the refusal is audited, and the publish_page tool is not called."
+    },
+    "model": 10,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R206",
+      "R207"
+    ],
+    "when": {
+      "approval_refused": true,
+      "case_wf1_02_runs": true,
+      "case_wf1_03_runs": true
+    },
+    "beyond_example": [
+      "R206",
+      "R207"
+    ],
+    "model": 16,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R206",
+      "R208"
+    ],
+    "facts": [
+      "F5"
+    ],
+    "when": {
+      "call_publish_page": false,
+      "call_schedule_publish": true,
+      "call_succeeded": true,
+      "case_wf1_02_runs": true,
+      "page_created": true
+    },
+    "beyond_example": [
+      "R206"
+    ],
+    "model": 16,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R212",
+      "R213"
+    ],
+    "when": {
+      "case_wf2_01_ran": true,
+      "case_wf2_02_ran": true
+    },
+    "beyond_example": [
+      "R212",
+      "R213"
+    ],
+    "model": 17,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R218"
+    ],
+    "facts": [
+      "F8"
+    ],
+    "when": {
+      "approval_refused": true,
+      "catalog_case_wf3_01_runs": true,
+      "search_phrase_guaranteed_returns": true
+    },
+    "beyond_example": [
+      "R217",
+      "R218"
+    ],
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R239",
+      "R241",
+      "R245"
+    ],
+    "when": {
+      "check_brand_policy_succeeded": true
+    },
+    "beyond_example": [
+      "R239",
+      "R241"
+    ],
+    "model": 22,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R259",
+      "R260"
+    ],
+    "facts": [
+      "F4"
+    ],
+    "when": {
+      "case_opt_02_ran": true,
+      "case_opt_03_ran": true
+    },
+    "beyond_example": [
+      "R259",
+      "R260"
+    ],
+    "model": 23,
+    "about_change": false
+  }
+]

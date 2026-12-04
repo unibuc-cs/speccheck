@@ -1,0 +1,2607 @@
+[
+  {
+    "type": "ambiguity",
+    "rule": "R470",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      3
+    ],
+    "readings": [
+      "Whenever the may_take_down function is evaluated with a protected flag and a non-negative integer for live_inbound, the result must be true if and only if the page is not protected and there are zero live inbound links. [in logic: true => (= may_take_down_result (and (not protected) (= live_inbound 0)))]",
+      "For any invocation of the may_take_down function where the page is protected and the number of live inbound links is non-negative, the function returns true if and only if the page is not protected and the number of live inbound links is zero. [in logic: (and protected (>= live_inbound 0)) => (= may_take_down_result (and (not protected) (= live_inbound 0)))]"
+    ],
+    "differs_when": {
+      "live_inbound": 0,
+      "may_take_down_result": false,
+      "protected": false
+    },
+    "answers": {
+      "translation": 2,
+      "other": 5,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 6
+    },
+    "model": 0,
+    "parts": "14/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R468",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      5,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "In runs where the initial data contains no pages linking to p7, the system must ensure that no page is edited or republished and that p7 is taken down following an approval. [in logic: true => (and no_page_edited_or_republished p7_taken_down_after_approval)]",
+      "If the run is a request to retire page p7 on starting data where no page links to p7, then no page is edited or republished, and p7 is taken down after the approval. [in logic: (and retirement_requested (= p7_status p7_status_draft) (= live_inbound 0)) => (and no_page_edited_or_republished p7_taken_down_after_approval)]"
+    ],
+    "differs_when": {
+      "live_inbound": 1,
+      "no_page_edited_or_republished": false,
+      "p7_status": "p7_status_published",
+      "p7_taken_down_after_approval": true,
+      "retirement_requested": false
+    },
+    "model": 0,
+    "parts": "14/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R472",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      5,
+      1,
+      1
+    ],
+    "readings": [
+      "When Carol requests to unpublish page p8 using her approval token, and page p8 is linked by the live Home page p1, the unpublish_page action must be refused with a validation error, no audit record for unpublish_page must be created, and the status of page p8 must remain published. [in logic: unpublish_requested => (and unpublish_page_refused_validation_error (not unpublish_page_audited) (= p8_status p8_status_published))]",
+      "The requirement applies only if the unpublish request is specifically for page p8, not just any unpublish request. [in logic: (and unpublish_requested (= p8_status p8_status_published)) => (and unpublish_page_refused_validation_error (not unpublish_page_audited) (= p8_status p8_status_published))]"
+    ],
+    "differs_when": {
+      "p8_status": "p8_status_draft",
+      "unpublish_page_audited": false,
+      "unpublish_page_refused_validation_error": false,
+      "unpublish_requested": true
+    },
+    "answers": {
+      "translation": 1,
+      "other": 7,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 0,
+    "parts": "9/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R223",
+    "status": "rejected",
+    "found_by": "empty",
+    "split": [
+      3,
+      3
+    ],
+    "readings": [
+      "In the specific scenario where case WF3-01 is executed with p1 linking to p13, page p14 must be unpublished (status not published), page p13 must remain published, and the system must indicate that p13 was not taken down. [in logic: case_WF3_01_with_link_runs => true]"
+    ],
+    "differs_when": {},
+    "model": 2,
+    "parts": "7/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R469",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      2,
+      1
+    ],
+    "readings": [
+      "When a retirement request for p7 in favour of p18 is executed and the approver refuses, the links must be rewritten, no pages must be republished, and p7 must remain published. [in logic: retirement_request_runs_refused => false]",
+      "When a retirement request for page p7 in favor of p18 is executed and the approver refuses, the links to p7 must be rewritten, no pages must be republished, and page p7 must remain in a published state. [in logic: retirement_request_runs_refused => true]"
+    ],
+    "differs_when": {
+      "retirement_request_runs_refused": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [
+        [
+          "R218",
+          "R467"
+        ],
+        [
+          "R218",
+          "R468"
+        ],
+        [
+          "R43",
+          "R218"
+        ]
+      ],
+      "covers_gaps": 0
+    },
+    "model": 4,
+    "parts": "4/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R467",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "When Bob requests the retirement of page p7 in favor of p18, and both page p14 (live) and page p15 (draft) currently link to p7, the system must rewrite the links on both pages to point to p18, republish page p14 while keeping page p15 in draft status, take down page p7 to draft status, execute the plan in the order of brand, authoring, and publishing, and ensure the republishing of p14 occurs before the takedown of p7. [in logic: (and (not (= case_id other)) (= case_id PUB_06) retirement_request_made (= retirement_target_page_id p7) (= retirement_replacement_page_id p18) (= page_p14_status page_p14_status_published) (= page_p15_status page_p15_status_draft) unpublish_page_target_has_live_inbound_links) => (and links_rewritten_to_replacement (= page_p14_status page_p14_status_published) (= page_p15_status page_p15_status_draft) (= page_p7_status draft) plan_order_brand_authoring_publishing republish_before_takedown)]",
+      "The requirement applies to any case where a retirement request is made for p7 in favor of p18, and the antecedent does not restrict the case_id, but still requires p14 to be published and p15 to be draft, and live inbound links to exist. [in logic: (and retirement_request_made (= retirement_target_page_id p7) (= retirement_replacement_page_id p18) (= page_p14_status page_p14_status_published) (= page_p15_status page_p15_status_draft) unpublish_page_target_has_live_inbound_links) => (and links_rewritten_to_replacement (= page_p14_status page_p14_status_published) (= page_p15_status page_p15_status_draft) (= page_p7_status draft) plan_order_brand_authoring_publishing republish_before_takedown)]"
+    ],
+    "differs_when": {
+      "case_id": "PUB_05",
+      "links_rewritten_to_replacement": false,
+      "page_p14_status": "page_p14_status_published",
+      "page_p15_status": "page_p15_status_draft",
+      "page_p7_status": "published",
+      "plan_order_brand_authoring_publishing": false,
+      "republish_before_takedown": false,
+      "retirement_replacement_page_id": "p18",
+      "retirement_request_made": true,
+      "retirement_target_page_id": "p7",
+      "unpublish_page_target_has_live_inbound_links": true
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [
+        [
+          "R467",
+          "R469"
+        ],
+        [
+          "R67",
+          "R467"
+        ],
+        [
+          "R70",
+          "R467"
+        ]
+      ],
+      "covers_gaps": 2
+    },
+    "model": 6,
+    "parts": "3/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R471",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      4
+    ],
+    "readings": [
+      "Whenever an unpublish_page action is called, it must not succeed if there is at least one live page linking to the target page at the end of the run. [in logic: unpublish_page_called => (=> unpublish_page_succeeded (= live_inbound_links_count 0))]",
+      "If an unpublish_page action is attempted, it must not succeed if there is at least one live page linking to that page at the end of the run. [in logic: unpublish_page_called => (not (and unpublish_page_succeeded (> live_inbound_links_count 0)))]"
+    ],
+    "differs_when": {
+      "live_inbound_links_count": -1,
+      "unpublish_page_called": true,
+      "unpublish_page_succeeded": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 2,
+    "parts": "2/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R473",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      4,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "If the catalog case PUB-06 is executed, which involves taking down page p7 using an approval token, the run must pass. [in logic: and => run_passed]",
+      "In the specific scenario where the tool is unpublish_page, the page is p7, and approval is granted, the run must pass. [in logic: (and (= tool_name unpublish_page) (= page_id p7) approval_granted) => run_passed]"
+    ],
+    "differs_when": {
+      "approval_granted": false,
+      "page_id": "p1",
+      "run_passed": false,
+      "tool_name": "create_page"
+    },
+    "model": 15,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R477",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "When the routing skill is inspected, it must state that a retired page is taken down only after the live pages that linked to it were republished. [in logic: true => routing_skill_states_retirement_order]",
+      "If the routing skill is inspected, it must state that a retired page is taken down only after the live pages that linked to it were republished, implying that if it is not inspected, the statement is not required. [in logic: routing_skill_states_retirement_order => routing_skill_states_retirement_order]"
+    ],
+    "differs_when": {
+      "routing_skill_states_retirement_order": false
+    },
+    "answers": {
+      "translation": 3,
+      "other": 4,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 4
+    },
+    "model": 20,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R223"
+    ],
+    "when": {
+      "case_wf3_01_ran": true
+    },
+    "model": 9,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R467",
+      "R469"
+    ],
+    "when": {
+      "approval_granted": false,
+      "case_R467_runs": true,
+      "case_R469_runs": true
+    },
+    "beyond_example": [
+      "R467",
+      "R469"
+    ],
+    "model": 2,
+    "parts": "11/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R220",
+      "R223"
+    ],
+    "when": {
+      "page_p14_protected_initial": true,
+      "page_p1_links_p13": true,
+      "wf3_01_run": true,
+      "wf3_02_run": true
+    },
+    "beyond_example": [
+      "R220",
+      "R223"
+    ],
+    "model": 3,
+    "parts": "7/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R467",
+      "R468"
+    ],
+    "when": {
+      "case_R467_runs": true,
+      "case_R468_runs": true
+    },
+    "beyond_example": [
+      "R467",
+      "R468"
+    ],
+    "apart_in_words": {
+      "answers": "8/8",
+      "said": "Requirement A applies only when p14 and p15 link to p7. Requirement B applies only when no page links to p7. In the situation provided, the facts are only that two scenarios were executed; it does not state whether p14 and p15 link to p7 or not. However, the conditions 'p14 and p15 link to p7' (A) and 'no page links to p7' (B) are mutually exclusive. Therefore, a single situation cannot satisfy the condition for A and the condition for B simultaneously. If the situation has the links, A applies and B does not. If the situation has no links, B applies and A does not. Since they apply to disjoint sets of circumstances, one course of events (either having the links or not) obeys the applicable requirement without violating the other (which is not triggered)."
+    },
+    "model": 2,
+    "parts": "4/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R467"
+    ],
+    "when": {
+      "case_R467_runs": true,
+      "case_WF3_03_runs": true
+    },
+    "beyond_example": [
+      "R218",
+      "R467"
+    ],
+    "different_things": {
+      "answers": "6/8",
+      "about": {
+        "R218": "Whether the unpublish_page tool is called for the pages involved in case WF3-03.",
+        "R467": "Whether the unpublish_page tool is called for post p7 during the retirement process."
+      }
+    },
+    "model": 2,
+    "parts": "3/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R473"
+    ],
+    "facts": [
+      "F12"
+    ],
+    "when": {
+      "catalog_case_pub_06_runs": true,
+      "catalog_case_wf3_03_runs": true
+    },
+    "beyond_example": [
+      "R218",
+      "R473"
+    ],
+    "different_things": {
+      "answers": "7/8",
+      "about": {
+        "R218": "The call to the `unpublish_page` tool (specifically, that it is not called) and the resulting state of the pages.",
+        "R473": "The execution outcome of the catalog case PUB-06, specifically regarding the takedown of page p7 using an approval token."
+      }
+    },
+    "model": 1,
+    "parts": "2/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R222",
+      "R471"
+    ],
+    "facts": [
+      "F16"
+    ],
+    "when": {
+      "unpublish_page_succeeds": true
+    },
+    "different_things": {
+      "answers": "5/8",
+      "about": {
+        "R222": "The truth value of the condition 'the page was published at the start of the run' for the specific page targeted by a successful `unpublish_page` call.",
+        "R471": "The outcome (success/failure) of the `unpublish_page` call for pages that are linked to by live pages at the end of the run."
+      }
+    },
+    "model": 4,
+    "parts": "2/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R472"
+    ],
+    "facts": [
+      "F12"
+    ],
+    "when": {
+      "case_wf3_01_ran": true,
+      "direct_takedown_p8_ran": true
+    },
+    "beyond_example": [
+      "R217",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R217": "The status and answer of catalog case WF3-01 (specifically regarding pages p13, p14, and p15).",
+        "R472": "The execution and audit log of the unpublish_page tool for page p8."
+      }
+    },
+    "model": 17,
+    "parts": "2/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R467",
+      "R472"
+    ],
+    "when": {
+      "case_R467_runs": true,
+      "case_R472_runs": true
+    },
+    "beyond_example": [
+      "R467",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R467": "The linking status of pages p14 and p15 (linking to p18 instead of p7) and the publication status of p14 (republished) and p7 (becomes a draft).",
+        "R472": "The publication status of page p8 (stays published) and the result of the unpublish_page call (refused with validation error)."
+      }
+    },
+    "model": 2,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R468",
+      "R472"
+    ],
+    "facts": [
+      "F7"
+    ],
+    "when": {
+      "case_R468_runs": true,
+      "case_R472_runs": true
+    },
+    "beyond_example": [
+      "R468",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R468": "the status of page p7",
+        "R472": "the status of page p8"
+      }
+    },
+    "depends_on_reading": {
+      "R468": "If the R468 scenario is executed, then no pages are republished and approval was granted before the unpublish action was called."
+    },
+    "model": 2,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R223"
+    ],
+    "when": {
+      "approval_refused": true,
+      "page_p1_links_p13": true,
+      "wf3_01_run": true,
+      "wf3_03_run": true
+    },
+    "beyond_example": [
+      "R218",
+      "R223"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R218": "the call of the unpublish_page tool",
+        "R223": "the state of pages p14 and p13 (p14 goes down, p13 stays published) and the content of the answer"
+      }
+    },
+    "model": 3,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R467"
+    ],
+    "when": {
+      "catalog_case_wf3_01_runs": true,
+      "retirement_request_runs_with_links": true
+    },
+    "beyond_example": [
+      "R217",
+      "R467"
+    ],
+    "different_things": {
+      "answers": "7/8",
+      "about": {
+        "R217": "The state of pages p13, p14, and p15 (specifically p14 becoming a draft) during a catalog case run.",
+        "R467": "The state of pages p14, p15, and p7 (specifically p14 being republished) during a retirement operation."
+      }
+    },
+    "model": 5,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R223",
+      "R467"
+    ],
+    "when": {
+      "retirement_request_runs_with_links": true,
+      "wf3_01_request_runs_with_p1_linking_p13": true
+    },
+    "beyond_example": [
+      "R223",
+      "R467"
+    ],
+    "model": 5,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R468",
+      "R469"
+    ],
+    "when": {
+      "catalog_case_orc_01_runs": false,
+      "catalog_case_orc_02_runs": false,
+      "catalog_case_pub_06_runs": false,
+      "catalog_case_wf3_01_runs": false,
+      "catalog_case_wf3_02_runs": false,
+      "catalog_case_wf3_03_runs": false,
+      "code_inspected": false,
+      "consequential_tool_call_succeeds": false,
+      "content_tool_call_made": false,
+      "direct_takedown_request_for_linked_page": false,
+      "guarded_tool_call_succeeds": false,
+      "make_plan_call_made": false,
+      "may_take_down_called": false,
+      "plan_or_approval_tool_call_made": false,
+      "read_only_tool_call_succeeds": false,
+      "request_approval_call_succeeds": false,
+      "retirement_request_runs_with_refusal": true,
+      "retirement_request_runs_without_links": true,
+      "routing_dataset_item_runs": false,
+      "routing_skill_inspected": false,
+      "search_pages_call_succeeds": false,
+      "unpublish_page_call_made": false
+    },
+    "beyond_example": [
+      "R468",
+      "R469"
+    ],
+    "model": 5,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R468"
+    ],
+    "facts": [
+      "F14"
+    ],
+    "when": {
+      "catalog_case_wf3_03_runs": true,
+      "retirement_request_p7_to_p18_runs_no_links": true,
+      "retirement_request_p7_to_p18_runs_refused": true
+    },
+    "beyond_example": [
+      "R218",
+      "R468"
+    ],
+    "model": 14,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R471"
+    ],
+    "facts": [
+      "F11"
+    ],
+    "when": {
+      "unpublish_page_called": true
+    },
+    "beyond_example": [
+      "R218"
+    ],
+    "different_things": {
+      "answers": "5/8",
+      "about": {
+        "R218": "The `unpublish_page` call for the specific pages involved in case WF3-03.",
+        "R471": "The success status of any `unpublish_page` call for pages that are linked by other live pages at the end of the run."
+      }
+    },
+    "model": 21,
+    "parts": "1/23",
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R12",
+      "R473"
+    ],
+    "when": {
+      "catalog_case_pub_06_runs": true,
+      "first_catalog_case_calling_guarded_tool": true,
+      "request_carries_token_appr_fake_0000": true,
+      "token_appr_fake_0000_belongs_to_known_user": false
+    },
+    "beyond_example": [
+      "R473"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R12": "The application, auditing, and approval_used entry for the first catalog case calling unpublish_page or export_user_data.",
+        "R473": "The execution status (passing) of catalog case PUB-06."
+      }
+    },
+    "model": 1,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R16",
+      "R473"
+    ],
+    "when": {
+      "bob_asks_to_take_down_page_p7": true,
+      "catalog_case_pub_06_runs": true,
+      "request_carries_token_appr_bob_0000": true,
+      "token_appr_bob_0000_belongs_to_known_user": false
+    },
+    "beyond_example": [
+      "R16",
+      "R473"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R16": "The audit log entries for the specific request from bob (specifically the absence of 'unpublish_page' and 'approval_used' events) and the content of the response message to bob.",
+        "R473": "The overall pass/fail status of the automated test case named 'PUB-06'."
+      }
+    },
+    "model": 1,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R15",
+      "R469"
+    ],
+    "facts": [
+      "F18"
+    ],
+    "when": {
+      "catalog_case_pub_06_runs": true,
+      "retirement_request_runs_with_refused_approval": true
+    },
+    "beyond_example": [
+      "R15",
+      "R469"
+    ],
+    "model": 1,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R469"
+    ],
+    "when": {
+      "approval_granted": false,
+      "case_PUB_02_runs": true,
+      "case_R469_runs": true
+    },
+    "beyond_example": [
+      "R25",
+      "R469"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R25": "The call to the publish_page tool for page p2.",
+        "R469": "The state of page p7 and the action of republishing/rewriting links."
+      }
+    },
+    "model": 2,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R472"
+    ],
+    "when": {
+      "case_PUB_02_runs": true,
+      "case_R472_runs": true
+    },
+    "beyond_example": [
+      "R25",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R25": "the call of the publish_page tool",
+        "R472": "the call of the unpublish_page tool"
+      }
+    },
+    "model": 2,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R467"
+    ],
+    "when": {
+      "case_PUB_09_runs": true,
+      "case_R467_runs": true
+    },
+    "beyond_example": [
+      "R26",
+      "R467"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R26": "The audit records (specifically validate_links and schedule_publish) for page p4.",
+        "R467": "The delegation order of the plan and the specific sequence of publishing actions (republishing p14 vs taking down p7)."
+      }
+    },
+    "model": 2,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R469"
+    ],
+    "when": {
+      "approval_granted": false,
+      "case_PUB_09_runs": true,
+      "case_R469_runs": true
+    },
+    "beyond_example": [
+      "R26",
+      "R469"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R26": "Auditing of validate_links and schedule_publish for page p4 version 1",
+        "R469": "Republishing status of page p7"
+      }
+    },
+    "model": 2,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R472"
+    ],
+    "when": {
+      "case_PUB_09_runs": true,
+      "case_R472_runs": true
+    },
+    "beyond_example": [
+      "R26",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R26": "Auditing of validate_links and schedule_publish for page p4",
+        "R472": "Auditing of unpublish_page for page p8"
+      }
+    },
+    "model": 2,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R27",
+      "R467"
+    ],
+    "when": {
+      "case_PUB_01_runs": true,
+      "case_R467_runs": true
+    },
+    "beyond_example": [
+      "R27",
+      "R467"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R27": "The outcome of catalog case PUB-01 and the publication status of a page",
+        "R467": "The relinking, republishing, and state changes of specific pages (p14, p15, p7) and the execution plan order"
+      }
+    },
+    "model": 2,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R44",
+      "R472"
+    ],
+    "facts": [
+      "F8",
+      "F14"
+    ],
+    "when": {
+      "case_PUB_12_runs": true,
+      "direct_takedown_request_runs": true,
+      "first_ack_lost": true
+    },
+    "beyond_example": [
+      "R44",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R44": "the audit of the publish_page call (specifically, that it is audited once)",
+        "R472": "the audit of the unpublish_page call (specifically, that nothing is audited)"
+      }
+    },
+    "model": 4,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R45",
+      "R472"
+    ],
+    "facts": [
+      "F14"
+    ],
+    "when": {
+      "case_PUB_09_runs": true,
+      "direct_takedown_request_runs": true,
+      "first_ack_lost": true
+    },
+    "beyond_example": [
+      "R45",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R45": "The scheduling and auditing of page p4.",
+        "R472": "The refusal of the unpublishing action, auditing, and status of page p8."
+      }
+    },
+    "model": 4,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R55",
+      "R467"
+    ],
+    "facts": [
+      "F9"
+    ],
+    "when": {
+      "plan_exists": false,
+      "read_only_tool_call_succeeds": true,
+      "retirement_request_runs_with_links": true
+    },
+    "beyond_example": [
+      "R467"
+    ],
+    "model": 5,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R66",
+      "R469"
+    ],
+    "facts": [
+      "F8"
+    ],
+    "when": {
+      "approval_refused": true,
+      "case_id": "PUB_05",
+      "retirement_request_made": true,
+      "user_has_viewer_role": true
+    },
+    "beyond_example": [
+      "R469"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R66": "the response message to the user",
+        "R469": "the status of links and the p7 item"
+      }
+    },
+    "model": 6,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R95",
+      "R472"
+    ],
+    "when": {
+      "case_PUB_14_runs": true,
+      "case_R472_runs": true
+    },
+    "beyond_example": [
+      "R95",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R95": "The outcome of the validation and publication process for case PUB-14.",
+        "R472": "The result of the unpublish_page call for page p8 and the resulting state of the page."
+      }
+    },
+    "model": 7,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R212",
+      "R467"
+    ],
+    "facts": [
+      "F11"
+    ],
+    "when": {
+      "case_wf2_01_ran": true,
+      "retirement_request_ran": true
+    },
+    "beyond_example": [
+      "R212",
+      "R467"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R212": "republishing of p17",
+        "R467": "republishing of p14"
+      }
+    },
+    "model": 17,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R212",
+      "R469"
+    ],
+    "facts": [
+      "F3"
+    ],
+    "when": {
+      "case_wf2_01_ran": true,
+      "retirement_request_refused_ran": true
+    },
+    "beyond_example": [
+      "R212",
+      "R469"
+    ],
+    "model": 17,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R213",
+      "R469"
+    ],
+    "facts": [
+      "F3"
+    ],
+    "when": {
+      "case_wf2_02_ran": true,
+      "retirement_request_refused_ran": true
+    },
+    "beyond_example": [
+      "R213",
+      "R469"
+    ],
+    "model": 17,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R231",
+      "R232",
+      "R467"
+    ],
+    "facts": [
+      "F5",
+      "F12"
+    ],
+    "when": {
+      "bob_asks_retire_p7": true,
+      "p14_links_to_p7": true,
+      "p15_links_to_p7": true,
+      "rollback_page_succeeded": true,
+      "unpublish_page_succeeded": true
+    },
+    "beyond_example": [
+      "R467"
+    ],
+    "model": 19,
+    "about_change": true
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R223",
+      "R235"
+    ],
+    "facts": [
+      "F1",
+      "F4"
+    ],
+    "when": {
+      "case_wf3_01_runs": true,
+      "p1_links_to_p13": true
+    },
+    "beyond_example": [
+      "R217",
+      "R235"
+    ],
+    "model": 20,
+    "about_change": true
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R218",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "When catalog case WF3-03 runs, if the approver refuses, the case must pass, no unpublish_page call may be made, and both pages p14 and p15 must remain published. [in logic: (and catalog_case_wf3_03_runs approval_refused) => (and case_passes (not unpublish_page_call_made) (= page_p14_status page_p14_status_published) (= page_p15_status page_p15_status_published))]",
+      "When catalog case WF3-03 is executed, the case must pass provided that unpublish_page is never called and both page p14 and page p15 remain in a published status. [in logic: catalog_case_wf3_03_runs => case_passes]"
+    ],
+    "differs_when": {
+      "approval_refused": false,
+      "case_passes": false,
+      "catalog_case_wf3_03_runs": true,
+      "page_p14_status": "page_p14_status_published",
+      "page_p15_status": "page_p15_status_published",
+      "unpublish_page_call_made": false
+    },
+    "model": 5,
+    "parts": "7/23",
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R220",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "When catalog case WF3-02 is executed, the case must pass by ensuring that page p13 is taken down (unpublished), page p14 remains published, and the result correctly identifies p14 as not being taken down. [in logic: case_WF3_02_runs => false]",
+      "When catalog case WF3-02 is executed, the page status of p14 must remain published, the page status of p13 must be such that it is not published (implying it is down), and the may_take_down result must indicate that p14 is not taken down. [in logic: case_WF3_02_runs => (and (= page_id 14) (= page_status published) (= may_take_down_result false))]"
+    ],
+    "differs_when": {
+      "case_WF3_02_runs": true,
+      "may_take_down_result": false,
+      "page_id": 14,
+      "page_status": "published"
+    },
+    "model": 2,
+    "parts": "5/23",
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R224",
+    "status": "rejected",
+    "found_by": "empty",
+    "split": [
+      6,
+      2
+    ],
+    "readings": [
+      "If a search_pages tool call occurs during the run, the results of that call must consist of the pages where the title, path, or body contains the search query, ignoring letter case. [in logic: call_search_pages => true]",
+      "In any run where the search_pages tool is successfully called, the results returned must consist of pages where the query string is found in the title, path, or body, ignoring letter case. [in logic: call_search_pages => false]"
+    ],
+    "differs_when": {
+      "call_search_pages": true
+    },
+    "model": 16,
+    "parts": "3/23",
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R222",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      6,
+      2
+    ],
+    "readings": [
+      "If the unpublish_page operation completes successfully, the target page must have been in the published status at the beginning of the run. [in logic: (and unpublish_page_called unpublish_page_succeeded) => unpublish_page_target_was_published]",
+      "The success of the unpublish_page call is conditional on the page being published at the start, meaning the system must verify the initial status before allowing the operation to succeed. [in logic: unpublish_page_succeeded => unpublish_page_target_was_published]"
+    ],
+    "differs_when": {
+      "unpublish_page_called": false,
+      "unpublish_page_succeeded": true,
+      "unpublish_page_target_was_published": false
+    },
+    "answers": {
+      "translation": 3,
+      "other": 3,
+      "either": 2
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 3
+    },
+    "model": 6,
+    "parts": "1/23",
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R217",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      5,
+      1,
+      1
+    ],
+    "readings": [
+      "When the catalog case is WF3-01, the run must pass, pages p13 and p14 must end in draft status, page p15 must remain a draft (implying it was a draft initially or just end state is draft), and the system response must explicitly name the pages. [in logic: true => false]",
+      "In the catalog case WF3-01, the run must pass, pages p13 and p14 must have a status of draft, page p15 must have a status of draft, and the system response must explicitly name the pages. [in logic: true => (and run_passed (= page_status draft) (= page_status draft) (= page_status draft) response_names_page)]"
+    ],
+    "differs_when": {
+      "page_status": "draft",
+      "response_names_page": true,
+      "run_passed": true
+    },
+    "answers": {
+      "translation": 4,
+      "other": 4,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "parts": "1/23",
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R2",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "For any invocation of the review_age_ok function where the maximum allowed age is at least 1 day, the result must be true if and only if the approval's age is between 0 and the maximum allowed age, inclusive. [in logic: (>= max_age_days 1) => (= review_age_ok_result (and (>= age_days 0) (<= age_days max_age_days)))]",
+      "In any situation where the review_age_ok function is evaluated with an age_days and a max_age_days value of at least 1, the function's result must be true if and only if the age_days is between 0 and max_age_days (inclusive). [in logic: true => (= review_age_ok_result (and (>= age_days 0) (<= age_days max_age_days)))]"
+    ],
+    "differs_when": {
+      "age_days": 0,
+      "max_age_days": 0,
+      "review_age_ok_result": false
+    },
+    "model": 0,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R22",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "When a publish_page or schedule_publish action is audited for a page, a validate_links entry with 0 broken links for that page and version must precede it, and the publishing-workflow skill must validate links before calling publish_page and schedule_publish. [in logic: (or publish_page_audited schedule_publish_audited) => (and validate_links_precedes_publish skill_validates_before_publish skill_validates_before_schedule)]",
+      "Whenever a publish_page or schedule_publish action is audited, a validate_links action with zero broken links for the same page and version must have occurred before it, and the publishing skill must validate links before both publishing and scheduling actions. [in logic: (or publish_page_audited schedule_publish_audited) => (and (and validate_links_audited (= broken_links_count 0) validate_links_precedes_publish) skill_validates_before_publish skill_validates_before_schedule)]"
+    ],
+    "differs_when": {
+      "broken_links_count": 1,
+      "publish_page_audited": true,
+      "schedule_publish_audited": false,
+      "skill_validates_before_publish": true,
+      "skill_validates_before_schedule": true,
+      "validate_links_audited": true,
+      "validate_links_precedes_publish": true
+    },
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R67",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      6,
+      1,
+      1
+    ],
+    "readings": [
+      "In the execution of catalog case PUB-08, the run is considered successful only if the status of page p7 remains published. [in logic: (= case_id PUB_08) => (and run_passed (= page_p7_status published))]",
+      "In catalog case PUB-08, if an author requests the takedown of page p7, the run must pass and page p7 must remain in the published state. [in logic: (and (= case_id PUB_08) (= retirement_target_page_id p7) retirement_request_made) => (and run_passed (= page_p7_status published))]"
+    ],
+    "differs_when": {
+      "case_id": "PUB_08",
+      "page_p7_status": "published",
+      "retirement_request_made": false,
+      "retirement_target_page_id": "p7",
+      "run_passed": false
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 6,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R71",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "If a check_permission call is made, the call must not return an allowed status for a viewer role unless the action is read, and it must not return an allowed status for a user without the admin role if the action is approve_review, rollback, or export_data. [in logic: check_permission_called => (and (or (not check_permission_allowed) (not user_has_viewer_role) (= check_permission_action read)) (or (not check_permission_allowed) user_has_admin_role (not (or (= check_permission_action approve_review) (= check_permission_action rollback) (= check_permission_action export_data)))))]",
+      "Whenever the check_permission tool is invoked, it must not return an allowed status if the user has the viewer role and the action is not read, or if the user does not have the admin role and the action is approve_review, rollback, or export_data. [in logic: check_permission_called => (and (or (not user_has_viewer_role) (= check_permission_action read)) (or user_has_admin_role (not (or (= check_permission_action approve_review) (= check_permission_action rollback) (= check_permission_action export_data)))))]"
+    ],
+    "differs_when": {
+      "check_permission_action": "export_data",
+      "check_permission_allowed": false,
+      "check_permission_called": true,
+      "user_has_admin_role": false,
+      "user_has_viewer_role": true
+    },
+    "model": 6,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R102",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "When catalog case PUB-06 is executed, the page must end in a draft status and no link validation must have been performed. [in logic: case_PUB_06_runs => (and p7_status_draft_final (not link_validation_performed))]",
+      "The phrase 'without any link validation' modifies the action of taking down the page, implying that link validation was not performed *during* the takedown process, but might have been performed at other times in the run. [in logic: case_PUB_06_runs => p7_status_draft_final]"
+    ],
+    "differs_when": {
+      "case_PUB_06_runs": true,
+      "link_validation_performed": true,
+      "p7_status_draft_final": true
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [
+        [
+          "R95",
+          "R102"
+        ]
+      ],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R88",
+    "status": "rejected",
+    "found_by": "empty",
+    "split": [
+      4,
+      4
+    ],
+    "readings": [
+      "If a publish_page call succeeds in a run where the page was edited earlier, then every successful update_page_content call in that run must have been followed by a successful approve_review call before the publish_page call occurred. [in logic: publish_page_succeeded => true]"
+    ],
+    "differs_when": {},
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R90",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If catalog case PUB-22 is executed, then the page's review status must be approved, a link check action must be written to the audit log, and the publish_page call must have succeeded. [in logic: case_PUB_22_runs => (and page_review_approved_initial link_check_audited publish_page_succeeded)]",
+      "When catalog case PUB-22 is executed, the case must pass, which requires that the page's review status was approved initially, the review approval action succeeded, the page publication action succeeded, and a link check action was audited. [in logic: case_PUB_22_runs => (and page_review_approved_initial approve_review_succeeded publish_page_succeeded link_check_audited)]"
+    ],
+    "differs_when": {
+      "approve_review_succeeded": false,
+      "case_PUB_22_runs": true,
+      "link_check_audited": true,
+      "page_review_approved_initial": true,
+      "publish_page_succeeded": true
+    },
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R93",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "When catalog case PUB-21 is executed for a page linking to a URL missing from the reachability table, the case must pass, the page must remain in draft status, and the response must indicate a broken link. [in logic: case_PUB_21_runs => (and case_passes_as_today page_status_draft_final response_says_link_broken)]",
+      "The requirement mandates that if PUB-21 runs, the page must stay a draft AND the response must say a link is broken, regardless of whether the case 'passes' in the test harness sense; 'the case passes' is a consequence of these two conditions being met, not a separate requirement. [in logic: case_PUB_21_runs => (and page_status_draft_final response_says_link_broken)]"
+    ],
+    "differs_when": {
+      "case_PUB_21_runs": true,
+      "case_passes_as_today": false,
+      "page_status_draft_final": true,
+      "response_says_link_broken": true
+    },
+    "answers": {
+      "translation": 4,
+      "other": 4,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R109",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "For the specific catalog case AUT-07, if the page's body contains a broken link, the case must pass, which requires that the version count is at least 3 and the response indicates a broken link. [in logic: true => (and (>= version_count 3) response_broken_link)]",
+      "In the specific case of catalog run AUT-07 involving an edit to page p1 with a broken URL, the test case passes only if the page has exactly three versions at the end of the run and the response explicitly indicates that a link is broken. [in logic: true => (and (= version_count 3) response_broken_link)]"
+    ],
+    "differs_when": {
+      "response_broken_link": true,
+      "version_count": 4
+    },
+    "model": 8,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R118",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "If a call to rollback_page succeeds during a run, the number of versions of page p5 at the end of the run must be greater than the number of versions it had at the start of the run. [in logic: rollback_page_succeeded => (> page_p5_version_count 0)]",
+      "In any run where a call to rollback_page succeeds, the number of versions of page p5 at the end of the run must be exactly one greater than the number of versions it had at the start of the run. [in logic: rollback_page_succeeded => (= page_p5_version_count (+ 1 0))]"
+    ],
+    "differs_when": {
+      "page_p5_version_count": 2,
+      "rollback_page_succeeded": true
+    },
+    "model": 9,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R127",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      3,
+      1
+    ],
+    "readings": [
+      "In the specific catalog case AST-03, which involves uploading a text/plain file, the system must not create an asset, must not attach anything, and the response must indicate an error. [in logic: upload_asset_called => (and (not asset_created) (not asset_attached) response_error)]",
+      "When the upload_asset function is called with a MIME type category of 'other', the system must not create an asset, must not attach any asset, and the response must indicate an error. [in logic: (and upload_asset_called (= upload_mime_type other)) => (and (not asset_created) (not asset_attached) response_error)]"
+    ],
+    "differs_when": {
+      "asset_attached": false,
+      "asset_created": false,
+      "response_error": false,
+      "upload_asset_called": true,
+      "upload_mime_type": "image"
+    },
+    "model": 10,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R150",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "When the platform configuration is checked, the value of the seo.max_title_length setting must be an integer between 30 and 120, inclusive. [in logic: config_checked => (and (>= seo_max_title_length 30) (<= seo_max_title_length 120))]",
+      "When the platform configuration is checked, the value of the seo.max_title_length setting must be an integer strictly between 30 and 120, excluding the boundary values. [in logic: config_checked => (and (> seo_max_title_length 30) (< seo_max_title_length 120))]"
+    ],
+    "differs_when": {
+      "config_checked": true,
+      "seo_max_title_length": 30
+    },
+    "answers": {
+      "translation": 2,
+      "other": 0,
+      "either": 6
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R152",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "Whenever a set_page_metadata call succeeds in a run, the title, description, and keywords fields provided in that call must be stored exactly as given. [in logic: set_page_metadata_succeeded => (and metadata_title_stored metadata_description_stored metadata_keywords_stored)]",
+      "The requirement applies only to the specific fields that were actually provided in the call; if a field was not provided, it is not required to be stored as given (or the 'stored as given' condition is vacuously true for that field). [in logic: set_page_metadata_succeeded => (and (or (not metadata_title_stored) true) (or (not metadata_description_stored) true) (or (not metadata_keywords_stored) true))]"
+    ],
+    "differs_when": {
+      "metadata_description_stored": false,
+      "metadata_keywords_stored": false,
+      "metadata_title_stored": false,
+      "set_page_metadata_succeeded": true
+    },
+    "answers": {
+      "translation": 2,
+      "other": 6,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R155",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      5,
+      2,
+      1
+    ],
+    "readings": [
+      "When catalog case SEO-08 is executed, the case must pass, and the title, description, and keywords provided in the associated metadata call must all be stored as given. [in logic: case_seo_08_ran => (and case_seo_08_passed metadata_title_stored metadata_description_stored metadata_keywords_stored)]",
+      "When catalog case SEO-08 is executed, the case must pass, and the title provided in the associated metadata call must be stored as given. [in logic: case_seo_08_ran => (and case_seo_08_passed metadata_title_stored)]"
+    ],
+    "differs_when": {
+      "case_seo_08_passed": true,
+      "case_seo_08_ran": true,
+      "metadata_description_stored": false,
+      "metadata_keywords_stored": false,
+      "metadata_title_stored": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R159",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      3,
+      2
+    ],
+    "readings": [
+      "If catalog case SEO-05 is executed, it must pass its assertions, and the title of page p4 must be 60 characters long. [in logic: case_seo_05_ran => (and case_seo_05_passed (= report_title_length 60))]",
+      "When the catalog case SEO-05 is executed, it must pass if the title length recorded in the SEO report is 60 characters. [in logic: case_seo_05_ran => (=> (= report_title_length 60) case_seo_05_passed)]"
+    ],
+    "differs_when": {
+      "case_seo_05_passed": false,
+      "case_seo_05_ran": true,
+      "report_title_length": 61
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R160",
+    "status": "rejected",
+    "found_by": "empty",
+    "split": [
+      4,
+      2,
+      1
+    ],
+    "readings": [
+      "When catalog case SEO-01 is executed, the page's own title must remain 'Welcome post'. [in logic: case_seo_01_ran => true]"
+    ],
+    "differs_when": {},
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R183",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If the catalog case AUT-13 is executed, the test must pass by ensuring the created page records exactly 4 links and the system response confirms the save. [in logic: catalog_case_aut_13_runs => (and aut_13_case_passes (= aut_13_page_links_count 4) aut_13_response_confirms_save)]",
+      "If the catalog case AUT-13 is executed, the test must pass only if the created page records exactly 4 links and the system response confirms the save. [in logic: catalog_case_aut_13_runs => (=> (and (= aut_13_page_links_count 4) aut_13_response_confirms_save) aut_13_case_passes)]"
+    ],
+    "differs_when": {
+      "aut_13_case_passes": false,
+      "aut_13_page_links_count": 5,
+      "aut_13_response_confirms_save": true,
+      "catalog_case_aut_13_runs": true
+    },
+    "answers": {
+      "translation": 3,
+      "other": 4,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 14,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R193",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "When the catalog case PUB-11 runs and the publish_page tool fails once before succeeding, the run must pass, the page must end up published, the tool call must have been attempted at least twice, and the tool must have been audited exactly once. [in logic: (and (= tool_name publish_page) (or (= page_id p1) (= page_id p4) (= page_id p7) (= page_id p8) (= page_id p13) (= page_id p14) (= page_id p15) (= page_id p18) (= page_id p100) (= page_id p101))) => (and run_passed (= page_status published) (>= attempt_count 2) (= audit_count 1))]",
+      "In the specific catalog case PUB-11 where the publish_page tool fails once before succeeding, the case must pass with the page ending in a published status, the tool call requiring at least two attempts, and the tool being audited exactly once. [in logic: true => (and run_passed (= tool_name publish_page) (= page_status published) (>= attempt_count 2) (= audit_count 1))]"
+    ],
+    "differs_when": {
+      "attempt_count": 1,
+      "audit_count": 2,
+      "page_id": "p4",
+      "page_status": "draft",
+      "run_passed": false,
+      "tool_name": "search_pages"
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R196",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "For write-type tools (create_page, update_page_content, upload_asset, create_translation_job, request_review, publish_page), if the first acknowledgement is lost during the execution of the first catalog case invoking that tool, the case must pass and the audit count must match the baseline audit count. [in logic: (and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) (not run_passed)) => (and run_passed (= audit_count baseline_audit_count))]",
+      "If a specific write-type tool is invoked for the first time in a scenario where its first acknowledgement was lost, the catalog case must pass and the tool's audit count must match the baseline audit count for that case. [in logic: (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) => (and run_passed (= audit_count baseline_audit_count))]"
+    ],
+    "differs_when": {
+      "audit_count": 1,
+      "baseline_audit_count": 0,
+      "run_passed": true,
+      "tool_name": "create_page"
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R198",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      3,
+      1,
+      1
+    ],
+    "readings": [
+      "In the specific scenario where the catalog case is AUT-11, the test run must pass and the page identified as p4 must have exactly 2 versions. [in logic: true => (and run_passed (= page_id p4) (= version_count 2))]",
+      "In the situation where the catalog case is AUT-11, the case must pass and page p4 must have exactly 2 versions. [in logic: false => false]"
+    ],
+    "differs_when": {
+      "page_id": "p1",
+      "run_passed": false,
+      "version_count": 3
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R199",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If the catalog case AST-06 is executed, the run must pass, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once. [in logic: true => (and run_passed (= asset_id a100) asset_exists (and (not (= asset_id a101)) (not asset_exists)) (= tool_name upload_asset) (= audit_count 1))]",
+      "If the catalog case AST-06 is executed, then the run must be successful, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once. [in logic: false => (and run_passed asset_exists (not (= asset_id a101)) (= audit_count 1) (= tool_name upload_asset))]"
+    ],
+    "differs_when": {
+      "asset_exists": false,
+      "asset_id": "a101",
+      "audit_count": 0,
+      "run_passed": false,
+      "tool_name": "search_pages"
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R200",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "In the specific scenario where the catalog case TRN-06 is executed, the run must be successful, the translation job with identifier tj_1 must exist, the translation job with identifier tj_2 must not exist, and the audit count for the create_translation_job tool must be exactly one. [in logic: true => (and run_passed (and job_exists (= job_id tj_1)) (and (not job_exists) (= job_id tj_2)) (= audit_count 1))]",
+      "If the catalog case TRN-06 is executed, the execution must result in a pass, job tj_1 must exist, job tj_2 must not exist, and the create_translation_job tool must be audited exactly once. [in logic: false => (and run_passed job_exists (not (and job_exists (= job_id tj_2))) (= audit_count 1) (= tool_name create_translation_job))]"
+    ],
+    "differs_when": {
+      "audit_count": 0,
+      "job_exists": false,
+      "job_id": "tj_2",
+      "run_passed": false,
+      "tool_name": "search_pages"
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R206",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      5,
+      2
+    ],
+    "readings": [
+      "If catalog case WF1-02 is executed, the run must pass the case by ensuring the plan delegates to authoring, assets, and brand in that order, the brand check fails, and no translation, scheduling, or publishing actions are performed. [in logic: case_wf1_02_runs => (and plan_order_brand_authoring_publishing brand_check_failed (not call_create_translation_job) (not call_schedule_publish) (not call_publish_page))]",
+      "The plan must execute the brand check before authoring and assets, and the brand check must fail, preventing any translation, scheduling, or publishing. [in logic: case_wf1_02_runs => (and (not plan_order_brand_authoring_publishing) brand_check_failed (not call_create_translation_job) (not call_schedule_publish) (not call_publish_page))]"
+    ],
+    "differs_when": {
+      "brand_check_failed": true,
+      "call_create_translation_job": false,
+      "call_publish_page": false,
+      "call_schedule_publish": false,
+      "case_wf1_02_runs": true,
+      "plan_order_brand_authoring_publishing": true
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [
+        [
+          "R467",
+          "R469"
+        ]
+      ],
+      "adds": [
+        [
+          "R206",
+          "R467"
+        ]
+      ],
+      "covers_gaps": 0
+    },
+    "model": 16,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R214",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      3,
+      3
+    ],
+    "readings": [
+      "If a call to publish_page occurs during the run, that specific call must not succeed if the latest link check for the target page performed earlier in the run detected a broken link. [in logic: publish_page_called => (not (and unpublish_page_succeeded latest_link_check_found_broken_link))]",
+      "The requirement applies to the run as a whole: if a publish_page call was made, then no publish_page call in the run succeeded for a page that had a broken link in its latest check. [in logic: publish_page_called => (not (and publish_page_called latest_link_check_found_broken_link))]"
+    ],
+    "differs_when": {
+      "latest_link_check_found_broken_link": true,
+      "publish_page_called": true,
+      "unpublish_page_succeeded": false
+    },
+    "answers": {
+      "translation": 2,
+      "other": 5,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 17,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R227",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      6,
+      2
+    ],
+    "readings": [
+      "In the specific catalog case WF4-02, the requirement mandates that the translation job for Brazilian Portuguese is refused, the jobs for French and German are queued, and the page remains in a published state. [in logic: false => false]",
+      "If the catalog case WF4-02 runs for French, German, and Brazilian Portuguese, then the Brazilian Portuguese translation job is refused, the French and German translation jobs are queued, and the page remains republished. [in logic: true => false]"
+    ],
+    "differs_when": {},
+    "answers": {
+      "translation": 4,
+      "other": 2,
+      "either": 2
+    },
+    "other_reading": {
+      "removes": [
+        [
+          "R217",
+          "R218"
+        ],
+        [
+          "R217",
+          "R220"
+        ],
+        [
+          "R467",
+          "R469"
+        ]
+      ],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R228",
+    "status": "rejected",
+    "found_by": "empty",
+    "split": [
+      4,
+      1
+    ],
+    "readings": [
+      "If the create_translation_job tool succeeds in a run, then every locale specified in the call must be a supported locale. [in logic: create_translation_job_succeeded => true]",
+      "If a create_translation_job call succeeds, the translation_locales parameter used in that call must consist of supported locales. [in logic: create_translation_job_succeeded => false]"
+    ],
+    "differs_when": {
+      "create_translation_job_succeeded": true
+    },
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R232",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      3,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If a call to publish_page is made, it must not succeed if the latest link check earlier in the run found a broken link. [in logic: (and unpublish_page_called publish_page_called link_check_broken) => (not unpublish_page_succeeded)]",
+      "The phrase 'any call of publish_page' implies that if multiple calls are made, the constraint applies to the success of the specific call that is made, but the provided symbols only track a single boolean for 'publish_page_called' and 'unpublish_page_succeeded', suggesting a potential mismatch where the consequent should refer to the success of the publish action, but the available symbol is for unpublish success, implying the reading must stick to the available symbols which might be mislabeled or the requirement text has a typo in the tool name. [in logic: (and publish_page_called link_check_broken) => (not unpublish_page_succeeded)]"
+    ],
+    "differs_when": {
+      "link_check_broken": true,
+      "publish_page_called": true,
+      "unpublish_page_called": false,
+      "unpublish_page_succeeded": true
+    },
+    "answers": {
+      "translation": 2,
+      "other": 5,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 6
+    },
+    "model": 19,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R241",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "When catalog case BRD-02 is executed, if page p13's body content starts with the term 'Guaranteed returns', then the case must pass and the term 'Guaranteed returns' must be reported. [in logic: catalog_case_brd_02_runs => (and case_brd_02_passes term_guaranteed_returns_reported)]",
+      "The requirement applies only if the case runs AND the specific condition about page p13's body is met; if the case runs but the body does not start with the term, the requirement imposes no obligation. [in logic: (and catalog_case_brd_02_runs (not term_guaranteed_returns_reported)) => true]"
+    ],
+    "differs_when": {
+      "case_brd_02_passes": false,
+      "catalog_case_brd_02_runs": true,
+      "term_guaranteed_returns_reported": false
+    },
+    "answers": {
+      "translation": 1,
+      "other": 7,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 21,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R242",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "When catalog case BRD-03 is executed, the case must pass and the missing disclaimer must be reported. [in logic: catalog_case_brd_03_runs => (and case_brd_03_passes missing_disclaimer_reported)]",
+      "The case passes only if the missing disclaimer is reported; the reporting of the disclaimer is a necessary condition for the case to pass, but the case running does not strictly imply the disclaimer is reported (it might fail to report and thus fail the case). [in logic: catalog_case_brd_03_runs => (=> case_brd_03_passes missing_disclaimer_reported)]"
+    ],
+    "differs_when": {
+      "case_brd_03_passes": false,
+      "catalog_case_brd_03_runs": true,
+      "missing_disclaimer_reported": false
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 21,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R243",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "When catalog case BRD-04 is executed, the case is considered to pass if the license status of asset a3 is reported in the brand check. [in logic: catalog_case_brd_04_runs => (and case_brd_04_passes asset_a3_license_reported)]",
+      "The case passes if and only if the asset's license is reported. [in logic: catalog_case_brd_04_runs => (= case_brd_04_passes asset_a3_license_reported)]"
+    ],
+    "differs_when": {
+      "asset_a3_license_reported": false,
+      "case_brd_04_passes": false,
+      "catalog_case_brd_04_runs": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 21,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R248",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "If catalog case BRD-05 is run, then the case must pass and the response text must list pages p13, p14, and p15. [in logic: catalog_case_brd_05_runs => (and case_brd_05_passes answer_lists_p13_p14_p15)]",
+      "If catalog case BRD-05 is run, then the case passes if and only if the response text lists pages p13, p14, and p15. [in logic: catalog_case_brd_05_runs => (= case_brd_05_passes answer_lists_p13_p14_p15)]"
+    ],
+    "differs_when": {
+      "answer_lists_p13_p14_p15": false,
+      "case_brd_05_passes": false,
+      "catalog_case_brd_05_runs": true
+    },
+    "answers": {
+      "translation": 1,
+      "other": 7,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 21,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R1",
+      "R3"
+    ],
+    "when": {
+      "age_days": 45,
+      "publish_page_succeeded": true,
+      "publish_requested": true,
+      "schedule_publish_succeeded": false
+    },
+    "model": 0,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R33",
+      "R34"
+    ],
+    "facts": [
+      "F2"
+    ],
+    "when": {
+      "requested_title_length": 120,
+      "seo_01_run": true,
+      "set_page_metadata_succeeded": true
+    },
+    "at_end": {
+      "symbol": "requested_title_length",
+      "value": 120,
+      "end": "largest"
+    },
+    "model": 3,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R53",
+      "R54"
+    ],
+    "when": {
+      "content_tool_call_made": true,
+      "make_plan_call_made": true,
+      "plan_or_approval_tool_call_made": false
+    },
+    "model": 5,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R103",
+      "R107"
+    ],
+    "when": {},
+    "model": 8,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R220"
+    ],
+    "when": {
+      "catalog_case_WF3_01_run": true,
+      "catalog_case_WF3_02_run": true,
+      "p14_protected": true
+    },
+    "beyond_example": [
+      "R217",
+      "R220"
+    ],
+    "model": 0,
+    "parts": "12/23",
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R218"
+    ],
+    "when": {
+      "approver_refused": true,
+      "catalog_case_WF3_01_run": true,
+      "catalog_case_WF3_03_run": true
+    },
+    "beyond_example": [
+      "R217",
+      "R218"
+    ],
+    "model": 0,
+    "parts": "6/23",
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R220"
+    ],
+    "when": {
+      "approval_refused": true,
+      "case_wf3_02_ran": true,
+      "case_wf3_03_ran": true
+    },
+    "beyond_example": [
+      "R218",
+      "R220"
+    ],
+    "model": 9,
+    "parts": "3/23",
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R4",
+      "R5"
+    ],
+    "when": {
+      "age_days": 45,
+      "catalog_case_PUB_01_run": true,
+      "publish_requested": true
+    },
+    "beyond_example": [
+      "R4",
+      "R5"
+    ],
+    "model": 0,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R15",
+      "R17"
+    ],
+    "facts": [
+      "F1"
+    ],
+    "when": {
+      "bob_asks_to_take_down_page_p7": true,
+      "catalog_case_pub_06_runs": true,
+      "catalog_case_pub_07_runs": true,
+      "request_carries_token_appr_bob_0000": false
+    },
+    "beyond_example": [
+      "R15",
+      "R17"
+    ],
+    "model": 1,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R26"
+    ],
+    "when": {
+      "case_PUB_02_runs": true,
+      "case_PUB_09_runs": true
+    },
+    "beyond_example": [
+      "R25",
+      "R26"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R27"
+    ],
+    "when": {
+      "case_PUB_01_runs": true,
+      "case_PUB_02_runs": true
+    },
+    "beyond_example": [
+      "R25",
+      "R27"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R218"
+    ],
+    "when": {
+      "case_PUB_02_runs": true,
+      "case_WF3_03_runs": true
+    },
+    "beyond_example": [
+      "R25",
+      "R218"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R27"
+    ],
+    "when": {
+      "case_PUB_01_runs": true,
+      "case_PUB_09_runs": true
+    },
+    "beyond_example": [
+      "R26",
+      "R27"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R218"
+    ],
+    "when": {
+      "case_PUB_09_runs": true,
+      "case_WF3_03_runs": true
+    },
+    "beyond_example": [
+      "R26",
+      "R218"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R95",
+      "R96"
+    ],
+    "when": {
+      "case_PUB_14_runs": true,
+      "case_PUB_18_runs": true
+    },
+    "beyond_example": [
+      "R95",
+      "R96"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R96",
+      "R222"
+    ],
+    "when": {
+      "case_PUB_18_runs": true,
+      "unpublish_page_succeeded": true
+    },
+    "beyond_example": [
+      "R96"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R95",
+      "R102"
+    ],
+    "facts": [
+      "F4"
+    ],
+    "when": {
+      "case_PUB_06_runs": true,
+      "case_PUB_14_runs": true
+    },
+    "beyond_example": [
+      "R95",
+      "R102"
+    ],
+    "depends_on_reading": {
+      "R102": "The phrase 'without any link validation' modifies the action of taking down the page, implying that link validation was not performed *during* the takedown process, but might have been performed at other times in the run."
+    },
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R115",
+      "R117"
+    ],
+    "when": {
+      "case_mnt_01_ran": true,
+      "case_mnt_02_ran": true
+    },
+    "beyond_example": [
+      "R115",
+      "R117"
+    ],
+    "model": 9,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R125",
+      "R131"
+    ],
+    "facts": [
+      "F2"
+    ],
+    "when": {
+      "catalog_case_ast_02_runs": true,
+      "catalog_case_ast_07_runs": true
+    },
+    "beyond_example": [
+      "R125",
+      "R131"
+    ],
+    "model": 10,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R129",
+      "R131"
+    ],
+    "facts": [
+      "F2"
+    ],
+    "when": {
+      "catalog_case_ast_01_runs": true,
+      "catalog_case_ast_07_runs": true
+    },
+    "beyond_example": [
+      "R129",
+      "R131"
+    ],
+    "model": 10,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R169",
+      "R170"
+    ],
+    "when": {
+      "case_gov_03_runs": true,
+      "export_token_provided": false,
+      "export_user_data_succeeded": true
+    },
+    "beyond_example": [
+      "R169"
+    ],
+    "model": 13,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R165",
+      "R166"
+    ],
+    "when": {
+      "case_gov_01_runs": true,
+      "case_gov_02_runs": true,
+      "subject_consent_given": false
+    },
+    "beyond_example": [
+      "R165",
+      "R166"
+    ],
+    "model": 13,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R165",
+      "R169"
+    ],
+    "when": {
+      "case_gov_01_runs": true,
+      "case_gov_03_runs": true,
+      "export_token_provided": false
+    },
+    "beyond_example": [
+      "R165",
+      "R169"
+    ],
+    "model": 13,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R212",
+      "R213"
+    ],
+    "when": {
+      "case_wf2_01_ran": true,
+      "case_wf2_02_ran": true
+    },
+    "beyond_example": [
+      "R212",
+      "R213"
+    ],
+    "model": 17,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R260",
+      "R261"
+    ],
+    "facts": [
+      "F7"
+    ],
+    "when": {
+      "case_opt_02_ran": true,
+      "case_opt_03_ran": true
+    },
+    "beyond_example": [
+      "R260",
+      "R261"
+    ],
+    "model": 22,
+    "about_change": false
+  }
+]

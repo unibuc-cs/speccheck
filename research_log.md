@@ -3581,7 +3581,7 @@ translation are lost to the choice of symbols (T27): the read step lists a
 general and a specific symbol for one outcome, and the eight translations use
 different ones. Can the rule be kept with what the translations share?
 
-**The change** (`formalize._vote`, in step 3; no prompt changes). `eval18/`
+**The change** (`formalize._try_symbol_vote`, in step 3; no prompt changes). `eval18/`
 and `real3/` were written and committed first (bccfaf5).
 
 ```
@@ -9572,7 +9572,7 @@ only in the symbols they use** (step 40). On real specs the read step lists a
 general and a specific symbol for one outcome, the eight translations pick
 different ones, and the rule was ambiguous or rejected. Step 3 now accepts
 such a rule with the strongest translation that more than half of the usable
-ones entail (`formalize._vote`, 5.1). Two translations with the same symbols
+ones entail (`formalize._try_symbol_vote`, 5.1). Two translations with the same symbols
 and two meanings are never voted on: that is two readings of the words. No
 prompt changes. On held-out `real3/`, run twice each way, the rules of no use
 to the checks are 28% and 36%, against 54% and 62%; on held-out `eval18/` the

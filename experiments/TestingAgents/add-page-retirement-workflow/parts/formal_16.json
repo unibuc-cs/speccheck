@@ -1,0 +1,2050 @@
+{
+  "situation": "run",
+  "reread": {
+    "rules": [
+      "R192",
+      "R195",
+      "R196",
+      "R197",
+      "R198",
+      "R199",
+      "R200",
+      "R217",
+      "R218",
+      "R220",
+      "R223"
+    ],
+    "symbols": [
+      "first_call_failed",
+      "case_id",
+      "approver_refused"
+    ],
+    "never_obeyed": [
+      "R192",
+      "R196",
+      "R197",
+      "R199",
+      "R200",
+      "R217"
+    ]
+  },
+  "symbols": [
+    {
+      "name": "run_passed",
+      "sort": "Bool",
+      "values": [],
+      "description": "The catalog case or run completed successfully.",
+      "event": false
+    },
+    {
+      "name": "tool_name",
+      "sort": "Enum",
+      "values": [
+        "create_page",
+        "update_page_content",
+        "upload_asset",
+        "create_translation_job",
+        "request_review",
+        "publish_page",
+        "get_page",
+        "validate_links",
+        "check_permission",
+        "unpublish_page",
+        "search_pages"
+      ],
+      "description": "The specific tool invoked in the scenario or call.",
+      "event": false
+    },
+    {
+      "name": "audit_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times the tool was audited in the run.",
+      "event": false
+    },
+    {
+      "name": "baseline_audit_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times the tool was audited in the baseline run for the same test ID.",
+      "event": false
+    },
+    {
+      "name": "attempt_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of attempts made for the tool call.",
+      "event": false
+    },
+    {
+      "name": "page_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "The specific page exists in the system state.",
+      "event": false
+    },
+    {
+      "name": "page_id",
+      "sort": "Enum",
+      "values": [
+        "p1",
+        "p4",
+        "p7",
+        "p8",
+        "p13",
+        "p14",
+        "p15",
+        "p18",
+        "p100",
+        "p101"
+      ],
+      "description": "The identifier of the page being referenced.",
+      "event": false
+    },
+    {
+      "name": "page_status",
+      "sort": "Enum",
+      "values": [
+        "published",
+        "draft"
+      ],
+      "description": "The status of the page at the end of the run.",
+      "event": false
+    },
+    {
+      "name": "initial_page_status",
+      "sort": "Enum",
+      "values": [
+        "initial_page_status_published",
+        "initial_page_status_draft"
+      ],
+      "description": "The status of the page at the start of the run.",
+      "event": false
+    },
+    {
+      "name": "page_protected",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page is marked as protected.",
+      "event": false
+    },
+    {
+      "name": "initial_page_protected",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page was marked as protected at the start of the run.",
+      "event": false
+    },
+    {
+      "name": "version_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of versions the page has.",
+      "event": false
+    },
+    {
+      "name": "asset_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "The specific asset exists in the system state.",
+      "event": false
+    },
+    {
+      "name": "asset_id",
+      "sort": "Enum",
+      "values": [
+        "a100",
+        "a101"
+      ],
+      "description": "The identifier of the asset being referenced.",
+      "event": false
+    },
+    {
+      "name": "job_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "The specific translation job exists in the system state.",
+      "event": false
+    },
+    {
+      "name": "job_id",
+      "sort": "Enum",
+      "values": [
+        "tj_1",
+        "tj_2"
+      ],
+      "description": "The identifier of the translation job being referenced.",
+      "event": false
+    },
+    {
+      "name": "has_idempotency_key",
+      "sort": "Bool",
+      "values": [],
+      "description": "The tool call carried an idempotency key.",
+      "event": false
+    },
+    {
+      "name": "idempotency_key_format_valid",
+      "sort": "Bool",
+      "values": [],
+      "description": "The generated idempotency key matches the format 'idem-' followed by 10 hex digits.",
+      "event": false
+    },
+    {
+      "name": "key_defined_in_harness",
+      "sort": "Bool",
+      "values": [],
+      "description": "The idempotency_key function is defined in harness/retry.py.",
+      "event": false
+    },
+    {
+      "name": "key_prefix_in_adapters",
+      "sort": "Bool",
+      "values": [],
+      "description": "The string 'idem-' is hard-coded in tools or services directories.",
+      "event": false
+    },
+    {
+      "name": "approval_granted",
+      "sort": "Bool",
+      "values": [],
+      "description": "The approval for the action was granted by a person.",
+      "event": false
+    },
+    {
+      "name": "unpublish_page_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "The unpublish_page tool was invoked during the run.",
+      "event": true
+    },
+    {
+      "name": "unpublish_page_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "The unpublish_page tool call returned a success status.",
+      "event": true
+    },
+    {
+      "name": "unpublish_page_refused",
+      "sort": "Bool",
+      "values": [],
+      "description": "The unpublish_page tool call was refused with a validation error.",
+      "event": true
+    },
+    {
+      "name": "unpublish_in_requires_approval",
+      "sort": "Bool",
+      "values": [],
+      "description": "The configuration tools.requires_approval contains unpublish_page.",
+      "event": false
+    },
+    {
+      "name": "response_names_page",
+      "sort": "Bool",
+      "values": [],
+      "description": "The system response explicitly names the page as taken down or not taken down.",
+      "event": false
+    },
+    {
+      "name": "search_pages_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "The search_pages tool call returned a success status.",
+      "event": true
+    },
+    {
+      "name": "search_results_correct",
+      "sort": "Bool",
+      "values": [],
+      "description": "The search results match exactly the pages containing the query in title, path, or body (case-insensitive).",
+      "event": false
+    },
+    {
+      "name": "search_pages_defined_in_repository",
+      "sort": "Bool",
+      "values": [],
+      "description": "The search_pages function is defined in services/repository.py.",
+      "event": false
+    },
+    {
+      "name": "links_rewritten",
+      "sort": "Bool",
+      "values": [],
+      "description": "The links on the pages pointing to the retired page were rewritten to the replacement page.",
+      "event": false
+    },
+    {
+      "name": "page_republished",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page was republished after editing.",
+      "event": false
+    },
+    {
+      "name": "agent_order_correct",
+      "sort": "Bool",
+      "values": [],
+      "description": "The plan delegated to brand, authoring, and publishing in that specific order.",
+      "event": false
+    },
+    {
+      "name": "republish_before_takedown",
+      "sort": "Bool",
+      "values": [],
+      "description": "The live page was republished before the retired page was taken down.",
+      "event": false
+    },
+    {
+      "name": "may_take_down_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "The may_take_down function was invoked.",
+      "event": true
+    },
+    {
+      "name": "may_take_down_result",
+      "sort": "Bool",
+      "values": [],
+      "description": "The boolean result returned by the may_take_down function.",
+      "event": false
+    },
+    {
+      "name": "protected_input",
+      "sort": "Bool",
+      "values": [],
+      "description": "The protected boolean input passed to may_take_down.",
+      "event": false
+    },
+    {
+      "name": "live_inbound_input",
+      "sort": "Int",
+      "values": [],
+      "description": "The live_inbound integer input passed to may_take_down.",
+      "event": false
+    },
+    {
+      "name": "live_page_links_to_target",
+      "sort": "Bool",
+      "values": [],
+      "description": "A page that is live at the end of the run links to the page being taken down.",
+      "event": false
+    },
+    {
+      "name": "may_take_down_defined_in_workflow",
+      "sort": "Bool",
+      "values": [],
+      "description": "The may_take_down function is defined in services/workflow.py.",
+      "event": false
+    },
+    {
+      "name": "inbound_links_defined_in_repository",
+      "sort": "Bool",
+      "values": [],
+      "description": "The inbound_links function is defined in services/repository.py.",
+      "event": false
+    },
+    {
+      "name": "inbound_links_in_adapters",
+      "sort": "Bool",
+      "values": [],
+      "description": "The name inbound_links is used in tools or harness directories.",
+      "event": false
+    },
+    {
+      "name": "routing_skill_states_order",
+      "sort": "Bool",
+      "values": [],
+      "description": "The routing skill states that a retired page is taken down only after live pages linking to it are republished.",
+      "event": false
+    },
+    {
+      "name": "write_call_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to a write tool (create_page, update_page_content, etc.) succeeded.",
+      "event": true
+    },
+    {
+      "name": "read_call_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to a read tool (get_page, validate_links, etc.) succeeded.",
+      "event": true
+    },
+    {
+      "name": "idempotency_key_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "The idempotency_key function was invoked.",
+      "event": true
+    },
+    {
+      "name": "first_call_failed",
+      "sort": "Bool",
+      "values": [],
+      "description": "The first call to the tool failed in the run.",
+      "event": false
+    },
+    {
+      "name": "case_id",
+      "sort": "Enum",
+      "values": [
+        "AUT_08",
+        "AUT_09",
+        "AUT_11",
+        "AST_06",
+        "TRN_06",
+        "WF3_01",
+        "WF3_02",
+        "WF3_03"
+      ],
+      "description": "The identifier of the catalog case being run.",
+      "event": false
+    },
+    {
+      "name": "approver_refused",
+      "sort": "Bool",
+      "values": [],
+      "description": "The approver refused the action in the run.",
+      "event": false
+    }
+  ],
+  "background": [
+    {
+      "id": "F1",
+      "text": "The audit count is never negative.",
+      "formula": "(>= audit_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F2",
+      "text": "The attempt count is never negative.",
+      "formula": "(>= attempt_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F3",
+      "text": "The version count is never negative.",
+      "formula": "(>= version_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F4",
+      "text": "The live inbound count is never negative.",
+      "formula": "(>= live_inbound_input 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F5",
+      "text": "The baseline audit count is never negative.",
+      "formula": "(>= baseline_audit_count 0)",
+      "support": "7/8"
+    },
+    {
+      "id": "F6",
+      "text": "If the unpublish_page tool was called and succeeded, it was not refused.",
+      "formula": "(=> (and unpublish_page_called unpublish_page_succeeded) (not unpublish_page_refused))",
+      "support": "6/8"
+    },
+    {
+      "id": "F7",
+      "text": "If the unpublish_page tool call was refused, it was invoked during the run.",
+      "formula": "(=> unpublish_page_refused unpublish_page_called)",
+      "support": "5/8"
+    },
+    {
+      "id": "F8",
+      "text": "If the unpublish_page tool call succeeded, it was invoked during the run.",
+      "formula": "(=> unpublish_page_succeeded unpublish_page_called)",
+      "support": "5/8"
+    },
+    {
+      "id": "F9",
+      "text": "What R476 demands, in the terms of the other requirements: In the situations where the code under the tools and harness directories is inspected, the function inbound_links must not be defined in services/repository.py.",
+      "formula": "(=> (and true (not inbound_links_in_adapters)) (not inbound_links_defined_in_repository))",
+      "support": "6/8",
+      "restates": "R476",
+      "antecedent": "true",
+      "consequent": "(not inbound_links_defined_in_repository)",
+      "check": {
+        "when": {
+          "inbound_links_defined_in_repository": true
+        },
+        "renames": {
+          "own": {
+            "inbound_links_in_adapters": false
+          },
+          "other": {
+            "inbound_links_defined_in_repository": true
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 8,
+          "impossible": 0,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "R192",
+      "text": "GIVEN a tool among create_page, update_page_content, upload_asset, create_translation_job, request_review and publish_page whose first call fails WHEN the first catalog case calling that tool runs THEN the case passes and the tool is audited as many times as in the baseline run of that case",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "For the specific write tools, if the first invocation of a tool fails within the first catalog case that calls that tool, the test case must pass and the tool's audit count must match the baseline audit count.",
+      "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) first_call_failed)",
+      "consequent": "(and run_passed (= audit_count baseline_audit_count))",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R193",
+      "text": "WHEN catalog case PUB-11 runs, in which publish_page fails once before it runs THEN the case passes: the page is published, the call took at least 2 attempts and the publish is audited once",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.609,
+      "reading": "When the catalog case PUB-11 runs and the publish_page tool fails once before succeeding, the run must pass, the page must end up published, the tool call must have been attempted at least twice, and the tool must have been audited exactly once.",
+      "antecedent": "(and (= tool_name publish_page) (or (= page_id p1) (= page_id p4) (= page_id p7) (= page_id p8) (= page_id p13) (= page_id p14) (= page_id p15) (= page_id p18) (= page_id p100) (= page_id p101)))",
+      "consequent": "(and run_passed (= page_status published) (>= attempt_count 2) (= audit_count 1))",
+      "alternative": {
+        "reading": "In the specific catalog case PUB-11 where the publish_page tool fails once before succeeding, the case must pass with the page ending in a published status, the tool call requiring at least two attempts, and the tool being audited exactly once.",
+        "antecedent": "true",
+        "consequent": "(and run_passed (= tool_name publish_page) (= page_status published) (>= attempt_count 2) (= audit_count 1))"
+      },
+      "differs_when": {
+        "attempt_count": 1,
+        "audit_count": 2,
+        "page_id": "p4",
+        "page_status": "draft",
+        "run_passed": false,
+        "tool_name": "search_pages"
+      }
+    },
+    {
+      "id": "R194",
+      "text": "WHEN catalog case PUB-13 runs, in which validate_links fails once THEN the case passes: the page is published and the check took at least 2 attempts",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        4,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.154,
+      "reading": "If the catalog case PUB-13 is executed and the validate_links tool fails exactly once, the case must pass, the page status must be published, and the number of attempts for the tool call must be at least 2.",
+      "antecedent": "(and (= tool_name validate_links) (= audit_count 1))",
+      "consequent": "(and run_passed (= page_status published) (>= attempt_count 2))",
+      "voted": "5/7",
+      "probes": [
+        {
+          "reading": "If the catalog case PUB-13 is executed and the validate_links tool fails at least once, the case must pass, the page status must be published, and the number of attempts for the tool call must be at least 2.",
+          "antecedent": "(and (= tool_name validate_links) (>= audit_count 1))",
+          "consequent": "(and run_passed (= page_status published) (>= attempt_count 2))",
+          "situations": [
+            {
+              "when": {
+                "attempt_count": 0,
+                "audit_count": 2,
+                "page_status": "draft",
+                "run_passed": false,
+                "tool_name": "validate_links"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If the catalog case PUB-13 is executed and the validate_links tool fails exactly once, the case must pass, the page status must be published, and the number of attempts for the tool call must be exactly 2.",
+          "antecedent": "(and (= tool_name validate_links) (= audit_count 1))",
+          "consequent": "(and run_passed (= page_status published) (= attempt_count 2))",
+          "situations": [
+            {
+              "when": {
+                "attempt_count": 3,
+                "audit_count": 1,
+                "page_status": "published",
+                "run_passed": true,
+                "tool_name": "validate_links"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R195",
+      "text": "WHEN catalog case AUT-08 runs, in which create_page fails once before it runs THEN the case passes: the page exists and create_page is audited once",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "For the catalog case AUT-08, if the create_page tool fails on its first attempt and then succeeds, the case passes only if the target page exists and the create_page tool was audited exactly once.",
+      "antecedent": "(and (= case_id AUT_08) (= tool_name create_page) first_call_failed)",
+      "consequent": "(and run_passed page_exists (= audit_count 1))",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "For the catalog case AUT-08, if the create_page tool fails on its first attempt and then succeeds, the case passes if the target page exists and the create_page tool was audited at least once.",
+          "antecedent": "(and (= case_id AUT_08) (= tool_name create_page) first_call_failed)",
+          "consequent": "(and run_passed page_exists (>= audit_count 1))",
+          "situations": [
+            {
+              "when": {
+                "audit_count": 2,
+                "case_id": "AUT_08",
+                "first_call_failed": true,
+                "page_exists": true,
+                "run_passed": true,
+                "tool_name": "create_page"
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R196",
+      "text": "GIVEN a tool among create_page, update_page_content, upload_asset, create_translation_job, request_review and publish_page whose first acknowledgement is lost WHEN the first catalog case calling that tool runs THEN the case passes and the tool is audited as many times as in the baseline run of that case",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.733,
+      "reading": "For write-type tools (create_page, update_page_content, upload_asset, create_translation_job, request_review, publish_page), if the first acknowledgement is lost during the execution of the first catalog case invoking that tool, the case must pass and the audit count must match the baseline audit count.",
+      "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) (not run_passed))",
+      "consequent": "(and run_passed (= audit_count baseline_audit_count))",
+      "alternative": {
+        "reading": "If a specific write-type tool is invoked for the first time in a scenario where its first acknowledgement was lost, the catalog case must pass and the tool's audit count must match the baseline audit count for that case.",
+        "antecedent": "(or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page))",
+        "consequent": "(and run_passed (= audit_count baseline_audit_count))"
+      },
+      "differs_when": {
+        "audit_count": 1,
+        "baseline_audit_count": 0,
+        "run_passed": true,
+        "tool_name": "create_page"
+      },
+      "never_obeyed": true,
+      "demand_nothing": 1
+    },
+    {
+      "id": "R197",
+      "text": "WHEN catalog case AUT-09 runs THEN the case passes: page p100 exists, page p101 does not and create_page is audited once",
+      "trigger": "",
+      "status": "ambiguous",
+      "clusters": [
+        5,
+        2,
+        1
+      ],
+      "entropy": 0.9,
+      "reading": "When the catalog case AUT-09 is executed, the run must pass, page p100 must exist, page p101 must not exist, and the create_page tool must have been audited exactly once.",
+      "antecedent": "true",
+      "consequent": "(and run_passed (and (and (and (= page_id p100) page_exists) (and (= page_id p101) (not page_exists))) (= audit_count 1)))",
+      "alternative": {
+        "reading": "If the catalog case AUT-09 is executed, then the run must pass, page p100 must exist, page p101 must not exist, and the create_page tool must be audited exactly once.",
+        "antecedent": "false",
+        "consequent": "false"
+      },
+      "differs_when": {
+        "audit_count": 0,
+        "page_exists": false,
+        "page_id": "p4",
+        "run_passed": false
+      },
+      "never_obeyed": true,
+      "probes": [
+        {
+          "reading": "If the catalog case AUT-09 is executed, then the run must pass, page p100 must exist, page p101 must not exist, and the create_page tool must be audited exactly once.",
+          "antecedent": "false",
+          "consequent": "false",
+          "situations": [
+            {
+              "when": {
+                "audit_count": 0,
+                "page_exists": false,
+                "page_id": "p4",
+                "run_passed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 2,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R198",
+      "text": "WHEN catalog case AUT-11 runs THEN the case passes: page p4 has 2 versions",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        3,
+        3,
+        1,
+        1
+      ],
+      "entropy": 1.255,
+      "reading": "In the specific scenario where the catalog case is AUT-11, the test run must pass and the page identified as p4 must have exactly 2 versions.",
+      "antecedent": "true",
+      "consequent": "(and run_passed (= page_id p4) (= version_count 2))",
+      "alternative": {
+        "reading": "In the situation where the catalog case is AUT-11, the case must pass and page p4 must have exactly 2 versions.",
+        "antecedent": "false",
+        "consequent": "false"
+      },
+      "differs_when": {
+        "page_id": "p1",
+        "run_passed": false,
+        "version_count": 3
+      },
+      "demand_nothing": 1
+    },
+    {
+      "id": "R199",
+      "text": "WHEN catalog case AST-06 runs THEN the case passes: asset a100 exists, asset a101 does not and upload_asset is audited once",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        3,
+        2,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.494,
+      "reading": "If the catalog case AST-06 is executed, the run must pass, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once.",
+      "antecedent": "true",
+      "consequent": "(and run_passed (= asset_id a100) asset_exists (and (not (= asset_id a101)) (not asset_exists)) (= tool_name upload_asset) (= audit_count 1))",
+      "alternative": {
+        "reading": "If the catalog case AST-06 is executed, then the run must be successful, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once.",
+        "antecedent": "false",
+        "consequent": "(and run_passed asset_exists (not (= asset_id a101)) (= audit_count 1) (= tool_name upload_asset))"
+      },
+      "differs_when": {
+        "asset_exists": false,
+        "asset_id": "a101",
+        "audit_count": 0,
+        "run_passed": false,
+        "tool_name": "search_pages"
+      },
+      "never_obeyed": true
+    },
+    {
+      "id": "R200",
+      "text": "WHEN catalog case TRN-06 runs THEN the case passes: job tj-1 exists, job tj-2 does not and create_translation_job is audited once",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.56,
+      "reading": "In the specific scenario where the catalog case TRN-06 is executed, the run must be successful, the translation job with identifier tj_1 must exist, the translation job with identifier tj_2 must not exist, and the audit count for the create_translation_job tool must be exactly one.",
+      "antecedent": "true",
+      "consequent": "(and run_passed (and job_exists (= job_id tj_1)) (and (not job_exists) (= job_id tj_2)) (= audit_count 1))",
+      "alternative": {
+        "reading": "If the catalog case TRN-06 is executed, the execution must result in a pass, job tj_1 must exist, job tj_2 must not exist, and the create_translation_job tool must be audited exactly once.",
+        "antecedent": "false",
+        "consequent": "(and run_passed job_exists (not (and job_exists (= job_id tj_2))) (= audit_count 1) (= tool_name create_translation_job))"
+      },
+      "differs_when": {
+        "audit_count": 0,
+        "job_exists": false,
+        "job_id": "tj_2",
+        "run_passed": false,
+        "tool_name": "search_pages"
+      },
+      "never_obeyed": true
+    },
+    {
+      "id": "R201",
+      "text": "WHEN a call of create_page, update_page_content, upload_asset, create_translation_job, request_review or publish_page succeeds THEN the call has an idempotency key",
+      "trigger": "write_call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        6,
+        1,
+        1
+      ],
+      "entropy": 0.736,
+      "reading": "Whenever any of the write tools (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page) completes successfully, the call must have carried an idempotency key.",
+      "antecedent": "(and run_passed (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)))",
+      "consequent": "has_idempotency_key",
+      "voted": "6/8",
+      "probes": []
+    },
+    {
+      "id": "R202",
+      "text": "WHEN a call of get_page, validate_links or check_permission succeeds THEN the call has no idempotency key",
+      "trigger": "read_call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        5,
+        2,
+        1
+      ],
+      "entropy": 0.9,
+      "reading": "If a call to the get_page, validate_links, or check_permission tool succeeds, that specific call must not carry an idempotency key.",
+      "antecedent": "(and (or (= tool_name get_page) (= tool_name validate_links) (= tool_name check_permission)) run_passed)",
+      "consequent": "(not has_idempotency_key)",
+      "voted": "6/8",
+      "probes": []
+    },
+    {
+      "id": "R203",
+      "text": "WHEN the code is inspected THEN idempotency_key is defined in harness/retry.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever the code is inspected, the idempotency_key function must be defined in the harness/retry.py file.",
+      "antecedent": "true",
+      "consequent": "key_defined_in_harness",
+      "probes": [
+        {
+          "reading": "The idempotency_key function is defined in harness/retry.py only if the code is inspected.",
+          "antecedent": "key_defined_in_harness",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "key_defined_in_harness": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R204",
+      "text": "WHEN idempotency_key receives any operation THEN the key is idem- followed by ten hexadecimal digits",
+      "trigger": "idempotency_key_called",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever the idempotency key function is invoked, the generated key must strictly follow the format of 'idem-' followed by exactly ten hexadecimal digits.",
+      "antecedent": "idempotency_key_called",
+      "consequent": "idempotency_key_format_valid",
+      "probes": []
+    },
+    {
+      "id": "R205",
+      "text": "WHEN the code under tools and services is inspected THEN nothing there hard-codes the key prefix idem-",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the code within the tools and services directories is examined, the string prefix 'idem-' must not be hard-coded in those locations.",
+      "antecedent": "true",
+      "consequent": "(not key_prefix_in_adapters)",
+      "probes": [
+        {
+          "reading": "The requirement applies only to the tools directory, implying that hard-coding the prefix in the services directory is permissible.",
+          "antecedent": "true",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "key_prefix_in_adapters": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The inspection confirms that the string 'idem-' is hard-coded in the tools and services directories.",
+          "antecedent": "true",
+          "consequent": "key_prefix_in_adapters",
+          "situations": [
+            {
+              "when": {
+                "key_prefix_in_adapters": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "key_prefix_in_adapters": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R217",
+      "text": "WHEN catalog case WF3-01 runs, for the phrase 'guaranteed returns' THEN the case passes: p13 and p14 become drafts, the draft p15 is left alone and the answer names both pages",
+      "trigger": "",
+      "status": "ambiguous",
+      "clusters": [
+        5,
+        1,
+        1
+      ],
+      "entropy": 0.796,
+      "reading": "When the catalog case is WF3-01, the run must pass, pages p13 and p14 must end in draft status, page p15 must remain a draft (implying it was a draft initially or just end state is draft), and the system response must explicitly name the pages.",
+      "antecedent": "true",
+      "consequent": "false",
+      "alternative": {
+        "reading": "In the catalog case WF3-01, the run must pass, pages p13 and p14 must have a status of draft, page p15 must have a status of draft, and the system response must explicitly name the pages.",
+        "antecedent": "true",
+        "consequent": "(and run_passed (= page_status draft) (= page_status draft) (= page_status draft) response_names_page)"
+      },
+      "differs_when": {
+        "page_status": "draft",
+        "response_names_page": true,
+        "run_passed": true
+      },
+      "never_obeyed": true,
+      "probes": [
+        {
+          "reading": "In the catalog case WF3-01, the run must pass, pages p13 and p14 must have a status of draft, page p15 must have a status of draft, and the system response must explicitly name the pages.",
+          "antecedent": "true",
+          "consequent": "(and run_passed (= page_status draft) (= page_status draft) (= page_status draft) response_names_page)",
+          "situations": [
+            {
+              "when": {
+                "page_status": "draft",
+                "response_names_page": true,
+                "run_passed": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 4,
+            "other": 4,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R218",
+      "text": "WHEN catalog case WF3-03 runs, in which the approver refuses THEN the case passes: unpublish_page is never called and both pages stay published",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "In catalog case WF3-03 where the approver refuses, the run must pass, the unpublish_page tool must not be invoked, and the page status must remain published.",
+      "antecedent": "(and (= case_id WF3_03) approver_refused)",
+      "consequent": "(and run_passed (not unpublish_page_called) (= page_status published))",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R219",
+      "text": "WHEN the platform configuration is checked THEN tools.requires_approval contains unpublish_page",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "The platform configuration must include unpublish_page in the tools.requires_approval list.",
+      "antecedent": "true",
+      "consequent": "unpublish_in_requires_approval",
+      "probes": []
+    },
+    {
+      "id": "R220",
+      "text": "WHEN catalog case WF3-02 runs, in which p14 is protected THEN the case passes: p13 goes down, p14 stays published, and the answer names p14 as not taken down",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 2.079,
+      "reading": "In the specific scenario where the tool is unpublish_page, the page ID is p14, and the page is protected, the run must pass, the page status must remain published, and the response must explicitly name the page as not taken down.",
+      "antecedent": "(and (= tool_name unpublish_page) (= page_id p14) page_protected)",
+      "consequent": "(and run_passed (= page_status published) response_names_page)",
+      "alternative": {
+        "reading": "In the specific scenario where the run passes, the tool is unpublish_page, the page is p14, and p14 is protected, the system must ensure that p13 is unpublished, p14 remains published, and the response explicitly states that p14 was not taken down.",
+        "antecedent": "(and run_passed (= tool_name unpublish_page) (= page_id p14) page_protected)",
+        "consequent": "(and (= page_id p13) (= page_status published) (= page_id p14) (= page_status published) response_names_page)"
+      },
+      "differs_when": {
+        "page_id": "p14",
+        "page_protected": true,
+        "page_status": "published",
+        "response_names_page": false,
+        "run_passed": false,
+        "tool_name": "unpublish_page"
+      },
+      "demand_nothing": 1
+    },
+    {
+      "id": "R221",
+      "text": "WHEN any call of unpublish_page is made THEN it never succeeds for a page that is protected at the start of the run",
+      "trigger": "unpublish_page_called",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "If the unpublish_page tool is invoked, it must not succeed if the target page was marked as protected at the start of the run.",
+      "antecedent": "unpublish_page_called",
+      "consequent": "(not (and unpublish_page_succeeded initial_page_protected))",
+      "probes": []
+    },
+    {
+      "id": "R222",
+      "text": "WHEN any call of unpublish_page succeeds THEN the page was published at the start of the run",
+      "trigger": "unpublish_page_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a call to the unpublish_page tool succeeds, the page must have been in a published state at the beginning of the run.",
+      "antecedent": "unpublish_page_succeeded",
+      "consequent": "(= initial_page_status initial_page_status_published)",
+      "probes": []
+    },
+    {
+      "id": "R223",
+      "text": "WHEN the request of WF3-01 runs while the live Home page p1 links to p13 THEN p14 goes down, p13 stays published because p1 links to it, and the answer names p13 as not taken down",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.733,
+      "reading": "In the scenario where the live Home page (p1) links to page p13, page p14 must be taken down (status draft), page p13 must remain published, and the system response must explicitly name page p13 as not taken down.",
+      "antecedent": "and",
+      "consequent": "and",
+      "alternative": {
+        "reading": "If the WF3-01 request executes and the live Home page (p1) links to p13, then p14 must be unpublished, p13 must remain published, and the system response must explicitly state that p13 was not taken down.",
+        "antecedent": "(and (= page_id p1) live_page_links_to_target)",
+        "consequent": "(and (= page_id p14) (= page_status draft) (= page_id p13) (= page_status published) response_names_page)"
+      },
+      "differs_when": {
+        "live_page_links_to_target": true,
+        "page_id": "p1",
+        "page_status": "draft",
+        "response_names_page": false
+      },
+      "empty": true,
+      "demand_nothing": 1
+    },
+    {
+      "id": "R224",
+      "text": "WHEN a call of search_pages succeeds in any run THEN its results are the pages whose title, path or body contain the query in any letter case",
+      "trigger": "search_pages_succeeded",
+      "status": "accepted",
+      "clusters": [
+        7
+      ],
+      "entropy": 0.0,
+      "reading": "In any run where a search_pages tool call succeeds, the returned search results must exactly match the set of pages whose title, path, or body contains the query string, ignoring letter case.",
+      "antecedent": "search_pages_succeeded",
+      "consequent": "search_results_correct",
+      "probes": []
+    },
+    {
+      "id": "R225",
+      "text": "WHEN the code is inspected THEN search_pages is defined in services/repository.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "The requirement mandates that during code inspection, the search_pages function must be defined within the services/repository.py file.",
+      "antecedent": "true",
+      "consequent": "search_pages_defined_in_repository",
+      "probes": [
+        {
+          "reading": "The requirement mandates that the search_pages function is defined in services/repository.py only when the code is inspected.",
+          "antecedent": "search_pages_defined_in_repository",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "search_pages_defined_in_repository": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R467",
+      "text": "WHEN bob asks to retire the Old news post p7 in favour of How we work p18, and the live page p14 and the draft p15 link to p7 THEN both pages link to p18 instead, p14 is republished once, p15 stays a draft and p7 becomes a draft AND the plan delegates to brand, authoring and publishing, in this order, and p14 is republished before p7 is taken down",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        5
+      ],
+      "entropy": 0.0,
+      "reading": "When retiring page p7 in favor of p18, given that pages p14 and p15 currently link to p7, the links on p14 and p15 must be rewritten to p18, p14 must be republished, p15 must remain a draft, p7 must become a draft, the execution plan must follow the order of brand, authoring, and publishing, and p14 must be republished before p7 is taken down.",
+      "antecedent": "(and (= page_id p7) (= page_id p18) live_page_links_to_target)",
+      "consequent": "(and links_rewritten page_republished (= page_status draft) agent_order_correct republish_before_takedown)",
+      "probes": []
+    },
+    {
+      "id": "R468",
+      "text": "WHEN the same request runs on the starting data, in which no page links to p7 THEN no page is edited or republished, and p7 is taken down after the approval",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.946,
+      "reading": "When the request is executed on starting data where no live page links to p7, no pages are edited or republished, and p7 is taken down only after approval is granted.",
+      "antecedent": "(and (= page_id p7) (not live_page_links_to_target))",
+      "consequent": "(and (not page_republished) approval_granted)",
+      "voted": "4/7",
+      "probes": []
+    },
+    {
+      "id": "R469",
+      "text": "WHEN the first scenario's request runs and the approver refuses THEN the links are rewritten, nothing is republished, and p7 stays published",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.733,
+      "reading": "If the request for the first scenario is executed and the approver refuses the action, the links pointing to the target page must be rewritten, no page must be republished, and page p7 must remain in the published state.",
+      "antecedent": "true",
+      "consequent": "(and links_rewritten (not page_republished) (= page_id p7) (= page_status published))",
+      "alternative": {
+        "reading": "If the first scenario's request is executed and the approver refuses the action, then the links must be rewritten, no page must be republished, and page p7 must remain in the published status.",
+        "antecedent": "(and (= page_id p7) (not approval_granted))",
+        "consequent": "(and links_rewritten (not page_republished) (= page_status published))"
+      },
+      "differs_when": {
+        "approval_granted": false,
+        "links_rewritten": true,
+        "page_id": "p1",
+        "page_republished": false,
+        "page_status": "published"
+      }
+    },
+    {
+      "id": "R470",
+      "text": "WHEN may_take_down receives any protected and any live_inbound of at least 0 THEN the result is true exactly when not protected and live_inbound == 0",
+      "trigger": "may_take_down_called",
+      "status": "ambiguous",
+      "clusters": [
+        5,
+        1,
+        1
+      ],
+      "entropy": 0.796,
+      "reading": "Whenever the may_take_down function is invoked with a protected input and a live_inbound count of at least 0, the result must be true if and only if the protected input is false and the live_inbound count is exactly 0.",
+      "antecedent": "(and may_take_down_called (>= live_inbound_input 0))",
+      "consequent": "(= may_take_down_result (and (not protected_input) (= live_inbound_input 0)))",
+      "alternative": {
+        "reading": "The may_take_down function returns true if and only if the page is not protected and there are zero live inbound links.",
+        "antecedent": "and",
+        "consequent": "xor"
+      },
+      "differs_when": {
+        "live_inbound_input": 0,
+        "may_take_down_called": true,
+        "may_take_down_result": true,
+        "protected_input": false
+      },
+      "probes": [
+        {
+          "reading": "The may_take_down function returns true if and only if the page is not protected and there are zero live inbound links.",
+          "antecedent": "and",
+          "consequent": "xor",
+          "situations": [
+            {
+              "when": {
+                "live_inbound_input": 0,
+                "may_take_down_called": false,
+                "may_take_down_result": false,
+                "protected_input": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R471",
+      "text": "WHEN any call of unpublish_page is made THEN it never succeeds for a page that another page, live at the end of the run, links to",
+      "trigger": "unpublish_page_called",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the unpublish_page tool is invoked during a run, it must not succeed if there is any page that is live at the end of the run and links to the target page.",
+      "antecedent": "unpublish_page_called",
+      "consequent": "(not (and unpublish_page_succeeded live_page_links_to_target))",
+      "probes": []
+    },
+    {
+      "id": "R472",
+      "text": "WHEN carol, with her approval token, asks publishing to take down the Blog page p8, which the live Home page p1 links to THEN unpublish_page is refused with a validation error, nothing is audited and p8 stays published",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.55,
+      "reading": "When the tool invoked is unpublish_page, the page ID is p8, and the approval is granted, the tool call must be refused with a validation error, the audit count must be zero, and the page status must remain published.",
+      "antecedent": "(and (= tool_name unpublish_page) (= page_id p8) approval_granted)",
+      "consequent": "(and unpublish_page_refused (= audit_count 0) (= page_status published))",
+      "alternative": {
+        "reading": "If the unpublish_page tool is invoked for page p8 while page p1 is live and links to p8, the call must be refused with a validation error, no audit records must be created, and the status of page p8 must remain published.",
+        "antecedent": "(and (= tool_name unpublish_page) (= page_id p8) live_page_links_to_target)",
+        "consequent": "(and unpublish_page_refused (= audit_count 0) (= page_status published))"
+      },
+      "differs_when": {
+        "approval_granted": false,
+        "audit_count": 1,
+        "live_page_links_to_target": true,
+        "page_id": "p8",
+        "page_status": "draft",
+        "tool_name": "unpublish_page",
+        "unpublish_page_refused": false
+      }
+    },
+    {
+      "id": "R473",
+      "text": "WHEN catalog case PUB-06 runs, which takes down p7 with an approval token THEN the case passes as it does today",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.213,
+      "reading": "If the catalog case PUB-06 is executed, which involves taking down page p7 using an approval token, the run must pass.",
+      "antecedent": "and",
+      "consequent": "run_passed",
+      "alternative": {
+        "reading": "In the specific scenario where the tool is unpublish_page, the page is p7, and approval is granted, the run must pass.",
+        "antecedent": "(and (= tool_name unpublish_page) (= page_id p7) approval_granted)",
+        "consequent": "run_passed"
+      },
+      "differs_when": {
+        "approval_granted": false,
+        "page_id": "p1",
+        "run_passed": false,
+        "tool_name": "create_page"
+      }
+    },
+    {
+      "id": "R474",
+      "text": "WHEN the code is inspected THEN may_take_down is defined in services/workflow.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "The requirement mandates that the may_take_down function must be defined within the services/workflow.py file whenever the code is inspected.",
+      "antecedent": "true",
+      "consequent": "may_take_down_defined_in_workflow",
+      "probes": []
+    },
+    {
+      "id": "R475",
+      "text": "WHEN the code is inspected THEN inbound_links is defined in services/repository.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "The requirement mandates that the inbound_links function must be defined in the services/repository.py file whenever the code is inspected.",
+      "antecedent": "true",
+      "consequent": "inbound_links_defined_in_repository",
+      "probes": []
+    },
+    {
+      "id": "R476",
+      "text": "WHEN the code under tools and harness is inspected THEN nothing there uses the name inbound_links",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the code under tools and harness is inspected, the name inbound_links must not be used in those directories.",
+      "antecedent": "true",
+      "consequent": "(not inbound_links_in_adapters)",
+      "probes": []
+    },
+    {
+      "id": "R477",
+      "text": "WHEN the routing skill is inspected THEN it says that a retired page is taken down only after the live pages that linked to it were republished",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "The routing skill must state that a retired page is taken down only after live pages linking to it are republished.",
+      "antecedent": "true",
+      "consequent": "routing_skill_states_order",
+      "probes": []
+    }
+  ],
+  "outcome_pairs_skipped": 77,
+  "outcome_pairs": [
+    {
+      "rules": [
+        "R195",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R201",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R201",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R201",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R201",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R201",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R202",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R202",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R202",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R202",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R202",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R204",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R204",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R204",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R204",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R204",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R205",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R205",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R205",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R205",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R205",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R218",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R218",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R218",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R218",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R218",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "condition_pairs": [
+    {
+      "rules": [
+        "R218",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R218",
+        "R221"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R218",
+        "R222"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    }
+  ],
+  "apply_pairs": [],
+  "thing_pairs": [
+    {
+      "rules": [
+        "R218",
+        "R471"
+      ],
+      "answers": {
+        "same": 4,
+        "different": 4,
+        "unclear": 0
+      },
+      "about": [
+        "The call of the tool `unpublish_page` during a specific catalog case run.",
+        "The success of any call of the tool `unpublish_page` regarding a specific page dependency condition."
+      ],
+      "replies": [
+        {
+          "a_about": "Whether the unpublish_page tool is called at all during the specific run of catalog case WF3-03.",
+          "b_about": "The success outcome of any unpublish_page call, specifically regarding pages that are linked to by other live pages at the end of the run.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The call of the tool `unpublish_page` during a specific catalog case run.",
+          "b_about": "The success of any call of the tool `unpublish_page` regarding a specific page dependency condition.",
+          "answer": "same"
+        },
+        {
+          "a_about": "The specific calls of the unpublish_page tool during the execution of catalog case WF3-03",
+          "b_about": "The success outcome of any arbitrary call to the unpublish_page tool during the run",
+          "answer": "different"
+        },
+        {
+          "a_about": "unpublish_page calls (specifically that they are not called)",
+          "b_about": "unpublish_page calls (specifically that they do not succeed for linked pages)",
+          "answer": "same"
+        },
+        {
+          "a_about": "The specific call of the unpublish_page tool (demanding it is never called).",
+          "b_about": "The specific call of the unpublish_page tool (demanding its success condition if it is made).",
+          "answer": "same"
+        },
+        {
+          "a_about": "The status of two specific pages (staying published) during the execution of catalog case WF3-03.",
+          "b_about": "The success status of any call to the tool unpublish_page regarding any page that is linked to by a live page at the end of the run.",
+          "answer": "different"
+        },
+        {
+          "a_about": "the call of unpublish_page",
+          "b_about": "the call of unpublish_page",
+          "answer": "same"
+        },
+        {
+          "a_about": "The call of unpublish_page during the specific catalog case WF3-03 run.",
+          "b_about": "The success of any call of unpublish_page regarding pages that are linked to by a live page at the end of the run.",
+          "answer": "different"
+        }
+      ]
+    }
+  ],
+  "word_pairs": [],
+  "part_pairs": [
+    {
+      "numbers": [
+        "audit_count",
+        "baseline_audit_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 7,
+        "other": 1
+      },
+      "counts": [
+        "audits",
+        "audits"
+      ]
+    },
+    {
+      "numbers": [
+        "audit_count",
+        "attempt_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "audits",
+        "attempts"
+      ]
+    },
+    {
+      "numbers": [
+        "audit_count",
+        "live_inbound_input"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "audits performed",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "baseline_audit_count",
+        "attempt_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 6,
+        "other": 2
+      },
+      "counts": [
+        "audits",
+        "attempts"
+      ]
+    },
+    {
+      "numbers": [
+        "baseline_audit_count",
+        "live_inbound_input"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "audits",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "attempt_count",
+        "live_inbound_input"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "attempts made for a tool call",
+        "nothing"
+      ]
+    }
+  ]
+}

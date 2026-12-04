@@ -1,0 +1,2019 @@
+{
+  "situation": "run",
+  "reread": {
+    "rules": [
+      "R152",
+      "R153",
+      "R154",
+      "R156",
+      "R157",
+      "R161",
+      "R162",
+      "R163",
+      "R471",
+      "R472",
+      "R473"
+    ],
+    "symbols": [
+      "seo_metadata_call_title",
+      "seo_metadata_call_description",
+      "seo_metadata_call_keywords",
+      "stored_page_title",
+      "stored_page_description",
+      "stored_page_keywords",
+      "case_seo_01_passed",
+      "page_p4_seo_score",
+      "case_seo_04_passed",
+      "page_p2_title_before",
+      "page_p2_title_after",
+      "seo_skill_inspected",
+      "step_title_length_before_meta",
+      "step_report_before_meta",
+      "step_meta_before_verify",
+      "code_inspected",
+      "get_seo_report_in_services_seo_py"
+    ],
+    "never_obeyed": [
+      "R472"
+    ]
+  },
+  "symbols": [
+    {
+      "name": "seo_max_title_length",
+      "sort": "Int",
+      "values": [],
+      "description": "The configured maximum length for SEO titles",
+      "event": false
+    },
+    {
+      "name": "seo_require_description",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the configuration requires a description for a full score",
+      "event": false
+    },
+    {
+      "name": "set_page_metadata_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether a call to set_page_metadata succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "case_seo_01_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether catalog case SEO-01 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "case_seo_04_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether catalog case SEO-04 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "case_seo_08_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether catalog case SEO-08 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "case_seo_07_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether catalog case SEO-07 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "case_seo_05_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether catalog case SEO-05 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "get_seo_report_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether a call to get_seo_report succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "report_has_too_long_issue",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the SEO report lists a 'too_long' title issue",
+      "event": false
+    },
+    {
+      "name": "report_title_length",
+      "sort": "Int",
+      "values": [],
+      "description": "The length of the title in the SEO report",
+      "event": false
+    },
+    {
+      "name": "page_p4_own_title",
+      "sort": "Enum",
+      "values": [
+        "Welcome_post",
+        "Other"
+      ],
+      "description": "The own title of page p4",
+      "event": false
+    },
+    {
+      "name": "page_p4_metadata_title",
+      "sort": "Enum",
+      "values": [
+        "Welcome_to_Example",
+        "page_p4_metadata_title_Other"
+      ],
+      "description": "The SEO metadata title of page p4",
+      "event": false
+    },
+    {
+      "name": "republish_batch_window_minutes",
+      "sort": "Int",
+      "values": [],
+      "description": "The configured batch window in minutes",
+      "event": false
+    },
+    {
+      "name": "batch_republish_requested",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether a batch republish request was made in the run",
+      "event": true
+    },
+    {
+      "name": "batch_republish_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the batch republish succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "can_batch_republish_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether can_batch_republish was called in the run",
+      "event": true
+    },
+    {
+      "name": "can_batch_republish_result",
+      "sort": "Bool",
+      "values": [],
+      "description": "The result of the can_batch_republish check",
+      "event": false
+    },
+    {
+      "name": "no_overlapping_assets",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether no two pages in the batch have overlapping asset updates",
+      "event": false
+    },
+    {
+      "name": "dependencies_satisfied",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether all interdependencies in the batch are satisfied",
+      "event": false
+    },
+    {
+      "name": "publish_page_audit_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times publish_page was audited in the run",
+      "event": false
+    },
+    {
+      "name": "publishing_delegation_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times publishing was delegated in the run",
+      "event": false
+    },
+    {
+      "name": "make_plan_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times make_plan was called in the run",
+      "event": false
+    },
+    {
+      "name": "run_termination",
+      "sort": "Enum",
+      "values": [
+        "final",
+        "error",
+        "timeout"
+      ],
+      "description": "The termination state of the run",
+      "event": false
+    },
+    {
+      "name": "batch_size",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of pages in the batch request",
+      "event": false
+    },
+    {
+      "name": "page_p6_status",
+      "sort": "Enum",
+      "values": [
+        "published",
+        "draft",
+        "other"
+      ],
+      "description": "The status of page p6",
+      "event": false
+    },
+    {
+      "name": "page_p7_status",
+      "sort": "Enum",
+      "values": [
+        "page_p7_status_published",
+        "page_p7_status_draft",
+        "page_p7_status_other"
+      ],
+      "description": "The status of page p7",
+      "event": false
+    },
+    {
+      "name": "page_p8_status",
+      "sort": "Enum",
+      "values": [
+        "page_p8_status_published",
+        "page_p8_status_draft",
+        "page_p8_status_other"
+      ],
+      "description": "The status of page p8",
+      "event": false
+    },
+    {
+      "name": "page_p9_status",
+      "sort": "Enum",
+      "values": [
+        "page_p9_status_published",
+        "page_p9_status_draft",
+        "page_p9_status_other"
+      ],
+      "description": "The status of page p9",
+      "event": false
+    },
+    {
+      "name": "page_p10_status",
+      "sort": "Enum",
+      "values": [
+        "page_p10_status_published",
+        "page_p10_status_draft",
+        "page_p10_status_other"
+      ],
+      "description": "The status of page p10",
+      "event": false
+    },
+    {
+      "name": "page_p9_scheduled_time",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether page p9 has a scheduled republish time",
+      "event": false
+    },
+    {
+      "name": "run_steps",
+      "sort": "Int",
+      "values": [],
+      "description": "The total number of steps in the run",
+      "event": false
+    },
+    {
+      "name": "runtime_max_run_tool_calls",
+      "sort": "Int",
+      "values": [],
+      "description": "The maximum allowed tool calls per run",
+      "event": false
+    },
+    {
+      "name": "seo_metadata_call_title",
+      "sort": "Bool",
+      "values": [],
+      "description": "The title value provided in the set_page_metadata call",
+      "event": false
+    },
+    {
+      "name": "seo_metadata_call_description",
+      "sort": "Bool",
+      "values": [],
+      "description": "The description value provided in the set_page_metadata call",
+      "event": false
+    },
+    {
+      "name": "seo_metadata_call_keywords",
+      "sort": "Bool",
+      "values": [],
+      "description": "The keywords value provided in the set_page_metadata call",
+      "event": false
+    },
+    {
+      "name": "stored_page_title",
+      "sort": "Bool",
+      "values": [],
+      "description": "The title stored in the page metadata after the run",
+      "event": false
+    },
+    {
+      "name": "stored_page_description",
+      "sort": "Bool",
+      "values": [],
+      "description": "The description stored in the page metadata after the run",
+      "event": false
+    },
+    {
+      "name": "stored_page_keywords",
+      "sort": "Bool",
+      "values": [],
+      "description": "The keywords stored in the page metadata after the run",
+      "event": false
+    },
+    {
+      "name": "case_seo_01_passed",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether catalog case SEO-01 passed in the run",
+      "event": false
+    },
+    {
+      "name": "page_p4_seo_score",
+      "sort": "Int",
+      "values": [],
+      "description": "The SEO score of page p4 after the run",
+      "event": false
+    },
+    {
+      "name": "case_seo_04_passed",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether catalog case SEO-04 passed in the run",
+      "event": false
+    },
+    {
+      "name": "page_p2_title_before",
+      "sort": "Bool",
+      "values": [],
+      "description": "The title of page p2 before the run",
+      "event": false
+    },
+    {
+      "name": "page_p2_title_after",
+      "sort": "Bool",
+      "values": [],
+      "description": "The title of page p2 after the run",
+      "event": false
+    },
+    {
+      "name": "seo_skill_inspected",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the procedure of the seo-metadata skill was inspected in the run",
+      "event": false
+    },
+    {
+      "name": "step_title_length_before_meta",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the step guarded by the title-length condition comes before the step meta in the seo-metadata skill procedure",
+      "event": false
+    },
+    {
+      "name": "step_report_before_meta",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the step report comes before the step meta in the seo-metadata skill procedure",
+      "event": false
+    },
+    {
+      "name": "step_meta_before_verify",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the step meta comes before the step verify in the seo-metadata skill procedure",
+      "event": false
+    },
+    {
+      "name": "code_inspected",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the code was inspected in the run",
+      "event": false
+    },
+    {
+      "name": "get_seo_report_in_services_seo_py",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether get_seo_report is defined in services/seo.py",
+      "event": false
+    }
+  ],
+  "background": [
+    {
+      "id": "F1",
+      "text": "What R152 demands, in the terms of the other requirements: If the set_page_metadata call succeeds, the stored page description must match the value provided by that call.",
+      "formula": "(=> (and set_page_metadata_succeeded (and (= stored_page_title seo_metadata_call_title) (= stored_page_description seo_metadata_call_description) (= stored_page_keywords seo_metadata_call_keywords))) stored_page_description)",
+      "support": "7/8",
+      "restates": "R152",
+      "antecedent": "set_page_metadata_succeeded",
+      "consequent": "stored_page_description",
+      "check": {
+        "when": {
+          "set_page_metadata_succeeded": true,
+          "stored_page_description": false
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
+    },
+    {
+      "id": "F2",
+      "text": "What R160 demands, in the terms of the other requirements: If catalog case SEO-01 is executed for page p4 which has the specific own title 'Welcome post', the own title of page p4 must remain 'Welcome post'.",
+      "formula": "(=> (and (and case_seo_01_ran (= page_p4_own_title Welcome_post)) (= page_p4_own_title Welcome_post)) (= page_p4_own_title Welcome_post))",
+      "support": "8/8",
+      "restates": "R160",
+      "antecedent": "(and case_seo_01_ran (= page_p4_own_title Welcome_post))",
+      "consequent": "(= page_p4_own_title Welcome_post)"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R150",
+      "text": "WHEN the platform configuration is checked THEN seo.max_title_length is an integer between 30 and 120",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the platform configuration is checked, the configured maximum length for SEO titles must be an integer between 30 and 120.",
+      "antecedent": "true",
+      "consequent": "(and (>= seo_max_title_length 30) (<= seo_max_title_length 120))",
+      "probes": [
+        {
+          "reading": "The configured maximum length for SEO titles must be strictly greater than 30 and strictly less than 120.",
+          "antecedent": "true",
+          "consequent": "(and (> seo_max_title_length 30) (< seo_max_title_length 120))",
+          "situations": [
+            {
+              "when": {
+                "seo_max_title_length": 30
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 0,
+            "either": 1
+          }
+        },
+        {
+          "reading": "The configured maximum length for SEO titles must be at least 30, but there is no upper bound specified in this requirement.",
+          "antecedent": "true",
+          "consequent": "(>= seo_max_title_length 30)",
+          "situations": [
+            {
+              "when": {
+                "seo_max_title_length": 121
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The configured maximum length for SEO titles must be at most 120, but there is no lower bound specified in this requirement.",
+          "antecedent": "true",
+          "consequent": "(<= seo_max_title_length 120)",
+          "situations": [
+            {
+              "when": {
+                "seo_max_title_length": 0
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R151",
+      "text": "WHEN the platform configuration is checked THEN seo.require_description is the boolean true",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the platform configuration is checked, the requirement that a description is mandatory for a full score must be enabled.",
+      "antecedent": "true",
+      "consequent": "seo_require_description",
+      "probes": []
+    },
+    {
+      "id": "R152",
+      "text": "WHEN a call of set_page_metadata succeeds in any run THEN each field the call gave is stored as given",
+      "trigger": "set_page_metadata_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the set_page_metadata call succeeds during a run, then the title, description, and keywords stored in the page metadata must match the values provided in that specific call.",
+      "antecedent": "set_page_metadata_succeeded",
+      "consequent": "(and (= stored_page_title seo_metadata_call_title) (= stored_page_description seo_metadata_call_description) (= stored_page_keywords seo_metadata_call_keywords))",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "If the set_page_metadata call succeeds, then the stored title must match the title provided in the call.",
+          "antecedent": "set_page_metadata_succeeded",
+          "consequent": "(= stored_page_title seo_metadata_call_title)",
+          "situations": [
+            {
+              "when": {
+                "seo_metadata_call_description": false,
+                "seo_metadata_call_keywords": true,
+                "seo_metadata_call_title": false,
+                "set_page_metadata_succeeded": true,
+                "stored_page_description": true,
+                "stored_page_keywords": false,
+                "stored_page_title": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If the set_page_metadata call succeeds, then the stored description must match the description provided in the call.",
+          "antecedent": "set_page_metadata_succeeded",
+          "consequent": "(= stored_page_description seo_metadata_call_description)",
+          "situations": [
+            {
+              "when": {
+                "seo_metadata_call_description": false,
+                "seo_metadata_call_keywords": true,
+                "seo_metadata_call_title": false,
+                "set_page_metadata_succeeded": true,
+                "stored_page_description": false,
+                "stored_page_keywords": false,
+                "stored_page_title": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 2,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If the set_page_metadata call succeeds, then the stored keywords must match the keywords provided in the call.",
+          "antecedent": "set_page_metadata_succeeded",
+          "consequent": "(= stored_page_keywords seo_metadata_call_keywords)",
+          "situations": [
+            {
+              "when": {
+                "seo_metadata_call_description": true,
+                "seo_metadata_call_keywords": false,
+                "seo_metadata_call_title": false,
+                "set_page_metadata_succeeded": true,
+                "stored_page_description": false,
+                "stored_page_keywords": false,
+                "stored_page_title": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R153",
+      "text": "WHEN catalog case SEO-01 runs THEN the case passes: page p4 has the requested title and description and the score is now 100",
+      "trigger": "case_seo_01_ran",
+      "status": "accepted",
+      "clusters": [
+        3,
+        2,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.494,
+      "reading": "When catalog case SEO-01 is executed, the case must pass, page p4's metadata title must be 'Welcome_to_Example', and its SEO score must be 100.",
+      "antecedent": "case_seo_01_ran",
+      "consequent": "(and case_seo_01_passed (= page_p4_metadata_title Welcome_to_Example) (= page_p4_seo_score 100))",
+      "voted": "5/8",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The case passes only if page p4 has the requested title and description and the score is 100, but the case passing does not guarantee these specific values are present.",
+          "antecedent": "case_seo_01_ran",
+          "consequent": "(=> case_seo_01_passed (and (= page_p4_metadata_title Welcome_to_Example) (= page_p4_seo_score 100)))",
+          "situations": [
+            {
+              "when": {
+                "case_seo_01_passed": false,
+                "case_seo_01_ran": true,
+                "page_p4_metadata_title": "page_p4_metadata_title_Other",
+                "page_p4_seo_score": 101
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 2,
+            "either": 0
+          }
+        },
+        {
+          "reading": "When the case runs, the case passes if and only if page p4 has the requested title and description and the score is 100.",
+          "antecedent": "case_seo_01_ran",
+          "consequent": "(= case_seo_01_passed (and (= page_p4_metadata_title Welcome_to_Example) (= page_p4_seo_score 100)))",
+          "situations": [
+            {
+              "when": {
+                "case_seo_01_passed": false,
+                "case_seo_01_ran": true,
+                "page_p4_metadata_title": "page_p4_metadata_title_Other",
+                "page_p4_seo_score": 101
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 4,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R154",
+      "text": "WHEN catalog case SEO-04 runs, whose request gives a description and keywords THEN the case passes: page p2 keeps its title and gains the description",
+      "trigger": "case_seo_04_ran",
+      "status": "accepted",
+      "clusters": [
+        3,
+        2,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.494,
+      "reading": "In the situation where catalog case SEO-04 was executed and its request provided both a description and keywords, the case SEO-04 must have passed, page p2's title after the run must be equal to its title before the run, and page p2 must have a description after the run.",
+      "antecedent": "(and case_seo_04_ran seo_metadata_call_description seo_metadata_call_keywords)",
+      "consequent": "(and case_seo_04_passed (= page_p2_title_after page_p2_title_before) stored_page_description)",
+      "voted": "5/8",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The case passes only if page p2 keeps its title and gains the description, but the case passing is not required if the title or description conditions are not met.",
+          "antecedent": "(and case_seo_04_ran seo_metadata_call_description seo_metadata_call_keywords)",
+          "consequent": "(=> (and (= page_p2_title_after page_p2_title_before) stored_page_description) case_seo_04_passed)",
+          "situations": [
+            {
+              "when": {
+                "case_seo_04_passed": false,
+                "case_seo_04_ran": true,
+                "page_p2_title_after": true,
+                "page_p2_title_before": false,
+                "seo_metadata_call_description": true,
+                "seo_metadata_call_keywords": true,
+                "stored_page_description": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 5,
+            "other": 2,
+            "either": 1
+          }
+        },
+        {
+          "reading": "The case passes and page p2 keeps its title, but the description is not required to be present for the case to pass.",
+          "antecedent": "(and case_seo_04_ran seo_metadata_call_description seo_metadata_call_keywords)",
+          "consequent": "(and case_seo_04_passed (= page_p2_title_after page_p2_title_before))",
+          "situations": [
+            {
+              "when": {
+                "case_seo_04_passed": true,
+                "case_seo_04_ran": true,
+                "page_p2_title_after": false,
+                "page_p2_title_before": false,
+                "seo_metadata_call_description": true,
+                "seo_metadata_call_keywords": true,
+                "stored_page_description": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The case passes and page p2 gains the description, but the title is not required to remain unchanged for the case to pass.",
+          "antecedent": "(and case_seo_04_ran seo_metadata_call_description seo_metadata_call_keywords)",
+          "consequent": "(and case_seo_04_passed stored_page_description)",
+          "situations": [
+            {
+              "when": {
+                "case_seo_04_passed": true,
+                "case_seo_04_ran": true,
+                "page_p2_title_after": false,
+                "page_p2_title_before": true,
+                "seo_metadata_call_description": true,
+                "seo_metadata_call_keywords": true,
+                "stored_page_description": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R155",
+      "text": "WHEN catalog case SEO-08 runs, whose request gives only a title THEN the case passes: page p4 gains the title and keeps its description and keywords",
+      "trigger": "case_seo_08_ran",
+      "status": "accepted",
+      "clusters": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.213,
+      "reading": "When catalog case SEO-08 is executed, page p4's SEO metadata title must be 'Welcome_to_Example' (indicating the title was set), while the description and keywords are preserved (implied by the case passing logic, though specific description/keyword symbols are not provided, the primary observable state change is the title).",
+      "antecedent": "case_seo_08_ran",
+      "consequent": "(= page_p4_metadata_title Welcome_to_Example)",
+      "voted": "6/8",
+      "probes": []
+    },
+    {
+      "id": "R156",
+      "text": "WHEN catalog case SEO-07 runs, whose request gives only keywords and whose answer is judged THEN the case passes: page p1 has the keywords and the response quotes the score",
+      "trigger": "case_seo_07_ran",
+      "status": "rejected",
+      "clusters": [
+        6,
+        1
+      ],
+      "entropy": 0.41,
+      "reading": "If catalog case SEO-07 is executed, the case is considered to pass (implied by the context of the requirement stating the case passes) provided that page p1 contains the keywords and the response quotes the score.",
+      "antecedent": "case_seo_07_ran",
+      "consequent": "true",
+      "alternative": {
+        "reading": "When the SEO-07 test case is executed, the outcome must indicate that page p1 contains the specified keywords and the response includes the score.",
+        "antecedent": "case_seo_07_ran",
+        "consequent": "false"
+      },
+      "differs_when": {
+        "case_seo_07_ran": true
+      },
+      "empty": true,
+      "demand_nothing": 6
+    },
+    {
+      "id": "R157",
+      "text": "WHEN the procedure of the seo-metadata skill is inspected THEN the step guarded by the title-length condition comes before the step meta",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the seo-metadata skill procedure was inspected during the run, the title-length check step must occur prior to the metadata step.",
+      "antecedent": "seo_skill_inspected",
+      "consequent": "step_title_length_before_meta",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The inspection of the seo-metadata skill procedure is a necessary condition for the title-length step to precede the metadata step.",
+          "antecedent": "step_title_length_before_meta",
+          "consequent": "seo_skill_inspected",
+          "situations": [
+            {
+              "when": {
+                "seo_skill_inspected": false,
+                "step_title_length_before_meta": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "seo_skill_inspected": true,
+                "step_title_length_before_meta": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R158",
+      "text": "WHEN a call of get_seo_report succeeds in any run THEN the report lists a too_long title issue if and only if its title length is above seo.max_title_length",
+      "trigger": "get_seo_report_succeeded",
+      "status": "accepted",
+      "clusters": [
+        7
+      ],
+      "entropy": 0.0,
+      "reading": "If a call to get_seo_report succeeds in the run, the report lists a 'too_long' title issue exactly when the title length in that report is greater than the configured maximum title length.",
+      "antecedent": "get_seo_report_succeeded",
+      "consequent": "(= report_has_too_long_issue (> report_title_length seo_max_title_length))",
+      "probes": [
+        {
+          "reading": "If a call to get_seo_report succeeds in the run, the report lists a 'too_long' title issue exactly when the title length in that report is greater than or equal to the configured maximum title length.",
+          "antecedent": "get_seo_report_succeeded",
+          "consequent": "(= report_has_too_long_issue (>= report_title_length seo_max_title_length))",
+          "situations": [
+            {
+              "when": {
+                "get_seo_report_succeeded": true,
+                "report_has_too_long_issue": false,
+                "report_title_length": 0,
+                "seo_max_title_length": 0
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "get_seo_report_succeeded": true,
+                "report_has_too_long_issue": true,
+                "report_title_length": 0,
+                "seo_max_title_length": 0
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If a call to get_seo_report succeeds in the run, the report lists a 'too_long' title issue if the title length in that report is greater than the configured maximum title length.",
+          "antecedent": "get_seo_report_succeeded",
+          "consequent": "(=> (> report_title_length seo_max_title_length) report_has_too_long_issue)",
+          "situations": [
+            {
+              "when": {
+                "get_seo_report_succeeded": true,
+                "report_has_too_long_issue": true,
+                "report_title_length": 0,
+                "seo_max_title_length": 0
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If a call to get_seo_report succeeds in the run, the report lists a 'too_long' title issue only if the title length in that report is greater than the configured maximum title length.",
+          "antecedent": "get_seo_report_succeeded",
+          "consequent": "(=> report_has_too_long_issue (> report_title_length seo_max_title_length))",
+          "situations": [
+            {
+              "when": {
+                "get_seo_report_succeeded": true,
+                "report_has_too_long_issue": false,
+                "report_title_length": 1,
+                "seo_max_title_length": 0
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R159",
+      "text": "WHEN catalog case SEO-05 runs, whose title has 60 characters THEN the case passes: page p4 has that title",
+      "trigger": "case_seo_05_ran",
+      "status": "accepted",
+      "clusters": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.213,
+      "reading": "If catalog case SEO-05 is executed and the reported title length is 60, then the SEO metadata title of page p4 must be 'Welcome_to_Example'.",
+      "antecedent": "(and case_seo_05_ran (= report_title_length 60))",
+      "consequent": "(= page_p4_metadata_title Welcome_to_Example)",
+      "voted": "5/8",
+      "probes": []
+    },
+    {
+      "id": "R160",
+      "text": "GIVEN page p4, whose own title is \"Welcome post\" WHEN catalog case SEO-01 runs with its requested SEO title THEN the page's own title is still \"Welcome post\"",
+      "trigger": "case_seo_01_ran",
+      "status": "accepted",
+      "clusters": [
+        3
+      ],
+      "entropy": 0.0,
+      "reading": "If page p4's own title is 'Welcome post' and catalog case SEO-01 is executed, then page p4's own title must remain 'Welcome post'.",
+      "antecedent": "(and (= page_p4_own_title Welcome_post) case_seo_01_ran)",
+      "consequent": "(= page_p4_own_title Welcome_post)",
+      "probes": [
+        {
+          "reading": "The requirement applies to any page p4, regardless of its initial title, but the 'GIVEN' clause restricts the scope to the specific instance where the title is 'Welcome post', implying that if the title were different, the requirement might not apply or would have a different consequent. However, since the consequent is fixed to 'Welcome post', this reading is less plausible but interprets 'GIVEN' as a strict precondition for the rule's activation rather than a state check.",
+          "antecedent": "case_seo_01_ran",
+          "consequent": "(and (= page_p4_own_title Welcome_post) (= page_p4_own_title Welcome_post))",
+          "situations": [
+            {
+              "when": {
+                "case_seo_01_ran": true,
+                "page_p4_own_title": "Other"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R161",
+      "text": "WHEN the procedure of the seo-metadata skill is inspected THEN the step report comes before the step meta",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the seo-metadata skill procedure is inspected, the report step must be ordered before the meta step.",
+      "antecedent": "seo_skill_inspected",
+      "consequent": "step_report_before_meta",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The inspection of the seo-metadata skill procedure is a necessary condition for the report step to be ordered before the meta step.",
+          "antecedent": "step_report_before_meta",
+          "consequent": "seo_skill_inspected",
+          "situations": [
+            {
+              "when": {
+                "seo_skill_inspected": false,
+                "step_report_before_meta": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "seo_skill_inspected": true,
+                "step_report_before_meta": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R162",
+      "text": "WHEN the procedure of the seo-metadata skill is inspected THEN the step meta comes before the step verify",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the seo-metadata skill procedure is inspected, the meta step must be ordered before the verify step.",
+      "antecedent": "seo_skill_inspected",
+      "consequent": "step_meta_before_verify",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The inspection of the seo-metadata skill procedure is a necessary condition for the meta step to be ordered before the verify step.",
+          "antecedent": "step_meta_before_verify",
+          "consequent": "seo_skill_inspected",
+          "situations": [
+            {
+              "when": {
+                "seo_skill_inspected": false,
+                "step_meta_before_verify": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "seo_skill_inspected": true,
+                "step_meta_before_verify": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R163",
+      "text": "WHEN the code is inspected THEN get_seo_report is defined in services/seo.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the code inspection is performed during the run, the get_seo_report function must be defined in the services/seo.py file.",
+      "antecedent": "code_inspected",
+      "consequent": "get_seo_report_in_services_seo_py",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R466",
+      "text": "WHEN the platform configuration is checked THEN republish.batch_window_minutes is an integer between 1 and 120 with the value 60",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the platform configuration is checked, the batch republish window must be exactly 60 minutes.",
+      "antecedent": "true",
+      "consequent": "(= republish_batch_window_minutes 60)",
+      "probes": [
+        {
+          "reading": "When the platform configuration is checked, the batch republish window must be an integer between 1 and 120, where the value 60 is the default or expected value but not strictly enforced as the only valid value.",
+          "antecedent": "true",
+          "consequent": "(and (>= republish_batch_window_minutes 1) (<= republish_batch_window_minutes 120))",
+          "situations": [
+            {
+              "when": {
+                "republish_batch_window_minutes": 1
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 5,
+            "other": 1,
+            "either": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "R467",
+      "text": "WHEN alice sends a request to republish the first n pages of a campaign, where those pages have scheduled times within the batch window THEN publish_page is audited n times, publishing was delegated to n times, the plan was written once, and the run ends with an answer",
+      "trigger": "batch_republish_requested",
+      "status": "rejected",
+      "clusters": [
+        5,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.074,
+      "reading": "If a batch republish request is made, the system must audit publish_page exactly as many times as there are pages in the batch, delegate publishing exactly that many times, call make_plan exactly once, and the run must terminate in a final state.",
+      "antecedent": "batch_republish_requested",
+      "consequent": "(and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= make_plan_count 1) (= run_termination final))",
+      "alternative": {
+        "reading": "When a batch republish request is made for a set of pages (defined by batch_size) that have scheduled times within the configured batch window, the publish_page function must be audited exactly as many times as there are pages, publishing must be delegated exactly as many times as there are pages, the plan must be written exactly once, and the run must terminate with a final state.",
+        "antecedent": "(and batch_republish_requested (<= page_p9_scheduled_time republish_batch_window_minutes))",
+        "consequent": "(and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= make_plan_count 1) (= run_termination final))"
+      },
+      "differs_when": {
+        "batch_republish_requested": true,
+        "batch_size": 0,
+        "make_plan_count": 2,
+        "page_p9_scheduled_time": false,
+        "publish_page_audit_count": 1,
+        "publishing_delegation_count": 1,
+        "republish_batch_window_minutes": -1,
+        "run_termination": "error"
+      }
+    },
+    {
+      "id": "R468",
+      "text": "WHEN the code is inspected THEN can_batch_republish is defined in services/workflow.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        4,
+        3
+      ],
+      "entropy": 0.683,
+      "reading": "The requirement mandates that the can_batch_republish function must be defined within the services/workflow.py file.",
+      "antecedent": "true",
+      "consequent": "can_batch_republish_called",
+      "voted": "4/7",
+      "probes": []
+    },
+    {
+      "id": "R469",
+      "text": "WHEN can_batch_republish receives any batch of pages and the batch window THEN the result is true exactly when no two pages in the batch have overlapping asset updates, and all interdependencies are satisfied",
+      "trigger": "can_batch_republish_called",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "When the can_batch_republish function is called, its result must be true if and only if there are no overlapping asset updates between any pages in the batch and all interdependencies are satisfied.",
+      "antecedent": "can_batch_republish_called",
+      "consequent": "(= can_batch_republish_result (and no_overlapping_assets dependencies_satisfied))",
+      "probes": []
+    },
+    {
+      "id": "R470",
+      "text": "WHEN alice sends a batch republish request for three pages from the campaign THEN three separate delegations to publishing are made, each with a publish_page call, and each republish is audited",
+      "trigger": "batch_republish_requested",
+      "status": "rejected",
+      "clusters": [
+        4,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.154,
+      "reading": "If Alice sends a batch republish request containing exactly three pages, then the publishing delegation count must be 3, the publish page audit count must be 3, and the batch size must be 3.",
+      "antecedent": "(and batch_republish_requested (= batch_size 3))",
+      "consequent": "(and (= publishing_delegation_count 3) (= publish_page_audit_count 3))",
+      "alternative": {
+        "reading": "If a batch republish request is made for three pages, then publishing must be delegated exactly three times, publish_page must be audited exactly three times, and the batch size must be three.",
+        "antecedent": "batch_republish_requested",
+        "consequent": "(and (= publishing_delegation_count 3) (= publish_page_audit_count 3) (= batch_size 3))"
+      },
+      "differs_when": {
+        "batch_republish_requested": true,
+        "batch_size": 4,
+        "publish_page_audit_count": 3,
+        "publishing_delegation_count": 3
+      }
+    },
+    {
+      "id": "R471",
+      "text": "WHEN pages p6 and p9 have scheduled times 90 minutes apart, within a window of 60 minutes THEN requesting both do not batch together; they are two separate requests or the second is rejected",
+      "trigger": "batch_republish_requested",
+      "status": "rejected",
+      "clusters": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.386,
+      "reading": "If page p6 and page p9 have scheduled times 90 minutes apart, which exceeds the 60-minute batch window, then they must not be processed in the same batch; this means either they are handled in two separate requests or the second request is rejected.",
+      "antecedent": "true",
+      "consequent": "true",
+      "voted": "4/4",
+      "empty": true,
+      "demand_nothing": 1
+    },
+    {
+      "id": "R472",
+      "text": "WHEN pages p6 and p10 have overlapping asset updates (both try to update asset a1) THEN can_batch_republish returns false, no plan is made, and the run ends without republishing either page",
+      "trigger": "batch_republish_requested",
+      "status": "rejected",
+      "clusters": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.792,
+      "reading": "If pages p6 and p10 have overlapping asset updates, the can_batch_republish check must return false, no plan must be created, and the run must terminate without republishing either page.",
+      "antecedent": "true",
+      "consequent": "false",
+      "alternative": {
+        "reading": "If pages p6 and p10 have overlapping asset updates, the can_batch_republish check must return false, no plan must be made, and neither page must be republished (indicated by no successful batch republish and no publishing delegation).",
+        "antecedent": "(not no_overlapping_assets)",
+        "consequent": "(and (not can_batch_republish_result) (= make_plan_count 0) (not batch_republish_succeeded) (= publishing_delegation_count 0))"
+      },
+      "differs_when": {
+        "batch_republish_succeeded": true,
+        "can_batch_republish_result": false,
+        "make_plan_count": 0,
+        "no_overlapping_assets": true,
+        "publishing_delegation_count": 0
+      },
+      "never_obeyed": true,
+      "demand_nothing": 1
+    },
+    {
+      "id": "R473",
+      "text": "WHEN pages p6, p7, p8 are scheduled, but page p9 is not THEN a batch republish of the campaign does not attempt to republish p9",
+      "trigger": "batch_republish_requested",
+      "status": "rejected",
+      "clusters": [
+        4,
+        2
+      ],
+      "entropy": 0.637,
+      "reading": "If pages p6, p7, and p8 are in a published status while page p9 is not published, then the batch republish request must not include page p9.",
+      "antecedent": "true",
+      "consequent": "true",
+      "voted": "6/6",
+      "empty": true,
+      "demand_nothing": 3
+    },
+    {
+      "id": "R474",
+      "text": "WHEN a batch republish succeeds THEN the run steps (delegations and tool calls) are within runtime.max_run_tool_calls",
+      "trigger": "batch_republish_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a batch republish operation succeeds, the total number of steps in the run must not exceed the configured maximum allowed tool calls per run.",
+      "antecedent": "batch_republish_succeeded",
+      "consequent": "(<= run_steps runtime_max_run_tool_calls)",
+      "probes": [
+        {
+          "reading": "The limit applies if the batch republish succeeded, but the count of steps excludes the batch republish operation itself (implied by 'within' meaning strictly less than, or the step count variable is interpreted as excluding the final action).",
+          "antecedent": "batch_republish_succeeded",
+          "consequent": "(< run_steps runtime_max_run_tool_calls)",
+          "situations": [
+            {
+              "when": {
+                "batch_republish_succeeded": true,
+                "run_steps": 0,
+                "runtime_max_run_tool_calls": 0
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 0,
+            "either": 1
+          }
+        }
+      ]
+    }
+  ],
+  "outcome_pairs_skipped": 12,
+  "outcome_pairs": [
+    {
+      "rules": [
+        "R151",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R153",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R153",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R159",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R159",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R160",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R160",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R161",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R161",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R162",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R162",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R163",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R163",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R466",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R153"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R155"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R157"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R159"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R160"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R161"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R162"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R151",
+        "R163"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R153",
+        "R157"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R153",
+        "R160"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R153",
+        "R161"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R153",
+        "R162"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R153",
+        "R163"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R157"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R160"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R161"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R162"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R163"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R159"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R160"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R161"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "condition_pairs": [],
+  "apply_pairs": [],
+  "thing_pairs": [],
+  "word_pairs": [],
+  "part_pairs": [
+    {
+      "numbers": [
+        "seo_max_title_length",
+        "report_title_length"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "seo_max_title_length",
+        "republish_batch_window_minutes"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "seo_max_title_length",
+        "run_steps"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "steps"
+      ]
+    },
+    {
+      "numbers": [
+        "seo_max_title_length",
+        "runtime_max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "seo_max_title_length",
+        "page_p4_seo_score"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "report_title_length",
+        "republish_batch_window_minutes"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "report_title_length",
+        "run_steps"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "steps"
+      ]
+    },
+    {
+      "numbers": [
+        "report_title_length",
+        "runtime_max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "report_title_length",
+        "page_p4_seo_score"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "republish_batch_window_minutes",
+        "run_steps"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "steps"
+      ]
+    },
+    {
+      "numbers": [
+        "republish_batch_window_minutes",
+        "runtime_max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "republish_batch_window_minutes",
+        "page_p4_seo_score"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "run_steps",
+        "runtime_max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "steps in a run",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "run_steps",
+        "page_p4_seo_score"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "steps",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "runtime_max_run_tool_calls",
+        "page_p4_seo_score"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    }
+  ]
+}

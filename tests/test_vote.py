@@ -1,5 +1,5 @@
 """Tests for the vote among the translations of a rule that differ in the symbols they use
-(formalize._vote, through _judge). No LLM, no GPU.
+(formalize._try_symbol_vote, through _judge). No LLM, no GPU.
 """
 
 from speccheck.formalize import _judge

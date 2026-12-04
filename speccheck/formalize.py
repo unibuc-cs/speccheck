@@ -16,7 +16,7 @@ and counting below is done by this file:
                 they scatter, the rule is rejected as too unclear. Where
                 the translations differ only in which symbols they use, they
                 vote first, and the rule is accepted with what more than
-                half of them entail (_vote). A rule is also rejected, and
+                half of them entail (_try_symbol_vote). A rule is also rejected, and
                 marked "empty", if the chosen translation demands nothing
                 (_judge).
                 A rule that is not accepted, and of which a translation
@@ -259,7 +259,7 @@ situations (its SHALL / THEN part).
 
 SMT-LIB uses prefix notation: (and a b), (or a b), (not a), (=> a b), \
 (= x y), (< x 5), (>= x 0), (+ x y), true, false. A lone symbol needs no \
-parentheses. Compare an Enum symbol with one of its values like this: \
+parentheses. Compare an Enum symbol with one of its values like this: \ 
 (= state closed).
 
 Put the whole condition in the antecedent: the consequent states only what \
@@ -646,33 +646,20 @@ def _once(rules: list[dict]) -> list[dict]:
 
 def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], temperature: float,
                 whole_run: bool = False) -> list[dict]:
-    """A second read, for the rules that lack a symbol for what they demand.
+    """Ask the LLM for symbols missing from the supplied rules' outcomes.
 
-    The read step lists the symbols for a whole document in one answer, and
-    for a long document it leaves some out. A rule then has nothing to say
-    its outcome with:
+    A missing symbol can cause a translation to demand only `true`.
+    For example, "When the user runs templates, display template paths":
 
-        "WHEN user runs `templates` THEN the system displays template paths"
-        templates_command_run => true
+        Before: templates_command_run => true
+        Missing symbol: template_paths_displayed
+        Intended: templates_command_run => template_paths_displayed
 
-    The model understood the rule (its "reading" is right); the list has no
-    symbol for the display. Such a translation demands nothing. The rules
-    that have one, and were not accepted, are read once more here: one call,
-    in which the model sees the symbols so far and only these rules, and is
-    told that something they demand has no symbol (READ_MORE + READ_AGAIN).
+    Show these rules again with the existing vocabulary and return any
+    new symbols. The caller retries translation and decides which to keep.
 
-    Used from its answer are the symbols it adds, with their names repaired
-    (_usable). The rules keep their text and their trigger. The caller
-    translates the rules again with these symbols, and keeps a symbol only if
-    a translation that it takes uses it: told that a symbol is missing, the
-    model also adds one where none was ("vehicle_not_checked_in" next to
-    "vehicle_checked_in", for a rule that was unclear for another reason).
-
-    rules    the rules to read again, as the first read gave them
-    symbols  the symbols so far
-    Returns the symbols it offers: an empty list when there is no rule to
-    read, when the model adds none, or when its answer cannot be used three
-    times in a row. A second read never stops a run.
+    Return [] if there is nothing to reread or the reread cannot produce
+    a usable symbol list.
     """
     if not rules or not symbols:
         return []
@@ -760,7 +747,7 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
         differs_when  a situation where they differ } is not accepted
         empty         True when the most common translation demands nothing;
                       the status is then "rejected", whatever the agreement
-        voted         "7/8" when the rule was accepted by a vote (_vote): how
+        voted         "7/8" when _try_symbol_vote accepted the rule: how
                       many of the usable translations entail the chosen one
         demand_nothing  only for a rule that is not accepted: how many of its
                       usable translations demand nothing, if any does. Such a
@@ -802,7 +789,7 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
     best_answer, best_rule = _simplest(clusters[0])
     # Translations that do not agree, but differ only in which symbols they
     # use, vote: the rule is accepted with what more than half of them entail.
-    voted = _vote(vocab, clusters) if status != "accepted" else None
+    voted = _try_symbol_vote(vocab, clusters) if status != "accepted" else None
     if voted:
         best_answer, best_rule = _simplest(clusters[voted[0]])
         status = "accepted"
@@ -814,12 +801,8 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
         other_answer, other_rule = _simplest(clusters[1])
         result["alternative"] = other_answer
         result["differs_when"] = vocab.difference(best_rule, other_rule)
-    # A "then" part that is always true demands nothing. The model writes
-    #     templates_command_run => true
-    # for "WHEN user runs `templates` THEN the system displays template paths"
-    # when no listed symbol stands for the display. All its answers then
-    # agree, and the rule would be accepted, and useless (45 of 366 rules of
-    # a real project, T27). It is rejected instead, and the report says why.
+    # Reject an always-true consequent: it requires no behavior,
+    # even if all sampled translations agree.
     if vocab.impossible([z3.Not(best_rule.consequent)]):
         result["status"], result["empty"] = "rejected", True
     elif not vocab.impossible([best_rule.antecedent]) and vocab.impossible([best_rule.antecedent, best_rule.consequent]):
@@ -859,60 +842,75 @@ def _group_by_meaning(vocab: Vocabulary, answers: list[dict], given: list = (),
     return groups
 
 
-def _vote(vocab: Vocabulary, clusters: list[list[tuple[dict, Rule]]]) -> tuple[int, int] | None:
-    """A vote among translations that do not agree because they use different symbols.
+def _try_symbol_vote(vocab: Vocabulary, clusters: list[list[tuple[dict, Rule]]]) -> tuple[int, int] | None:
+    """Choose a sampled translation that more than half of the usable answers imply.
 
-    The read step often lists several symbols for one outcome, a general one
-    and a specific one, and the translations of a rule then use different ones:
+    A sample supports a candidate if obeying the sample also obeys the candidate:
 
-        "WHEN move succeeds THEN display success message with archived name and list of updated specs"
-        3 x  move_succeeds => success_message_displayed
-        2 x  move_succeeds => (and success_message_displayed spec_summary_displayed)
-        1 x  move_succeeds => (and success_message_displayed specs_updated)
-        1 x  move_succeeds => (and success_message_displayed updated_specs_tracked spec_summary_displayed)
+        3 x  move_succeeds => message_shown
+        2 x  move_succeeds => (and message_shown summary_shown)
 
-    These are four meanings, and by the count of step 3 the rule is rejected.
-    But every one of the seven entails the first: they agree on the success
-    message. As for the facts of step 4, what more than half of the answers
-    entail is kept. Chosen is the strongest translation with such a majority
-    (here the first, 7 of 7); with several, the one that entails most of the
-    others, then the one given most often.
+    All five support the first translation; only two support the second.
 
-    The vote is taken only if no two translations that use the same symbols
-    differ in meaning. If two do,
+    Skip voting when the same symbols express different meanings, such as
+    count = 5 versus count >= 5: that disagreement needs an ambiguity check.
+    Among candidates with a majority, prefer one that implies the most other
+    majority-supported candidates, then the one sampled most often.
 
-        5 x  (= failed_attempts 5) => account_locked
-        3 x  (>= failed_attempts 5) => account_locked
-
-    they are two readings of the words, and that is a question to the author,
-    not a choice of symbols (on the saved runs of eval7 to eval12 the vote
-    would otherwise accept about half of the planted ambiguities).
-
-    clusters  the translations grouped by meaning (_group_by_meaning)
-    Returns (the number of the chosen cluster, how many translations entail
-    it), or None when no vote is taken or nothing has a majority.
+    Return (cluster_index, support_count), or None if voting is skipped
+    or no candidate has a majority.
     """
-    meaning_of = {}  # the symbols a translation uses -> the cluster it is in
-    for number, cluster in enumerate(clusters):
+    # The same symbols must not express two different meanings.
+    cluster_by_symbols = {}
+    for cluster_index, cluster in enumerate(clusters):
         for _, rule in cluster:
-            used = frozenset(vocab.symbols_in(rule.antecedent) | vocab.symbols_in(rule.consequent))
-            if meaning_of.setdefault(used, number) != number:
+            symbol_names = frozenset(vocab.symbols_in(rule.antecedent) | vocab.symbols_in(rule.consequent))
+            if symbol_names in cluster_by_symbols and cluster_by_symbols[symbol_names] != cluster_index:
                 return None
+            cluster_by_symbols[symbol_names] = cluster_index
 
-    heads = [cluster[0][1] for cluster in clusters]
+    candidate_rules = [cluster[0][1] for cluster in clusters]
 
-    def entails(one: Rule, other: Rule) -> bool:
-        return vocab.impossible([one.formula, z3.Not(other.formula)])
+    def entails(supporting_rule: Rule, candidate: Rule) -> bool:
+        return vocab.impossible([supporting_rule.formula, z3.Not(candidate.formula)])
 
-    usable = sum(len(cluster) for cluster in clusters)
-    votes = [sum(len(cluster) for cluster, head in zip(clusters, heads) if entails(head, candidate))
-             for candidate in heads]
-    majority = [number for number, count in enumerate(votes) if count > MAJORITY * usable]
-    if not majority:
+    # Every sample in a supporting cluster contributes one vote.
+    support_counts = []
+    for candidate in candidate_rules:
+        support_count = 0
+        for cluster_index, supporting_rule in enumerate(candidate_rules):
+            if entails(supporting_rule, candidate):
+                support_count += len(clusters[cluster_index])
+        support_counts.append(support_count)
+
+    total_samples = sum(len(cluster) for cluster in clusters)
+    majority_candidates = []
+    for candidate_index, support_count in enumerate(support_counts):
+        if support_count > MAJORITY * total_samples:
+            majority_candidates.append(candidate_index)
+    if not majority_candidates:
         return None
-    best = max(majority, key=lambda number: (sum(entails(heads[number], heads[other]) for other in majority),
-                                             len(clusters[number])))
-    return best, votes[best]
+
+    # Prefer the candidate that implies more majority candidates.
+    # Break ties by its own cluster size; keep the first if still tied.
+    best_index = majority_candidates[0]
+    best_implied_count = -1
+    best_cluster_size = -1
+    for candidate_index in majority_candidates:
+        implied_count = 0
+        for other_index in majority_candidates:
+            if entails(candidate_rules[candidate_index], candidate_rules[other_index]):
+                implied_count += 1
+
+        cluster_size = len(clusters[candidate_index])
+        implies_more = implied_count > best_implied_count
+        wins_tie = implied_count == best_implied_count and cluster_size > best_cluster_size
+        if implies_more or wins_tie:
+            best_index = candidate_index
+            best_implied_count = implied_count
+            best_cluster_size = cluster_size
+
+    return best_index, support_counts[best_index]
 
 
 def _simplest(cluster: list[tuple[dict, Rule]]) -> tuple[dict, Rule]:

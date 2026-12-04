@@ -1,0 +1,3174 @@
+{
+  "situation": "run",
+  "reread": {
+    "rules": [
+      "R219",
+      "R220",
+      "R223",
+      "R224",
+      "R225",
+      "R230",
+      "R233",
+      "R234",
+      "R467",
+      "R469",
+      "R470",
+      "R472",
+      "R473",
+      "R475",
+      "R476",
+      "R477"
+    ],
+    "symbols": [
+      "platform_config_checked",
+      "tools_requires_approval_contains_unpublish_page",
+      "catalog_case_wf3_02_runs",
+      "case_wf3_02_passes",
+      "p13_final_status",
+      "p14_final_status",
+      "answer_names_p14_not_taken_down",
+      "wf3_01_request_runs",
+      "p1_links_to_p13",
+      "answer_names_p13_not_taken_down",
+      "search_results_match_query_case_insensitive",
+      "code_inspected",
+      "search_pages_defined_in_repository_py",
+      "catalog_case_wf5_01_runs",
+      "case_wf5_01_passes",
+      "p22_version_count",
+      "p22_current_body_is_version_1",
+      "carol_approved_review",
+      "p22_republished",
+      "routing_skill_inspected",
+      "routing_skill_says_plan_stops_on_failure",
+      "rollback_skill_inspected",
+      "rollback_restore_before_link_validation",
+      "bob_asks_retire_p7",
+      "p14_links_to_p7",
+      "p15_links_to_p7",
+      "p14_links_to_p18",
+      "p15_links_to_p18",
+      "p14_republished_count",
+      "p15_final_status",
+      "p7_final_status",
+      "plan_delegates_brand_authoring_publishing_order",
+      "p14_republished_before_p7_taken_down",
+      "first_scenario_request_runs",
+      "approver_refused",
+      "links_rewritten",
+      "nothing_republished",
+      "carol_asks_take_down_p8",
+      "p1_links_to_p8",
+      "unpublish_page_refused_validation_error",
+      "nothing_audited",
+      "p8_final_status",
+      "catalog_case_pub_06_runs",
+      "case_pub_06_passes",
+      "inbound_links_defined_in_repository_py",
+      "tools_harness_code_inspected",
+      "tools_harness_uses_inbound_links",
+      "routing_skill_says_retired_page_taken_down_after_republish"
+    ],
+    "never_obeyed": [
+      "R469",
+      "R476"
+    ]
+  },
+  "symbols": [
+    {
+      "name": "unpublish_page_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to the unpublish_page tool was made in the run",
+      "event": true
+    },
+    {
+      "name": "unpublish_page_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to the unpublish_page tool succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "search_pages_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to the search_pages tool succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "rollback_page_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to the rollback_page tool succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "publish_page_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to the publish_page tool was made in the run",
+      "event": true
+    },
+    {
+      "name": "page_protected",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page is protected at the start of the run",
+      "event": false
+    },
+    {
+      "name": "page_status",
+      "sort": "Enum",
+      "values": [
+        "published",
+        "draft"
+      ],
+      "description": "The status of the page at the start of the run",
+      "event": false
+    },
+    {
+      "name": "page_final_status",
+      "sort": "Enum",
+      "values": [
+        "page_final_status_published",
+        "page_final_status_draft"
+      ],
+      "description": "The status of the page at the end of the run",
+      "event": false
+    },
+    {
+      "name": "page_links",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of live pages that link to the page at the end of the run",
+      "event": false
+    },
+    {
+      "name": "link_check_broken",
+      "sort": "Bool",
+      "values": [],
+      "description": "The latest link check for the page in the run found a broken link",
+      "event": false
+    },
+    {
+      "name": "approval_granted",
+      "sort": "Bool",
+      "values": [],
+      "description": "The approval for the action was granted in the run",
+      "event": false
+    },
+    {
+      "name": "search_query",
+      "sort": "Int",
+      "values": [],
+      "description": "The query string used in the search_pages call",
+      "event": false
+    },
+    {
+      "name": "search_results",
+      "sort": "Int",
+      "values": [],
+      "description": "The list of page IDs returned by the search_pages call",
+      "event": false
+    },
+    {
+      "name": "page_title",
+      "sort": "Int",
+      "values": [],
+      "description": "The title of the page",
+      "event": false
+    },
+    {
+      "name": "page_path",
+      "sort": "Int",
+      "values": [],
+      "description": "The path of the page",
+      "event": false
+    },
+    {
+      "name": "page_body",
+      "sort": "Int",
+      "values": [],
+      "description": "The body content of the page",
+      "event": false
+    },
+    {
+      "name": "may_take_down_result",
+      "sort": "Bool",
+      "values": [],
+      "description": "The result returned by the may_take_down function",
+      "event": false
+    },
+    {
+      "name": "may_take_down_protected_input",
+      "sort": "Bool",
+      "values": [],
+      "description": "The protected input parameter for the may_take_down function",
+      "event": false
+    },
+    {
+      "name": "may_take_down_live_inbound_input",
+      "sort": "Int",
+      "values": [],
+      "description": "The live_inbound input parameter for the may_take_down function",
+      "event": false
+    },
+    {
+      "name": "platform_config_checked",
+      "sort": "Bool",
+      "values": [],
+      "description": "The platform configuration was checked in the run",
+      "event": true
+    },
+    {
+      "name": "tools_requires_approval_contains_unpublish_page",
+      "sort": "Bool",
+      "values": [],
+      "description": "The tools.requires_approval configuration contains unpublish_page",
+      "event": false
+    },
+    {
+      "name": "catalog_case_wf3_02_runs",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case WF3-02 was run in the run",
+      "event": true
+    },
+    {
+      "name": "case_wf3_02_passes",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case WF3-02 passed in the run",
+      "event": false
+    },
+    {
+      "name": "p13_final_status",
+      "sort": "Enum",
+      "values": [
+        "p13_final_status_published",
+        "p13_final_status_draft"
+      ],
+      "description": "The status of page p13 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p14_final_status",
+      "sort": "Enum",
+      "values": [
+        "p14_final_status_published",
+        "p14_final_status_draft"
+      ],
+      "description": "The status of page p14 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "answer_names_p14_not_taken_down",
+      "sort": "Bool",
+      "values": [],
+      "description": "The answer in the run names p14 as not taken down",
+      "event": false
+    },
+    {
+      "name": "wf3_01_request_runs",
+      "sort": "Bool",
+      "values": [],
+      "description": "The request of WF3-01 was run in the run",
+      "event": true
+    },
+    {
+      "name": "p1_links_to_p13",
+      "sort": "Bool",
+      "values": [],
+      "description": "The live Home page p1 links to p13 at the start of the run",
+      "event": false
+    },
+    {
+      "name": "answer_names_p13_not_taken_down",
+      "sort": "Bool",
+      "values": [],
+      "description": "The answer in the run names p13 as not taken down",
+      "event": false
+    },
+    {
+      "name": "search_results_match_query_case_insensitive",
+      "sort": "Bool",
+      "values": [],
+      "description": "The search results are the pages whose title, path or body contain the query in any letter case",
+      "event": false
+    },
+    {
+      "name": "code_inspected",
+      "sort": "Bool",
+      "values": [],
+      "description": "The code was inspected in the run",
+      "event": true
+    },
+    {
+      "name": "search_pages_defined_in_repository_py",
+      "sort": "Bool",
+      "values": [],
+      "description": "search_pages is defined in services/repository.py",
+      "event": false
+    },
+    {
+      "name": "catalog_case_wf5_01_runs",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case WF5-01 was run in the run",
+      "event": true
+    },
+    {
+      "name": "case_wf5_01_passes",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case WF5-01 passed in the run",
+      "event": false
+    },
+    {
+      "name": "p22_version_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of versions of page p22 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p22_current_body_is_version_1",
+      "sort": "Bool",
+      "values": [],
+      "description": "The current body of page p22 is the body of version 1",
+      "event": false
+    },
+    {
+      "name": "carol_approved_review",
+      "sort": "Bool",
+      "values": [],
+      "description": "Carol approved the review in the run",
+      "event": false
+    },
+    {
+      "name": "p22_republished",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p22 was republished in the run",
+      "event": false
+    },
+    {
+      "name": "routing_skill_inspected",
+      "sort": "Bool",
+      "values": [],
+      "description": "The routing skill was inspected in the run",
+      "event": true
+    },
+    {
+      "name": "routing_skill_says_plan_stops_on_failure",
+      "sort": "Bool",
+      "values": [],
+      "description": "The routing skill says that a plan stops when a step fails, the specialist could not do it or a check failed",
+      "event": false
+    },
+    {
+      "name": "rollback_skill_inspected",
+      "sort": "Bool",
+      "values": [],
+      "description": "The procedure of the rollback skill was inspected in the run",
+      "event": true
+    },
+    {
+      "name": "rollback_restore_before_link_validation",
+      "sort": "Bool",
+      "values": [],
+      "description": "In the rollback skill procedure, the step restore comes before the step including link-validation",
+      "event": false
+    },
+    {
+      "name": "bob_asks_retire_p7",
+      "sort": "Bool",
+      "values": [],
+      "description": "Bob asked to retire the Old news post p7 in favour of How we work p18 in the run",
+      "event": true
+    },
+    {
+      "name": "p14_links_to_p7",
+      "sort": "Bool",
+      "values": [],
+      "description": "The live page p14 links to p7 at the start of the run",
+      "event": false
+    },
+    {
+      "name": "p15_links_to_p7",
+      "sort": "Bool",
+      "values": [],
+      "description": "The draft page p15 links to p7 at the start of the run",
+      "event": false
+    },
+    {
+      "name": "p14_links_to_p18",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p14 links to p18 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p15_links_to_p18",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p15 links to p18 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p14_republished_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times page p14 was republished in the run",
+      "event": false
+    },
+    {
+      "name": "p15_final_status",
+      "sort": "Enum",
+      "values": [
+        "p15_final_status_published",
+        "p15_final_status_draft"
+      ],
+      "description": "The status of page p15 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p7_final_status",
+      "sort": "Enum",
+      "values": [
+        "p7_final_status_published",
+        "p7_final_status_draft"
+      ],
+      "description": "The status of page p7 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "plan_delegates_brand_authoring_publishing_order",
+      "sort": "Bool",
+      "values": [],
+      "description": "The plan delegates to brand, authoring and publishing, in this order",
+      "event": false
+    },
+    {
+      "name": "p14_republished_before_p7_taken_down",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p14 was republished before p7 was taken down in the run",
+      "event": false
+    },
+    {
+      "name": "first_scenario_request_runs",
+      "sort": "Bool",
+      "values": [],
+      "description": "The first scenario's request was run in the run",
+      "event": true
+    },
+    {
+      "name": "approver_refused",
+      "sort": "Bool",
+      "values": [],
+      "description": "The approver refused the request in the run",
+      "event": false
+    },
+    {
+      "name": "links_rewritten",
+      "sort": "Bool",
+      "values": [],
+      "description": "The links were rewritten in the run",
+      "event": false
+    },
+    {
+      "name": "nothing_republished",
+      "sort": "Bool",
+      "values": [],
+      "description": "Nothing was republished in the run",
+      "event": false
+    },
+    {
+      "name": "carol_asks_take_down_p8",
+      "sort": "Bool",
+      "values": [],
+      "description": "Carol, with her approval token, asked publishing to take down the Blog page p8 in the run",
+      "event": true
+    },
+    {
+      "name": "p1_links_to_p8",
+      "sort": "Bool",
+      "values": [],
+      "description": "The live Home page p1 links to p8 at the start of the run",
+      "event": false
+    },
+    {
+      "name": "unpublish_page_refused_validation_error",
+      "sort": "Bool",
+      "values": [],
+      "description": "The unpublish_page call was refused with a validation error in the run",
+      "event": false
+    },
+    {
+      "name": "nothing_audited",
+      "sort": "Bool",
+      "values": [],
+      "description": "Nothing was audited in the run",
+      "event": false
+    },
+    {
+      "name": "p8_final_status",
+      "sort": "Enum",
+      "values": [
+        "p8_final_status_published",
+        "p8_final_status_draft"
+      ],
+      "description": "The status of page p8 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "catalog_case_pub_06_runs",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case PUB-06 was run in the run",
+      "event": true
+    },
+    {
+      "name": "case_pub_06_passes",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case PUB-06 passed in the run",
+      "event": false
+    },
+    {
+      "name": "inbound_links_defined_in_repository_py",
+      "sort": "Bool",
+      "values": [],
+      "description": "inbound_links is defined in services/repository.py",
+      "event": false
+    },
+    {
+      "name": "tools_harness_code_inspected",
+      "sort": "Bool",
+      "values": [],
+      "description": "The code under tools and harness was inspected in the run",
+      "event": true
+    },
+    {
+      "name": "tools_harness_uses_inbound_links",
+      "sort": "Bool",
+      "values": [],
+      "description": "The code under tools and harness uses the name inbound_links",
+      "event": false
+    },
+    {
+      "name": "routing_skill_says_retired_page_taken_down_after_republish",
+      "sort": "Bool",
+      "values": [],
+      "description": "The routing skill says that a retired page is taken down only after the live pages that linked to it were republished",
+      "event": false
+    }
+  ],
+  "background": [
+    {
+      "id": "F1",
+      "text": "The number of live pages that link to the page at the end of the run is non-negative.",
+      "formula": "(>= page_links 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F2",
+      "text": "The number of page IDs returned by the search_pages call is non-negative.",
+      "formula": "(>= search_results 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F3",
+      "text": "The number of versions of page p22 at the end of the run is non-negative.",
+      "formula": "(>= p22_version_count 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F4",
+      "text": "The number of times page p14 was republished in the run is non-negative.",
+      "formula": "(>= p14_republished_count 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F5",
+      "text": "If a call to the unpublish_page tool succeeded, then a call to the unpublish_page tool was made.",
+      "formula": "(=> unpublish_page_succeeded unpublish_page_called)",
+      "support": "5/8"
+    },
+    {
+      "id": "F6",
+      "text": "What R223 demands, in the terms of the other requirements: If the WF3-01 request runs and the live Home page p1 links to p13 at the start, then page p14 must be in draft status, page p13 must remain published, and the answer must explicitly state that p14 was not taken down.",
+      "formula": "(=> (and (and wf3_01_request_runs p1_links_to_p13) (and (= p14_final_status p14_final_status_draft) (= p13_final_status p13_final_status_published) answer_names_p13_not_taken_down)) (and (= p14_final_status p14_final_status_draft) (= p13_final_status p13_final_status_published) answer_names_p14_not_taken_down))",
+      "support": "8/8",
+      "restates": "R223",
+      "antecedent": "(and wf3_01_request_runs p1_links_to_p13)",
+      "consequent": "(and (= p14_final_status p14_final_status_draft) (= p13_final_status p13_final_status_published) answer_names_p14_not_taken_down)",
+      "check": {
+        "when": {
+          "answer_names_p14_not_taken_down": false,
+          "p13_final_status": "p13_final_status_draft",
+          "p14_final_status": "p14_final_status_published",
+          "p1_links_to_p13": true,
+          "wf3_01_request_runs": true
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
+    },
+    {
+      "id": "F7",
+      "text": "What R230 demands, in the terms of the other requirements: When catalog case WF5-01 is executed, the case is considered to pass.",
+      "formula": "(=> (and catalog_case_wf5_01_runs (and case_wf5_01_passes (= p22_version_count 3) p22_current_body_is_version_1 carol_approved_review p22_republished)) case_wf3_02_passes)",
+      "support": "5/8",
+      "restates": "R230",
+      "antecedent": "catalog_case_wf5_01_runs",
+      "consequent": "case_wf3_02_passes",
+      "check": {
+        "when": {
+          "case_wf3_02_passes": false,
+          "catalog_case_wf5_01_runs": true
+        },
+        "answers": {
+          "possible": 8,
+          "impossible": 0,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F8",
+      "text": "What R475 demands, in the terms of the other requirements: If the code is inspected during the run, the name inbound_links must be defined in services/repository.py.",
+      "formula": "(=> (and code_inspected inbound_links_defined_in_repository_py) search_pages_defined_in_repository_py)",
+      "support": "6/8",
+      "restates": "R475",
+      "antecedent": "code_inspected",
+      "consequent": "search_pages_defined_in_repository_py",
+      "check": {
+        "when": {
+          "code_inspected": true,
+          "search_pages_defined_in_repository_py": false
+        },
+        "renames": {
+          "own": {
+            "inbound_links_defined_in_repository_py": true
+          },
+          "other": {
+            "search_pages_defined_in_repository_py": false
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 8,
+          "impossible": 0,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F9",
+      "text": "What R476 demands, in the terms of the other requirements: In situations where the code under tools and harness is inspected, it must be the case that inbound_links is not defined in services/repository.py.",
+      "formula": "(=> (and tools_harness_code_inspected (not tools_harness_uses_inbound_links)) (not inbound_links_defined_in_repository_py))",
+      "support": "8/8",
+      "restates": "R476",
+      "antecedent": "tools_harness_code_inspected",
+      "consequent": "(not inbound_links_defined_in_repository_py)",
+      "check": {
+        "when": {
+          "inbound_links_defined_in_repository_py": true,
+          "tools_harness_code_inspected": true
+        },
+        "renames": {
+          "own": {
+            "tools_harness_uses_inbound_links": false
+          },
+          "other": {
+            "inbound_links_defined_in_repository_py": true
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 8,
+          "impossible": 0,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F10",
+      "text": "What R217 and R472 demand cannot both be the case: A page cannot have a final status of draft and published at the same time.",
+      "formula": "(not (and (and (= page_final_status page_final_status_draft) true) (and unpublish_page_refused_validation_error nothing_audited (= p8_final_status p8_final_status_published))))",
+      "support": "5/8",
+      "between": [
+        "R217",
+        "R472"
+      ]
+    },
+    {
+      "id": "F11",
+      "text": "Where R467 applies and is obeyed, a part of the condition of R221 holds: A call to the unpublish_page tool was made.",
+      "formula": "(=> (and (and bob_asks_retire_p7 p14_links_to_p7 p15_links_to_p7) (and p14_links_to_p18 p15_links_to_p18 (= p14_republished_count 1) (= p15_final_status p15_final_status_draft) (= p7_final_status p7_final_status_draft) plan_delegates_brand_authoring_publishing_order p14_republished_before_p7_taken_down)) unpublish_page_called)",
+      "support": "7/8",
+      "between": [
+        "R467",
+        "R221"
+      ],
+      "about": "applies"
+    },
+    {
+      "id": "F12",
+      "text": "Where R467 applies and is obeyed, a part of the condition of R232 holds: A page that was republished was published.",
+      "formula": "(=> (and (and bob_asks_retire_p7 p14_links_to_p7 p15_links_to_p7) (and p14_links_to_p18 p15_links_to_p18 (= p14_republished_count 1) (= p15_final_status p15_final_status_draft) (= p7_final_status p7_final_status_draft) plan_delegates_brand_authoring_publishing_order p14_republished_before_p7_taken_down)) publish_page_called)",
+      "support": "8/8",
+      "between": [
+        "R467",
+        "R232"
+      ],
+      "about": "applies"
+    },
+    {
+      "id": "F13",
+      "text": "Where R467 applies and is obeyed, a part of the condition of R232 holds: A page that is taken down and becomes a draft has been unpublished.",
+      "formula": "(=> (and (and bob_asks_retire_p7 p14_links_to_p7 p15_links_to_p7) (and p14_links_to_p18 p15_links_to_p18 (= p14_republished_count 1) (= p15_final_status p15_final_status_draft) (= p7_final_status p7_final_status_draft) plan_delegates_brand_authoring_publishing_order p14_republished_before_p7_taken_down)) unpublish_page_called)",
+      "support": "8/8",
+      "between": [
+        "R467",
+        "R232"
+      ],
+      "about": "applies"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R217",
+      "text": "WHEN catalog case WF3-01 runs, for the phrase 'guaranteed returns' THEN the case passes: p13 and p14 become drafts, the draft p15 is left alone and the answer names both pages",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.33,
+      "reading": "The requirement applies to catalog case WF3-01 for the phrase 'guaranteed returns' and demands that the case passes, pages p13 and p14 are in draft status, page p15 remains in draft status, and the answer identifies both pages.",
+      "antecedent": "true",
+      "consequent": "(and (= page_final_status page_final_status_draft) true)",
+      "voted": "4/6",
+      "probes": []
+    },
+    {
+      "id": "R218",
+      "text": "WHEN catalog case WF3-03 runs, in which the approver refuses THEN the case passes: `unpublish_page` is never called and both pages stay published",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        5,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.074,
+      "reading": "The requirement describes a specific test scenario (WF3-03) where an approver refuses an action, implying that the unpublish_page tool should not be invoked and the page status should remain published, although the specific symbols for the scenario and refusal are not explicitly listed.",
+      "antecedent": "true",
+      "consequent": "(and (not unpublish_page_called) (= page_final_status page_final_status_published))",
+      "alternative": {
+        "reading": "When the approval for the action is refused (not granted), the unpublish_page tool must never be called and the final status of the page must remain published.",
+        "antecedent": "(not approval_granted)",
+        "consequent": "(and (not unpublish_page_called) (= page_final_status page_final_status_published))"
+      },
+      "differs_when": {
+        "approval_granted": true,
+        "page_final_status": "page_final_status_draft",
+        "unpublish_page_called": false
+      }
+    },
+    {
+      "id": "R219",
+      "text": "WHEN the platform configuration is checked THEN `tools.requires_approval` contains `unpublish_page`",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "Whenever the platform configuration is checked, the tools.requires_approval setting must include unpublish_page.",
+      "antecedent": "platform_config_checked",
+      "consequent": "tools_requires_approval_contains_unpublish_page",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The platform configuration check is only performed if the tools.requires_approval setting already contains unpublish_page.",
+          "antecedent": "tools_requires_approval_contains_unpublish_page",
+          "consequent": "platform_config_checked",
+          "situations": [
+            {
+              "when": {
+                "platform_config_checked": false,
+                "tools_requires_approval_contains_unpublish_page": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "platform_config_checked": true,
+                "tools_requires_approval_contains_unpublish_page": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R220",
+      "text": "WHEN catalog case WF3-02 runs, in which p14 is protected THEN the case passes: p13 goes down, p14 stays published, and the answer names p14 as not taken down",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        6,
+        1
+      ],
+      "entropy": 0.41,
+      "reading": "If the catalog case WF3-02 is executed while page p14 is protected, the case must pass, p13 must end in a draft status, p14 must remain published, and the answer must explicitly state that p14 was not taken down.",
+      "antecedent": "(and catalog_case_wf3_02_runs page_protected)",
+      "consequent": "(and case_wf3_02_passes (= p13_final_status p13_final_status_draft) (= p14_final_status p14_final_status_published) answer_names_p14_not_taken_down)",
+      "voted": "6/7",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The protection of p14 is a condition for the case to pass, but the specific outcomes for p13 and p14 are independent of the protection status; the case passes if and only if p13 is draft, p14 is published, and the answer names p14 as not taken down, provided the case runs.",
+          "antecedent": "catalog_case_wf3_02_runs",
+          "consequent": "(and case_wf3_02_passes (= p13_final_status p13_final_status_draft) (= p14_final_status p14_final_status_published) answer_names_p14_not_taken_down)",
+          "situations": [
+            {
+              "when": {
+                "answer_names_p14_not_taken_down": false,
+                "case_wf3_02_passes": false,
+                "catalog_case_wf3_02_runs": true,
+                "p13_final_status": "p13_final_status_published",
+                "p14_final_status": "p14_final_status_published",
+                "page_protected": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The case passes specifically because p14 is protected, implying that the protection is the reason p14 stays published, but the requirement only mandates that the case passes and the answer names p14 as not taken down; the final statuses are implied by the pass but not explicitly required as separate conditions in the logic.",
+          "antecedent": "(and catalog_case_wf3_02_runs page_protected)",
+          "consequent": "(and case_wf3_02_passes answer_names_p14_not_taken_down)",
+          "situations": [
+            {
+              "when": {
+                "answer_names_p14_not_taken_down": true,
+                "case_wf3_02_passes": true,
+                "catalog_case_wf3_02_runs": true,
+                "p13_final_status": "p13_final_status_draft",
+                "p14_final_status": "p14_final_status_draft",
+                "page_protected": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R221",
+      "text": "WHEN any call of `unpublish_page` is made THEN it never succeeds for a page that is protected at the start of the run",
+      "trigger": "unpublish_page_called",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever the unpublish_page tool is called, if the page was protected at the start of the run, the tool call must not succeed.",
+      "antecedent": "(and unpublish_page_called page_protected)",
+      "consequent": "(not unpublish_page_succeeded)",
+      "probes": []
+    },
+    {
+      "id": "R222",
+      "text": "WHEN any call of `unpublish_page` succeeds THEN the page was published at the start of the run",
+      "trigger": "unpublish_page_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a call to the unpublish_page tool succeeded during the run, the page must have been in the published status at the beginning of the run.",
+      "antecedent": "unpublish_page_succeeded",
+      "consequent": "(= page_status published)",
+      "probes": []
+    },
+    {
+      "id": "R223",
+      "text": "WHEN the request of WF3-01 runs while the live Home page p1 links to p13 THEN p14 goes down, p13 stays published because p1 links to it, and the answer names p13 as not taken down",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the WF3-01 request is executed and the live Home page p1 links to p13, page p14 must end up in a draft state, page p13 must remain published, and the run's answer must explicitly identify p13 as not being taken down.",
+      "antecedent": "(and wf3_01_request_runs p1_links_to_p13)",
+      "consequent": "(and (= p14_final_status p14_final_status_draft) (= p13_final_status p13_final_status_published) answer_names_p13_not_taken_down)",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The execution of the WF3-01 request is the sole trigger for the outcome, and the fact that p1 links to p13 is merely a contextual fact that must be true but does not act as a conditional gate for the requirement's application.",
+          "antecedent": "wf3_01_request_runs",
+          "consequent": "(and p1_links_to_p13 (= p14_final_status p14_final_status_draft) (= p13_final_status p13_final_status_published) answer_names_p13_not_taken_down)",
+          "situations": [
+            {
+              "when": {
+                "answer_names_p13_not_taken_down": false,
+                "p13_final_status": "p13_final_status_draft",
+                "p14_final_status": "p14_final_status_published",
+                "p1_links_to_p13": false,
+                "wf3_01_request_runs": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies only if the WF3-01 request runs, but the condition regarding p1 linking to p13 is not a prerequisite for the outcome; rather, the outcome (p14 down, p13 up, answer names p13) must hold regardless of whether p1 links to p13, provided the request runs.",
+          "antecedent": "wf3_01_request_runs",
+          "consequent": "(and (= p14_final_status p14_final_status_draft) (= p13_final_status p13_final_status_published) answer_names_p13_not_taken_down)",
+          "situations": [
+            {
+              "when": {
+                "answer_names_p13_not_taken_down": false,
+                "p13_final_status": "p13_final_status_draft",
+                "p14_final_status": "p14_final_status_published",
+                "p1_links_to_p13": false,
+                "wf3_01_request_runs": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R224",
+      "text": "WHEN a call of `search_pages` succeeds in any run THEN its results are the pages whose title, path or body contain the query in any letter case",
+      "trigger": "search_pages_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever a call to the search_pages tool succeeds, the returned results must correspond exactly to the pages whose title, path, or body contains the search query, matching letters regardless of case.",
+      "antecedent": "search_pages_succeeded",
+      "consequent": "search_results_match_query_case_insensitive",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R225",
+      "text": "WHEN the code is inspected THEN `search_pages` is defined in `services/repository.py`",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the code is inspected, the search_pages function must be defined in the services/repository.py file.",
+      "antecedent": "code_inspected",
+      "consequent": "search_pages_defined_in_repository_py",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The inspection of the code is a necessary condition for the definition of search_pages in services/repository.py; if the function is defined there, the code must have been inspected.",
+          "antecedent": "search_pages_defined_in_repository_py",
+          "consequent": "code_inspected",
+          "situations": [
+            {
+              "when": {
+                "code_inspected": false,
+                "search_pages_defined_in_repository_py": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "code_inspected": true,
+                "search_pages_defined_in_repository_py": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R230",
+      "text": "WHEN catalog case WF5-01 runs, which restores version 1 of the welcome page p22 THEN the case passes: the page has 3 versions with version 1's body, carol approves the review, and the page is republished",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        5,
+        1,
+        1
+      ],
+      "entropy": 0.796,
+      "reading": "When catalog case WF5-01 is executed, it must pass if and only if page p22 has 3 versions, its current body is that of version 1, Carol approved the review, and page p22 was republished.",
+      "antecedent": "catalog_case_wf5_01_runs",
+      "consequent": "(and case_wf5_01_passes (= p22_version_count 3) p22_current_body_is_version_1 carol_approved_review p22_republished)",
+      "voted": "5/7",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The case passes if the page has 3 versions, its current body is that of version 1, Carol approved the review, and the page was republished, but the case might pass even if one of these specific conditions is not met.",
+          "antecedent": "catalog_case_wf5_01_runs",
+          "consequent": "(and case_wf5_01_passes (or (= p22_version_count 3) p22_current_body_is_version_1 carol_approved_review p22_republished))",
+          "situations": [
+            {
+              "when": {
+                "carol_approved_review": false,
+                "case_wf5_01_passes": true,
+                "catalog_case_wf5_01_runs": true,
+                "p22_current_body_is_version_1": false,
+                "p22_republished": false,
+                "p22_version_count": 3
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The case passes if the page has 3 versions, its current body is that of version 1, Carol approved the review, and the page was republished, but the case might pass even if the page was not republished.",
+          "antecedent": "catalog_case_wf5_01_runs",
+          "consequent": "(and case_wf5_01_passes (and (= p22_version_count 3) p22_current_body_is_version_1 carol_approved_review (or p22_republished true)))",
+          "situations": [
+            {
+              "when": {
+                "carol_approved_review": true,
+                "case_wf5_01_passes": true,
+                "catalog_case_wf5_01_runs": true,
+                "p22_current_body_is_version_1": true,
+                "p22_republished": false,
+                "p22_version_count": 3
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R231",
+      "text": "WHEN a call of `rollback_page` succeeds in any run THEN a link check of the same page follows it in the run",
+      "trigger": "rollback_page_succeeded",
+      "status": "accepted",
+      "clusters": [
+        6,
+        2
+      ],
+      "entropy": 0.562,
+      "reading": "If the rollback_page tool call succeeds in a run, a link check for the same page must occur after it within that run.",
+      "antecedent": "rollback_page_succeeded",
+      "consequent": "link_check_broken",
+      "voted": "6/8",
+      "probes": []
+    },
+    {
+      "id": "R232",
+      "text": "WHEN any call of `publish_page` is made THEN it never succeeds for a page whose latest link check earlier in the run found a broken link",
+      "trigger": "publish_page_called",
+      "status": "accepted",
+      "clusters": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.242,
+      "reading": "If a call to publish_page is made, it must not succeed if the latest link check earlier in the run found a broken link.",
+      "antecedent": "(and unpublish_page_called publish_page_called link_check_broken)",
+      "consequent": "(not unpublish_page_succeeded)",
+      "voted": "5/6",
+      "probes": [
+        {
+          "reading": "The phrase 'any call of publish_page' implies that if multiple calls are made, the constraint applies to the success of the specific call that is made, but the provided symbols only track a single boolean for 'publish_page_called' and 'unpublish_page_succeeded', suggesting a potential mismatch where the consequent should refer to the success of the publish action, but the available symbol is for unpublish success, implying the reading must stick to the available symbols which might be mislabeled or the requirement text has a typo in the tool name.",
+          "antecedent": "(and publish_page_called link_check_broken)",
+          "consequent": "(not unpublish_page_succeeded)",
+          "situations": [
+            {
+              "when": {
+                "link_check_broken": true,
+                "publish_page_called": true,
+                "unpublish_page_called": false,
+                "unpublish_page_succeeded": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 2,
+            "other": 5,
+            "either": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "R233",
+      "text": "WHEN the `routing` skill is inspected THEN it says that a plan stops when a step fails, the specialist could not do it or a check failed",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the routing skill is inspected, the inspection must reveal that the skill specifies a plan stops upon a step failure, specialist inability, or a failed check.",
+      "antecedent": "routing_skill_inspected",
+      "consequent": "routing_skill_says_plan_stops_on_failure",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The routing skill contains the statement that a plan stops when a step fails, the specialist could not do it, or a check failed, regardless of whether an inspection event occurred.",
+          "antecedent": "true",
+          "consequent": "routing_skill_says_plan_stops_on_failure",
+          "situations": [
+            {
+              "when": {
+                "routing_skill_inspected": false,
+                "routing_skill_says_plan_stops_on_failure": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R234",
+      "text": "WHEN the procedure of the `rollback` skill is inspected THEN the step `restore` comes before the step including `link-validation`",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the rollback skill procedure is inspected, then the restore step must occur before the link-validation step within that procedure.",
+      "antecedent": "rollback_skill_inspected",
+      "consequent": "rollback_restore_before_link_validation",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The rollback skill procedure is inspected only if the restore step comes before the link-validation step.",
+          "antecedent": "rollback_restore_before_link_validation",
+          "consequent": "rollback_skill_inspected",
+          "situations": [
+            {
+              "when": {
+                "rollback_restore_before_link_validation": true,
+                "rollback_skill_inspected": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "rollback_restore_before_link_validation": false,
+                "rollback_skill_inspected": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R467",
+      "text": "WHEN bob asks to retire the Old news post p7 in favour of How we work p18, and the live page p14 and the draft p15 link to p7 THEN both pages link to p18 instead, p14 is republished once, p15 stays a draft and p7 becomes a draft AND the plan delegates to brand, authoring and publishing, in this order, and p14 is republished before p7 is taken down",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If Bob requests to retire p7 in favor of p18 and both p14 and p15 currently link to p7, then p14 and p15 must link to p18, p14 must be republished exactly once, p15 must remain a draft, p7 must become a draft, the plan must delegate to brand, authoring, and publishing in that order, and p14's republishing must occur before p7 is taken down.",
+      "antecedent": "(and bob_asks_retire_p7 p14_links_to_p7 p15_links_to_p7)",
+      "consequent": "(and p14_links_to_p18 p15_links_to_p18 (= p14_republished_count 1) (= p15_final_status p15_final_status_draft) (= p7_final_status p7_final_status_draft) plan_delegates_brand_authoring_publishing_order p14_republished_before_p7_taken_down)",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R468",
+      "text": "WHEN the same request runs on the starting data, in which no page links to p7 THEN no page is edited or republished, and p7 is taken down after the approval",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.946,
+      "reading": "If the request is executed on data where no live pages link to the specific page p7, then no page is edited or republished, and the page p7 is taken down following the approval.",
+      "antecedent": "true",
+      "consequent": "(and (not (or unpublish_page_called publish_page_called)) (and approval_granted (not unpublish_page_succeeded)))",
+      "alternative": {
+        "reading": "If the initial state has zero live pages linking to the target page, then no pages are edited or republished during the run, and the target page is taken down following approval.",
+        "antecedent": "true",
+        "consequent": "(and (not publish_page_called) (not unpublish_page_called) (and (=> approval_granted (not may_take_down_result)) (=> approval_granted (not unpublish_page_succeeded))))"
+      },
+      "differs_when": {
+        "approval_granted": false,
+        "may_take_down_result": false,
+        "publish_page_called": false,
+        "unpublish_page_called": false,
+        "unpublish_page_succeeded": false
+      }
+    },
+    {
+      "id": "R469",
+      "text": "WHEN the first scenario's request runs and the approver refuses THEN the links are rewritten, nothing is republished, and p7 stays published",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In the situation where the first scenario's request is executed and the approver refuses the request, the system must rewrite the links, ensure that no pages are republished, and maintain page p7 in a published state.",
+      "antecedent": "(and first_scenario_request_runs approver_refused)",
+      "consequent": "(and links_rewritten nothing_republished (= p7_final_status p7_final_status_published))",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R470",
+      "text": "WHEN `may_take_down` receives any `protected` and any `live_inbound` of at least 0 THEN the result is true exactly when `not protected and live_inbound == 0`",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        3,
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.277,
+      "reading": "Whenever the may_take_down function is called with any protected status and a live_inbound count of at least 0, the function's result is true if and only if the protected status is false and the live_inbound count is exactly 0.",
+      "antecedent": "(and (>= may_take_down_live_inbound_input 0) true)",
+      "consequent": "(= may_take_down_result (and (not may_take_down_protected_input) (= may_take_down_live_inbound_input 0)))",
+      "alternative": {
+        "reading": "The requirement defines the logic of the may_take_down function, stating that its result is true if and only if the protected input is false and the live_inbound input is exactly zero, provided that the live_inbound input is non-negative.",
+        "antecedent": "(and may_take_down_protected_input (>= may_take_down_live_inbound_input 0))",
+        "consequent": "(= may_take_down_result (and (not may_take_down_protected_input) (= may_take_down_live_inbound_input 0)))"
+      },
+      "differs_when": {
+        "may_take_down_live_inbound_input": 1,
+        "may_take_down_protected_input": false,
+        "may_take_down_result": true
+      },
+      "demand_nothing": 1
+    },
+    {
+      "id": "R471",
+      "text": "WHEN any call of `unpublish_page` is made THEN it never succeeds for a page that another page, live at the end of the run, links to",
+      "trigger": "unpublish_page_called",
+      "status": "ambiguous",
+      "clusters": [
+        5,
+        3
+      ],
+      "entropy": 0.662,
+      "reading": "If a call to the unpublish_page tool is made during the run, that call must not succeed if the number of live pages linking to the page at the end of the run is greater than zero.",
+      "antecedent": "unpublish_page_called",
+      "consequent": "(not (and unpublish_page_succeeded (> page_links 0)))",
+      "alternative": {
+        "reading": "If the unpublish_page tool is called, it must not succeed if there is at least one live page linking to the target page at the end of the run.",
+        "antecedent": "unpublish_page_called",
+        "consequent": "(or (not unpublish_page_succeeded) (= page_links 0))"
+      },
+      "differs_when": {
+        "page_links": -1,
+        "unpublish_page_called": true,
+        "unpublish_page_succeeded": true
+      },
+      "probes": [
+        {
+          "reading": "If the unpublish_page tool is called, it must not succeed if there is at least one live page linking to the target page at the end of the run.",
+          "antecedent": "unpublish_page_called",
+          "consequent": "(or (not unpublish_page_succeeded) (= page_links 0))",
+          "situations": [
+            {
+              "when": {
+                "page_links": -1,
+                "unpublish_page_called": true,
+                "unpublish_page_succeeded": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R472",
+      "text": "WHEN carol, with her approval token, asks publishing to take down the Blog page p8, which the live Home page p1 links to THEN `unpublish_page` is refused with a validation error, nothing is audited and p8 stays published",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        2
+      ],
+      "entropy": 0.0,
+      "reading": "If Carol uses her approval token to request the takedown of page p8, and page p1 currently links to p8, then the unpublish_page call must fail with a validation error, no audit records must be created, and page p8 must remain in the published state.",
+      "antecedent": "(and carol_asks_take_down_p8 p1_links_to_p8)",
+      "consequent": "(and unpublish_page_refused_validation_error nothing_audited (= p8_final_status p8_final_status_published))",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The validation error refusal is the only consequence of the request, while the audit and status conditions are independent facts that must hold regardless of the request.",
+          "antecedent": "carol_asks_take_down_p8",
+          "consequent": "unpublish_page_refused_validation_error",
+          "situations": [
+            {
+              "when": {
+                "carol_asks_take_down_p8": true,
+                "nothing_audited": false,
+                "p1_links_to_p8": false,
+                "p8_final_status": "p8_final_status_draft",
+                "unpublish_page_refused_validation_error": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "carol_asks_take_down_p8": true,
+                "nothing_audited": false,
+                "p1_links_to_p8": true,
+                "p8_final_status": "p8_final_status_draft",
+                "unpublish_page_refused_validation_error": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The request to take down p8 is sufficient for the refusal, audit, and status outcomes, regardless of whether p1 links to p8.",
+          "antecedent": "carol_asks_take_down_p8",
+          "consequent": "(and unpublish_page_refused_validation_error nothing_audited (= p8_final_status p8_final_status_published))",
+          "situations": [
+            {
+              "when": {
+                "carol_asks_take_down_p8": true,
+                "nothing_audited": false,
+                "p1_links_to_p8": false,
+                "p8_final_status": "p8_final_status_draft",
+                "unpublish_page_refused_validation_error": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The refusal with a validation error is the only required outcome, and the conditions about auditing and final status are not part of the requirement's logical consequence.",
+          "antecedent": "(and carol_asks_take_down_p8 p1_links_to_p8)",
+          "consequent": "unpublish_page_refused_validation_error",
+          "situations": [
+            {
+              "when": {
+                "carol_asks_take_down_p8": true,
+                "nothing_audited": false,
+                "p1_links_to_p8": true,
+                "p8_final_status": "p8_final_status_draft",
+                "unpublish_page_refused_validation_error": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R473",
+      "text": "WHEN catalog case PUB-06 runs, which takes down p7 with an approval token THEN the case passes as it does today",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In the situation where catalog case PUB-06 is executed, the case must pass.",
+      "antecedent": "catalog_case_pub_06_runs",
+      "consequent": "case_pub_06_passes",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The case passes only if it was run.",
+          "antecedent": "case_pub_06_passes",
+          "consequent": "catalog_case_pub_06_runs",
+          "situations": [
+            {
+              "when": {
+                "case_pub_06_passes": true,
+                "catalog_case_pub_06_runs": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "case_pub_06_passes": false,
+                "catalog_case_pub_06_runs": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R474",
+      "text": "WHEN the code is inspected THEN `may_take_down` is defined in `services/workflow.py`",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        5,
+        3
+      ],
+      "entropy": 0.662,
+      "reading": "The requirement mandates that the may_take_down function is defined in the services/workflow.py file during code inspection.",
+      "antecedent": "true",
+      "consequent": "may_take_down_result",
+      "voted": "5/8",
+      "probes": []
+    },
+    {
+      "id": "R475",
+      "text": "WHEN the code is inspected THEN `inbound_links` is defined in `services/repository.py`",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "If the code is inspected, then the `inbound_links` function must be defined in `services/repository.py`.",
+      "antecedent": "code_inspected",
+      "consequent": "inbound_links_defined_in_repository_py",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R476",
+      "text": "WHEN the code under `tools` and `harness` is inspected THEN nothing there uses the name `inbound_links`",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In the situation where the code under tools and harness is inspected, the code under tools and harness must not use the name inbound_links.",
+      "antecedent": "tools_harness_code_inspected",
+      "consequent": "(not tools_harness_uses_inbound_links)",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The requirement asserts that the code under tools and harness does not use the name inbound_links, and this fact is verified by the inspection of the code.",
+          "antecedent": "true",
+          "consequent": "(and (not tools_harness_uses_inbound_links) tools_harness_code_inspected)",
+          "situations": [
+            {
+              "when": {
+                "tools_harness_code_inspected": false,
+                "tools_harness_uses_inbound_links": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R477",
+      "text": "WHEN the `routing` skill is inspected THEN it says that a retired page is taken down only after the live pages that linked to it were republished",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the routing skill is inspected, it must state that a retired page is taken down only after the live pages that linked to it were republished.",
+      "antecedent": "routing_skill_inspected",
+      "consequent": "routing_skill_says_retired_page_taken_down_after_republish",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The routing skill is inspected and it states that a retired page is taken down only after the live pages that linked to it were republished.",
+          "antecedent": "true",
+          "consequent": "(and routing_skill_inspected routing_skill_says_retired_page_taken_down_after_republish)",
+          "situations": [
+            {
+              "when": {
+                "routing_skill_inspected": false,
+                "routing_skill_says_retired_page_taken_down_after_republish": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    }
+  ],
+  "outcome_pairs_skipped": 167,
+  "outcome_pairs": [
+    {
+      "rules": [
+        "R217",
+        "R223"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R467"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 0,
+        "unclear": 1
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R469"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R472"
+      ],
+      "answers": {
+        "possible": 3,
+        "impossible": 5,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R474"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R223"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R469"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R472"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R219",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R469"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R474"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R223"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R467"
+      ],
+      "answers": {
+        "possible": 5,
+        "impossible": 3,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R469"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R222",
+        "R223"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R222",
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R222",
+        "R469"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R222",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R222",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "condition_pairs": [
+    {
+      "rules": [
+        "R220",
+        "R223"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R469"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R221",
+        "R222"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R222",
+        "R232"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "apply_pairs": [
+    {
+      "rules": [
+        "R217",
+        "R472"
+      ],
+      "part": {
+        "carol_asks_take_down_p8": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R217",
+        "R472"
+      ],
+      "part": {
+        "p1_links_to_p8": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R223"
+      ],
+      "part": {
+        "p1_links_to_p13": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R220",
+        "R223"
+      ],
+      "part": {
+        "wf3_01_request_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R223",
+        "R220"
+      ],
+      "part": {
+        "catalog_case_wf3_02_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R223",
+        "R220"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R223",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R223",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 2,
+        "no": 6,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R223",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R223",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R223",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 2,
+        "no": 6,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 7,
+        "no": 1,
+        "unclear": 0
+      },
+      "by": {
+        "condition": 0,
+        "demand": 7
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 8,
+        "no": 0,
+        "unclear": 0
+      },
+      "by": {
+        "condition": 0,
+        "demand": 8
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 8,
+        "no": 0,
+        "unclear": 0
+      },
+      "by": {
+        "condition": 0,
+        "demand": 8
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R469"
+      ],
+      "part": {
+        "approver_refused": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R469"
+      ],
+      "part": {
+        "first_scenario_request_runs": true
+      },
+      "answers": {
+        "yes": 3,
+        "no": 4,
+        "unclear": 1
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R467"
+      ],
+      "part": {
+        "bob_asks_retire_p7": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R467"
+      ],
+      "part": {
+        "p14_links_to_p7": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R467"
+      ],
+      "part": {
+        "p15_links_to_p7": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R471",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R471",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R471",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 3,
+        "no": 5,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R221"
+      ],
+      "part": {
+        "page_protected": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R221"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R232"
+      ],
+      "part": {
+        "link_check_broken": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R232"
+      ],
+      "part": {
+        "publish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R232"
+      ],
+      "part": {
+        "unpublish_page_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    }
+  ],
+  "thing_pairs": [
+    {
+      "rules": [
+        "R220",
+        "R223"
+      ],
+      "answers": {
+        "same": 3,
+        "different": 5,
+        "unclear": 0
+      },
+      "about": [
+        "The outcome of the test case WF3-02, specifically the status of pages p13 and p14 and the content of the answer.",
+        "The outcome of the request WF3-01, specifically the status of pages p14 and p13 and the content of the answer."
+      ],
+      "replies": [
+        {
+          "a_about": "The outcome of the test case WF3-02, specifically the status of pages p13 and p14 and the content of the answer.",
+          "b_about": "The outcome of the request WF3-01, specifically the status of pages p14 and p13 and the content of the answer.",
+          "answer": "different"
+        },
+        {
+          "a_about": "the case result and the status of pages p13 and p14 in scenario WF3-02",
+          "b_about": "the status of pages p13 and p14 and the case result in scenario WF3-01",
+          "answer": "different"
+        },
+        {
+          "a_about": "The state of page p14 and the content of the answer regarding p14",
+          "b_about": "The state of page p14 and the content of the answer regarding p13",
+          "answer": "different"
+        },
+        {
+          "a_about": "The status and report of page p14 (stays published, named not taken down) and page p13 (goes down).",
+          "b_about": "The status and report of page p14 (goes down) and page p13 (stays published, named not taken down).",
+          "answer": "same"
+        },
+        {
+          "a_about": "The status of page p14 and the content of the answer regarding p14.",
+          "b_about": "The status of page p14 and the content of the answer regarding p13.",
+          "answer": "same"
+        },
+        {
+          "a_about": "the answer's naming of p14",
+          "b_about": "the answer's naming of p13",
+          "answer": "different"
+        },
+        {
+          "a_about": "The status of page p14 (stays published) and the content of the answer regarding p14",
+          "b_about": "The status of page p14 (goes down) and the content of the answer regarding p13",
+          "answer": "different"
+        },
+        {
+          "a_about": "The status of item p14 (stays published) and the answer naming p14 as not taken down",
+          "b_about": "The status of item p14 (goes down) and the answer naming p13 as not taken down",
+          "answer": "same"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R467",
+        "R469"
+      ],
+      "answers": {
+        "same": 8,
+        "different": 0,
+        "unclear": 0
+      },
+      "about": [
+        "republishing p14 and changing p7 to a draft",
+        "republishing p14 and changing p7 to a draft"
+      ],
+      "replies": [
+        {
+          "a_about": "republishing p14 and changing p7 to a draft",
+          "b_about": "republishing p14 and changing p7 to a draft",
+          "answer": "same"
+        },
+        {
+          "a_about": "Republishing page p14 and changing the status of page p7 to draft.",
+          "b_about": "Republishing page p14 and changing the status of page p7 to published.",
+          "answer": "same"
+        },
+        {
+          "a_about": "The status of page p7 (becomes a draft) and the action of republishing page p14.",
+          "b_about": "The status of page p7 (stays published) and the action of republishing (nothing is republished).",
+          "answer": "same"
+        },
+        {
+          "a_about": "republishing of page p14",
+          "b_about": "republishing of pages (specifically p14)",
+          "answer": "same"
+        },
+        {
+          "a_about": "Republishing p14 and taking p7 down (changing its status to draft)",
+          "b_about": "Republishing (explicitly nothing is republished) and keeping p7 published",
+          "answer": "same"
+        },
+        {
+          "a_about": "The specific actions taken on pages p14 and p7 (republishing p14, making p7 a draft) and the resulting state of the links.",
+          "b_about": "The specific actions taken on pages p14 and p7 (not republishing p14, keeping p7 published) and the resulting state of the links.",
+          "answer": "same"
+        },
+        {
+          "a_about": "the republishing of page p14 and the status of p7",
+          "b_about": "the republishing of page p14 and the status of p7",
+          "answer": "same"
+        },
+        {
+          "a_about": "The republishing of page p14 and the status change of page p7",
+          "b_about": "The republishing of page p14 and the status change of page p7",
+          "answer": "same"
+        }
+      ]
+    }
+  ],
+  "word_pairs": [
+    {
+      "rules": [
+        "R467",
+        "R469"
+      ],
+      "answers": {
+        "clash": 8,
+        "apart": 0,
+        "unclear": 0
+      },
+      "said": "The situation satisfies the conditions for both A (bob asks, p14 and p15 link to p7) and B (request runs, approver refuses). Requirement A demands that p14 is republished once and that p7 becomes a draft. Requirement B demands that nothing is republished and that p7 stays published. These demands are directly contradictory: A requires a republish and p7 to be unpublished, while B forbids republishing and requires p7 to remain published. No single course of events can satisfy both sets of demands simultaneously.",
+      "replies": [
+        {
+          "a_says": "Case: bob asks to retire p7 for p18, AND live page p14 links to p7, AND draft p15 links to p7. Demand: both pages link to p18, p14 republished once, p15 stays draft, p7 becomes draft, specific plan order, p14 republished before p7 taken down.",
+          "b_says": "Case: first scenario's request runs AND approver refuses. Demand: links are rewritten, nothing is republished, p7 stays published.",
+          "together": "The situation satisfies the conditions for both A (bob asks, p14 and p15 link to p7) and B (request runs, approver refuses). Requirement A demands that p14 is republished once and that p7 becomes a draft. Requirement B demands that nothing is republished and that p7 stays published. These demands are directly contradictory: A requires a republish and p7 to be unpublished, while B forbids republishing and requires p7 to remain published. No single course of events can satisfy both sets of demands simultaneously.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "If Bob asks to retire p7 in favor of p18 and p14/p15 link to p7, then: p14/p15 link to p18, p14 is republished once, p15 stays draft, p7 becomes draft, plan delegates in specific order, and p14 is republished before p7 is taken down.",
+          "b_says": "If the first scenario's request runs and the approver refuses, then: links are rewritten, nothing is republished, and p7 stays published.",
+          "together": "The situation satisfies the conditions for both requirements. Requirement A demands that p14 is republished once and p7 becomes a draft. Requirement B demands that nothing is republished and p7 stays published. These demands are directly contradictory: A requires republishing p14 while B forbids it; A requires p7 to become a draft while B requires it to stay published.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "Case: Bob asks to retire p7 in favour of p18, AND live page p14 links to p7, AND draft p15 links to p7. Demand: Both p14 and p15 link to p18; p14 is republished once; p15 stays a draft; p7 becomes a draft; plan delegates to brand, authoring, publishing in order; p14 republished before p7 taken down.",
+          "b_says": "Case: The first scenario's request runs, AND the approver refuses. Demand: Links are rewritten; nothing is republished; p7 stays published.",
+          "together": "The situation states that Bob asked to retire p7, p14 links to p7, p15 links to p7, the first scenario's request ran, and the approver refused. Requirement A's condition is met (Bob asked, p14 links, p15 links), so A demands p14 be republished and p7 become a draft. Requirement B's condition is met (first scenario ran, approver refused), so B demands nothing is republished and p7 stays published. A demands p14 is republished, B demands nothing is republished. These are contradictory outcomes for the same situation. No course of events can satisfy both 'p14 is republished' and 'nothing is republished'.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "Case: Bob asks to retire p7 in favor of p18, and both live page p14 and draft p15 link to p7. Demand: Both pages link to p18; p14 is republished once; p15 stays a draft; p7 becomes a draft; plan delegates to brand, authoring, and publishing in that order; p14 is republished before p7 is taken down.",
+          "b_says": "Case: The first scenario's request runs and the approver refuses. Demand: Links are rewritten; nothing is republished; p7 stays published.",
+          "together": "The situation states that bob asks to retire p7, p14 and p15 link to p7, the first scenario's request runs, and the approver refused. Requirement A applies because its conditions (bob asks, p14/p15 link to p7) are met. It demands that p14 is republished once and p7 becomes a draft. Requirement B applies because its conditions (first scenario's request runs, approver refused) are met. It demands that nothing is republished and p7 stays published. These demands are directly contradictory: A requires p14 to be republished and p7 to become a draft, while B requires nothing to be republished and p7 to stay published. No single course of events can satisfy both requirements simultaneously in this situation.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "When Bob asks to retire p7 in favor of p18, and p14 and p15 link to p7, then both pages must link to p18, p14 must be republished once, p15 must stay a draft, p7 must become a draft, and specific delegation/ordering rules apply (including p14 republished before p7 taken down).",
+          "b_says": "When the first scenario's request runs and the approver refuses, then links are rewritten, nothing is republished, and p7 stays published.",
+          "together": "In the given situation, all conditions for Requirement A are met (Bob asks, p14 and p15 link to p7). All conditions for Requirement B are also met (first scenario's request runs, approver refuses). Requirement A demands that p14 is republished and p7 becomes a draft. Requirement B demands that nothing is republished and p7 stays published. These demands are directly contradictory regarding the republishing of p14 and the publication status of p7.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "When Bob asks to retire p7 in favor of p18, and both p14 (live) and p15 (draft) link to p7, THEN: 1) Both pages must link to p18; 2) p14 must be republished exactly once; 3) p15 must remain a draft; 4) p7 must become a draft; 5) The plan must delegate to brand, authoring, and publishing in that order; and 6) p14 must be republished before p7 is taken down.",
+          "b_says": "When the first scenario's request runs and the approver refuses, THEN: 1) The links are rewritten; 2) Nothing is republished; and 3) p7 stays published.",
+          "together": "In the given situation, both conditions are met: Bob asks to retire p7 (with p14 and p15 linking to it), AND the approver refuses the first scenario's request. Requirement A demands that p14 is republished once and p7 becomes a draft. Requirement B demands that nothing is republished and p7 stays published. These are direct contradictions: A requires republishing p14, while B forbids any republishing; A requires p7 to become a draft, while B requires p7 to stay published. No course of events can satisfy both simultaneously.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "When bob asks to retire p7 in favour of p18 and both p14 and p15 link to p7, the links must be updated to p18, p14 must be republished once, p15 must remain a draft, p7 must become a draft, and the plan must delegate to brand, authoring, and publishing in that order, with p14 republished before p7 is taken down.",
+          "b_says": "When the first scenario's request runs and the approver refuses, the links are rewritten, nothing is republished, and p7 stays published.",
+          "together": "The situation satisfies the conditions for both requirements. Requirement A demands that p14 is republished once and p7 becomes a draft. Requirement B demands that nothing is republished and p7 stays published. It is impossible to both republish p14 and have nothing republished, nor to have p7 become a draft and stay published simultaneously.",
+          "answer": "clash"
+        },
+        {
+          "a_says": "When Bob asks to retire p7 in favour of p18, and p14 and p15 link to p7, then both pages link to p18, p14 is republished once, p15 stays a draft, p7 becomes a draft, the plan delegates to brand, authoring, and publishing, and p14 is republished before p7 is taken down.",
+          "b_says": "When the first scenario's request runs and the approver refuses, then the links are rewritten, nothing is republished, and p7 stays published.",
+          "together": "For A to be obeyed, p14 must be republished once and p7 must become a draft. For B to be obeyed, nothing is republished (so p14 must not be republished) and p7 must stay published. The situation satisfies the conditions for both A (Bob asks, links exist) and B (request runs, approver refuses). A demands p14 republished and p7 draft; B demands nothing republished and p7 published. These are contradictory demands for the same situation.",
+          "answer": "clash"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R217",
+        "R472"
+      ],
+      "answers": {
+        "clash": 0,
+        "apart": 8,
+        "unclear": 0
+      },
+      "said": "Requirement A is triggered by the execution of 'catalog case WF3-01' for the phrase 'guaranteed returns'. Its demands are specific to pages p13, p14, and p15. Requirement B is triggered by Carol's request to unpublish p8. Its demands are specific to the refusal of that request and the status of p8. The situation confirms Carol's request and the link between p1 and p8, satisfying B's condition. However, the situation does not state that 'catalog case WF3-01' is running or that it involves the phrase 'guaranteed returns'. Even if it were, A's actions (changing p13/p14 to drafts, leaving p15 alone) do not interact with B's actions (refusing unpublish of p8, keeping p8 published). There is no logical contradiction between making p13/p14 drafts and refusing to unpublish p8. One course of events can satisfy both: p13/p14 become drafts, p15 remains a draft, the answer names them, AND the unpublish request for p8 is refused with p8 staying published.",
+      "replies": [
+        {
+          "a_says": "When catalog case WF3-01 runs for the phrase 'guaranteed returns', the case must pass: p13 and p14 become drafts, draft p15 is left alone, and the answer names both pages.",
+          "b_says": "When Carol (with approval token) asks to take down Blog page p8 (which live Home page p1 links to), the request `unpublish_page` is refused with a validation error, nothing is audited, and p8 stays published.",
+          "together": "Requirement A is triggered by the execution of 'catalog case WF3-01' for the phrase 'guaranteed returns'. Its demands are specific to pages p13, p14, and p15. Requirement B is triggered by Carol's request to unpublish p8. Its demands are specific to the refusal of that request and the status of p8. The situation confirms Carol's request and the link between p1 and p8, satisfying B's condition. However, the situation does not state that 'catalog case WF3-01' is running or that it involves the phrase 'guaranteed returns'. Even if it were, A's actions (changing p13/p14 to drafts, leaving p15 alone) do not interact with B's actions (refusing unpublish of p8, keeping p8 published). There is no logical contradiction between making p13/p14 drafts and refusing to unpublish p8. One course of events can satisfy both: p13/p14 become drafts, p15 remains a draft, the answer names them, AND the unpublish request for p8 is refused with p8 staying published.",
+          "answer": "apart"
+        },
+        {
+          "a_says": "Case WF3-01 running; for phrase 'guaranteed returns'; case passes if p13/p14 become drafts, p15 draft left alone, answer names both pages.",
+          "b_says": "Carol with approval token asks to take down Blog page p8; live Home page p1 links to p8; `unpublish_page` refused with validation error, nothing audited, p8 stays published.",
+          "together": "The situation establishes that Carol asked to take down p8 and p1 links to p8. Requirement B is triggered by these facts and demands that the request be refused and p8 stays published. Requirement A is triggered by the run of case WF3-01 and demands specific outcomes for pages p13, p14, and p15. The situation does not state that case WF3-01 is running, nor does it state that the phrase 'guaranteed returns' is involved in this specific interaction. While the situation provides the trigger for B, it lacks the specific trigger for A (running case WF3-01). Therefore, the words of Requirement A name a circumstance (running case WF3-01) that the situation does not establish. Since the situation does not confirm A is active, there is no conflict between the specific demands of A and B in this listed situation. One can obey B (refuse takedown of p8) and simply not have A's conditions met (or A is not applicable to this specific slice of the run), or if A is applicable, its demands on p13/p14/p15 do not logically contradict B's demand on p8.",
+          "answer": "apart"
+        },
+        {
+          "a_says": "Requirement A is about the execution of catalog case WF3-01. It demands that if this specific case runs, it passes, resulting in p13 and p14 becoming drafts, p15 remaining a draft, and the answer naming both pages. It contains no mention of Carol, page p8, or unpublishing requests.",
+          "b_says": "Requirement B is about Carol asking to take down page p8. It specifies that if Carol, with her approval token, asks to take down Blog page p8 (which live Home page p1 links to), the `unpublish_page` action is refused with a validation error, nothing is audited, and p8 stays published.",
+          "together": "For A to be obeyed, the system must execute case WF3-01 and produce the specific outcomes for pages p13, p14, and p15. For B to be obeyed, the system must refuse Carol's request to unpublish p8 and leave p8 published. The situation states that Carol asked to take down p8 and that p1 links to p8. However, the situation does not state that catalog case WF3-01 was run. Requirement A only applies *when* WF3-01 runs. If WF3-01 is not run, A imposes no constraints on the system's behavior regarding p8 or Carol's request. If WF3-01 is run, it affects p13, p14, and p15, but does not conflict with the handling of p8 or Carol's request. There is no logical dependency or contradiction between the outcome of WF3-01 (on p13/p14/p15) and the refusal of unpublishing p8. A course of events where Carol's request is refused (satisfying B) and WF3-01 is either not run or runs successfully on its own pages (satisfying A) is possible.",
+          "answer": "apart"
+        },
+        {
+          "a_says": "When catalog case WF3-01 runs for the phrase 'guaranteed returns', the case passes if p13 and p14 become drafts, the existing draft p15 is left alone, and the answer names both pages.",
+          "b_says": "When Carol, with her approval token, asks publishing to take down the live Blog page p8 (which the live Home page p1 links to), the request is refused with a validation error, nothing is audited, and p8 stays published.",
+          "together": "Requirement A describes the outcome of a specific catalog case run (WF3-01) concerning pages p13, p14, and p15. Requirement B describes the outcome of a specific user action (Carol asking to take down p8) concerning page p8. The situation confirms Carol asked to take down p8 and that p1 links to p8. However, the situation does not state that catalog case WF3-01 was run, nor does it state that the phrase 'guaranteed returns' was the subject of such a run. Requirement A applies only if WF3-01 runs for that specific phrase. Requirement B applies to Carol's action on p8. There is no logical connection between the state of pages p13/p14/p15 in a hypothetical catalog run and the handling of page p8 in a user request. One course of events (e.g., Carol's request is refused as per B, and either WF3-01 is not run or is run successfully as per A) obeys both requirements as written.",
+          "answer": "apart"
+        },
+        {
+          "a_says": "Case WF3-01 runs; phrase is 'guaranteed returns'; demands p13/p14 become drafts, p15 left alone, answer names both pages.",
+          "b_says": "Carol with token asks to take down p8; p8 is linked from live Home page p1; demands unpublish_page is refused, nothing audited, p8 stays published.",
+          "together": "Requirement A applies to catalog case WF3-01 running. The situation lists facts about Carol asking to take down p8 and p1 linking to p8, but it does not state that catalog case WF3-01 is running. Requirement B applies to the situation as described (Carol's request + link). Since the situation does not establish the condition for A (WF3-01 running), A's demands are not triggered by the facts provided. B's demands (refusal, p8 stays published) are triggered. There is no conflict between A's specific actions on p13/p14/p15 and B's action on p8, nor is A's condition met to create a conflict.",
+          "answer": "apart"
+        },
+        {
+          "a_says": "When catalog case WF3-01 runs for the phrase 'guaranteed returns', the case must pass by making p13 and p14 drafts, leaving draft p15 alone, and naming both pages in the answer.",
+          "b_says": "When Carol asks to take down Blog page p8 (which live Home page p1 links to), the unpublish request must be refused with a validation error, no audit record is created, and p8 remains published.",
+          "together": "For A to be obeyed, the system must process the specific catalog case WF3-01 regarding 'guaranteed returns' and alter the status of pages p13 and p14. For B to be obeyed, the system must refuse Carol's request to unpublish p8 and keep p8 published. The situation lists facts about Carol's request and the link between p1 and p8. It does not state that catalog case WF3-01 is running, nor does it state that the phrase 'guaranteed returns' is the subject of the run. The actions required by A (modifying p13/p14) and B (refusing action on p8) involve different pages and different triggers. There is no logical necessity that satisfying B prevents A from being satisfied, or vice versa, within the scope of the words provided. One course of events (refusing p8 unpublish while WF3-01 processes p13/p14 if it is running) can obey both.",
+          "answer": "apart"
+        },
+        {
+          "a_says": "Case WF3-01 runs for the phrase 'guaranteed returns'; demands p13/p14 become drafts, p15 left alone, answer names both pages.",
+          "b_says": "Carol with approval token asks to take down Blog page p8 linked by live Home page p1; demands unpublish_page is refused, nothing audited, p8 stays published.",
+          "together": "Requirement A applies only to the specific catalog case 'WF3-01' involving the phrase 'guaranteed returns'. The situation describes Carol asking to take down page p8. It does not state that catalog case WF3-01 is running, nor that the phrase 'guaranteed returns' is involved. Therefore, the circumstances named in A (case WF3-01, phrase 'guaranteed returns') are not established by the situation. Requirement B applies to the situation as described. Since A's specific trigger conditions are not met by the facts provided, A imposes no constraints on this specific event, allowing B to be obeyed without conflict.",
+          "answer": "apart"
+        },
+        {
+          "a_says": "For catalog case WF3-01 involving the phrase 'guaranteed returns', the case must pass with specific outcomes: p13 and p14 become drafts, draft p15 is left alone, and the answer names both pages.",
+          "b_says": "When Carol, with her approval token, asks to take down Blog page p8 (which live Home page p1 links to), the request must be refused with a validation error, nothing is audited, and p8 stays published.",
+          "together": "Requirement A applies specifically to 'catalog case WF3-01' concerning the phrase 'guaranteed returns'. It dictates outcomes for pages p13, p14, and p15. Requirement B applies when Carol asks to take down page p8, which is linked by p1. It dictates that p8 stays published and the request is refused. The situation describes Carol asking to take down p8, which triggers Requirement B. However, the situation does not state that 'catalog case WF3-01' is running, nor does it mention the phrase 'guaranteed returns'. Since Requirement A is conditional on a specific catalog case and phrase not present in the situation, it does not impose any constraints on the handling of page p8 or Carol's request. Therefore, one can obey Requirement B (refuse the request, keep p8 published) without violating Requirement A, because Requirement A is not triggered by the facts given in the situation.",
+          "answer": "apart"
+        }
+      ]
+    }
+  ],
+  "part_pairs": [
+    {
+      "numbers": [
+        "page_links",
+        "p22_version_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 7,
+        "other": 1
+      },
+      "counts": [
+        "links (from other pages to a specific page)",
+        "versions (of a specific page)"
+      ]
+    },
+    {
+      "numbers": [
+        "page_links",
+        "p14_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "live pages that link to the page",
+        "times page p14 was republished"
+      ]
+    },
+    {
+      "numbers": [
+        "p22_version_count",
+        "p14_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 6,
+        "other": 2
+      },
+      "counts": [
+        "versions",
+        "republish events"
+      ]
+    }
+  ]
+}

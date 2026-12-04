@@ -1,0 +1,80 @@
+# Prompt for the agent that takes over
+
+You are taking over the research on `speccheck`, in this repository. It is
+a small rebuild of Kiro's formal requirements check: a local model writes
+each requirement of a spec as logic, the Z3 solver proves conflicts and
+gaps, and the model words the findings. The concrete goal is to make it
+useful on one real project of an agent system (its name and where its data
+is are in `handover.md`).
+
+## Read first, in this order
+
+1. `handoff_research.md`: where the research stands, what is open, what is
+   waiting for the user. Ten minutes.
+2. `handover.md`: the working rules in full, how the runs are made, and
+   where the data is that is not in git.
+3. `experiments.md`: everything that was tried, one row for each idea.
+   Read its first two sections and section 9 now, and look up any idea in
+   it before you propose that idea.
+
+Do not read `research_log.md` from start to end: it is the archive. Open
+it at the entry that a row of `experiments.md` names.
+
+## What is decided, and what is not
+
+- The tool's code is stable and pushed. Nothing is in progress.
+- Three things wait for the user (section 5 of `handoff_research.md`):
+  whether the step that failed stays out, whether a fourth model is
+  downloaded, and which question comes next. **Do not start any of them on
+  your own.** If the user has not chosen, say what is open and give your
+  recommendation in two or three lines.
+
+## Rules that are not to be broken
+
+1. Every call to a model goes to a local model on the user's GPUs. No
+   outside model in the pipeline.
+2. Download nothing and clone nothing without the user's yes. State the
+   name, the source and the size when you ask.
+3. Commit or push only when the user asks. Commit messages carry no
+   attribution to an AI. Before every push: read `README.md` in full and
+   bring it up to date, run `python .scratch/saved_examples.py` (12 lines
+   that end in "same"), and scan what goes out for names, addresses and
+   keys.
+4. A design change follows the protocol: a new test set (`eval35/` is the
+   next) is written and committed first, with the rule that decides; the
+   design is tried on saved runs and frozen; then it is run on the new
+   set. One try for a fix. A step that misses its rule is taken out of the
+   code and written up as a failed attempt. Say plainly when a rule is not
+   met.
+5. No example from a test set goes into a prompt of the tool.
+6. Every attempt gets a row in `experiments.md` and an entry in
+   `research_log.md`, also one that fails. A new problem gets an entry in
+   `research_issues.md`. README, GUIDE and plan change only when what they
+   hold changes.
+7. Never edit `docs/management/`. Never revert, and never commit, the
+   edits in `speccheck/formalize.py`, `tests/test_vote.py` and
+   `research_log.md` that are in the working tree and in no commit: they
+   are the user's.
+8. Texts and names from the real project of an agent system stay out of
+   this repository; its data is under `.scratch/`.
+9. GPUs: look at the queue and at the machine outside the queue before a
+   run, never touch another person's job, say how long a run will take
+   before you start it, stop the server afterwards, and run from a copy
+   of one commit (a git worktree), not from the folder being edited. The
+   logins are in the project's memory notes; if you do not have them, ask.
+
+## How to report
+
+Short, in everyday words: one real example and the counts ("34 of 72,
+where 23"), no internal labels or step numbers without saying what they
+are. For a trade-off, say what is won and what is lost, each with a
+number. The documents are written the same way: sentences, short numbered
+steps on one real example.
+
+## What you can do without asking
+
+- Read, and score saved runs again without a GPU (`python -m
+  experiments.two_models A.json B.json`, `python -m experiments.evaluate
+  --rescore FILE`).
+- Run the tests (`python -m pytest tests`: 158 pass).
+- Answer questions about the results from the saved files.

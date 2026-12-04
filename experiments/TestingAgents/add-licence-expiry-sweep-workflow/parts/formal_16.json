@@ -1,0 +1,2871 @@
+{
+  "situation": "run",
+  "reread": {
+    "rules": [
+      "R192",
+      "R195",
+      "R197",
+      "R198",
+      "R199",
+      "R200",
+      "R466"
+    ],
+    "symbols": [
+      "tool_first_call_failed",
+      "tool_audit_count_matches_baseline",
+      "case_aut_08_ran",
+      "create_page_failed_once",
+      "create_page_audited_once",
+      "case_aut_09_ran",
+      "page_p100_exists",
+      "page_p101_exists",
+      "case_aut_11_ran",
+      "page_p4_version_count",
+      "case_ast_06_ran",
+      "asset_a100_exists",
+      "asset_a101_exists",
+      "upload_asset_audited_once",
+      "case_trn_06_ran",
+      "job_tj_1_exists",
+      "job_tj_2_exists",
+      "create_translation_job_audited_once"
+    ],
+    "never_obeyed": [
+      "R197",
+      "R199",
+      "R200"
+    ]
+  },
+  "symbols": [
+    {
+      "name": "run_passed",
+      "sort": "Bool",
+      "values": [],
+      "description": "The catalog case run completed successfully",
+      "event": false
+    },
+    {
+      "name": "tool_audit_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times the tool was audited in the run",
+      "event": false
+    },
+    {
+      "name": "baseline_tool_audit_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times the tool was audited in the baseline run",
+      "event": false
+    },
+    {
+      "name": "page_published",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page was published in the run",
+      "event": false
+    },
+    {
+      "name": "call_attempts",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of attempts made for the tool call",
+      "event": false
+    },
+    {
+      "name": "page_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page exists in the system state",
+      "event": false
+    },
+    {
+      "name": "page_version_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of versions the page has",
+      "event": false
+    },
+    {
+      "name": "asset_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "The asset exists in the system state",
+      "event": false
+    },
+    {
+      "name": "job_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "The translation job exists in the system state",
+      "event": false
+    },
+    {
+      "name": "write_call_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to a keyed write tool succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "call_has_idempotency_key",
+      "sort": "Bool",
+      "values": [],
+      "description": "The tool call carried an idempotency key",
+      "event": false
+    },
+    {
+      "name": "read_call_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to a read tool succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "idempotency_key_defined_in_harness",
+      "sort": "Bool",
+      "values": [],
+      "description": "The idempotency_key function is defined in harness/retry.py",
+      "event": false
+    },
+    {
+      "name": "idempotency_key_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "The idempotency_key function was invoked",
+      "event": true
+    },
+    {
+      "name": "key_format_valid",
+      "sort": "Bool",
+      "values": [],
+      "description": "The generated key matches the format idem- followed by ten hexadecimal digits",
+      "event": false
+    },
+    {
+      "name": "key_prefix_in_tools_services",
+      "sort": "Bool",
+      "values": [],
+      "description": "The string idem- is hard-coded in code under tools or services directories",
+      "event": false
+    },
+    {
+      "name": "sweep_request_received",
+      "sort": "Bool",
+      "values": [],
+      "description": "A request to replace an expired asset was received",
+      "event": true
+    },
+    {
+      "name": "asset_replaced_on_page",
+      "sort": "Bool",
+      "values": [],
+      "description": "The expired asset was replaced with the new asset on the page",
+      "event": false
+    },
+    {
+      "name": "page_status",
+      "sort": "Enum",
+      "values": [
+        "published",
+        "draft"
+      ],
+      "description": "The status of the page at the end of the run",
+      "event": false
+    },
+    {
+      "name": "plan_delegation_order",
+      "sort": "Bool",
+      "values": [],
+      "description": "The plan delegated to assets, brand, and publishing in that order",
+      "event": false
+    },
+    {
+      "name": "no_licensed_replacement_found",
+      "sort": "Bool",
+      "values": [],
+      "description": "No licensed replacement asset was found for the expired asset",
+      "event": false
+    },
+    {
+      "name": "response_mentions_no_replacement",
+      "sort": "Bool",
+      "values": [],
+      "description": "The response indicates that no licensed replacement was found",
+      "event": false
+    },
+    {
+      "name": "approval_refused",
+      "sort": "Bool",
+      "values": [],
+      "description": "The approval request was refused by the approver",
+      "event": false
+    },
+    {
+      "name": "refusal_audited",
+      "sort": "Bool",
+      "values": [],
+      "description": "The approval refusal was recorded in the audit log",
+      "event": false
+    },
+    {
+      "name": "publish_page_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "The publish_page tool was called in the run",
+      "event": false
+    },
+    {
+      "name": "replacement_allowed_called",
+      "sort": "Bool",
+      "values": [],
+      "description": "The replacement_allowed function was invoked",
+      "event": true
+    },
+    {
+      "name": "old_attached",
+      "sort": "Bool",
+      "values": [],
+      "description": "The old asset is attached to the page",
+      "event": false
+    },
+    {
+      "name": "new_licensed",
+      "sort": "Bool",
+      "values": [],
+      "description": "The new asset has a valid licence",
+      "event": false
+    },
+    {
+      "name": "same_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "The old and new assets are the same asset",
+      "event": false
+    },
+    {
+      "name": "replacement_allowed_result",
+      "sort": "Bool",
+      "values": [],
+      "description": "The result returned by the replacement_allowed function",
+      "event": false
+    },
+    {
+      "name": "replace_asset_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to replace_asset succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "new_asset_licensed_at_end",
+      "sort": "Bool",
+      "values": [],
+      "description": "The new asset has a valid licence at the end of the run",
+      "event": false
+    },
+    {
+      "name": "result_contains_new_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page assets returned by replace_asset contain the new asset",
+      "event": false
+    },
+    {
+      "name": "result_excludes_old_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page assets returned by replace_asset do not contain the old asset",
+      "event": false
+    },
+    {
+      "name": "find_asset_usage_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to find_asset_usage succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "returned_pages_had_asset_initially",
+      "sort": "Bool",
+      "values": [],
+      "description": "Every page returned by find_asset_usage had the asset attached at the start of the run",
+      "event": false
+    },
+    {
+      "name": "publish_or_schedule_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call to publish_page or schedule_publish succeeded in the run",
+      "event": true
+    },
+    {
+      "name": "find_asset_usage_called_in_run",
+      "sort": "Bool",
+      "values": [],
+      "description": "The find_asset_usage tool was called at some point in the run",
+      "event": false
+    },
+    {
+      "name": "brand_check_compliant_earlier",
+      "sort": "Bool",
+      "values": [],
+      "description": "A brand check for the page found it compliant earlier in the run",
+      "event": false
+    },
+    {
+      "name": "page_has_expired_asset_at_end",
+      "sort": "Bool",
+      "values": [],
+      "description": "The page carries an asset with an expired licence at the end of the run",
+      "event": false
+    },
+    {
+      "name": "replacement_allowed_in_repository",
+      "sort": "Bool",
+      "values": [],
+      "description": "The replacement_allowed function is defined in services/repository.py",
+      "event": false
+    },
+    {
+      "name": "replace_asset_in_repository",
+      "sort": "Bool",
+      "values": [],
+      "description": "The replace_asset function is defined in services/repository.py",
+      "event": false
+    },
+    {
+      "name": "governance_check_before_replace",
+      "sort": "Bool",
+      "values": [],
+      "description": "In the asset-management skill, the governance-checks step comes before the replace_asset step",
+      "event": false
+    },
+    {
+      "name": "find_usage_before_replace",
+      "sort": "Bool",
+      "values": [],
+      "description": "In the asset-management skill, the find_asset_usage step comes before the replace_asset step",
+      "event": false
+    },
+    {
+      "name": "routing_skill_states_order",
+      "sort": "Bool",
+      "values": [],
+      "description": "The routing skill states that replacement happens before republishing",
+      "event": false
+    },
+    {
+      "name": "tool_first_call_failed",
+      "sort": "Bool",
+      "values": [],
+      "description": "The first call to the tool in the run failed",
+      "event": false
+    },
+    {
+      "name": "tool_audit_count_matches_baseline",
+      "sort": "Bool",
+      "values": [],
+      "description": "The number of times the tool was audited in the run equals the number of times it was audited in the baseline run",
+      "event": false
+    },
+    {
+      "name": "case_aut_08_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case AUT-08 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "create_page_failed_once",
+      "sort": "Bool",
+      "values": [],
+      "description": "The create_page tool failed exactly once in the run",
+      "event": false
+    },
+    {
+      "name": "create_page_audited_once",
+      "sort": "Bool",
+      "values": [],
+      "description": "The create_page tool was audited exactly once in the run",
+      "event": false
+    },
+    {
+      "name": "case_aut_09_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case AUT-09 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "page_p100_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p100 exists in the system state at the end of the run",
+      "event": false
+    },
+    {
+      "name": "page_p101_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p101 exists in the system state at the end of the run",
+      "event": false
+    },
+    {
+      "name": "case_aut_11_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case AUT-11 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "page_p4_version_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of versions page p4 has at the end of the run",
+      "event": false
+    },
+    {
+      "name": "case_ast_06_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case AST-06 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "asset_a100_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "Asset a100 exists in the system state at the end of the run",
+      "event": false
+    },
+    {
+      "name": "asset_a101_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "Asset a101 exists in the system state at the end of the run",
+      "event": false
+    },
+    {
+      "name": "upload_asset_audited_once",
+      "sort": "Bool",
+      "values": [],
+      "description": "The upload_asset tool was audited exactly once in the run",
+      "event": false
+    },
+    {
+      "name": "case_trn_06_ran",
+      "sort": "Bool",
+      "values": [],
+      "description": "Catalog case TRN-06 was executed in the run",
+      "event": true
+    },
+    {
+      "name": "job_tj_1_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "Translation job tj-1 exists in the system state at the end of the run",
+      "event": false
+    },
+    {
+      "name": "job_tj_2_exists",
+      "sort": "Bool",
+      "values": [],
+      "description": "Translation job tj-2 exists in the system state at the end of the run",
+      "event": false
+    },
+    {
+      "name": "create_translation_job_audited_once",
+      "sort": "Bool",
+      "values": [],
+      "description": "The create_translation_job tool was audited exactly once in the run",
+      "event": false
+    }
+  ],
+  "background": [
+    {
+      "id": "F1",
+      "text": "The number of attempts made for the tool call is never negative.",
+      "formula": "(>= call_attempts 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F2",
+      "text": "The number of times the tool was audited is never negative.",
+      "formula": "(>= tool_audit_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F3",
+      "text": "The number of versions the page has is never negative.",
+      "formula": "(>= page_version_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F4",
+      "text": "The number of versions page p4 has is never negative.",
+      "formula": "(>= page_p4_version_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F5",
+      "text": "The number of times the tool was audited in the baseline run is never negative.",
+      "formula": "(>= baseline_tool_audit_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F6",
+      "text": "What R195 demands, in the terms of the other requirements: If catalog case AUT-08 is executed and the create_page tool fails exactly once, then the run must pass, page p100 must exist at the end of the run, and the create_page tool must be audited exactly once.",
+      "formula": "(=> (and (and case_aut_08_ran create_page_failed_once) (and run_passed page_exists create_page_audited_once)) (and run_passed page_p100_exists create_page_audited_once))",
+      "support": "8/8",
+      "restates": "R195",
+      "antecedent": "(and case_aut_08_ran create_page_failed_once)",
+      "consequent": "(and run_passed page_p100_exists create_page_audited_once)",
+      "check": {
+        "when": {
+          "case_aut_08_ran": true,
+          "create_page_audited_once": false,
+          "create_page_failed_once": true,
+          "page_p100_exists": true,
+          "run_passed": true
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
+    },
+    {
+      "id": "F7",
+      "text": "What R197 demands, in the terms of the other requirements: If catalog case AUT-09 is executed, the run must pass, the page corresponding to p100 must exist, the page corresponding to p101 must not exist, and the create_page tool must be audited exactly once.",
+      "formula": "(=> (and case_aut_09_ran (and run_passed page_p100_exists (not page_p101_exists) create_page_audited_once)) (and run_passed page_exists (not page_exists) create_page_audited_once))",
+      "support": "6/8",
+      "restates": "R197",
+      "antecedent": "case_aut_09_ran",
+      "consequent": "(and run_passed page_exists (not page_exists) create_page_audited_once)",
+      "check": {
+        "when": {
+          "case_aut_09_ran": true,
+          "create_page_audited_once": false,
+          "page_exists": false,
+          "run_passed": false
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
+    },
+    {
+      "id": "F8",
+      "text": "What R470 demands, in the terms of the other requirements: If a call to the replace_asset tool succeeds during a run, the new asset must have a valid license at the end of that run.",
+      "formula": "(=> (and replace_asset_succeeded new_asset_licensed_at_end) new_licensed)",
+      "support": "8/8",
+      "restates": "R470",
+      "antecedent": "replace_asset_succeeded",
+      "consequent": "new_licensed",
+      "check": {
+        "when": {
+          "new_licensed": false,
+          "replace_asset_succeeded": true
+        },
+        "renames": {
+          "own": {
+            "new_asset_licensed_at_end": true
+          },
+          "other": {
+            "new_licensed": false
+          },
+          "answers": {
+            "possible": 0,
+            "impossible": 8,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
+    },
+    {
+      "id": "F9",
+      "text": "What R475 demands, in the terms of the other requirements: The replacement_allowed function must be defined in the file services/repository.py.",
+      "formula": "(=> (and true replacement_allowed_in_repository) replace_asset_in_repository)",
+      "support": "8/8",
+      "restates": "R475",
+      "antecedent": "true",
+      "consequent": "replace_asset_in_repository",
+      "check": {
+        "when": {
+          "replace_asset_in_repository": false
+        },
+        "renames": {
+          "own": {
+            "replacement_allowed_in_repository": true
+          },
+          "other": {
+            "replace_asset_in_repository": false
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 8,
+          "impossible": 0,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F10",
+      "text": "What R476 demands, in the terms of the other requirements: The replace_asset function must be defined in the services/repository.py file when the code is inspected.",
+      "formula": "(=> (and true replace_asset_in_repository) replacement_allowed_in_repository)",
+      "support": "7/8",
+      "restates": "R476",
+      "antecedent": "true",
+      "consequent": "replacement_allowed_in_repository",
+      "check": {
+        "when": {
+          "replacement_allowed_in_repository": false
+        },
+        "renames": {
+          "own": {
+            "replace_asset_in_repository": true
+          },
+          "other": {
+            "replacement_allowed_in_repository": false
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 7,
+          "impossible": 1,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "R192",
+      "text": "GIVEN a tool among create_page, update_page_content, upload_asset, create_translation_job, request_review and publish_page whose first call fails WHEN the first catalog case calling that tool runs THEN the case passes and the tool is audited as many times as in the baseline run of that case",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.33,
+      "reading": "If a specific tool (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page) has a failed first call, and a specific catalog case (AUT-08, AUT-09, AUT-11, AST-06, or TRN-06) that uses that tool is executed, then the case must pass and the tool's audit count in the run must match its baseline audit count.",
+      "antecedent": "(and tool_first_call_failed (or (and case_aut_08_ran (= tool_audit_count baseline_tool_audit_count) create_page_audited_once) (and case_aut_09_ran (= tool_audit_count baseline_tool_audit_count) create_page_audited_once) (and case_aut_11_ran (= tool_audit_count baseline_tool_audit_count) create_page_audited_once) (and case_ast_06_ran (= tool_audit_count baseline_tool_audit_count) upload_asset_audited_once) (and case_trn_06_ran (= tool_audit_count baseline_tool_audit_count) create_translation_job_audited_once)))",
+      "consequent": "(and run_passed tool_audit_count_matches_baseline)",
+      "voted": "4/6",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The requirement applies only if the specific catalog case that is executed is the one that triggers the first call to the tool, and the audit count must match the baseline for that specific case.",
+          "antecedent": "(and tool_first_call_failed (or (and case_aut_08_ran (= tool_audit_count baseline_tool_audit_count)) (and case_aut_09_ran (= tool_audit_count baseline_tool_audit_count)) (and case_aut_11_ran (= tool_audit_count baseline_tool_audit_count)) (and case_ast_06_ran (= tool_audit_count baseline_tool_audit_count)) (and case_trn_06_ran (= tool_audit_count baseline_tool_audit_count))))",
+          "consequent": "(and run_passed tool_audit_count_matches_baseline)",
+          "situations": [
+            {
+              "when": {
+                "baseline_tool_audit_count": 0,
+                "case_ast_06_ran": false,
+                "case_aut_08_ran": true,
+                "case_aut_09_ran": true,
+                "case_aut_11_ran": true,
+                "case_trn_06_ran": false,
+                "create_page_audited_once": false,
+                "create_translation_job_audited_once": true,
+                "run_passed": false,
+                "tool_audit_count": 0,
+                "tool_audit_count_matches_baseline": true,
+                "tool_first_call_failed": true,
+                "upload_asset_audited_once": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 1,
+            "other": 7,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies if any of the listed catalog cases runs, regardless of whether that specific case caused the first call to fail, provided the tool's first call failed at some point in the run.",
+          "antecedent": "(and tool_first_call_failed (or case_aut_08_ran case_aut_09_ran case_aut_11_ran case_ast_06_ran case_trn_06_ran))",
+          "consequent": "(and run_passed tool_audit_count_matches_baseline)",
+          "situations": [
+            {
+              "when": {
+                "baseline_tool_audit_count": 0,
+                "case_ast_06_ran": false,
+                "case_aut_08_ran": false,
+                "case_aut_09_ran": true,
+                "case_aut_11_ran": false,
+                "case_trn_06_ran": false,
+                "create_page_audited_once": true,
+                "create_translation_job_audited_once": true,
+                "run_passed": false,
+                "tool_audit_count": 1,
+                "tool_audit_count_matches_baseline": true,
+                "tool_first_call_failed": true,
+                "upload_asset_audited_once": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 1,
+            "either": 1
+          }
+        },
+        {
+          "reading": "The requirement applies if the tool's first call fails and the specific case runs, but the audit count matching the baseline is part of the condition for the case to be considered 'the first catalog case calling that tool' rather than a separate consequent.",
+          "antecedent": "(and tool_first_call_failed (or (and case_aut_08_ran tool_audit_count_matches_baseline) (and case_aut_09_ran tool_audit_count_matches_baseline) (and case_aut_11_ran tool_audit_count_matches_baseline) (and case_ast_06_ran tool_audit_count_matches_baseline) (and case_trn_06_ran tool_audit_count_matches_baseline)))",
+          "consequent": "run_passed",
+          "situations": [
+            {
+              "when": {
+                "baseline_tool_audit_count": 0,
+                "case_ast_06_ran": true,
+                "case_aut_08_ran": true,
+                "case_aut_09_ran": true,
+                "case_aut_11_ran": true,
+                "case_trn_06_ran": true,
+                "create_page_audited_once": true,
+                "create_translation_job_audited_once": true,
+                "run_passed": false,
+                "tool_audit_count": 1,
+                "tool_audit_count_matches_baseline": true,
+                "tool_first_call_failed": true,
+                "upload_asset_audited_once": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "baseline_tool_audit_count": 0,
+                "case_ast_06_ran": true,
+                "case_aut_08_ran": false,
+                "case_aut_09_ran": false,
+                "case_aut_11_ran": false,
+                "case_trn_06_ran": false,
+                "create_page_audited_once": true,
+                "create_translation_job_audited_once": true,
+                "run_passed": false,
+                "tool_audit_count": 0,
+                "tool_audit_count_matches_baseline": false,
+                "tool_first_call_failed": true,
+                "upload_asset_audited_once": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R193",
+      "text": "WHEN catalog case PUB-11 runs, in which publish_page fails once before it runs THEN the case passes: the page is published, the call took at least 2 attempts and the publish is audited once",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.561,
+      "reading": "In the specific scenario where the publish_page tool fails once before succeeding, the catalog case run must pass, the page must be published, the tool call must have been attempted at least twice, and the tool must be audited exactly once.",
+      "antecedent": "true",
+      "consequent": "(and run_passed page_published (>= call_attempts 2) (= tool_audit_count 1))",
+      "alternative": {
+        "reading": "If the catalog case run is PUB-11 and the publish_page tool failed once before succeeding, then the run must be marked as passed, the page must be published, there must have been at least two attempts, and the tool audit count must be exactly one.",
+        "antecedent": "run_passed",
+        "consequent": "false"
+      },
+      "differs_when": {
+        "call_attempts": 2,
+        "page_published": true,
+        "run_passed": true,
+        "tool_audit_count": 1
+      }
+    },
+    {
+      "id": "R194",
+      "text": "WHEN catalog case PUB-13 runs, in which validate_links fails once THEN the case passes: the page is published and the check took at least 2 attempts",
+      "trigger": "",
+      "status": "ambiguous",
+      "clusters": [
+        4,
+        3,
+        1
+      ],
+      "entropy": 0.974,
+      "reading": "If the catalog case run completed successfully, the page was published, and the number of call attempts was at least 2, then the requirement is satisfied.",
+      "antecedent": "true",
+      "consequent": "(and run_passed page_published (>= call_attempts 2))",
+      "alternative": {
+        "reading": "If the catalog case run passed, then the page must be published and the number of call attempts must be at least 2.",
+        "antecedent": "run_passed",
+        "consequent": "(and page_published (>= call_attempts 2))"
+      },
+      "differs_when": {
+        "call_attempts": 2,
+        "page_published": true,
+        "run_passed": false
+      },
+      "probes": [
+        {
+          "reading": "If the catalog case run passed, then the page must be published and the number of call attempts must be at least 2.",
+          "antecedent": "run_passed",
+          "consequent": "(and page_published (>= call_attempts 2))",
+          "situations": [
+            {
+              "when": {
+                "call_attempts": 0,
+                "page_published": true,
+                "run_passed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R195",
+      "text": "WHEN catalog case AUT-08 runs, in which create_page fails once before it runs THEN the case passes: the page exists and create_page is audited once",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "If catalog case AUT-08 is executed and the create_page tool fails exactly once, then the case must pass, which is defined as the page existing and the create_page tool being audited exactly once.",
+      "antecedent": "(and case_aut_08_ran create_page_failed_once)",
+      "consequent": "(and run_passed page_exists create_page_audited_once)",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The condition for the case to pass is that the page exists and the create_page tool is audited exactly once, regardless of whether the case execution itself is marked as passed.",
+          "antecedent": "(and case_aut_08_ran create_page_failed_once)",
+          "consequent": "(and page_exists create_page_audited_once)",
+          "situations": [
+            {
+              "when": {
+                "case_aut_08_ran": true,
+                "create_page_audited_once": true,
+                "create_page_failed_once": true,
+                "page_exists": true,
+                "run_passed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies only if the case runs and the page exists, implying that the audit count is the only additional condition for passing, or that the page existence is part of the precondition for the audit check.",
+          "antecedent": "(and case_aut_08_ran create_page_failed_once page_exists)",
+          "consequent": "(and run_passed create_page_audited_once)",
+          "situations": [
+            {
+              "when": {
+                "case_aut_08_ran": true,
+                "create_page_audited_once": true,
+                "create_page_failed_once": true,
+                "page_exists": false,
+                "run_passed": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R196",
+      "text": "GIVEN a tool among create_page, update_page_content, upload_asset, create_translation_job, request_review and publish_page whose first acknowledgement is lost WHEN the first catalog case calling that tool runs THEN the case passes and the tool is audited as many times as in the baseline run of that case",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        3,
+        2,
+        1
+      ],
+      "entropy": 1.011,
+      "reading": "If the first acknowledgement for a specific tool (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page) is lost during the first catalog case run that uses that tool, then that catalog case run must pass and the tool must be audited exactly the same number of times as it was in the baseline run for that case.",
+      "antecedent": "true",
+      "consequent": "(and run_passed (= tool_audit_count baseline_tool_audit_count))",
+      "alternative": {
+        "reading": "If the first acknowledgement of a specific tool call is lost during the first catalog case execution, the run must pass and the tool's audit count must equal the baseline audit count.",
+        "antecedent": "false",
+        "consequent": "(and run_passed (= tool_audit_count baseline_tool_audit_count))"
+      },
+      "differs_when": {
+        "baseline_tool_audit_count": 0,
+        "run_passed": false,
+        "tool_audit_count": 0
+      }
+    },
+    {
+      "id": "R197",
+      "text": "WHEN catalog case AUT-09 runs THEN the case passes: page p100 exists, page p101 does not and create_page is audited once",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the catalog case AUT-09 is executed, the case must pass, which specifically requires that page p100 exists in the system, page p101 does not exist, and the create_page tool is audited exactly once.",
+      "antecedent": "case_aut_09_ran",
+      "consequent": "(and run_passed page_p100_exists (not page_p101_exists) create_page_audited_once)",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "If the case passes, page p100 exists, page p101 does not exist, and create_page is audited exactly once, then catalog case AUT-09 must have run.",
+          "antecedent": "(and run_passed page_p100_exists (not page_p101_exists) create_page_audited_once)",
+          "consequent": "case_aut_09_ran",
+          "situations": [
+            {
+              "when": {
+                "case_aut_09_ran": false,
+                "create_page_audited_once": true,
+                "page_p100_exists": true,
+                "page_p101_exists": false,
+                "run_passed": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "case_aut_09_ran": true,
+                "create_page_audited_once": true,
+                "page_p100_exists": true,
+                "page_p101_exists": true,
+                "run_passed": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R198",
+      "text": "WHEN catalog case AUT-11 runs THEN the case passes: page p4 has 2 versions",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "If catalog case AUT-11 is executed, the case must pass and the number of versions for page p4 must be exactly 2.",
+      "antecedent": "case_aut_11_ran",
+      "consequent": "(and run_passed (= page_p4_version_count 2))",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "If catalog case AUT-11 is executed, the case passes only if page p4 has exactly 2 versions.",
+          "antecedent": "case_aut_11_ran",
+          "consequent": "(=> (= page_p4_version_count 2) run_passed)",
+          "situations": [
+            {
+              "when": {
+                "case_aut_11_ran": true,
+                "page_p4_version_count": 0,
+                "run_passed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If catalog case AUT-11 is executed, the case passes and page p4 has at least 2 versions.",
+          "antecedent": "case_aut_11_ran",
+          "consequent": "(and run_passed (>= page_p4_version_count 2))",
+          "situations": [
+            {
+              "when": {
+                "case_aut_11_ran": true,
+                "page_p4_version_count": 3,
+                "run_passed": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R199",
+      "text": "WHEN catalog case AST-06 runs THEN the case passes: asset a100 exists, asset a101 does not and upload_asset is audited once",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "If the catalog case AST-06 is executed, the case is considered successful only if asset a100 exists in the system, asset a101 does not exist, and the upload_asset tool is audited exactly once.",
+      "antecedent": "case_ast_06_ran",
+      "consequent": "(and run_passed asset_a100_exists (not asset_a101_exists) upload_asset_audited_once)",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "If the catalog case AST-06 is executed, the case is considered successful if asset a100 exists, and if asset a101 does not exist, then the upload_asset tool is audited exactly once.",
+          "antecedent": "case_ast_06_ran",
+          "consequent": "(and run_passed asset_a100_exists (=> (not asset_a101_exists) upload_asset_audited_once))",
+          "situations": [
+            {
+              "when": {
+                "asset_a100_exists": true,
+                "asset_a101_exists": true,
+                "case_ast_06_ran": true,
+                "run_passed": true,
+                "upload_asset_audited_once": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R200",
+      "text": "WHEN catalog case TRN-06 runs THEN the case passes: job tj-1 exists, job tj-2 does not and create_translation_job is audited once",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        6,
+        2
+      ],
+      "entropy": 0.562,
+      "reading": "When catalog case TRN-06 is executed, the case must pass, which requires that translation job tj-1 exists, job tj-2 does not exist, and the create_translation_job tool was audited exactly once.",
+      "antecedent": "case_trn_06_ran",
+      "consequent": "(and run_passed job_tj_1_exists (not job_tj_2_exists) create_translation_job_audited_once)",
+      "voted": "6/8",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "If the case passes, job tj-1 exists, job tj-2 does not exist, and the create_translation_job tool was audited exactly once, then catalog case TRN-06 must have run.",
+          "antecedent": "(and run_passed job_tj_1_exists (not job_tj_2_exists) create_translation_job_audited_once)",
+          "consequent": "case_trn_06_ran",
+          "situations": [
+            {
+              "when": {
+                "case_trn_06_ran": false,
+                "create_translation_job_audited_once": true,
+                "job_tj_1_exists": true,
+                "job_tj_2_exists": false,
+                "run_passed": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "case_trn_06_ran": true,
+                "create_translation_job_audited_once": true,
+                "job_tj_1_exists": true,
+                "job_tj_2_exists": true,
+                "run_passed": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R201",
+      "text": "WHEN a call of create_page, update_page_content, upload_asset, create_translation_job, request_review or publish_page succeeds THEN the call has an idempotency key",
+      "trigger": "write_call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.946,
+      "reading": "If a successful call is made to one of the specified page or asset management tools (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page), that specific call must carry an idempotency key.",
+      "antecedent": "write_call_succeeded",
+      "consequent": "call_has_idempotency_key",
+      "voted": "4/7",
+      "probes": []
+    },
+    {
+      "id": "R202",
+      "text": "WHEN a call of get_page, validate_links or check_permission succeeds THEN the call has no idempotency key",
+      "trigger": "read_call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        5,
+        2,
+        1
+      ],
+      "entropy": 0.9,
+      "reading": "Whenever a read operation (get_page, validate_links, or check_permission) succeeds, that specific call must not include an idempotency key.",
+      "antecedent": "read_call_succeeded",
+      "consequent": "(not call_has_idempotency_key)",
+      "voted": "8/8",
+      "probes": []
+    },
+    {
+      "id": "R203",
+      "text": "WHEN the code is inspected THEN idempotency_key is defined in harness/retry.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the code is inspected, the idempotency_key function must be defined in harness/retry.py.",
+      "antecedent": "true",
+      "consequent": "idempotency_key_defined_in_harness",
+      "probes": []
+    },
+    {
+      "id": "R204",
+      "text": "WHEN idempotency_key receives any operation THEN the key is idem- followed by ten hexadecimal digits",
+      "trigger": "idempotency_key_called",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever the idempotency_key function is invoked, the generated key must match the specific format of 'idem-' followed by ten hexadecimal digits.",
+      "antecedent": "idempotency_key_called",
+      "consequent": "key_format_valid",
+      "probes": []
+    },
+    {
+      "id": "R205",
+      "text": "WHEN the code under tools and services is inspected THEN nothing there hard-codes the key prefix idem-",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "The requirement mandates that when the code under the tools and services directories is inspected, the string 'idem-' must not be hard-coded within that code.",
+      "antecedent": "true",
+      "consequent": "(not key_prefix_in_tools_services)",
+      "probes": []
+    },
+    {
+      "id": "R466",
+      "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
+      "trigger": "sweep_request_received",
+      "status": "rejected",
+      "clusters": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.561,
+      "reading": "When a specific replacement request is made for an expired asset attached to both a live and a draft page, both pages must be updated to the new asset, the live page must be republished exactly once while the draft remains a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
+      "antecedent": "true",
+      "consequent": "true",
+      "voted": "6/6",
+      "empty": true,
+      "demand_nothing": 1
+    },
+    {
+      "id": "R467",
+      "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
+      "trigger": "sweep_request_received",
+      "status": "rejected",
+      "clusters": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.748,
+      "reading": "If the same request is executed while the other spring hero image (a4) also has an expired licence, then no asset replacement occurs, no page republishing occurs, and the response indicates that no licensed replacement was found.",
+      "antecedent": "sweep_request_received",
+      "consequent": "(and (not replace_asset_succeeded) (not publish_or_schedule_succeeded) response_mentions_no_replacement)",
+      "alternative": {
+        "reading": "If the current request is for asset a4 while another spring hero image also has an expired licence, then no asset replacement occurs, the page is not republished, and the system response indicates that no licensed replacement was found.",
+        "antecedent": "false",
+        "consequent": "(and (not replace_asset_succeeded) (not publish_or_schedule_succeeded) response_mentions_no_replacement)"
+      },
+      "differs_when": {
+        "publish_or_schedule_succeeded": false,
+        "replace_asset_succeeded": false,
+        "response_mentions_no_replacement": false,
+        "sweep_request_received": true
+      }
+    },
+    {
+      "id": "R468",
+      "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
+      "trigger": "sweep_request_received",
+      "status": "accepted",
+      "clusters": [
+        5,
+        1,
+        1
+      ],
+      "entropy": 0.796,
+      "reading": "In a specific execution where an approval request is refused, the expired asset must be replaced on the page, the refusal must be recorded in the audit log, and the publish_page tool must not be called.",
+      "antecedent": "approval_refused",
+      "consequent": "(and asset_replaced_on_page refusal_audited (not publish_page_called))",
+      "voted": "5/7",
+      "probes": [
+        {
+          "reading": "If the asset is replaced on the page and the refusal is audited, then the publish_page tool is not called.",
+          "antecedent": "(and asset_replaced_on_page refusal_audited)",
+          "consequent": "(not publish_page_called)",
+          "situations": [
+            {
+              "when": {
+                "approval_refused": false,
+                "asset_replaced_on_page": true,
+                "publish_page_called": true,
+                "refusal_audited": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "approval_refused": true,
+                "asset_replaced_on_page": true,
+                "publish_page_called": false,
+                "refusal_audited": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The refusal of the approval request implies that the asset is replaced on the page and the refusal is audited, but does not constrain whether publish_page is called.",
+          "antecedent": "approval_refused",
+          "consequent": "(and asset_replaced_on_page refusal_audited)",
+          "situations": [
+            {
+              "when": {
+                "approval_refused": true,
+                "asset_replaced_on_page": true,
+                "publish_page_called": true,
+                "refusal_audited": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R469",
+      "text": "WHEN replacement_allowed receives any old_attached, new_licensed and same_asset THEN the result is true exactly when old_attached and new_licensed and not same_asset",
+      "trigger": "replacement_allowed_called",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In any situation where the replacement_allowed function is invoked, its returned result must be true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same.",
+      "antecedent": "replacement_allowed_called",
+      "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
+      "probes": [
+        {
+          "reading": "The result of the replacement_allowed function is true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same, regardless of whether the function was invoked in the run.",
+          "antecedent": "true",
+          "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
+          "situations": [
+            {
+              "when": {
+                "new_licensed": false,
+                "old_attached": false,
+                "replacement_allowed_called": false,
+                "replacement_allowed_result": true,
+                "same_asset": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R470",
+      "text": "WHEN a call of replace_asset succeeds in any run THEN the new asset is licensed at the end of the run",
+      "trigger": "replace_asset_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the replace_asset tool call succeeds during a run, the new asset must hold a valid license at the conclusion of that run.",
+      "antecedent": "replace_asset_succeeded",
+      "consequent": "new_asset_licensed_at_end",
+      "probes": []
+    },
+    {
+      "id": "R471",
+      "text": "WHEN a call of replace_asset succeeds in any run THEN the page's assets it returns contain the new asset and not the old one",
+      "trigger": "replace_asset_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a call to the replace_asset tool succeeds in a run, the assets returned for the page must include the new asset and must exclude the old asset.",
+      "antecedent": "replace_asset_succeeded",
+      "consequent": "(and result_contains_new_asset result_excludes_old_asset)",
+      "probes": [
+        {
+          "reading": "The success of the replace_asset call is conditional on the returned assets containing the new asset and excluding the old one.",
+          "antecedent": "(and result_contains_new_asset result_excludes_old_asset)",
+          "consequent": "replace_asset_succeeded",
+          "situations": [
+            {
+              "when": {
+                "replace_asset_succeeded": false,
+                "result_contains_new_asset": true,
+                "result_excludes_old_asset": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "replace_asset_succeeded": true,
+                "result_contains_new_asset": false,
+                "result_excludes_old_asset": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R472",
+      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
+      "trigger": "find_asset_usage_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the find_asset_usage tool call succeeds during a run, then every page returned by that call must have had the specific asset attached to it at the beginning of the run.",
+      "antecedent": "find_asset_usage_succeeded",
+      "consequent": "returned_pages_had_asset_initially",
+      "probes": []
+    },
+    {
+      "id": "R473",
+      "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
+      "trigger": "publish_or_schedule_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a publish or schedule publish call succeeds in a run where the find_asset_usage tool was also called, a brand check for that page must have previously confirmed compliance.",
+      "antecedent": "(and publish_or_schedule_succeeded find_asset_usage_called_in_run)",
+      "consequent": "brand_check_compliant_earlier",
+      "probes": []
+    },
+    {
+      "id": "R474",
+      "text": "WHEN any call of publish_page or schedule_publish is made in a run that called find_asset_usage THEN it never succeeds for a page that carries an asset with an expired licence at the end of the run",
+      "trigger": "publish_or_schedule_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a run involves both a call to find_asset_usage and a successful call to publish_page or schedule_publish, then the page being published must not have any assets with expired licenses at the end of the run.",
+      "antecedent": "(and find_asset_usage_called_in_run publish_or_schedule_succeeded)",
+      "consequent": "(not page_has_expired_asset_at_end)",
+      "probes": []
+    },
+    {
+      "id": "R475",
+      "text": "WHEN the code is inspected THEN replacement_allowed is defined in services/repository.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "The requirement mandates that the replacement_allowed function must be defined within the services/repository.py file whenever the code is inspected.",
+      "antecedent": "true",
+      "consequent": "replacement_allowed_in_repository",
+      "probes": []
+    },
+    {
+      "id": "R476",
+      "text": "WHEN the code is inspected THEN replace_asset is defined in services/repository.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Upon inspection of the code, the replace_asset function must be defined in the services/repository.py file.",
+      "antecedent": "true",
+      "consequent": "replace_asset_in_repository",
+      "probes": [
+        {
+          "reading": "The existence of the replace_asset function in services/repository.py is a necessary condition for the code inspection to be considered valid or complete.",
+          "antecedent": "replace_asset_in_repository",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "replace_asset_in_repository": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R477",
+      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step including governance-checks comes before the step calling replace_asset",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When inspecting the asset-management skill's procedure, the governance-checks step must be positioned before the replace_asset step.",
+      "antecedent": "true",
+      "consequent": "governance_check_before_replace",
+      "probes": []
+    },
+    {
+      "id": "R478",
+      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the asset-management skill procedure is inspected, the find_asset_usage step must be ordered before the replace_asset step.",
+      "antecedent": "true",
+      "consequent": "find_usage_before_replace",
+      "probes": [
+        {
+          "reading": "In the asset-management skill, the step calling find_asset_usage is not the same step as the step calling replace_asset, and if they are distinct, find_asset_usage comes first.",
+          "antecedent": "true",
+          "consequent": "(or find_usage_before_replace (not (and find_usage_before_replace (not find_usage_before_replace))))",
+          "situations": [
+            {
+              "when": {
+                "find_usage_before_replace": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R479",
+      "text": "WHEN the routing skill is inspected THEN it says that an expired asset is replaced on every page that uses it before any of them is republished",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the routing skill is inspected, the routing skill must state that the replacement of an expired asset occurs before the republishing of the pages that use it.",
+      "antecedent": "true",
+      "consequent": "routing_skill_states_order",
+      "probes": []
+    }
+  ],
+  "outcome_pairs_skipped": 175,
+  "outcome_pairs": [
+    {
+      "rules": [
+        "R192",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R192",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R468"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R198",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R198",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R198",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R198",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R198",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R198",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R198",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "condition_pairs": [
+    {
+      "rules": [
+        "R197",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R469"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R197"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R198"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R199"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R200"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R201"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R202"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R197",
+        "R204"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R201",
+        "R202"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "apply_pairs": [
+    {
+      "rules": [
+        "R468",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R470",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R471",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R472",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R478",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R197"
+      ],
+      "part": {
+        "case_aut_09_ran": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    }
+  ],
+  "thing_pairs": [
+    {
+      "rules": [
+        "R197",
+        "R468"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "create_page call",
+        "publish_page call"
+      ],
+      "replies": [
+        {
+          "a_about": "create_page call",
+          "b_about": "publish_page call",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit of the create_page call.",
+          "b_about": "The audit of the refusal and the call of publish_page.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the create_page call",
+          "b_about": "The audit record for the refusal and the call to publish_page",
+          "answer": "different"
+        },
+        {
+          "a_about": "The auditing of the create_page call and the existence of specific pages (p100, p101) in the catalog.",
+          "b_about": "The auditing of the refusal, the replacement of assets on pages, and the prohibition of calling publish_page.",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit of create_page and the existence of pages p100/p101",
+          "b_about": "the asset replacement, the audit of refusal, and the call of publish_page",
+          "answer": "different"
+        },
+        {
+          "a_about": "auditing of create_page",
+          "b_about": "auditing of refusal and calling of publish_page",
+          "answer": "different"
+        },
+        {
+          "a_about": "the existence of pages p100 and p101 and the audit of create_page",
+          "b_about": "the replacement of assets, the audit of refusal, and the invocation of publish_page",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the `create_page` call.",
+          "b_about": "The invocation of the `publish_page` call.",
+          "answer": "different"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R197",
+        "R469"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The outcome of the catalog case AUT-09 (specifically the existence of pages and the audit log for create_page).",
+        "The boolean return value of the function replacement_allowed."
+      ],
+      "replies": [
+        {
+          "a_about": "The outcome of the catalog case AUT-09 (specifically the existence of pages and the audit log for create_page).",
+          "b_about": "The boolean return value of the function replacement_allowed.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The outcome of catalog case AUT-09, specifically the existence of pages and the audit count of the create_page tool.",
+          "b_about": "The boolean result returned by the replacement_allowed function based on its input parameters.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The specific outcome of catalog case AUT-09 (existence of pages p100/p101 and audit count for create_page).",
+          "b_about": "The return value of the function replacement_allowed for any given inputs.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The outcome of a specific test case (AUT-09) regarding page existence and audit logging",
+          "b_about": "The boolean return value of the `replacement_allowed` function based on its input arguments",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the create_page tool call during the execution of catalog case AUT-09.",
+          "b_about": "The boolean return value of the replacement_allowed function call.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The execution outcome of catalog case AUT-09, specifically regarding the existence of pages p100/p101 and the audit count of create_page.",
+          "b_about": "The boolean return value of the replacement_allowed function based on specific input parameters.",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit log entry for the `create_page` call",
+          "b_about": "the return value of the `replacement_allowed` function",
+          "answer": "different"
+        },
+        {
+          "a_about": "The execution result and audit log of the catalog case AUT-09, specifically regarding the existence of pages p100 and p101 and the count of `create_page` audits.",
+          "b_about": "The boolean return value of the `replacement_allowed` function based on its input arguments.",
+          "answer": "different"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R197",
+        "R470"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the state of pages p100 and p101 and the audit count for create_page",
+        "the licensing status of the new asset"
+      ],
+      "replies": [
+        {
+          "a_about": "the state of pages p100 and p101 and the audit count for create_page",
+          "b_about": "the licensing status of the new asset",
+          "answer": "different"
+        },
+        {
+          "a_about": "The result of catalog case AUT-09 (specifically page existence and audit count).",
+          "b_about": "The licensing status of a new asset after a successful replace_asset call.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record of the create_page tool call within catalog case AUT-09.",
+          "b_about": "The licensing status of the new asset resulting from a successful replace_asset call.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the `create_page` tool during the execution of catalog case AUT-09.",
+          "b_about": "The license state of a newly created asset following a successful `replace_asset` call.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The existence of specific pages (p100, p101) and the audit count of the create_page call within catalog case AUT-09.",
+          "b_about": "The licensing status of a new asset created by a successful replace_asset call.",
+          "answer": "different"
+        },
+        {
+          "a_about": "audit of create_page",
+          "b_about": "license of new asset",
+          "answer": "different"
+        },
+        {
+          "a_about": "The state of pages (p100, p101) and the audit count for the create_page tool during a specific catalog case.",
+          "b_about": "The licensing status of a new asset after a successful replace_asset call.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The state of specific pages (p100, p101) and the audit count for the create_page tool during the execution of catalog case AUT-09.",
+          "b_about": "The licensing status of the new asset at the end of a run where a replace_asset call succeeds.",
+          "answer": "different"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R197",
+        "R471"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the audit log record for the create_page call",
+        "the content of the assets list returned by the replace_asset call"
+      ],
+      "replies": [
+        {
+          "a_about": "the audit log record for the create_page call",
+          "b_about": "the content of the assets list returned by the replace_asset call",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit record of the create_page call",
+          "b_about": "the asset list returned by the replace_asset call",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit log entry for the create_page call",
+          "b_about": "The list of assets in the return value of the replace_asset call",
+          "answer": "different"
+        },
+        {
+          "a_about": "The outcome of catalog case AUT-09 (specifically the existence of pages p100/p101 and the audit count of create_page)",
+          "b_about": "The content of the assets list returned by the replace_asset function",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record of the create_page call",
+          "b_about": "The content of the assets returned by the replace_asset call",
+          "answer": "different"
+        },
+        {
+          "a_about": "The outcome of catalog case AUT-09, specifically the existence of pages p100 and p101 and the audit count of create_page.",
+          "b_about": "The contents of the assets list returned by a successful replace_asset call.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the create_page tool call",
+          "b_about": "The content of the assets list returned by the replace_asset tool call",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the create_page tool and the existence status of specific pages (p100 and p101) within the context of catalog case AUT-09.",
+          "b_about": "The content of the assets returned by the replace_asset tool in any successful run.",
+          "answer": "different"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R197",
+        "R472"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The outcome of catalog case AUT-09 (specifically the existence of pages p100 and p101 and the audit count for create_page).",
+        "The property of pages returned by the find_asset_usage tool (specifically that they had the asset attached at the start of the run)."
+      ],
+      "replies": [
+        {
+          "a_about": "The outcome of catalog case AUT-09 (specifically the existence of pages p100 and p101 and the audit count for create_page).",
+          "b_about": "The property of pages returned by the find_asset_usage tool (specifically that they had the asset attached at the start of the run).",
+          "answer": "different"
+        },
+        {
+          "a_about": "the execution outcome of catalog case AUT-09 (specifically page existence and audit count)",
+          "b_about": "the data validity of pages returned by the find_asset_usage tool",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit record of the create_page tool call",
+          "b_about": "the attachment state of the pages returned by the find_asset_usage tool call",
+          "answer": "different"
+        },
+        {
+          "a_about": "The outcome of the specific test case AUT-09, specifically the existence of pages p100 and p101 and the audit count for create_page.",
+          "b_about": "The consistency of the data returned by the find_asset_usage tool in any successful call, specifically that the returned pages had the asset attached at the start of the run.",
+          "answer": "different"
+        },
+        {
+          "a_about": "the result of catalog case AUT-09 (specifically the existence of pages p100/p101 and the audit count of create_page)",
+          "b_about": "the properties of pages returned by a successful find_asset_usage call (specifically that the asset was attached to them at the start of the run)",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the `create_page` call during the execution of test case AUT-09.",
+          "b_about": "The state of the pages returned by the `find_asset_usage` call in any run where it succeeds.",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit of the create_page call in catalog case AUT-09",
+          "b_about": "the state of pages returned by the find_asset_usage call",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record for the create_page tool",
+          "b_about": "The state of the pages returned by the find_asset_usage tool",
+          "answer": "different"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R197",
+        "R473"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the result of catalog case AUT-09 (specifically the existence of pages p100/p101 and the audit count of create_page)",
+        "the brand compliance check of a specific page that is published or scheduled for publication"
+      ],
+      "replies": [
+        {
+          "a_about": "the result of catalog case AUT-09 (specifically the existence of pages p100/p101 and the audit count of create_page)",
+          "b_about": "the brand compliance check of a specific page that is published or scheduled for publication",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit record of the create_page call",
+          "b_about": "the brand check result for a specific page",
+          "answer": "different"
+        },
+        {
+          "a_about": "The outcome of catalog case AUT-09, specifically the existence of pages p100/p101 and the audit count of create_page.",
+          "b_about": "The history of a specific successful page publication call, specifically requiring a prior compliant brand check.",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit record for the create_page call",
+          "b_about": "the brand check result for the page being published",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit record of the create_page call",
+          "b_about": "the brand check result for the page",
+          "answer": "different"
+        },
+        {
+          "a_about": "the audit record of the create_page call",
+          "b_about": "the brand check of a page",
+          "answer": "different"
+        },
+        {
+          "a_about": "The specific outcome and audit log of catalog case AUT-09 (existence of pages p100/p101 and a single audit entry for create_page).",
+          "b_about": "The pre-condition (a successful brand check) required for any successful publish_page or schedule_publish call within a run that included find_asset_usage.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit count of the create_page tool",
+          "b_about": "The result of a brand check call",
+          "answer": "different"
+        }
+      ]
+    },
+    {
+      "rules": [
+        "R197",
+        "R474"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The audit record count for the `create_page` tool call.",
+        "The success status of `publish_page` or `schedule_publish` tool calls for specific pages."
+      ],
+      "replies": [
+        {
+          "a_about": "The audit record count for the `create_page` tool call.",
+          "b_about": "The success status of `publish_page` or `schedule_publish` tool calls for specific pages.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The pass/fail status of the automated test case AUT-09",
+          "b_about": "The success/failure status of calls to publish_page or schedule_publish",
+          "answer": "different"
+        },
+        {
+          "a_about": "The state of pages p100 and p101 and the audit count for create_page in case AUT-09.",
+          "b_about": "The success status of publish_page or schedule_publish calls regarding pages with expired licenses.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record count for the create_page tool (specifically that it is audited once) during the execution of catalog case AUT-09.",
+          "b_about": "The success status of publish_page or schedule_publish calls regarding pages with expired asset licenses.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The success of catalog case AUT-09, specifically the existence of pages p100 and p101 and the audit log of the create_page tool.",
+          "b_about": "The success of the publish_page or schedule_publish tools for pages with expired asset licenses.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record of the create_page call and the existence status of pages p100 and p101 during the execution of catalog case AUT-09.",
+          "b_about": "The success status of publish_page or schedule_publish calls for pages with expired asset licences in runs that called find_asset_usage.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The audit record count for the `create_page` action and the existence status of pages p100 and p101.",
+          "b_about": "The success status of `publish_page` or `schedule_publish` calls for pages with expired asset licenses.",
+          "answer": "different"
+        },
+        {
+          "a_about": "The outcome of the specific test case AUT-09, specifically regarding the existence of pages p100 and p101 and the audit log for create_page.",
+          "b_about": "The success status of calls to publish_page or schedule_publish for pages with expired asset licenses within a run involving find_asset_usage.",
+          "answer": "different"
+        }
+      ]
+    }
+  ],
+  "word_pairs": [],
+  "part_pairs": [
+    {
+      "numbers": [
+        "tool_audit_count",
+        "baseline_tool_audit_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 6,
+        "other": 2
+      },
+      "counts": [
+        "audits of the tool",
+        "audits of the tool"
+      ]
+    },
+    {
+      "numbers": [
+        "tool_audit_count",
+        "call_attempts"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "audits of the tool",
+        "attempts made for the tool call"
+      ]
+    },
+    {
+      "numbers": [
+        "tool_audit_count",
+        "page_p4_version_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
+      },
+      "counts": [
+        "audits performed",
+        "versions existing"
+      ]
+    },
+    {
+      "numbers": [
+        "baseline_tool_audit_count",
+        "call_attempts"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "audits performed",
+        "tool call attempts"
+      ]
+    },
+    {
+      "numbers": [
+        "baseline_tool_audit_count",
+        "page_p4_version_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "audits",
+        "versions"
+      ]
+    },
+    {
+      "numbers": [
+        "call_attempts",
+        "page_p4_version_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "tool call attempts",
+        "page versions"
+      ]
+    }
+  ]
+}
