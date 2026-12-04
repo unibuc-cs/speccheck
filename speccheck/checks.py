@@ -652,12 +652,12 @@ class _Screen:
         return solver
 
     def _situation(self, group, more) -> list:
-        # more  formulas that hold besides the conditions of the group (a number at an end of its range)
+        # more  formulas that hold besides the conditions of the group
         return [self.condition[id(rule)] for rule in group] + [formula.translate(self.ctx) for formula in more]
 
-    def may_clash(self, group, more=()) -> bool:
+    def may_clash(self, group) -> bool:
         """True when the group's situation can happen and the rules cannot all be obeyed in it."""
-        conditions = self._situation(group, more)
+        conditions = self._situation(group, ())
         return self.allowed.check(*conditions) == z3.sat and self.obeyed.check(*conditions) == z3.unsat
 
     def forbidden(self, group, more=()) -> bool:
