@@ -1020,8 +1020,10 @@ cannot be built, for four reasons.
   contradiction was found and then marked doubtful by one wrong answer of
   the model ("the two rules speak of two different things"). The page
   tells a tester that two runs give two reports.
-- **Still open.** Each of these is one run. And a clone weighs 1.7 GB,
-  nearly all of it the saved runs of our experiments.
+- **Still open.** Each of these is one run.
+- **One more thing a stranger meets first.** A clone weighed 1.7 GB, nearly
+  all of it the raw runs of our experiments. They are out of the repository
+  now, and only their tables are in it.
 
 ---
 

@@ -5,7 +5,8 @@ a small rebuild of Kiro's formal requirements check: a local model writes
 each requirement of a spec as logic, the Z3 solver proves conflicts and
 gaps, and the model words the findings. The concrete goal is to make it
 useful on one real project of an agent system (its name and where its data
-is are in `handover.md`).
+is are in `handover.md`). The three hand-over notes are in `docs/handover/`;
+every other file is named from the root of the repository.
 
 ## Read first, in this order
 

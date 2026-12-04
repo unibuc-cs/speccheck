@@ -2,12 +2,14 @@
 
 Written on 2026-12-03 and brought up to date on 2026-12-04, to start a new
 working session from. It holds only what a session needs at its start;
-everything else has a file of its own (section 2).
+everything else has a file of its own (section 2). The three hand-over
+notes are in `docs/handover/`; every other file is named from the root of
+the repository.
 
 ## 1. State
 
-- GitHub (`unibuc-cs/spelcheck`) has everything, this file too (pushed on
-  2026-12-04).
+- GitHub (`unibuc-cs/spelcheck`) has everything but the raw runs of the
+  experiments (pushed on 2026-12-04; section 6).
 - New on 2026-12-04: the newest check of the real project is in the
   repository, in `experiments/TestingAgents/` (T74). Until then its texts
   were kept out; the user asked for them to be in.
@@ -15,7 +17,9 @@ everything else has a file of its own (section 2).
   project who tries the tool. Every command of it was run from a fresh
   clone, and the four changes of the real project were checked from
   scratch by its command; that run is what the folder holds now (T75).
-  These commits are local until the user asks for a push.
+- The same day, on the user's word: the repository got the MIT licence
+  (`LICENSE`), these notes moved to `docs/handover/`, and the raw runs of
+  the experiments went out of the repository (section 6).
 - The twelve commits before that (`4dd7145` to `8784832`): two other main
   models (E44, E45) and one design step that was tried and taken out
   (step 60: T73, E46). The tool does what it did at `3baffdb`: since then
@@ -137,6 +141,13 @@ been read.
 
 ## 6. Where the data of the real project is, and what is not in git
 
+- **Not in git since 2026-12-04: the raw runs of the experiments**,
+  `experiments/results/*.json` (245 files, 1.3 GB). They made a clone 1.7
+  GB. They are on the machine where the work is done, ignored by git, and
+  nowhere else, so they need a copy of their own. Those made until that day
+  are also in the history, at commit `1ab9d3a`. The tables
+  (`experiments/results/*.md`) stay in git. Scoring saved runs again, which
+  is how a clean-up is checked, reads the local files.
 - **In git since 2026-12-04, the newest check of the four changes of the
   real project**: `experiments/TestingAgents/`. For each change: the rules
   (`merged.md`), the documents sent to the model and what came back

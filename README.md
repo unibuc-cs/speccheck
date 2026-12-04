@@ -344,13 +344,21 @@ what to look for in each of its files.
 | `specs/` | the three small specs the prompts were developed on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
 | `tests/` | 158 tests of everything that needs no LLM |
 | `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
-| `experiments/results/` | every experiment: the raw data (`.json`) and its tables (`.md`) |
+| `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 1.3 GB) are kept out of the repository since 2026-12-04; those made until then are in its history, at commit `1ab9d3a` |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
 | `experiments/two_models.py` | puts two saved results on the same set into one table: two models, or the code before a step and with it |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
 | `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, and the script that puts its reports into one table |
 | `experiments/TestingAgents/` | the newest check of the four changes of that project: for each change its rules in one text, the documents it was checked in, the model's answers and the report. Its README says where the rules come from and how the documents hang together |
-| `handover.md`, `handoff_research.md`, `handoff_prompt.md` | notes for whoever takes the work over: where it stands, what is open, the working rules |
+| `docs/handover/` | three notes for whoever takes the work over: where it stands, what is open, the working rules |
 | `experiments/stability.py`, `fact_threshold.py` | the earlier experiments |
 | `experiments/examples/` | saved runs referred to above and in research_log.md |
 | `docs/management/` | a paper and a slide deck about the project, with their LaTeX sources, the evidence files behind their numbers, two snapshots of the source they describe, and the packaged editions (`speccheck-management-*.zip`, about 60 MB each). Start with its own README |
+
+## Licence
+
+speccheck is under the MIT licence ([LICENSE](LICENSE)). Two folders hold
+texts of other projects, which stay under their own terms:
+`experiments/sets/real1` to `real5` are changes from the OpenSpec repository
+(`LICENSE-OpenSpec` in each folder), and `experiments/TestingAgents/` holds
+the specs of TestingTheAgents.

@@ -7867,6 +7867,14 @@ saved example of the same spec has the contradiction without that mark.
 **What a clone weighs.** About 300 MB to download and 1.7 GB on disk; 1.3
 GB of it is `experiments/results/`, the saved runs of the experiments.
 
+**After it, the same day, on the user's word.** The raw runs
+(`experiments/results/*.json`, 245 files) are no longer in the repository:
+git ignores them, and they stay on the machine where the work is done.
+Their tables (`.md`) stay in the repository, and the runs made until this
+day are in its history, at commit `1ab9d3a`. The page for testers clones
+without the history (`git clone --depth 1`). The repository got the MIT
+licence, and the three hand-over notes moved to `docs/handover/`.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

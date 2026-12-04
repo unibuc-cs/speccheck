@@ -2,7 +2,8 @@
 
 Written on 2026-12-03. Quick, and only about the research: what is
 measured, what is open, what to read. How to run things, the working rules
-in full and where the data is are in `handover.md`.
+in full and where the data is are in `handover.md`, next to this note.
+Every other file is named from the root of the repository.
 
 ## 1. The tool and the method, in short
 
