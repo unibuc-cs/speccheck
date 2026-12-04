@@ -12,13 +12,14 @@ Each document has one job, and a fact is told in one of them:
 
 | File | Its job |
 |---|---|
-| [README.md](README.md) | what the tool is, one worked example with real output, how to run it, how to read a report |
+| [README.md](README.md) | what the tool is, one worked example with real output, how to read a report |
 | [GUIDE.md](GUIDE.md) | how it works: every mechanism once, from an example, in small steps |
 | `plan.md` (this file) | where we are, what is next, the exact rule behind each decision, the data formats |
 | [experiments.md](experiments.md) | everything that was tried, one row for each idea: what came of it, whether it stayed, the known limits |
 | [research.md](research.md) | for a paper: the test sets, and one row for each experiment |
 | [research_issues.md](research_issues.md) | every problem we ran into, in plain words, each with a real example |
-| [commands.md](commands.md) | the commands on one page |
+| [QUICKSTART.md](QUICKSTART.md) | for somebody who tries the tool: install, two examples without a GPU, what the model server must offer, the commands for one's own specs |
+| [commands.md](commands.md) | every command on one page, also those of our own work |
 | [research_log.md](research_log.md) | the archive: every experiment in detail, and the plan of each step as it was written. Not needed to understand the project |
 
 ---

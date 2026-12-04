@@ -1520,8 +1520,9 @@ Then the documents:
 
 | File | What it gives you | When to read it |
 |---|---|---|
-| [README.md](README.md) | what the tool is, a worked example with real output, how to run it, how to read a report | when you want to use it |
-| [commands.md](commands.md) | the commands on one page | when you run it |
+| [README.md](README.md) | what the tool is, a worked example with real output, how to read a report | when you want to use it |
+| [QUICKSTART.md](QUICKSTART.md) | from a clone to a report on your own specs | when you try it for the first time |
+| [commands.md](commands.md) | every command on one page | when you run it |
 | [plan.md](plan.md) | what is next; section 5 has the exact rule behind each decision, section 6 every JSON field | while you read the code |
 | [experiments.md](experiments.md) | everything that was tried, one row for each idea: what came of it, whether it stayed, what would have to be different before trying it again; the known limits | before you change the tool, so that a failed idea is not tried twice |
 | [research.md](research.md) | the test sets, and one row for each experiment | when you write about the results |

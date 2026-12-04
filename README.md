@@ -1,7 +1,9 @@
 # speccheck: a minimal Kiro-style requirements checker
 
-**New here? Read [GUIDE.md](GUIDE.md) first.** It explains the same ideas one
-at a time, each from an example, with diagrams.
+**Want to run it? [QUICKSTART.md](QUICKSTART.md)** goes from a clone to a
+report on your own specs. **Want to understand it? Read
+[GUIDE.md](GUIDE.md) first.** It explains the same ideas one at a time, each
+from an example, with diagrams.
 
 speccheck reads a requirements document written in plain language and reports
 what is wrong with it: requirements that contradict each other (*conflicts*),
@@ -81,8 +83,9 @@ What was tried to get there, what failed, and what the tool cannot do is in
 
 | Read | For |
 |---|---|
+| [QUICKSTART.md](QUICKSTART.md) | to try it: install, see it work without a GPU, connect a model, check your own specs |
 | [GUIDE.md](GUIDE.md) | how it works: every mechanism once, from an example, in small steps. Start here if you are new |
-| [commands.md](commands.md) | the commands on one page: set up, start the model, check a spec or a change, run an evaluation, run it on TestingTheAgents |
+| [commands.md](commands.md) | every command on one page, also those of our own work: the model on our cluster, the other options, the evaluations, the real project |
 | [experiments.md](experiments.md) | everything that was tried, one row for each idea: what came of it, whether it stayed, the known limits. Look here before you change the tool |
 | [plan.md](plan.md) | what is next, the exact rule behind each decision, the data formats |
 | [research.md](research.md), [research_issues.md](research_issues.md) | for a paper or a talk: the test sets and the experiments; the problems in plain words |
@@ -301,34 +304,13 @@ of [experiments.md](experiments.md).
 
 ## Run it
 
-```
-uv sync          # on a "hardlink" error: set UV_LINK_MODE=copy and retry
-```
-
-Then, inside the project's `.venv`. Without a GPU, on a formal model that is
-saved in the repository: the solver only, so the report has the proven
-facts, without wording and without scenarios.
-
-```
-python -m speccheck specs/order/requirements.md --formal specs/order/formal.json --out out
-python -m speccheck --change specs/auth_change/openspec/changes/admin-never-locked --formal specs/auth_change/formal.json --out out
-python -m pytest tests
-```
-
-With the model, on any OpenAI-compatible server:
-
-```
-export OPENAI_API_KEY=<the key of your server>
-python -m speccheck path/to/your_spec.md --base-url http://localhost:18200/v1
-python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1
-```
-
-[commands.md](commands.md) has every other command: starting the model on
-the cluster, the options for specs about the runs of an agent
-(`--whole-run`, `--examples`, `--against`), the cheaper way to check a
-change (`--incremental`), several symbol sets, the second model, the LLM
-review of the text (`--review`, off by default), the evaluations, and the
-real project.
+[QUICKSTART.md](QUICKSTART.md) has the way from a clone to a report: the
+install, two examples that need no GPU, what a model server must offer, the
+commands for your own specs, and how long a check takes.
+[commands.md](commands.md) has every other command: the model on our
+cluster, the cheaper way to check a change (`--incremental`), several
+symbol sets, the second model, the LLM review of the text (`--review`, off
+by default), the evaluations, and the real project.
 
 The output is written next to the spec, or into `--out`:
 
@@ -340,13 +322,6 @@ The output is written next to the spec, or into `--out`:
 | `merged.md` | only with `--change`: the specs with the change applied, every scenario labelled. What the change removes is still in it, under the labels X1, X2, ...; the checks leave it out. The output goes into the change's folder |
 | `new.md`, `openspec/.speccheck/base.json` | only with `--change --incremental`: the new scenarios of the change, which is all that is formalized for it; and the saved formal model of the specs that exist |
 | `parts/merged_01.md`, `parts/formal_01.json`, ... | only for a project that is checked in parts: the document and the formal model of each part. To run the solver again on them: `--formal out/parts/formal_*.json` |
-
-A 5-rule spec takes under a minute, and about a minute with 3 symbol sets. A
-spec of 100 requirements took about 10 minutes; the read step has room for
-about 140 requirements (`READ_MAX_TOKENS` in `formalize.py`). A change to a
-project of 465 scenarios, checked in 33 parts, took about 40 minutes on two
-GPUs.
-When you are done, cancel the server job: it holds the account's two GPUs.
 
 ## Files
 

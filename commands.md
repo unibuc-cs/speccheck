@@ -1,23 +1,24 @@
 # speccheck: the commands on one page
 
-Every command is run from the project folder, inside its `.venv`. How to
-read a report is in [README.md](README.md).
+New here? [QUICKSTART.md](QUICKSTART.md) goes from a clone to a first
+report. This page has every command, also those of our own work: the model
+on our cluster, the other options, the evaluations, the real project.
+
+Every command is run from the project folder. Put `uv run` before `python`,
+or activate the project's `.venv` once.
 
 ## 1. Set up (once)
 
-```
-uv sync                      # on a "hardlink" error: set UV_LINK_MODE=copy and retry
-python -m pytest tests       # 158 tests, no LLM
-```
+QUICKSTART.md, step 1.
 
 ## 2. Try it without a GPU
 
 The solver alone, on a formal model that is saved in the repository. The
 report has the proven findings, without wording and without scenarios.
+QUICKSTART.md, step 2, has the two smallest examples. Three more, of specs
+about the runs of an agent:
 
 ```
-python -m speccheck specs/order/requirements.md --formal specs/order/formal.json --out out
-python -m speccheck --change specs/auth_change/openspec/changes/admin-never-locked --formal specs/auth_change/formal.json --out out
 python -m speccheck --change experiments/sets/eval20/parcels_cross/openspec/changes/add-express-shipping --examples "^Example:" --formal experiments/examples/parcels_cross/formal.json --out out     # a spec about the runs of an agent, with examples
 python -m speccheck --change experiments/sets/eval22/hotel_chain/openspec/changes/add-late-arrivals --examples "^Example:" --formal experiments/examples/hotel_chain/formal.json --out out     # a contradiction that is a chain of three rules
 python -m speccheck --change experiments/sets/eval33/mint_sum/openspec/changes/add-assayed-batches --examples "^Example:" --formal experiments/examples/mint_sum/formal.json --out out     # numbers that do not fit
@@ -25,7 +26,8 @@ python -m speccheck --change experiments/sets/eval33/mint_sum/openspec/changes/a
 
 ## 3. Start the model
 
-Any OpenAI-compatible server will do. Ours is vLLM with Qwen3.8-27B-FP8.
+What a server must offer, and the `vllm serve` command that we use, is in
+QUICKSTART.md, step 3. On our own machines it is started by two scripts.
 
 **On the cluster, through the queue** (2 GPUs, port 18200):
 
@@ -58,7 +60,7 @@ In PowerShell the last line is `$env:OPENAI_API_KEY = "<the key>"`.
 
 ```
 python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1
-python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --symbol-sets 3     # each finding says with how many of 3 symbol sets it was found
+python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --symbol-sets 3     # each finding says with how many of 3 symbol sets it was found (about a minute for 5 rules)
 python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --out some/folder   # the default is the folder of the spec
 ```
 
@@ -88,11 +90,7 @@ python -m speccheck --change path/to/openspec/changes/<name> --base-url http://l
 python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1 --whole-run --against "billing-*"
 ```
 
-| Option | What it does |
-|---|---|
-| `--whole-run` | a situation is a whole run, in which several things happen: two rules that react to two different calls can clash, and that conflict is not marked doubtful |
-| `--examples PATTERN` | a scenario whose text (its name and the lines below it) matches this regular expression is one concrete case, not a rule; a conflict in a situation that says more than one of its examples does is marked doubtful |
-| `--against PATTERN` | check the change only against the spec files whose name matches, besides the files it touches |
+What the three options mean is in QUICKSTART.md, step 4.
 
 **A large project.** When the specs have more than 100 scenarios, the change
 is checked in parts, without an option: one document for each spec file that
