@@ -32,12 +32,15 @@ class LLM:
         # timeout: the read step of a long document may write some 15,000
         # tokens, which on a busy server can take longer than the client's
         # default of 10 minutes; the client would then send the request again.
-        self.client = OpenAI(base_url=base_url, api_key=os.environ.get("OPENAI_API_KEY", "none"),
-                             timeout=1800)
         # The hosted API offers a hundred models, and each request costs money.
         self.hosted = "api.openai.com" in base_url
         if self.hosted and not model:
             raise SystemExit("give --model: the hosted API of OpenAI offers many models")
+        # max_retries: the hosted API allows a number of requests a minute, and
+        # the tool sends its prompts in bursts. A request that is turned away
+        # for that waits and is sent again, more often than the client's 2.
+        self.client = OpenAI(base_url=base_url, api_key=os.environ.get("OPENAI_API_KEY", "none"),
+                             timeout=1800, max_retries=10 if self.hosted else 2)
         # If no model name is given, use the (first) model the server offers.
         self.model = model or self.client.models.list().data[0].id
         # The parameters this server has refused so far (see REFUSABLE).
