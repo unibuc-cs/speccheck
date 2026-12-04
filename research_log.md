@@ -7878,6 +7878,64 @@ a new hash. The hashes named in this file and in the other documents are
 the new ones; `docs/handover/commits_2026-12-04.txt` has the old one next
 to the new one.
 
+## T76 — A hosted model of OpenAI as a second way to connect (2026-12-05)
+
+**Question.** Somebody who tries the tool may have no GPU. Can the tool run
+on a hosted model of OpenAI, with the local model left exactly as it is?
+
+**What was done.**
+
+1. **The key.** The user put a key into a file `.env`. Git had the file
+   staged. It was taken out of the index, and `.env` is in `.gitignore`. No
+   commit ever held it.
+2. **One file changed, `speccheck/llm.py`.** The request is the one that
+   vLLM gets. For the address `api.openai.com` three things are added: a
+   model must be named (`--model`), the model is asked not to think
+   (`reasoning_effort: none`, as our server is started with thinking off),
+   and a request that is turned away for its rate is sent again up to 10
+   times.
+3. **What a hosted model refuses.** OpenAI's newer models refuse parts of
+   the request, each model its own: the limit under the name `max_tokens`,
+   a temperature other than the default, several answers to one request
+   (`n`). The refusal names the part (`code: unsupported_parameter` or
+   `unsupported_value`, and `param`). `LLM._send` then leaves that part out
+   for the rest of the connection: the limit goes under the name
+   `max_completion_tokens`, the temperature is left to the model, and for
+   `n` answers it sends `n` requests together. Any other error is raised as
+   before. vLLM's errors carry other codes, so nothing changes for a local
+   server.
+4. **Tests**, `tests/test_llm.py` (4 new ones, 162 in all): against a
+   stand-in server on the same machine that answers in OpenAI's words. One
+   of them holds the request to a local server to the six fields it always
+   had.
+
+**The check with a model.** One session of 4 minutes on the two GPUs of the
+queue, with Qwen, from a fresh clone at `269c8ed`. The second line goes
+through `.scratch/like_openai.py`, a stand-in that refuses the three parts
+as OpenAI does and passes every other request on to our own server.
+
+| The order spec, five rules | Seconds | Requests | Found |
+|---|---|---|---|
+| the local way, as before | 52 | several answers to each | R2 against R3; R1 against R5, doubtful; the gap; 1 scenario |
+| through the stand-in | 72 | 3 refused, then 164 of one answer each | the same two conflicts and the same gap; 2 scenarios |
+
+All five rules were accepted both ways. Behind the stand-in all 8
+translations of every rule agreed (for R3 the local way, 7 and 1). Behind
+the stand-in the model also answered every step at its own temperature,
+the first step too, which the tool otherwise asks at 0.
+
+**Not done.** No request reached a model of OpenAI: the key was answered
+with `expired_secret_key`. So four things are not known: which of the three
+parts `gpt-6-luna` refuses, whether it takes "do not think" together with a
+limit, how many requests a minute the key allows, and what the model finds.
+The model's name is from OpenAI's own pages of that day (GPT-6 Luna,
+`gpt-6-luna`, "our most efficient model for focused, high-volume tasks").
+There is no 6.2 Luna.
+
+**The rule about local models.** Every experiment still runs on the local
+model. A run on a hosted model sends the text of a spec out and is billed
+to the key, so it is made when the user asks for one.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

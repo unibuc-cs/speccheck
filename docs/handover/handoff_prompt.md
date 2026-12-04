@@ -32,8 +32,11 @@ it at the entry that a row of `experiments.md` names.
 
 ## Rules that are not to be broken
 
-1. Every call to a model goes to a local model on the user's GPUs. No
-   outside model in the pipeline.
+1. Every call to a model goes to a local model on the user's GPUs. The one
+   exception, since 2026-12-05: a run on a hosted model of OpenAI
+   (QUICKSTART.md, step 3), and only when the user asks for it, because it
+   sends the text of a spec out and is billed to the user's key. Never
+   print, copy or commit the key (`.env`).
 2. Download nothing and clone nothing without the user's yes. State the
    name, the source and the size when you ask.
 3. Commit or push only when the user asks. Commit messages carry no
@@ -78,5 +81,5 @@ steps on one real example.
 - Read, and score saved runs again without a GPU (`python -m
   experiments.two_models A.json B.json`, `python -m experiments.evaluate
   --rescore FILE`).
-- Run the tests (`python -m pytest tests`: 158 pass).
+- Run the tests (`python -m pytest tests`: 162 pass).
 - Answer questions about the results from the saved files.

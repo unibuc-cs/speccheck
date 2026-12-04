@@ -136,7 +136,7 @@ them into `experiments/results/`.
 | E45 | the four sets of E44: a third main model, `openai/gpt-oss-120b`, does every step with nothing changed for it; next to the runs of E44 | 300 runs | with doubtful conflicts set aside: planted conflicts found 90 of 162 (23 of the 54 in all 3 runs), where 147 and 29; with the doubtful ones counted 130, where 153 and 53; versions that should give no conflict, with one, 2 of 72; planted gaps 36 of 36; planted unclear rules 17 of 36. Its first step follows the prompt as Qwen's does. It lists a state said with WHEN as an event, so 40 planted conflicts are found and set aside; and 10 of 72 runs of `eval33/` stop, because a scenario with two demands comes back as two rules |
 | E46 | `eval34/`, held-out: the words of a labelled rule are taken from the document, and a rule whose translations use names that are not listed is read again (T73); the code before and the frozen code, with Qwen, with the second model and with the third | 6 x 144 runs | with doubtful conflicts set aside: with the second model planted conflicts found 23 of 72 before and 34 of 72 after, where the rule asked for 15 more; planted gaps 14 and 21 of 24; runs of a clean version with a conflict 0 and 1 of 24. With Qwen 64 and 67 of 72, and no rule is read again either way; with the third model 38 of 72 both times. The rule is not met, and the step is taken out |
 
-The trials (T1 to T75; there is no T34) were run between these experiments,
+The trials (T1 to T76; there is no T34) were run between these experiments,
 on data that had been seen. experiments.md names the trials behind each
 idea, and research_log.md has them in order, with the bugs that changed
 results before they were fixed (L1 to L10).

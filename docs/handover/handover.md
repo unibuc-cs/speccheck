@@ -46,7 +46,17 @@ the repository.
   (its code is in commit `3b76024`; `experiments.md` 1.16 and 2.14;
   `research_log.md`, E46). For Qwen it changed nothing, and for the third
   model neither (38 of 72 before the step and with it).
-- 158 tests pass, and the 12 saved examples give the same findings offline
+- New on 2026-12-05: the tool can also run on a hosted model of OpenAI
+  (`--base-url https://api.openai.com/v1 --model gpt-6-luna`, the key in
+  `.env`, which git ignores; QUICKSTART.md, step 3; `research_log.md`,
+  T76). It was tried with our own model behind a stand-in that refuses
+  requests as OpenAI does (`.scratch/like_openai.py`). **It has not run
+  against OpenAI itself: the key in `.env` was expired.** When a key
+  works: `uv run --env-file .env python .scratch/with_cost.py
+  specs/order/requirements.md --base-url https://api.openai.com/v1 --model
+  gpt-6-luna --out out/order_openai` also prints what the run was billed
+  for. Then bring QUICKSTART.md, experiments.md 1.17 and T76 up to date.
+- 162 tests pass, and the 12 saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
 - Nothing is left uncommitted.
 
@@ -59,7 +69,7 @@ the repository.
 | `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem (47 entries) |
-| `research_log.md` | the archive: every experiment and trial (up to E46 and T75), the list of steps, the plan of each step from 44 on |
+| `research_log.md` | the archive: every experiment and trial (up to E46 and T76), the list of steps, the plan of each step from 44 on |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
@@ -113,7 +123,10 @@ been read.
 
 ## 5. Working rules
 
-- Every LLM call goes to the local model.
+- Every LLM call of an experiment goes to the local model. Since 2026-12-05
+  the tool can also reach a hosted model of OpenAI (QUICKSTART.md, step 3;
+  the user's key is in `.env`, which git ignores). Such a run sends the text
+  of a spec out and costs money: make one only when the user asks for it.
 - A new set is committed before a design change, with the rule that decides
   whether the change stays. No example from a test set goes into a prompt.
 - The protocol: the set, the frozen design, the run on the new set, the

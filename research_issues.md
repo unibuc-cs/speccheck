@@ -1026,6 +1026,30 @@ cannot be built, for four reasons.
   papers. They are now on a ref of their own in the same repository, which
   a clone does not fetch.
 
+### 48. A tester without a GPU
+
+- **The problem.** The tool was built on one model on our own GPUs.
+  Somebody who tries it may have none, and a hosted model does not take the
+  request that our server takes.
+- **Example.** The tool asks for eight answers to one request, at a
+  temperature of 0.7, with a limit named `max_tokens`. OpenAI's newer
+  models refuse each of the three, one model this and another that:
+  "Unsupported parameter: 'max_tokens' is not supported with this model."
+- **What we did.** The tool sends the request it always sent. When a server
+  refuses a part of it and names the part, the tool leaves that part out
+  from then on: the limit goes under its newer name, the temperature is
+  left to the model, and eight answers are asked for by eight requests. A
+  hosted model is also asked not to think, as our server is set
+  (`speccheck/llm.py`).
+- **The result.** With our own model behind a server that refuses the
+  three parts as OpenAI does, the order spec gave the same two
+  contradictions and the same gap as the local way (T76). The request to
+  our own server did not change, and a test holds it.
+- **Still open.** No run with a model of OpenAI yet: the key that we had
+  was expired. And a result with another model tests that model too: two
+  other models found 29 and 90 of 162 planted contradictions where Qwen
+  finds 147 (entries 44 and 45).
+
 ---
 
 ## I. Not solved

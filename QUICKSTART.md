@@ -17,7 +17,7 @@ uv sync
 uv run python -m pytest tests -q
 ```
 
-The last command must end with `158 passed`. The tests need no model.
+The last command must end with `162 passed`. The tests need no model.
 
 If `uv sync` stops with a "hardlink" error on Windows, set
 `UV_LINK_MODE=copy` and run it again.
@@ -109,12 +109,40 @@ wording. The report says a little more than that of step 2: it has a
 scenario, which needs the model, and it marks the second conflict, R1
 against R5, as doubtful (README.md, "A worked example").
 
+**Without a GPU: a hosted model of OpenAI.** Write your key into a file
+named `.env` in the folder of the clone. Git ignores that file.
+
+```
+OPENAI_API_KEY=sk-...
+```
+
+Then give the address of OpenAI and the name of a model:
+
+```
+uv run --env-file .env python -m speccheck specs/order/requirements.md --base-url https://api.openai.com/v1 --model gpt-6-luna --out out/order_openai
+```
+
+Four things to know before you do:
+
+- The text of the spec goes to OpenAI, and the run is billed to your key.
+- A hosted model refuses some settings that our server takes: a temperature
+  that the tool chooses, several answers to one request. The tool then goes
+  on without that setting. It asks the model not to think, as our server is
+  set.
+- Give `--env-file .env` only with this address: the key in the file goes
+  to whatever server `--base-url` names.
+- Every number in this repository was measured with Qwen, none with a
+  hosted model. This way was tried with our own model behind a server that
+  refuses requests as OpenAI does, and gave the same two conflicts and the
+  same gap for this spec. It has not yet run against OpenAI itself.
+
 **Another server or another model.** The tool needs the OpenAI chat API
 with two things: an answer that is held to a JSON schema (`response_format`
-of type `json_schema`), and several answers to one request (`n`). We ran it
-on vLLM only. Two other models were tried with nothing changed for them,
-and found far fewer of the planted contradictions (29 and 90 of 162, where
-Qwen finds 147). So a test with another model tests that model as well.
+of type `json_schema`), and several answers to one request (`n`). Our
+experiments ran on vLLM only. Two other models were tried with nothing
+changed for them, and found far fewer of the planted contradictions (29 and
+90 of 162, where Qwen finds 147). So a test with another model tests that
+model as well.
 
 ## 4. Check your own specs
 

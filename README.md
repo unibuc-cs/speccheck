@@ -330,7 +330,7 @@ what to look for in each of its files.
 
 | File | What it does |
 |---|---|
-| `speccheck/llm.py` | the one place that calls the model (answers forced into a JSON schema) |
+| `speccheck/llm.py` | the one place that calls the model, on a local server or at OpenAI (answers forced into a JSON schema) |
 | `speccheck/logic.py` | symbols to Z3 variables, formula parsing, solver questions |
 | `speccheck/formalize.py` | stage 1: read, sample, cluster, vote, facts, links; several symbol sets; adding new rules to a saved formal model |
 | `speccheck/probe.py` | stage 1, step 6: questions about concrete situations, about the outcomes of two rules, about the conditions of two rules that clash, whether what one rule demands makes another apply, whether two rules that clash speak of the same thing, whether they clash as they are written, and whether one count is a part of another |
@@ -342,7 +342,7 @@ what to look for in each of its files.
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch`, `experiments/slurm/serve_third.sbatch` | start the vLLM servers on the cluster: the main model, the second model, and the third model of one experiment |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third), started directly on a machine with free GPUs, without the queue |
 | `specs/` | the three small specs the prompts were developed on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
-| `tests/` | 158 tests of everything that needs no LLM |
+| `tests/` | 162 tests of everything that needs no LLM |
 | `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 1.3 GB) are on no branch, so a clone does not fetch them: `bash experiments/large_files.sh load` does |
 | `experiments/large_files.sh` | fetches the files that are too large for the history, or saves new ones: the raw runs, and the zip files of `docs/management/`. They are on GitHub on a ref of their own, `refs/data/large-files` |

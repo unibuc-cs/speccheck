@@ -1293,6 +1293,14 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
   port 18201), after Qwen's, and the experiments add its answers to saved runs.
   In experiment E44 it did every step in Qwen's place, with a window of
   16,384 tokens (`MAX_MODEL_LEN`).
+- **Or a hosted model of OpenAI:** `--base-url https://api.openai.com/v1
+  --model NAME`, with the key in `.env` (QUICKSTART.md, step 3). The request
+  is the same. A hosted model refuses parts of it, each model its own
+  (`max_tokens`, a temperature of our choice, `n`); the refusal names the
+  part, and `llm.LLM._send` leaves it out from then on. The model is asked
+  not to think, as our server is set. No experiment ran this way: such a run
+  sends the text of the spec out and is billed to the key, so it is made
+  only when the user asks for it.
 - **2 GPUs:** the account's limit, for all its jobs together: a second job
   waits with `QOSGrpGRES` (seen 2026-11-22). `--data-parallel-size 2` gives
   two replicas behind one address, so the Python code needs no load balancing.

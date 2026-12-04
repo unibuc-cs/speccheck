@@ -56,6 +56,9 @@ export OPENAI_API_KEY=<content of ~/speccheck/api_key>                 # api_key
 
 In PowerShell the last line is `$env:OPENAI_API_KEY = "<the key>"`.
 
+**Without a GPU:** a hosted model of OpenAI, with the key in `.env`
+(QUICKSTART.md, step 3).
+
 ## 4. Check a spec
 
 ```
