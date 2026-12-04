@@ -259,7 +259,7 @@ situations (its SHALL / THEN part).
 
 SMT-LIB uses prefix notation: (and a b), (or a b), (not a), (=> a b), \
 (= x y), (< x 5), (>= x 0), (+ x y), true, false. A lone symbol needs no \
-parentheses. Compare an Enum symbol with one of its values like this: \ 
+parentheses. Compare an Enum symbol with one of its values like this: \
 (= state closed).
 
 Put the whole condition in the antecedent: the consequent states only what \
