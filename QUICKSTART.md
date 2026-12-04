@@ -19,6 +19,10 @@ uv run python -m pytest tests -q
 
 The last command must end with `158 passed`. The tests need no model.
 
+The clone is about 300 MB to download and 1.7 GB on disk. Nearly all of it
+is `experiments/results/`, the saved runs of our experiments, which a test
+does not need.
+
 If `uv sync` stops with a "hardlink" error on Windows, set
 `UV_LINK_MODE=copy` and run it again.
 
@@ -68,8 +72,8 @@ obeyed`, for an administrator with five failed logins.
 **A real project.** [experiments/TestingAgents/](experiments/TestingAgents/)
 holds the check of the four changes of
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents), a
-project with 33 spec files: the reports, and what the model answered. Its
-README says what was found and what was not.
+project with 33 spec files: the reports as the model worded them, and what
+the model answered. Its README says what was found and what was not.
 
 ## 3. Connect a model
 
@@ -104,7 +108,10 @@ export OPENAI_API_KEY=<the key of your server>        # PowerShell: $env:OPENAI_
 uv run python -m speccheck specs/order/requirements.md --base-url http://localhost:18200/v1 --out out/order_model
 ```
 
-This takes under a minute and gives the report of step 2 with its wording.
+This takes about a minute and gives the findings of step 2 with their
+wording. The report says a little more than that of step 2: it has a
+scenario, which needs the model, and it marks the second conflict, R1
+against R5, as doubtful (README.md, "A worked example").
 
 **Another server or another model.** The tool needs the OpenAI chat API
 with two things: an answer that is held to a JSON schema (`response_format`
@@ -147,10 +154,14 @@ git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
 uv run python -m speccheck --change ../TestingTheAgents/trace-eval/openspec/changes/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-*" --base-url http://localhost:18200/v1 --out out/bulk
 ```
 
-**How long it takes.** A spec of 5 rules: under a minute. A spec of 100
-requirements: about 10 minutes. The change above: about 40 minutes on two
-GPUs. A project with more than 100 scenarios does not fit into one request,
-so its change is checked in parts, one document for each spec file, and the
+What this command gave us is in `experiments/TestingAgents/`, so you can
+set your report next to ours.
+
+**How long it takes.** A spec of 5 rules: about a minute. A change to a
+small project about an agent, 9 rules: under five minutes. A spec of 100
+requirements: about 10 minutes. The change above: 43 minutes on two GPUs.
+A project with more than 100 scenarios does not fit into one request, so
+its change is checked in parts, one document for each spec file, and the
 report says in how many of them a finding came up. One spec file may have
 about 140 requirements (`READ_MAX_TOKENS` in `speccheck/formalize.py`).
 
@@ -168,7 +179,7 @@ The title of a finding says how far to trust it:
 | no remark | proven from the rules alone. Wrong only if a rule was written as the wrong formula |
 | `if the assumed facts hold` | proven with a fact that the model added, such as "access cannot be both granted and denied". The report quotes the fact: judge it |
 | `doubtful: ...` | proven, but probably not real. The report says why |
-| `found in 17 of 24 parts` | for a project in parts: in how many documents it came up. The higher, the better |
+| `found in 18 of 24 parts` | for a project in parts: in how many documents it came up. The higher, the better |
 | `Not checked` | the requirement could not be written as a formula, so nothing was looked for |
 
 The full table, with real titles, is in README.md ("How sure is a

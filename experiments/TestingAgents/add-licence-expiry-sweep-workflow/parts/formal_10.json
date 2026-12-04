@@ -2,7 +2,8 @@
   "situation": "run",
   "reread": {
     "rules": [
-      "R119"
+      "R119",
+      "R466"
     ],
     "symbols": [
       "page_review_unchanged",
@@ -158,28 +159,28 @@
       "event": false
     },
     {
-      "name": "rollback_page_in_repository",
+      "name": "rollback_page_in_repository_service",
       "sort": "Bool",
       "values": [],
       "description": "The function rollback_page is defined in services/repository.py",
       "event": false
     },
     {
-      "name": "governance_before_rollback",
+      "name": "governance_check_before_rollback",
       "sort": "Bool",
       "values": [],
       "description": "In the rollback skill, the governance-checks step precedes the rollback_page call",
       "event": false
     },
     {
-      "name": "versions_before_restore",
+      "name": "versions_step_before_restore",
       "sort": "Bool",
       "values": [],
       "description": "In the rollback skill, the versions step precedes the restore step",
       "event": false
     },
     {
-      "name": "restore_before_link_validation",
+      "name": "restore_step_before_link_validation",
       "sort": "Bool",
       "values": [],
       "description": "In the rollback skill, the restore step precedes the link-validation step",
@@ -193,6 +194,13 @@
       "event": false
     },
     {
+      "name": "page_p16_has_asset_a3",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p16 contains asset a3 at the end of the run",
+      "event": false
+    },
+    {
       "name": "page_p20_has_asset_a4",
       "sort": "Bool",
       "values": [],
@@ -200,17 +208,30 @@
       "event": false
     },
     {
-      "name": "page_p16_republished",
+      "name": "page_p20_has_asset_a3",
       "sort": "Bool",
       "values": [],
-      "description": "Page p16 was republished in the run",
+      "description": "Page p20 contains asset a3 at the end of the run",
       "event": false
     },
     {
-      "name": "page_p20_is_draft",
-      "sort": "Bool",
-      "values": [],
-      "description": "Page p20 has status draft at the end of the run",
+      "name": "page_p16_status",
+      "sort": "Enum",
+      "values": [
+        "published",
+        "draft"
+      ],
+      "description": "The status of page p16 at the end of the run",
+      "event": false
+    },
+    {
+      "name": "page_p20_status",
+      "sort": "Enum",
+      "values": [
+        "page_p20_status_published",
+        "page_p20_status_draft"
+      ],
+      "description": "The status of page p20 at the end of the run",
       "event": false
     },
     {
@@ -252,7 +273,7 @@
       "name": "refusal_audited",
       "sort": "Bool",
       "values": [],
-      "description": "The refusal was recorded in the audit log",
+      "description": "The refusal of the approval was recorded in the audit log",
       "event": false
     },
     {
@@ -298,31 +319,31 @@
       "event": false
     },
     {
-      "name": "result_contains_new_asset",
+      "name": "result_assets_contain_new",
       "sort": "Bool",
       "values": [],
-      "description": "The result of replace_asset contains the new asset",
+      "description": "The assets list in the replace_asset result contains the new asset",
       "event": false
     },
     {
-      "name": "result_excludes_old_asset",
+      "name": "result_assets_contain_old",
       "sort": "Bool",
       "values": [],
-      "description": "The result of replace_asset does not contain the old asset",
+      "description": "The assets list in the replace_asset result contains the old asset",
       "event": false
     },
     {
       "name": "all_returned_pages_had_asset",
       "sort": "Bool",
       "values": [],
-      "description": "Every page returned by find_asset_usage had the asset attached at the start",
+      "description": "Every page returned by find_asset_usage had the asset attached at the start of the run",
       "event": false
     },
     {
       "name": "brand_check_compliant_before_publish",
       "sort": "Bool",
       "values": [],
-      "description": "A brand check found the page compliant before it was published",
+      "description": "A brand check found the page compliant earlier in the run before publication",
       "event": false
     },
     {
@@ -333,31 +354,31 @@
       "event": false
     },
     {
-      "name": "replacement_allowed_in_repository",
+      "name": "replacement_allowed_in_repository_service",
       "sort": "Bool",
       "values": [],
       "description": "The function replacement_allowed is defined in services/repository.py",
       "event": false
     },
     {
-      "name": "replace_asset_in_repository",
+      "name": "replace_asset_in_repository_service",
       "sort": "Bool",
       "values": [],
       "description": "The function replace_asset is defined in services/repository.py",
       "event": false
     },
     {
-      "name": "governance_before_replace",
+      "name": "governance_check_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "In the asset-management skill, governance-checks precedes replace_asset",
+      "description": "In the asset-management skill, the governance-checks step precedes the replace_asset call",
       "event": false
     },
     {
       "name": "find_usage_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "In the asset-management skill, find_asset_usage precedes replace_asset",
+      "description": "In the asset-management skill, the find_asset_usage call precedes the replace_asset call",
       "event": false
     },
     {
@@ -371,21 +392,42 @@
       "name": "page_review_unchanged",
       "sort": "Bool",
       "values": [],
-      "description": "The page's review status at the end of the run is the same as at the start of the run",
+      "description": "The review status of the page at the end of the run is identical to its review status at the start of the run",
       "event": false
     },
     {
       "name": "approve_review_called_after_rollback",
       "sort": "Bool",
       "values": [],
-      "description": "The function approve_review was called to approve the page after the rollback_page call succeeded in the run",
+      "description": "The approve_review function was called to approve the page after the rollback_page call succeeded in the run",
       "event": true
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "What R117 demands, in the terms of the other requirements: When catalog case MNT-02 is executed, the number of versions of page p5 must be 3 and the response must indicate that the link is broken.",
+      "text": "What R115 demands, in the terms of the other requirements: If catalog case MNT-01 is executed, the page must have 4 versions in total at the end of the run.",
+      "formula": "(=> (and case_mnt_01_runs (and page_p5_current_body_is_v2 (= page_p5_version_count 4))) (= page_p5_version_count 4))",
+      "support": "5/8",
+      "restates": "R115",
+      "antecedent": "case_mnt_01_runs",
+      "consequent": "(= page_p5_version_count 4)",
+      "check": {
+        "when": {
+          "case_mnt_01_runs": true,
+          "page_p5_version_count": 5
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
+    },
+    {
+      "id": "F2",
+      "text": "What R117 demands, in the terms of the other requirements: If catalog case MNT-02 is executed, the number of versions of page p5 must be 3 and the response must indicate that a link is broken.",
       "formula": "(=> (and case_mnt_02_runs (and (= page_p5_version_count 3) response_says_request_failed)) (and (= page_p5_version_count 3) response_says_link_broken))",
       "support": "8/8",
       "restates": "R117",
@@ -406,24 +448,24 @@
       }
     },
     {
-      "id": "F2",
-      "text": "What R122 demands, in the terms of the other requirements: If the rollback skill procedure is inspected, the versions step must precede the restore step.",
-      "formula": "(=> (and rollback_skill_inspected restore_before_link_validation) versions_before_restore)",
+      "id": "F3",
+      "text": "What R120 demands, in the terms of the other requirements: Whenever the rollback skill procedure is inspected, the governance-checks step must precede the step that calls rollback_page.",
+      "formula": "(=> (and rollback_skill_inspected governance_check_before_rollback) governance_check_before_replace)",
       "support": "6/8",
-      "restates": "R122",
+      "restates": "R120",
       "antecedent": "rollback_skill_inspected",
-      "consequent": "versions_before_restore",
+      "consequent": "governance_check_before_replace",
       "check": {
         "when": {
-          "rollback_skill_inspected": true,
-          "versions_before_restore": false
+          "governance_check_before_replace": false,
+          "rollback_skill_inspected": true
         },
         "renames": {
           "own": {
-            "restore_before_link_validation": true
+            "governance_check_before_rollback": true
           },
           "other": {
-            "versions_before_restore": false
+            "governance_check_before_replace": false
           },
           "answers": {
             "possible": 8,
@@ -440,8 +482,42 @@
       }
     },
     {
-      "id": "F3",
-      "text": "What R470 demands, in the terms of the other requirements: If the replace_asset call succeeds during a run, the new asset must be licensed at the end of that run.",
+      "id": "F4",
+      "text": "What R122 demands, in the terms of the other requirements: If the rollback skill procedure is inspected, the versions step must precede the restore step.",
+      "formula": "(=> (and rollback_skill_inspected restore_step_before_link_validation) versions_step_before_restore)",
+      "support": "6/8",
+      "restates": "R122",
+      "antecedent": "rollback_skill_inspected",
+      "consequent": "versions_step_before_restore",
+      "check": {
+        "when": {
+          "rollback_skill_inspected": true,
+          "versions_step_before_restore": false
+        },
+        "renames": {
+          "own": {
+            "restore_step_before_link_validation": true
+          },
+          "other": {
+            "versions_step_before_restore": false
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 8,
+          "impossible": 0,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F5",
+      "text": "What R470 demands, in the terms of the other requirements: Whenever a call to replace_asset is successful during a run, the new asset must be licensed at the conclusion of that run.",
       "formula": "(=> (and replace_asset_succeeded new_asset_licensed_at_end) new_licensed)",
       "support": "8/8",
       "restates": "R470",
@@ -474,10 +550,32 @@
       }
     },
     {
-      "id": "F4",
-      "text": "What R472 demands, in the terms of the other requirements: If a call to find_asset_usage succeeds, then the asset must have been attached to the page at the start of the run.",
+      "id": "F6",
+      "text": "What R471 demands, in the terms of the other requirements: If the replace_asset operation succeeds, the page must contain the new licensed asset and must not contain the old asset.",
+      "formula": "(=> (and replace_asset_succeeded (and result_assets_contain_new (not result_assets_contain_old))) (and new_asset_licensed_at_end (not old_attached)))",
+      "support": "6/8",
+      "restates": "R471",
+      "antecedent": "replace_asset_succeeded",
+      "consequent": "(and new_asset_licensed_at_end (not old_attached))",
+      "check": {
+        "when": {
+          "new_asset_licensed_at_end": false,
+          "old_attached": false,
+          "replace_asset_succeeded": true
+        },
+        "answers": {
+          "possible": 7,
+          "impossible": 1,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F7",
+      "text": "What R472 demands, in the terms of the other requirements: In any run where the find_asset_usage call succeeds, the asset must have been attached to every page that the call returns.",
       "formula": "(=> (and find_asset_usage_succeeded all_returned_pages_had_asset) old_attached)",
-      "support": "5/8",
+      "support": "6/8",
       "restates": "R472",
       "antecedent": "find_asset_usage_succeeded",
       "consequent": "old_attached",
@@ -508,24 +606,24 @@
       }
     },
     {
-      "id": "F5",
-      "text": "What R475 demands, in the terms of the other requirements: If the code inspection event occurs, then the replace_asset function must be defined in services/repository.py.",
-      "formula": "(=> (and code_inspected replacement_allowed_in_repository) replace_asset_in_repository)",
-      "support": "5/8",
+      "id": "F8",
+      "text": "What R475 demands, in the terms of the other requirements: If the code was inspected during the run, the function replacement_allowed must be defined in the services/repository.py file.",
+      "formula": "(=> (and code_inspected replacement_allowed_in_repository_service) replace_asset_in_repository_service)",
+      "support": "8/8",
       "restates": "R475",
       "antecedent": "code_inspected",
-      "consequent": "replace_asset_in_repository",
+      "consequent": "replace_asset_in_repository_service",
       "check": {
         "when": {
           "code_inspected": true,
-          "replace_asset_in_repository": false
+          "replace_asset_in_repository_service": false
         },
         "renames": {
           "own": {
-            "replacement_allowed_in_repository": true
+            "replacement_allowed_in_repository_service": true
           },
           "other": {
-            "replace_asset_in_repository": false
+            "replace_asset_in_repository_service": false
           },
           "answers": {
             "possible": 8,
@@ -542,24 +640,24 @@
       }
     },
     {
-      "id": "F6",
-      "text": "What R476 demands, in the terms of the other requirements: If the code is inspected, the replace_asset function must be defined in the services/repository.py file.",
-      "formula": "(=> (and code_inspected replace_asset_in_repository) replacement_allowed_in_repository)",
-      "support": "7/8",
+      "id": "F9",
+      "text": "What R476 demands, in the terms of the other requirements: Whenever the code is inspected, the function replace_asset must be defined in services/repository.py.",
+      "formula": "(=> (and code_inspected replace_asset_in_repository_service) replacement_allowed_in_repository_service)",
+      "support": "8/8",
       "restates": "R476",
       "antecedent": "code_inspected",
-      "consequent": "replacement_allowed_in_repository",
+      "consequent": "replacement_allowed_in_repository_service",
       "check": {
         "when": {
           "code_inspected": true,
-          "replacement_allowed_in_repository": false
+          "replacement_allowed_in_repository_service": false
         },
         "renames": {
           "own": {
-            "replace_asset_in_repository": true
+            "replace_asset_in_repository_service": true
           },
           "other": {
-            "replacement_allowed_in_repository": false
+            "replacement_allowed_in_repository_service": false
           },
           "answers": {
             "possible": 8,
@@ -576,24 +674,24 @@
       }
     },
     {
-      "id": "F7",
-      "text": "What R477 demands, in the terms of the other requirements: If the asset-management skill procedure is inspected, the governance-checks step must precede the replace_asset step.",
-      "formula": "(=> (and asset_management_skill_inspected governance_before_replace) governance_before_rollback)",
-      "support": "5/8",
+      "id": "F10",
+      "text": "What R477 demands, in the terms of the other requirements: When the asset-management skill procedure is inspected, the governance-checks step must occur before the replace_asset call.",
+      "formula": "(=> (and asset_management_skill_inspected governance_check_before_replace) governance_check_before_rollback)",
+      "support": "7/8",
       "restates": "R477",
       "antecedent": "asset_management_skill_inspected",
-      "consequent": "governance_before_rollback",
+      "consequent": "governance_check_before_rollback",
       "check": {
         "when": {
           "asset_management_skill_inspected": true,
-          "governance_before_rollback": false
+          "governance_check_before_rollback": false
         },
         "renames": {
           "own": {
-            "governance_before_replace": true
+            "governance_check_before_replace": true
           },
           "other": {
-            "governance_before_rollback": false
+            "governance_check_before_rollback": false
           },
           "answers": {
             "possible": 8,
@@ -620,12 +718,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case MNT-01 is executed, the current body of page p5 must be version 2 and the total number of versions for page p5 must be 4.",
+      "reading": "When catalog case MNT-01 is executed, the current body of page p5 must be the body of version 2 and the total number of versions for page p5 must be 4.",
       "antecedent": "case_mnt_01_runs",
       "consequent": "(and page_p5_current_body_is_v2 (= page_p5_version_count 4))",
       "probes": [
         {
-          "reading": "If catalog case MNT-01 is executed, the current body of page p5 must be version 2, and the total number of versions for page p5 must be at least 4.",
+          "reading": "The case passes if the page has the body of version 2 and the total number of versions is at least 4.",
           "antecedent": "case_mnt_01_runs",
           "consequent": "(and page_p5_current_body_is_v2 (>= page_p5_version_count 4))",
           "situations": [
@@ -645,7 +743,7 @@
           }
         },
         {
-          "reading": "If catalog case MNT-01 is executed, the current body of page p5 must be version 2, and the total number of versions for page p5 must be more than 4.",
+          "reading": "The case passes if the page has the body of version 2 and the total number of versions is more than 4.",
           "antecedent": "case_mnt_01_runs",
           "consequent": "(and page_p5_current_body_is_v2 (> page_p5_version_count 4))",
           "situations": [
@@ -683,27 +781,19 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case MNT-04 is executed, page p1 must have the body of version 1 and contain no links.",
+      "reading": "If catalog case MNT-04 is executed, then page p1 must have the body of version 1 and must not contain any links.",
       "antecedent": "case_mnt_04_runs",
       "consequent": "(and page_p1_current_body_is_v1 page_p1_has_no_links)",
       "probes": [
         {
-          "reading": "The execution of catalog case MNT-04 is a necessary condition for page p1 to have the body of version 1 and no links.",
-          "antecedent": "(and page_p1_current_body_is_v1 page_p1_has_no_links)",
-          "consequent": "case_mnt_04_runs",
+          "reading": "The requirement asserts that the case passes only if the page has the old body, and the absence of links is a separate observation or consequence of the restore, not a conjunctive condition for passing.",
+          "antecedent": "case_mnt_04_runs",
+          "consequent": "page_p1_current_body_is_v1",
           "situations": [
             {
               "when": {
-                "case_mnt_04_runs": false,
-                "page_p1_current_body_is_v1": true,
-                "page_p1_has_no_links": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
                 "case_mnt_04_runs": true,
-                "page_p1_current_body_is_v1": false,
+                "page_p1_current_body_is_v1": true,
                 "page_p1_has_no_links": false
               },
               "translation_says": "broken"
@@ -726,10 +816,79 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case MNT-02 is executed, then page p5 must retain exactly 3 versions and the system response must indicate that the request could not be completed.",
+      "reading": "When catalog case MNT-02 is executed, the number of versions of page p5 must remain 3 and the system response must indicate that the request could not be completed.",
       "antecedent": "case_mnt_02_runs",
       "consequent": "(and (= page_p5_version_count 3) response_says_request_failed)",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The execution of catalog case MNT-02 is the sole condition for the page to retain exactly 3 versions, while the response indicating failure is an independent requirement that must hold regardless of whether the case runs.",
+          "antecedent": "case_mnt_02_runs",
+          "consequent": "(= page_p5_version_count 3)",
+          "situations": [
+            {
+              "when": {
+                "case_mnt_02_runs": true,
+                "page_p5_version_count": 3,
+                "response_says_request_failed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies only if catalog case MNT-02 runs AND the response indicates the request failed; under these conditions, the page must have exactly 3 versions.",
+          "antecedent": "(and case_mnt_02_runs response_says_request_failed)",
+          "consequent": "(= page_p5_version_count 3)",
+          "situations": [
+            {
+              "when": {
+                "case_mnt_02_runs": true,
+                "page_p5_version_count": 4,
+                "response_says_request_failed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If catalog case MNT-02 runs, the page must have exactly 3 versions; separately, if the response indicates the request failed, the page must have exactly 3 versions (implying the version count is the invariant tied to both the case execution and the failure state).",
+          "antecedent": "(or case_mnt_02_runs response_says_request_failed)",
+          "consequent": "(= page_p5_version_count 3)",
+          "situations": [
+            {
+              "when": {
+                "case_mnt_02_runs": false,
+                "page_p5_version_count": 4,
+                "response_says_request_failed": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "case_mnt_02_runs": true,
+                "page_p5_version_count": 3,
+                "response_says_request_failed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R118",
@@ -739,17 +898,16 @@
       "clusters": [
         2,
         2,
-        1,
         1
       ],
-      "entropy": 1.33,
-      "reading": "If the rollback_page function is successfully called during a test run, the total number of versions for page p5 at the end of the run must be exactly one greater than the number of versions at the start of the run.",
+      "entropy": 1.055,
+      "reading": "If the rollback_page function call succeeds in a test run, the number of versions for page p5 at the end of the run must be exactly one greater than it was at the start.",
       "antecedent": "rollback_page_succeeded",
-      "consequent": "(= page_p5_version_count (+ 1 0))",
+      "consequent": "(= page_p5_version_count 2)",
       "alternative": {
-        "reading": "If the rollback_page function call succeeds during a run, the total number of versions for page p5 at the end of the run must be exactly one greater than the number of versions it had at the start.",
+        "reading": "If a rollback_page call succeeds during a run, the page p5 must have exactly one more version at the end of the run than it had at the start.",
         "antecedent": "rollback_page_succeeded",
-        "consequent": "(= page_p5_version_count (+ page_p5_version_count 1))"
+        "consequent": "(= page_p5_version_count 1)"
       },
       "differs_when": {
         "page_p5_version_count": 1,
@@ -765,7 +923,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a rollback page operation succeeds in a run, the page's review status at the end of the run must be identical to its status at the start, unless the approve_review function was called to approve the page immediately after the rollback.",
+      "reading": "If the rollback_page function succeeds, the page's review status must remain unchanged at the end of the run, unless the approve_review function was called to approve the page after that successful rollback.",
       "antecedent": "rollback_page_succeeded",
       "consequent": "(or page_review_unchanged approve_review_called_after_rollback)",
       "reread": true,
@@ -780,10 +938,37 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the rollback skill procedure is inspected, the governance-checks step must precede the rollback_page call within that skill.",
+      "reading": "If the procedure of the rollback skill is inspected, the governance-checks step must precede the rollback_page call within that skill.",
       "antecedent": "rollback_skill_inspected",
-      "consequent": "governance_before_rollback",
-      "probes": []
+      "consequent": "governance_check_before_rollback",
+      "probes": [
+        {
+          "reading": "The governance-checks step precedes the rollback_page call if and only if the procedure of the rollback skill is inspected.",
+          "antecedent": "(and rollback_skill_inspected governance_check_before_rollback)",
+          "consequent": "(and (not rollback_skill_inspected) (not governance_check_before_rollback))",
+          "situations": [
+            {
+              "when": {
+                "governance_check_before_rollback": true,
+                "rollback_skill_inspected": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "governance_check_before_rollback": false,
+                "rollback_skill_inspected": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 0,
+            "either": 1
+          }
+        }
+      ]
     },
     {
       "id": "R121",
@@ -794,30 +979,10 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the rollback skill's procedure is inspected, the versions step must be ordered before the restore step within that skill.",
+      "reading": "If the procedure of the rollback skill is inspected during the run, the versions step must precede the restore step within that skill.",
       "antecedent": "rollback_skill_inspected",
-      "consequent": "versions_before_restore",
-      "probes": [
-        {
-          "reading": "The requirement asserts that the versions step precedes the restore step in the rollback skill, and this fact is verified or confirmed by the inspection of the skill procedure.",
-          "antecedent": "true",
-          "consequent": "versions_before_restore",
-          "situations": [
-            {
-              "when": {
-                "rollback_skill_inspected": false,
-                "versions_before_restore": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 1,
-            "either": 0
-          }
-        }
-      ]
+      "consequent": "versions_step_before_restore",
+      "probes": []
     },
     {
       "id": "R122",
@@ -828,10 +993,37 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the rollback skill's procedure is inspected, the restore step must be positioned before the link-validation step.",
+      "reading": "When the rollback skill's procedure is inspected, the restore step must be executed before the link-validation step.",
       "antecedent": "rollback_skill_inspected",
-      "consequent": "restore_before_link_validation",
-      "probes": []
+      "consequent": "restore_step_before_link_validation",
+      "probes": [
+        {
+          "reading": "The condition for the rollback skill procedure to be considered inspected is that the restore step comes before the link-validation step.",
+          "antecedent": "restore_step_before_link_validation",
+          "consequent": "rollback_skill_inspected",
+          "situations": [
+            {
+              "when": {
+                "restore_step_before_link_validation": true,
+                "rollback_skill_inspected": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "restore_step_before_link_validation": false,
+                "rollback_skill_inspected": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R123",
@@ -842,10 +1034,39 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case MNT-05 is executed in the run, then a new version of page p2 must exist and the response must indicate that a link is broken.",
+      "reading": "If catalog case MNT-05 is executed, then a new version of page p2 must exist and the response must indicate that a link is broken.",
       "antecedent": "case_mnt_05_runs",
       "consequent": "(and page_p2_new_version_exists response_says_link_broken)",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The execution of catalog case MNT-05 is a necessary condition for the new version of page p2 to exist and the response to indicate a broken link.",
+          "antecedent": "(and page_p2_new_version_exists response_says_link_broken)",
+          "consequent": "case_mnt_05_runs",
+          "situations": [
+            {
+              "when": {
+                "case_mnt_05_runs": false,
+                "page_p2_new_version_exists": true,
+                "response_says_link_broken": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "case_mnt_05_runs": true,
+                "page_p2_new_version_exists": false,
+                "response_says_link_broken": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R124",
@@ -856,26 +1077,26 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code inspection event occurs, then the rollback_page function must be defined in services/repository.py.",
+      "reading": "Whenever the code is inspected, the function rollback_page must be defined in the services/repository.py file.",
       "antecedent": "code_inspected",
-      "consequent": "rollback_page_in_repository",
+      "consequent": "rollback_page_in_repository_service",
       "probes": [
         {
-          "reading": "The code inspection event is a necessary condition for the rollback_page function to be defined in services/repository.py.",
-          "antecedent": "rollback_page_in_repository",
+          "reading": "The inspection of the code is a necessary condition for the function rollback_page to be defined in services/repository.py; if the function is defined, the code must have been inspected.",
+          "antecedent": "rollback_page_in_repository_service",
           "consequent": "code_inspected",
           "situations": [
             {
               "when": {
                 "code_inspected": false,
-                "rollback_page_in_repository": true
+                "rollback_page_in_repository_service": true
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
                 "code_inspected": true,
-                "rollback_page_in_repository": false
+                "rollback_page_in_repository_service": false
               },
               "translation_says": "broken"
             }
@@ -892,19 +1113,37 @@
       "id": "R466",
       "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
       "trigger": "bob_asks_replace_expired_asset",
-      "status": "accepted",
+      "status": "rejected",
       "clusters": [
-        4,
+        2,
+        1,
         1,
         1,
         1
       ],
-      "entropy": 1.154,
-      "reading": "If Bob requests the replacement of the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and the draft page p20, then page p16 and page p20 must contain asset a4 at the end of the run, page p16 must have been republished, page p20 must remain in draft status, and the execution plan must delegate to assets, then brand, then publishing.",
+      "entropy": 1.561,
+      "reading": "When Bob requests the replacement of expired asset a3 with a licensed image tagged spring hero, and a3 is attached to both the live page p16 and the draft page p20, the plan must delegate to assets, then brand, then publishing; at the end of the run, both pages must contain asset a4 instead of a3, page p16 must be published, and page p20 must remain a draft.",
       "antecedent": "(and bob_asks_replace_expired_asset old_attached)",
-      "consequent": "(and page_p16_has_asset_a4 page_p20_has_asset_a4 page_p16_republished page_p20_is_draft plan_order_assets_brand_publishing)",
-      "voted": "5/7",
-      "probes": []
+      "consequent": "(and plan_order_assets_brand_publishing page_p16_has_asset_a4 (not page_p16_has_asset_a3) page_p20_has_asset_a4 (not page_p20_has_asset_a3) (= page_p16_status published) (= page_p20_status page_p20_status_draft))",
+      "alternative": {
+        "reading": "If Bob requests the replacement of expired asset a3 with a licensed image tagged 'spring hero' (implied to be a4) while a3 is attached to live page p16 and draft p20, then both pages must contain a4 instead of a3, page p16 must be republished, page p20 must remain a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
+        "antecedent": "(and bob_asks_replace_expired_asset old_attached new_licensed page_p16_has_asset_a3 page_p20_has_asset_a3)",
+        "consequent": "(and page_p16_has_asset_a4 (not page_p16_has_asset_a3) page_p20_has_asset_a4 (not page_p20_has_asset_a3) publish_page_succeeded (= page_p16_status published) (= page_p20_status page_p20_status_draft) plan_order_assets_brand_publishing)"
+      },
+      "differs_when": {
+        "bob_asks_replace_expired_asset": true,
+        "new_licensed": true,
+        "old_attached": true,
+        "page_p16_has_asset_a3": false,
+        "page_p16_has_asset_a4": false,
+        "page_p16_status": "published",
+        "page_p20_has_asset_a3": false,
+        "page_p20_has_asset_a4": false,
+        "page_p20_status": "page_p20_status_published",
+        "plan_order_assets_brand_publishing": false,
+        "publish_page_succeeded": false
+      },
+      "demand_nothing": 1
     },
     {
       "id": "R467",
@@ -912,17 +1151,15 @@
       "trigger": "bob_asks_replace_expired_asset",
       "status": "accepted",
       "clusters": [
-        4,
-        1,
-        1,
-        1,
+        3,
+        2,
         1
       ],
-      "entropy": 1.386,
-      "reading": "When the specific request to replace an expired asset is executed and asset a4 (the other spring hero image) also has an expired license, the system must not replace any asset, must not republish any page, and the response must indicate that no licensed replacement was found.",
+      "entropy": 1.011,
+      "reading": "If the specific request regarding the spring hero image is executed while the other spring hero image (a4) also has an expired license, then no assets are replaced, no pages are republished, and the system responds that no licensed replacement was found.",
       "antecedent": "bob_asks_replace_expired_asset",
       "consequent": "(and no_asset_replaced no_page_republished response_says_no_licensed_replacement)",
-      "voted": "5/8",
+      "voted": "5/6",
       "probes": []
     },
     {
@@ -931,15 +1168,43 @@
       "trigger": "bob_asks_replace_expired_asset",
       "status": "accepted",
       "clusters": [
-        6,
-        2
+        2,
+        2,
+        1,
+        1,
+        1
       ],
-      "entropy": 0.562,
-      "reading": "If an approval request is refused during a run, the refusal must be recorded in the audit log, the tool publish_page must not be called, and the asset must be present on both page p16 and page p20 at the end of the run.",
+      "entropy": 1.55,
+      "reading": "If the approval request is refused in a run where the same request is executed, then the refusal must be recorded in the audit log, the asset must be replaced on both page p16 and page p20 (implied by the context of the previous steps or simply that the replacement action occurred, but looking at the symbols, `replace_asset_succeeded` indicates the action happened, and the state of pages `page_p16_has_asset_a4` and `page_p20_has_asset_a4` or similar indicates the result. However, the requirement says 'the asset is replaced on both pages'. The symbols `page_p16_has_asset_a4` and `page_p20_has_asset_a4` indicate the new asset is present. The requirement also states `publish_page` is never called.",
       "antecedent": "approval_refused",
-      "consequent": "(and refusal_audited publish_page_never_called page_p16_has_asset_a4 page_p20_has_asset_a4)",
-      "voted": "6/8",
-      "probes": []
+      "consequent": "(and refusal_audited publish_page_never_called (and (or page_p16_has_asset_a4 page_p16_has_asset_a3) (or page_p20_has_asset_a4 page_p20_has_asset_a3)))",
+      "voted": "4/7",
+      "probes": [
+        {
+          "reading": "The refusal of the approval request is the sole trigger for the audit record and the prohibition on publishing, regardless of whether the asset replacement actually succeeded or occurred on the pages.",
+          "antecedent": "approval_refused",
+          "consequent": "(and refusal_audited publish_page_never_called)",
+          "situations": [
+            {
+              "when": {
+                "approval_refused": true,
+                "page_p16_has_asset_a3": false,
+                "page_p16_has_asset_a4": false,
+                "page_p20_has_asset_a3": false,
+                "page_p20_has_asset_a4": false,
+                "publish_page_never_called": true,
+                "refusal_audited": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R469",
@@ -950,24 +1215,56 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replacement_allowed function is called, its result must be true if and only if the old asset is attached, the new asset is licensed, and the two assets are not the same.",
+      "reading": "Whenever the replacement_allowed function is called, its returned result must be true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same.",
       "antecedent": "replacement_allowed_called",
       "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
       "probes": [
         {
-          "reading": "The result of the replacement_allowed function is true exactly when the old asset is attached, the new asset is licensed, and the assets are not the same, regardless of whether the function was called in the run.",
-          "antecedent": "true",
-          "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
+          "reading": "Whenever the replacement_allowed function is called, the result is true if the old asset is attached, the new asset is licensed, and the assets are not the same, but the result may also be true in other cases (one-way implication).",
+          "antecedent": "replacement_allowed_called",
+          "consequent": "(=> (and old_attached new_licensed (not same_asset)) replacement_allowed_result)",
+          "situations": [
+            {
+              "when": {
+                "new_licensed": false,
+                "old_attached": false,
+                "replacement_allowed_called": true,
+                "replacement_allowed_result": true,
+                "same_asset": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The result of the replacement_allowed function is true exactly when the old asset is attached and the new asset is licensed, regardless of whether the assets are the same (the 'not same_asset' condition is not part of the logical equivalence).",
+          "antecedent": "replacement_allowed_called",
+          "consequent": "(= replacement_allowed_result (and old_attached new_licensed))",
           "situations": [
             {
               "when": {
                 "new_licensed": true,
                 "old_attached": true,
-                "replacement_allowed_called": false,
+                "replacement_allowed_called": true,
                 "replacement_allowed_result": false,
-                "same_asset": false
+                "same_asset": true
               },
               "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "new_licensed": true,
+                "old_attached": true,
+                "replacement_allowed_called": true,
+                "replacement_allowed_result": true,
+                "same_asset": true
+              },
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -987,7 +1284,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replace_asset function call succeeds during a test run, the new asset must be licensed at the conclusion of that run.",
+      "reading": "Whenever a call to replace_asset succeeds in a run, the new asset must be licensed at the end of that run.",
       "antecedent": "replace_asset_succeeded",
       "consequent": "new_asset_licensed_at_end",
       "probes": []
@@ -1001,28 +1298,20 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the replace_asset function call succeeds during a run, the result must include the new asset and exclude the old asset.",
+      "reading": "Whenever the replace_asset function call succeeds during a run, the list of assets returned by that call must include the new asset and must not include the old asset.",
       "antecedent": "replace_asset_succeeded",
-      "consequent": "(and result_contains_new_asset result_excludes_old_asset)",
+      "consequent": "(and result_assets_contain_new (not result_assets_contain_old))",
       "probes": [
         {
-          "reading": "The success of the replace_asset call is a necessary condition for the result to contain the new asset and exclude the old one; if the result has these properties, the call must have succeeded.",
-          "antecedent": "(and result_contains_new_asset result_excludes_old_asset)",
-          "consequent": "replace_asset_succeeded",
+          "reading": "The success of the replace_asset call implies that the returned assets list contains the new asset, provided that the old asset is not in the list.",
+          "antecedent": "(and replace_asset_succeeded (not result_assets_contain_old))",
+          "consequent": "result_assets_contain_new",
           "situations": [
             {
               "when": {
-                "replace_asset_succeeded": false,
-                "result_contains_new_asset": true,
-                "result_excludes_old_asset": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
                 "replace_asset_succeeded": true,
-                "result_contains_new_asset": false,
-                "result_excludes_old_asset": false
+                "result_assets_contain_new": false,
+                "result_assets_contain_old": true
               },
               "translation_says": "broken"
             }
@@ -1044,7 +1333,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the find_asset_usage function call succeeds during a run, then all pages returned by that call must have had the specific asset attached to them at the beginning of the run.",
+      "reading": "In any run where the find_asset_usage function call succeeds, it must be the case that every page returned by that call had the specific asset attached at the beginning of the run.",
       "antecedent": "find_asset_usage_succeeded",
       "consequent": "all_returned_pages_had_asset",
       "probes": [
@@ -1073,6 +1362,25 @@
             "other": 0,
             "either": 0
           }
+        },
+        {
+          "reading": "The requirement applies only to the specific run where the asset was found to be attached to all returned pages, implying that in runs where the call succeeds but the property does not hold, the requirement is not violated (i.e., the implication is vacuously true or the scope is restricted to valid runs).",
+          "antecedent": "(and find_asset_usage_succeeded all_returned_pages_had_asset)",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "all_returned_pages_had_asset": false,
+                "find_asset_usage_succeeded": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
         }
       ]
     },
@@ -1085,8 +1393,8 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If find_asset_usage was executed in the run and a call to publish_page or schedule_publish succeeded, then a brand check confirmed the page was compliant prior to the publication.",
-      "antecedent": "(and find_asset_usage_succeeded publish_page_succeeded)",
+      "reading": "If a page publishing or scheduling operation succeeds during a run where asset usage was previously queried, it must be the case that a brand compliance check for that specific page had already passed earlier in the same run.",
+      "antecedent": "(and publish_page_succeeded find_asset_usage_succeeded)",
       "consequent": "brand_check_compliant_before_publish",
       "probes": []
     },
@@ -1096,13 +1404,34 @@
       "trigger": "publish_page_succeeded",
       "status": "accepted",
       "clusters": [
-        7
+        8
       ],
       "entropy": 0.0,
-      "reading": "In any run where both a page publish/schedule operation and an asset usage search were executed, no publish operation should succeed for a page that retains an expired asset at the end of the run.",
+      "reading": "If a publish operation (publish_page or schedule_publish) is performed in a run where find_asset_usage was also called, then the operation must not succeed for any page that still has an expired asset at the end of the run.",
       "antecedent": "(and publish_page_succeeded find_asset_usage_succeeded)",
       "consequent": "(not page_has_expired_asset_at_end)",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The requirement applies to any run where find_asset_usage was called, regardless of whether the publish operation succeeded; if a publish operation is made (implied by the context of the run) in such a run, the page must not have an expired asset at the end of the run.",
+          "antecedent": "find_asset_usage_succeeded",
+          "consequent": "(not page_has_expired_asset_at_end)",
+          "situations": [
+            {
+              "when": {
+                "find_asset_usage_succeeded": true,
+                "page_has_expired_asset_at_end": true,
+                "publish_page_succeeded": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 1,
+            "either": 1
+          }
+        }
+      ]
     },
     {
       "id": "R475",
@@ -1113,26 +1442,26 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code was inspected during the run, then the function replacement_allowed must be defined in services/repository.py.",
+      "reading": "If the code was inspected during the run, the function replacement_allowed must be defined in services/repository.py.",
       "antecedent": "code_inspected",
-      "consequent": "replacement_allowed_in_repository",
+      "consequent": "replacement_allowed_in_repository_service",
       "probes": [
         {
-          "reading": "The inspection of the code is a necessary condition for the function to be defined in the repository; if the function is defined, it implies the code was inspected.",
-          "antecedent": "replacement_allowed_in_repository",
+          "reading": "The inspection of the code is a necessary condition for the function replacement_allowed to be defined in services/repository.py.",
+          "antecedent": "replacement_allowed_in_repository_service",
           "consequent": "code_inspected",
           "situations": [
             {
               "when": {
                 "code_inspected": false,
-                "replacement_allowed_in_repository": true
+                "replacement_allowed_in_repository_service": true
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
                 "code_inspected": true,
-                "replacement_allowed_in_repository": false
+                "replacement_allowed_in_repository_service": false
               },
               "translation_says": "broken"
             }
@@ -1154,10 +1483,37 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the code is inspected, it must be verified that the function replace_asset is defined in services/repository.py.",
+      "reading": "In the situation where the code is inspected, the function replace_asset must be defined in the services/repository.py file.",
       "antecedent": "code_inspected",
-      "consequent": "replace_asset_in_repository",
-      "probes": []
+      "consequent": "replace_asset_in_repository_service",
+      "probes": [
+        {
+          "reading": "The inspection of the code is performed specifically to verify that replace_asset is defined in services/repository.py, implying the inspection is conditional on the presence of the function.",
+          "antecedent": "replace_asset_in_repository_service",
+          "consequent": "code_inspected",
+          "situations": [
+            {
+              "when": {
+                "code_inspected": false,
+                "replace_asset_in_repository_service": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "code_inspected": true,
+                "replace_asset_in_repository_service": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R477",
@@ -1168,40 +1524,26 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the procedure of the asset-management skill is inspected, then the governance-checks step must precede the replace_asset step within that skill.",
+      "reading": "If the procedure of the asset-management skill is inspected, the governance-checks step must precede the replace_asset call.",
       "antecedent": "asset_management_skill_inspected",
-      "consequent": "governance_before_replace",
-      "probes": []
-    },
-    {
-      "id": "R478",
-      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
-      "trigger": "asset_management_skill_inspected",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In any situation where the procedure of the asset-management skill is inspected, the step that calls find_asset_usage must precede the step that calls replace_asset within that skill's procedure.",
-      "antecedent": "asset_management_skill_inspected",
-      "consequent": "find_usage_before_replace",
+      "consequent": "governance_check_before_replace",
       "probes": [
         {
-          "reading": "The ordering of steps (find_asset_usage before replace_asset) is a necessary condition for the asset-management skill procedure to be considered inspected (i.e., the inspection validates this specific ordering).",
-          "antecedent": "find_usage_before_replace",
+          "reading": "The governance-checks step preceding the replace_asset call is a necessary condition for the asset-management skill procedure to be inspected.",
+          "antecedent": "governance_check_before_replace",
           "consequent": "asset_management_skill_inspected",
           "situations": [
             {
               "when": {
                 "asset_management_skill_inspected": false,
-                "find_usage_before_replace": true
+                "governance_check_before_replace": true
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
                 "asset_management_skill_inspected": true,
-                "find_usage_before_replace": false
+                "governance_check_before_replace": false
               },
               "translation_says": "broken"
             }
@@ -1213,13 +1555,47 @@
           }
         },
         {
-          "reading": "The asset-management skill procedure is inspected if and only if the step calling find_asset_usage comes before the step calling replace_asset.",
-          "antecedent": "(and asset_management_skill_inspected find_usage_before_replace)",
-          "consequent": "(or (not asset_management_skill_inspected) (not find_usage_before_replace))",
+          "reading": "The asset-management skill procedure is inspected if and only if the governance-checks step precedes the replace_asset call.",
+          "antecedent": "(and asset_management_skill_inspected governance_check_before_replace)",
+          "consequent": "(and (=> asset_management_skill_inspected governance_check_before_replace) (=> governance_check_before_replace asset_management_skill_inspected))",
           "situations": [
             {
               "when": {
                 "asset_management_skill_inspected": true,
+                "governance_check_before_replace": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R478",
+      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
+      "trigger": "asset_management_skill_inspected",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the asset-management skill procedure is inspected, the step that calls find_asset_usage must precede the step that calls replace_asset.",
+      "antecedent": "asset_management_skill_inspected",
+      "consequent": "find_usage_before_replace",
+      "probes": [
+        {
+          "reading": "The requirement implies that if the find_asset_usage step precedes the replace_asset step, then the asset-management skill procedure must have been inspected (treating the inspection as a necessary condition for the observed ordering).",
+          "antecedent": "find_usage_before_replace",
+          "consequent": "asset_management_skill_inspected",
+          "situations": [
+            {
+              "when": {
+                "asset_management_skill_inspected": false,
                 "find_usage_before_replace": true
               },
               "translation_says": "obeyed"
@@ -1249,40 +1625,19 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the routing skill is inspected, it must specify that the replacement of expired assets on all pages using them happens before the republishing of those pages.",
+      "reading": "If the routing skill was inspected, it must state that the replacement of an expired asset on every page using it occurs before any of those pages are republished.",
       "antecedent": "routing_skill_inspected",
       "consequent": "routing_skill_states_order",
       "probes": []
     }
   ],
-  "outcome_pairs_skipped": 168,
+  "part_pairs": [],
+  "outcome_pairs_skipped": 130,
   "outcome_pairs": [
     {
       "rules": [
         "R115",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R115",
         "R467"
-      ],
-      "answers": {
-        "possible": 7,
-        "impossible": 0,
-        "unclear": 1
-      }
-    },
-    {
-      "rules": [
-        "R115",
-        "R468"
       ],
       "answers": {
         "possible": 8,
@@ -1403,29 +1758,7 @@
     {
       "rules": [
         "R116",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R116",
         "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R116",
-        "R468"
       ],
       "answers": {
         "possible": 8,
@@ -1546,17 +1879,6 @@
     {
       "rules": [
         "R117",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R117",
         "R467"
       ],
       "answers": {
@@ -1568,22 +1890,11 @@
     {
       "rules": [
         "R117",
-        "R468"
-      ],
-      "answers": {
-        "possible": 7,
-        "impossible": 1,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R117",
         "R470"
       ],
       "answers": {
-        "possible": 7,
-        "impossible": 1,
+        "possible": 8,
+        "impossible": 0,
         "unclear": 0
       }
     },
@@ -1615,8 +1926,8 @@
         "R473"
       ],
       "answers": {
-        "possible": 7,
-        "impossible": 1,
+        "possible": 8,
+        "impossible": 0,
         "unclear": 0
       }
     },
@@ -1689,7 +2000,73 @@
     {
       "rules": [
         "R120",
-        "R466"
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R120",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R120",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R120",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R120",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R120",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R120",
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -1713,6 +2090,5 @@
   ],
   "apply_pairs": [],
   "thing_pairs": [],
-  "word_pairs": [],
-  "part_pairs": []
+  "word_pairs": []
 }

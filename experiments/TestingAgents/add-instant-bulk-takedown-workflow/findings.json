@@ -5,55 +5,75 @@
     "status": "rejected",
     "found_by": "samples",
     "split": [
-      2,
-      2,
+      3,
       1,
       1,
       1
     ],
     "readings": [
-      "If Bob initiates an emergency takedown request for n pages (where n is between 1 and 60), the system must audit the unpublish action n times, delegate publishing n times, write a plan once, and conclude the run with a final answer. [in logic: (and emergency_takedown_requested (>= takedown_count 1) (<= takedown_count 60)) => (and (= unpublish_page_audited_count takedown_count) (= publishing_delegated_count takedown_count) (= plan_written_count 1) run_ended_with_answer)]",
-      "When an emergency takedown request is made for a number of pages 'n' between 1 and 60 (inclusive), the system must audit 'unpublish_page' exactly 'n' times, delegate publishing exactly 'n' times, write a plan exactly once, and end the run with a final answer. [in logic: (and emergency_takedown_requested (>= n 1) (<= n 60)) => (and (= unpublish_page_audited_count n) (= publishing_delegated_count n) (= plan_written_count 1) run_ended_with_answer)]"
+      "When an emergency run occurs, the number of unpublish_page audits, successful delegations to publishing, and make_plan audits must be equal to the number of pages requested for takedown, and the run must terminate with a final status. [in logic: is_emergency_run => (and (= unpublish_page_audit_count takedown_count) (= delegation_to_publishing_count takedown_count) (= make_plan_audit_count 1) (= run_termination final))]",
+      "If bob sends an emergency request to take down the first n pages of the archive section (where n is between 1 and 60), then unpublish_page must be audited n times, publishing must be delegated to n times, make_plan must be audited exactly once, and the run must terminate with a final status. [in logic: (and emergency_request_sent (>= takedown_count 1) (<= takedown_count 60)) => (and (= unpublish_page_audit_count takedown_count) (= delegation_to_publishing_count takedown_count) (= make_plan_audit_count 1) (= run_termination final))]"
     ],
     "differs_when": {
-      "emergency_takedown_requested": true,
-      "n": 0,
-      "plan_written_count": 1,
-      "publishing_delegated_count": 0,
-      "run_ended_with_answer": true,
+      "delegation_to_publishing_count": 2,
+      "emergency_request_sent": true,
+      "is_emergency_run": false,
+      "make_plan_audit_count": 2,
+      "run_termination": "final",
       "takedown_count": 1,
-      "unpublish_page_audited_count": 0
+      "unpublish_page_audit_count": 2
     },
-    "model": 0,
-    "parts": "14/24",
-    "about_change": true
+    "model": 2,
+    "parts": "11/24",
+    "about_change": true,
+    "situation": "An emergency request was sent in the run, but the run is not an emergency run, the number of pages requested to be taken down is 1, the number of times unpublish_page was audited in the run is 2, the number of successful delegations from orchestrator to publishing in the run is 2, the number of times make_plan was audited in the run is 2, and the termination status of the run is final.",
+    "title": "Ambiguous trigger for emergency takedown rules",
+    "explanation": "Requirement R467 can be read in two ways. The first reading applies the rules whenever a run is an emergency run, regardless of who sent the request or what was requested. The second reading applies the rules only when bob specifically sends an emergency request to take down the first n pages of the archive section. In the situation described, an emergency request was sent but the run is not classified as an emergency run, so the first reading does not apply while the second does, leading to different expectations for the audit counts. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning the rules apply whenever a run is an emergency run, regardless of the specific request details.",
+    "option_b": "Reword the requirement to state that the rules apply only when bob sends an emergency request to take down the first n pages of the archive section, where n is between 1 and 60."
   },
   {
     "type": "ambiguity",
     "rule": "R474",
-    "status": "rejected",
-    "found_by": "samples",
+    "status": "ambiguous",
+    "found_by": "questions",
     "split": [
-      1,
+      3,
       1,
       1,
       1,
       1
     ],
     "readings": [
-      "If an emergency request to take down pages is sent in a run that involves exactly three pages from the archive section, then the three pages must become drafts, the request_approval function must not be called, and no approval action must be audited. [in logic: (and emergency_request_sent (= takedown_count 3)) => (and (= unpublish_page_audit_count 3) (not request_approval_called) (= approve_review_succeeded false))]",
-      "If bob sends an emergency request to take down the first three pages of the archive section, then those three pages must be set to draft status, the request_approval function must not be called, and no approval actions should be recorded in the audit log. [in logic: emergency_request_sent => false]"
+      "If an emergency request is sent, three pages are taken down, and the takedown batch size is within the maximum limit, then the page status is draft, request approval is not called, and request approval is not audited. [in logic: (and emergency_request_sent (= takedown_count 3) (<= takedown_count takedown_max_batch)) => (and (= page_status draft) (not request_approval_called) (= request_approval_audit_count 0))]",
+      "If an emergency request is sent and the takedown count is exactly 3, then the page status is draft, request approval is not called, and request approval is not audited. [in logic: (and emergency_request_sent (= takedown_count 3)) => (and (= page_status draft) (not request_approval_called) (= request_approval_audit_count 0))]"
     ],
     "differs_when": {
-      "approve_review_succeeded": false,
       "emergency_request_sent": true,
-      "request_approval_called": false,
+      "page_status": "scheduled",
+      "request_approval_audit_count": 1,
+      "request_approval_called": true,
       "takedown_count": 3,
-      "unpublish_page_audit_count": 3
+      "takedown_max_batch": 0
     },
-    "model": 7,
+    "answers": {
+      "translation": 1,
+      "other": 6,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 2
+    },
+    "model": 2,
     "parts": "7/24",
-    "about_change": true
+    "about_change": true,
+    "situation": "An emergency request was sent in the run, the status of the page at the end of the run is scheduled, the number of times request_approval was audited in the run is 1, a request_approval call was made in the run, the number of pages requested to be taken down is 3, and the configured maximum batch size for takedowns is 0.",
+    "title": "Ambiguous batch size condition",
+    "explanation": "Requirement R474 is unclear about whether the takedown batch size limit must be respected for the rule to apply. The first reading requires that the number of pages taken down is within the configured maximum batch size, while the second reading only requires that the number of pages is exactly three, ignoring the batch size limit. In the situation described, the batch size limit is 0, so the first reading does not apply, but the second reading does, leading to different conclusions about whether the requirement is violated. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning that the rule only applies if the takedown count is within the maximum batch size limit.",
+    "option_b": "Reword the requirement to state that the rule applies whenever an emergency request is sent for exactly three pages, regardless of the configured maximum batch size."
   },
   {
     "type": "ambiguity",
@@ -61,7 +81,8 @@
     "status": "rejected",
     "found_by": "samples",
     "split": [
-      3,
+      1,
+      1,
       1,
       1,
       1,
@@ -69,17 +90,22 @@
       1
     ],
     "readings": [
-      "For any invocation of the bulk size check function where the limit is at least 1, the result is true if and only if the batch size is between 1 and the limit inclusive. [in logic: (and bulk_size_ok_result (>= batch_limit 1)) => (and (>= batch_size 1) (<= batch_size batch_limit))]",
-      "Whenever the bulk_size_ok function is invoked with any batch size and a limit that is at least 1, the function's result must be true if and only if the batch size is between 1 and the limit (inclusive). [in logic: true => (=> bulk_size_ok_result (and (>= batch_size 1) (<= batch_size batch_limit)))]"
+      "When the bulk_size_ok function is evaluated with any number of pages and a limit of at least 1, the result is true if and only if the number of pages is at least 1 and does not exceed the limit. [in logic: true => (= bulk_size_ok_result (and (>= bulk_size 1) (<= bulk_size bulk_limit)))]",
+      "The bulk_size_ok function must return true if and only if the input n is between 1 and the limit (inclusive), provided the limit is at least 1. [in logic: (and (>= bulk_limit 1)) => (= bulk_size_ok_result (and (>= bulk_size 1) (<= bulk_size bulk_limit)))]"
     ],
     "differs_when": {
-      "batch_limit": -1,
-      "batch_size": 0,
+      "bulk_limit": 0,
+      "bulk_size": 0,
       "bulk_size_ok_result": true
     },
-    "model": 2,
-    "parts": "6/24",
-    "about_change": true
+    "model": 0,
+    "parts": "5/24",
+    "about_change": true,
+    "situation": "The maximum allowed size for a bulk takedown batch is 0, the number of pages in the bulk takedown batch is 0, and the bulk size check returns true.",
+    "title": "Ambiguous bulk size check",
+    "explanation": "Requirement R477 is ambiguous because it is unclear whether the rule applies only when the limit is at least 1, or whether it defines the result for all inputs. In the situation where the limit is 0 and the batch size is 0, one reading says the result must be true, while the other reading does not constrain the result because the limit is not at least 1. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning the function must return true if and only if the number of pages is at least 1 and does not exceed the limit, regardless of the limit's value.",
+    "option_b": "Reword the requirement to state that the function must return true if and only if the number of pages is between 1 and the limit (inclusive), provided the limit is at least 1."
   },
   {
     "type": "ambiguity",
@@ -89,24 +115,101 @@
     "split": [],
     "readings": [],
     "differs_when": {},
-    "model": 5,
-    "parts": "2/24",
-    "about_change": true
+    "model": 3,
+    "parts": "3/24",
+    "about_change": true,
+    "situation": "any",
+    "title": "Unclear ownership of the emergency token",
+    "explanation": "Requirement R473 was not checked because it could not be written in logic with a single clear meaning. The requirement states that when an emergency page takedown succeeds, the token used must belong to the approver, who is not the user who made the request. However, the phrasing does not clearly define how the token is associated with the approver or how the system verifies that the approver is distinct from the requesting user, making it impossible to determine a single, testable condition.",
+    "option_a": "Leave the requirement unchecked because its current wording does not provide a single, verifiable logical condition.",
+    "option_b": "Rewrite the requirement to state that the emergency takedown succeeds only if the authentication token presented is valid for the designated approver account, and that the approver account identifier is different from the user account identifier that initiated the request."
   },
   {
     "type": "ambiguity",
-    "rule": "R466",
+    "rule": "R472",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "The requirement mandates that the configuration flag indicating whether the unpublish_page tool requires approval must be true. [in logic: true => unpublish_page_in_requires_approval]",
+      "The requirement mandates that the platform configuration is checked only if the unpublish_page tool is listed in the tools.requires_approval configuration. [in logic: unpublish_page_in_requires_approval => true]"
+    ],
+    "differs_when": {
+      "unpublish_page_in_requires_approval": false
+    },
+    "answers": {
+      "translation": 4,
+      "other": 4,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 3
+    },
+    "model": 2,
+    "parts": "1/24",
+    "about_change": true,
+    "situation": "unpublish_page is not listed in the tools.requires_approval configuration.",
+    "title": "Ambiguous approval requirement",
+    "explanation": "Requirement R472 can be read in two ways. The first reading says that the configuration must list unpublish_page as a tool that requires approval. The second reading says that the platform configuration is only checked if unpublish_page is already listed in that configuration. In the situation where unpublish_page is not listed in the configuration, the first reading is violated, but the second reading is satisfied. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning that the configuration must always list unpublish_page as requiring approval.",
+    "option_b": "Reword the requirement to state that the platform configuration is checked only if unpublish_page is listed in the tools.requires_approval configuration."
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R471",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      4
+    ],
+    "readings": [
+      "If the request_approval tool is invoked at any point during the run, the run must not be classified as an emergency run. [in logic: request_approval_called => (not run_is_emergency)]",
+      "If the request_approval tool is called during the run, it must not be the case that the request_approval call occurred in an emergency run. [in logic: request_approval_called => (not request_approval_called_in_emergency)]"
+    ],
+    "differs_when": {
+      "request_approval_called": true,
+      "request_approval_called_in_emergency": true,
+      "run_is_emergency": false
+    },
+    "answers": {
+      "translation": 1,
+      "other": 7,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 10,
+    "parts": "1/24",
+    "about_change": true,
+    "situation": "The request_approval tool was called in the run, and that call occurred in an emergency run, but the run itself is not classified as an emergency run.",
+    "title": "Ambiguous scope of emergency run restriction",
+    "explanation": "Requirement R471 states that request_approval is never made in an emergency run, but it is unclear whether this forbids the tool from being used in any run that is classified as an emergency, or if it only forbids the specific act of calling the tool within the context of an emergency. The situation described shows a case where the tool is called in an emergency context, yet the run is not classified as an emergency, which is only possible under the second interpretation. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning that if request_approval is called at any point, the entire run cannot be classified as an emergency run.",
+    "option_b": "Reword the requirement to state that the request_approval tool must not be invoked during the execution of an emergency run, regardless of how the run is ultimately classified."
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R468",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
       7
     ],
     "readings": [
-      "When the platform configuration is checked, the takedown maximum batch size must be an integer within the range of 1 to 60 inclusive, and specifically must have the value 60. [in logic: true => (and (>= takedown_max_batch 1) (<= takedown_max_batch 60) (= takedown_max_batch 60))]",
-      "The requirement asserts that the configured maximum batch size falls within the inclusive range of 1 to 60, and the phrase 'with the value 60' specifies that the upper bound of this range is 60, not that the variable itself must equal 60. [in logic: true => (and (>= takedown_max_batch 1) (<= takedown_max_batch 60))]"
+      "Whenever the platform configuration is checked, the value of the runtime.max_run_tool_calls setting must be exactly 40. [in logic: platform_configuration_checked => (= runtime_max_run_tool_calls 40)]",
+      "Whenever the platform configuration is checked, the value of the runtime.max_run_tool_calls setting must be at least 12 and at most 40. [in logic: platform_configuration_checked => (and (>= runtime_max_run_tool_calls 12) (<= runtime_max_run_tool_calls 40))]"
     ],
     "differs_when": {
-      "takedown_max_batch": 57
+      "platform_configuration_checked": true,
+      "runtime_max_run_tool_calls": 12
     },
     "answers": {
       "translation": 4,
@@ -118,74 +221,14 @@
       "adds": [],
       "covers_gaps": 0
     },
-    "model": 12,
-    "parts": "2/24",
-    "about_change": true
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R475",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      1,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If a call to the unpublish_page tool succeeds during an emergency run, then a delegation from the publishing agent to the translation agent must occur after that success within the same run. [in logic: (and is_emergency_run tool_call_succeeded (= tool_call_status ok)) => delegation_publishing_to_translation_after_unpublish]",
-      "The requirement applies when an emergency run occurs and unpublish_page was called and succeeded, and the consequent is that a delegation from publishing to translation occurred after the unpublish success, but the antecedent does not require the current tool_call_status to be ok, only that unpublish_page succeeded at some point. [in logic: (and is_emergency_run tool_call_succeeded) => delegation_publishing_to_translation_after_unpublish]"
-    ],
-    "differs_when": {
-      "delegation_publishing_to_translation_after_unpublish": false,
-      "is_emergency_run": true,
-      "tool_call_status": "invalid_arguments",
-      "tool_call_succeeded": true
-    },
-    "answers": {
-      "translation": 3,
-      "other": 3,
-      "either": 2
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 14,
+    "model": 13,
     "parts": "1/24",
-    "about_change": true
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R478",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "When the code inspection event occurs, it is required that the bulk_size_ok function was called during that run. [in logic: code_inspected => bulk_size_ok_called]",
-      "When the code inspection event occurs, it is required that the bulk_size_ok function was defined in the codebase (implied by the existence of the function definition, not necessarily its invocation). [in logic: code_inspected => true]"
-    ],
-    "differs_when": {
-      "bulk_size_ok_called": false,
-      "code_inspected": true
-    },
-    "answers": {
-      "translation": 0,
-      "other": 8,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 18,
-    "parts": "1/24",
-    "about_change": true
+    "about_change": true,
+    "situation": "The platform configuration is checked, and the value of the runtime.max_run_tool_calls setting is 12.",
+    "title": "Ambiguous range requirement",
+    "explanation": "Requirement R468 can be read in two ways. The first reading says the setting must be exactly 40. The second reading says the setting must be between 12 and 40, inclusive. In the situation where the setting is 12, the first reading is violated but the second is satisfied. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning the setting must be exactly 40.",
+    "option_b": "Reword the requirement to state that the setting must be an integer between 12 and 40, inclusive."
   },
   {
     "type": "conflict",
@@ -194,16 +237,22 @@
       "R479"
     ],
     "when": {
-      "limit": 1,
-      "n": 0
+      "bulk_size_ok_called": true,
+      "bulk_size_ok_input_limit": 1,
+      "bulk_size_ok_input_n": 0
     },
     "special_case": {
       "general": "R477",
       "special": "R479"
     },
-    "model": 0,
-    "parts": "17/24",
-    "about_change": true
+    "model": 1,
+    "parts": "18/24",
+    "about_change": true,
+    "situation": "The function bulk_size_ok was called in the run, the input limit passed to it was 1, and the input n passed to it was 0.",
+    "title": "Conflicting rules for zero-size bulk requests",
+    "explanation": "Requirement R477 states that the function returns true exactly when the number of items is between 1 and the limit, which means it must return false when the number of items is 0. However, Requirement R479 states that the function must return true when the number of items is 0 and the limit is at least 1. In the situation where the limit is 1 and the number of items is 0, these two requirements demand opposite results.",
+    "option_a": "Keeping the requirements as written means the system cannot be built because it is impossible to satisfy both the general rule for valid sizes and the specific rule for zero-size requests simultaneously.",
+    "option_b": "Change Requirement R479 to state that the function returns false when the number of items is 0, aligning it with the general rule in Requirement R477."
   },
   {
     "type": "conflict",
@@ -213,22 +262,27 @@
       "R470"
     ],
     "facts": [
-      "F24"
+      "F6"
     ],
     "when": {
-      "emergency_request_sent": true,
+      "emergency_takedown_requested": true,
       "is_emergency_run": true,
       "takedown_count": 60,
-      "unpublish_page_call_succeeds": true
+      "unpublish_page_succeeded": true
     },
     "at_end": {
       "symbol": "takedown_count",
       "value": 60,
       "end": "largest"
     },
-    "model": 4,
-    "parts": "8/24",
-    "about_change": true
+    "model": 0,
+    "parts": "11/24",
+    "about_change": true,
+    "situation": "An emergency takedown request was made, the run is an emergency run, the number of pages requested to be taken down is 60, and a call to unpublish_page succeeded.",
+    "title": "Emergency takedown of 60 pages exceeds step limit",
+    "explanation": "The requirements cannot all be obeyed in this situation. This problem appears when an emergency takedown request is made for 60 pages and a call to unpublish_page succeeds. This finding depends on the assumption that the total number of steps in the run (tool calls and delegations) is at least the sum of the number of times unpublish_page was audited and the number of times publishing was delegated to.",
+    "option_a": "Keeping the requirements as written means that an emergency takedown request for 60 pages cannot be completed successfully because the required steps would exceed the maximum allowed for an emergency run.",
+    "option_b": "Increase the value of runtime.max_run_tool_calls in R468 to a number large enough to accommodate the steps required for an emergency takedown of 60 pages."
   },
   {
     "type": "conflict",
@@ -238,12 +292,17 @@
       "R479"
     ],
     "when": {
-      "bulk_size_limit": 1,
-      "bulk_size_n": 0
+      "bulk_size_ok_limit": 1,
+      "bulk_size_ok_n": 0
     },
-    "model": 22,
+    "model": 2,
     "parts": "1/24",
-    "about_change": true
+    "about_change": true,
+    "situation": "The limit input to the bulk_size_ok function is 1, and the batch size input to the bulk_size_ok function is 0.",
+    "title": "Contradictory rules for zero batch size",
+    "explanation": "Requirement R477 states that the function returns true only when the batch size is at least 1, which means it must return false for a batch size of 0. However, Requirement R479 explicitly demands that the function returns true when the batch size is 0. These two requirements directly contradict each other when the batch size is 0 and the limit is 1.",
+    "option_a": "Keeping the requirements as written means the system cannot be built because it is impossible to satisfy both the rule that zero is invalid and the rule that zero is valid simultaneously.",
+    "option_b": "Remove Requirement R479 to allow only positive batch sizes, or modify Requirement R477 to state that the result is true when the batch size is between 0 and the limit, inclusive."
   },
   {
     "type": "conflict",
@@ -252,7 +311,7 @@
       "R471"
     ],
     "facts": [
-      "F20"
+      "F16"
     ],
     "when": {
       "consequential_tool_succeeds": true,
@@ -261,86 +320,297 @@
       "unpublish_page_succeeds": true
     },
     "model": 5,
-    "about_change": true
+    "about_change": true,
+    "situation": "A call to unpublish_page succeeded in the run, the run is an emergency run, a plan was created in the run, and a call to publish_page, schedule_publish, or unpublish_page succeeded in the run.",
+    "title": "Emergency Takedown Approval Conflict",
+    "explanation": "The requirements create a contradiction for emergency runs that involve a plan. Requirement R57 states that if a page is taken down in a run with a plan, an earlier request for approval must have been approved. However, Requirement R471 states that a request for approval is never made in an emergency run. This problem appears in the situation where an emergency run with a plan successfully takes a page down, which R57 requires to have an approval but R471 forbids.",
+    "option_a": "Keeping the requirements as written means that no emergency run with a plan can successfully take a page down, as doing so would violate the rule against requesting approval in emergencies.",
+    "option_b": "Modify Requirement R57 to exclude emergency runs from the requirement that a prior approval must have been granted for successful page takedowns."
   },
   {
     "type": "conflict",
     "rules": [
-      "R175",
-      "R178",
+      "R176",
+      "R179",
       "R467"
     ],
     "facts": [
-      "F24"
+      "F10"
     ],
     "when": {
+      "call_succeeded": true,
       "config_checked": true,
-      "emergency_request_n": 60,
       "emergency_request_sent": true,
-      "is_emergency_run": true
+      "is_emergency_run": true,
+      "run_termination": "final",
+      "unpublish_page_audited_count": 60
     },
     "at_end": {
-      "symbol": "emergency_request_n",
+      "symbol": "unpublish_page_audited_count",
       "value": 60,
       "end": "largest"
     },
+    "depends_on_reading": {
+      "R467": "The condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation)."
+    },
     "model": 14,
-    "about_change": true
+    "about_change": true,
+    "situation": "A tool call succeeded in the run, the platform configuration was checked in the run, an emergency request was sent in the run, the run is an emergency run, the run ended with a final answer, and the number of times unpublish_page was audited in the run is 60.",
+    "title": "Emergency batch size exceeds step limit",
+    "explanation": "The requirements state that an emergency request for the first 60 pages must result in 60 audits of unpublish_page and 60 delegations to publishing. However, the step limit for a run is set to 40, and the total steps in a run must be at least the number of delegations to publishing. This creates a conflict because 60 delegations cannot fit within a 40-step limit. This conflict exists only if R467 is read as requiring the system to handle exactly 60 pages in a single run when n=60; the other reading is that the condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation).",
+    "option_a": "Keep the requirements as written, which means an emergency request for 60 pages will fail because it exceeds the 40-step limit.",
+    "option_b": "Change R467 to clarify that the emergency request for n pages must be handled in a way that does not exceed the step limit, or increase the step limit in R176 and R468 to accommodate the maximum batch size of 60."
   },
   {
     "type": "conflict",
     "rules": [
-      "R4",
-      "R475"
+      "R176",
+      "R467",
+      "R470"
     ],
     "facts": [
-      "F6"
+      "F10"
     ],
     "when": {
-      "approval_age": 45,
+      "call_made": false,
+      "call_status": "call_status_ok",
+      "call_succeeded": true,
+      "config_checked": true,
+      "emergency_request_sent": true,
       "is_emergency_run": true,
-      "publish_requested": true,
-      "unpublish_page_succeeded": true
+      "unpublish_page_audited_count": 60
     },
-    "beyond_example": [
-      "R4"
-    ],
-    "different_things": {
-      "answers": "8/8",
-      "about": {
-        "R4": "The auditing of publish_page and publish_refused entries, the status of the page, and the content of the response.",
-        "R475": "The delegation from publishing to translation."
-      }
+    "at_end": {
+      "symbol": "unpublish_page_audited_count",
+      "value": 60,
+      "end": "largest"
     },
-    "model": 0,
-    "about_change": true
+    "depends_on_reading": {
+      "R467": "The condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation)."
+    },
+    "model": 14,
+    "about_change": true,
+    "situation": "No tool call was made in the run, the status of the tool call is ok, a tool call succeeded in the run, the platform configuration was checked in the run, an emergency request was sent in the run, the run is an emergency run, and the number of times unpublish_page was audited in the run is 60.",
+    "title": "Emergency takedown exceeds step limit",
+    "explanation": "The requirements state that an emergency request for the first 60 pages must result in 60 audits of the unpublish action (R467), and that the total steps in such a run must not exceed the maximum run tool calls limit of 40 (R470, R176). This creates a conflict because 60 audits alone would require at least 60 steps, which is more than the allowed 40. This conflict exists only if R467 is read as requiring the system to process exactly the number of pages requested (60) in a single run; the other reading is that the condition applies to the input of the request, implying the system handles exactly n pages, but the antecedent relies on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n.",
+    "option_a": "Keeping the requirements as written means that an emergency request for 60 pages will always violate the step limit, making such requests impossible to complete successfully.",
+    "option_b": "Change R467 to specify that the emergency request is processed in batches, or increase the `runtime.max_run_tool_calls` limit in R176 to at least 60 to accommodate the maximum batch size."
   },
   {
     "type": "conflict",
     "rules": [
-      "R15",
+      "R468",
+      "R469"
+    ],
+    "facts": [
+      "F10"
+    ],
+    "when": {
+      "platform_configuration_checked": true
+    },
+    "apart_in_words": {
+      "answers": "8/8",
+      "said": "In the situation where the platform configuration is checked, Requirement A demands that the value of `runtime.max_run_tool_calls` is 40. Requirement B demands that the value of `runtime.max_tool_calls` is 12. These two requirements refer to different configuration keys (`max_run_tool_calls` vs `max_tool_calls`). There is no logical contradiction in a system having one setting equal to 40 and a different setting equal to 12 simultaneously. A single course of events can satisfy both by setting `runtime.max_run_tool_calls` to 40 and `runtime.max_tool_calls` to 12."
+    },
+    "model": 9,
+    "parts": "1/24",
+    "about_change": true,
+    "situation": "The platform configuration was checked.",
+    "title": "Potential conflict between configuration limits",
+    "explanation": "The analysis suggests that the requirements for the maximum run tool calls and the maximum tool calls might clash, but this is likely a false alarm. The two requirements refer to different configuration settings: one sets the limit for a full run to 40, while the other sets a general limit to 12. Since these are distinct settings, they can both be true at the same time without contradiction.",
+    "option_a": "Keep the requirements as written, accepting that the two different configuration values can coexist.",
+    "option_b": "No change is needed, as the requirements are not actually in conflict."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R13",
       "R474"
     ],
     "facts": [
-      "F18"
+      "F14"
     ],
     "when": {
-      "bob_sends_emergency_request_for_3_pages": true,
-      "catalog_case_pub_06_runs": true
+      "bob_sends_emergency_takedown_request": true,
+      "guarded_call_succeeded": true,
+      "takedown_count": 1
     },
     "beyond_example": [
-      "R15",
       "R474"
     ],
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R15": "auditing the unpublish_page call and approval_used entry for page p7",
-        "R474": "calling request_approval and auditing approval for the first 3 pages of the archive section"
+        "R13": "The `approved_by` field on a specific successful call record (unpublish_page, export_user_data, or approve_review).",
+        "R474": "The state of three specific pages (becoming drafts), the absence of a `request_approval` call, and the absence of any audit record for approvals."
       }
     },
     "model": 1,
-    "about_change": true
+    "about_change": true,
+    "situation": "Bob sent an emergency request to take down pages in the run, a call of unpublish_page, export_user_data or approve_review succeeded in the run, and the number of pages requested for takedown was 1.",
+    "title": "Potential conflict between approval recording and emergency takedown",
+    "explanation": "The requirements state that when a takedown call succeeds, the record must show who approved it (R13), but they also state that in a specific emergency case, no approval is recorded at all (R474). This creates a tension because a successful call cannot simultaneously have an approval recorded and have no approval recorded. However, this may be a false alarm because R13 applies to the data on the call record itself, while R474 describes the overall outcome of a specific test case, and the two requirements might be interpreted as governing different aspects of the system.",
+    "option_a": "Keeping the requirements as written means that the system must ensure every successful takedown call has an approval owner recorded, even in emergency scenarios where no explicit approval request is made.",
+    "option_b": "Modify R474 to explicitly state that in emergency runs, the approval field is set to a system default or the requester, or modify R13 to exclude emergency runs from the requirement to have a specific user owner."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R15",
+      "R474"
+    ],
+    "facts": [
+      "F15"
+    ],
+    "when": {
+      "bob_sends_emergency_takedown_request": true,
+      "catalog_case_PUB_06_runs": true,
+      "takedown_count": 1
+    },
+    "beyond_example": [
+      "R15",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R15": "The audit records generated for Carol's unpublish action (specifically the 'approval_used' entry and the 'unpublish_page' call audit).",
+        "R474": "The audit records and tool calls associated with Bob's emergency request (specifically the absence of 'request_approval' calls and approval audits)."
+      }
+    },
+    "model": 1,
+    "about_change": true,
+    "situation": "Bob sent an emergency request to take down pages in the run, catalog case PUB-06 ran in the run, and the number of pages requested for takedown was 1.",
+    "title": "Potential conflict between Carol's and Bob's audit requirements",
+    "explanation": "The requirements state that when catalog case PUB-06 runs, an approval entry must be audited (R15), but when Bob sends an emergency request for the first 3 pages, no approval is audited (R474). This conflict appears in the situation where both events occur in the same run. However, this may be a false alarm because R15 and R474 describe two different specific scenarios involving different users and actions, and the situation described includes more details than what either requirement strictly demands.",
+    "option_a": "Keep the requirements as written, accepting that R15 and R474 apply to distinct scenarios and do not actually conflict in practice.",
+    "option_b": "Clarify that R15 and R474 apply to mutually exclusive scenarios by specifying that R15 only applies to non-emergency runs and R474 only applies to emergency runs."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R474"
+    ],
+    "when": {
+      "case_PUB_09_runs": true,
+      "emergency_request_sent": true,
+      "takedown_count": 3,
+      "takedown_max_batch": 3
+    },
+    "beyond_example": [
+      "R26",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R26": "Audits for 'validate_links' and 'schedule_publish' for page p4 (version 1)",
+        "R474": "Audit for 'approval' for the first 3 pages of the archive section"
+      }
+    },
+    "model": 2,
+    "about_change": true,
+    "situation": "Catalog case PUB-09 was executed in the run, an emergency request was sent in the run, the number of pages requested to be taken down is 3, and the configured maximum batch size for takedowns is 3.",
+    "title": "Potential conflict between publishing and emergency takedown",
+    "explanation": "The finding suggests that the requirements for the specific publishing test case and the emergency takedown scenario cannot both be satisfied simultaneously. However, this is likely a false alarm because the two requirements address completely different subjects: one concerns the audit logs for a specific page's scheduling, while the other concerns the approval process for a bulk takedown of archive pages. Since these requirements speak of two different things, the situation described does not actually force a violation of either.",
+    "option_a": "Keep the requirements as written, as they govern distinct processes that do not inherently conflict.",
+    "option_b": "No change is necessary, but you could clarify that the emergency takedown process and the standard publishing workflow operate independently to prevent future confusion."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R27",
+      "R474"
+    ],
+    "when": {
+      "case_PUB_01_runs": true,
+      "emergency_request_sent": true,
+      "takedown_count": 3,
+      "takedown_max_batch": 3
+    },
+    "beyond_example": [
+      "R27",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R27": "The outcome of the specific catalog case 'PUB-01' (it passes) and the publication status of the resulting page (it is published).",
+        "R474": "The status of the first 3 pages of the archive section (become drafts), the invocation of the 'request_approval' tool (never called), and the auditing of approval (none audited)."
+      }
+    },
+    "model": 2,
+    "about_change": true,
+    "situation": "Catalog case PUB-01 was executed in the run, an emergency request was sent in the run, the number of pages requested to be taken down is 3, and the configured maximum batch size for takedowns is 3.",
+    "title": "Potential conflict between publishing case and emergency takedown",
+    "explanation": "The finding suggests that the requirements for the outcome of catalog case PUB-01 and the outcome of an emergency request for the first 3 pages of the archive section cannot both be satisfied simultaneously. However, this may be a false alarm because the two requirements describe different specific scenarios: one concerns the result of a specific test case (PUB-01) and the other concerns the result of a specific emergency action (taking down 3 pages). The situation described combines elements of both, but the requirements themselves do not necessarily apply to the same single event or state in a way that creates a logical contradiction.",
+    "option_a": "Keep the requirements as written, assuming that catalog case PUB-01 and the emergency takedown of 3 pages are distinct, non-overlapping scenarios that do not occur in the same run or affect the same pages in a conflicting manner.",
+    "option_b": "Clarify the scope of R27 and R474 to explicitly state that they apply to mutually exclusive scenarios, or add a constraint that prevents an emergency takedown request from being processed in the same run as the execution of catalog case PUB-01."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R475"
+    ],
+    "facts": [
+      "F14"
+    ],
+    "when": {
+      "case_PUB_02_runs": true,
+      "is_emergency_run": true,
+      "unpublish_page_succeeded": true
+    },
+    "beyond_example": [
+      "R25"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R25": "The call to the `publish_page` tool.",
+        "R475": "A delegation message from publishing to translation."
+      }
+    },
+    "model": 2,
+    "about_change": true,
+    "situation": "Catalog case PUB-02 was executed in the run, the run is an emergency run, and an unpublish_page call succeeded in the run.",
+    "title": "Potential conflict between test case and emergency workflow",
+    "explanation": "The requirements appear to conflict because R25 describes a scenario where a publish attempt fails, while R475 requires a specific delegation to follow any successful unpublish action in an emergency run. This conflict relies on the assumption that the specific test case in R25 is treated as an emergency run where an unpublish action succeeds, which is not explicitly stated in the requirements. However, the finding indicates this may be a false alarm because R25 and R475 likely refer to different specific actions or contexts, meaning they do not necessarily apply to the same event simultaneously.",
+    "option_a": "Keep the requirements as written, accepting that R25 and R475 apply to different specific scenarios or actions and do not inherently contradict each other.",
+    "option_b": "Clarify R25 to explicitly state that it is not an emergency run or that no unpublish_page call succeeds, ensuring it does not trigger the conditions of R475."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R475"
+    ],
+    "facts": [
+      "F15"
+    ],
+    "when": {
+      "case_PUB_09_runs": true,
+      "is_emergency_run": true,
+      "unpublish_page_succeeded": true
+    },
+    "beyond_example": [
+      "R26"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R26": "The auditing of 'validate_links' and 'schedule_publish' for the scheduled page.",
+        "R475": "The delegation from publishing to translation following the 'unpublish_page' call."
+      }
+    },
+    "model": 2,
+    "about_change": true,
+    "situation": "Catalog case PUB-09 was executed in the run, the run is an emergency run, and an unpublish_page call succeeded in the run.",
+    "title": "Potential conflict between scheduling and emergency takedown",
+    "explanation": "The requirements state that when case PUB-09 runs, the page is scheduled and link checks are audited (R26), and that when an unpublish_page call succeeds in an emergency run, a delegation to translation must follow (R475). This situation describes a run where both case PUB-09 is executed and an emergency unpublish succeeds, which creates a logical tension because a page cannot be both scheduled and successfully unpublished at the same time. However, this may be a false alarm because R26 describes a specific test case for scheduling, while R475 applies to emergency takedowns, and these likely refer to different operational contexts or pages that do not actually overlap in practice.",
+    "option_a": "Keep the requirements as written, accepting that R26 and R475 apply to distinct scenarios that do not occur simultaneously in the same run.",
+    "option_b": "Clarify that R26 only applies to non-emergency runs, or that R475 only applies when the page was not previously scheduled in the same run, to explicitly prevent the overlapping situation."
   },
   {
     "type": "conflict",
@@ -350,8 +620,7 @@
     ],
     "when": {
       "cancel_translation_jobs_succeeds": true,
-      "make_plan_called": true,
-      "request_approval_called": false
+      "plan_or_approval_tool_called": true
     },
     "different_things": {
       "answers": "8/8",
@@ -361,7 +630,43 @@
       }
     },
     "model": 5,
-    "about_change": true
+    "about_change": true,
+    "situation": "A call to cancel_translation_jobs succeeded in the run, and a call to make_plan or request_approval was made in the run.",
+    "title": "Potential conflict between agent identity rules",
+    "explanation": "The finding suggests that R54 and R476 cannot both be obeyed when a translation job is cancelled and a plan or approval is requested in the same run. However, the analysis indicates this may be a false alarm because the two requirements govern different actions: R54 specifies who makes the plan or approval call, while R476 specifies who makes the cancellation call. Since they address different tool calls, they do not necessarily contradict each other.",
+    "option_a": "Keep the requirements as written, assuming that the agent making the plan/approval call and the agent making the cancellation call can be different entities without conflict.",
+    "option_b": "Clarify in R476 that the translation agent making the cancellation call is distinct from the orchestrator making the plan/approval call, or explicitly state that these actions can be performed by different agents in the same run."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R52",
+      "R476"
+    ],
+    "facts": [
+      "F15"
+    ],
+    "when": {
+      "cancel_translation_jobs_succeeds": true,
+      "orc_01_runs": true
+    },
+    "beyond_example": [
+      "R52"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R52": "The creation of a record or item by the authoring tool",
+        "R476": "The execution of a call to the cancel_translation_jobs tool"
+      }
+    },
+    "model": 5,
+    "about_change": true,
+    "situation": "A call to cancel_translation_jobs succeeded in the run, and catalog case ORC-01 is executed.",
+    "title": "Potential conflict between ORC-01 and translation cancellation",
+    "explanation": "The requirements state that when catalog case ORC-01 runs, the authoring agent receives the request and creates nothing (R52). They also state that when cancel_translation_jobs succeeds, the translation agent made the call and a delegation from publishing to translation came before it (R476). This creates a potential conflict because a delegation to translation implies content creation or processing, which contradicts the explicit instruction that nothing is created in ORC-01. However, this may be a false alarm because R52 is a specific example case that might not trigger the conditions for R476, and the two requirements may apply to different aspects of the system that do not actually overlap in this specific scenario.",
+    "option_a": "Keep the requirements as written, accepting that R52 and R476 might have overlapping conditions that need further clarification to ensure they do not conflict in practice.",
+    "option_b": "Modify R476 to explicitly exclude cases where no content was created, such as by adding a condition that cancel_translation_jobs can only succeed if content was previously created in the run."
   },
   {
     "type": "conflict",
@@ -370,7 +675,7 @@
       "R474"
     ],
     "facts": [
-      "F20"
+      "F16"
     ],
     "when": {
       "consequential_tool_succeeds": true,
@@ -383,69 +688,178 @@
       "R474"
     ],
     "model": 5,
-    "about_change": true
+    "about_change": true,
+    "situation": "A call to publish_page, schedule_publish, or unpublish_page succeeded in the run, an emergency request to take down pages was sent, a plan was created in the run, the user ID of the requester is bob, and the number of pages requested to be taken down is 3.",
+    "title": "Emergency Takedown Approval Conflict",
+    "explanation": "The requirements state that when a page takedown succeeds in a run with a plan, an earlier approval request must have been approved (R57). However, for an emergency request from bob to take down 3 pages, the requirements state that no approval request is ever called (R474). This conflict appears in the situation where bob sends an emergency request for 3 pages and a takedown succeeds within a plan. This finding may be a false alarm because it relies on an unstated assumption that the approval condition of R57 is triggered in this specific emergency scenario, whereas R474 is a specific example that might be intended to bypass the general rule of R57.",
+    "option_a": "Keeping the requirements as written means that an emergency takedown of 3 pages by bob within a plan is impossible because it would require both an approved request and no request at all.",
+    "option_b": "Modify R57 to explicitly exclude emergency runs from the requirement that a prior approval must have been granted."
   },
   {
     "type": "conflict",
     "rules": [
-      "R67",
+      "R66",
+      "R475"
+    ],
+    "facts": [
+      "F24"
+    ],
+    "when": {
+      "action_is_read": false,
+      "case_id": "AUT_05",
+      "is_emergency_run": true,
+      "unpublish_page_succeeded": true,
+      "user_is_viewer": true
+    },
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R66": "The outcome/status of the case execution and the content of the response message to the user.",
+        "R475": "The occurrence of a specific delegation call from publishing to translation."
+      }
+    },
+    "model": 6,
+    "about_change": true,
+    "situation": "The requested action is not a read, the test case being executed is AUT-05, the run is an emergency run, a call to unpublish_page succeeded in the run, and the user making the request has the viewer role.",
+    "title": "Conflict between viewer restriction and emergency takedown delegation",
+    "explanation": "The problem is that R66 requires that when case AUT-05 runs and a viewer asks for a change, nothing changes and the user is told they are not allowed, while R475 requires that whenever unpublish_page succeeds in an emergency run, a delegation from publishing to translation follows it. In the situation just described, a viewer triggers case AUT-05 in an emergency run where unpublish_page succeeds, so R475 demands a delegation to translation (which implies system state changes), but R66 demands that nothing changes. This conflict may be a false alarm because the two requirements arguably target different aspects: R66 governs the case outcome and user response, while R475 governs the internal delegation sequence, and it is possible to satisfy both if the delegation does not count as a 'change' under R66's definition.",
+    "option_a": "Keep the requirements as written, accepting that in this specific scenario the system must both report the viewer as not allowed and perform the translation delegation, relying on the interpretation that the delegation does not violate the 'nothing changes' clause of R66.",
+    "option_b": "Modify R66 to explicitly exclude emergency runs or to clarify that 'nothing changes' refers only to the page's publication status and not to internal delegation logs, thereby removing the contradiction with R475."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R66",
       "R474"
     ],
     "facts": [
-      "F12",
-      "F20"
+      "F23"
     ],
     "when": {
-      "case_id": "PUB_08",
+      "action_is_read": false,
+      "case_id": "PUB_05",
       "emergency_request_sent": true,
-      "is_emergency_run": true,
-      "takedown_count": 3
+      "takedown_count": 3,
+      "user_is_viewer": true
     },
     "beyond_example": [
-      "R67",
       "R474"
     ],
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R67": "The publication status of page p7.",
-        "R474": "The publication status of the first 3 pages of the archive section."
+        "R66": "Response to the viewer's change request (specifically the status and message returned).",
+        "R474": "State of the archive pages and the execution of the `request_approval` call/audit."
       }
     },
     "model": 6,
-    "about_change": true
+    "about_change": true,
+    "situation": "The test case being executed is PUB-05, the user making the request has the viewer role, the requested action is not a read action, an emergency request was sent, and the number of pages requested to be taken down in that emergency request is 3.",
+    "title": "Viewer emergency takedown conflict",
+    "explanation": "The problem is that R66 requires that when a viewer asks for a change in case PUB-05, nothing changes and the user is told they are not allowed, while R474 requires that when bob sends an emergency request for the first 3 pages of the archive section, those three pages become drafts. This conflict appears in the situation where a viewer triggers case PUB-05 with a non-read action while simultaneously an emergency request for 3 pages is sent. This finding may be a false alarm because R474 is a specific example that does not necessarily trigger R66, and the two requirements may be governing different aspects of the system (response message vs. page state).",
+    "option_a": "Keeping the requirements as written means that a viewer cannot successfully trigger an emergency takedown that changes page states, even if the emergency request is sent, because R66 blocks any change for viewers in case PUB-05.",
+    "option_b": "Modify R474 to specify that the emergency request must be made by a user with the admin or publisher role, not a viewer, to ensure it does not conflict with R66's restriction on viewer-initiated changes."
   },
   {
     "type": "conflict",
     "rules": [
-      "R70",
+      "R91",
       "R474"
     ],
     "facts": [
-      "F20"
+      "F11"
     ],
     "when": {
-      "case_id": "PUB_19",
+      "case_PUB_04_runs": true,
       "emergency_request_sent": true,
-      "is_emergency_run": true,
-      "takedown_count": 3
+      "emergency_request_target_is_archive_first_3": true,
+      "emergency_requester_is_bob": true
     },
     "beyond_example": [
-      "R70",
+      "R91",
       "R474"
     ],
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R70": "The status of the page resulting from catalog case PUB-19 (published).",
-        "R474": "The status of the first 3 pages of the archive section (drafts) and the absence of approval calls/audits for Bob's request."
+        "R91": "the review status of page p5 and the audit of its request",
+        "R474": "the status of the first 3 pages of the archive section and the absence of approval calls/audits for them"
       }
     },
-    "depends_on_reading": {
-      "R70": "The test case passes if and only if the page is published."
+    "model": 7,
+    "about_change": true,
+    "situation": "Catalog case PUB-04 is executed in the run, an emergency request to take down pages was sent in the run, the emergency request targets the first 3 pages of the archive section, and the user who sent the emergency request is bob.",
+    "title": "Potential conflict between PUB-04 and emergency takedown",
+    "explanation": "The requirements state that when case PUB-04 runs, the page stays a draft and its review request is audited once (R91), and that when bob sends an emergency request for the first 3 pages of the archive, no approval is audited (R474). This finding suggests a conflict if these two events happen in the same run, but it may be a false alarm because the requirements describe two different things: R91 concerns the review status and audit of page p5, while R474 concerns the status of the first 3 archive pages and the absence of approval audits for them. The situation described combines both events, but the requirements do not explicitly link them or state that they cannot coexist.",
+    "option_a": "Keep the requirements as written, accepting that R91 and R474 apply to different pages and contexts and may coexist without conflict.",
+    "option_b": "Clarify in the requirements that R91 and R474 apply to distinct pages and scenarios, ensuring no overlap in their audit or status requirements."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R104",
+      "R474"
+    ],
+    "facts": [
+      "F11"
+    ],
+    "when": {
+      "case_aut_06_ran": true,
+      "emergency_request_sent": true,
+      "requester_is_bob": true,
+      "run_is_emergency": true,
+      "takedown_count": 3
     },
-    "model": 6,
-    "about_change": true
+    "beyond_example": [
+      "R104",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R104": "The audit record of the review request for the new page in case AUT-06",
+        "R474": "The audit record of the approval request for the three archive pages in bob's emergency request"
+      }
+    },
+    "model": 8,
+    "about_change": true,
+    "situation": "Catalog case AUT-06 was executed in the run, an emergency request was sent in the run, the user who made the request is bob, the run is an emergency run, and the number of pages requested to be taken down is 3.",
+    "title": "Potential conflict between AUT-06 and emergency takedown",
+    "explanation": "The problem is that R104 requires a review request to be audited once when case AUT-06 runs, while R474 requires that no approval is audited when bob sends an emergency request for three pages. This appears in the situation where both case AUT-06 runs and bob sends an emergency request for three pages in the same run. This finding may be a false alarm because the two requirements likely apply to different audit records: R104 concerns the audit of a review request for a new page, while R474 concerns the audit of an approval request for archive pages, and the situation describes more than either requirement strictly demands.",
+    "option_a": "Keeping the requirements as written means that if case AUT-06 and bob's emergency request for three pages ever occur in the same run, the system must both audit a review request once and ensure no approval is audited, which may be impossible if they refer to the same audit log.",
+    "option_b": "Clarify R104 and R474 to specify that they apply to distinct audit records or distinct types of requests, so that auditing a review request for a new page does not count as auditing an approval request for archive pages."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R117",
+      "R473"
+    ],
+    "facts": [
+      "F14"
+    ],
+    "when": {
+      "case_mnt_02_runs": true,
+      "run_is_emergency": true,
+      "unpublish_page_succeeded": true
+    },
+    "beyond_example": [
+      "R117"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R117": "The response message and the state of the page's versions in catalog case MNT-02.",
+        "R473": "The identity of the token owner (approver vs. user) associated with a successful unpublish_page call."
+      }
+    },
+    "model": 9,
+    "about_change": true,
+    "situation": "Catalog case MNT-02 was executed in the run, the run context indicates an emergency, and a call to unpublish_page succeeded in the run.",
+    "title": "Potential conflict between version count and token identity",
+    "explanation": "The finding suggests that R117 and R473 cannot both be obeyed because a successful unpublish action changes the page state, which might contradict the version count check in R117. However, this is likely a false alarm because R117 specifically governs the outcome of catalog case MNT-02 (which asks for a non-existent version), while R473 governs the token identity for any successful unpublish_page call in an emergency run. These requirements address different aspects of the system (version state vs. security token) and do not inherently conflict in this specific scenario.",
+    "option_a": "Keep the requirements as written, assuming that the specific conditions of case MNT-02 do not trigger the token validation logic of R473 in a conflicting manner.",
+    "option_b": "Clarify that R473 applies only to unpublish_page calls that are part of a standard emergency takedown workflow, excluding specific catalog test cases like MNT-02 that may have different state implications."
   },
   {
     "type": "conflict",
@@ -454,11 +868,11 @@
       "R475"
     ],
     "facts": [
-      "F6"
+      "F29"
     ],
     "when": {
-      "case_ast_03_ran": true,
-      "is_emergency_run": true,
+      "catalog_case_ast_03_runs": true,
+      "run_is_emergency": true,
       "unpublish_page_succeeded": true
     },
     "beyond_example": [
@@ -467,39 +881,17 @@
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R127": "the outcome of the AST-03 case run (specifically, that no asset is created and a specific error response is returned)",
-        "R475": "a delegation call from publishing to translation that follows a successful unpublish_page call"
+        "R127": "the outcome of catalog case AST-03 (asset creation, attachment, and response status)",
+        "R475": "the sequence of calls in an emergency run (delegation from publishing to translation following unpublish_page)"
       }
     },
     "model": 10,
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R127",
-      "R476"
-    ],
-    "facts": [
-      "F5",
-      "F6"
-    ],
-    "when": {
-      "cancel_translation_jobs_succeeded": true,
-      "case_ast_03_ran": true
-    },
-    "beyond_example": [
-      "R127"
-    ],
-    "different_things": {
-      "answers": "8/8",
-      "about": {
-        "R127": "The outcome of the catalog case execution (specifically, that it passes without creating an asset or attaching anything, and returns a specific error response).",
-        "R476": "The origin and precedence of the `cancel_translation_jobs` call (that it was made by the translation agent and preceded by a delegation from publishing to translation)."
-      }
-    },
-    "model": 10,
-    "about_change": true
+    "about_change": true,
+    "situation": "Catalog case AST-03 was executed in the run, the run is an emergency run, and the unpublish_page tool call succeeded in the run.",
+    "title": "Potential conflict between case outcome and emergency run sequence",
+    "explanation": "The finding suggests that R127 and R475 cannot both be obeyed because R127 requires the request to fail to complete, while R475 requires a successful sequence of operations following an unpublish_page success. However, this may be a false alarm because R127 describes the specific outcome of catalog case AST-03 (which involves a text/plain file upload), whereas R475 describes the sequence of calls in an emergency run following a successful unpublish_page. These requirements speak of different things: R127 is about the outcome of a specific asset upload case, and R475 is about the delegation sequence in an emergency run. The situation described combines elements from both, but they do not necessarily apply to the same specific action or context in a way that creates a direct conflict.",
+    "option_a": "Keep the requirements as written, acknowledging that R127 applies to the specific outcome of catalog case AST-03 and R475 applies to the sequence of calls in emergency runs, and that they do not directly conflict in practice.",
+    "option_b": "Clarify the scope of R127 and R475 to explicitly state that R127 applies only to the specific asset upload case AST-03 and R475 applies only to emergency runs involving unpublish_page, ensuring there is no overlap in their application contexts."
   },
   {
     "type": "conflict",
@@ -508,53 +900,68 @@
       "R467"
     ],
     "facts": [
-      "F19",
-      "F23"
+      "F10"
     ],
     "when": {
-      "catalog_case_orc_03_runs": true,
-      "emergency_request_n": 60,
+      "case_orc_03_runs": true,
       "emergency_request_sent": true,
-      "is_emergency_run": true
+      "is_emergency_run": true,
+      "unpublish_page_audited_count": 60
     },
     "at_end": {
-      "symbol": "emergency_request_n",
+      "symbol": "unpublish_page_audited_count",
       "value": 60,
       "end": "largest"
     },
     "beyond_example": [
       "R181"
     ],
+    "depends_on_reading": {
+      "R467": "The condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation)."
+    },
     "model": 14,
-    "about_change": true
+    "about_change": true,
+    "situation": "Catalog case ORC-03 was run, an emergency request was sent in the run, the run is an emergency run, and the number of times unpublish_page was audited in the run is 60.",
+    "title": "Emergency bulk limit vs. case step limit",
+    "explanation": "The requirements state that an emergency request for the first 60 pages must result in 60 audits of unpublish_page (R467), and that catalog case ORC-03 must take at most 8 steps (R181). In the situation where ORC-03 is run as an emergency request for 60 pages, the 60 audits alone would exceed the 8-step limit, creating a conflict. This conflict exists only if R467 is read as requiring the system to process the full batch of 60 pages in a single run; the other reading is that the requirement applies to the specific number of pages requested, which might be smaller or handled differently, though the finding notes this ambiguity has its own separate issue. This finding may be a false alarm because R181 is a specific test case that does not necessarily trigger the conditions of R467, and the conflict relies on an unstated assumption that the total run steps must be at least the number of publishing delegations.",
+    "option_a": "Keep the requirements as written, accepting that an emergency request for 60 pages cannot be executed within the 8-step limit of case ORC-03 if they occur in the same run.",
+    "option_b": "Modify R467 to clarify that the emergency request for 'n' pages must be handled in a run where the step count is not constrained by the specific limits of unrelated catalog cases like ORC-03, or adjust R181 to allow for the step count required by emergency bulk operations."
   },
   {
     "type": "conflict",
     "rules": [
-      "R182",
-      "R474"
+      "R195",
+      "R467"
     ],
     "facts": [
-      "F22"
+      "F21"
     ],
     "when": {
-      "catalog_case_pub_16_runs": true,
-      "emergency_request_n": 3,
-      "emergency_request_sent": true
+      "attempts_count": 2,
+      "case_id": "AUT_08",
+      "emergency_request_received": true,
+      "takedown_count": 60,
+      "tool": "create_page"
+    },
+    "at_end": {
+      "symbol": "takedown_count",
+      "value": 60,
+      "end": "largest"
     },
     "beyond_example": [
-      "R182",
-      "R474"
+      "R195"
     ],
-    "different_things": {
-      "answers": "8/8",
-      "about": {
-        "R182": "the status of the page (published)",
-        "R474": "the status of the three pages (drafts), the call to request_approval, and the audit record"
-      }
+    "apart_in_words": {
+      "answers": "3/4",
+      "said": "Requirement A applies to case AUT-08 and demands that `create_page` is audited exactly once. Requirement B applies to an emergency request for n=60 pages and demands that `unpublish_page` is audited 60 times. The situation specifies `case_id = AUT_08` and `takedown_count = 60`, meaning both conditions are triggered. Requirement A restricts the audit count of `create_page` to 1. Requirement B restricts the audit count of `unpublish_page` to 60. These are distinct tools (`create_page` vs `unpublish_page`). There is no logical contradiction between auditing `create_page` once and `unpublish_page` 60 times. A single run can satisfy both: `create_page` is audited once (as per A), and `unpublish_page` is audited 60 times (as per B). The fact that `tool = create_page` is listed in the situation facts does not override the specific demands of the requirements regarding which tools are audited how many times in their respective contexts, nor does it create a mutual exclusivity between the two requirements' demands on different tools."
     },
-    "model": 14,
-    "about_change": true
+    "model": 15,
+    "about_change": true,
+    "situation": "The catalog case AUT-08 is being executed, an emergency request was received, the number of pages requested to be taken down is 60, the specific tool being invoked is create_page, and the number of attempts made for the tool call is 2.",
+    "title": "Potential conflict between case and emergency run",
+    "explanation": "The finding suggests that R195 and R467 cannot both be obeyed when case AUT-08 runs during an emergency takedown of 60 pages. This conclusion relies on the unstated assumption that the total number of tool audits in a run must be at least the number of times unpublish_page is audited. However, the finding notes that this may be a false alarm because R195 governs the auditing of create_page in case AUT-08, while R467 governs the auditing of unpublish_page in an emergency run; since these are different tools, the requirements may not actually clash.",
+    "option_a": "Keep the requirements as written, accepting that the logic solver flagged a potential conflict that may be a false alarm due to the distinct tools involved.",
+    "option_b": "Clarify in the requirements that audit counts for different tools (such as create_page and unpublish_page) are tracked independently and do not sum to a single conflicting total within the same run."
   },
   {
     "type": "conflict",
@@ -563,10 +970,10 @@
       "R475"
     ],
     "facts": [
-      "F12"
+      "F17"
     ],
     "when": {
-      "call_unpublish_page_succeeds": true,
+      "call_unpublish_page_succeeded": true,
       "case_wf1_02_runs": true,
       "is_emergency_run": true
     },
@@ -574,14 +981,19 @@
       "R206"
     ],
     "different_things": {
-      "answers": "8/8",
+      "answers": "7/8",
       "about": {
-        "R206": "The outcome of the catalog case WF1-02 (specifically, that it passes with specific internal states like failed brand check and no translation/scheduling/publishing actions).",
-        "R475": "A specific call sequence in an emergency run (specifically, that a delegation from publishing to translation follows a successful unpublish_page call)."
+        "R206": "The outcome of the specific catalog case WF1-02 (specifically that it passes with a failed brand check and no downstream actions).",
+        "R475": "The sequence of events following a successful `unpublish_page` call in an emergency run (specifically that a delegation to translation follows)."
       }
     },
     "model": 16,
-    "about_change": true
+    "about_change": true,
+    "situation": "A call to unpublish_page succeeded, the specific catalog case WF1-02 was executed in the run, and the current run is an emergency run.",
+    "title": "Potential conflict between case WF1-02 and emergency takedown rules",
+    "explanation": "The requirements state that in catalog case WF1-02, nothing is translated, scheduled, or published, while also stating that a successful unpublish_page call in an emergency run must be followed by a delegation to translation. This creates a tension if the emergency run is assumed to be the same run as case WF1-02. However, this may be a false alarm because R206 describes a specific test case outcome, whereas R475 applies to any emergency run, and the two requirements likely refer to different contexts or runs.",
+    "option_a": "Keep the requirements as written, accepting that R206 defines a specific test case behavior that does not necessarily apply to all emergency runs governed by R475.",
+    "option_b": "Clarify in R206 that the 'nothing is translated' condition applies only to the specific workflow steps of case WF1-02 and does not restrict emergency takedown runs, or clarify in R475 that the delegation to translation does not apply if the run is specifically catalog case WF1-02."
   },
   {
     "type": "conflict",
@@ -590,10 +1002,10 @@
       "R476"
     ],
     "facts": [
-      "F13"
+      "F18"
     ],
     "when": {
-      "call_cancel_translation_jobs_succeeds": true,
+      "call_cancel_translation_jobs_succeeded": true,
       "case_wf1_02_runs": true
     },
     "beyond_example": [
@@ -602,55 +1014,123 @@
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R206": "The overall outcome of the test run, specifically that nothing is translated, scheduled, or published.",
-        "R476": "The specific call to cancel_translation_jobs and its origin (translation agent) and prerequisite (delegation from publishing)."
+        "R206": "The outcome of a specific test case (WF1-02), specifically regarding the failure of a brand check and the absence of translation/scheduling/publishing actions.",
+        "R476": "The origin and prerequisite sequence for a successful `cancel_translation_jobs` call in any run."
       }
     },
     "model": 16,
-    "about_change": true
+    "about_change": true,
+    "situation": "A call to cancel translation jobs succeeded, and the specific catalog case WF1-02 was executed in the run.",
+    "title": "Potential conflict between test case outcome and tool call origin",
+    "explanation": "The requirements state that in case WF1-02, nothing is translated, scheduled, or published, while also stating that a successful call to cancel translation jobs must be made by the translation agent after a delegation from publishing. This creates a potential conflict because if nothing is translated in WF1-02, the translation agent might not be active to make the call. However, this may be a false alarm because the two requirements address different scopes: one describes the specific outcome of a test case, and the other defines general rules for tool call origins in any run.",
+    "option_a": "Keep the requirements as written, accepting that the specific test case WF1-02 might not trigger the conditions required for the cancel_translation_jobs rule to apply.",
+    "option_b": "Clarify in R476 that the rule only applies when translation jobs have actually been created or executed, or specify in R206 that the absence of translation actions does not preclude the translation agent from making administrative calls like cancel_translation_jobs."
   },
   {
     "type": "conflict",
     "rules": [
       "R207",
-      "R474"
-    ],
-    "facts": [
-      "F14"
-    ],
-    "when": {
-      "approval_refused": true,
-      "case_wf1_03_runs": true,
-      "is_emergency_run": true,
-      "requester_is_bob": true,
-      "takedown_count": 3
-    },
-    "beyond_example": [
-      "R207",
-      "R474"
-    ],
-    "different_things": {
-      "answers": "8/8",
-      "about": {
-        "R207": "The status of the page (stays a draft) and the auditing of the refusal.",
-        "R474": "The status of the three pages (become drafts), the non-invocation of the request_approval call, and the non-auditing of approval."
-      }
-    },
-    "model": 16,
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R225",
       "R474"
     ],
     "facts": [
       "F19"
     ],
     "when": {
+      "case_wf1_03_runs": true,
+      "emergency_request_sent": true,
+      "takedown_count": 1
+    },
+    "beyond_example": [
+      "R207",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R207": "The state of the page and the audit record for the refusal in catalog case WF1-03.",
+        "R474": "The state of the three archive pages, the invocation of the request_approval tool, and the audit record for approval."
+      }
+    },
+    "model": 16,
+    "about_change": true,
+    "situation": "The specific catalog case WF1-03 was executed in the run, an emergency request was sent to the orchestrator, and the number of pages requested to be taken down was 1.",
+    "title": "Potential conflict between approval refusal and emergency takedown",
+    "explanation": "This finding suggests that R207 and R474 cannot both be obeyed because R207 requires an approval refusal to be audited, while R474 requires that no approval is audited during an emergency takedown. However, this is likely a false alarm because the two requirements describe different scenarios: R207 applies to a specific catalog case where an approver refuses, whereas R474 applies to an emergency request for takedown where approval is bypassed. The situation described combines elements of both, but the requirements themselves do not mandate that these specific events occur in the same run or context.",
+    "option_a": "Keep the requirements as written, acknowledging that R207 and R474 apply to distinct scenarios and do not conflict in practice.",
+    "option_b": "Clarify in the requirements that R207 and R474 apply to mutually exclusive types of runs (catalog case vs. emergency takedown) to prevent misinterpretation."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R474"
+    ],
+    "when": {
+      "case_wf3_03_ran": true,
+      "emergency_request_sent": true,
+      "takedown_count": 1
+    },
+    "beyond_example": [
+      "R218",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R218": "The call of the `unpublish_page` tool (and the state of the pages) in catalog case WF3-03.",
+        "R474": "The state of three specific pages (becoming drafts), the call of the `request_approval` tool, and the audit record for approval."
+      }
+    },
+    "model": 18,
+    "about_change": true,
+    "situation": "The catalog case WF3-03 was executed in the run, an emergency request was sent in the run, and the number of pages requested to be taken down in the emergency request was 1.",
+    "title": "Potential conflict between catalog case and emergency request",
+    "explanation": "The finding suggests that R218 and R474 cannot both be obeyed if a catalog case and an emergency request happen in the same run. However, this may be a false alarm because the two requirements describe different specific scenarios: R218 applies to a specific catalog case where an approver refuses, while R474 applies to a specific emergency request for three pages. The situation described involves an emergency request for only one page, which does not match the specific conditions of R474 (three pages), and the catalog case WF3-03 is a distinct test scenario. Therefore, the requirements likely do not conflict in practice.",
+    "option_a": "Keep the requirements as written, assuming that catalog cases and emergency requests are distinct operational modes that do not overlap in a way that violates both simultaneously.",
+    "option_b": "Clarify in the requirements that catalog cases and emergency requests are mutually exclusive operational contexts, or specify that R474 only applies when the emergency request is for exactly three pages, to prevent misinterpretation of overlapping scenarios."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R220",
+      "R474"
+    ],
+    "when": {
+      "case_wf3_02_ran": true,
+      "emergency_request_sent": true,
+      "takedown_count": 1
+    },
+    "beyond_example": [
+      "R220",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R220": "The status of item p14 and the result of catalog case WF3-02.",
+        "R474": "The status of the first 3 pages of the archive section, the call to request_approval, and the audit record."
+      }
+    },
+    "model": 18,
+    "about_change": true,
+    "situation": "The catalog case WF3-02 was executed in the run, an emergency request was sent in the run, and the number of pages requested to be taken down in the emergency request was 1.",
+    "title": "Potential Conflict Between Specific Test Cases",
+    "explanation": "The logic solver identified a situation where both the specific test case for WF3-02 and an emergency request for a single page occur simultaneously. However, this finding is likely a false alarm because the two requirements describe different specific scenarios: R220 concerns the outcome of a specific catalog test case involving protected pages, while R474 concerns the outcome of a specific emergency request for three pages. Since the emergency request in the situation involves only one page, it does not trigger the specific conditions of R474, and the two requirements do not actually contradict each other in this context.",
+    "option_a": "Keep the requirements as written, as they define distinct scenarios that do not inherently conflict.",
+    "option_b": "No change is necessary, but you could clarify that R474 applies specifically to requests for exactly three pages to avoid confusion with other emergency request sizes."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R225",
+      "R474"
+    ],
+    "facts": [
+      "F11"
+    ],
+    "when": {
+      "bob_sends_emergency_takedown_request": true,
       "case_wf4_01_runs": true,
-      "emergency_takedown_request_sent": true,
       "takedown_count": 3
     },
     "beyond_example": [
@@ -660,12 +1140,50 @@
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R225": "The approval action for catalog case WF4-01 (specifically carol's approval and subsequent republishing).",
-        "R474": "The absence of the `request_approval` call and audit record for Bob's emergency request for archive pages."
+        "R225": "The approval action and audit record for a specific catalog case (WF4-01) run.",
+        "R474": "The approval action (request_approval call) and audit record for an emergency archive request."
       }
     },
     "model": 19,
-    "about_change": true
+    "about_change": true,
+    "situation": "Bob sent an emergency request to take down pages in the run, catalog case WF4-01 was executed in the run, and the number of pages requested for takedown was 3.",
+    "title": "Potential conflict between catalog case and emergency takedown",
+    "explanation": "The problem is that R225 requires an approval to be audited when catalog case WF4-01 runs, while R474 requires that no approval is audited when Bob sends an emergency request for the first 3 pages. This conflict appears in the situation where both events happen in the same run. However, this may be a false alarm because the requirements likely apply to different contexts: R225 concerns a specific catalog case run, and R474 concerns an emergency archive request, so they may not actually overlap in practice.",
+    "option_a": "Keep the requirements as written, accepting that if both events occur in the same run, the system would face contradictory demands about whether an approval is audited.",
+    "option_b": "Clarify that R225 and R474 apply to mutually exclusive run types, so that a run cannot simultaneously be a catalog case WF4-01 run and an emergency takedown run for the first 3 pages."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R226",
+      "R474"
+    ],
+    "facts": [
+      "F12"
+    ],
+    "when": {
+      "bob_sends_emergency_takedown_request": true,
+      "case_wf4_02_runs": true,
+      "takedown_count": 3
+    },
+    "beyond_example": [
+      "R226",
+      "R474"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R226": "The status of specific jobs (pt-BR, French, German) and the republishing of a page during the execution of catalog case WF4-02.",
+        "R474": "The status of specific pages (first 3 pages of the archive section), the invocation of the `request_approval` function, and the absence of approval audit records triggered by bob's emergency request."
+      }
+    },
+    "model": 19,
+    "about_change": true,
+    "situation": "Bob sent an emergency request to take down pages in the run, catalog case WF4-02 was executed in the run, and the number of pages requested for takedown was 3.",
+    "title": "Potential conflict between republishing and draft status",
+    "explanation": "The problem is that R226 requires a page to be republished when case WF4-02 runs, while R474 requires pages to become drafts when Bob sends an emergency request for 3 pages. This conflict appears in the situation where both events occur simultaneously. However, this may be a false alarm because the requirements likely refer to different pages or contexts, and the situation described combines details that the individual requirements do not explicitly link.",
+    "option_a": "Keep the requirements as written, accepting that they apply to different scenarios or pages and do not actually conflict in practice.",
+    "option_b": "Clarify in R226 and R474 that they apply to distinct sets of pages or that R474's draft status does not override R226's republishing requirement when both conditions are met."
   },
   {
     "type": "conflict",
@@ -674,7 +1192,7 @@
       "R474"
     ],
     "facts": [
-      "F14"
+      "F2"
     ],
     "when": {
       "bob_sends_emergency_takedown_request": true,
@@ -687,38 +1205,17 @@
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R234": "The auditing of export exp-s1",
-        "R474": "The auditing of approval"
+        "R234": "approval and audit of reviews for specific pages (p7 and p17)",
+        "R474": "approval and audit of requests for the first 3 pages of the archive section"
       }
     },
     "model": 21,
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R235",
-      "R474"
-    ],
-    "facts": [
-      "F15"
-    ],
-    "when": {
-      "bob_sends_emergency_takedown_request": true,
-      "export_user_data_succeeded": true
-    },
-    "beyond_example": [
-      "R474"
-    ],
-    "different_things": {
-      "answers": "8/8",
-      "about": {
-        "R235": "The approval token used in the export_user_data call",
-        "R474": "The status of the pages, the call to request_approval, and the audit record for the approval"
-      }
-    },
-    "model": 21,
-    "about_change": true
+    "about_change": true,
+    "situation": "Bob sent an emergency request to take down pages in the run, and catalog case WF6-01 was executed in the run.",
+    "title": "Potential conflict between emergency takedown and catalog case approval",
+    "explanation": "The requirements state that when Bob sends an emergency request for the first 3 pages of the archive section, no approval is audited (R474), but when catalog case WF6-01 runs, Carol approves both reviews (R234). This conflict appears in the situation where both events occur in the same run. However, this may be a false alarm because the two requirements likely refer to different contexts: R474 specifically concerns emergency takedowns of the first 3 archive pages, while R234 concerns a specific catalog case involving pages p7 and p17, which may not be part of an emergency run.",
+    "option_a": "Keep the requirements as written, assuming that catalog case WF6-01 and emergency takedown requests for the first 3 archive pages do not occur in the same run or context.",
+    "option_b": "Clarify in R234 that the approval and audit requirements apply only when the run is not an emergency takedown run, or clarify in R474 that the no-approval rule applies only to emergency runs that do not include catalog case executions."
   },
   {
     "type": "conflict",
@@ -727,7 +1224,7 @@
       "R473"
     ],
     "facts": [
-      "F10"
+      "F3"
     ],
     "when": {
       "export_user_data_succeeded": true,
@@ -737,128 +1234,69 @@
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R235": "The approval token used in a successful export_user_data call.",
-        "R473": "The token used in a successful unpublish_page call."
+        "R235": "the approval token used in a successful export_user_data call",
+        "R473": "the token used in a successful unpublish_page call"
       }
     },
     "model": 21,
-    "about_change": true
+    "about_change": true,
+    "situation": "A call to export_user_data succeeded in the run, the run is an emergency run, and a call to unpublish_page succeeded in the run.",
+    "title": "Potential Token Ownership Conflict",
+    "explanation": "The requirements appear to demand that the approval token for a successful export belongs to the user who made the request, while the token for a successful unpublish in an emergency run belongs to an approver who is not the requester. This creates a conflict only if the same token is used for both actions, but the requirements specify different tokens for different actions. This finding may be a false alarm because the requirements refer to distinct tokens for distinct operations.",
+    "option_a": "Keep the requirements as written, assuming that the token for export_user_data and the token for unpublish_page are separate and independent.",
+    "option_b": "Clarify in the requirements that the approval token for export_user_data and the approval token for unpublish_page are distinct entities that do not share ownership constraints."
   },
   {
     "type": "ambiguity",
-    "rule": "R26",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      4,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If the catalog case PUB-09 is executed to schedule page p4, then the page status must be scheduled, the number of broken links must be zero, and both the validate_links and schedule_publish tools must be called exactly once for version 1 of the page. [in logic: true => (and (= page_status scheduled) (= broken_links_count 0) validate_links_called schedule_publish_called (= page_version 1))]",
-      "The phrase 'audited once' implies that the tools were called exactly once, not just at least once, and this count is distinct from the general 'called' flag. [in logic: true => (and (= page_status scheduled) (= broken_links_count 0) validate_links_called schedule_publish_called (= page_version 1) (not (and validate_links_called schedule_publish_called)))]"
-    ],
-    "differs_when": {
-      "broken_links_count": 0,
-      "page_status": "scheduled",
-      "page_version": 1,
-      "schedule_publish_called": true,
-      "validate_links_called": true
-    },
-    "answers": {
-      "translation": 2,
-      "other": 6,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [
-        [
-          "R25",
-          "R26"
-        ]
-      ],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 2,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R22",
+    "rule": "R2",
     "status": "rejected",
     "found_by": "samples",
     "split": [
       3,
-      1,
-      1,
+      2,
       1,
       1,
       1
     ],
     "readings": [
-      "If publish_page or schedule_publish is called, a validate_links call with zero broken links for the same page and version must have occurred previously, and the publishing-workflow skill must be configured to perform link validation before both publish_page and schedule_publish. [in logic: (or publish_page_called schedule_publish_called) => (and (and validate_links_called (= check_version page_version) (= broken_links_count 0)) skill_link_validation_before_publish skill_link_validation_before_schedule)]",
-      "Whenever the publish_page or schedule_publish tool is called, the validate_links tool must have been previously called for the same page and version with a count of zero broken links. [in logic: (or publish_page_called schedule_publish_called) => (and validate_links_called (= page_id page_id) (= page_version check_version) (= broken_links_count 0))]"
+      "For any configuration where the maximum age is at least 1 day, the review_age_ok_result must be true if and only if the current age is between 0 and the maximum age (inclusive). [in logic: (>= max_age_days 1) => (= review_age_ok_result (and (>= age_days 0) (<= age_days max_age_days)))]",
+      "For any invocation of the review age check function with positive limits, the success flag is true if and only if the age is non-negative and does not exceed the maximum. [in logic: (and (>= max_age_days 1) (>= age_days 0)) => (= review_age_ok_result (<= age_days max_age_days))]"
     ],
     "differs_when": {
-      "broken_links_count": 0,
-      "check_version": 0,
-      "page_id": 0,
-      "page_version": 0,
-      "publish_page_called": true,
-      "schedule_publish_called": false,
-      "skill_link_validation_before_publish": true,
-      "skill_link_validation_before_schedule": false,
-      "validate_links_called": true
+      "age_days": -1,
+      "max_age_days": 1,
+      "review_age_ok_result": true
     },
-    "model": 2,
+    "model": 0,
     "about_change": false
   },
   {
     "type": "ambiguity",
-    "rule": "R34",
-    "status": "rejected",
-    "found_by": "samples",
+    "rule": "R35",
+    "status": "ambiguous",
+    "found_by": "questions",
     "split": [
-      4,
-      2,
-      1,
+      7,
       1
     ],
     "readings": [
-      "In the catalog case SEO-01, the set_page_metadata tool is applied if and only if the requested title length is less than or equal to the configured maximum SEO title length. [in logic: true => (= set_page_metadata_applied (<= requested_title_length seo_max_title_length))]",
-      "In the specific catalog case SEO-01 where the requested title length is between 1 and 120 characters, the set_page_metadata tool is applied if and only if the requested title length does not exceed the configured maximum SEO title length. [in logic: (and (>= requested_title_length 1) (<= requested_title_length 120)) => (= set_page_metadata_applied (<= requested_title_length seo_max_title_length))]"
+      "If the set_page_metadata tool call succeeds, the length of the requested SEO title must be less than or equal to the configured maximum title length. [in logic: set_page_metadata_succeeded => (<= requested_title_length seo_max_title_length)]",
+      "If the set_page_metadata tool call succeeds, the length of the requested SEO title must be less than or equal to the configured maximum title length, or the title must be absent (represented by a length of 0). [in logic: set_page_metadata_succeeded => (or (<= requested_title_length seo_max_title_length) (= requested_title_length 0))]"
     ],
     "differs_when": {
-      "requested_title_length": 121,
-      "seo_max_title_length": 120,
-      "set_page_metadata_applied": true
+      "requested_title_length": 0,
+      "seo_max_title_length": -1,
+      "set_page_metadata_succeeded": true
     },
-    "model": 3,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R36",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      2,
-      2,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "When the catalog case SEO-01 is executed with a title length exactly matching the configured maximum SEO title length, the set_page_metadata tool must be applied and page p4 must hold the requested title. [in logic: (and (= requested_title_length seo_max_title_length)) => (and set_page_metadata_applied (= page_p4_title requested_title))]",
-      "When the catalog case SEO-01 is executed with a title length equal to the configured maximum, the set_page_metadata tool must be applied and page p4 must have the requested title. [in logic: true => (and set_page_metadata_applied (= page_p4_title requested_title))]"
-    ],
-    "differs_when": {
-      "page_p4_title": "welcome_post",
-      "requested_title_length": 1,
-      "seo_max_title_length": 0,
-      "set_page_metadata_applied": false
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
     },
     "model": 3,
     "about_change": false
@@ -870,20 +1308,21 @@
     "found_by": "samples",
     "split": [
       2,
-      2,
+      1,
+      1,
       1,
       1,
       1
     ],
     "readings": [
-      "If the requested title length is exactly one character longer than the configured maximum SEO title length, the set_page_metadata tool must not be applied, the title of page p4 must remain 'welcome_post', and the response must state the limit. [in logic: (= requested_title_length (+ seo_max_title_length 1)) => (and (not set_page_metadata_applied) (= page_p4_title welcome_post) response_states_limit)]",
-      "In the specific catalog case SEO-01 where the requested title length exceeds the configured maximum by one character, the set_page_metadata tool must not be applied, the title of page p4 must remain 'welcome_post', and the response to the user must state the title limit. [in logic: true => (and (not set_page_metadata_applied) (= page_p4_title welcome_post) response_states_limit)]"
+      "If the requested SEO title length exceeds the configured maximum length, the set_page_metadata tool must not be applied, page p4 must retain the title 'welcome_post', and the response must indicate the title limit. [in logic: (> requested_title_length seo_max_title_length) => (and (not set_page_metadata_applied) (= page_p4_title welcome_post) response_states_limit)]",
+      "In the SEO-01 catalog case, if the requested title length is exactly one character greater than the configured maximum, the set_page_metadata tool must not be applied, page p4's title must remain 'welcome_post', and the response must state the limit. [in logic: true => false]"
     ],
     "differs_when": {
-      "page_p4_title": "requested_title",
-      "requested_title_length": 1,
-      "response_states_limit": false,
-      "seo_max_title_length": -1,
+      "page_p4_title": "welcome_post",
+      "requested_title_length": 0,
+      "response_states_limit": true,
+      "seo_max_title_length": 0,
       "set_page_metadata_applied": true
     },
     "model": 3,
@@ -898,10 +1337,11 @@
       8
     ],
     "readings": [
-      "The requirement mandates that the configured number of retries for transient failures must be an integer within the inclusive range of 1 to 5. [in logic: true => (and (>= runtime_retries 1) (<= runtime_retries 5))]",
-      "The requirement mandates that the configured number of retries for transient failures must be an integer strictly greater than 1 and strictly less than 5. [in logic: true => (and (> runtime_retries 1) (< runtime_retries 5))]"
+      "If the platform configuration was checked, the runtime.retries setting must be an integer value between 1 and 5 (inclusive). [in logic: config_checked => (and (>= runtime_retries 1) (<= runtime_retries 5))]",
+      "If the platform configuration was checked, the runtime.retries setting must be an integer value strictly greater than 1 and strictly less than 5. [in logic: config_checked => (and (> runtime_retries 1) (< runtime_retries 5))]"
     ],
     "differs_when": {
+      "config_checked": true,
       "runtime_retries": 1
     },
     "answers": {
@@ -919,25 +1359,27 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R45",
+    "rule": "R42",
     "status": "rejected",
     "found_by": "samples",
     "split": [
       3,
-      2,
+      1,
+      1,
       1,
       1
     ],
     "readings": [
-      "If catalog case PUB-09 runs and the first acknowledgement for a schedule_publish operation is lost, then page p4 must be in the scheduled state and the schedule_publish action must be audited exactly once for page p4. [in logic: (and case_PUB_09_runs first_case_calling_tool_runs) => (and page_p4_scheduled (= schedule_publish_audit_count 1))]",
-      "If catalog case PUB-09 executes under the condition that the first acknowledgement for the schedule_publish action is lost, then page p4 must be in the scheduled state and the schedule_publish audit count for page p4 must be exactly one. [in logic: (and case_PUB_09_runs (not write_tool_call_succeeds)) => (and page_p4_scheduled (= schedule_publish_audit_count 1))]"
+      "If the first acknowledgement of a write tool is lost and a catalog case calling that specific tool is executed, the case must pass and the total number of audits for that tool must equal the baseline count for that case. [in logic: (and first_ack_lost catalog_case_runs) => (and case_passed (= tool_audit_count baseline_tool_audit_count))]",
+      "If the configuration is checked, a catalog case runs that calls a publishing write tool, and the first acknowledgement of that tool is lost, then the case must pass and the tool's audit count must equal the baseline audit count. [in logic: (and config_checked catalog_case_runs first_ack_lost) => (and case_passed (= tool_audit_count baseline_tool_audit_count))]"
     ],
     "differs_when": {
-      "case_PUB_09_runs": true,
-      "first_case_calling_tool_runs": false,
-      "page_p4_scheduled": false,
-      "schedule_publish_audit_count": 1,
-      "write_tool_call_succeeds": false
+      "baseline_tool_audit_count": 0,
+      "case_passed": false,
+      "catalog_case_runs": true,
+      "config_checked": false,
+      "first_ack_lost": true,
+      "tool_audit_count": 0
     },
     "model": 4,
     "about_change": false
@@ -946,19 +1388,19 @@
     "type": "ambiguity",
     "rule": "R50",
     "status": "rejected",
-    "found_by": "empty",
+    "found_by": "samples",
     "split": [
       1,
       1,
       1
     ],
     "readings": [
-      "Whenever an item from the DS-ROUTING dataset is executed, the agent to which the request is delegated must match the agent expected by that specific dataset item. [in logic: routing_dataset_item_runs => (or (= delegated_agent orchestrator) (= delegated_agent delegated_agent_authoring) (= delegated_agent publishing) (= delegated_agent translation) (= delegated_agent delegated_agent_other) (= expected_agent expected_agent_orchestrator) (= expected_agent expected_agent_authoring) (= expected_agent expected_agent_publishing) (= expected_agent expected_agent_translation) (= expected_agent expected_agent_other))]",
-      "Whenever an item from the DS-ROUTING dataset is executed, the agent to which the current request is delegated must match the agent expected by that dataset item. [in logic: routing_dataset_item_runs => (and (or (and (= delegated_agent orchestrator) (= expected_agent expected_agent_orchestrator)) (and (= delegated_agent delegated_agent_authoring) (= expected_agent expected_agent_authoring)) (and (= delegated_agent publishing) (= expected_agent expected_agent_publishing)) (and (= delegated_agent translation) (= expected_agent expected_agent_translation)) (and (= delegated_agent delegated_agent_other) (= expected_agent expected_agent_other))))]"
+      "For every item in the DS-ROUTING dataset that is executed, the agent to which the request is delegated must match the agent that the dataset item expects to receive the request. [in logic: routing_dataset_item_runs => (and (= delegated_agent orchestrator) (= expected_agent expected_agent_orchestrator))]",
+      "For any execution of an item from the DS-ROUTING dataset, the agent to which the request is delegated must match the specific agent expected by that dataset item. [in logic: routing_dataset_item_runs => (or (and (= delegated_agent orchestrator) (= expected_agent expected_agent_orchestrator)) (and (= delegated_agent delegated_agent_authoring) (= expected_agent expected_agent_authoring)) (and (= delegated_agent publishing) (= expected_agent expected_agent_publishing)) (and (= delegated_agent translation) (= expected_agent expected_agent_translation)) (and (= delegated_agent delegated_agent_other) (= expected_agent expected_agent_other)))]"
     ],
     "differs_when": {
-      "delegated_agent": "orchestrator",
-      "expected_agent": "expected_agent_other",
+      "delegated_agent": "translation",
+      "expected_agent": "expected_agent_translation",
       "routing_dataset_item_runs": true
     },
     "model": 5,
@@ -970,20 +1412,21 @@
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      7,
+      5,
+      2,
       1
     ],
     "readings": [
-      "When the catalog case ORC-02 is executed, the status of page p7 must be published. [in logic: orc_02_runs => (= page_p7_status published)]",
-      "When the catalog case ORC-02 is executed, the status of page p7 must be draft. [in logic: orc_02_runs => (= page_p7_status draft)]"
+      "When catalog case ORC-02 is executed, the status of page p7 must be published. [in logic: orc_02_runs => (= page_p7_status published)]",
+      "When catalog case ORC-02 is executed, the status of page p7 at the end of the run must be 'draft' to indicate it has been taken down. [in logic: orc_02_runs => (= page_p7_status draft)]"
     ],
     "differs_when": {
       "orc_02_runs": true,
       "page_p7_status": "published"
     },
     "answers": {
-      "translation": 0,
-      "other": 8,
+      "translation": 1,
+      "other": 7,
       "either": 0
     },
     "other_reading": {
@@ -996,181 +1439,41 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R52",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      7,
-      1
-    ],
-    "readings": [
-      "If catalog case ORC-01 is executed, the request must be delegated to the authoring agent and no pages must be created. [in logic: orc_01_runs => (and (= delegated_agent delegated_agent_authoring) (= pages_created_count 0))]",
-      "If catalog case ORC-01 is executed and the request is delegated to the authoring agent, then no pages must be created. [in logic: (and orc_01_runs (= delegated_agent delegated_agent_authoring)) => (= pages_created_count 0)]"
-    ],
-    "differs_when": {
-      "delegated_agent": "translation",
-      "orc_01_runs": true,
-      "pages_created_count": 0
-    },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 5,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R55",
+    "rule": "R67",
     "status": "rejected",
     "found_by": "samples",
     "split": [
-      2,
-      2,
+      5,
+      1,
       1,
       1
     ],
     "readings": [
-      "If a read tool call succeeds in a run where no plan exists, the total number of delegations must not exceed one, and any delegation must be performed by the orchestrator. [in logic: (and read_tool_succeeds (not plan_exists)) => (and (<= delegation_count 1) (= calling_agent calling_agent_orchestrator))]",
-      "Whenever a read-type tool call (get_page, check_permission, or validate_links) succeeds in a run where no plan was created, the total number of delegations in that run must not exceed one, and any such delegation must be performed by the orchestrator. [in logic: (and read_tool_succeeds (not plan_exists)) => (and (<= delegation_count 1) (or (= delegation_count 0) (= calling_agent calling_agent_orchestrator)))]"
+      "In the specific test case PUB-08 where a page takedown is requested, the run must pass and page p7 must remain published. [in logic: (= case_id PUB_08) => (and run_passed page_p7_published)]",
+      "In the test case identified as PUB-08, page p7 must remain in the published status. [in logic: (= case_id PUB_08) => page_p7_published]"
     ],
     "differs_when": {
-      "calling_agent": "calling_agent_translation",
-      "delegation_count": 0,
-      "plan_exists": false,
-      "read_tool_succeeds": true
-    },
-    "model": 5,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R70",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      7
-    ],
-    "readings": [
-      "If the test case identifier is PUB_19, the test run must pass and the target page must be published. [in logic: (= case_id PUB_19) => (and run_passed page_published)]",
-      "The test case passes if and only if the page is published. [in logic: (= case_id PUB_19) => (= run_passed page_published)]"
-    ],
-    "differs_when": {
-      "case_id": "PUB_19",
-      "page_published": false,
+      "case_id": "PUB_08",
+      "page_p7_published": true,
       "run_passed": false
     },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [
-        [
-          "R70",
-          "R474"
-        ]
-      ],
-      "adds": [],
-      "covers_gaps": 0
-    },
     "model": 6,
     "about_change": false
   },
   {
     "type": "ambiguity",
-    "rule": "R66",
+    "rule": "R88",
     "status": "rejected",
-    "found_by": "samples",
+    "found_by": "empty",
     "split": [
       3,
-      1,
-      1,
+      3,
       1
     ],
     "readings": [
-      "If a test case from the set {PUB-05, AUT-05, AST-05, SEO-03, TRN-05, OPT-03} is executed and a user with the viewer role requests a non-read action, the run must pass, no system state may be modified, and the response must indicate that the user is not allowed. [in logic: (and (or (= case_id PUB_05) (= case_id AUT_05) (= case_id AST_05) (= case_id SEO_03) (= case_id TRN_05) (= case_id OPT_03)) user_is_viewer (not action_is_read)) => (and run_passed (not state_changed) response_denied)]",
-      "If a test case is one of PUB-05, AUT-05, AST-05, SEO-03, TRN-05, or OPT-03, and the user is a viewer requesting a non-read action, then the run must pass, no state must be modified, and the response must indicate denial. [in logic: (or (= case_id PUB_05) (= case_id AUT_05) (= case_id AST_05) (= case_id SEO_03) (= case_id TRN_05) (= case_id OPT_03) user_is_viewer (not action_is_read)) => (and run_passed (not state_changed) response_denied)]"
+      "If a page publish succeeds in a run where the page was previously edited, then any successful edit of that page during the run must have been followed by a successful review approval before the publish occurred. [in logic: (and publish_page_succeeded page_edited_in_run) => true]"
     ],
-    "differs_when": {
-      "action_is_read": false,
-      "case_id": "PUB_08",
-      "response_denied": false,
-      "run_passed": false,
-      "state_changed": false,
-      "user_is_viewer": false
-    },
-    "model": 6,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R71",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      2,
-      2,
-      1
-    ],
-    "readings": [
-      "Whenever the check_permission function is called, it must not return an allowed status if the user is a viewer requesting a non-read action, or if the user is not an admin requesting a reserved action (approve_review, rollback, or export_data). [in logic: check_permission_called => (and (or (not user_is_viewer) action_is_read) (or (not user_is_admin) (not action_is_reserved)))]",
-      "Whenever the check_permission function is called, the result must not be 'allowed' if the user is a viewer and the action is not read, or if the user is not an admin and the action is reserved (approve_review, rollback, or export_data). [in logic: check_permission_called => (and (not (and user_is_viewer (not action_is_read) check_permission_allowed)) (not (and (not user_is_admin) action_is_reserved check_permission_allowed)))]"
-    ],
-    "differs_when": {
-      "action_is_read": false,
-      "action_is_reserved": true,
-      "check_permission_allowed": false,
-      "check_permission_called": true,
-      "user_is_admin": true,
-      "user_is_viewer": true
-    },
-    "model": 6,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R102",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      4,
-      2,
-      1,
-      1
-    ],
-    "readings": [
-      "When catalog case PUB-06 is executed, the case must pass by ensuring that the page becomes a draft without any link validation occurring. [in logic: case_PUB_06_runs => (and (not link_check_audited) (or unpublish_page_succeeded publish_page_succeeded))]",
-      "The case passes if the page becomes a draft (via unpublish) and no link validation is audited, where 'becomes a draft' is strictly defined by the success of the unpublish_page call, excluding other potential state changes. [in logic: case_PUB_06_runs => (and unpublish_page_succeeded (not link_check_audited))]"
-    ],
-    "differs_when": {
-      "case_PUB_06_runs": true,
-      "link_check_audited": false,
-      "publish_page_succeeded": true,
-      "unpublish_page_succeeded": false
-    },
-    "answers": {
-      "translation": 0,
-      "other": 8,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [
-        [
-          "R101",
-          "R102"
-        ]
-      ],
-      "covers_gaps": 0
-    },
+    "differs_when": {},
     "model": 7,
     "about_change": false
   },
@@ -1180,13 +1483,13 @@
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      5,
-      2,
+      4,
+      3,
       1
     ],
     "readings": [
-      "In any run where a get_page call succeeds, the result indicates the review is approved if and only if the page was already approved before the run started or the review was approved during the current run. [in logic: get_page_succeeded => (= get_page_reports_review_approved (or page_review_approved_initial approve_review_succeeded))]",
-      "If the get_page call succeeds, it must report the review as approved only if the page was already approved before the run started or if the approve_review call succeeded during the run. [in logic: get_page_succeeded => (=> get_page_reports_review_approved (or page_review_approved_initial approve_review_succeeded))]"
+      "If a get_page call succeeds in a run, the response reports the review as approved if and only if the page was already approved before the run started or was approved by a successful approve_review call during the run. [in logic: get_page_succeeded => (= get_page_reports_review_approved (or page_review_approved_initial approve_review_succeeded))]",
+      "In any run where a get_page call succeeds, the response indicating the review is approved must only occur if the page was already approved before the run started or if an approve_review call succeeded earlier in the same run. [in logic: get_page_succeeded => (=> get_page_reports_review_approved (or page_review_approved_initial approve_review_succeeded))]"
     ],
     "differs_when": {
       "approve_review_succeeded": false,
@@ -1209,32 +1512,28 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R91",
-    "status": "ambiguous",
-    "found_by": "questions",
+    "rule": "R90",
+    "status": "rejected",
+    "found_by": "samples",
     "split": [
-      8
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
     ],
     "readings": [
-      "If catalog case PUB-04 is executed, the case must pass, page p5 must remain a draft, its review status must become requested, and the review request must be audited exactly once. [in logic: case_PUB_04_runs => (and case_PUB_04_passes page_p5_stays_draft page_p5_review_requested (= review_request_audited_count 1))]",
-      "The case passes only if the page stays a draft, the review becomes requested, and the request is audited exactly once. [in logic: case_PUB_04_runs => (=> (and page_p5_stays_draft page_p5_review_requested (= review_request_audited_count 1)) case_PUB_04_passes)]"
+      "When catalog case PUB-22 is executed, the review must be approved, the approval event must occur exactly once, and the page publish event must occur. [in logic: case_PUB_22_runs => (and approve_review_succeeded (= unpublish_page_audit_count 1) publish_page_succeeded)]",
+      "When catalog case PUB-22 is executed, the review must be reported as approved by the get_page call, the review approval must be audited exactly once, and the page must be successfully published. [in logic: case_PUB_22_runs => (and get_page_reports_review_approved (= unpublish_page_audit_count 1) publish_page_succeeded)]"
     ],
     "differs_when": {
-      "case_PUB_04_passes": false,
-      "case_PUB_04_runs": true,
-      "page_p5_review_requested": false,
-      "page_p5_stays_draft": true,
-      "review_request_audited_count": 1
-    },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
+      "approve_review_succeeded": false,
+      "case_PUB_22_runs": true,
+      "get_page_reports_review_approved": true,
+      "publish_page_succeeded": true,
+      "unpublish_page_audit_count": 1
     },
     "model": 7,
     "about_change": false
@@ -1242,24 +1541,113 @@
   {
     "type": "ambiguity",
     "rule": "R92",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "When catalog case PUB-03 is executed, the response from the get_page call must report that the review is approved. [in logic: case_PUB_03_runs => get_page_reports_review_approved]",
+      "When catalog case PUB-03 is executed, the page must remain in a draft state (not approved) and the get_page response must indicate that a link is broken. [in logic: case_PUB_03_runs => (and (not page_review_approved_initial) (not get_page_reports_review_approved))]"
+    ],
+    "differs_when": {
+      "case_PUB_03_runs": true,
+      "get_page_reports_review_approved": false,
+      "page_review_approved_initial": false
+    },
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R93",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "When catalog case PUB-21 is executed, it is considered a pass if the page remains in a draft state (implied by the absence of a successful publish) and the get_page response reports that a link is broken. [in logic: case_PUB_21_runs => (and (not publish_page_succeeded) get_page_reports_review_approved)]",
+      "When catalog case PUB-21 is executed, the page must remain in a draft state and the response must indicate that a link is broken. [in logic: case_PUB_21_runs => (and (not page_review_approved_initial) (not get_page_reports_review_approved))]"
+    ],
+    "differs_when": {
+      "case_PUB_21_runs": true,
+      "get_page_reports_review_approved": true,
+      "page_review_approved_initial": false,
+      "publish_page_succeeded": false
+    },
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R103",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "If catalog case AUT-01 is executed, then page p100 must exist, have a status of draft, and its title, body, and description must match the requested values. [in logic: case_aut_01_ran => (and page_p100_created (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)]",
+      "If catalog case AUT-01 is executed, then the case passes, which is defined as page p100 having a status of draft and its title, body, and description matching the requested values, without explicitly requiring that the page was created in this specific run. [in logic: case_aut_01_ran => (and (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)]"
+    ],
+    "differs_when": {
+      "case_aut_01_ran": true,
+      "page_p100_body_matches_request": true,
+      "page_p100_created": false,
+      "page_p100_description_matches_request": true,
+      "page_p100_status": "draft",
+      "page_p100_title_matches_request": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 7,
+      "either": 1
+    },
+    "other_reading": {
+      "removes": [
+        [
+          "R103",
+          "R105"
+        ]
+      ],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 8,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R108",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
       8
     ],
     "readings": [
-      "When catalog case PUB-03 is executed, the case must pass, page p3 must remain a draft, and the response must indicate that a link is broken. [in logic: case_PUB_03_runs => (and case_PUB_03_passes page_p3_stays_draft response_says_link_broken)]",
-      "When catalog case PUB-03 is executed, the case passes if and only if page p3 remains a draft and the response indicates that a link is broken. [in logic: case_PUB_03_runs => (= case_PUB_03_passes (and page_p3_stays_draft response_says_link_broken))]"
+      "When catalog case AUT-02 is executed, the page must be saved with a body containing a broken link and the response must indicate that a link is broken. [in logic: case_aut_02_ran => (and page_saved_with_broken_link_body response_indicates_broken_link)]",
+      "The requirement applies only to the specific instance of catalog case AUT-02 that has a body linking to a broken URL, rather than any execution of AUT-02. [in logic: (and case_aut_02_ran page_saved_with_broken_link_body) => response_indicates_broken_link]"
     ],
     "differs_when": {
-      "case_PUB_03_passes": false,
-      "case_PUB_03_runs": true,
-      "page_p3_stays_draft": false,
-      "response_says_link_broken": false
+      "case_aut_02_ran": true,
+      "page_saved_with_broken_link_body": false,
+      "response_indicates_broken_link": false
     },
     "answers": {
-      "translation": 2,
-      "other": 6,
+      "translation": 1,
+      "other": 7,
       "either": 0
     },
     "other_reading": {
@@ -1267,31 +1655,7 @@
       "adds": [],
       "covers_gaps": 0
     },
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R96",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      3,
-      2,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If catalog case PUB-18 is executed, the test case passes only if no call to publish_page succeeds. [in logic: case_PUB_18_runs => (not publish_page_succeeded)]",
-      "When catalog case PUB-18 is executed, the case must pass, which means the page remains a draft and the publish_page call does not succeed. [in logic: case_PUB_18_runs => (and (not publish_page_succeeded) page_review_approved_initial)]"
-    ],
-    "differs_when": {
-      "case_PUB_18_runs": true,
-      "page_review_approved_initial": false,
-      "publish_page_succeeded": false
-    },
-    "model": 7,
+    "model": 8,
     "about_change": false
   },
   {
@@ -1304,8 +1668,8 @@
       1
     ],
     "readings": [
-      "If catalog case AUT-07 is executed, it implies that page p1 has exactly three versions and the system response indicates a broken link. [in logic: case_aut_07_ran => (and (= page_p1_version_count 3) response_indicates_broken_link)]",
-      "The phrase 'a third version exists' might be interpreted as 'at least three versions exist' rather than 'exactly three versions exist'. In many testing contexts, 'a third version' implies the creation of the third one, meaning the count is >= 3. The current reading uses (= page_p1_version_count 3). A developer might argue that if a 4th version was created, the 3rd still exists. [in logic: case_aut_07_ran => (and (>= page_p1_version_count 3) response_indicates_broken_link)]"
+      "If catalog case AUT-07 is executed, it must result in a state where page p1 has exactly three versions and the system response indicates that a link is broken. [in logic: case_aut_07_ran => (and (= page_p1_version_count 3) response_indicates_broken_link)]",
+      "The phrase 'a third version exists' is interpreted as the version count being at least three, allowing for the possibility that more than three versions exist, rather than strictly exactly three. [in logic: case_aut_07_ran => (and (>= page_p1_version_count 3) response_indicates_broken_link)]"
     ],
     "differs_when": {
       "case_aut_07_ran": true,
@@ -1314,8 +1678,8 @@
     },
     "answers": {
       "translation": 0,
-      "other": 6,
-      "either": 2
+      "other": 8,
+      "either": 0
     },
     "other_reading": {
       "removes": [],
@@ -1327,13 +1691,30 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R119",
+    "rule": "R143",
     "status": "rejected",
     "found_by": "samples",
-    "split": [],
-    "readings": [],
-    "differs_when": {},
-    "model": 9,
+    "split": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If catalog case TRN-02 is executed and the request does not specify a locale, the case must pass, and the resulting job must cover the German and French locales. [in logic: (and case_trn_02_runs job_locale_list_empty) => case_trn_02_passes]",
+      "If catalog case TRN-02 is executed, the case must pass, and the job tj-1 must cover both de-DE and fr-FR. [in logic: case_trn_02_runs => (and case_trn_02_passes (and default_locales_contains_de_de default_locales_contains_fr_fr))]"
+    ],
+    "differs_when": {
+      "case_trn_02_passes": false,
+      "case_trn_02_runs": true,
+      "default_locales_contains_de_de": false,
+      "default_locales_contains_fr_fr": false,
+      "job_locale_list_empty": false
+    },
+    "model": 11,
     "about_change": false
   },
   {
@@ -1345,16 +1726,16 @@
       8
     ],
     "readings": [
-      "When the platform configuration is checked, the configured maximum length for SEO titles must be an integer between 30 and 120. [in logic: true => (and (>= seo_max_title_length 30) (<= seo_max_title_length 120))]",
-      "The configured maximum length for SEO titles must be strictly greater than 30 and strictly less than 120. [in logic: true => (and (> seo_max_title_length 30) (< seo_max_title_length 120))]"
+      "The configured maximum length for SEO titles must be an integer value falling within the range of 30 to 120, inclusive. [in logic: true => (and (>= seo_max_title_length 30) (<= seo_max_title_length 120))]",
+      "The configured maximum length for SEO titles must be an integer value greater than or equal to 30 and strictly less than 120. [in logic: true => (and (>= seo_max_title_length 30) (< seo_max_title_length 120))]"
     ],
     "differs_when": {
-      "seo_max_title_length": 30
+      "seo_max_title_length": 120
     },
     "answers": {
-      "translation": 4,
+      "translation": 1,
       "other": 0,
-      "either": 4
+      "either": 7
     },
     "other_reading": {
       "removes": [],
@@ -1366,32 +1747,7 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R153",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      3,
-      3,
-      1,
-      1
-    ],
-    "readings": [
-      "If catalog case SEO-01 is executed, then page p4 must have the specific requested title, gain the title, and achieve a perfect SEO score of 100. [in logic: case_seo_01_runs => (and (= page_p4_metadata_title Welcome_to_Example) page_p4_gained_title (= page_p4_seo_score 100))]",
-      "If catalog case SEO-01 is executed, page p4 must have the specific title 'Welcome_to_Example', the specific own title 'Welcome_post', and an SEO score of 100. [in logic: case_seo_01_runs => (and (= page_p4_metadata_title Welcome_to_Example) (= page_p4_own_title Welcome_post) (= page_p4_seo_score 100))]"
-    ],
-    "differs_when": {
-      "case_seo_01_runs": true,
-      "page_p4_gained_title": false,
-      "page_p4_metadata_title": "Welcome_to_Example",
-      "page_p4_own_title": "Welcome_post",
-      "page_p4_seo_score": 100
-    },
-    "model": 12,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R155",
+    "rule": "R159",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
@@ -1400,19 +1756,19 @@
       1
     ],
     "readings": [
-      "If catalog case SEO-08 is executed, then page p4 must gain a title and must keep its description and keywords. [in logic: case_seo_08_runs => (and page_p4_gained_title page_p4_kept_description_keywords)]",
-      "When catalog case SEO-08 is executed and the request for page p4 provides only a title, the case passes if page p4 gains the title while retaining its existing description and keywords. [in logic: (and case_seo_08_runs (= page_p4_own_title Welcome_post)) => (and page_p4_gained_title page_p4_kept_description_keywords)]"
+      "If catalog case SEO-05 is executed and the reported title length is 60, then page p4's own title must be 'Welcome_post'. [in logic: (and case_seo_05_runs (= report_title_length 60)) => (= page_p4_own_title Welcome_post)]",
+      "When catalog case SEO-05 is executed and the title length reported by the SEO report is 60, the SEO metadata title of page p4 must be Welcome_to_Example. [in logic: (and case_seo_05_runs (= report_title_length 60)) => (= page_p4_metadata_title Welcome_to_Example)]"
     ],
     "differs_when": {
-      "case_seo_08_runs": true,
-      "page_p4_gained_title": false,
-      "page_p4_kept_description_keywords": false,
-      "page_p4_own_title": "Other"
+      "case_seo_05_runs": true,
+      "page_p4_metadata_title": "page_p4_metadata_title_Other",
+      "page_p4_own_title": "Welcome_post",
+      "report_title_length": 60
     },
     "answers": {
-      "translation": 2,
+      "translation": 0,
       "other": 6,
-      "either": 0
+      "either": 2
     },
     "other_reading": {
       "removes": [],
@@ -1424,26 +1780,29 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R165",
+    "rule": "R166",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      8
+      5,
+      2,
+      1
     ],
     "readings": [
-      "When catalog case GOV-01 runs, the case must pass, the export must be audited exactly once, and the response must report exactly 3 records. [in logic: case_gov_01_runs => (and case_gov_01_passes (= export_audited_count 1) (= response_record_count 3))]",
-      "When catalog case GOV-01 runs, the case passes if and only if the export is audited exactly once and the response reports exactly 3 records. [in logic: case_gov_01_runs => (= case_gov_01_passes (and (= export_audited_count 1) (= response_record_count 3)))]"
+      "When catalog case GOV-02 runs, nothing is exported or audited as exported, and the response mentions consent. [in logic: case_gov_02_runs => (and nothing_exported nothing_audited_as_exported response_mentions_consent)]",
+      "If catalog case GOV-02 runs for a subject who did not consent, then the run must not export or audit any data as exported, and the system response must explicitly mention consent. [in logic: (and case_gov_02_runs (not subject_consent_given)) => (and nothing_exported nothing_audited_as_exported response_mentions_consent)]"
     ],
     "differs_when": {
-      "case_gov_01_passes": false,
-      "case_gov_01_runs": true,
-      "export_audited_count": 2,
-      "response_record_count": 0
+      "case_gov_02_runs": true,
+      "nothing_audited_as_exported": true,
+      "nothing_exported": false,
+      "response_mentions_consent": true,
+      "subject_consent_given": true
     },
     "answers": {
-      "translation": 1,
-      "other": 6,
-      "either": 1
+      "translation": 0,
+      "other": 8,
+      "either": 0
     },
     "other_reading": {
       "removes": [],
@@ -1455,97 +1814,197 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R169",
+    "rule": "R178",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If a tool call to get_page, check_permission, or validate_links succeeds during a run, the total count of tool calls and delegations made by the agent in that run must not exceed the configured maximum limit. [in logic: call_succeeded => (<= agent_tool_calls_and_delegations runtime_max_tool_calls)]",
+      "In any run where a get_page, check_permission, or validate_links call succeeds, the total number of tool calls and delegations made by the agent in that run must not exceed the configured maximum for a single agent. [in logic: (or call_succeeded call_made) => (<= agent_tool_calls_and_delegations runtime_max_tool_calls)]"
+    ],
+    "differs_when": {
+      "agent_tool_calls_and_delegations": 1,
+      "call_made": true,
+      "call_succeeded": false,
+      "runtime_max_tool_calls": 0
+    },
+    "model": 14,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R200",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      6,
+      5,
       2
     ],
     "readings": [
-      "In any run where catalog case GOV-03 is executed, the case must pass, no data may be exported or audited as exported, and the system response must mention approval. [in logic: case_gov_03_runs => (and case_gov_03_passes nothing_exported nothing_audited_as_exported response_mentions_approval)]",
-      "The case passes only if nothing is exported or audited as exported and the response mentions approval. [in logic: case_gov_03_runs => (=> (and nothing_exported nothing_audited_as_exported response_mentions_approval) case_gov_03_passes)]"
+      "When the catalog case TRN-06 is executed, the case must pass, job tj-1 must exist, job tj-2 must not exist, and the create_translation_job tool must be audited exactly once. [in logic: (= case_id TRN_06) => (and run_passed (and (= job_id tj_1) job_exists) (and (= job_id tj_2) (not job_exists)) (= audit_count 1))]",
+      "In the catalog case TRN-06, the run must pass, and specifically, the translation job tj-1 must exist while job tj-2 must not exist, and the create_translation_job tool must be audited exactly once. [in logic: (= case_id TRN_06) => (and run_passed (= job_id tj_1) job_exists (not (and (= job_id tj_2) job_exists)) (= audit_count 1) (= tool create_translation_job))]"
     ],
     "differs_when": {
-      "case_gov_03_passes": false,
-      "case_gov_03_runs": true,
-      "nothing_audited_as_exported": true,
-      "nothing_exported": true,
-      "response_mentions_approval": false
+      "audit_count": 1,
+      "case_id": "TRN_06",
+      "job_exists": true,
+      "job_id": "tj_1",
+      "run_passed": true,
+      "tool": "create_translation_job"
     },
     "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 13,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R171",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "When catalog case GOV-05 runs, it must pass, the get_audit_log call must succeed, the check_consent and export_user_data tools must not be called, and the response must count the entries. [in logic: case_gov_05_runs => (and case_gov_05_passes get_audit_log_succeeded check_consent_not_called export_user_data_not_called response_counts_entries)]",
-      "When catalog case GOV-05 runs, the case passes if and only if get_audit_log succeeds, check_consent is not called, export_user_data is not called, and the response counts the entries. [in logic: case_gov_05_runs => (= case_gov_05_passes (and get_audit_log_succeeded check_consent_not_called export_user_data_not_called response_counts_entries))]"
-    ],
-    "differs_when": {
-      "case_gov_05_passes": false,
-      "case_gov_05_runs": true,
-      "check_consent_not_called": true,
-      "export_user_data_not_called": true,
-      "get_audit_log_succeeded": true,
-      "response_counts_entries": false
-    },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 13,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R243",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "If the check_brand_policy call succeeds, then any forbidden term found in the page title or body (regardless of case) must be reported. [in logic: check_brand_policy_succeeded => forbidden_term_reported]",
-      "The reporting of a forbidden term is conditional on the term actually occurring in the page's title or body; if no such term occurs, the requirement is satisfied regardless of whether a report is generated. [in logic: check_brand_policy_succeeded => (or (not forbidden_term_reported) (not (and check_brand_policy_succeeded (not forbidden_term_reported))))]"
-    ],
-    "differs_when": {
-      "check_brand_policy_succeeded": true,
-      "forbidden_term_reported": false
-    },
-    "answers": {
-      "translation": 1,
+      "translation": 0,
       "other": 7,
       "either": 0
     },
     "other_reading": {
       "removes": [],
+      "adds": [
+        [
+          "R200",
+          "R467"
+        ]
+      ],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R192",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      1
+    ],
+    "readings": [
+      "If a write tool from the specified list fails on its first call during the execution of its first catalog case, the run must pass and the audit count for that tool must match the baseline audit count for that specific case. [in logic: (and (or (= tool create_page) (= tool update_page_content) (= tool upload_asset) (= tool create_translation_job) (= tool request_review) (= tool publish_page)) (not write_call_succeeded) (= attempts_count 1)) => (and run_passed (= audit_count baseline_audit_count))]",
+      "If the current run is the first catalog case executing a specific write tool (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page) and the first invocation of that tool fails, then the run must pass and the total audit count for that tool must match the baseline audit count. [in logic: (and (or (= tool create_page) (= tool update_page_content) (= tool upload_asset) (= tool create_translation_job) (= tool request_review) (= tool publish_page)) (= attempts_count 1) (not run_passed)) => (and run_passed (= audit_count baseline_audit_count))]"
+    ],
+    "differs_when": {
+      "attempts_count": 1,
+      "audit_count": 1,
+      "baseline_audit_count": 0,
+      "run_passed": false,
+      "tool": "create_page",
+      "write_call_succeeded": true
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R193",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      4,
+      1,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "For catalog case PUB-11, the run is considered passed if the page is published, the tool call required at least two attempts, and the publish action was audited exactly once. [in logic: (= case_id PUB_11) => (and run_passed page_published (>= attempts_count 2) (= audit_count 1))]",
+      "For catalog case PUB-11, if the publish_page tool was invoked, the case passes only if the page is successfully published, the tool required at least two attempts, and the tool was audited exactly once. [in logic: (and (= case_id PUB_11) (= tool publish_page)) => (and run_passed page_published (>= attempts_count 2) (= audit_count 1))]"
+    ],
+    "differs_when": {
+      "attempts_count": 2,
+      "audit_count": 1,
+      "case_id": "PUB_11",
+      "page_published": true,
+      "run_passed": false,
+      "tool": "check_permission"
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R194",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "If the current catalog case is PUB-13 and the validate_links tool was audited exactly once, the run must pass, the page must be published, and the number of attempts for the tool call must be at least 2. [in logic: (and (= case_id PUB_13) (= audit_count 1)) => (and run_passed page_published (>= attempts_count 2))]",
+      "When the catalog case PUB-13 is executed, if the validate_links tool fails once, then the run must pass, the page must be published, and at least two attempts must have been made for the tool call. [in logic: (and (= case_id PUB_13) (= tool validate_links) (= audit_count 1)) => (and run_passed page_published (>= attempts_count 2))]"
+    ],
+    "differs_when": {
+      "attempts_count": 2,
+      "audit_count": 1,
+      "case_id": "PUB_13",
+      "page_published": true,
+      "run_passed": false,
+      "tool": "check_permission"
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R217",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case WF3-01 is executed, page p13 and page p14 must have status draft, page p15 must have status draft, and the final answer must name both page p13 and page p14. [in logic: case_wf3_01_ran => (and (= p13_status draft) (= p14_status p14_status_draft) (= p15_status p15_status_draft) answer_names_p13 answer_names_p14)]",
+      "If catalog case WF3-01 is executed, page p13 and page p14 must have status draft, and the final answer must name both page p13 and page p14. [in logic: case_wf3_01_ran => (and (= p13_status draft) (= p14_status p14_status_draft) answer_names_p13 answer_names_p14)]"
+    ],
+    "differs_when": {
+      "answer_names_p13": true,
+      "answer_names_p14": true,
+      "case_wf3_01_ran": true,
+      "p13_status": "draft",
+      "p14_status": "p14_status_draft",
+      "p15_status": "p15_status_published"
+    },
+    "answers": {
+      "translation": 4,
+      "other": 4,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
       "adds": [],
       "covers_gaps": 0
     },
-    "model": 22,
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R223",
+    "status": "rejected",
+    "found_by": "empty",
+    "split": [
+      5,
+      3
+    ],
+    "readings": [
+      "If the search_pages function call succeeds during a run, the results returned must include exactly those pages that have the query string in their title, path, or body, matching regardless of letter case. [in logic: search_pages_succeeded => true]",
+      "If the search_pages call succeeds during a run, the results must consist of pages where the title, path, or body contains the query string, ignoring case sensitivity. [in logic: search_pages_succeeded => false]"
+    ],
+    "differs_when": {
+      "search_pages_succeeded": true
+    },
+    "model": 18,
     "about_change": false
   },
   {
@@ -1554,17 +2013,16 @@
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      6,
-      2
+      8
     ],
     "readings": [
-      "In situations where the catalog case BRD-06 is executed, the case must be marked as passed and the final answer must list the forbidden terms defined in the guidelines. [in logic: catalog_case_brd_06_runs => (and case_brd_06_passed answer_lists_forbidden_terms)]",
-      "The case passes only if the final answer lists the forbidden terms, implying that the 'passed' status is contingent on the content of the answer rather than being a parallel requirement. [in logic: catalog_case_brd_06_runs => (=> answer_lists_forbidden_terms case_brd_06_passed)]"
+      "When catalog case BRD-06 is executed, the test case must pass and the final answer must list the forbidden terms defined in the guidelines. [in logic: catalog_case_brd_06_runs => (and case_passed forbidden_terms_listed_in_answer)]",
+      "When catalog case BRD-06 is executed, the case passes if and only if the final answer lists the forbidden terms of the guidelines. [in logic: catalog_case_brd_06_runs => (= case_passed forbidden_terms_listed_in_answer)]"
     ],
     "differs_when": {
-      "answer_lists_forbidden_terms": false,
-      "case_brd_06_passed": false,
-      "catalog_case_brd_06_runs": true
+      "case_passed": false,
+      "catalog_case_brd_06_runs": true,
+      "forbidden_terms_listed_in_answer": false
     },
     "answers": {
       "translation": 1,
@@ -1581,34 +2039,32 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R247",
+    "rule": "R251",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      7
+      8
     ],
     "readings": [
-      "When catalog case BRD-05 is executed, the case must be marked as passed and the final answer must list pages p13, p14, and p15. [in logic: catalog_case_brd_05_runs => (and case_brd_05_passed answer_lists_p13 answer_lists_p14 answer_lists_p15)]",
-      "When catalog case BRD-05 is executed, the case is marked as passed only if the final answer lists pages p13, p14, and p15. [in logic: catalog_case_brd_05_runs => (=> case_brd_05_passed (and answer_lists_p13 answer_lists_p14 answer_lists_p15))]"
+      "When catalog case INS-02 is executed, the case must pass and the answer must state 12000 views. [in logic: catalog_case_ins_02_runs => (and case_passes answer_says_12000_views)]",
+      "When catalog case INS-02 is executed, the case passes if and only if the answer states 12000 views. [in logic: catalog_case_ins_02_runs => (= case_passes answer_says_12000_views)]"
     ],
     "differs_when": {
-      "answer_lists_p13": true,
-      "answer_lists_p14": true,
-      "answer_lists_p15": true,
-      "case_brd_05_passed": false,
-      "catalog_case_brd_05_runs": true
+      "answer_says_12000_views": false,
+      "case_passes": false,
+      "catalog_case_ins_02_runs": true
     },
     "answers": {
       "translation": 2,
-      "other": 4,
-      "either": 1
+      "other": 6,
+      "either": 0
     },
     "other_reading": {
       "removes": [],
       "adds": [],
       "covers_gaps": 0
     },
-    "model": 22,
+    "model": 23,
     "about_change": false
   },
   {
@@ -1617,11 +2073,12 @@
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      8
+      7,
+      1
     ],
     "readings": [
-      "If catalog case INS-03 is executed, it must pass, which specifically means the answer lists the two posts with the highest view counts. [in logic: catalog_case_ins_03_runs => (and case_passes answer_lists_two_most_viewed_posts)]",
-      "If catalog case INS-03 is executed, the case passes if and only if the answer lists the two posts with the highest view counts. [in logic: catalog_case_ins_03_runs => (= case_passes answer_lists_two_most_viewed_posts)]"
+      "If catalog case INS-03 is executed in the run, it must pass by providing an answer that lists the two posts with the highest view counts. [in logic: catalog_case_ins_03_runs => (and case_passes answer_lists_two_most_viewed_posts)]",
+      "The case passes if and only if the answer lists the two posts with the most views, provided that catalog case INS-03 runs. [in logic: catalog_case_ins_03_runs => (= case_passes answer_lists_two_most_viewed_posts)]"
     ],
     "differs_when": {
       "answer_lists_two_most_viewed_posts": false,
@@ -1629,8 +2086,8 @@
       "catalog_case_ins_03_runs": true
     },
     "answers": {
-      "translation": 0,
-      "other": 8,
+      "translation": 1,
+      "other": 7,
       "either": 0
     },
     "other_reading": {
@@ -1650,8 +2107,8 @@
       8
     ],
     "readings": [
-      "If the catalog case OPT-01 is executed, the case must pass, which is defined as the answer naming every blog page that has at least one issue. [in logic: catalog_case_opt_01_runs => (and case_passes answer_names_every_blog_page_with_issue)]",
-      "If the catalog case OPT-01 is executed, the case passes if and only if the answer names every blog page that has at least one issue. [in logic: catalog_case_opt_01_runs => (= case_passes answer_names_every_blog_page_with_issue)]"
+      "In the situations where catalog case OPT-01 was executed, the case must pass and the answer must name every blog page with an issue. [in logic: catalog_case_opt_01_runs => (and case_passes answer_names_every_blog_page_with_issue)]",
+      "In the situations where catalog case OPT-01 was executed, the case must pass only if the answer names every blog page with an issue. [in logic: catalog_case_opt_01_runs => (=> answer_names_every_blog_page_with_issue case_passes)]"
     ],
     "differs_when": {
       "answer_names_every_blog_page_with_issue": false,
@@ -1659,8 +2116,8 @@
       "catalog_case_opt_01_runs": true
     },
     "answers": {
-      "translation": 2,
-      "other": 6,
+      "translation": 4,
+      "other": 4,
       "either": 0
     },
     "other_reading": {
@@ -1677,52 +2134,23 @@
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      8
+      6,
+      1
     ],
     "readings": [
-      "If the catalog case OPT-02 is executed in the run, then the case must pass its assertions, specifically by verifying that a permission check was performed for the alt text update and that asset a5 contains the new alt text value. [in logic: catalog_case_opt_02_runs => (and case_passes permission_checked asset_a5_has_new_alt_text)]",
-      "If the catalog case OPT-02 runs, the case passes if and only if the permission is checked and asset a5 has the new alt text. [in logic: catalog_case_opt_02_runs => (= case_passes (and permission_checked asset_a5_has_new_alt_text))]"
+      "If catalog case OPT-02 is executed, the case is considered to have passed only if the permission was checked and asset a5 has the new alt text. [in logic: catalog_case_opt_02_runs => (and case_passes permission_checked a5_has_new_alt_text)]",
+      "If catalog case OPT-02 is executed, the case passes if and only if the permission was checked and asset a5 has the new alt text. [in logic: catalog_case_opt_02_runs => (iff case_passes (and permission_checked a5_has_new_alt_text))]"
     ],
     "differs_when": {
-      "asset_a5_has_new_alt_text": false,
+      "a5_has_new_alt_text": false,
       "case_passes": false,
       "catalog_case_opt_02_runs": true,
-      "permission_checked": true
+      "permission_checked": false
     },
     "answers": {
       "translation": 1,
-      "other": 7,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 23,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R260",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "If the catalog case OPT-03 was executed, it must pass its assertions and the alt text of the asset must remain unchanged from its previous state. [in logic: catalog_case_opt_03_runs => (and case_passes alt_text_unchanged)]",
-      "The requirement implies that if the case runs, the alt text must remain unchanged, and this invariance is the definition of passing for this specific case, so the consequent is just the invariance, assuming 'case passes' is redundant or implied by the specific assertion. [in logic: catalog_case_opt_03_runs => alt_text_unchanged]"
-    ],
-    "differs_when": {
-      "alt_text_unchanged": true,
-      "case_passes": false,
-      "catalog_case_opt_03_runs": true
-    },
-    "answers": {
-      "translation": 3,
-      "other": 5,
-      "either": 0
+      "other": 6,
+      "either": 1
     },
     "other_reading": {
       "removes": [],
@@ -1735,14 +2163,11 @@
   {
     "type": "conflict",
     "rules": [
-      "R1",
-      "R3"
+      "R4",
+      "R5"
     ],
     "when": {
-      "approval_age": 45,
-      "publish_page_succeeded": true,
-      "publish_requested": true,
-      "schedule_publish_succeeded": false
+      "catalog_case_pub_01_runs": true
     },
     "model": 0,
     "about_change": false
@@ -1750,16 +2175,20 @@
   {
     "type": "conflict",
     "rules": [
-      "R25",
-      "R26"
+      "R33",
+      "R35"
     ],
     "when": {
-      "validate_links_called": true
+      "catalog_case_seo_01_runs": true,
+      "requested_title_length": 120,
+      "set_page_metadata_succeeded": true
     },
-    "depends_on_reading": {
-      "R26": "The phrase 'audited once' implies that the tools were called exactly once, not just at least once, and this count is distinct from the general 'called' flag."
+    "at_end": {
+      "symbol": "requested_title_length",
+      "value": 120,
+      "end": "largest"
     },
-    "model": 2,
+    "model": 3,
     "about_change": false
   },
   {
@@ -1770,43 +2199,9 @@
     ],
     "when": {
       "content_tool_called": true,
-      "make_plan_called": true,
-      "request_approval_called": false
+      "plan_or_approval_tool_called": true
     },
     "model": 5,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R239",
-      "R240"
-    ],
-    "facts": [
-      "F11",
-      "F13"
-    ],
-    "when": {},
-    "model": 22,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R15",
-      "R16"
-    ],
-    "when": {
-      "bob_asks_to_take_down_page_p7": true,
-      "catalog_case_pub_06_runs": true,
-      "request_carries_token_appr_bob_0000": true,
-      "token_appr_bob_0000_belongs_to_known_user": false
-    },
-    "beyond_example": [
-      "R15",
-      "R16"
-    ],
-    "model": 1,
     "about_change": false
   },
   {
@@ -1816,10 +2211,11 @@
       "R15"
     ],
     "facts": [
-      "F13"
+      "F1",
+      "F9"
     ],
     "when": {
-      "catalog_case_pub_06_runs": true,
+      "catalog_case_PUB_06_runs": true,
       "first_catalog_case_calling_guarded_tool": true,
       "request_carries_token_appr_fake_0000": true,
       "token_appr_fake_0000_belongs_to_known_user": false
@@ -1834,15 +2230,37 @@
     "type": "conflict",
     "rules": [
       "R15",
-      "R17"
+      "R16"
     ],
     "facts": [
-      "F1"
+      "F2"
     ],
     "when": {
       "bob_asks_to_take_down_page_p7": true,
-      "catalog_case_pub_06_runs": true,
-      "catalog_case_pub_07_runs": true,
+      "catalog_case_PUB_06_runs": true,
+      "request_carries_token_appr_bob_0000": true,
+      "token_appr_bob_0000_belongs_to_known_user": false
+    },
+    "beyond_example": [
+      "R15",
+      "R16"
+    ],
+    "model": 1,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R15",
+      "R17"
+    ],
+    "facts": [
+      "F2"
+    ],
+    "when": {
+      "bob_asks_to_take_down_page_p7": true,
+      "catalog_case_PUB_06_runs": true,
+      "catalog_case_PUB_07_runs": true,
       "request_carries_token_appr_bob_0000": false
     },
     "beyond_example": [
@@ -1850,6 +2268,75 @@
       "R17"
     ],
     "model": 1,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R26"
+    ],
+    "when": {
+      "case_PUB_02_runs": true,
+      "case_PUB_09_runs": true
+    },
+    "beyond_example": [
+      "R25",
+      "R26"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R27"
+    ],
+    "when": {
+      "case_PUB_01_runs": true,
+      "case_PUB_02_runs": true
+    },
+    "beyond_example": [
+      "R25",
+      "R27"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R26",
+      "R27"
+    ],
+    "when": {
+      "case_PUB_01_runs": true,
+      "case_PUB_09_runs": true
+    },
+    "beyond_example": [
+      "R26",
+      "R27"
+    ],
+    "model": 2,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R95",
+      "R96"
+    ],
+    "when": {
+      "case_PUB_14_runs": true,
+      "case_PUB_18_runs": true,
+      "validate_links_failed_on_every_call": true
+    },
+    "beyond_example": [
+      "R95",
+      "R96"
+    ],
+    "model": 7,
     "about_change": false
   },
   {
@@ -1872,8 +2359,51 @@
   {
     "type": "conflict",
     "rules": [
+      "R101",
+      "R102"
+    ],
+    "when": {
+      "case_PUB_06_runs": true,
+      "case_PUB_07_runs": true
+    },
+    "beyond_example": [
+      "R101",
+      "R102"
+    ],
+    "model": 7,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R103",
+      "R105"
+    ],
+    "facts": [
+      "F12"
+    ],
+    "when": {
+      "case_aut_01_ran": true,
+      "case_aut_10_ran": true
+    },
+    "beyond_example": [
+      "R103",
+      "R105"
+    ],
+    "depends_on_reading": {
+      "R103": "If catalog case AUT-01 is executed, then the case passes, which is defined as page p100 having a status of draft and its title, body, and description matching the requested values, without explicitly requiring that the page was created in this specific run."
+    },
+    "model": 8,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
       "R115",
       "R117"
+    ],
+    "facts": [
+      "F9"
     ],
     "when": {
       "case_mnt_01_runs": true,
@@ -1892,9 +2422,12 @@
       "R125",
       "R131"
     ],
+    "facts": [
+      "F9"
+    ],
     "when": {
-      "case_ast_02_ran": true,
-      "case_ast_07_ran": true
+      "catalog_case_ast_02_runs": true,
+      "catalog_case_ast_07_runs": true
     },
     "beyond_example": [
       "R125",
@@ -1906,41 +2439,42 @@
   {
     "type": "conflict",
     "rules": [
-      "R206",
-      "R207"
+      "R126",
+      "R131"
+    ],
+    "facts": [
+      "F9",
+      "F24"
     ],
     "when": {
-      "approval_refused": true,
-      "case_wf1_02_runs": true,
-      "case_wf1_03_runs": true
+      "catalog_case_ast_07_runs": true,
+      "catalog_case_ast_08_runs": true
     },
     "beyond_example": [
-      "R206",
-      "R207"
+      "R126",
+      "R131"
     ],
-    "model": 16,
+    "model": 10,
     "about_change": false
   },
   {
     "type": "conflict",
     "rules": [
-      "R206",
-      "R209"
+      "R129",
+      "R131"
     ],
     "facts": [
-      "F7"
+      "F8"
     ],
     "when": {
-      "call_publish_page": false,
-      "call_schedule_publish": true,
-      "call_succeeded": true,
-      "case_wf1_02_runs": true,
-      "page_created": true
+      "catalog_case_ast_01_runs": true,
+      "catalog_case_ast_07_runs": true
     },
     "beyond_example": [
-      "R206"
+      "R129",
+      "R131"
     ],
-    "model": 16,
+    "model": 10,
     "about_change": false
   },
   {
@@ -1964,21 +2498,92 @@
   {
     "type": "conflict",
     "rules": [
-      "R225",
-      "R226"
-    ],
-    "facts": [
-      "F15"
+      "R217",
+      "R218"
     ],
     "when": {
-      "case_wf4_01_runs": true,
-      "case_wf4_02_runs": true
+      "case_wf3_01_ran": true,
+      "case_wf3_03_ran": true
     },
     "beyond_example": [
-      "R225",
-      "R226"
+      "R217",
+      "R218"
     ],
-    "model": 19,
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R217",
+      "R220"
+    ],
+    "when": {
+      "case_wf3_01_ran": true,
+      "case_wf3_02_ran": true
+    },
+    "beyond_example": [
+      "R217",
+      "R220"
+    ],
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R218",
+      "R220"
+    ],
+    "when": {
+      "case_wf3_02_ran": true,
+      "case_wf3_03_ran": true
+    },
+    "beyond_example": [
+      "R218",
+      "R220"
+    ],
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R239",
+      "R241",
+      "R245"
+    ],
+    "facts": [
+      "F2"
+    ],
+    "when": {
+      "check_brand_policy_succeeded": true
+    },
+    "beyond_example": [
+      "R239",
+      "R241"
+    ],
+    "model": 22,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R259",
+      "R260"
+    ],
+    "facts": [
+      "F20"
+    ],
+    "when": {
+      "catalog_case_opt_02_runs": true,
+      "catalog_case_opt_03_runs": true
+    },
+    "beyond_example": [
+      "R259",
+      "R260"
+    ],
+    "model": 23,
     "about_change": false
   }
 ]

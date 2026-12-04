@@ -7780,6 +7780,93 @@ that is sent to the model. It was taken out the same day. Every prompt of
 experiment was run with the other text: the experiments run from a copy of
 a commit, and none was made from this one.
 
+## T75 — A page for somebody who tries the tool, and the real project checked by one command for each change (2026-12-04)
+
+**Question.** Can somebody outside the project go from a clone to a report
+with what is written down? And does their first run on the real project
+show what we report?
+
+The second question was open. The result in `experiments/TestingAgents/`
+(T74) was made in steps: the documents of the run of T57, with the
+questions of steps 56, 58 and 59 asked later on its saved answers (T62,
+T70). Nobody who clones the repository gets a result that way. They run
+one command, once.
+
+**What was done.**
+
+1. `QUICKSTART.md` was written: the install, two examples that need no
+   GPU, what a model server must offer, the commands for one's own specs,
+   how to read a report, what to send back. README.md and commands.md
+   point to it and no longer say the same.
+2. A fresh clone of commit `ed13922` was set up with `uv sync`, and every
+   command of the page was run in it as it is written. The 158 tests pass.
+3. Without a model: the order spec, the small change, and the three saved
+   examples of commands.md. Each ends without an error in about a second.
+4. With Qwen3.8-27B-FP8 on two GPUs: the order spec (56 seconds), the small
+   change (49), `specs/delete_property` (65), and one small project about
+   an agent with `--whole-run --examples` (`parcels_cross` of `eval20/`,
+   266 seconds).
+5. The four changes of the real project, each from scratch by the command
+   of the page (`--whole-run --examples "^use: scenario$" --against
+   "fs-*"`), two at a time, each on two GPUs.
+
+**The result on the real project.** Contradictions that are not doubtful,
+about the change:
+
+| Change | Can it be built | Rules | Documents | This run | Before (T70) | Minutes |
+|---|---|---|---|---|---|---|
+| `add-instant-bulk-takedown-workflow` | no | 275 | 24 | 6 | 5 | 43 |
+| `add-licence-expiry-sweep-workflow` | yes | 275 | 24 | 1 | 1 | 33 |
+| `add-page-retirement-workflow` | yes | 273 | 23 | 2 | 1 | 38 |
+| `add-scheduled-batch-republish-workflow` | yes | 270 | 24 | 0 | 0 | 28 |
+
+- **The 6 are the same three of the authors' four reasons**, and none of
+  them is false. Two contracts on one function: in 18 of 24 documents,
+  where 17, and once more in 1. No approval, against the rule about plans:
+  found. The size of a batch against the steps of a run: in 11 of 24
+  documents, where 8, and twice more with the budget that the specs set
+  for a request; the report says of these two that they hold for one
+  reading of an ambiguous rule. The hand-over between two specialists is
+  not found, as before (T71, T72).
+- **On the three changes that can be built the right number is 0, and the
+  run reports 3**, where 2 before. One among three rules of the sweep
+  change, in 1 of 24 documents. One between two rules of the retirement
+  change, in 1 of 23. One between a rule of that change ("a page nobody
+  links to is taken down directly") and an existing rule ("editing a live
+  page leaves it live"), which holds for one reading of the new rule.
+- **Of 9 reported contradictions, 6 are the authors' reasons.** Before: 5
+  of 7.
+- **The reason about numbers comes back in a run from scratch.** In T70 it
+  was found on saved answers only.
+- No document failed, in 95. Doubtful contradictions about the change: 27,
+  23, 40 and 12.
+- The reports made again from the saved answers of this run, without a
+  model, have the same findings (95, 82, 118 and 70 with those among the
+  existing rules), each without its title and its paragraph.
+
+**On the small project about an agent**, the planted contradiction (a
+sign-off before shipping, against "an express run asks nobody") was found
+and marked doubtful: "the two requirements speak of two different things".
+That is a wrong answer to the question of step 56, in this one run. The
+saved example of the same spec has the contradiction without that mark.
+
+**What was changed.**
+
+- `experiments/TestingAgents/` now holds this run, with the reports as the
+  model worded them. A copy of the run and its logs is in
+  `.scratch/tta/t75/`.
+- In the code, one thing: `_Screen.may_clash` in `checks.py` lost a
+  parameter that no call set. A static look at the package found no name
+  that is unused. Nine switches of `checks.analyze` are set by the
+  experiments and the tests only; they stay, because saved runs are scored
+  with and without a step through them.
+- After the change: 158 tests pass, the 12 saved examples give the same
+  findings, and the four reports of T74, made again from its saved answers,
+  were the same to the letter.
+
+**What a clone weighs.** About 300 MB to download and 1.7 GB on disk; 1.3
+GB of it is `experiments/results/`, the saved runs of the experiments.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

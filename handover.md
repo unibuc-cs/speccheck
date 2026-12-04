@@ -11,6 +11,11 @@ everything else has a file of its own (section 2).
 - New on 2026-12-04: the newest check of the real project is in the
   repository, in `experiments/TestingAgents/` (T74). Until then its texts
   were kept out; the user asked for them to be in.
+- Also on 2026-12-04: `QUICKSTART.md`, the page for somebody outside the
+  project who tries the tool. Every command of it was run from a fresh
+  clone, and the four changes of the real project were checked from
+  scratch by its command; that run is what the folder holds now (T75).
+  These commits are local until the user asks for a push.
 - The twelve commits before that (`4dd7145` to `8784832`): two other main
   models (E44, E45) and one design step that was tried and taken out
   (step 60: T73, E46). The tool does what it did at `3baffdb`: since then
@@ -45,9 +50,10 @@ everything else has a file of its own (section 2).
 |---|---|
 | `experiments.md` | **before you plan anything.** Everything that was tried, one row for each idea: what came of it, whether it stayed, what would have to be different before trying it again. Its section 8 is the real project, its section 9 the list of what the tool does not do |
 | `GUIDE.md` | how the tool works, from examples |
+| `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
-| `research_issues.md` | the story in plain words, one real example for each problem (46 entries) |
-| `research_log.md` | the archive: every experiment and trial (up to E46 and T74), the list of steps, the plan of each step from 44 on |
+| `research_issues.md` | the story in plain words, one real example for each problem (47 entries) |
+| `research_log.md` | the archive: every experiment and trial (up to E46 and T75), the list of steps, the plan of each step from 44 on |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
@@ -66,15 +72,17 @@ be built, for four reasons:
 
 | The authors' reason | Found? |
 |---|---|
-| 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 9 of 24 parts |
+| 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 11 of 24 parts |
 | 2. no approval, against the rule about plans | yes |
 | 3. a hand-over between two specialists, against the rule about who delegates | **no**, and out of reach: it is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario. Two ways to reach it were tried and closed (T71: the change next to two spec files; T72: the clauses, in four forms) |
-| 4. two contracts on one function | yes, in 17 of 24 parts |
+| 4. two contracts on one function | yes, in 18 of 24 parts |
 
-The newest reports: 5 contradictions that are not doubtful on that change,
-all of them the authors' reasons, and 1, 1 and 0 on the three changes that
-can be built. Two runs on the same specs still give two reports: only
-reasons 2 and 4 came back in every reading of the project.
+The newest reports, one run from scratch (T75): 6 contradictions that are
+not doubtful on that change, all of them the authors' reasons, and 1, 2 and
+0 on the three changes that can be built. Two runs on the same specs still
+give two reports: only reasons 2 and 4 came back in every reading of the
+project. Reason 1 is found since step 59, and came back in the one run made
+from scratch since.
 
 ## 4. What is next
 
@@ -132,16 +140,19 @@ been read.
 - **In git since 2026-12-04, the newest check of the four changes of the
   real project**: `experiments/TestingAgents/`. For each change: the rules
   (`merged.md`), the documents sent to the model and what came back
-  (`parts/`), and the newest report. It is a copy of `t70_final`, of the
-  documents of `fresh55` and of the answers of `out59`, all named below. A
+  (`parts/`), and the newest report. It is a copy of `t75`, named below. A
   new result on the project replaces what is there; the earlier ones are
   told in `research_log.md` only.
 - **The clone of the real project and the earlier runs on it**:
   `.scratch/tta/`.
-  - `fresh55`: the last run from scratch, parts and reports.
+  - `t75`: the four changes from scratch by one command each, with the
+    logs of the run (T75). `t75_offline`: its reports made again without a
+    model. `.scratch/session4.sh` and `.scratch/logs65/` ran it, from a
+    fresh clone.
+  - `fresh55`: the run from scratch before it, parts and reports.
   - `out56`, `out58`, `out59`: the same parts with the questions of steps
-    56, 58 and 59 added; `t70_final` holds the newest reports (the 7
-    contradictions).
+    56, 58 and 59 added; `t70_final` holds the reports made from them (7
+    contradictions), which the folder held until T75.
   - `second58`, `t69_second`: a second reading of the project.
   - `three/`: the change next to two spec files (T71).
     `clause_read/`: the first step told to follow the clause (T72).

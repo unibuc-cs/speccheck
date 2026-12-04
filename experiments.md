@@ -225,14 +225,14 @@ This is where each stands:
 
 | Reason, in our words | Found? | By what |
 |---|---|---|
-| two contracts on one function that exclude each other | yes, in 17 of 24 parts | 5.1 |
+| two contracts on one function that exclude each other | yes, in 18 of 24 parts | 5.1 |
 | a step that needs an approval, in a run that asks nobody | yes | 4.7 |
-| a batch that needs more steps than a run may take | yes, in 9 of 24 parts (8 as the budget of a run, 1 as the budget of one agent) | 5.6 with 4.17 |
+| a batch that needs more steps than a run may take | yes, in 11 of 24 parts, and twice more with the budget that the specs set for a request | 5.6 with 4.17 |
 | a hand-over from one specialist to another, where only the orchestrator may delegate | no | 8.2 |
 
 | # | What was tried | For what problem | What came of it | Verdict | Before trying again | Where |
 |---|---|---|---|---|---|---|
-| 8.1 | The tool on the four changes, each against the 24 spec files of the application | the concrete goal of the project | 7 contradictions that are not doubtful: 5 on the change that cannot be built, all of them the authors' reasons, and 1, 1 and 0 on the three that can be built | kept | | T38 to T70 |
+| 8.1 | The tool on the four changes, each against the 24 spec files of the application | the concrete goal of the project | 9 contradictions that are not doubtful: 6 on the change that cannot be built, all of them the authors' reasons, and 1, 2 and 0 on the three that can be built. This is one run from scratch, by one command for each change (T75); the result made in steps before it had 5 and 1, 1, 0 | kept | | T38 to T70, T75 |
 | 8.2 | Using the clause that stands under every scenario, in four forms (1.13, 2.13, 4.19) | the fourth reason rests on a clause (the lines say it of "a run without a plan", the clause of every run) and on the procedure of a skill, which is stated as a rule about a text, not about a run | none works. The clause is the more exact statement almost everywhere, so "where do the two differ" has no short answer; and the names come from the lines | dropped | a tool that reads the clauses as its input, not the lines. A fifth form of the same idea is not that | T72 |
 | 8.3 | An LLM review of the text before the formal check (what Kiro calls refinement) | Kiro has one | finds the blog's second example in 40 of 40 runs, and misses two contradictions that the solver finds. It is a judgement, not a proof. Two more forms of its prompt: answering in steps lost the contradictions (0 of 10), comparing every pair changed nothing | option | it stays off by default: this project is the formal check | step 7; T4, E3 |
 
@@ -263,7 +263,7 @@ research_issues.md tells most of them in plain words.
 | 9.17 | The question whether two rules clash as written is not asked about a contradiction of three rules | one of the 2 false contradictions that are left on the real project | T69 |
 | 9.18 | About a third of the rules translated as "... THEN false" are not repaired by the second read | the model offers no name for what they demand (2.11) | T57, E39 |
 | 9.19 | Where a contradiction has two explanations, the solver names one | by what it was asked before. Not tried: to name the rules whose conditions were forced | T63 |
-| 9.20 | Two runs give two reports | on the real project only the first two reasons came back every time (7.6, 7.7) | T51, T57, T67 |
+| 9.20 | Two runs give two reports | on the real project only the first two reasons came back every time (7.6, 7.7); the third, about numbers, is found since step 59 and came back in the one run made from scratch since (8.1) | T51, T57, T67, T75 |
 | 9.21 | A project in parts sets a change against one other spec file at a time | a contradiction that needs rules of three files is not found (no case is known, 7.5); 4 to 7 of 131 parts cannot be read; scenarios are not looked for | T38, T51 |
 | 9.22 | A change checked on a saved model must fit one read | about 140 scenarios (7.3) | E20 |
 | 9.23 | There is no time in the logic | "then", "after", "until" are not modelled: a situation is one snapshot, or one whole run | plan.md, section 2 |

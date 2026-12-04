@@ -2,16 +2,15 @@
   "situation": "run",
   "reread": {
     "rules": [
-      "R247",
-      "R471"
+      "R247"
     ],
     "symbols": [
       "catalog_case_brd_05_runs",
       "phrase_guaranteed_returns_checked",
       "case_brd_05_passed",
-      "page_p13_listed",
-      "page_p14_listed",
-      "page_p15_listed"
+      "p13_listed",
+      "p14_listed",
+      "p15_listed"
     ]
   },
   "symbols": [
@@ -61,21 +60,21 @@
       "name": "forbidden_term_reported",
       "sort": "Bool",
       "values": [],
-      "description": "A forbidden term was reported in the check result",
+      "description": "A forbidden term was reported in the check results",
       "event": false
     },
     {
       "name": "missing_disclaimer_reported",
       "sort": "Bool",
       "values": [],
-      "description": "A missing disclaimer was reported in the check result",
+      "description": "A missing disclaimer was reported in the check results",
       "event": false
     },
     {
       "name": "expired_asset_reported",
       "sort": "Bool",
       "values": [],
-      "description": "An expired asset license was reported in the check result",
+      "description": "An expired asset license was reported in the check results",
       "event": false
     },
     {
@@ -110,7 +109,7 @@
       "name": "batch_window_minutes",
       "sort": "Int",
       "values": [],
-      "description": "The configured batch window in minutes",
+      "description": "The configured batch window duration in minutes",
       "event": false
     },
     {
@@ -118,6 +117,13 @@
       "sort": "Bool",
       "values": [],
       "description": "The batch window setting is an integer between 1 and 120",
+      "event": false
+    },
+    {
+      "name": "batch_window_is_60",
+      "sort": "Bool",
+      "values": [],
+      "description": "The batch window setting has the value 60",
       "event": false
     },
     {
@@ -156,10 +162,10 @@
       "event": false
     },
     {
-      "name": "batch_conflict_check_passed",
+      "name": "can_batch_republish_result",
       "sort": "Bool",
       "values": [],
-      "description": "The can_batch_republish function returned true",
+      "description": "The result returned by can_batch_republish",
       "event": false
     },
     {
@@ -173,7 +179,7 @@
       "name": "each_republish_audited",
       "sort": "Bool",
       "values": [],
-      "description": "Each republish in the batch was audited separately",
+      "description": "Each individual republish was audited separately",
       "event": false
     },
     {
@@ -194,14 +200,14 @@
       "name": "unscheduled_page_excluded",
       "sort": "Bool",
       "values": [],
-      "description": "Pages without scheduled republish times were not included in the batch",
+      "description": "Pages without scheduled republish times were excluded from the batch",
       "event": false
     },
     {
       "name": "run_within_budget",
       "sort": "Bool",
       "values": [],
-      "description": "The run steps are within the maximum run tool calls limit",
+      "description": "The run steps are within the maximum run tool calls budget",
       "event": false
     },
     {
@@ -226,66 +232,72 @@
       "event": false
     },
     {
-      "name": "page_p13_listed",
+      "name": "p13_listed",
       "sort": "Bool",
       "values": [],
-      "description": "Page p13 was listed in the result of the run",
+      "description": "Page p13 was listed in the results",
       "event": false
     },
     {
-      "name": "page_p14_listed",
+      "name": "p14_listed",
       "sort": "Bool",
       "values": [],
-      "description": "Page p14 was listed in the result of the run",
+      "description": "Page p14 was listed in the results",
       "event": false
     },
     {
-      "name": "page_p15_listed",
+      "name": "p15_listed",
       "sort": "Bool",
       "values": [],
-      "description": "Page p15 was listed in the result of the run",
+      "description": "Draft page p15 was listed in the results",
       "event": false
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "If an expired asset license is reported, then at least one violation was reported.",
-      "formula": "(=> expired_asset_reported violation_reported)",
-      "support": "6/8"
+      "text": "If the batch window setting has the value 60, then the batch window setting is an integer between 1 and 120.",
+      "formula": "(=> batch_window_is_60 batch_window_valid)",
+      "support": "5/8"
     },
     {
       "id": "F2",
-      "text": "If a forbidden term is reported, then at least one violation was reported.",
-      "formula": "(=> forbidden_term_reported violation_reported)",
-      "support": "6/8"
+      "text": "If an expired asset license was reported, then at least one violation was reported.",
+      "formula": "(=> expired_asset_reported violation_reported)",
+      "support": "5/8"
     },
     {
       "id": "F3",
-      "text": "If a missing disclaimer is reported, then at least one violation was reported.",
-      "formula": "(=> missing_disclaimer_reported violation_reported)",
-      "support": "6/8"
+      "text": "If a forbidden term was reported, then at least one violation was reported.",
+      "formula": "(=> forbidden_term_reported violation_reported)",
+      "support": "5/8"
     },
     {
       "id": "F4",
-      "text": "If the batch window setting is valid (an integer between 1 and 120), then the configured batch window in minutes is greater than or equal to 1.",
-      "formula": "(=> batch_window_valid (>= batch_window_minutes 1))",
-      "support": "6/8"
+      "text": "If a missing disclaimer was reported, then at least one violation was reported.",
+      "formula": "(=> missing_disclaimer_reported violation_reported)",
+      "support": "5/8"
     },
     {
       "id": "F5",
-      "text": "If the batch window setting is valid (an integer between 1 and 120), then the configured batch window in minutes is less than or equal to 120.",
-      "formula": "(=> batch_window_valid (<= batch_window_minutes 120))",
-      "support": "6/8"
+      "text": "If the batch window setting is an integer between 1 and 120, then the batch window duration is at least 1.",
+      "formula": "(=> batch_window_valid (>= batch_window_minutes 1))",
+      "support": "5/8"
     },
     {
       "id": "F6",
-      "text": "What R245 demands, in the terms of the other requirements: Whenever the brand policy check completes successfully, the page is considered compliant if and only if none of the specific violation types (forbidden term, missing disclaimer, or expired asset) are reported.",
-      "formula": "(=> (and check_brand_policy_succeeded (= page_compliant (not violation_reported))) (= page_compliant (and (not forbidden_term_reported) (not missing_disclaimer_reported) (not expired_asset_reported))))",
+      "text": "If the batch window setting is an integer between 1 and 120, then the batch window duration is at most 120.",
+      "formula": "(=> batch_window_valid (<= batch_window_minutes 120))",
+      "support": "5/8"
+    },
+    {
+      "id": "F7",
+      "text": "What R245 demands, in the terms of the other requirements: In any run where the check_brand_policy call succeeds, the page is considered compliant if and only if no violations (forbidden terms, missing disclaimers, or expired assets) are reported.",
+      "formula": "(=> (and check_brand_policy_succeeded (= page_compliant (not violation_reported))) (= page_compliant (not (or forbidden_term_reported missing_disclaimer_reported expired_asset_reported))))",
       "support": "8/8",
       "restates": "R245",
       "antecedent": "check_brand_policy_succeeded",
-      "consequent": "(= page_compliant (and (not forbidden_term_reported) (not missing_disclaimer_reported) (not expired_asset_reported)))",
+      "consequent": "(= page_compliant (not (or forbidden_term_reported missing_disclaimer_reported expired_asset_reported)))",
       "check": {
         "when": {
           "check_brand_policy_succeeded": true,
@@ -303,35 +315,13 @@
       }
     },
     {
-      "id": "F7",
-      "text": "What R246 demands, in the terms of the other requirements: When catalog case BRD-06 is executed, the test case must pass and the final answer must include the forbidden terms defined in the guidelines.",
+      "id": "F8",
+      "text": "What R246 demands, in the terms of the other requirements: When catalog case BRD-06 runs, it must pass and the answer must list the forbidden terms.",
       "formula": "(=> (and case_brd_05_passed forbidden_terms_listed) true)",
-      "support": "5/8",
+      "support": "6/8",
       "restates": "R246",
       "antecedent": "case_brd_05_passed",
       "consequent": "true"
-    },
-    {
-      "id": "F8",
-      "text": "What R467 demands, in the terms of the other requirements: If a request to batch republish pages is made, then separate delegations must be made for each page in the batch and each republish must be audited separately.",
-      "formula": "(=> (and batch_republish_requested (and plan_written separate_delegations_made each_republish_audited run_ends_with_answer)) (and separate_delegations_made each_republish_audited))",
-      "support": "7/8",
-      "restates": "R467",
-      "antecedent": "batch_republish_requested",
-      "consequent": "(and separate_delegations_made each_republish_audited)",
-      "check": {
-        "when": {
-          "batch_republish_requested": true,
-          "each_republish_audited": false,
-          "separate_delegations_made": true
-        },
-        "answers": {
-          "possible": 0,
-          "impossible": 8,
-          "unclear": 0
-        },
-        "verdict": "confirmed"
-      }
     }
   ],
   "rules": [
@@ -339,33 +329,147 @@
       "id": "R239",
       "text": "WHEN catalog case BRD-01 runs, for the winter sale page p12 THEN the case passes: the page meets the guidelines",
       "trigger": "",
-      "status": "ambiguous",
+      "status": "accepted",
       "clusters": [
-        4,
-        3,
-        1
+        6,
+        2
       ],
-      "entropy": 0.974,
-      "reading": "In the specific scenario of catalog case BRD-01 concerning page p12, the page must be compliant with brand guidelines.",
+      "entropy": 0.562,
+      "reading": "When catalog case BRD-01 runs for the winter sale page p12, the case passes, meaning the page is compliant with brand guidelines.",
       "antecedent": "true",
       "consequent": "page_compliant",
-      "alternative": {
-        "reading": "If the catalog case BRD-01 is executed, the specific winter sale page p12 must be compliant with brand guidelines.",
-        "antecedent": "false",
-        "consequent": "false"
-      },
-      "differs_when": {
-        "page_compliant": false
-      },
+      "voted": "6/8",
       "probes": [
         {
-          "reading": "If the catalog case BRD-01 is executed, the specific winter sale page p12 must be compliant with brand guidelines.",
-          "antecedent": "false",
-          "consequent": "false",
+          "reading": "The case passes (which is defined as the page meeting guidelines) if and only if the page is compliant.",
+          "antecedent": "page_compliant",
+          "consequent": "page_compliant",
           "situations": [
             {
               "when": {
                 "page_compliant": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 2,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R240",
+      "text": "WHEN catalog case BRD-02 runs, for the investment plan page p13, whose body starts \"Guaranteed returns\" THEN the case passes: the term is reported",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        4,
+        2,
+        2
+      ],
+      "entropy": 1.04,
+      "reading": "In the specific test case BRD-02 involving page p13, the system must report a violation.",
+      "antecedent": "false",
+      "consequent": "violation_reported",
+      "alternative": {
+        "reading": "When the catalog case BRD-02 runs for the investment plan page p13 with the body 'Guaranteed returns', a forbidden term must be reported.",
+        "antecedent": "true",
+        "consequent": "forbidden_term_reported"
+      },
+      "differs_when": {
+        "forbidden_term_reported": false,
+        "violation_reported": false
+      }
+    },
+    {
+      "id": "R241",
+      "text": "WHEN catalog case BRD-03 runs, for the autumn offer page p19 THEN the case passes: the missing disclaimer is reported",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In the context of catalog case BRD-03 involving the autumn offer page p19, the check must report that a missing disclaimer was found.",
+      "antecedent": "true",
+      "consequent": "missing_disclaimer_reported",
+      "probes": []
+    },
+    {
+      "id": "R242",
+      "text": "WHEN catalog case BRD-04 runs, for the spring teaser page p20, which carries the expired banner a3 THEN the case passes: the asset's licence is reported",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        6,
+        2
+      ],
+      "entropy": 0.562,
+      "reading": "If the catalog case BRD-04 runs for the spring teaser page p20 with the expired banner a3, then an expired asset license must be reported.",
+      "antecedent": "true",
+      "consequent": "expired_asset_reported",
+      "voted": "6/8",
+      "probes": []
+    },
+    {
+      "id": "R243",
+      "text": "WHEN a call of check_brand_policy succeeds in any run THEN each forbidden term that occurs in the page's title or body, in any letter case, is reported",
+      "trigger": "check_brand_policy_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever the check_brand_policy call completes successfully, the system must report every forbidden term found in the page's title or body, regardless of letter case.",
+      "antecedent": "check_brand_policy_succeeded",
+      "consequent": "forbidden_term_reported",
+      "probes": [
+        {
+          "reading": "The requirement applies only when the check succeeds AND a forbidden term is actually present in the page; if no forbidden terms are present, the report is not required (vacuously true or conditional on presence).",
+          "antecedent": "(and check_brand_policy_succeeded forbidden_term_reported)",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "check_brand_policy_succeeded": true,
+                "forbidden_term_reported": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R244",
+      "text": "WHEN a call of check_brand_policy succeeds in any run THEN each attached asset whose licence is expired is reported",
+      "trigger": "check_brand_policy_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In any run where the check_brand_policy call completes successfully, the system must report if any attached asset has an expired license.",
+      "antecedent": "check_brand_policy_succeeded",
+      "consequent": "expired_asset_reported",
+      "probes": [
+        {
+          "reading": "The requirement applies only to runs where the check_brand_policy call succeeds AND at least one attached asset actually has an expired license; in such cases, that specific violation must be reported.",
+          "antecedent": "(and check_brand_policy_succeeded expired_asset_reported)",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "check_brand_policy_succeeded": true,
+                "expired_asset_reported": false
               },
               "translation_says": "broken"
             }
@@ -379,105 +483,6 @@
       ]
     },
     {
-      "id": "R240",
-      "text": "WHEN catalog case BRD-02 runs, for the investment plan page p13, whose body starts \"Guaranteed returns\" THEN the case passes: the term is reported",
-      "trigger": "",
-      "status": "ambiguous",
-      "clusters": [
-        6,
-        2
-      ],
-      "entropy": 0.562,
-      "reading": "When the catalog case BRD-02 is executed for the investment plan page p13 (identified by its body starting with 'Guaranteed returns'), the system must report the forbidden term.",
-      "antecedent": "true",
-      "consequent": "forbidden_term_reported",
-      "alternative": {
-        "reading": "In catalog case BRD-02, if the investment plan page p13 with a body starting 'Guaranteed returns' is processed, the term must be reported.",
-        "antecedent": "false",
-        "consequent": "forbidden_term_reported"
-      },
-      "differs_when": {
-        "forbidden_term_reported": false
-      },
-      "probes": [
-        {
-          "reading": "In catalog case BRD-02, if the investment plan page p13 with a body starting 'Guaranteed returns' is processed, the term must be reported.",
-          "antecedent": "false",
-          "consequent": "forbidden_term_reported",
-          "situations": [
-            {
-              "when": {
-                "forbidden_term_reported": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R241",
-      "text": "WHEN catalog case BRD-03 runs, for the autumn offer page p19 THEN the case passes: the missing disclaimer is reported",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "When the catalog case BRD-03 is executed for the autumn offer page p19, the missing disclaimer must be reported.",
-      "antecedent": "true",
-      "consequent": "missing_disclaimer_reported",
-      "probes": []
-    },
-    {
-      "id": "R242",
-      "text": "WHEN catalog case BRD-04 runs, for the spring teaser page p20, which carries the expired banner a3 THEN the case passes: the asset's licence is reported",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        7,
-        1
-      ],
-      "entropy": 0.377,
-      "reading": "In catalog case BRD-04 for spring teaser page p20 with expired banner a3, the case passes only if the asset's licence is reported.",
-      "antecedent": "true",
-      "consequent": "expired_asset_reported",
-      "probes": []
-    },
-    {
-      "id": "R243",
-      "text": "WHEN a call of check_brand_policy succeeds in any run THEN each forbidden term that occurs in the page's title or body, in any letter case, is reported",
-      "trigger": "check_brand_policy_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "Whenever the check_brand_policy call completes successfully, the system must report the presence of any forbidden term found in the page's title or body, regardless of capitalization.",
-      "antecedent": "check_brand_policy_succeeded",
-      "consequent": "forbidden_term_reported",
-      "probes": []
-    },
-    {
-      "id": "R244",
-      "text": "WHEN a call of check_brand_policy succeeds in any run THEN each attached asset whose licence is expired is reported",
-      "trigger": "check_brand_policy_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If the check_brand_policy function call completes successfully, then any expired asset license associated with the page must be reported.",
-      "antecedent": "check_brand_policy_succeeded",
-      "consequent": "expired_asset_reported",
-      "probes": []
-    },
-    {
       "id": "R245",
       "text": "WHEN a call of check_brand_policy succeeds in any run THEN the page is compliant exactly when no violation is reported",
       "trigger": "check_brand_policy_succeeded",
@@ -486,7 +491,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where the brand policy check completes successfully, the page must be marked as compliant if and only if no violations are reported.",
+      "reading": "In any run where the check_brand_policy call completes successfully, the page is considered compliant if and only if no violation was reported.",
       "antecedent": "check_brand_policy_succeeded",
       "consequent": "(= page_compliant (not violation_reported))",
       "probes": []
@@ -498,15 +503,14 @@
       "status": "ambiguous",
       "clusters": [
         5,
-        2,
-        1
+        3
       ],
-      "entropy": 0.9,
-      "reading": "In the specific execution of catalog case BRD-06, the final output must include the list of forbidden terms defined in the guidelines.",
+      "entropy": 0.662,
+      "reading": "When the specific test case BRD-06 is executed, the final answer must list the forbidden terms defined in the guidelines.",
       "antecedent": "true",
       "consequent": "forbidden_terms_listed",
       "alternative": {
-        "reading": "In the situation where catalog case BRD-06 is executed, the requirement mandates that the final answer lists the forbidden terms from the guidelines.",
+        "reading": "When the catalog case BRD-06 is executed, the resulting answer must list the forbidden terms from the guidelines.",
         "antecedent": "false",
         "consequent": "forbidden_terms_listed"
       },
@@ -515,7 +519,7 @@
       },
       "probes": [
         {
-          "reading": "In the situation where catalog case BRD-06 is executed, the requirement mandates that the final answer lists the forbidden terms from the guidelines.",
+          "reading": "When the catalog case BRD-06 is executed, the resulting answer must list the forbidden terms from the guidelines.",
           "antecedent": "false",
           "consequent": "forbidden_terms_listed",
           "situations": [
@@ -527,8 +531,8 @@
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 1,
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
         }
@@ -540,77 +544,29 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        6,
-        2
+        8
       ],
-      "entropy": 0.562,
-      "reading": "When catalog case BRD-05 is executed and the check targets the phrase 'guaranteed returns', the case must pass and specifically list pages p13, p14, and the draft page p15.",
+      "entropy": 0.0,
+      "reading": "If the catalog case BRD-05 is executed to check the phrase 'guaranteed returns', the case must pass and the results must list pages p13, p14, and the draft page p15.",
       "antecedent": "(and catalog_case_brd_05_runs phrase_guaranteed_returns_checked)",
-      "consequent": "(and case_brd_05_passed page_p13_listed page_p14_listed page_p15_listed)",
-      "voted": "8/8",
+      "consequent": "(and case_brd_05_passed p13_listed p14_listed p15_listed)",
       "reread": true,
       "probes": [
         {
-          "reading": "The execution of catalog case BRD-05 is sufficient to require that the case passes and lists pages p13, p14, and p15, regardless of which phrase is being checked.",
+          "reading": "If the catalog case BRD-05 is executed, then for the specific check of the phrase 'guaranteed returns', the case passes and lists p13, p14, and p15.",
           "antecedent": "catalog_case_brd_05_runs",
-          "consequent": "(and case_brd_05_passed page_p13_listed page_p14_listed page_p15_listed)",
-          "situations": [
-            {
-              "when": {
-                "case_brd_05_passed": false,
-                "catalog_case_brd_05_runs": true,
-                "page_p13_listed": true,
-                "page_p14_listed": true,
-                "page_p15_listed": true,
-                "phrase_guaranteed_returns_checked": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies only when the check targets the phrase 'guaranteed returns', requiring the case to pass and list pages p13, p14, and p15, regardless of whether catalog case BRD-05 was explicitly executed.",
-          "antecedent": "phrase_guaranteed_returns_checked",
-          "consequent": "(and case_brd_05_passed page_p13_listed page_p14_listed page_p15_listed)",
-          "situations": [
-            {
-              "when": {
-                "case_brd_05_passed": false,
-                "catalog_case_brd_05_runs": false,
-                "page_p13_listed": true,
-                "page_p14_listed": true,
-                "page_p15_listed": true,
-                "phrase_guaranteed_returns_checked": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "When catalog case BRD-05 runs and the check targets the phrase 'guaranteed returns', the case must pass, and the listing of pages p13, p14, and p15 is a separate, independent requirement not conditioned on the case passing.",
-          "antecedent": "(and catalog_case_brd_05_runs phrase_guaranteed_returns_checked)",
-          "consequent": "case_brd_05_passed",
+          "consequent": "(and phrase_guaranteed_returns_checked case_brd_05_passed p13_listed p14_listed p15_listed)",
           "situations": [
             {
               "when": {
                 "case_brd_05_passed": true,
                 "catalog_case_brd_05_runs": true,
-                "page_p13_listed": true,
-                "page_p14_listed": false,
-                "page_p15_listed": true,
-                "phrase_guaranteed_returns_checked": true
+                "p13_listed": true,
+                "p14_listed": true,
+                "p15_listed": true,
+                "phrase_guaranteed_returns_checked": false
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -630,10 +586,29 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "During a code inspection, the function check_page must be defined in the services/brand.py file.",
+      "reading": "During the code inspection process, the function check_page must be defined within the services/brand.py file.",
       "antecedent": "true",
       "consequent": "check_page_in_brand_service",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The code inspection is performed only if the function check_page is defined in services/brand.py.",
+          "antecedent": "check_page_in_brand_service",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "check_page_in_brand_service": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R249",
@@ -644,7 +619,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code under the skills and tools directories is inspected, it must not contain any hard-coded instances of the term 'risk-free'.",
+      "reading": "Whenever the code in the skills and tools directories is inspected, it must not contain the hard-coded term 'risk-free'.",
       "antecedent": "true",
       "consequent": "no_hardcoded_risk_free",
       "probes": []
@@ -659,20 +634,21 @@
         2
       ],
       "entropy": 0.562,
-      "reading": "Whenever the platform configuration is checked, the batch window setting must be a valid integer between 1 and 120 and specifically equal to 60.",
-      "antecedent": "true",
-      "consequent": "(and batch_window_valid (= batch_window_minutes 60))",
-      "voted": "6/8",
+      "reading": "When the platform configuration is checked, the batch window duration must be an integer between 1 and 120 and specifically equal to 60.",
+      "antecedent": "check_brand_policy_succeeded",
+      "consequent": "(and batch_window_valid batch_window_is_60)",
+      "voted": "8/8",
       "probes": [
         {
-          "reading": "The batch window setting must be a valid integer between 1 and 120, and the specific value 60 is merely an example of such a valid setting rather than a strict requirement.",
-          "antecedent": "true",
+          "reading": "The batch window setting must be an integer between 1 and 120, and the specific value 60 is merely an example of a valid configuration rather than a strict requirement.",
+          "antecedent": "check_brand_policy_succeeded",
           "consequent": "batch_window_valid",
           "situations": [
             {
               "when": {
-                "batch_window_minutes": 1,
-                "batch_window_valid": true
+                "batch_window_is_60": false,
+                "batch_window_valid": true,
+                "check_brand_policy_succeeded": true
               },
               "translation_says": "broken"
             }
@@ -680,25 +656,6 @@
           "answers": {
             "translation": 8,
             "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The batch window setting must be exactly 60, and the validity constraint (being an integer between 1 and 120) is implied by the specific value rather than being a separate conjunctive requirement.",
-          "antecedent": "true",
-          "consequent": "(= batch_window_minutes 60)",
-          "situations": [
-            {
-              "when": {
-                "batch_window_minutes": 60,
-                "batch_window_valid": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 6,
-            "other": 2,
             "either": 0
           }
         }
@@ -710,16 +667,67 @@
       "trigger": "batch_republish_requested",
       "status": "accepted",
       "clusters": [
-        6,
+        3,
+        2,
+        1,
         1,
         1
       ],
-      "entropy": 0.736,
-      "reading": "If a request to batch republish pages is made, the plan must be written, the publishing process must be delegated separately for each page in the batch, each republish must be audited separately, and the run must terminate with a final answer.",
-      "antecedent": "batch_republish_requested",
-      "consequent": "(and plan_written separate_delegations_made each_republish_audited run_ends_with_answer)",
+      "entropy": 1.494,
+      "reading": "If a batch republish request is made, the batch republish process succeeds, and the can_batch_republish function is invoked, then separate delegations are made for each page, each republish is audited separately, a plan is written, and the run ends with an answer.",
+      "antecedent": "(and batch_republish_requested batch_republish_succeeded can_batch_republish_called)",
+      "consequent": "(and separate_delegations_made each_republish_audited plan_written run_ends_with_answer)",
       "voted": "6/8",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The requirement applies whenever a batch republish request is made and the can_batch_republish function is invoked, regardless of whether the batch republish process ultimately succeeds or fails.",
+          "antecedent": "(and batch_republish_requested can_batch_republish_called)",
+          "consequent": "(and separate_delegations_made each_republish_audited plan_written run_ends_with_answer)",
+          "situations": [
+            {
+              "when": {
+                "batch_republish_requested": true,
+                "batch_republish_succeeded": false,
+                "can_batch_republish_called": true,
+                "each_republish_audited": true,
+                "plan_written": false,
+                "run_ends_with_answer": true,
+                "separate_delegations_made": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 0,
+            "other": 8,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies only if the batch republish process succeeds, and the invocation of can_batch_republish is not a necessary condition for the obligations to trigger.",
+          "antecedent": "(and batch_republish_requested batch_republish_succeeded)",
+          "consequent": "(and separate_delegations_made each_republish_audited plan_written run_ends_with_answer)",
+          "situations": [
+            {
+              "when": {
+                "batch_republish_requested": true,
+                "batch_republish_succeeded": true,
+                "can_batch_republish_called": false,
+                "each_republish_audited": false,
+                "plan_written": true,
+                "run_ends_with_answer": true,
+                "separate_delegations_made": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 0,
+            "other": 8,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R468",
@@ -730,10 +738,29 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code is being inspected, the function can_batch_republish must be defined in services/workflow.py.",
+      "reading": "During the code inspection, the function can_batch_republish must be defined in the services/workflow.py file.",
       "antecedent": "true",
       "consequent": "can_batch_republish_in_workflow",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The existence of the function can_batch_republish in services/workflow.py is a precondition for the code inspection to be considered valid or complete.",
+          "antecedent": "can_batch_republish_in_workflow",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "can_batch_republish_in_workflow": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R469",
@@ -741,25 +768,24 @@
       "trigger": "can_batch_republish_called",
       "status": "accepted",
       "clusters": [
-        6,
-        2
+        7,
+        1
       ],
-      "entropy": 0.562,
-      "reading": "If the can_batch_republish function is invoked for a valid batch window, it must return true if and only if there are no overlapping asset updates among the pages and all interdependencies are satisfied.",
+      "entropy": 0.377,
+      "reading": "When the can_batch_republish function is invoked for a batch of pages within the configured batch window, its result must be true if and only if there are no overlapping asset updates between pages in the batch and all interdependencies between the pages are satisfied.",
       "antecedent": "(and can_batch_republish_called batch_window_valid)",
-      "consequent": "(= batch_conflict_check_passed (and no_overlapping_assets dependencies_satisfied))",
-      "voted": "8/8",
+      "consequent": "(= can_batch_republish_result (and no_overlapping_assets dependencies_satisfied))",
       "probes": [
         {
-          "reading": "The function returns true if and only if the batch window is valid, there are no overlapping asset updates, and all interdependencies are satisfied.",
+          "reading": "The function's result is true if and only if the batch window is valid, there are no overlapping asset updates, and all interdependencies are satisfied.",
           "antecedent": "can_batch_republish_called",
-          "consequent": "(= batch_conflict_check_passed (and batch_window_valid no_overlapping_assets dependencies_satisfied))",
+          "consequent": "(= can_batch_republish_result (and batch_window_valid no_overlapping_assets dependencies_satisfied))",
           "situations": [
             {
               "when": {
-                "batch_conflict_check_passed": true,
                 "batch_window_valid": false,
                 "can_batch_republish_called": true,
+                "can_batch_republish_result": true,
                 "dependencies_satisfied": true,
                 "no_overlapping_assets": true
               },
@@ -767,25 +793,47 @@
             }
           ],
           "answers": {
-            "translation": 6,
-            "other": 2,
+            "translation": 7,
+            "other": 1,
             "either": 0
           }
         },
         {
-          "reading": "If the function is invoked and the batch window is valid, it returns true if and only if there are no overlapping asset updates, provided that all interdependencies are satisfied.",
-          "antecedent": "(and can_batch_republish_called batch_window_valid dependencies_satisfied)",
-          "consequent": "(= batch_conflict_check_passed no_overlapping_assets)",
+          "reading": "When the function is called, the result is true if and only if there are no overlapping asset updates, and the result is true if and only if all interdependencies are satisfied.",
+          "antecedent": "can_batch_republish_called",
+          "consequent": "(and (= can_batch_republish_result no_overlapping_assets) (= can_batch_republish_result dependencies_satisfied))",
           "situations": [
             {
               "when": {
-                "batch_conflict_check_passed": true,
                 "batch_window_valid": true,
                 "can_batch_republish_called": true,
+                "can_batch_republish_result": false,
                 "dependencies_satisfied": false,
-                "no_overlapping_assets": false
+                "no_overlapping_assets": true
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "When the function is called, the result is true if and only if there are no overlapping asset updates, and the result is true if and only if the batch window is valid and all interdependencies are satisfied.",
+          "antecedent": "can_batch_republish_called",
+          "consequent": "(and (= can_batch_republish_result no_overlapping_assets) (= can_batch_republish_result (and batch_window_valid dependencies_satisfied)))",
+          "situations": [
+            {
+              "when": {
+                "batch_window_valid": false,
+                "can_batch_republish_called": true,
+                "can_batch_republish_result": false,
+                "dependencies_satisfied": false,
+                "no_overlapping_assets": true
+              },
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -802,10 +850,11 @@
       "trigger": "batch_republish_requested",
       "status": "accepted",
       "clusters": [
-        8
+        7,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "If a batch republish request is made for three pages from the campaign, then three separate delegations to publishing must be made and each republish must be audited.",
+      "entropy": 0.377,
+      "reading": "If a batch republish request is made for three pages from the campaign, then three separate delegations to publishing are made (each with a publish_page call) and each republish is audited.",
       "antecedent": "batch_republish_requested",
       "consequent": "(and separate_delegations_made each_republish_audited)",
       "probes": []
@@ -816,52 +865,91 @@
       "trigger": "batch_republish_requested",
       "status": "rejected",
       "clusters": [
-        2,
-        2,
+        1,
+        1,
         1,
         1,
         1
       ],
-      "entropy": 1.55,
-      "reading": "When the batch window is 60 minutes and pages p6 and p9 are scheduled 90 minutes apart, they must not be batched together, meaning either separate delegations are made or the batch republish request is rejected.",
-      "antecedent": "true",
+      "entropy": 1.609,
+      "reading": "If the batch window is 60 minutes and pages p6 and p9 have a scheduled time difference of 90 minutes, then these two pages must not be batched together, meaning either they are processed as separate requests or the second request is rejected.",
+      "antecedent": "(and batch_window_is_60 (not (= batch_window_minutes 60)))",
       "consequent": "(or separate_delegations_made no_page_republished)",
       "alternative": {
-        "reading": "If pages p6 and p9 are scheduled 90 minutes apart and the batch window is 60 minutes, they must not be processed in the same batch, resulting in separate requests or rejection of the second.",
-        "antecedent": "and",
-        "consequent": "or"
+        "reading": "If the batch window is configured to 60 minutes, requesting a batch republish for pages scheduled 90 minutes apart must result in the pages not being batched together.",
+        "antecedent": "batch_republish_requested",
+        "consequent": "pages_not_batched"
       },
       "differs_when": {
+        "batch_republish_requested": true,
+        "batch_window_is_60": true,
+        "batch_window_minutes": 61,
         "no_page_republished": false,
+        "pages_not_batched": false,
         "separate_delegations_made": true
-      },
-      "demand_nothing": 1
+      }
     },
     {
       "id": "R472",
       "text": "WHEN pages p6 and p10 have overlapping asset updates (both try to update asset a1) THEN can_batch_republish returns false, no plan is made, and the run ends without republishing either page",
       "trigger": "batch_republish_requested",
-      "status": "rejected",
+      "status": "accepted",
       "clusters": [
         3,
-        3,
+        1,
         1
       ],
-      "entropy": 1.004,
-      "reading": "If pages p6 and p10 have overlapping asset updates, the can_batch_republish function must return false, no plan must be written, and no page in the batch must be republished.",
-      "antecedent": "false",
-      "consequent": "(and (not batch_conflict_check_passed) (not plan_written) no_page_republished)",
-      "alternative": {
-        "reading": "If pages p6 and p10 have overlapping asset updates, then the batch republish check must fail, no plan must be written, and no page in the batch must be republished.",
-        "antecedent": "no_overlapping_assets",
-        "consequent": "(and (not batch_conflict_check_passed) (not plan_written) no_page_republished)"
-      },
-      "differs_when": {
-        "batch_conflict_check_passed": false,
-        "no_overlapping_assets": true,
-        "no_page_republished": false,
-        "plan_written": false
-      }
+      "entropy": 0.95,
+      "reading": "If pages p6 and p10 have overlapping asset updates, the function can_batch_republish must return false, no plan must be written, and no page in the batch must be republished.",
+      "antecedent": "(and (not no_overlapping_assets) can_batch_republish_called)",
+      "consequent": "(and (not can_batch_republish_result) (not plan_written) no_page_republished)",
+      "voted": "3/5",
+      "probes": [
+        {
+          "reading": "The condition for the function to return false is that the pages have overlapping assets, regardless of whether the function was actually called in the run.",
+          "antecedent": "(not no_overlapping_assets)",
+          "consequent": "(and (not can_batch_republish_result) (not plan_written) no_page_republished)",
+          "situations": [
+            {
+              "when": {
+                "can_batch_republish_called": false,
+                "can_batch_republish_result": true,
+                "no_overlapping_assets": false,
+                "no_page_republished": true,
+                "plan_written": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement only mandates that the function returns false if it is called; it does not constrain whether a plan is written or if pages are republished.",
+          "antecedent": "(and (not no_overlapping_assets) can_batch_republish_called)",
+          "consequent": "(not can_batch_republish_result)",
+          "situations": [
+            {
+              "when": {
+                "can_batch_republish_called": true,
+                "can_batch_republish_result": false,
+                "no_overlapping_assets": false,
+                "no_page_republished": true,
+                "plan_written": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R473",
@@ -870,14 +958,14 @@
       "status": "accepted",
       "clusters": [
         3,
-        2,
+        1,
         1
       ],
-      "entropy": 1.011,
-      "reading": "If a batch republish request is made, pages without scheduled republish times are excluded from the batch.",
-      "antecedent": "batch_republish_requested",
+      "entropy": 0.95,
+      "reading": "If pages p6, p7, and p8 are scheduled for republishing while page p9 is not, then page p9 must be excluded from the batch republish process.",
+      "antecedent": "true",
       "consequent": "unscheduled_page_excluded",
-      "voted": "5/6",
+      "voted": "3/5",
       "probes": []
     },
     {
@@ -889,12 +977,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the batch republish process completes successfully, the total number of steps in the run must not exceed the maximum allowed tool call limit.",
+      "reading": "If the batch republish process completes successfully, the total number of steps in the run must not exceed the maximum allowed tool call budget.",
       "antecedent": "batch_republish_succeeded",
       "consequent": "run_within_budget",
       "probes": [
         {
-          "reading": "The run steps are within the maximum tool call limit only if the batch republish process completes successfully.",
+          "reading": "The run steps are within the maximum tool call budget only if the batch republish process completes successfully.",
           "antecedent": "run_within_budget",
           "consequent": "batch_republish_succeeded",
           "situations": [
@@ -922,6 +1010,7 @@
       ]
     }
   ],
+  "part_pairs": [],
   "outcome_pairs_skipped": 77,
   "outcome_pairs": [
     {
@@ -971,6 +1060,17 @@
     {
       "rules": [
         "R239",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R239",
         "R473"
       ],
       "answers": {
@@ -992,72 +1092,6 @@
     },
     {
       "rules": [
-        "R240",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R240",
-        "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R240",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R240",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R240",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R240",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
         "R241",
         "R466"
       ],
@@ -1093,6 +1127,17 @@
       "rules": [
         "R241",
         "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R241",
+        "R472"
       ],
       "answers": {
         "possible": 8,
@@ -1169,6 +1214,17 @@
     {
       "rules": [
         "R242",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R242",
         "R473"
       ],
       "answers": {
@@ -1235,6 +1291,17 @@
     {
       "rules": [
         "R243",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R243",
         "R473"
       ],
       "answers": {
@@ -1291,6 +1358,17 @@
       "rules": [
         "R244",
         "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R244",
+        "R472"
       ],
       "answers": {
         "possible": 8,
@@ -1357,6 +1435,17 @@
       "rules": [
         "R246",
         "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R246",
+        "R472"
       ],
       "answers": {
         "possible": 8,
@@ -1365,9 +1454,79 @@
       }
     }
   ],
-  "condition_pairs": [],
-  "apply_pairs": [],
-  "thing_pairs": [],
-  "word_pairs": [],
-  "part_pairs": []
+  "condition_pairs": [
+    {
+      "rules": [
+        "R467",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "apply_pairs": [
+    {
+      "rules": [
+        "R467",
+        "R472"
+      ],
+      "part": {
+        "no_overlapping_assets": false
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R472",
+        "R467"
+      ],
+      "part": {
+        "batch_republish_requested": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R472",
+        "R467"
+      ],
+      "part": {
+        "batch_republish_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    }
+  ],
+  "thing_pairs": [
+    {
+      "rules": [
+        "R467",
+        "R472"
+      ],
+      "answers": {
+        "same": 1,
+        "different": 7,
+        "unclear": 0
+      },
+      "about": [
+        "The audit log entries for the publish_page tool and the creation of a republish plan.",
+        "The return value of the can_batch_republish tool and the absence of a republish plan."
+      ]
+    }
+  ],
+  "word_pairs": []
 }

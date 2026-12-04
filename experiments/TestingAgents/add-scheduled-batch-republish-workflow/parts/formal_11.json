@@ -7,9 +7,6 @@
     "symbols": [
       "pages_p6_p7_p8_scheduled",
       "page_p9_scheduled"
-    ],
-    "never_obeyed": [
-      "R473"
     ]
   },
   "symbols": [
@@ -66,7 +63,7 @@
       "name": "attach_asset_succeeded",
       "sort": "Bool",
       "values": [],
-      "description": "An attach_asset call succeeded in the run",
+      "description": "A call to attach_asset succeeded in the run",
       "event": true
     },
     {
@@ -112,7 +109,7 @@
       "event": true
     },
     {
-      "name": "alice_batch_republish_request",
+      "name": "alice_sends_batch_republish_request",
       "sort": "Bool",
       "values": [],
       "description": "Alice sent a batch republish request in the run",
@@ -126,21 +123,21 @@
       "event": true
     },
     {
-      "name": "republish_request_p6_p9",
+      "name": "request_to_republish_p6_and_p9",
       "sort": "Bool",
       "values": [],
-      "description": "A republish request for pages p6 and p9 was made in the run",
+      "description": "A request to republish pages p6 and p9 was made in the run",
       "event": true
     },
     {
-      "name": "batch_republish_request_p6_p10",
+      "name": "request_to_batch_republish_p6_and_p10",
       "sort": "Bool",
       "values": [],
-      "description": "A batch republish request for pages p6 and p10 was made in the run",
+      "description": "A request to batch republish pages p6 and p10 was made in the run",
       "event": true
     },
     {
-      "name": "batch_republish_campaign",
+      "name": "batch_republish_of_campaign",
       "sort": "Bool",
       "values": [],
       "description": "A batch republish of the campaign was initiated in the run",
@@ -182,7 +179,7 @@
       "event": false
     },
     {
-      "name": "asset_a100_type_pdf",
+      "name": "asset_a100_type_is_pdf",
       "sort": "Bool",
       "values": [],
       "description": "Asset a100 has type application/pdf",
@@ -203,10 +200,10 @@
       "event": false
     },
     {
-      "name": "response_request_could_not_be_completed",
+      "name": "response_says_request_could_not_be_completed",
       "sort": "Bool",
       "values": [],
-      "description": "The response says the request could not be completed",
+      "description": "The response indicates the request could not be completed",
       "event": false
     },
     {
@@ -217,21 +214,21 @@
       "event": false
     },
     {
-      "name": "file_type_image",
+      "name": "file_type_is_image",
       "sort": "Bool",
       "values": [],
       "description": "The uploaded file type is an image",
       "event": false
     },
     {
-      "name": "file_type_video",
+      "name": "file_type_is_video",
       "sort": "Bool",
       "values": [],
       "description": "The uploaded file type is a video",
       "event": false
     },
     {
-      "name": "file_type_pdf",
+      "name": "file_type_is_pdf",
       "sort": "Bool",
       "values": [],
       "description": "The uploaded file type is a PDF",
@@ -245,10 +242,10 @@
       "event": false
     },
     {
-      "name": "attach_asset_failed",
+      "name": "attach_asset_succeeded_for_p99",
       "sort": "Bool",
       "values": [],
-      "description": "The attach_asset call did not succeed in the run",
+      "description": "The attach_asset call for page p99 succeeded in the run",
       "event": false
     },
     {
@@ -269,28 +266,28 @@
       "name": "answer_lists_matching_assets",
       "sort": "Bool",
       "values": [],
-      "description": "The answer lists the matching assets",
+      "description": "The search answer lists the matching assets",
       "event": false
     },
     {
       "name": "licensed_match_attached",
       "sort": "Bool",
       "values": [],
-      "description": "The licensed match was attached in the run",
+      "description": "The licensed matching asset was attached in the run",
       "event": false
     },
     {
       "name": "expired_banner_a3_not_attached",
       "sort": "Bool",
       "values": [],
-      "description": "The expired banner a3 was not attached in the run",
+      "description": "The expired banner asset a3 was not attached in the run",
       "event": false
     },
     {
       "name": "attach_asset_succeeded_for_expired_license",
       "sort": "Bool",
       "values": [],
-      "description": "An attach_asset call succeeded for an asset whose licence is expired",
+      "description": "The attach_asset call succeeded for an asset with an expired licence",
       "event": false
     },
     {
@@ -304,21 +301,35 @@
       "name": "upload_asset_defined_in_repository",
       "sort": "Bool",
       "values": [],
-      "description": "upload_asset is defined in services/repository.py",
+      "description": "The upload_asset function is defined in services/repository.py",
       "event": false
     },
     {
-      "name": "batch_window_minutes_value",
+      "name": "republish_batch_window_minutes",
       "sort": "Int",
       "values": [],
-      "description": "The value of the republish.batch_window_minutes setting",
+      "description": "The configured value of republish.batch_window_minutes",
       "event": false
     },
     {
-      "name": "batch_window_minutes_in_range",
+      "name": "republish_batch_window_minutes_in_range",
       "sort": "Bool",
       "values": [],
-      "description": "The republish.batch_window_minutes setting is an integer between 1 and 120",
+      "description": "The republish.batch_window_minutes value is between 1 and 120",
+      "event": false
+    },
+    {
+      "name": "republish_batch_window_minutes_is_60",
+      "sort": "Bool",
+      "values": [],
+      "description": "The republish.batch_window_minutes value is 60",
+      "event": false
+    },
+    {
+      "name": "batch_size",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of pages in the batch republish request",
       "event": false
     },
     {
@@ -346,28 +357,14 @@
       "name": "run_ends_with_answer",
       "sort": "Bool",
       "values": [],
-      "description": "The run ends with an answer",
+      "description": "The run ends with a final answer",
       "event": false
     },
     {
       "name": "can_batch_republish_defined_in_workflow",
       "sort": "Bool",
       "values": [],
-      "description": "can_batch_republish is defined in services/workflow.py",
-      "event": false
-    },
-    {
-      "name": "no_overlapping_asset_updates",
-      "sort": "Bool",
-      "values": [],
-      "description": "No two pages in the batch have overlapping asset updates",
-      "event": false
-    },
-    {
-      "name": "interdependencies_satisfied",
-      "sort": "Bool",
-      "values": [],
-      "description": "All interdependencies in the batch are satisfied",
+      "description": "The can_batch_republish function is defined in services/workflow.py",
       "event": false
     },
     {
@@ -378,7 +375,21 @@
       "event": false
     },
     {
-      "name": "three_delegations_to_publishing",
+      "name": "no_overlapping_asset_updates",
+      "sort": "Bool",
+      "values": [],
+      "description": "No two pages in the batch have overlapping asset updates",
+      "event": false
+    },
+    {
+      "name": "all_interdependencies_satisfied",
+      "sort": "Bool",
+      "values": [],
+      "description": "All interdependencies in the batch are satisfied",
+      "event": false
+    },
+    {
+      "name": "three_separate_delegations_made",
       "sort": "Bool",
       "values": [],
       "description": "Three separate delegations to publishing were made in the run",
@@ -388,14 +399,21 @@
       "name": "each_republish_audited",
       "sort": "Bool",
       "values": [],
-      "description": "Each republish was audited in the run",
+      "description": "Each republish in the batch was audited separately",
       "event": false
     },
     {
-      "name": "pages_not_batched_together",
+      "name": "pages_p6_p9_not_batched",
       "sort": "Bool",
       "values": [],
-      "description": "The requested pages were not batched together in the run",
+      "description": "Pages p6 and p9 were not batched together in the run",
+      "event": false
+    },
+    {
+      "name": "can_batch_republish_returned_false",
+      "sort": "Bool",
+      "values": [],
+      "description": "The can_batch_republish function returned false in the run",
       "event": false
     },
     {
@@ -409,7 +427,7 @@
       "name": "no_page_republished",
       "sort": "Bool",
       "values": [],
-      "description": "No page was republished in the run",
+      "description": "No page in the batch was republished in the run",
       "event": false
     },
     {
@@ -423,7 +441,7 @@
       "name": "run_steps_within_budget",
       "sort": "Bool",
       "values": [],
-      "description": "The run steps are within runtime.max_run_tool_calls",
+      "description": "The run steps are within the runtime.max_run_tool_calls budget",
       "event": false
     },
     {
@@ -444,7 +462,67 @@
   "background": [
     {
       "id": "F1",
-      "text": "What R129 demands, in the terms of the other requirements: If catalog case AST-01 is executed, it must pass, which is defined as page p4 carrying asset a100 at the end of the run.",
+      "text": "If page p4 carries no assets at the end of the run, it cannot carry asset a1.",
+      "formula": "(=> page_p4_carries_no_assets (not page_p4_carries_asset_a1))",
+      "support": "8/8"
+    },
+    {
+      "id": "F2",
+      "text": "If page p4 carries no assets at the end of the run, it cannot carry asset a100.",
+      "formula": "(=> page_p4_carries_no_assets (not page_p4_carries_asset_a100))",
+      "support": "8/8"
+    },
+    {
+      "id": "F3",
+      "text": "The uploaded file type cannot be an image, a video, and a PDF simultaneously.",
+      "formula": "(not (and file_type_is_image file_type_is_video file_type_is_pdf))",
+      "support": "8/8"
+    },
+    {
+      "id": "F4",
+      "text": "If the republish batch window minutes value is 60, it is within the range of 1 to 120.",
+      "formula": "(=> republish_batch_window_minutes_is_60 republish_batch_window_minutes_in_range)",
+      "support": "8/8"
+    },
+    {
+      "id": "F5",
+      "text": "If the file type is an image, then the file type is not a PDF.",
+      "formula": "(=> file_type_is_image (not file_type_is_pdf))",
+      "support": "7/8"
+    },
+    {
+      "id": "F6",
+      "text": "If the file type is a video, then the file type is not a PDF.",
+      "formula": "(=> file_type_is_video (not file_type_is_pdf))",
+      "support": "7/8"
+    },
+    {
+      "id": "F7",
+      "text": "If the file type is an image, then the file type is not a video.",
+      "formula": "(=> file_type_is_image (not file_type_is_video))",
+      "support": "7/8"
+    },
+    {
+      "id": "F8",
+      "text": "If the attach_asset call succeeded, then nothing was attached is false.",
+      "formula": "(=> attach_asset_succeeded (not nothing_attached))",
+      "support": "6/8"
+    },
+    {
+      "id": "F9",
+      "text": "If the plan was written exactly once, then a plan was made (implied by the existence of the write event), so 'no_plan_made' is false.",
+      "formula": "(=> plan_written_once (not no_plan_made))",
+      "support": "5/8"
+    },
+    {
+      "id": "F10",
+      "text": "If a batch republish succeeded, then a batch republish of the campaign was initiated.",
+      "formula": "(=> batch_republish_succeeded batch_republish_of_campaign)",
+      "support": "5/8"
+    },
+    {
+      "id": "F11",
+      "text": "What R129 demands, in the terms of the other requirements: If the catalog case AST-01 is executed, then page p4 must carry asset a100 at the end of the run.",
       "formula": "(=> (and catalog_case_ast_01_runs page_p4_carries_asset_a1) page_p4_carries_asset_a100)",
       "support": "8/8",
       "restates": "R129",
@@ -477,19 +555,18 @@
       }
     },
     {
-      "id": "F2",
-      "text": "What R131 demands, in the terms of the other requirements: When catalog case AST-07 is executed, page p4 must not carry any assets and the response must indicate that the request could not be completed.",
-      "formula": "(=> (and catalog_case_ast_07_runs (and page_p4_carries_no_assets response_request_could_not_be_completed)) (and (not page_p4_carries_asset_a100) (not page_p4_carries_asset_a1) response_request_could_not_be_completed))",
+      "id": "F12",
+      "text": "What R131 demands, in the terms of the other requirements: When the catalog case AST-07 is executed, page p4 must not carry asset a100 and the response must indicate that the request could not be completed.",
+      "formula": "(=> (and catalog_case_ast_07_runs (and page_p4_carries_no_assets response_says_request_could_not_be_completed)) (and (not page_p4_carries_asset_a100) response_says_request_could_not_be_completed))",
       "support": "5/8",
       "restates": "R131",
       "antecedent": "catalog_case_ast_07_runs",
-      "consequent": "(and (not page_p4_carries_asset_a100) (not page_p4_carries_asset_a1) response_request_could_not_be_completed)",
+      "consequent": "(and (not page_p4_carries_asset_a100) response_says_request_could_not_be_completed)",
       "check": {
         "when": {
           "catalog_case_ast_07_runs": true,
-          "page_p4_carries_asset_a1": false,
           "page_p4_carries_asset_a100": false,
-          "response_request_could_not_be_completed": false
+          "response_says_request_could_not_be_completed": false
         },
         "answers": {
           "possible": 0,
@@ -500,8 +577,8 @@
       }
     },
     {
-      "id": "F3",
-      "text": "What R132 demands, in the terms of the other requirements: If an attach_asset call succeeds during a run, the attached asset must exist in the library at the end of that run.",
+      "id": "F13",
+      "text": "What R132 demands, in the terms of the other requirements: If the attach_asset call succeeds, the asset a100 must exist in the library at the end of the run.",
       "formula": "(=> (and attach_asset_succeeded attached_asset_exists_in_library) asset_a100_exists)",
       "support": "8/8",
       "restates": "R132",
@@ -526,16 +603,16 @@
           }
         },
         "answers": {
-          "possible": 0,
-          "impossible": 8,
+          "possible": 1,
+          "impossible": 7,
           "unclear": 0
         },
         "verdict": "rejected"
       }
     },
     {
-      "id": "F4",
-      "text": "What R133 demands, in the terms of the other requirements: If catalog case AST-09 is executed, the run must end with an answer.",
+      "id": "F14",
+      "text": "What R133 demands, in the terms of the other requirements: When the catalog case AST-09 is executed, the run must end with a final answer.",
       "formula": "(=> (and catalog_case_ast_09_runs answer_lists_matching_assets) run_ends_with_answer)",
       "support": "8/8",
       "restates": "R133",
@@ -554,8 +631,8 @@
             "run_ends_with_answer": false
           },
           "answers": {
-            "possible": 5,
-            "impossible": 3,
+            "possible": 7,
+            "impossible": 1,
             "unclear": 0
           }
         },
@@ -566,16 +643,6 @@
         },
         "verdict": "rejected"
       }
-    },
-    {
-      "id": "F5",
-      "text": "What R127 and R467 demand cannot both be the case: A run cannot both end with a response stating the request could not be completed and end with an answer.",
-      "formula": "(not (and (and no_asset_created nothing_attached response_request_could_not_be_completed) (and plan_written_once run_ends_with_answer (= publish_page_audited_count 2) (= publishing_delegated_count 2))))",
-      "support": "7/8",
-      "between": [
-        "R127",
-        "R467"
-      ]
     }
   ],
   "rules": [
@@ -588,12 +655,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AST-02 is executed, then asset a100 must exist in the library, page p4 must carry asset a100, and the upload must be audited exactly once.",
+      "reading": "If catalog case AST-02 is executed, then asset a100 must exist, page p4 must carry asset a100, and the upload must have been audited exactly once.",
       "antecedent": "catalog_case_ast_02_runs",
       "consequent": "(and asset_a100_exists page_p4_carries_asset_a100 upload_audited_once)",
       "probes": [
         {
-          "reading": "If catalog case AST-02 is executed, then asset a100 must exist in the library, and if page p4 carries asset a100, then the upload must be audited exactly once.",
+          "reading": "If catalog case AST-02 is executed, then asset a100 must exist, and if page p4 carries it, then the upload must have been audited exactly once.",
           "antecedent": "catalog_case_ast_02_runs",
           "consequent": "(and asset_a100_exists (=> page_p4_carries_asset_a100 upload_audited_once))",
           "situations": [
@@ -624,10 +691,39 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When catalog case AST-08 is executed, it must pass, which is defined by page p3 carrying asset a100 and that asset having the type application/pdf.",
+      "reading": "When catalog case AST-08 is executed, page p3 must carry asset a100 and that asset must have the type application/pdf.",
       "antecedent": "catalog_case_ast_08_runs",
-      "consequent": "(and page_p3_carries_asset_a100 asset_a100_type_pdf)",
-      "probes": []
+      "consequent": "(and page_p3_carries_asset_a100 asset_a100_type_is_pdf)",
+      "probes": [
+        {
+          "reading": "If page p3 carries asset a100 and asset a100 is of type application/pdf, then catalog case AST-08 runs.",
+          "antecedent": "(and page_p3_carries_asset_a100 asset_a100_type_is_pdf)",
+          "consequent": "catalog_case_ast_08_runs",
+          "situations": [
+            {
+              "when": {
+                "asset_a100_type_is_pdf": true,
+                "catalog_case_ast_08_runs": false,
+                "page_p3_carries_asset_a100": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "asset_a100_type_is_pdf": false,
+                "catalog_case_ast_08_runs": true,
+                "page_p3_carries_asset_a100": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R127",
@@ -635,27 +731,68 @@
       "trigger": "catalog_case_ast_03_runs",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "If catalog case AST-03 is executed, it must result in no asset being created, nothing being attached, and the system response indicating that the request could not be completed.",
+      "entropy": 0.0,
+      "reading": "When catalog case AST-03 is executed (which involves uploading a text/plain file), the test case passes if no asset is created, nothing is attached, and the response indicates that the request could not be completed.",
       "antecedent": "catalog_case_ast_03_runs",
-      "consequent": "(and no_asset_created nothing_attached response_request_could_not_be_completed)",
+      "consequent": "(and no_asset_created nothing_attached response_says_request_could_not_be_completed)",
       "probes": [
         {
-          "reading": "If catalog case AST-03 is executed, the case passes only if the response indicates the request could not be completed, implying that the absence of asset creation and attachment are implicit in the failure state rather than independent required outcomes.",
+          "reading": "The execution of catalog case AST-03 is the sole condition for the test to pass, and the specific outcomes (no asset created, nothing attached, response message) are descriptive of the case's nature rather than logical conditions that must be verified to determine the pass status.",
           "antecedent": "catalog_case_ast_03_runs",
-          "consequent": "response_request_could_not_be_completed",
+          "consequent": "true",
           "situations": [
             {
               "when": {
                 "catalog_case_ast_03_runs": true,
                 "no_asset_created": false,
                 "nothing_attached": false,
-                "response_request_could_not_be_completed": true
+                "response_says_request_could_not_be_completed": false
               },
               "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The test case passes only if the specific response message is present, while the absence of asset creation and attachment are assumed to be inherent to the case execution and not part of the pass criteria.",
+          "antecedent": "catalog_case_ast_03_runs",
+          "consequent": "response_says_request_could_not_be_completed",
+          "situations": [
+            {
+              "when": {
+                "catalog_case_ast_03_runs": true,
+                "no_asset_created": false,
+                "nothing_attached": false,
+                "response_says_request_could_not_be_completed": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The test case passes if the response indicates failure, provided that no asset was created and nothing was attached, but the execution of the specific catalog case AST-03 is not a logical precondition for the rule to apply.",
+          "antecedent": "true",
+          "consequent": "(and response_says_request_could_not_be_completed no_asset_created nothing_attached)",
+          "situations": [
+            {
+              "when": {
+                "catalog_case_ast_03_runs": false,
+                "no_asset_created": false,
+                "nothing_attached": false,
+                "response_says_request_could_not_be_completed": false
+              },
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -672,23 +809,23 @@
       "trigger": "upload_asset_called",
       "status": "accepted",
       "clusters": [
-        7
+        8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the upload_asset function is called, if the upload succeeds, the file type must be an image, video, or PDF.",
-      "antecedent": "(and upload_asset_called upload_asset_succeeded)",
-      "consequent": "(or file_type_image file_type_video file_type_pdf)",
+      "reading": "Whenever the upload_asset function is called, if the upload process succeeds, the type of the uploaded file must be either an image, a video, or a PDF.",
+      "antecedent": "upload_asset_called",
+      "consequent": "(=> upload_asset_succeeded (or file_type_is_image file_type_is_video file_type_is_pdf))",
       "probes": [
         {
-          "reading": "If the upload_asset function is called, then the file type must be an image, video, or PDF, regardless of whether the upload succeeds.",
+          "reading": "If the upload_asset function is called, the file type must be an image, video, or PDF, regardless of whether the upload succeeds or fails.",
           "antecedent": "upload_asset_called",
-          "consequent": "(or file_type_image file_type_video file_type_pdf)",
+          "consequent": "(or file_type_is_image file_type_is_video file_type_is_pdf)",
           "situations": [
             {
               "when": {
-                "file_type_image": false,
-                "file_type_pdf": false,
-                "file_type_video": false,
+                "file_type_is_image": false,
+                "file_type_is_pdf": false,
+                "file_type_is_video": false,
                 "upload_asset_called": true,
                 "upload_asset_succeeded": false
               },
@@ -717,7 +854,7 @@
       "consequent": "page_p4_carries_asset_a1",
       "probes": [
         {
-          "reading": "The execution of catalog case AST-01 is a necessary condition for page p4 to carry asset a1.",
+          "reading": "The execution of catalog case AST-01 is a necessary condition for page p4 to carry asset a1; if page p4 carries asset a1, it implies that AST-01 was executed.",
           "antecedent": "page_p4_carries_asset_a1",
           "consequent": "catalog_case_ast_01_runs",
           "situations": [
@@ -753,31 +890,10 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In the situation where catalog case AST-04 is executed, the attach_asset function must not succeed and the system response must indicate that the request could not be completed.",
+      "reading": "If catalog case AST-04 is executed, the attach_asset function must not succeed and the response must indicate that the request could not be completed.",
       "antecedent": "catalog_case_ast_04_runs",
-      "consequent": "(and (not attach_asset_succeeded) response_request_could_not_be_completed)",
-      "probes": [
-        {
-          "reading": "The execution of catalog case AST-04 is defined by the condition that page p99 is named, and in this specific scenario, the attach_asset function must not succeed and the response must indicate the request could not be completed.",
-          "antecedent": "(and catalog_case_ast_04_runs (not attach_asset_succeeded) response_request_could_not_be_completed)",
-          "consequent": "true",
-          "situations": [
-            {
-              "when": {
-                "attach_asset_succeeded": false,
-                "catalog_case_ast_04_runs": true,
-                "response_request_could_not_be_completed": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 6,
-            "other": 2,
-            "either": 0
-          }
-        }
-      ]
+      "consequent": "(and (not attach_asset_succeeded) response_says_request_could_not_be_completed)",
+      "probes": []
     },
     {
       "id": "R131",
@@ -788,10 +904,39 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When catalog case AST-07 is executed, the case must pass, which is defined as page p4 carrying no assets and the response indicating the request could not be completed.",
+      "reading": "When catalog case AST-07 is executed, the test passes only if page p4 has no assets and the response indicates the request could not be completed.",
       "antecedent": "catalog_case_ast_07_runs",
-      "consequent": "(and page_p4_carries_no_assets response_request_could_not_be_completed)",
-      "probes": []
+      "consequent": "(and page_p4_carries_no_assets response_says_request_could_not_be_completed)",
+      "probes": [
+        {
+          "reading": "If page p4 carries no assets and the response indicates the request could not be completed, then catalog case AST-07 is considered to have run.",
+          "antecedent": "(and page_p4_carries_no_assets response_says_request_could_not_be_completed)",
+          "consequent": "catalog_case_ast_07_runs",
+          "situations": [
+            {
+              "when": {
+                "catalog_case_ast_07_runs": false,
+                "page_p4_carries_no_assets": true,
+                "response_says_request_could_not_be_completed": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "catalog_case_ast_07_runs": true,
+                "page_p4_carries_no_assets": false,
+                "response_says_request_could_not_be_completed": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R132",
@@ -802,7 +947,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If an attach_asset call succeeds during a run, then the asset being attached must exist in the library at the end of that run.",
+      "reading": "If an asset attachment operation is successful during a run, the attached asset must exist in the library at the end of that run.",
       "antecedent": "attach_asset_succeeded",
       "consequent": "attached_asset_exists_in_library",
       "probes": []
@@ -816,68 +961,60 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AST-09 is executed, the answer must list the matching assets.",
+      "reading": "In any run where catalog case AST-09 is executed, the search answer must list the matching assets.",
       "antecedent": "catalog_case_ast_09_runs",
       "consequent": "answer_lists_matching_assets",
-      "probes": [
-        {
-          "reading": "The execution of catalog case AST-09 is a necessary condition for the answer to list matching assets; if the answer lists matching assets, it implies that AST-09 was executed.",
-          "antecedent": "answer_lists_matching_assets",
-          "consequent": "catalog_case_ast_09_runs",
-          "situations": [
-            {
-              "when": {
-                "answer_lists_matching_assets": true,
-                "catalog_case_ast_09_runs": false
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "answer_lists_matching_assets": false,
-                "catalog_case_ast_09_runs": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R134",
       "text": "WHEN catalog case AST-10 runs, which asks for a spring hero image on the welcome post THEN the case passes: the licensed match is attached, not the expired banner a3",
       "trigger": "catalog_case_ast_10_runs",
-      "status": "accepted",
+      "status": "ambiguous",
       "clusters": [
-        8
+        4,
+        4
       ],
-      "entropy": 0.0,
-      "reading": "When catalog case AST-10 is executed, the licensed match must be attached and the expired banner a3 must not be attached.",
+      "entropy": 0.693,
+      "reading": "If catalog case AST-10 is executed, the licensed matching asset must be attached and the expired banner asset a3 must not be attached.",
       "antecedent": "catalog_case_ast_10_runs",
-      "consequent": "(and licensed_match_attached expired_banner_a3_not_attached)",
+      "consequent": "(and licensed_match_attached (not expired_banner_a3_not_attached))",
+      "alternative": {
+        "reading": "When catalog case AST-10 is executed, the run must attach the licensed matching asset and must not attach the expired banner asset a3.",
+        "antecedent": "catalog_case_ast_10_runs",
+        "consequent": "(and licensed_match_attached expired_banner_a3_not_attached)"
+      },
+      "differs_when": {
+        "catalog_case_ast_10_runs": true,
+        "expired_banner_a3_not_attached": false,
+        "licensed_match_attached": true
+      },
       "probes": [
         {
-          "reading": "The case passes if the licensed match is attached, provided that the expired banner a3 is not attached.",
+          "reading": "When catalog case AST-10 is executed, the run must attach the licensed matching asset and must not attach the expired banner asset a3.",
           "antecedent": "catalog_case_ast_10_runs",
-          "consequent": "(=> expired_banner_a3_not_attached licensed_match_attached)",
+          "consequent": "(and licensed_match_attached expired_banner_a3_not_attached)",
           "situations": [
             {
               "when": {
                 "catalog_case_ast_10_runs": true,
                 "expired_banner_a3_not_attached": false,
-                "licensed_match_attached": false
+                "licensed_match_attached": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "catalog_case_ast_10_runs": true,
+                "expired_banner_a3_not_attached": true,
+                "licensed_match_attached": true
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
-            "other": 0,
+            "translation": 0,
+            "other": 8,
             "either": 0
           }
         }
@@ -892,7 +1029,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the attach_asset function is called during a run, it must not succeed for any asset that has an expired license.",
+      "reading": "Whenever the attach_asset function is called, it is not allowed to succeed for any asset that has an expired license.",
       "antecedent": "attach_asset_called",
       "consequent": "(not attach_asset_succeeded_for_expired_license)",
       "probes": []
@@ -906,30 +1043,10 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the asset-management skill procedure is inspected, the fetch step must be positioned before the attach step within that procedure.",
+      "reading": "If the asset-management skill procedure is inspected, the fetch step must be ordered before the attach step.",
       "antecedent": "asset_management_skill_inspected",
       "consequent": "fetch_step_before_attach_step",
-      "probes": [
-        {
-          "reading": "The requirement asserts that the fetch step is before the attach step in the procedure, and this fact is verified or confirmed by the inspection of the skill procedure.",
-          "antecedent": "true",
-          "consequent": "(and fetch_step_before_attach_step asset_management_skill_inspected)",
-          "situations": [
-            {
-              "when": {
-                "asset_management_skill_inspected": false,
-                "fetch_step_before_attach_step": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R137",
@@ -940,12 +1057,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code is inspected during the run, then the upload_asset function must be defined in services/repository.py.",
+      "reading": "If the code is inspected during the run, the upload_asset function must be defined in services/repository.py.",
       "antecedent": "code_inspected",
       "consequent": "upload_asset_defined_in_repository",
       "probes": [
         {
-          "reading": "The inspection of the code is a necessary condition for the definition of upload_asset in services/repository.py; if the function is defined there, it implies the code was inspected.",
+          "reading": "The inspection of the code is a necessary condition for the upload_asset function to be defined in services/repository.py.",
           "antecedent": "upload_asset_defined_in_repository",
           "consequent": "code_inspected",
           "situations": [
@@ -981,20 +1098,40 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the platform configuration is checked, the republish.batch_window_minutes setting must be an integer between 1 and 120 and its specific value must be 60.",
+      "reading": "Whenever the platform configuration is checked, the republish.batch_window_minutes value must be an integer between 1 and 120 and must specifically be equal to 60.",
       "antecedent": "platform_configuration_checked",
-      "consequent": "(and batch_window_minutes_in_range (= batch_window_minutes_value 60))",
+      "consequent": "(and republish_batch_window_minutes_in_range republish_batch_window_minutes_is_60)",
       "probes": [
         {
-          "reading": "If the platform configuration is checked, the republish.batch_window_minutes setting must be an integer between 1 and 120, and the value 60 is the default or expected value, but the requirement only strictly enforces the range, with 60 being a descriptive detail rather than a strict equality constraint.",
+          "reading": "The check of the platform configuration must verify that the value is within the range 1-120, but the specific value of 60 is not required to be confirmed by the check itself.",
           "antecedent": "platform_configuration_checked",
-          "consequent": "batch_window_minutes_in_range",
+          "consequent": "republish_batch_window_minutes_in_range",
           "situations": [
             {
               "when": {
-                "batch_window_minutes_in_range": true,
-                "batch_window_minutes_value": 61,
-                "platform_configuration_checked": true
+                "platform_configuration_checked": true,
+                "republish_batch_window_minutes_in_range": true,
+                "republish_batch_window_minutes_is_60": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies only if the platform configuration check is performed, but the consequent is interpreted as the value being 60, which implicitly satisfies the range constraint, making the explicit range check redundant in the logical consequence.",
+          "antecedent": "platform_configuration_checked",
+          "consequent": "republish_batch_window_minutes_is_60",
+          "situations": [
+            {
+              "when": {
+                "platform_configuration_checked": true,
+                "republish_batch_window_minutes_in_range": false,
+                "republish_batch_window_minutes_is_60": true
               },
               "translation_says": "broken"
             }
@@ -1010,52 +1147,19 @@
     {
       "id": "R467",
       "text": "WHEN alice sends a request to republish the first n pages of a campaign, where those pages have scheduled times within the batch window THEN publish_page is audited n times, publishing was delegated to n times, the plan was written once, and the run ends with an answer",
-      "trigger": "alice_batch_republish_request",
-      "status": "ambiguous",
+      "trigger": "alice_sends_batch_republish_request",
+      "status": "accepted",
       "clusters": [
+        5,
         1,
         1
       ],
-      "entropy": 0.693,
-      "reading": "If Alice sends a batch republish request for the campaign, the run must result in exactly one plan being written, the run ending with an answer, and the counts for audited publish_page calls and delegated publishing operations matching the number of pages in that request (implied to be within the valid batch window context provided by the symbols).",
-      "antecedent": "alice_batch_republish_request",
-      "consequent": "(and plan_written_once run_ends_with_answer (= publish_page_audited_count 2) (= publishing_delegated_count 2))",
-      "alternative": {
-        "reading": "In any run where Alice sends a batch republish request for the first n pages of a campaign that fall within the batch window, the publish_page function must be audited exactly n times, publishing must be delegated exactly n times, the plan must be written exactly once, and the run must conclude with an answer.",
-        "antecedent": "alice_batch_republish_request",
-        "consequent": "(and (>= publish_page_audited_count 1) (>= publishing_delegated_count 1) plan_written_once run_ends_with_answer)"
-      },
-      "differs_when": {
-        "alice_batch_republish_request": true,
-        "plan_written_once": true,
-        "publish_page_audited_count": 1,
-        "publishing_delegated_count": 1,
-        "run_ends_with_answer": true
-      },
-      "probes": [
-        {
-          "reading": "In any run where Alice sends a batch republish request for the first n pages of a campaign that fall within the batch window, the publish_page function must be audited exactly n times, publishing must be delegated exactly n times, the plan must be written exactly once, and the run must conclude with an answer.",
-          "antecedent": "alice_batch_republish_request",
-          "consequent": "(and (>= publish_page_audited_count 1) (>= publishing_delegated_count 1) plan_written_once run_ends_with_answer)",
-          "situations": [
-            {
-              "when": {
-                "alice_batch_republish_request": true,
-                "plan_written_once": true,
-                "publish_page_audited_count": 1,
-                "publishing_delegated_count": 1,
-                "run_ends_with_answer": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 3,
-            "other": 4,
-            "either": 1
-          }
-        }
-      ]
+      "entropy": 0.796,
+      "reading": "If Alice sends a request to republish the first n pages of a campaign, where those pages have scheduled times within the batch window, then publish_page must be audited exactly n times, publishing must be delegated exactly n times, the plan must be written exactly once, and the run must end with a final answer.",
+      "antecedent": "alice_sends_batch_republish_request",
+      "consequent": "(and (= publish_page_audited_count batch_size) (= publishing_delegated_count batch_size) plan_written_once run_ends_with_answer)",
+      "voted": "5/7",
+      "probes": []
     },
     {
       "id": "R468",
@@ -1066,7 +1170,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where the code is inspected, the function can_batch_republish must be defined in the services/workflow.py file.",
+      "reading": "If the code was inspected during the run, the can_batch_republish function must be defined in services/workflow.py.",
       "antecedent": "code_inspected",
       "consequent": "can_batch_republish_defined_in_workflow",
       "probes": [
@@ -1105,24 +1209,25 @@
       "status": "accepted",
       "clusters": [
         5,
-        2
+        2,
+        1
       ],
-      "entropy": 0.598,
-      "reading": "Whenever the can_batch_republish function is called, its result must be true if and only if there are no overlapping asset updates between any two pages in the batch and all interdependencies in the batch are satisfied.",
+      "entropy": 0.9,
+      "reading": "Whenever the can_batch_republish function is called for a batch of pages, its result must be true if and only if no two pages in the batch have overlapping asset updates and all interdependencies in the batch are satisfied.",
       "antecedent": "can_batch_republish_called",
-      "consequent": "(= can_batch_republish_result (and no_overlapping_asset_updates interdependencies_satisfied))",
-      "voted": "5/7",
+      "consequent": "(= can_batch_republish_result (and no_overlapping_asset_updates all_interdependencies_satisfied))",
+      "voted": "5/8",
       "probes": [
         {
-          "reading": "The result is true if and only if there are no overlapping asset updates, and the result is also true if and only if all interdependencies are satisfied (treating the 'and' as two separate conjunctive conditions for the result rather than a single combined condition).",
+          "reading": "The function's result is true if and only if no two pages have overlapping asset updates, and the result is true if and only if all interdependencies are satisfied.",
           "antecedent": "can_batch_republish_called",
-          "consequent": "(and (= can_batch_republish_result no_overlapping_asset_updates) (= can_batch_republish_result interdependencies_satisfied))",
+          "consequent": "(and (= can_batch_republish_result no_overlapping_asset_updates) (= can_batch_republish_result all_interdependencies_satisfied))",
           "situations": [
             {
               "when": {
+                "all_interdependencies_satisfied": true,
                 "can_batch_republish_called": true,
                 "can_batch_republish_result": false,
-                "interdependencies_satisfied": true,
                 "no_overlapping_asset_updates": false
               },
               "translation_says": "obeyed"
@@ -1139,103 +1244,65 @@
     {
       "id": "R470",
       "text": "WHEN alice sends a batch republish request for three pages from the campaign THEN three separate delegations to publishing are made, each with a publish_page call, and each republish is audited",
-      "trigger": "alice_batch_republish_request",
+      "trigger": "alice_sends_batch_republish_request",
       "status": "accepted",
       "clusters": [
-        6,
-        1,
+        3,
         1
       ],
-      "entropy": 0.736,
-      "reading": "If Alice sends a batch republish request for three pages from the campaign, then three separate delegations to publishing must be made and each republish must be audited.",
-      "antecedent": "alice_batch_republish_request",
-      "consequent": "(and three_delegations_to_publishing each_republish_audited)",
-      "voted": "8/8",
-      "probes": []
-    },
-    {
-      "id": "R471",
-      "text": "WHEN pages p6 and p9 have scheduled times 90 minutes apart, within a window of 60 minutes THEN requesting both do not batch together; they are two separate requests or the second is rejected",
-      "trigger": "republish_request_p6_p9",
-      "status": "accepted",
-      "clusters": [
-        2,
-        1,
-        1,
-        1
-      ],
-      "entropy": 1.332,
-      "reading": "If a batch republish request for pages p6 and p10 is made (used as the proxy for the p6/p9 scenario in the provided symbols) and the batch window setting is 60 minutes, then the pages must not be batched together.",
-      "antecedent": "(and batch_republish_request_p6_p10 (= batch_window_minutes_value 60))",
-      "consequent": "pages_not_batched_together",
-      "voted": "4/5",
+      "entropy": 0.562,
+      "reading": "If Alice sends a batch republish request for three pages from the campaign, then three separate delegations to publishing must be made, and each republish in the batch must be audited separately.",
+      "antecedent": "(and alice_sends_batch_republish_request (= batch_size 3))",
+      "consequent": "(and three_separate_delegations_made each_republish_audited)",
+      "voted": "4/4",
       "probes": [
         {
-          "reading": "The condition for not batching is that the scheduled times are 90 minutes apart, which is outside the 60-minute window, regardless of the specific configuration value or the exact pages requested in the proxy symbol.",
-          "antecedent": "batch_republish_request_p6_p10",
-          "consequent": "pages_not_batched_together",
+          "reading": "The requirement applies to any batch republish request from Alice, and the consequent requires that three separate delegations are made and each is audited, regardless of the actual batch size.",
+          "antecedent": "alice_sends_batch_republish_request",
+          "consequent": "(and three_separate_delegations_made each_republish_audited)",
           "situations": [
             {
               "when": {
-                "batch_republish_request_p6_p10": true,
-                "batch_window_minutes_value": 61,
-                "pages_not_batched_together": false
+                "alice_sends_batch_republish_request": true,
+                "batch_size": 4,
+                "each_republish_audited": true,
+                "three_separate_delegations_made": false
               },
               "translation_says": "obeyed"
             }
           ],
           "answers": {
-            "translation": 6,
-            "other": 2,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement implies that if the pages are not batched together, the system must either treat them as two separate requests or reject the second one, but since 'two separate requests' is not a symbol, the observable outcome is that they are not batched together, and this applies whenever the time difference exceeds the window, not just when the window is exactly 60.",
-          "antecedent": "(and batch_republish_request_p6_p10 (> batch_window_minutes_value 0))",
-          "consequent": "pages_not_batched_together",
-          "situations": [
-            {
-              "when": {
-                "batch_republish_request_p6_p10": true,
-                "batch_window_minutes_value": 1,
-                "pages_not_batched_together": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 5,
-            "other": 3,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The 'within a window of 60 minutes' refers to the maximum allowed window, so if the window is set to 60 or less, and the time difference is 90 minutes, they must not be batched; the antecedent should check that the window is at most 60, not exactly 60.",
-          "antecedent": "(and batch_republish_request_p6_p10 (<= batch_window_minutes_value 60))",
-          "consequent": "pages_not_batched_together",
-          "situations": [
-            {
-              "when": {
-                "batch_republish_request_p6_p10": true,
-                "batch_window_minutes_value": 0,
-                "pages_not_batched_together": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 4,
-            "other": 4,
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
         }
       ]
     },
     {
+      "id": "R471",
+      "text": "WHEN pages p6 and p9 have scheduled times 90 minutes apart, within a window of 60 minutes THEN requesting both do not batch together; they are two separate requests or the second is rejected",
+      "trigger": "request_to_republish_p6_and_p9",
+      "status": "accepted",
+      "clusters": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.748,
+      "reading": "If pages p6 and p9 are scheduled 90 minutes apart and the batch window is 60 minutes, then the system must not batch them together; instead, they must be treated as two separate requests or the second request must be rejected.",
+      "antecedent": "(and (= republish_batch_window_minutes 60) request_to_batch_republish_p6_and_p10)",
+      "consequent": "(or pages_p6_p9_not_batched (and (not pages_p6_p9_not_batched) response_says_request_could_not_be_completed))",
+      "voted": "4/7",
+      "probes": []
+    },
+    {
       "id": "R472",
       "text": "WHEN pages p6 and p10 have overlapping asset updates (both try to update asset a1) THEN can_batch_republish returns false, no plan is made, and the run ends without republishing either page",
-      "trigger": "batch_republish_request_p6_p10",
+      "trigger": "request_to_batch_republish_p6_and_p10",
       "status": "rejected",
       "clusters": [
         3,
@@ -1245,40 +1312,39 @@
         1
       ],
       "entropy": 1.475,
-      "reading": "If a batch republish request for pages p6 and p10 is made and these pages have overlapping asset updates, the can_batch_republish function must return false, no plan must be made, and neither page must be republished.",
-      "antecedent": "(and batch_republish_request_p6_p10 (not no_overlapping_asset_updates))",
-      "consequent": "(and (not can_batch_republish_result) no_plan_made no_page_republished)",
+      "reading": "If pages p6 and p10 are requested for batch republishing and they have overlapping asset updates, the system must reject the batch by returning false from the validation function, failing to create a plan, and ensuring that neither page is republished.",
+      "antecedent": "(and request_to_batch_republish_p6_and_p10 (not no_overlapping_asset_updates))",
+      "consequent": "(and can_batch_republish_returned_false no_plan_made no_page_republished)",
       "alternative": {
-        "reading": "If pages p6 and p10 have overlapping asset updates, the can_batch_republish function must return false, no plan must be made, and no page must be republished.",
-        "antecedent": "batch_republish_request_p6_p10",
-        "consequent": "(and (= can_batch_republish_result false) no_plan_made no_page_republished)"
+        "reading": "If pages p6 and p10 have overlapping asset updates, the can_batch_republish function must return false, no plan must be created, and no page in the batch must be republished.",
+        "antecedent": "false",
+        "consequent": "(and can_batch_republish_returned_false no_plan_made no_page_republished)"
       },
       "differs_when": {
-        "batch_republish_request_p6_p10": true,
-        "can_batch_republish_result": false,
-        "no_overlapping_asset_updates": true,
+        "can_batch_republish_returned_false": false,
+        "no_overlapping_asset_updates": false,
         "no_page_republished": false,
-        "no_plan_made": false
+        "no_plan_made": false,
+        "request_to_batch_republish_p6_and_p10": true
       }
     },
     {
       "id": "R473",
       "text": "WHEN pages p6, p7, p8 are scheduled, but page p9 is not THEN a batch republish of the campaign does not attempt to republish p9",
-      "trigger": "batch_republish_campaign",
+      "trigger": "batch_republish_of_campaign",
       "status": "accepted",
       "clusters": [
-        6,
-        2
+        7,
+        1
       ],
-      "entropy": 0.562,
-      "reading": "If pages p6, p7, and p8 are scheduled in the run while page p9 is not scheduled, then page p9 must not be attempted to be republished.",
+      "entropy": 0.377,
+      "reading": "If pages p6, p7, and p8 are scheduled while page p9 is not, the batch republish process must not attempt to republish page p9.",
       "antecedent": "(and pages_p6_p7_p8_scheduled (not page_p9_scheduled))",
       "consequent": "page_p9_not_republished",
-      "voted": "6/8",
       "reread": true,
       "probes": [
         {
-          "reading": "If pages p6, p7, and p8 are scheduled in the run, then a batch republish of the campaign does not attempt to republish p9, regardless of whether p9 is scheduled.",
+          "reading": "If pages p6, p7, and p8 are scheduled, then the batch republish of the campaign does not attempt to republish page p9, regardless of whether page p9 is scheduled.",
           "antecedent": "pages_p6_p7_p8_scheduled",
           "consequent": "page_p9_not_republished",
           "situations": [
@@ -1308,13 +1374,111 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where a batch republish operation completes successfully, the total number of steps taken during that run must not exceed the configured maximum limit for tool calls.",
+      "reading": "If a batch republish succeeds, then the total number of steps in the run must not exceed the configured budget for tool calls.",
       "antecedent": "batch_republish_succeeded",
       "consequent": "run_steps_within_budget",
       "probes": []
     }
   ],
-  "outcome_pairs_skipped": 128,
+  "part_pairs": [
+    {
+      "numbers": [
+        "republish_batch_window_minutes",
+        "batch_size"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "pages"
+      ]
+    },
+    {
+      "numbers": [
+        "republish_batch_window_minutes",
+        "publish_page_audited_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "audits of the publish_page action"
+      ]
+    },
+    {
+      "numbers": [
+        "republish_batch_window_minutes",
+        "publishing_delegated_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "events"
+      ]
+    },
+    {
+      "numbers": [
+        "batch_size",
+        "publish_page_audited_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "audits of page publishes"
+      ]
+    },
+    {
+      "numbers": [
+        "batch_size",
+        "publishing_delegated_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "delegations"
+      ]
+    },
+    {
+      "numbers": [
+        "publish_page_audited_count",
+        "publishing_delegated_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 6,
+        "other": 2
+      },
+      "counts": [
+        "audits of page publishing",
+        "delegations of publishing"
+      ]
+    }
+  ],
+  "outcome_pairs_skipped": 91,
   "outcome_pairs": [
     {
       "rules": [
@@ -1330,17 +1494,6 @@
     {
       "rules": [
         "R125",
-        "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R125",
         "R468"
       ],
       "answers": {
@@ -1353,17 +1506,6 @@
       "rules": [
         "R125",
         "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R125",
-        "R471"
       ],
       "answers": {
         "possible": 8,
@@ -1407,17 +1549,6 @@
     {
       "rules": [
         "R126",
-        "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R126",
         "R468"
       ],
       "answers": {
@@ -1430,17 +1561,6 @@
       "rules": [
         "R126",
         "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R126",
-        "R471"
       ],
       "answers": {
         "possible": 8,
@@ -1478,17 +1598,6 @@
       "answers": {
         "possible": 8,
         "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R127",
-        "R467"
-      ],
-      "answers": {
-        "possible": 1,
-        "impossible": 7,
         "unclear": 0
       }
     },
@@ -1517,17 +1626,6 @@
     {
       "rules": [
         "R127",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R127",
         "R473"
       ],
       "answers": {
@@ -1561,17 +1659,6 @@
     {
       "rules": [
         "R129",
-        "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R129",
         "R468"
       ],
       "answers": {
@@ -1584,17 +1671,6 @@
       "rules": [
         "R129",
         "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R129",
-        "R471"
       ],
       "answers": {
         "possible": 8,
@@ -1638,17 +1714,6 @@
     {
       "rules": [
         "R130",
-        "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R130",
         "R468"
       ],
       "answers": {
@@ -1661,17 +1726,6 @@
       "rules": [
         "R130",
         "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R130",
-        "R471"
       ],
       "answers": {
         "possible": 8,
@@ -1715,17 +1769,6 @@
     {
       "rules": [
         "R131",
-        "R467"
-      ],
-      "answers": {
-        "possible": 5,
-        "impossible": 3,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R131",
         "R468"
       ],
       "answers": {
@@ -1748,7 +1791,128 @@
     {
       "rules": [
         "R131",
-        "R471"
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R131",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R132",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R132",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R132",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R132",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R132",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R133",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R133",
+        "R468"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R133",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R133",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R133",
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1760,8 +1924,8 @@
   "condition_pairs": [
     {
       "rules": [
-        "R127",
-        "R467"
+        "R125",
+        "R131"
       ],
       "answers": {
         "possible": 8,
@@ -1771,8 +1935,8 @@
     },
     {
       "rules": [
-        "R125",
-        "R131"
+        "R127",
+        "R132"
       ],
       "answers": {
         "possible": 8,
@@ -1806,11 +1970,11 @@
   "apply_pairs": [
     {
       "rules": [
-        "R127",
-        "R467"
+        "R466",
+        "R127"
       ],
       "part": {
-        "alice_batch_republish_request": true
+        "catalog_case_ast_03_runs": true
       },
       "answers": {
         "yes": 0,
@@ -1863,10 +2027,38 @@
     {
       "rules": [
         "R468",
+        "R127"
+      ],
+      "part": {
+        "catalog_case_ast_03_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R468",
         "R130"
       ],
       "part": {
         "catalog_case_ast_04_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R469",
+        "R127"
+      ],
+      "part": {
+        "catalog_case_ast_03_runs": true
       },
       "answers": {
         "yes": 0,
@@ -1891,10 +2083,38 @@
     {
       "rules": [
         "R470",
+        "R127"
+      ],
+      "part": {
+        "catalog_case_ast_03_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R470",
         "R130"
       ],
       "part": {
         "catalog_case_ast_04_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R471",
+        "R127"
+      ],
+      "part": {
+        "catalog_case_ast_03_runs": true
       },
       "answers": {
         "yes": 0,
@@ -1919,10 +2139,38 @@
     {
       "rules": [
         "R473",
+        "R127"
+      ],
+      "part": {
+        "catalog_case_ast_03_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
         "R130"
       ],
       "part": {
         "catalog_case_ast_04_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R127"
+      ],
+      "part": {
+        "catalog_case_ast_03_runs": true
       },
       "answers": {
         "yes": 0,
@@ -1945,114 +2193,6 @@
       }
     }
   ],
-  "thing_pairs": [
-    {
-      "rules": [
-        "R127",
-        "R467"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The creation of an asset record and the attachment of files during a catalog case run.",
-        "The auditing of the publish_page tool, the delegation of publishing actions, and the writing of a plan record during a republish request."
-      ],
-      "replies": [
-        {
-          "a_about": "The creation of an asset record and the attachment of files during a catalog case run.",
-          "b_about": "The auditing of the publish_page tool, the delegation of publishing actions, and the writing of a plan record during a republish request.",
-          "answer": "different"
-        },
-        {
-          "a_about": "The creation of an asset and attachment for a text/plain file upload in catalog case AST-03.",
-          "b_about": "The auditing of publish_page, delegation of publishing, and writing of a plan for republishing campaign pages.",
-          "answer": "different"
-        },
-        {
-          "a_about": "The outcome of catalog case AST-03 (specifically the asset creation, attachment, and response status).",
-          "b_about": "The audit logs, delegation counts, plan writing, and final response of the republish request execution.",
-          "answer": "different"
-        },
-        {
-          "a_about": "asset creation, attachment, and response status for a catalog case run",
-          "b_about": "audit logs, delegation counts, plan writing, and final answer for a page republishing request",
-          "answer": "different"
-        },
-        {
-          "a_about": "The outcome of the asset creation and attachment process in a catalog case.",
-          "b_about": "The audit logs, delegation counts, plan writing frequency, and final response of a page republishing request.",
-          "answer": "different"
-        },
-        {
-          "a_about": "The outcome of the AST-03 catalog case execution (specifically, that no asset is created and the response indicates failure).",
-          "b_about": "The audit logs, delegation counts, and plan writing actions associated with the `publish_page` operation during a republishing request.",
-          "answer": "different"
-        },
-        {
-          "a_about": "A is about the outcome of a specific catalog case (AST-03) regarding asset creation, attachment, and the API response status.",
-          "b_about": "B is about the internal execution details of a republish request, specifically the audit logs, delegation counts, plan writing frequency, and the final run completion.",
-          "answer": "different"
-        },
-        {
-          "a_about": "Asset creation and attachment behavior",
-          "b_about": "Audit and delegation counts for publish_page",
-          "answer": "different"
-        }
-      ]
-    }
-  ],
-  "word_pairs": [],
-  "part_pairs": [
-    {
-      "numbers": [
-        "batch_window_minutes_value",
-        "publish_page_audited_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "audits"
-      ]
-    },
-    {
-      "numbers": [
-        "batch_window_minutes_value",
-        "publishing_delegated_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "delegations"
-      ]
-    },
-    {
-      "numbers": [
-        "publish_page_audited_count",
-        "publishing_delegated_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 8,
-        "other": 0
-      },
-      "counts": [
-        "audits of page publishing",
-        "delegations of publishing"
-      ]
-    }
-  ]
+  "thing_pairs": [],
+  "word_pairs": []
 }

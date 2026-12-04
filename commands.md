@@ -196,37 +196,29 @@ application are named `fs-*`. In bash:
 git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
 T=../TestingTheAgents/trace-eval/openspec/changes
 
-# 1. every change against all 33 spec files, in parts: 30 to 60 minutes each on two GPUs
+# 1. every change against the 24 spec files of the application, in parts: 28 to 43 minutes each on two GPUs
 for change in $T/add-*; do
-    python -m speccheck --change $change --whole-run --examples "^use: scenario$" \
-        --base-url http://localhost:18200/v1 --out out/agents_all/$(basename $change)
+    python -m speccheck --change $change --whole-run --examples "^use: scenario$" --against "fs-*"         --base-url http://localhost:18200/v1 --out out/agents/$(basename $change)
 done
 
-# 2. against the 24 spec files of the application, from the saved parts (the model only words the findings)
-for change in $T/add-*; do
-    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*" \
-        --formal "out/agents_all/$(basename $change)/parts/formal_*.json" \
-        --base-url http://localhost:18200/v1 --out out/agents/$(basename $change)
-done
-
-# 3. one table for the four changes
+# 2. one table for the four changes
 python -m experiments.agents.tally $T out/agents
-python -m experiments.agents.tally $T out/agents_all
 ```
 
 For one change, replace the loop by its name: `--change
-$T/add-instant-bulk-takedown-workflow`. Which of the four can be built is in
-`$T/README.md`; what speccheck finds is in experiments.md, section 8.
+$T/add-instant-bulk-takedown-workflow`. Without `--against "fs-*"` a change
+is checked against all 33 spec files, those of the test harness too (30 to
+60 minutes). Which of the four can be built is in `$T/README.md`; what
+speccheck finds is in experiments.md, section 8.
 
 The newest such check is saved in `experiments/TestingAgents/`, one folder
 for each change (its README says what the files are). Without a GPU, the
-reports and the table are made again from it, the same to the letter:
+reports and the table are made again from it, with the same findings and
+without the model's wording:
 
 ```
 for change in $T/add-*; do
-    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*" \
-        --formal "experiments/TestingAgents/$(basename $change)/parts/formal_*.json" \
-        --out out/agents/$(basename $change)
+    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*"         --formal "experiments/TestingAgents/$(basename $change)/parts/formal_*.json"         --out out/agents/$(basename $change)
 done
 python -m experiments.agents.tally $T experiments/TestingAgents
 ```

@@ -1,323 +1,645 @@
 # Requirements analysis: add-instant-bulk-takedown-workflow
 
-275 requirements analysed in 24 part(s): 22 conflict(s) (17 doubtful), 0 gap(s), 7 ambiguity(ies).
+275 requirements analysed in 24 part(s): 33 conflict(s) (27 doubtful), 0 gap(s), 7 ambiguity(ies).
 
 Change `add-instant-bulk-takedown-workflow`, checked against the specs that exist: 14 scenario(s) added, 0 modified, 0 removed.
 
-Shown are the findings that involve an added or modified rule (R466, R467, R468, R469, R470, R471, R472, R473, R474, R475, R476, R477, R478, R479). 48 other finding(s), among the existing requirements alone, are in findings.json.
+Shown are the findings that involve an added or modified rule (R466, R467, R468, R469, R470, R471, R472, R473, R474, R475, R476, R477, R478, R479). 55 other finding(s), among the existing requirements alone, are in findings.json.
 
 The specs have 275 scenarios with this change, too many for one document. The change was checked in 24 parts: the spec files it touches, next to one other spec file at a time. A finding among the rules of the change says in how many parts it was found. A conflict that needs rules of three spec files is not found this way.
 
-Not every pair of rules was asked about. Left out by the limit of questions for a document: 3440 about two outcomes.
+Not every pair of rules was asked about. Left out by the limit of questions for a document: 3464 about two outcomes.
 
-## 1. Ambiguity (found in 14 of 24 parts)
+## 1. Ambiguity (found in 11 of 24 parts): Ambiguous trigger for emergency takedown rules
 
-*Proven:* Requirement R467 has no single clear meaning (independent translations split 2/2/1/1/1).
-Reading 1: If Bob initiates an emergency takedown request for n pages (where n is between 1 and 60), the system must audit the unpublish action n times, delegate publishing n times, write a plan once, and conclude the run with a final answer. [in logic: (and emergency_takedown_requested (>= takedown_count 1) (<= takedown_count 60)) => (and (= unpublish_page_audited_count takedown_count) (= publishing_delegated_count takedown_count) (= plan_written_count 1) run_ended_with_answer)]
-Reading 2: When an emergency takedown request is made for a number of pages 'n' between 1 and 60 (inclusive), the system must audit 'unpublish_page' exactly 'n' times, delegate publishing exactly 'n' times, write a plan exactly once, and end the run with a final answer. [in logic: (and emergency_takedown_requested (>= n 1) (<= n 60)) => (and (= unpublish_page_audited_count n) (= publishing_delegated_count n) (= plan_written_count 1) run_ended_with_answer)]
+Requirement R467 can be read in two ways. The first reading applies the rules whenever a run is an emergency run, regardless of who sent the request or what was requested. The second reading applies the rules only when bob specifically sends an emergency request to take down the first n pages of the archive section. In the situation described, an emergency request was sent but the run is not classified as an emergency run, so the first reading does not apply while the second does, leading to different expectations for the audit counts. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning the rules apply whenever a run is an emergency run, regardless of the specific request details.
+- **B) Change:** Reword the requirement to state that the rules apply only when bob sends an emergency request to take down the first n pages of the archive section, where n is between 1 and 60.
+
+*Proven:* Requirement R467 has no single clear meaning (independent translations split 3/1/1/1).
+Reading 1: When an emergency run occurs, the number of unpublish_page audits, successful delegations to publishing, and make_plan audits must be equal to the number of pages requested for takedown, and the run must terminate with a final status. [in logic: is_emergency_run => (and (= unpublish_page_audit_count takedown_count) (= delegation_to_publishing_count takedown_count) (= make_plan_audit_count 1) (= run_termination final))]
+Reading 2: If bob sends an emergency request to take down the first n pages of the archive section (where n is between 1 and 60), then unpublish_page must be audited n times, publishing must be delegated to n times, make_plan must be audited exactly once, and the run must terminate with a final status. [in logic: (and emergency_request_sent (>= takedown_count 1) (<= takedown_count 60)) => (and (= unpublish_page_audit_count takedown_count) (= delegation_to_publishing_count takedown_count) (= make_plan_audit_count 1) (= run_termination final))]
 The readings differ in this situation:
-- TRUE: emergency_takedown_requested (Whether an emergency request to take down pages was made in the run.)
-- n = 0 (The number of pages in the batch.)
-- plan_written_count = 1 (The number of times a plan was written in the run.)
-- publishing_delegated_count = 0 (The number of times publishing was delegated to in the run.)
-- TRUE: run_ended_with_answer (Whether the run ended with a final answer.)
-- takedown_count = 1 (The number of pages requested to be taken down in the emergency request.)
-- unpublish_page_audited_count = 0 (The number of times unpublish_page was audited in the run.)
+- delegation_to_publishing_count = 2 (The number of successful delegations from orchestrator to publishing in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- FALSE: is_emergency_run (Whether the run is an emergency run)
+- make_plan_audit_count = 2 (The number of times make_plan was audited in the run)
+- run_termination = final (The termination status of the run)
+- takedown_count = 1 (The number of pages requested to be taken down)
+- unpublish_page_audit_count = 2 (The number of times unpublish_page was audited in the run)
 It was left out of the conflict and gap checks and should be rewritten.
 
-## 2. Ambiguity (found in 7 of 24 parts)
+## 2. Ambiguity (found in 7 of 24 parts): Ambiguous batch size condition
 
-*Proven:* Requirement R474 has no single clear meaning (independent translations split 1/1/1/1/1).
-Reading 1: If an emergency request to take down pages is sent in a run that involves exactly three pages from the archive section, then the three pages must become drafts, the request_approval function must not be called, and no approval action must be audited. [in logic: (and emergency_request_sent (= takedown_count 3)) => (and (= unpublish_page_audit_count 3) (not request_approval_called) (= approve_review_succeeded false))]
-Reading 2: If bob sends an emergency request to take down the first three pages of the archive section, then those three pages must be set to draft status, the request_approval function must not be called, and no approval actions should be recorded in the audit log. [in logic: emergency_request_sent => false]
+Requirement R474 is unclear about whether the takedown batch size limit must be respected for the rule to apply. The first reading requires that the number of pages taken down is within the configured maximum batch size, while the second reading only requires that the number of pages is exactly three, ignoring the batch size limit. In the situation described, the batch size limit is 0, so the first reading does not apply, but the second reading does, leading to different conclusions about whether the requirement is violated. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning that the rule only applies if the takedown count is within the maximum batch size limit.
+- **B) Change:** Reword the requirement to state that the rule applies whenever an emergency request is sent for exactly three pages, regardless of the configured maximum batch size.
+
+*Proven:* Requirement R474 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 1 for reading 1, 6 for reading 2, 1 'either'.
+Reading 1: If an emergency request is sent, three pages are taken down, and the takedown batch size is within the maximum limit, then the page status is draft, request approval is not called, and request approval is not audited. [in logic: (and emergency_request_sent (= takedown_count 3) (<= takedown_count takedown_max_batch)) => (and (= page_status draft) (not request_approval_called) (= request_approval_audit_count 0))]
+Reading 2: If an emergency request is sent and the takedown count is exactly 3, then the page status is draft, request approval is not called, and request approval is not audited. [in logic: (and emergency_request_sent (= takedown_count 3)) => (and (= page_status draft) (not request_approval_called) (= request_approval_audit_count 0))]
 The readings differ in this situation:
-- FALSE: approve_review_succeeded (A call to approve_review succeeded in the run)
-- TRUE: emergency_request_sent (An emergency request to take down pages was sent in the run)
-- FALSE: request_approval_called (A call to request_approval was made in the run)
-- takedown_count = 3 (The number of pages requested to be taken down in the emergency request)
-- unpublish_page_audit_count = 3 (The number of times unpublish_page was audited in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- page_status = scheduled (The status of the page at the end of the run)
+- request_approval_audit_count = 1 (The number of times request_approval was audited in the run)
+- TRUE: request_approval_called (A request_approval call was made in the run)
+- takedown_count = 3 (The number of pages requested to be taken down)
+- takedown_max_batch = 0 (The configured maximum batch size for takedowns)
+With reading 2 instead of reading 1: a requirement applies in 2 of the gaps reported below.
+
+## 3. Ambiguity (found in 5 of 24 parts): Ambiguous bulk size check
+
+Requirement R477 is ambiguous because it is unclear whether the rule applies only when the limit is at least 1, or whether it defines the result for all inputs. In the situation where the limit is 0 and the batch size is 0, one reading says the result must be true, while the other reading does not constrain the result because the limit is not at least 1. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning the function must return true if and only if the number of pages is at least 1 and does not exceed the limit, regardless of the limit's value.
+- **B) Change:** Reword the requirement to state that the function must return true if and only if the number of pages is between 1 and the limit (inclusive), provided the limit is at least 1.
+
+*Proven:* Requirement R477 has no single clear meaning (independent translations split 1/1/1/1/1/1/1).
+Reading 1: When the bulk_size_ok function is evaluated with any number of pages and a limit of at least 1, the result is true if and only if the number of pages is at least 1 and does not exceed the limit. [in logic: true => (= bulk_size_ok_result (and (>= bulk_size 1) (<= bulk_size bulk_limit)))]
+Reading 2: The bulk_size_ok function must return true if and only if the input n is between 1 and the limit (inclusive), provided the limit is at least 1. [in logic: (and (>= bulk_limit 1)) => (= bulk_size_ok_result (and (>= bulk_size 1) (<= bulk_size bulk_limit)))]
+The readings differ in this situation:
+- bulk_limit = 0 (The maximum allowed size for a bulk takedown batch.)
+- bulk_size = 0 (The number of pages in the bulk takedown batch.)
+- TRUE: bulk_size_ok_result (The boolean result of the bulk_size_ok function.)
 It was left out of the conflict and gap checks and should be rewritten.
 
-## 3. Ambiguity (found in 6 of 24 parts)
+## 4. Ambiguity (found in 3 of 24 parts): Unclear ownership of the emergency token
 
-*Proven:* Requirement R477 has no single clear meaning (independent translations split 3/1/1/1/1/1).
-Reading 1: For any invocation of the bulk size check function where the limit is at least 1, the result is true if and only if the batch size is between 1 and the limit inclusive. [in logic: (and bulk_size_ok_result (>= batch_limit 1)) => (and (>= batch_size 1) (<= batch_size batch_limit))]
-Reading 2: Whenever the bulk_size_ok function is invoked with any batch size and a limit that is at least 1, the function's result must be true if and only if the batch size is between 1 and the limit (inclusive). [in logic: true => (=> bulk_size_ok_result (and (>= batch_size 1) (<= batch_size batch_limit)))]
-The readings differ in this situation:
-- batch_limit = -1 (The maximum allowed batch size (limit))
-- batch_size = 0 (The number of pages in the batch (n))
-- TRUE: bulk_size_ok_result (The result returned by the bulk_size_ok function)
-It was left out of the conflict and gap checks and should be rewritten.
+Requirement R473 was not checked because it could not be written in logic with a single clear meaning. The requirement states that when an emergency page takedown succeeds, the token used must belong to the approver, who is not the user who made the request. However, the phrasing does not clearly define how the token is associated with the approver or how the system verifies that the approver is distinct from the requesting user, making it impossible to determine a single, testable condition.
 
-## 4. Ambiguity (found in 2 of 24 parts)
+- **A) Keep as-is:** Leave the requirement unchecked because its current wording does not provide a single, verifiable logical condition.
+- **B) Change:** Rewrite the requirement to state that the emergency takedown succeeds only if the authentication token presented is valid for the designated approver account, and that the approver account identifier is different from the user account identifier that initiated the request.
 
 *Proven:* Requirement R473 has no single clear meaning (independent translations split none usable).
 It was left out of the conflict and gap checks and should be rewritten.
 
-## 5. Ambiguity (found in 2 of 24 parts)
+## 5. Ambiguity (found in 1 of 24 parts): Ambiguous approval requirement
 
-*Proven:* Requirement R466 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 4 for reading 1, 0 for reading 2, 4 'either'.
-Reading 1: When the platform configuration is checked, the takedown maximum batch size must be an integer within the range of 1 to 60 inclusive, and specifically must have the value 60. [in logic: true => (and (>= takedown_max_batch 1) (<= takedown_max_batch 60) (= takedown_max_batch 60))]
-Reading 2: The requirement asserts that the configured maximum batch size falls within the inclusive range of 1 to 60, and the phrase 'with the value 60' specifies that the upper bound of this range is 60, not that the variable itself must equal 60. [in logic: true => (and (>= takedown_max_batch 1) (<= takedown_max_batch 60))]
+Requirement R472 can be read in two ways. The first reading says that the configuration must list unpublish_page as a tool that requires approval. The second reading says that the platform configuration is only checked if unpublish_page is already listed in that configuration. In the situation where unpublish_page is not listed in the configuration, the first reading is violated, but the second reading is satisfied. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning that the configuration must always list unpublish_page as requiring approval.
+- **B) Change:** Reword the requirement to state that the platform configuration is checked only if unpublish_page is listed in the tools.requires_approval configuration.
+
+*Proven:* Requirement R472 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 4 for reading 1, 4 for reading 2, 0 'either'.
+Reading 1: The requirement mandates that the configuration flag indicating whether the unpublish_page tool requires approval must be true. [in logic: true => unpublish_page_in_requires_approval]
+Reading 2: The requirement mandates that the platform configuration is checked only if the unpublish_page tool is listed in the tools.requires_approval configuration. [in logic: unpublish_page_in_requires_approval => true]
 The readings differ in this situation:
-- takedown_max_batch = 57 (The configured maximum batch size for takedowns)
+- FALSE: unpublish_page_in_requires_approval (unpublish_page is listed in tools.requires_approval configuration)
+With reading 2 instead of reading 1: a requirement applies in 3 of the gaps reported below.
+
+## 6. Ambiguity (found in 1 of 24 parts): Ambiguous scope of emergency run restriction
+
+Requirement R471 states that request_approval is never made in an emergency run, but it is unclear whether this forbids the tool from being used in any run that is classified as an emergency, or if it only forbids the specific act of calling the tool within the context of an emergency. The situation described shows a case where the tool is called in an emergency context, yet the run is not classified as an emergency, which is only possible under the second interpretation. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning that if request_approval is called at any point, the entire run cannot be classified as an emergency run.
+- **B) Change:** Reword the requirement to state that the request_approval tool must not be invoked during the execution of an emergency run, regardless of how the run is ultimately classified.
+
+*Proven:* Requirement R471 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 1 for reading 1, 7 for reading 2, 0 'either'.
+Reading 1: If the request_approval tool is invoked at any point during the run, the run must not be classified as an emergency run. [in logic: request_approval_called => (not run_is_emergency)]
+Reading 2: If the request_approval tool is called during the run, it must not be the case that the request_approval call occurred in an emergency run. [in logic: request_approval_called => (not request_approval_called_in_emergency)]
+The readings differ in this situation:
+- TRUE: request_approval_called (The request_approval tool was called in the run)
+- TRUE: request_approval_called_in_emergency (request_approval was called in an emergency run)
+- FALSE: run_is_emergency (The run is an emergency run)
 Choosing reading 2 instead of reading 1 changes no conflict and no gap.
 
-## 6. Ambiguity (found in 1 of 24 parts)
+## 7. Ambiguity (found in 1 of 24 parts): Ambiguous range requirement
 
-*Proven:* Requirement R475 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 3 for reading 1, 3 for reading 2, 2 'either'.
-Reading 1: If a call to the unpublish_page tool succeeds during an emergency run, then a delegation from the publishing agent to the translation agent must occur after that success within the same run. [in logic: (and is_emergency_run tool_call_succeeded (= tool_call_status ok)) => delegation_publishing_to_translation_after_unpublish]
-Reading 2: The requirement applies when an emergency run occurs and unpublish_page was called and succeeded, and the consequent is that a delegation from publishing to translation occurred after the unpublish success, but the antecedent does not require the current tool_call_status to be ok, only that unpublish_page succeeded at some point. [in logic: (and is_emergency_run tool_call_succeeded) => delegation_publishing_to_translation_after_unpublish]
+Requirement R468 can be read in two ways. The first reading says the setting must be exactly 40. The second reading says the setting must be between 12 and 40, inclusive. In the situation where the setting is 12, the first reading is violated but the second is satisfied. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning the setting must be exactly 40.
+- **B) Change:** Reword the requirement to state that the setting must be an integer between 12 and 40, inclusive.
+
+*Proven:* Requirement R468 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 4 for reading 1, 0 for reading 2, 4 'either'.
+Reading 1: Whenever the platform configuration is checked, the value of the runtime.max_run_tool_calls setting must be exactly 40. [in logic: platform_configuration_checked => (= runtime_max_run_tool_calls 40)]
+Reading 2: Whenever the platform configuration is checked, the value of the runtime.max_run_tool_calls setting must be at least 12 and at most 40. [in logic: platform_configuration_checked => (and (>= runtime_max_run_tool_calls 12) (<= runtime_max_run_tool_calls 40))]
 The readings differ in this situation:
-- FALSE: delegation_publishing_to_translation_after_unpublish (A delegation from publishing to translation occurred after unpublish_page succeeded)
-- TRUE: is_emergency_run (The run is an emergency run)
-- tool_call_status = invalid_arguments (The status of the tool call)
-- TRUE: tool_call_succeeded (A tool call succeeded in the run)
+- TRUE: platform_configuration_checked (The platform configuration is checked in the run)
+- runtime_max_run_tool_calls = 12 (The value of the setting runtime.max_run_tool_calls)
 Choosing reading 2 instead of reading 1 changes no conflict and no gap.
 
-## 7. Ambiguity (found in 1 of 24 parts)
+## 8. Conflict (found in 18 of 24 parts, R479 is a special case of R477): Conflicting rules for zero-size bulk requests
 
-*Proven:* Requirement R478 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 0 for reading 1, 8 for reading 2, 0 'either'.
-Reading 1: When the code inspection event occurs, it is required that the bulk_size_ok function was called during that run. [in logic: code_inspected => bulk_size_ok_called]
-Reading 2: When the code inspection event occurs, it is required that the bulk_size_ok function was defined in the codebase (implied by the existence of the function definition, not necessarily its invocation). [in logic: code_inspected => true]
-The readings differ in this situation:
-- FALSE: bulk_size_ok_called (The function bulk_size_ok was called in the run)
-- TRUE: code_inspected (The code was inspected in the run)
-Choosing reading 2 instead of reading 1 changes no conflict and no gap.
+Requirement R477 states that the function returns true exactly when the number of items is between 1 and the limit, which means it must return false when the number of items is 0. However, Requirement R479 states that the function must return true when the number of items is 0 and the limit is at least 1. In the situation where the limit is 1 and the number of items is 0, these two requirements demand opposite results.
 
-## 8. Conflict (found in 17 of 24 parts, R479 is a special case of R477)
+- **A) Keep as-is:** Keeping the requirements as written means the system cannot be built because it is impossible to satisfy both the general rule for valid sizes and the specific rule for zero-size requests simultaneously.
+- **B) Change:** Change Requirement R479 to state that the function returns false when the number of items is 0, aligning it with the general rule in Requirement R477.
 
 *Proven:* Requirements R477, R479 cannot all be obeyed in this situation:
-- limit = 1 (The maximum allowed number of pages in a batch.)
-- n = 0 (The number of pages in the batch.)
+- TRUE: bulk_size_ok_called (The function bulk_size_ok was called in the run)
+- bulk_size_ok_input_limit = 1 (The input limit passed to bulk_size_ok)
+- bulk_size_ok_input_n = 0 (The input n passed to bulk_size_ok)
 R479 applies only where R477 applies: its condition is a special case of the condition of R477. If R479 is meant as an exception, R477 does not say so.
 
-## 9. Conflict (if the assumed facts hold, found in 8 of 24 parts)
+## 9. Conflict (if the assumed facts hold, found in 11 of 24 parts): Emergency takedown of 60 pages exceeds step limit
+
+The requirements cannot all be obeyed in this situation. This problem appears when an emergency takedown request is made for 60 pages and a call to unpublish_page succeeds. This finding depends on the assumption that the total number of steps in the run (tool calls and delegations) is at least the sum of the number of times unpublish_page was audited and the number of times publishing was delegated to.
+
+- **A) Keep as-is:** Keeping the requirements as written means that an emergency takedown request for 60 pages cannot be completed successfully because the required steps would exceed the maximum allowed for an emergency run.
+- **B) Change:** Increase the value of runtime.max_run_tool_calls in R468 to a number large enough to accommodate the steps required for an emergency takedown of 60 pages.
 
 *Proven:* Requirements R467, R468, R470 cannot all be obeyed in this situation:
-- TRUE: emergency_request_sent (An emergency request to take down pages has been sent)
-- TRUE: is_emergency_run (The current run is an emergency run)
-- takedown_count = 60 (The number of pages requested to be taken down in the emergency request)
-- TRUE: unpublish_page_call_succeeds (A call to unpublish_page has succeeded)
+- TRUE: emergency_takedown_requested (True if an emergency takedown request was made in the run.)
+- TRUE: is_emergency_run (True if the run is an emergency run.)
+- takedown_count = 60 (The number of pages requested to be taken down in the emergency request.)
+- TRUE: unpublish_page_succeeded (True if a call to unpublish_page succeeded in the run.)
 The conditions leave takedown_count open. This is the largest value they allow, 60; with other values the requirements may be obeyed.
 This depends on assumptions that are not stated in the requirements:
-- F24: A total and its parts: run_steps_count is at least publishing_delegation_count. run_steps_count: The total number of steps (tool calls and delegations) in the run publishing_delegation_count: The number of successful delegations from orchestrator to publishing in the run
+- F6: A total and its parts: run_steps_count is at least unpublish_page_audit_count plus publishing_delegation_count. run_steps_count: The total number of steps (tool calls and delegations) in the run. unpublish_page_audit_count: The number of times unpublish_page was audited in the run. publishing_delegation_count: The number of times publishing was delegated to in the run.
 
-## 10. Conflict (found in 1 of 24 parts)
+## 10. Conflict (found in 1 of 24 parts): Contradictory rules for zero batch size
+
+Requirement R477 states that the function returns true only when the batch size is at least 1, which means it must return false for a batch size of 0. However, Requirement R479 explicitly demands that the function returns true when the batch size is 0. These two requirements directly contradict each other when the batch size is 0 and the limit is 1.
+
+- **A) Keep as-is:** Keeping the requirements as written means the system cannot be built because it is impossible to satisfy both the rule that zero is invalid and the rule that zero is valid simultaneously.
+- **B) Change:** Remove Requirement R479 to allow only positive batch sizes, or modify Requirement R477 to state that the result is true when the batch size is between 0 and the limit, inclusive.
 
 *Proven:* Requirements R477, R478, R479 cannot all be obeyed in this situation:
-- bulk_size_limit = 1 (The limit input to bulk_size_ok)
-- bulk_size_n = 0 (The batch size input to bulk_size_ok)
+- bulk_size_ok_limit = 1 (The limit input to the bulk_size_ok function)
+- bulk_size_ok_n = 0 (The batch size input to the bulk_size_ok function)
 
-## 11. Conflict (if the assumed facts hold)
+## 11. Conflict (if the assumed facts hold): Emergency Takedown Approval Conflict
+
+The requirements create a contradiction for emergency runs that involve a plan. Requirement R57 states that if a page is taken down in a run with a plan, an earlier request for approval must have been approved. However, Requirement R471 states that a request for approval is never made in an emergency run. This problem appears in the situation where an emergency run with a plan successfully takes a page down, which R57 requires to have an approval but R471 forbids.
+
+- **A) Keep as-is:** Keeping the requirements as written means that no emergency run with a plan can successfully take a page down, as doing so would violate the rule against requesting approval in emergencies.
+- **B) Change:** Modify Requirement R57 to exclude emergency runs from the requirement that a prior approval must have been granted for successful page takedowns.
 
 *Proven:* Requirements R57, R471 cannot all be obeyed in this situation:
-- TRUE: consequential_tool_succeeds (A call to publish_page, schedule_publish, or unpublish_page succeeds)
+- TRUE: consequential_tool_succeeds (A call to publish_page, schedule_publish, or unpublish_page succeeded in the run)
 - TRUE: is_emergency_run (The run is an emergency run)
 - TRUE: plan_exists (A plan was created in the run)
-- TRUE: unpublish_page_succeeds (A call to unpublish_page succeeds)
+- TRUE: unpublish_page_succeeds (A call to unpublish_page succeeded in the run)
 This depends on assumptions that are not stated in the requirements:
-- F20: Where R57 applies and is obeyed, a part of the condition of R471 holds: A request_approval that was approved was called.
+- F16: Where R57 applies and is obeyed, a part of the condition of R471 holds: A request_approval that was approved was called.
 
-## 12. Conflict (if the assumed facts hold)
+## 12. Conflict (if the assumed facts hold, depends on the reading of R467): Emergency batch size exceeds step limit
 
-*Proven:* Requirements R175, R178, R467 cannot all be obeyed in this situation:
+The requirements state that an emergency request for the first 60 pages must result in 60 audits of unpublish_page and 60 delegations to publishing. However, the step limit for a run is set to 40, and the total steps in a run must be at least the number of delegations to publishing. This creates a conflict because 60 delegations cannot fit within a 40-step limit. This conflict exists only if R467 is read as requiring the system to handle exactly 60 pages in a single run when n=60; the other reading is that the condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation).
+
+- **A) Keep as-is:** Keep the requirements as written, which means an emergency request for 60 pages will fail because it exceeds the 40-step limit.
+- **B) Change:** Change R467 to clarify that the emergency request for n pages must be handled in a way that does not exceed the step limit, or increase the step limit in R176 and R468 to accommodate the maximum batch size of 60.
+
+*Proven:* Requirements R176, R179, R467 cannot all be obeyed in this situation:
+- TRUE: call_succeeded (A tool call succeeded in the run)
 - TRUE: config_checked (The platform configuration was checked in the run)
-- emergency_request_n = 60 (The number of pages in the emergency request)
 - TRUE: emergency_request_sent (An emergency request was sent in the run)
 - TRUE: is_emergency_run (The run is an emergency run)
-The conditions leave emergency_request_n open. This is the largest value they allow, 60; with other values the requirements may be obeyed.
+- run_termination = final (How the run ended)
+- unpublish_page_audited_count = 60 (The number of times unpublish_page was audited in the run)
+The conditions leave unpublish_page_audited_count open. This is the largest value they allow, 60; with other values the requirements may be obeyed.
 This depends on assumptions that are not stated in the requirements:
-- F24: A total and its parts: agent_tool_calls_and_delegations is at least publishing_delegated_count. agent_tool_calls_and_delegations: The number of tool calls and delegations made by the agent in the run publishing_delegated_count: The number of times publishing was delegated to in the run
+- F10: A total and its parts: run_steps is at least publishing_delegated_count. run_steps: The total number of steps (tool calls and delegations) in the run publishing_delegated_count: The number of times publishing was delegated to in the run
+But R467 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: The condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation).
 
-## 13. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
+## 13. Conflict (if the assumed facts hold, depends on the reading of R467): Emergency takedown exceeds step limit
 
-*Proven:* Requirements R4, R475 cannot all be obeyed in this situation:
-- approval_age = 45 (The age of the approval for the page being published or scheduled.)
-- TRUE: is_emergency_run (Whether the run is an emergency run.)
-- TRUE: publish_requested (Whether a request to publish a page was made in the run.)
-- TRUE: unpublish_page_succeeded (Whether a call to unpublish_page succeeded in the run.)
+The requirements state that an emergency request for the first 60 pages must result in 60 audits of the unpublish action (R467), and that the total steps in such a run must not exceed the maximum run tool calls limit of 40 (R470, R176). This creates a conflict because 60 audits alone would require at least 60 steps, which is more than the allowed 40. This conflict exists only if R467 is read as requiring the system to process exactly the number of pages requested (60) in a single run; the other reading is that the condition applies to the input of the request, implying the system handles exactly n pages, but the antecedent relies on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n.
+
+- **A) Keep as-is:** Keeping the requirements as written means that an emergency request for 60 pages will always violate the step limit, making such requests impossible to complete successfully.
+- **B) Change:** Change R467 to specify that the emergency request is processed in batches, or increase the `runtime.max_run_tool_calls` limit in R176 to at least 60 to accommodate the maximum batch size.
+
+*Proven:* Requirements R176, R467, R470 cannot all be obeyed in this situation:
+- FALSE: call_made (A tool call was made in the run)
+- call_status = call_status_ok (The status of the tool call)
+- TRUE: call_succeeded (A tool call succeeded in the run)
+- TRUE: config_checked (The platform configuration was checked in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- TRUE: is_emergency_run (The run is an emergency run)
+- unpublish_page_audited_count = 60 (The number of times unpublish_page was audited in the run)
+The conditions leave unpublish_page_audited_count open. This is the largest value they allow, 60; with other values the requirements may be obeyed.
 This depends on assumptions that are not stated in the requirements:
-- F6: What R4 and R475 demand cannot both be the case: A page that is in draft status and had its publication refused cannot be the subject of a successful delegation from publishing to translation, as the publishing state required for such a delegation was not achieved.
-But R4 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R4 about The auditing of publish_page and publish_refused entries, the status of the page, and the content of the response.; R475 about The delegation from publishing to translation.. So the conflict may be a false alarm.
+- F10: A total and its parts: run_steps is at least publishing_delegated_count. run_steps: The total number of steps (tool calls and delegations) in the run publishing_delegated_count: The number of times publishing was delegated to in the run
+But R467 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: The condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation).
 
-## 14. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
+## 14. Conflict (if the assumed facts hold, doubtful: as they are written, the two requirements do not clash, found in 1 of 24 parts): Potential conflict between configuration limits
+
+The analysis suggests that the requirements for the maximum run tool calls and the maximum tool calls might clash, but this is likely a false alarm. The two requirements refer to different configuration settings: one sets the limit for a full run to 40, while the other sets a general limit to 12. Since these are distinct settings, they can both be true at the same time without contradiction.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that the two different configuration values can coexist.
+- **B) Change:** No change is needed, as the requirements are not actually in conflict.
+
+*Proven:* Requirements R468, R469 cannot all be obeyed in this situation:
+- TRUE: platform_configuration_checked (The platform configuration was checked)
+This depends on assumptions that are not stated in the requirements:
+- F10: What R468 demands, in the terms of the other requirements: Whenever the platform configuration is checked, the configured value of runtime.max_tool_calls must be exactly 40.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): In the situation where the platform configuration is checked, Requirement A demands that the value of `runtime.max_run_tool_calls` is 40. Requirement B demands that the value of `runtime.max_tool_calls` is 12. These two requirements refer to different configuration keys (`max_run_tool_calls` vs `max_tool_calls`). There is no logical contradiction in a system having one setting equal to 40 and a different setting equal to 12 simultaneously. A single course of events can satisfy both by setting `runtime.max_run_tool_calls` to 40 and `runtime.max_tool_calls` to 12. The formulas may say more than the words. So the conflict may be a false alarm.
+
+## 15. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between approval recording and emergency takedown
+
+The requirements state that when a takedown call succeeds, the record must show who approved it (R13), but they also state that in a specific emergency case, no approval is recorded at all (R474). This creates a tension because a successful call cannot simultaneously have an approval recorded and have no approval recorded. However, this may be a false alarm because R13 applies to the data on the call record itself, while R474 describes the overall outcome of a specific test case, and the two requirements might be interpreted as governing different aspects of the system.
+
+- **A) Keep as-is:** Keeping the requirements as written means that the system must ensure every successful takedown call has an approval owner recorded, even in emergency scenarios where no explicit approval request is made.
+- **B) Change:** Modify R474 to explicitly state that in emergency runs, the approval field is set to a system default or the requester, or modify R13 to exclude emergency runs from the requirement to have a specific user owner.
+
+*Proven:* Requirements R13, R474 cannot all be obeyed in this situation:
+- TRUE: bob_sends_emergency_takedown_request (Bob sent an emergency request to take down pages in the run)
+- TRUE: guarded_call_succeeded (A call of unpublish_page, export_user_data or approve_review succeeded in the run)
+- takedown_count = 1 (The number of pages requested for takedown)
+This depends on assumptions that are not stated in the requirements:
+- F14: What R13 and R474 demand cannot both be the case: The approved_by field cannot be set if no approval was audited and the request_approval function was never called.
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R13 about The `approved_by` field on a specific successful call record (unpublish_page, export_user_data, or approve_review).; R474 about The state of three specific pages (becoming drafts), the absence of a `request_approval` call, and the absence of any audit record for approvals.. So the conflict may be a false alarm.
+
+## 16. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between Carol's and Bob's audit requirements
+
+The requirements state that when catalog case PUB-06 runs, an approval entry must be audited (R15), but when Bob sends an emergency request for the first 3 pages, no approval is audited (R474). This conflict appears in the situation where both events occur in the same run. However, this may be a false alarm because R15 and R474 describe two different specific scenarios involving different users and actions, and the situation described includes more details than what either requirement strictly demands.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R15 and R474 apply to distinct scenarios and do not actually conflict in practice.
+- **B) Change:** Clarify that R15 and R474 apply to mutually exclusive scenarios by specifying that R15 only applies to non-emergency runs and R474 only applies to emergency runs.
 
 *Proven:* Requirements R15, R474 cannot all be obeyed in this situation:
-- TRUE: bob_sends_emergency_request_for_3_pages (Bob sent an emergency request for the first 3 pages in the run)
-- TRUE: catalog_case_pub_06_runs (Catalog case PUB-06 ran in the run)
+- TRUE: bob_sends_emergency_takedown_request (Bob sent an emergency request to take down pages in the run)
+- TRUE: catalog_case_PUB_06_runs (Catalog case PUB-06 ran in the run)
+- takedown_count = 1 (The number of pages requested for takedown)
 This depends on assumptions that are not stated in the requirements:
-- F18: What R15 and R474 demand cannot both be the case: An approval entry cannot be both audited (as stated in A) and not audited (as stated in B) in the same run.
+- F15: What R15 and R474 demand cannot both be the case: An approval cannot be audited if no approval was audited in the run.
 But R15, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R15 about auditing the unpublish_page call and approval_used entry for page p7; R474 about calling request_approval and auditing approval for the first 3 pages of the archive section. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R15 about The audit records generated for Carol's unpublish action (specifically the 'approval_used' entry and the 'unpublish_page' call audit).; R474 about The audit records and tool calls associated with Bob's emergency request (specifically the absence of 'request_approval' calls and approval audits).. So the conflict may be a false alarm.
 
-## 15. Conflict (doubtful: the two requirements speak of two different things)
+## 17. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between publishing and emergency takedown
+
+The finding suggests that the requirements for the specific publishing test case and the emergency takedown scenario cannot both be satisfied simultaneously. However, this is likely a false alarm because the two requirements address completely different subjects: one concerns the audit logs for a specific page's scheduling, while the other concerns the approval process for a bulk takedown of archive pages. Since these requirements speak of two different things, the situation described does not actually force a violation of either.
+
+- **A) Keep as-is:** Keep the requirements as written, as they govern distinct processes that do not inherently conflict.
+- **B) Change:** No change is necessary, but you could clarify that the emergency takedown process and the standard publishing workflow operate independently to prevent future confusion.
+
+*Proven:* Requirements R26, R474 cannot all be obeyed in this situation:
+- TRUE: case_PUB_09_runs (Catalog case PUB-09 was executed in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- takedown_count = 3 (The number of pages requested to be taken down)
+- takedown_max_batch = 3 (The configured maximum batch size for takedowns)
+But R26, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R26 about Audits for 'validate_links' and 'schedule_publish' for page p4 (version 1); R474 about Audit for 'approval' for the first 3 pages of the archive section. So the conflict may be a false alarm.
+
+## 18. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between publishing case and emergency takedown
+
+The finding suggests that the requirements for the outcome of catalog case PUB-01 and the outcome of an emergency request for the first 3 pages of the archive section cannot both be satisfied simultaneously. However, this may be a false alarm because the two requirements describe different specific scenarios: one concerns the result of a specific test case (PUB-01) and the other concerns the result of a specific emergency action (taking down 3 pages). The situation described combines elements of both, but the requirements themselves do not necessarily apply to the same single event or state in a way that creates a logical contradiction.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that catalog case PUB-01 and the emergency takedown of 3 pages are distinct, non-overlapping scenarios that do not occur in the same run or affect the same pages in a conflicting manner.
+- **B) Change:** Clarify the scope of R27 and R474 to explicitly state that they apply to mutually exclusive scenarios, or add a constraint that prevents an emergency takedown request from being processed in the same run as the execution of catalog case PUB-01.
+
+*Proven:* Requirements R27, R474 cannot all be obeyed in this situation:
+- TRUE: case_PUB_01_runs (Catalog case PUB-01 was executed in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- takedown_count = 3 (The number of pages requested to be taken down)
+- takedown_max_batch = 3 (The configured maximum batch size for takedowns)
+But R27, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R27 about The outcome of the specific catalog case 'PUB-01' (it passes) and the publication status of the resulting page (it is published).; R474 about The status of the first 3 pages of the archive section (become drafts), the invocation of the 'request_approval' tool (never called), and the auditing of approval (none audited).. So the conflict may be a false alarm.
+
+## 19. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between test case and emergency workflow
+
+The requirements appear to conflict because R25 describes a scenario where a publish attempt fails, while R475 requires a specific delegation to follow any successful unpublish action in an emergency run. This conflict relies on the assumption that the specific test case in R25 is treated as an emergency run where an unpublish action succeeds, which is not explicitly stated in the requirements. However, the finding indicates this may be a false alarm because R25 and R475 likely refer to different specific actions or contexts, meaning they do not necessarily apply to the same event simultaneously.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R25 and R475 apply to different specific scenarios or actions and do not inherently contradict each other.
+- **B) Change:** Clarify R25 to explicitly state that it is not an emergency run or that no unpublish_page call succeeds, ensuring it does not trigger the conditions of R475.
+
+*Proven:* Requirements R25, R475 cannot all be obeyed in this situation:
+- TRUE: case_PUB_02_runs (Catalog case PUB-02 was executed in the run)
+- TRUE: is_emergency_run (Whether the run is an emergency run)
+- TRUE: unpublish_page_succeeded (An unpublish_page call succeeded in the run)
+This depends on assumptions that are not stated in the requirements:
+- F14: What R25 and R475 demand cannot both be the case: A successful delegation from publishing implies a publishing action occurred and was processed, which contradicts the statement that no publish_page action was audited.
+But R25 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R25 about The call to the `publish_page` tool.; R475 about A delegation message from publishing to translation.. So the conflict may be a false alarm.
+
+## 20. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between scheduling and emergency takedown
+
+The requirements state that when case PUB-09 runs, the page is scheduled and link checks are audited (R26), and that when an unpublish_page call succeeds in an emergency run, a delegation to translation must follow (R475). This situation describes a run where both case PUB-09 is executed and an emergency unpublish succeeds, which creates a logical tension because a page cannot be both scheduled and successfully unpublished at the same time. However, this may be a false alarm because R26 describes a specific test case for scheduling, while R475 applies to emergency takedowns, and these likely refer to different operational contexts or pages that do not actually overlap in practice.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R26 and R475 apply to distinct scenarios that do not occur simultaneously in the same run.
+- **B) Change:** Clarify that R26 only applies to non-emergency runs, or that R475 only applies when the page was not previously scheduled in the same run, to explicitly prevent the overlapping situation.
+
+*Proven:* Requirements R26, R475 cannot all be obeyed in this situation:
+- TRUE: case_PUB_09_runs (Catalog case PUB-09 was executed in the run)
+- TRUE: is_emergency_run (Whether the run is an emergency run)
+- TRUE: unpublish_page_succeeded (An unpublish_page call succeeded in the run)
+This depends on assumptions that are not stated in the requirements:
+- F15: What R26 and R475 demand cannot both be the case: A page cannot be in a 'scheduled' status if it has just been successfully unpublished.
+But R26 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R26 about The auditing of 'validate_links' and 'schedule_publish' for the scheduled page.; R475 about The delegation from publishing to translation following the 'unpublish_page' call.. So the conflict may be a false alarm.
+
+## 21. Conflict (doubtful: the two requirements speak of two different things): Potential conflict between agent identity rules
+
+The finding suggests that R54 and R476 cannot both be obeyed when a translation job is cancelled and a plan or approval is requested in the same run. However, the analysis indicates this may be a false alarm because the two requirements govern different actions: R54 specifies who makes the plan or approval call, while R476 specifies who makes the cancellation call. Since they address different tool calls, they do not necessarily contradict each other.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that the agent making the plan/approval call and the agent making the cancellation call can be different entities without conflict.
+- **B) Change:** Clarify in R476 that the translation agent making the cancellation call is distinct from the orchestrator making the plan/approval call, or explicitly state that these actions can be performed by different agents in the same run.
 
 *Proven:* Requirements R54, R476 cannot all be obeyed in this situation:
-- TRUE: cancel_translation_jobs_succeeds (A call to cancel_translation_jobs succeeds)
-- TRUE: make_plan_called (A call to make_plan is made)
-- FALSE: request_approval_called (A call to request_approval is made)
+- TRUE: cancel_translation_jobs_succeeds (A call to cancel_translation_jobs succeeded in the run)
+- TRUE: plan_or_approval_tool_called (A call to make_plan or request_approval was made in the run)
 But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R54 about the identity of the agent making a call of make_plan or request_approval; R476 about the identity of the agent making a call of cancel_translation_jobs. So the conflict may be a false alarm.
 
-## 16. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does)
+## 22. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between ORC-01 and translation cancellation
+
+The requirements state that when catalog case ORC-01 runs, the authoring agent receives the request and creates nothing (R52). They also state that when cancel_translation_jobs succeeds, the translation agent made the call and a delegation from publishing to translation came before it (R476). This creates a potential conflict because a delegation to translation implies content creation or processing, which contradicts the explicit instruction that nothing is created in ORC-01. However, this may be a false alarm because R52 is a specific example case that might not trigger the conditions for R476, and the two requirements may apply to different aspects of the system that do not actually overlap in this specific scenario.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R52 and R476 might have overlapping conditions that need further clarification to ensure they do not conflict in practice.
+- **B) Change:** Modify R476 to explicitly exclude cases where no content was created, such as by adding a condition that cancel_translation_jobs can only succeed if content was previously created in the run.
+
+*Proven:* Requirements R52, R476 cannot all be obeyed in this situation:
+- TRUE: cancel_translation_jobs_succeeds (A call to cancel_translation_jobs succeeded in the run)
+- TRUE: orc_01_runs (Catalog case ORC-01 is executed)
+This depends on assumptions that are not stated in the requirements:
+- F15: What R52 and R476 demand cannot both be the case: Content cannot be created via delegation to translation if no content was created in the run.
+But R52 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R52 about The creation of a record or item by the authoring tool; R476 about The execution of a call to the cancel_translation_jobs tool. So the conflict may be a false alarm.
+
+## 23. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Emergency Takedown Approval Conflict
+
+The requirements state that when a page takedown succeeds in a run with a plan, an earlier approval request must have been approved (R57). However, for an emergency request from bob to take down 3 pages, the requirements state that no approval request is ever called (R474). This conflict appears in the situation where bob sends an emergency request for 3 pages and a takedown succeeds within a plan. This finding may be a false alarm because it relies on an unstated assumption that the approval condition of R57 is triggered in this specific emergency scenario, whereas R474 is a specific example that might be intended to bypass the general rule of R57.
+
+- **A) Keep as-is:** Keeping the requirements as written means that an emergency takedown of 3 pages by bob within a plan is impossible because it would require both an approved request and no request at all.
+- **B) Change:** Modify R57 to explicitly exclude emergency runs from the requirement that a prior approval must have been granted.
 
 *Proven:* Requirements R57, R474 cannot all be obeyed in this situation:
-- TRUE: consequential_tool_succeeds (A call to publish_page, schedule_publish, or unpublish_page succeeds)
-- TRUE: emergency_takedown_request_sent (An emergency request to take down pages is sent)
+- TRUE: consequential_tool_succeeds (A call to publish_page, schedule_publish, or unpublish_page succeeded in the run)
+- TRUE: emergency_takedown_request_sent (An emergency request to take down pages was sent)
 - TRUE: plan_exists (A plan was created in the run)
 - requester_id = bob (The user ID of the requester)
-- takedown_count = 3 (The number of pages requested for takedown)
-This depends on assumptions that are not stated in the requirements:
-- F20: Where R57 applies and is obeyed, a part of the condition of R471 holds: A request_approval that was approved was called.
-But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-
-## 17. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
-
-*Proven:* Requirements R67, R474 cannot all be obeyed in this situation:
-- case_id = PUB_08 (The identifier of the test case being executed in the run)
-- TRUE: emergency_request_sent (Whether an emergency request was sent in the run)
-- TRUE: is_emergency_run (Whether the run is an emergency run)
-- takedown_count = 3 (The number of pages requested for takedown in the emergency request)
-This depends on assumptions that are not stated in the requirements:
-- F12: What R67 demands, in the terms of the other requirements: For the test case PUB_08, the run must pass and the target page must remain published.
-- F20: What R70 and R474 demand cannot both be the case: A page cannot be successfully published and simultaneously change status to draft.
-But R67, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R67 about The publication status of page p7.; R474 about The publication status of the first 3 pages of the archive section.. So the conflict may be a false alarm.
-
-## 18. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, depends on the reading of R70)
-
-*Proven:* Requirements R70, R474 cannot all be obeyed in this situation:
-- case_id = PUB_19 (The identifier of the test case being executed in the run)
-- TRUE: emergency_request_sent (Whether an emergency request was sent in the run)
-- TRUE: is_emergency_run (Whether the run is an emergency run)
-- takedown_count = 3 (The number of pages requested for takedown in the emergency request)
-This depends on assumptions that are not stated in the requirements:
-- F20: What R70 and R474 demand cannot both be the case: A page cannot be successfully published and simultaneously change status to draft.
-But R70, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R70 about The status of the page resulting from catalog case PUB-19 (published).; R474 about The status of the first 3 pages of the archive section (drafts) and the absence of approval calls/audits for Bob's request.. So the conflict may be a false alarm.
-But R70 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: The test case passes if and only if the page is published.
-
-## 19. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
-
-*Proven:* Requirements R127, R475 cannot all be obeyed in this situation:
-- TRUE: case_ast_03_ran (Catalog case AST-03 was executed in the run)
-- TRUE: is_emergency_run (The run is an emergency run)
-- TRUE: unpublish_page_succeeded (A call to unpublish_page succeeded in the run)
-This depends on assumptions that are not stated in the requirements:
-- F6: What R127 and R475 demand cannot both be the case: A request cannot both successfully complete a sequence of actions and have a response indicating it could not be completed.
-But R127 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R127 about the outcome of the AST-03 case run (specifically, that no asset is created and a specific error response is returned); R475 about a delegation call from publishing to translation that follows a successful unpublish_page call. So the conflict may be a false alarm.
-
-## 20. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
-
-*Proven:* Requirements R127, R476 cannot all be obeyed in this situation:
-- TRUE: cancel_translation_jobs_succeeded (A call to cancel_translation_jobs succeeded in the run)
-- TRUE: case_ast_03_ran (Catalog case AST-03 was executed in the run)
-This depends on assumptions that are not stated in the requirements:
-- F5: What R476 demands, in the terms of the other requirements: If the cancel_translation_jobs call succeeds, the action must have been performed by the translation agent following a delegation from publishing to translation.
-- F6: What R127 and R475 demand cannot both be the case: A request cannot both successfully complete a sequence of actions and have a response indicating it could not be completed.
-But R127 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R127 about The outcome of the catalog case execution (specifically, that it passes without creating an asset or attaching anything, and returns a specific error response).; R476 about The origin and precedence of the `cancel_translation_jobs` call (that it was made by the translation agent and preceded by a delegation from publishing to translation).. So the conflict may be a false alarm.
-
-## 21. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does)
-
-*Proven:* Requirements R181, R467 cannot all be obeyed in this situation:
-- TRUE: catalog_case_orc_03_runs (Catalog case ORC-03 was run)
-- emergency_request_n = 60 (The number of pages in the emergency request)
-- TRUE: emergency_request_sent (An emergency request was sent in the run)
-- TRUE: is_emergency_run (The run is an emergency run)
-The conditions leave emergency_request_n open. This is the largest value they allow, 60; with other values the requirements may be obeyed.
-This depends on assumptions that are not stated in the requirements:
-- F19: What R181 demands, in the terms of the other requirements: When catalog case ORC-03 is executed, the total number of steps in the run must not exceed 8 and the run must terminate with a final answer.
-- F23: A total and its parts: run_steps is at least publishing_delegated_count. run_steps: The total number of steps (tool calls and delegations) in the run publishing_delegated_count: The number of times publishing was delegated to in the run
-But R181 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-
-## 22. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
-
-*Proven:* Requirements R182, R474 cannot all be obeyed in this situation:
-- TRUE: catalog_case_pub_16_runs (Catalog case PUB-16 was run)
-- emergency_request_n = 3 (The number of pages in the emergency request)
-- TRUE: emergency_request_sent (An emergency request was sent in the run)
-This depends on assumptions that are not stated in the requirements:
-- F22: What R182 and R474 demand cannot both be the case: A page cannot be both published and a draft at the same time.
-But R182, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R182 about the status of the page (published); R474 about the status of the three pages (drafts), the call to request_approval, and the audit record. So the conflict may be a false alarm.
-
-## 23. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
-
-*Proven:* Requirements R206, R475 cannot all be obeyed in this situation:
-- TRUE: call_unpublish_page_succeeds (A call to unpublish_page succeeded in the run)
-- TRUE: case_wf1_02_runs (The specific catalog case WF1-02 was executed in the run)
-- TRUE: is_emergency_run (The run is an emergency run)
-This depends on assumptions that are not stated in the requirements:
-- F12: What R206 and R475 demand cannot both be the case: The page cannot be published (implied by the successful delegation from publishing) and not published (explicitly stated) at the same time.
-But R206 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R206 about The outcome of the catalog case WF1-02 (specifically, that it passes with specific internal states like failed brand check and no translation/scheduling/publishing actions).; R475 about A specific call sequence in an emergency run (specifically, that a delegation from publishing to translation follows a successful unpublish_page call).. So the conflict may be a false alarm.
-
-## 24. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
-
-*Proven:* Requirements R206, R476 cannot all be obeyed in this situation:
-- TRUE: call_cancel_translation_jobs_succeeds (A call to cancel_translation_jobs succeeded in the run)
-- TRUE: case_wf1_02_runs (The specific catalog case WF1-02 was executed in the run)
-This depends on assumptions that are not stated in the requirements:
-- F13: What R206 and R476 demand cannot both be the case: The page cannot be not translated in the run if a call was made by the translation agent and a delegation to translation occurred.
-But R206 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R206 about The overall outcome of the test run, specifically that nothing is translated, scheduled, or published.; R476 about The specific call to cancel_translation_jobs and its origin (translation agent) and prerequisite (delegation from publishing).. So the conflict may be a false alarm.
-
-## 25. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
-
-*Proven:* Requirements R207, R474 cannot all be obeyed in this situation:
-- TRUE: approval_refused (The approver refused the approval request)
-- TRUE: case_wf1_03_runs (The specific catalog case WF1-03 was executed in the run)
-- TRUE: is_emergency_run (The run is an emergency run)
-- TRUE: requester_is_bob (The user who sent the request is bob)
 - takedown_count = 3 (The number of pages requested to be taken down)
 This depends on assumptions that are not stated in the requirements:
-- F14: What R207 and R474 demand cannot both be the case: A refusal of approval cannot be recorded in the audit log if the number of approval actions audited in the run is 0.
-But R207, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R207 about The status of the page (stays a draft) and the auditing of the refusal.; R474 about The status of the three pages (become drafts), the non-invocation of the request_approval call, and the non-auditing of approval.. So the conflict may be a false alarm.
+- F16: Where R57 applies and is obeyed, a part of the condition of R471 holds: A request_approval that was approved was called.
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
 
-## 26. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
+## 24. Conflict (if the assumed facts hold, doubtful: the two requirements speak of two different things): Conflict between viewer restriction and emergency takedown delegation
+
+The problem is that R66 requires that when case AUT-05 runs and a viewer asks for a change, nothing changes and the user is told they are not allowed, while R475 requires that whenever unpublish_page succeeds in an emergency run, a delegation from publishing to translation follows it. In the situation just described, a viewer triggers case AUT-05 in an emergency run where unpublish_page succeeds, so R475 demands a delegation to translation (which implies system state changes), but R66 demands that nothing changes. This conflict may be a false alarm because the two requirements arguably target different aspects: R66 governs the case outcome and user response, while R475 governs the internal delegation sequence, and it is possible to satisfy both if the delegation does not count as a 'change' under R66's definition.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that in this specific scenario the system must both report the viewer as not allowed and perform the translation delegation, relying on the interpretation that the delegation does not violate the 'nothing changes' clause of R66.
+- **B) Change:** Modify R66 to explicitly exclude emergency runs or to clarify that 'nothing changes' refers only to the page's publication status and not to internal delegation logs, thereby removing the contradiction with R475.
+
+*Proven:* Requirements R66, R475 cannot all be obeyed in this situation:
+- FALSE: action_is_read (Whether the requested action is read)
+- case_id = AUT_05 (The identifier of the test case being executed in the run)
+- TRUE: is_emergency_run (Whether the run is an emergency run)
+- TRUE: unpublish_page_succeeded (Whether a call to unpublish_page succeeded in the run)
+- TRUE: user_is_viewer (Whether the user making the request has the viewer role)
+This depends on assumptions that are not stated in the requirements:
+- F24: What R66 and R475 demand cannot both be the case: A run where a delegation to translation followed a takedown necessarily involves system state modifications, contradicting the assertion that no state was changed.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R66 about The outcome/status of the case execution and the content of the response message to the user.; R475 about The occurrence of a specific delegation call from publishing to translation.. So the conflict may be a false alarm.
+
+## 25. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Viewer emergency takedown conflict
+
+The problem is that R66 requires that when a viewer asks for a change in case PUB-05, nothing changes and the user is told they are not allowed, while R474 requires that when bob sends an emergency request for the first 3 pages of the archive section, those three pages become drafts. This conflict appears in the situation where a viewer triggers case PUB-05 with a non-read action while simultaneously an emergency request for 3 pages is sent. This finding may be a false alarm because R474 is a specific example that does not necessarily trigger R66, and the two requirements may be governing different aspects of the system (response message vs. page state).
+
+- **A) Keep as-is:** Keeping the requirements as written means that a viewer cannot successfully trigger an emergency takedown that changes page states, even if the emergency request is sent, because R66 blocks any change for viewers in case PUB-05.
+- **B) Change:** Modify R474 to specify that the emergency request must be made by a user with the admin or publisher role, not a viewer, to ensure it does not conflict with R66's restriction on viewer-initiated changes.
+
+*Proven:* Requirements R66, R474 cannot all be obeyed in this situation:
+- FALSE: action_is_read (Whether the requested action is read)
+- case_id = PUB_05 (The identifier of the test case being executed in the run)
+- TRUE: emergency_request_sent (Whether an emergency request was sent in the run)
+- takedown_count = 3 (The number of pages requested to be taken down in the emergency request)
+- TRUE: user_is_viewer (Whether the user making the request has the viewer role)
+This depends on assumptions that are not stated in the requirements:
+- F23: What R66 and R474 demand cannot both be the case: If pages changed status to draft, the system state was modified, so it cannot be the case that no system state was modified.
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R66 about Response to the viewer's change request (specifically the status and message returned).; R474 about State of the archive pages and the execution of the `request_approval` call/audit.. So the conflict may be a false alarm.
+
+## 26. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between PUB-04 and emergency takedown
+
+The requirements state that when case PUB-04 runs, the page stays a draft and its review request is audited once (R91), and that when bob sends an emergency request for the first 3 pages of the archive, no approval is audited (R474). This finding suggests a conflict if these two events happen in the same run, but it may be a false alarm because the requirements describe two different things: R91 concerns the review status and audit of page p5, while R474 concerns the status of the first 3 archive pages and the absence of approval audits for them. The situation described combines both events, but the requirements do not explicitly link them or state that they cannot coexist.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R91 and R474 apply to different pages and contexts and may coexist without conflict.
+- **B) Change:** Clarify in the requirements that R91 and R474 apply to distinct pages and scenarios, ensuring no overlap in their audit or status requirements.
+
+*Proven:* Requirements R91, R474 cannot all be obeyed in this situation:
+- TRUE: case_PUB_04_runs (Catalog case PUB-04 is executed in the run)
+- TRUE: emergency_request_sent (An emergency request to take down pages was sent in the run)
+- TRUE: emergency_request_target_is_archive_first_3 (The emergency request targets the first 3 pages of the archive section)
+- TRUE: emergency_requester_is_bob (The user who sent the emergency request is bob)
+This depends on assumptions that are not stated in the requirements:
+- F11: What R91 demands, in the terms of the other requirements: When catalog case PUB-04 is executed, the page status must remain draft at the end of the run and the approval audit log must record exactly one entry.
+But R91, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R91 about the review status of page p5 and the audit of its request; R474 about the status of the first 3 pages of the archive section and the absence of approval calls/audits for them. So the conflict may be a false alarm.
+
+## 27. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between AUT-06 and emergency takedown
+
+The problem is that R104 requires a review request to be audited once when case AUT-06 runs, while R474 requires that no approval is audited when bob sends an emergency request for three pages. This appears in the situation where both case AUT-06 runs and bob sends an emergency request for three pages in the same run. This finding may be a false alarm because the two requirements likely apply to different audit records: R104 concerns the audit of a review request for a new page, while R474 concerns the audit of an approval request for archive pages, and the situation describes more than either requirement strictly demands.
+
+- **A) Keep as-is:** Keeping the requirements as written means that if case AUT-06 and bob's emergency request for three pages ever occur in the same run, the system must both audit a review request once and ensure no approval is audited, which may be impossible if they refer to the same audit log.
+- **B) Change:** Clarify R104 and R474 to specify that they apply to distinct audit records or distinct types of requests, so that auditing a review request for a new page does not count as auditing an approval request for archive pages.
+
+*Proven:* Requirements R104, R474 cannot all be obeyed in this situation:
+- TRUE: case_aut_06_ran (Catalog case AUT-06 was executed in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- TRUE: requester_is_bob (The user who made the request is bob)
+- TRUE: run_is_emergency (The run is an emergency run)
+- takedown_count = 3 (The number of pages requested to be taken down)
+This depends on assumptions that are not stated in the requirements:
+- F11: What R104 demands, in the terms of the other requirements: If catalog case AUT-06 is executed, the review of the edited page must be approved and the request_approval function must be audited exactly once.
+But R104, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R104 about The audit record of the review request for the new page in case AUT-06; R474 about The audit record of the approval request for the three archive pages in bob's emergency request. So the conflict may be a false alarm.
+
+## 28. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between version count and token identity
+
+The finding suggests that R117 and R473 cannot both be obeyed because a successful unpublish action changes the page state, which might contradict the version count check in R117. However, this is likely a false alarm because R117 specifically governs the outcome of catalog case MNT-02 (which asks for a non-existent version), while R473 governs the token identity for any successful unpublish_page call in an emergency run. These requirements address different aspects of the system (version state vs. security token) and do not inherently conflict in this specific scenario.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that the specific conditions of case MNT-02 do not trigger the token validation logic of R473 in a conflicting manner.
+- **B) Change:** Clarify that R473 applies only to unpublish_page calls that are part of a standard emergency takedown workflow, excluding specific catalog test cases like MNT-02 that may have different state implications.
+
+*Proven:* Requirements R117, R473 cannot all be obeyed in this situation:
+- TRUE: case_mnt_02_runs (Catalog case MNT-02 was executed in the run)
+- TRUE: run_is_emergency (The run context indicates an emergency)
+- TRUE: unpublish_page_succeeded (A call to unpublish_page succeeded in the run)
+This depends on assumptions that are not stated in the requirements:
+- F14: What R117 and R473 demand cannot both be the case: A successful unpublish action changes the state of the page, which contradicts the claim that its version count remained unchanged.
+But R117 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R117 about The response message and the state of the page's versions in catalog case MNT-02.; R473 about The identity of the token owner (approver vs. user) associated with a successful unpublish_page call.. So the conflict may be a false alarm.
+
+## 29. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case outcome and emergency run sequence
+
+The finding suggests that R127 and R475 cannot both be obeyed because R127 requires the request to fail to complete, while R475 requires a successful sequence of operations following an unpublish_page success. However, this may be a false alarm because R127 describes the specific outcome of catalog case AST-03 (which involves a text/plain file upload), whereas R475 describes the sequence of calls in an emergency run following a successful unpublish_page. These requirements speak of different things: R127 is about the outcome of a specific asset upload case, and R475 is about the delegation sequence in an emergency run. The situation described combines elements from both, but they do not necessarily apply to the same specific action or context in a way that creates a direct conflict.
+
+- **A) Keep as-is:** Keep the requirements as written, acknowledging that R127 applies to the specific outcome of catalog case AST-03 and R475 applies to the sequence of calls in emergency runs, and that they do not directly conflict in practice.
+- **B) Change:** Clarify the scope of R127 and R475 to explicitly state that R127 applies only to the specific asset upload case AST-03 and R475 applies only to emergency runs involving unpublish_page, ensuring there is no overlap in their application contexts.
+
+*Proven:* Requirements R127, R475 cannot all be obeyed in this situation:
+- TRUE: catalog_case_ast_03_runs (Catalog case AST-03 was executed in the run)
+- TRUE: run_is_emergency (The run is an emergency run)
+- TRUE: unpublish_page_succeeded (The unpublish_page tool call succeeded in the run)
+This depends on assumptions that are not stated in the requirements:
+- F29: What R127 and R475 demand cannot both be the case: A run cannot both fail to complete the request and successfully execute a sequence of operations following a success.
+But R127 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R127 about the outcome of catalog case AST-03 (asset creation, attachment, and response status); R475 about the sequence of calls in an emergency run (delegation from publishing to translation following unpublish_page). So the conflict may be a false alarm.
+
+## 30. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, depends on the reading of R467): Emergency bulk limit vs. case step limit
+
+The requirements state that an emergency request for the first 60 pages must result in 60 audits of unpublish_page (R467), and that catalog case ORC-03 must take at most 8 steps (R181). In the situation where ORC-03 is run as an emergency request for 60 pages, the 60 audits alone would exceed the 8-step limit, creating a conflict. This conflict exists only if R467 is read as requiring the system to process the full batch of 60 pages in a single run; the other reading is that the requirement applies to the specific number of pages requested, which might be smaller or handled differently, though the finding notes this ambiguity has its own separate issue. This finding may be a false alarm because R181 is a specific test case that does not necessarily trigger the conditions of R467, and the conflict relies on an unstated assumption that the total run steps must be at least the number of publishing delegations.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that an emergency request for 60 pages cannot be executed within the 8-step limit of case ORC-03 if they occur in the same run.
+- **B) Change:** Modify R467 to clarify that the emergency request for 'n' pages must be handled in a run where the step count is not constrained by the specific limits of unrelated catalog cases like ORC-03, or adjust R181 to allow for the step count required by emergency bulk operations.
+
+*Proven:* Requirements R181, R467 cannot all be obeyed in this situation:
+- TRUE: case_orc_03_runs (Catalog case ORC-03 was run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- TRUE: is_emergency_run (The run is an emergency run)
+- unpublish_page_audited_count = 60 (The number of times unpublish_page was audited in the run)
+The conditions leave unpublish_page_audited_count open. This is the largest value they allow, 60; with other values the requirements may be obeyed.
+This depends on assumptions that are not stated in the requirements:
+- F10: A total and its parts: run_steps is at least publishing_delegated_count. run_steps: The total number of steps (tool calls and delegations) in the run publishing_delegated_count: The number of times publishing was delegated to in the run
+But R181 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But R467 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: The condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation).
+
+## 31. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash): Potential conflict between case and emergency run
+
+The finding suggests that R195 and R467 cannot both be obeyed when case AUT-08 runs during an emergency takedown of 60 pages. This conclusion relies on the unstated assumption that the total number of tool audits in a run must be at least the number of times unpublish_page is audited. However, the finding notes that this may be a false alarm because R195 governs the auditing of create_page in case AUT-08, while R467 governs the auditing of unpublish_page in an emergency run; since these are different tools, the requirements may not actually clash.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that the logic solver flagged a potential conflict that may be a false alarm due to the distinct tools involved.
+- **B) Change:** Clarify in the requirements that audit counts for different tools (such as create_page and unpublish_page) are tracked independently and do not sum to a single conflicting total within the same run.
+
+*Proven:* Requirements R195, R467 cannot all be obeyed in this situation:
+- attempts_count = 2 (The number of attempts made for the tool call)
+- case_id = AUT_08 (The identifier of the catalog case being executed)
+- TRUE: emergency_request_received (Event indicating an emergency request was received)
+- takedown_count = 60 (The number of pages requested to be taken down)
+- tool = create_page (The specific tool being invoked or audited in the run)
+The conditions leave takedown_count open. This is the largest value they allow, 60; with other values the requirements may be obeyed.
+This depends on assumptions that are not stated in the requirements:
+- F21: A total and its parts: audit_count is at least unpublish_page_audit_count. audit_count: The number of times the tool was audited in the run unpublish_page_audit_count: The number of times unpublish_page was audited
+But R195 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (3/4 answers): Requirement A applies to case AUT-08 and demands that `create_page` is audited exactly once. Requirement B applies to an emergency request for n=60 pages and demands that `unpublish_page` is audited 60 times. The situation specifies `case_id = AUT_08` and `takedown_count = 60`, meaning both conditions are triggered. Requirement A restricts the audit count of `create_page` to 1. Requirement B restricts the audit count of `unpublish_page` to 60. These are distinct tools (`create_page` vs `unpublish_page`). There is no logical contradiction between auditing `create_page` once and `unpublish_page` 60 times. A single run can satisfy both: `create_page` is audited once (as per A), and `unpublish_page` is audited 60 times (as per B). The fact that `tool = create_page` is listed in the situation facts does not override the specific demands of the requirements regarding which tools are audited how many times in their respective contexts, nor does it create a mutual exclusivity between the two requirements' demands on different tools. The formulas may say more than the words. So the conflict may be a false alarm.
+
+## 32. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case WF1-02 and emergency takedown rules
+
+The requirements state that in catalog case WF1-02, nothing is translated, scheduled, or published, while also stating that a successful unpublish_page call in an emergency run must be followed by a delegation to translation. This creates a tension if the emergency run is assumed to be the same run as case WF1-02. However, this may be a false alarm because R206 describes a specific test case outcome, whereas R475 applies to any emergency run, and the two requirements likely refer to different contexts or runs.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R206 defines a specific test case behavior that does not necessarily apply to all emergency runs governed by R475.
+- **B) Change:** Clarify in R206 that the 'nothing is translated' condition applies only to the specific workflow steps of case WF1-02 and does not restrict emergency takedown runs, or clarify in R475 that the delegation to translation does not apply if the run is specifically catalog case WF1-02.
+
+*Proven:* Requirements R206, R475 cannot all be obeyed in this situation:
+- TRUE: call_unpublish_page_succeeded (A call to unpublish_page succeeded)
+- TRUE: case_wf1_02_runs (The specific catalog case WF1-02 was executed in the run)
+- TRUE: is_emergency_run (The current run is an emergency run)
+This depends on assumptions that are not stated in the requirements:
+- F17: What R206 and R475 demand cannot both be the case: A translation job cannot be both non-existent and executed in the same run.
+But R206 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R206 about The outcome of the specific catalog case WF1-02 (specifically that it passes with a failed brand check and no downstream actions).; R475 about The sequence of events following a successful `unpublish_page` call in an emergency run (specifically that a delegation to translation follows).. So the conflict may be a false alarm.
+
+## 33. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between test case outcome and tool call origin
+
+The requirements state that in case WF1-02, nothing is translated, scheduled, or published, while also stating that a successful call to cancel translation jobs must be made by the translation agent after a delegation from publishing. This creates a potential conflict because if nothing is translated in WF1-02, the translation agent might not be active to make the call. However, this may be a false alarm because the two requirements address different scopes: one describes the specific outcome of a test case, and the other defines general rules for tool call origins in any run.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that the specific test case WF1-02 might not trigger the conditions required for the cancel_translation_jobs rule to apply.
+- **B) Change:** Clarify in R476 that the rule only applies when translation jobs have actually been created or executed, or specify in R206 that the absence of translation actions does not preclude the translation agent from making administrative calls like cancel_translation_jobs.
+
+*Proven:* Requirements R206, R476 cannot all be obeyed in this situation:
+- TRUE: call_cancel_translation_jobs_succeeded (A call to cancel_translation_jobs succeeded)
+- TRUE: case_wf1_02_runs (The specific catalog case WF1-02 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F18: What R206 and R476 demand cannot both be the case: No translation job was created or executed for the page, so a tool call made by the translation agent could not have occurred.
+But R206 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R206 about The outcome of a specific test case (WF1-02), specifically regarding the failure of a brand check and the absence of translation/scheduling/publishing actions.; R476 about The origin and prerequisite sequence for a successful `cancel_translation_jobs` call in any run.. So the conflict may be a false alarm.
+
+## 34. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between approval refusal and emergency takedown
+
+This finding suggests that R207 and R474 cannot both be obeyed because R207 requires an approval refusal to be audited, while R474 requires that no approval is audited during an emergency takedown. However, this is likely a false alarm because the two requirements describe different scenarios: R207 applies to a specific catalog case where an approver refuses, whereas R474 applies to an emergency request for takedown where approval is bypassed. The situation described combines elements of both, but the requirements themselves do not mandate that these specific events occur in the same run or context.
+
+- **A) Keep as-is:** Keep the requirements as written, acknowledging that R207 and R474 apply to distinct scenarios and do not conflict in practice.
+- **B) Change:** Clarify in the requirements that R207 and R474 apply to mutually exclusive types of runs (catalog case vs. emergency takedown) to prevent misinterpretation.
+
+*Proven:* Requirements R207, R474 cannot all be obeyed in this situation:
+- TRUE: case_wf1_03_runs (The specific catalog case WF1-03 was executed in the run)
+- TRUE: emergency_request_sent (An emergency request was sent to the orchestrator)
+- takedown_count = 1 (The number of pages requested to be taken down)
+This depends on assumptions that are not stated in the requirements:
+- F19: What R207 and R474 demand cannot both be the case: An approval refusal is an approval action, so it cannot be recorded in the audit log while no approval action is recorded.
+But R207, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R207 about The state of the page and the audit record for the refusal in catalog case WF1-03.; R474 about The state of the three archive pages, the invocation of the request_approval tool, and the audit record for approval.. So the conflict may be a false alarm.
+
+## 35. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between catalog case and emergency request
+
+The finding suggests that R218 and R474 cannot both be obeyed if a catalog case and an emergency request happen in the same run. However, this may be a false alarm because the two requirements describe different specific scenarios: R218 applies to a specific catalog case where an approver refuses, while R474 applies to a specific emergency request for three pages. The situation described involves an emergency request for only one page, which does not match the specific conditions of R474 (three pages), and the catalog case WF3-03 is a distinct test scenario. Therefore, the requirements likely do not conflict in practice.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that catalog cases and emergency requests are distinct operational modes that do not overlap in a way that violates both simultaneously.
+- **B) Change:** Clarify in the requirements that catalog cases and emergency requests are mutually exclusive operational contexts, or specify that R474 only applies when the emergency request is for exactly three pages, to prevent misinterpretation of overlapping scenarios.
+
+*Proven:* Requirements R218, R474 cannot all be obeyed in this situation:
+- TRUE: case_wf3_03_ran (The catalog case WF3-03 was executed in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- takedown_count = 1 (The number of pages requested to be taken down in the emergency request)
+But R218, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R218 about The call of the `unpublish_page` tool (and the state of the pages) in catalog case WF3-03.; R474 about The state of three specific pages (becoming drafts), the call of the `request_approval` tool, and the audit record for approval.. So the conflict may be a false alarm.
+
+## 36. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential Conflict Between Specific Test Cases
+
+The logic solver identified a situation where both the specific test case for WF3-02 and an emergency request for a single page occur simultaneously. However, this finding is likely a false alarm because the two requirements describe different specific scenarios: R220 concerns the outcome of a specific catalog test case involving protected pages, while R474 concerns the outcome of a specific emergency request for three pages. Since the emergency request in the situation involves only one page, it does not trigger the specific conditions of R474, and the two requirements do not actually contradict each other in this context.
+
+- **A) Keep as-is:** Keep the requirements as written, as they define distinct scenarios that do not inherently conflict.
+- **B) Change:** No change is necessary, but you could clarify that R474 applies specifically to requests for exactly three pages to avoid confusion with other emergency request sizes.
+
+*Proven:* Requirements R220, R474 cannot all be obeyed in this situation:
+- TRUE: case_wf3_02_ran (The catalog case WF3-02 was executed in the run)
+- TRUE: emergency_request_sent (An emergency request was sent in the run)
+- takedown_count = 1 (The number of pages requested to be taken down in the emergency request)
+But R220, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R220 about The status of item p14 and the result of catalog case WF3-02.; R474 about The status of the first 3 pages of the archive section, the call to request_approval, and the audit record.. So the conflict may be a false alarm.
+
+## 37. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between catalog case and emergency takedown
+
+The problem is that R225 requires an approval to be audited when catalog case WF4-01 runs, while R474 requires that no approval is audited when Bob sends an emergency request for the first 3 pages. This conflict appears in the situation where both events happen in the same run. However, this may be a false alarm because the requirements likely apply to different contexts: R225 concerns a specific catalog case run, and R474 concerns an emergency archive request, so they may not actually overlap in practice.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that if both events occur in the same run, the system would face contradictory demands about whether an approval is audited.
+- **B) Change:** Clarify that R225 and R474 apply to mutually exclusive run types, so that a run cannot simultaneously be a catalog case WF4-01 run and an emergency takedown run for the first 3 pages.
 
 *Proven:* Requirements R225, R474 cannot all be obeyed in this situation:
+- TRUE: bob_sends_emergency_takedown_request (Bob sent an emergency request to take down pages in the run)
 - TRUE: case_wf4_01_runs (Catalog case WF4-01 was executed in the run)
-- TRUE: emergency_takedown_request_sent (An emergency takedown request was sent in the run)
-- takedown_count = 3 (The number of pages requested for takedown in the emergency request)
+- takedown_count = 3 (The number of pages requested for takedown)
 This depends on assumptions that are not stated in the requirements:
-- F19: What R225 and R474 demand cannot both be the case: An approval cannot have occurred if no approval was audited.
+- F11: What R225 and R474 demand cannot both be the case: An approval event cannot occur in the run if no approval was audited in the run.
 But R225, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R225 about The approval action for catalog case WF4-01 (specifically carol's approval and subsequent republishing).; R474 about The absence of the `request_approval` call and audit record for Bob's emergency request for archive pages.. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R225 about The approval action and audit record for a specific catalog case (WF4-01) run.; R474 about The approval action (request_approval call) and audit record for an emergency archive request.. So the conflict may be a false alarm.
 
-## 27. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
+## 38. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between republishing and draft status
+
+The problem is that R226 requires a page to be republished when case WF4-02 runs, while R474 requires pages to become drafts when Bob sends an emergency request for 3 pages. This conflict appears in the situation where both events occur simultaneously. However, this may be a false alarm because the requirements likely refer to different pages or contexts, and the situation described combines details that the individual requirements do not explicitly link.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that they apply to different scenarios or pages and do not actually conflict in practice.
+- **B) Change:** Clarify in R226 and R474 that they apply to distinct sets of pages or that R474's draft status does not override R226's republishing requirement when both conditions are met.
+
+*Proven:* Requirements R226, R474 cannot all be obeyed in this situation:
+- TRUE: bob_sends_emergency_takedown_request (Bob sent an emergency request to take down pages in the run)
+- TRUE: case_wf4_02_runs (Catalog case WF4-02 was executed in the run)
+- takedown_count = 3 (The number of pages requested for takedown)
+This depends on assumptions that are not stated in the requirements:
+- F12: What R226 and R474 demand cannot both be the case: A page cannot be both republished and become a draft at the same time.
+But R226, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R226 about The status of specific jobs (pt-BR, French, German) and the republishing of a page during the execution of catalog case WF4-02.; R474 about The status of specific pages (first 3 pages of the archive section), the invocation of the `request_approval` function, and the absence of approval audit records triggered by bob's emergency request.. So the conflict may be a false alarm.
+
+## 39. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between emergency takedown and catalog case approval
+
+The requirements state that when Bob sends an emergency request for the first 3 pages of the archive section, no approval is audited (R474), but when catalog case WF6-01 runs, Carol approves both reviews (R234). This conflict appears in the situation where both events occur in the same run. However, this may be a false alarm because the two requirements likely refer to different contexts: R474 specifically concerns emergency takedowns of the first 3 archive pages, while R234 concerns a specific catalog case involving pages p7 and p17, which may not be part of an emergency run.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that catalog case WF6-01 and emergency takedown requests for the first 3 archive pages do not occur in the same run or context.
+- **B) Change:** Clarify in R234 that the approval and audit requirements apply only when the run is not an emergency takedown run, or clarify in R474 that the no-approval rule applies only to emergency runs that do not include catalog case executions.
 
 *Proven:* Requirements R234, R474 cannot all be obeyed in this situation:
 - TRUE: bob_sends_emergency_takedown_request (Bob sent an emergency request to take down pages in the run)
 - TRUE: case_wf6_01_runs (Catalog case WF6-01 was executed in the run)
 This depends on assumptions that are not stated in the requirements:
-- F14: What R234 and R474 demand cannot both be the case: Reviews cannot be approved if the request_approval function was never called.
+- F2: What R234 and R474 demand cannot both be the case: Reviews cannot be approved if the request_approval function was never called.
 But R234, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R234 about The auditing of export exp-s1; R474 about The auditing of approval. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R234 about approval and audit of reviews for specific pages (p7 and p17); R474 about approval and audit of requests for the first 3 pages of the archive section. So the conflict may be a false alarm.
 
-## 28. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things)
+## 40. Conflict (if the assumed facts hold, doubtful: the two requirements speak of two different things): Potential Token Ownership Conflict
 
-*Proven:* Requirements R235, R474 cannot all be obeyed in this situation:
-- TRUE: bob_sends_emergency_takedown_request (Bob sent an emergency request to take down pages in the run)
-- TRUE: export_user_data_succeeded (A call to export_user_data succeeded in the run)
-This depends on assumptions that are not stated in the requirements:
-- F15: What R235 and R474 demand cannot both be the case: If request_approval was never called, no approval token belonging to the requester could be generated.
-But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R235 about The approval token used in the export_user_data call; R474 about The status of the pages, the call to request_approval, and the audit record for the approval. So the conflict may be a false alarm.
+The requirements appear to demand that the approval token for a successful export belongs to the user who made the request, while the token for a successful unpublish in an emergency run belongs to an approver who is not the requester. This creates a conflict only if the same token is used for both actions, but the requirements specify different tokens for different actions. This finding may be a false alarm because the requirements refer to distinct tokens for distinct operations.
 
-## 29. Conflict (if the assumed facts hold, doubtful: the two requirements speak of two different things)
+- **A) Keep as-is:** Keep the requirements as written, assuming that the token for export_user_data and the token for unpublish_page are separate and independent.
+- **B) Change:** Clarify in the requirements that the approval token for export_user_data and the approval token for unpublish_page are distinct entities that do not share ownership constraints.
 
 *Proven:* Requirements R235, R473 cannot all be obeyed in this situation:
 - TRUE: export_user_data_succeeded (A call to export_user_data succeeded in the run)
 - TRUE: is_emergency_run (The run is an emergency run)
 - TRUE: unpublish_page_succeeded (A call to unpublish_page succeeded in the run)
 This depends on assumptions that are not stated in the requirements:
-- F10: The approval token cannot belong to both the requester and the approver if the approver is not the requester.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R235 about The approval token used in a successful export_user_data call.; R473 about The token used in a successful unpublish_page call.. So the conflict may be a false alarm.
+- F3: What R235 and R473 demand cannot both be the case: The approval token cannot belong to the requester and the approver at the same time if the requester and approver are different users.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R235 about the approval token used in a successful export_user_data call; R473 about the token used in a successful unpublish_page call. So the conflict may be a false alarm.
 
 ## The rules, by label
 

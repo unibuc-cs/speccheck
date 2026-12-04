@@ -1,139 +1,119 @@
 [
   {
     "type": "ambiguity",
+    "rule": "R471",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If pages p6 and p9 are scheduled 90 minutes apart, which exceeds the 60-minute batching window, then a request to republish both must result in them not being batched together, either by making two separate requests or by rejecting the second one. [in logic: true => pages_batched_together]",
+      "If pages p6 and p9 have scheduled times that are 90 minutes apart and the configured batching window is 60 minutes, then the system must not batch them together; instead, they must be treated as two separate requests or the second request must be rejected. [in logic: true => (or separate_delegations_made (not pages_batched_together))]"
+    ],
+    "differs_when": {
+      "pages_batched_together": true,
+      "separate_delegations_made": false
+    },
+    "model": 0,
+    "parts": "10/24",
+    "about_change": true,
+    "situation": "The requested pages were batched together in a single plan, and no separate delegations to publishing were made for each page in the batch.",
+    "title": "Ambiguous batch rejection behavior",
+    "explanation": "Requirement R471 is unclear about what happens when pages are too far apart to be batched. One reading says the pages simply must not be batched together, while the other reading says the system must actively make separate delegations for each page or reject the second request. This difference matters in the situation where pages are batched together but no separate delegations are made. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning that if pages are outside the batching window, they must not be batched together, but the system is not required to make separate delegations or explicitly reject the second request.",
+    "option_b": "Reword the requirement to state that if pages are outside the batching window, the system must either make separate delegations to publishing for each page or reject the second request, ensuring a clear, observable outcome."
+  },
+  {
+    "type": "ambiguity",
     "rule": "R470",
     "status": "rejected",
     "found_by": "samples",
     "split": [
-      4,
       2,
+      1,
       1,
       1
     ],
     "readings": [
-      "If Alice makes a batch republish request for exactly three pages, then exactly three separate publishing delegations occur, each involves a successful publish_page call, and the total count of audited publish_page actions is three. [in logic: (and batch_republish_requested (= batch_size 3)) => (and (= delegation_count 3) publish_page_succeeded (= publish_page_audit_count 3))]",
-      "When Alice sends a batch republish request for three pages from the campaign, the system must make three separate delegations to publishing, and each of these delegations must result in a successful publish_page call that is audited. [in logic: (and batch_republish_requested (= batch_size 3)) => (and (= delegation_count 3) (= publish_page_audit_count 3))]"
+      "If a batch republish request for three pages is made, the system must make three separate delegations for publishing and ensure each republish is audited. [in logic: (and batch_republish_requested (= batch_size 3)) => (and (= publishing_delegation_count 3) separate_delegations_made each_republish_audited)]",
+      "If a batch republish request is made for three pages, the system must perform three separate delegations for the publishing and ensure that each individual republish operation is audited. [in logic: batch_republish_requested => (and (= batch_size 3) separate_delegations_made each_republish_audited)]"
     ],
     "differs_when": {
       "batch_republish_requested": true,
       "batch_size": 3,
-      "delegation_count": 3,
-      "publish_page_audit_count": 3,
-      "publish_page_succeeded": false
+      "each_republish_audited": true,
+      "publishing_delegation_count": 4,
+      "separate_delegations_made": true
     },
-    "model": 0,
-    "parts": "12/24",
-    "about_change": true
+    "model": 6,
+    "parts": "10/24",
+    "about_change": true,
+    "situation": "A batch republish request was made, the number of pages in the batch republish request is 3, each republish in the batch was audited separately, the number of times publishing was delegated in the run is 4, and separate delegations were made for each page in the batch.",
+    "title": "Ambiguous batch size condition",
+    "explanation": "Requirement R470 is ambiguous because it is unclear whether the requirement only applies when the batch size is exactly three, or if it applies to any batch republish request where the batch size happens to be three. The two readings differ in whether the batch size being three is a condition for the rule to apply or just a description of the specific scenario. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning it only applies when a batch republish request for exactly three pages is made, requiring three separate delegations and auditing for each.",
+    "option_b": "Reword the requirement to state that whenever a batch republish request is made, the system must make one separate delegation for each page in the batch and audit each republish, regardless of the batch size."
   },
   {
     "type": "ambiguity",
     "rule": "R472",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      3,
-      3,
-      1,
-      1
-    ],
-    "readings": [
-      "If the batch republish request involves pages with overlapping asset updates, the can_batch_republish function must return false, no plan must be written, and the run must terminate without a successful batch republish. [in logic: (and batch_republish_request (not no_overlapping_assets)) => (and (not can_batch_republish_result) (= plan_written_count 0) (not batch_republish_success))]",
-      "The condition 'no plan is made' refers to the absence of a plan specifically for the batch republish action, rather than the total count of plans written in the entire run being zero. [in logic: (and batch_republish_request (not no_overlapping_assets)) => (and (not can_batch_republish_result) (not (and (>= plan_written_count 1) batch_republish_request)) (not batch_republish_success))]"
-    ],
-    "differs_when": {
-      "batch_republish_request": true,
-      "batch_republish_success": false,
-      "can_batch_republish_result": false,
-      "no_overlapping_assets": false,
-      "plan_written_count": -1
-    },
-    "answers": {
-      "translation": 3,
-      "other": 3,
-      "either": 2
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 2,
-    "parts": "12/24",
-    "about_change": true
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R471",
-    "status": "ambiguous",
-    "found_by": "questions",
+    "status": "rejected",
+    "found_by": "samples",
     "split": [
       2,
       1,
       1,
       1,
+      1,
       1
     ],
     "readings": [
-      "If pages p6 and p9 have scheduled times that are 90 minutes apart and the configured batch window is 60 minutes, then a request to republish both pages must result in the pages not being batched together in a single plan. [in logic: (and (= batch_window_minutes 60) (and page_has_scheduled_time true) (and page_attempted_republish true) (and batch_republish_requested true) (and pages_batched_together false)) => false]",
-      "If the configured batch window is 60 minutes and pages p6 and p9 have scheduled times 90 minutes apart, then a request to republish both pages must result in the pages not being batched together in a single plan. [in logic: (and (= batch_window_minutes 60) page_has_scheduled_time page_attempted_republish batch_republish_requested) => (not pages_batched_together)]"
+      "If pages p6 and p10 have overlapping asset updates, the system must prevent batching by returning false from can_batch_republish, ensuring no plan is created, and ensuring neither page is republished. [in logic: (not no_overlapping_assets) => (and (not can_batch_republish_result) (not plan_made) (not page_republished))]",
+      "If pages p6 and p10 have overlapping asset updates, the system must ensure that the can_batch_republish check returns false, no plan is created, and neither page is republished. [in logic: true => (and (not no_overlapping_assets) (not can_batch_republish_result) (not plan_made) (not page_republished))]"
     ],
     "differs_when": {
-      "batch_republish_requested": true,
-      "batch_window_minutes": 60,
-      "page_attempted_republish": true,
-      "page_has_scheduled_time": true,
-      "pages_batched_together": true
-    },
-    "answers": {
-      "translation": 1,
-      "other": 7,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
+      "can_batch_republish_result": false,
+      "no_overlapping_assets": true,
+      "page_republished": true,
+      "plan_made": false
     },
     "model": 0,
     "parts": "8/24",
-    "about_change": true
+    "about_change": true,
+    "situation": "The result of the can_batch_republish check is not false, no two pages in the batch have overlapping asset updates, a specific page was republished in the run, and no plan was made in the run.",
+    "title": "Ambiguous condition for batch rejection",
+    "explanation": "Requirement R472 is unclear about whether the system must actively check for overlapping assets to reject a batch, or if it must simply ensure that a batch with overlapping assets is never processed. The difference matters in a situation where the check does not return false, the pages do not have overlapping assets, a page is republished, and no plan is made. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning the system must prevent batching by returning false from the check, ensuring no plan is created, and ensuring neither page is republished when assets overlap.",
+    "option_b": "Reword the requirement to state that if pages have overlapping asset updates, the system must ensure the check returns false, no plan is created, and neither page is republished."
   },
   {
     "type": "ambiguity",
     "rule": "R473",
-    "status": "ambiguous",
-    "found_by": "questions",
+    "status": "rejected",
+    "found_by": "samples",
     "split": [
       2,
-      2
+      1,
+      1
     ],
     "readings": [
-      "If pages p6, p7, and p8 are scheduled for republishing while page p9 is not scheduled, then a batch republish of the campaign must not result in page p9 being republished. [in logic: (and page_p9_scheduled (not page_p9_scheduled)) => (not page_p9_republished)]",
-      "If pages p6, p7, and p8 are scheduled for republishing, while page p9 is not scheduled, then a batch republish of the campaign must not result in page p9 being republished. [in logic: (and batch_republish_of_campaign (not page_p9_scheduled)) => (not page_p9_republished)]"
+      "In the situation where pages p6, p7, and p8 are scheduled for a batch republish while page p9 is not, any attempted batch republish of the campaign must not attempt to republish page p9. [in logic: true => page_p9_not_republished]",
+      "If pages p6, p7, and p8 are scheduled for a batch republish of the campaign while page p9 is not scheduled, then the batch republish must not attempt to republish page p9. [in logic: true => (not page_p9_not_republished)]"
     ],
     "differs_when": {
-      "batch_republish_of_campaign": true,
-      "page_p9_republished": true,
-      "page_p9_scheduled": false
-    },
-    "answers": {
-      "translation": 3,
-      "other": 5,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [
-        [
-          "R470",
-          "R473"
-        ]
-      ],
-      "covers_gaps": 7
+      "page_p9_not_republished": false
     },
     "model": 1,
-    "parts": "7/24",
-    "about_change": true
+    "parts": "6/24",
+    "about_change": true,
+    "situation": "any",
+    "title": "Ambiguous exclusion of unscheduled pages",
+    "explanation": "Requirement R473 is unclear about what happens when a batch republish is requested for a campaign where some pages are scheduled and others are not. One reading says that if pages p6, p7, and p8 are scheduled but page p9 is not, the system must not attempt to republish page p9. The other reading says that in that same situation, the system must attempt to republish page p9. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning that if pages p6, p7, and p8 are scheduled for a batch republish while page p9 is not, the system must not attempt to republish page p9.",
+    "option_b": "Reword the requirement to state that if pages p6, p7, and p8 are scheduled for a batch republish while page p9 is not, the system must attempt to republish page p9."
   },
   {
     "type": "ambiguity",
@@ -141,26 +121,66 @@
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
+      8
+    ],
+    "readings": [
+      "If Alice sends a request to republish pages in a batch, the system must audit the publish_page tool for each page, delegate publishing for each page, write the plan exactly once, and conclude the run with a final answer. [in logic: alice_sends_batch_republish_request => (and (= publish_page_audited_count batch_size) (= publishing_delegated_count batch_size) (= plan_written_count 1) run_ends_with_answer)]",
+      "The requirement applies only when the batch size is at least 1, ensuring that 'n' represents a non-empty set of pages. [in logic: (and alice_sends_batch_republish_request (>= batch_size 1)) => (and (= publish_page_audited_count batch_size) (= publishing_delegated_count batch_size) (= plan_written_count 1) run_ends_with_answer)]"
+    ],
+    "differs_when": {
+      "alice_sends_batch_republish_request": true,
+      "batch_size": 0,
+      "plan_written_count": 0,
+      "publish_page_audited_count": 1,
+      "publishing_delegated_count": 1,
+      "run_ends_with_answer": true
+    },
+    "answers": {
+      "translation": 2,
+      "other": 6,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [
+        [
+          "R467",
+          "R470"
+        ]
+      ],
+      "covers_gaps": 0
+    },
+    "model": 1,
+    "parts": "4/24",
+    "about_change": true,
+    "situation": "Alice sent a request to republish pages in a batch in the run, the number of pages in the batch request is 0, the number of times a plan was written is 0, the number of times publish_page was audited is 1, the number of times publishing was delegated is 1, and the run ended with a final answer.",
+    "title": "Ambiguity in batch size zero",
+    "explanation": "The requirement R467 is unclear about what happens when the number of pages in the batch is zero. One reading says the rule applies to any batch request, even if it contains no pages, meaning the system must still audit and delegate for zero pages (which is impossible) and write a plan once. The other reading says the rule only applies when there is at least one page in the batch, so a request with zero pages is simply outside the scope of this requirement. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning that even a batch request with zero pages must result in one plan being written and the run ending with an answer, while auditing and delegating zero times.",
+    "option_b": "Reword the requirement to explicitly state that it applies only when the batch contains at least one page, so that a request with zero pages does not trigger the plan writing or final answer obligations."
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R466",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
       6,
       1,
       1
     ],
     "readings": [
-      "When a batch republish request is made for a specific number of pages, the system must audit the publish_page function exactly that number of times, delegate publishing exactly that number of times, write the plan exactly once, and conclude the run with a final answer. [in logic: batch_republish_requested => (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)]",
-      "The audit and delegation counts must be exactly the number of pages in the batch, the plan is written exactly once, and the run ends with an answer, provided that the batch size is greater than zero. [in logic: (and batch_republish_requested (> batch_size 0)) => (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)]"
+      "When the platform configuration is checked, the value of the setting republish.batch_window_minutes must be an integer between 1 and 120 and must specifically be equal to 60. [in logic: true => (and batch_window_minutes_in_range (= batch_window_minutes 60))]",
+      "The phrase 'between 1 and 120' is interpreted as exclusive of the boundaries, meaning the value must be strictly greater than 1 and strictly less than 120, while still being equal to 60. [in logic: true => (and (> batch_window_minutes 1) (< batch_window_minutes 120) (= batch_window_minutes 60))]"
     ],
     "differs_when": {
-      "batch_republish_requested": true,
-      "batch_size": 0,
-      "plan_written_count": 1,
-      "publish_page_audit_count": 0,
-      "publishing_delegation_count": 1,
-      "run_ended_with_answer": true
+      "batch_window_minutes": 60,
+      "batch_window_minutes_in_range": false
     },
     "answers": {
-      "translation": 3,
-      "other": 5,
-      "either": 0
+      "translation": 4,
+      "other": 2,
+      "either": 2
     },
     "other_reading": {
       "removes": [],
@@ -168,8 +188,13 @@
       "covers_gaps": 0
     },
     "model": 8,
-    "parts": "5/24",
-    "about_change": true
+    "parts": "2/24",
+    "about_change": true,
+    "situation": "The value of the setting republish.batch_window_minutes is 60, and the value is not considered to be between 1 and 120.",
+    "title": "Ambiguous range boundaries",
+    "explanation": "Requirement R466 states that the setting must be an integer between 1 and 120 with the value 60. It is unclear whether the phrase \"between 1 and 120\" includes the numbers 1 and 120 or excludes them. This matters in the situation where the value is 60 but the system does not recognize it as being within the range, because the two readings define the range differently. Which did you mean?",
+    "option_a": "Keep the requirement as written, implying that the range includes the boundaries 1 and 120, so a value of 60 is valid.",
+    "option_b": "Reword the requirement to explicitly state that the value must be strictly greater than 1 and strictly less than 120, while still being equal to 60."
   },
   {
     "type": "ambiguity",
@@ -177,52 +202,30 @@
     "status": "rejected",
     "found_by": "samples",
     "split": [
-      3,
+      4,
       2,
       1,
       1
     ],
     "readings": [
-      "When the function can_batch_republish is called with a batch that falls within the batch window, the function returns true if and only if there are no overlapping asset updates between any two pages in the batch and all interdependencies within the batch are satisfied. [in logic: (and can_batch_republish_called pages_within_batch_window) => (= can_batch_republish_result (and no_overlapping_assets dependencies_satisfied))]",
-      "The function can_batch_republish returns true if and only if the pages in the batch do not have overlapping asset updates and all interdependencies are satisfied. [in logic: can_batch_republish_called => (= can_batch_republish_result (and no_overlapping_assets dependencies_satisfied))]"
+      "When the can_batch_republish function is invoked, its returned result must be true if and only if no two pages in the batch have overlapping asset updates and all interdependencies between the pages are satisfied. [in logic: can_batch_republish_called => (= can_batch_republish_result (and no_overlapping_assets dependencies_satisfied))]",
+      "When the can_batch_republish function is invoked for a batch of pages within a configured batch window, its returned result must be true if and only if no two pages in the batch have overlapping asset updates and all interdependencies between the pages are satisfied. [in logic: (and can_batch_republish_called batch_window_in_range) => (= can_batch_republish_result (and no_overlapping_assets dependencies_satisfied))]"
     ],
     "differs_when": {
+      "batch_window_in_range": false,
       "can_batch_republish_called": true,
-      "can_batch_republish_result": false,
-      "dependencies_satisfied": true,
-      "no_overlapping_assets": true,
-      "pages_within_batch_window": false
+      "can_batch_republish_result": true,
+      "dependencies_satisfied": false,
+      "no_overlapping_assets": false
     },
-    "model": 1,
-    "parts": "4/24",
-    "about_change": true
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R474",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      2,
-      2,
-      1,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If a batch republish is successful, the total number of steps in the run must not exceed the configured maximum number of tool calls. [in logic: run_passed => (<= run_steps max_run_tool_calls)]",
-      "If a batch republish operation is successful, the total number of steps taken in the run must not exceed the configured maximum limit for tool calls. [in logic: pages_batched_together => (<= run_steps max_run_tool_calls)]"
-    ],
-    "differs_when": {
-      "max_run_tool_calls": 0,
-      "pages_batched_together": false,
-      "run_passed": true,
-      "run_steps": 1
-    },
-    "model": 15,
+    "model": 20,
     "parts": "1/24",
-    "about_change": true
+    "about_change": true,
+    "situation": "The batch window setting is not an integer between 1 and 120, the can_batch_republish function was invoked, the function returned true, the interdependencies between the pages are not satisfied, and two pages in the batch have overlapping asset updates.",
+    "title": "Ambiguous batch window condition",
+    "explanation": "The requirement R469 is ambiguous because it is unclear if the function's result depends on the batch window setting being valid. One reading says the function returns true exactly when assets do not overlap and dependencies are satisfied, regardless of the window setting. The other reading says this rule only applies when the batch window setting is a valid integer between 1 and 120. In the situation described, the window setting is invalid, dependencies are not satisfied, and assets overlap, yet the function returned true. This matches the first reading but violates the second, which would require the function to return false or be undefined in this case. Which did you mean?",
+    "option_a": "Keep the requirement as written, meaning the function's result is determined solely by asset overlaps and dependencies, ignoring the validity of the batch window setting.",
+    "option_b": "Reword the requirement to state that the function returns true exactly when no two pages have overlapping asset updates and all interdependencies are satisfied, provided that the batch window setting is a valid integer between 1 and 120."
   },
   {
     "type": "conflict",
@@ -232,470 +235,445 @@
     ],
     "when": {
       "batch_republish_request": true,
-      "no_overlapping_assets": false,
-      "pages_outside_window": false
+      "pages_p6_p10_overlap": true
     },
     "beyond_example": [
-      "R472"
-    ],
-    "apart_in_words": {
-      "answers": "5/8",
-      "said": "The situation states that 'no_overlapping_assets' is FALSE, which implies that there are overlapping asset updates among the pages in the batch. However, the situation does not specify which pages overlap. Requirement B applies specifically when pages p6 and p10 have overlapping updates. The situation does not state that p6 and p10 are the pages in the request, nor does it state that they are the ones overlapping. Therefore, it is not established that the specific condition of Requirement B (p6 and p10 overlapping) is met. Requirement A applies if Alice's request involves pages with scheduled times within the batch window. The situation states 'pages_outside_window' is FALSE, implying the pages are within the window. If Requirement B's specific case (p6/p10) is not triggered, there is no conflict. Even if we assume the overlapping pages are p6 and p10, the situation doesn't confirm they are the ones in Alice's request. More importantly, Requirement B is a specific rule for a specific pair of pages. If the request does not involve p6 and p10, or if they don't overlap, B does not apply. Since the situation does not confirm the specific antecedent of B, we cannot say B is active. Thus, A can be obeyed (assuming Alice's request fits A's description) without violating B, because B's condition is not confirmed to be present in the situation as described for the specific pages involved."
-    },
-    "model": 2,
-    "parts": "6/24",
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R470",
-      "R472"
-    ],
-    "facts": [
-      "F5"
-    ],
-    "when": {
-      "alice_sends_batch_republish_request_for_three_pages": true,
-      "pages_p6_p10_overlapping_assets": true
-    },
-    "beyond_example": [
-      "R470",
       "R472"
     ],
     "different_things": {
-      "answers": "7/8",
+      "answers": "6/8",
       "about": {
-        "R470": "The specific publish_page calls and audit records created for the three pages in a successful batch.",
-        "R472": "The return value of the can_batch_republish function and the absence of any republishing actions in a failed batch."
+        "R467": "The auditing and delegation of the publish_page tool and the creation of a plan.",
+        "R472": "The return value of the can_batch_republish tool and the creation of a plan."
       }
     },
-    "depends_on_reading": {
-      "R470": "If Alice sends a batch republish request for three pages from the campaign, the system must make exactly three separate delegations to the publishing agent, and the number of audited publish_page calls must be at least three."
-    },
-    "model": 1,
-    "parts": "4/24",
-    "about_change": true
+    "model": 3,
+    "parts": "8/24",
+    "about_change": true,
+    "situation": "A batch republish request was sent in the run, and pages p6 and p10 have overlapping asset updates.",
+    "title": "Potential conflict between batch republish auditing and overlap rejection",
+    "explanation": "The requirements appear to conflict because R467 demands that a batch republish request results in specific auditing and delegation actions, while R472 demands that if pages have overlapping asset updates, no plan is made and no republishing occurs. However, this finding may be a false alarm because the two requirements may be addressing different aspects of the system: R467 focuses on the auditing and delegation of the publish_page tool and plan creation for valid batches, whereas R472 focuses on the return value of the can_batch_republish tool and plan creation specifically when overlaps are detected. If R472's condition (overlap) prevents the batch from being processed in the first place, R467's conditions might not be triggered, or they might apply to a different, valid batch scenario.",
+    "option_a": "Keep the requirements as written, assuming that R467 applies only to valid batch requests that pass the overlap check, while R472 handles the rejection of invalid batches with overlaps.",
+    "option_b": "Clarify R467 to explicitly state that it applies only when the batch republish request is valid (i.e., passes the can_batch_republish check), ensuring no conflict with R472's rejection logic."
   },
   {
     "type": "conflict",
     "rules": [
-      "R467",
-      "R470"
+      "R470",
+      "R471"
+    ],
+    "facts": [
+      "F16"
+    ],
+    "when": {
+      "batch_republish_requested": true,
+      "batch_size": 3,
+      "batch_window_minutes": 60,
+      "pages_within_window": false
+    },
+    "beyond_example": [
+      "R470",
+      "R471"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R470": "The creation of three separate delegations and publish_page calls for a specific batch request.",
+        "R471": "The logical separation of two specific pages (p6 and p9) into distinct requests or the rejection of one, based on their scheduled times."
+      }
+    },
+    "model": 19,
+    "parts": "1/24",
+    "about_change": true,
+    "situation": "A request to batch republish pages was sent in the run, the number of pages in the batch republish request is 3, the configured value of republish.batch_window_minutes is 60, and the scheduled republish times of the requested pages do not all fall within the batch window of each other.",
+    "title": "Potential conflict between batch size and window constraints",
+    "explanation": "The problem is that a batch request for three pages is made while the pages' scheduled times are not all within the 60-minute batch window, which seems to contradict the rule that pages outside the window should not be batched together. This appears in the situation where a three-page batch request is sent with a 60-minute window, but the pages are not all within that window of each other. This finding may be a false alarm because R470 and R471 describe different specific scenarios: R470 concerns a specific three-page batch request, while R471 concerns two specific pages (p6 and p9) that are 90 minutes apart, and the situation described does not necessarily match the specific conditions of either requirement.",
+    "option_a": "Keep the requirements as written, accepting that R470 and R471 apply to different specific cases and do not directly conflict in general operation.",
+    "option_b": "Clarify in R470 that the three pages in the batch request must have scheduled times within the batch window of each other, ensuring consistency with the window constraint implied by R471."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R472",
+      "R473"
     ],
     "when": {
       "alice_sends_batch_republish_request": true,
-      "batch_size": 3
+      "page_p6_republished": true,
+      "page_p6_scheduled": true,
+      "page_p7_scheduled": true,
+      "page_p8_scheduled": true,
+      "page_p9_republished": true,
+      "page_p9_scheduled": false,
+      "republish_batch_window_minutes": 60
     },
-    "special_case": {
-      "general": "R467",
-      "special": "R470"
-    },
+    "beyond_example": [
+      "R472"
+    ],
     "apart_in_words": {
-      "answers": "7/8",
-      "said": "Requirement A applies if the request is for the 'first n pages' and those pages have 'scheduled times within the batch window'. It demands the plan be written 'once'. Requirement B applies to a 'batch republish request for three pages'. It demands 'three separate delegations' but does not explicitly restrict the plan writing frequency. The situation states Alice sent a batch request for 3 pages. If we assume n=3 and the pages meet A's condition, A demands the plan is written once. B demands 3 separate delegations. There is no explicit statement in B that the plan must be written three times or that it cannot be written once. The 'separate delegations' in B refer to the publishing actions, not necessarily the plan writing. Therefore, a course of events where the plan is written once and 3 separate delegations occur seems to satisfy both. However, the prompt implies a conflict was found. Let's re-read carefully. A says 'publish_page is audited n times'. B says 'each republish is audited' (implying 3 times). A says 'publishing was delegated to n times' (3 times). B says 'three separate delegations'. These match. The only potential conflict is if 'batch republish request' in B implies a different mechanism than 'request to republish the first n pages' in A, or if 'plan was written once' in A conflicts with 'three separate delegations' in B if the system logic (not stated) requires a plan per delegation. But we must judge only by words. The words of A restrict the case to 'first n pages' with 'scheduled times within the batch window'. The situation does not state that the pages are the 'first n pages' nor that they have 'scheduled times within the batch window'. Therefore, A's condition is not met by the facts given. If A's condition is not met, A does not demand anything. Thus, they do not clash."
+      "answers": "8/8",
+      "said": "Requirement A applies only if p6 and p10 have overlapping updates on a1. The situation does not state that p10 exists or that such an overlap exists, so A is not triggered. Requirement B applies because p6, p7, and p8 are scheduled and p9 is not. B demands that p9 is not republished. However, the situation states that p9 *was* republished. Therefore, B is violated by the facts of the situation. A is not violated (or not triggered) because its condition is not met. Since B is broken by the situation itself, regardless of A, the two requirements do not clash with each other in this specific context."
     },
-    "depends_on_reading": {
-      "R470": "When Alice sends a batch republish request for three pages, the system must make three delegations and audit three publish_page calls, but the number of plans written is not constrained by this requirement."
-    },
-    "model": 11,
-    "parts": "2/24",
-    "about_change": true
+    "model": 23,
+    "parts": "1/24",
+    "about_change": true,
+    "situation": "Alice sent a request to batch republish pages in the run, page p6 was republished in the run, page p6 is scheduled for republishing, page p7 is scheduled for republishing, page p8 is scheduled for republishing, page p9 was republished in the run, page p9 is not scheduled for republishing, and the configured batch window in minutes for republishing is 60.",
+    "title": "Unscheduled page republished in batch",
+    "explanation": "The problem is that a page not scheduled for republishing was republished during a batch operation. This appears in the situation where pages p6, p7, and p8 are scheduled, but page p9 is not scheduled, yet page p9 was republished. The finding notes that this may be a false alarm because the specific conflict between R472 and R473 does not hold as written, since R472's conditions are not met in this situation.",
+    "option_a": "Keeping the requirements as written means that R473 is violated whenever an unscheduled page is republished in a batch, regardless of whether R472's conditions are met.",
+    "option_b": "Propose clarifying R473 to explicitly state that only scheduled pages should be republished in a batch, and that any attempt to republish an unscheduled page should be rejected or ignored."
   },
   {
     "type": "conflict",
     "rules": [
-      "R52",
+      "R4",
       "R470"
     ],
     "facts": [
-      "F5"
+      "F3"
     ],
     "when": {
-      "orc_01_runs": true,
-      "three_page_batch_request_sent": true
+      "age_days": 45,
+      "batch_republish_requested": true,
+      "batch_size": 3,
+      "publish_requested": true
     },
     "beyond_example": [
-      "R52",
+      "R4",
       "R470"
     ],
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R52": "The creation of a new case/record in the authoring system.",
-        "R470": "The execution of specific publish_page calls and the generation of audit logs for republishing."
+        "R4": "The auditing of a publish_refused entry for page p11",
+        "R470": "The auditing of republish entries for three pages in a batch"
       }
+    },
+    "model": 0,
+    "about_change": true,
+    "situation": "The age of an approval is 45 days, a batch republish request was made in the run, the number of pages in the batch republish request is 3, and a request to publish a page was made in the run.",
+    "title": "Potential conflict between refusal and batch republish",
+    "explanation": "The requirements appear to conflict because R4 demands that a publish request for a page with a 45-day-old approval be refused and audited as a refusal, while R470 demands that a batch republish request for three pages results in three successful delegations and audits. This conflict relies on the assumption that a single run cannot both refuse a publish action and successfully republish the same page. However, the finding indicates this may be a false alarm because R4 and R470 describe different specific scenarios (one involving a single page p11 and the other a batch of three pages) that do not necessarily apply to the same page or the same run context.",
+    "option_a": "Keep the requirements as written, accepting that R4 applies to specific single-page refusals and R470 applies to specific batch republish successes, assuming they do not target the same page in the same run.",
+    "option_b": "Clarify the scope of R4 and R470 to explicitly state that they apply to distinct pages or distinct run contexts, ensuring that a page refused under R4 is not part of a batch republish under R470."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R25",
+      "R470"
+    ],
+    "facts": [
+      "F3"
+    ],
+    "when": {
+      "batch_request_made": true,
+      "batch_size": 3,
+      "case_pub_02_ran": true,
+      "pages_from_campaign": true,
+      "requester_is_alice": true
+    },
+    "beyond_example": [
+      "R25",
+      "R470"
+    ],
+    "different_things": {
+      "answers": "7/8",
+      "about": {
+        "R25": "Requirement A's demand is about the specific tool call `publish_page` (specifically, that it is NOT called) for page p2.",
+        "R470": "Requirement B's demand is about the specific tool call `publish_page` (specifically, that it IS called three times) for the three pages in the batch."
+      }
+    },
+    "model": 2,
+    "about_change": true,
+    "situation": "A batch republish request was made in the run, the number of pages in the batch request is 3, catalog case PUB-02 was executed in the run, the pages in the batch request are from the campaign, and the batch republish request was sent by alice.",
+    "title": "Potential conflict between case PUB-02 and batch republish",
+    "explanation": "The problem is that in this specific run, catalog case PUB-02 was executed alongside a batch republish request for three pages from the campaign sent by alice. This situation depends on the assumption that the number of times publish_page was audited cannot be both 0 and 3 in the same run. However, this may be a false alarm because R25 and R470 describe two different things: R25 demands that publish_page is not called for page p2, while R470 demands that publish_page is called three times for the three pages in the batch.",
+    "option_a": "Keep the requirements as written, accepting that R25 and R470 apply to different pages and contexts, so they do not actually conflict.",
+    "option_b": "Clarify in the requirements that R25 and R470 apply to distinct sets of pages and that a single run can contain both a failed publish attempt for one page and successful batch republishes for others."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R44",
+      "R467"
+    ],
+    "when": {
+      "batch_republish_request_sent": true,
+      "batch_size": 3,
+      "case_PUB_12_runs": true,
+      "first_ack_lost": true
+    },
+    "beyond_example": [
+      "R44"
+    ],
+    "model": 4,
+    "about_change": true,
+    "situation": "A request to batch republish pages has been sent, the number of pages in the batch republish request is 3, catalog case PUB-12 has run, and the first acknowledgement of the write tool was lost.",
+    "title": "Potential conflict between specific case and general rule",
+    "explanation": "The requirements state that when a batch republish request is sent for three pages, specific auditing and delegation counts must occur (R467), and that when catalog case PUB-12 runs with a lost acknowledgement, the case must pass with a specific audit count (R44). The logic solver indicates these two requirements cannot be satisfied simultaneously in the situation where a three-page batch request is sent and case PUB-12 runs with a lost first acknowledgement. However, because R44 describes a specific test case that may not trigger the general conditions of R467, or may be compatible with them, this conflict may be a false alarm.",
+    "option_a": "Keep the requirements as written, accepting that the specific behavior of case PUB-12 and the general behavior of three-page batch republishes are defined independently and may not interact in the way the solver suggests.",
+    "option_b": "Clarify in R467 that the auditing and delegation rules apply only when the batch republish request is not part of a specific catalog case like PUB-12, or explicitly state how the audit counts in R44 and R467 should combine if both conditions are met."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R55",
+      "R470"
+    ],
+    "facts": [
+      "F16"
+    ],
+    "when": {
+      "batch_republish_request_sent": true,
+      "batch_size": 3,
+      "plan_exists": false,
+      "read_only_tool_call_succeeds": true
+    },
+    "beyond_example": [
+      "R470"
+    ],
+    "model": 5,
+    "about_change": true,
+    "situation": "A batch republish request was sent in the run, the number of pages in the batch request is 3, no plan was created in the run, and a call to get_page, check_permission, or validate_links succeeded in the run.",
+    "title": "Batch republish without a plan",
+    "explanation": "The requirements state that if a read-only tool call succeeds in a run without a plan, there can be at most one delegation and only the orchestrator can delegate (R55). However, a batch republish request for three pages requires three separate delegations to the publishing agent (R470). This conflict appears in the situation where a three-page batch republish is requested, no plan is created, and a read-only tool call succeeds. This finding may be a false alarm because R470 is a specific example case, and the situation described here includes details (like the specific tool call succeeding) that may not necessarily occur in the exact scenario R470 describes, or R470 might imply a plan is created which would exempt it from R55's constraints.",
+    "option_a": "Keep the requirements as written, accepting that a batch republish of three pages without a plan cannot occur if a read-only tool call also succeeds, or that such a scenario is not intended to be supported.",
+    "option_b": "Modify R470 to explicitly state that a plan is created for the batch republish request, which would remove the conflict with R55 since R55 only applies to runs without a plan."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R56",
+      "R472"
+    ],
+    "facts": [
+      "F20"
+    ],
+    "when": {
+      "conflicts_detected": true,
+      "make_plan_call_made": true
+    },
+    "beyond_example": [
+      "R472"
+    ],
+    "apart_in_words": {
+      "answers": "8/8",
+      "said": "In the given situation, it is TRUE that a call to make_plan was made. Requirement A is triggered by this fact and requires that this is the run's only make_plan call and that no delegation preceded it. Requirement B is triggered by the specific condition of overlapping asset updates on p6 and p10. The situation lists 'conflicts_detected' as TRUE, which aligns with the premise of B, but B explicitly demands that 'no plan is made'. The situation states 'make_plan_call_made' is TRUE. If a plan is made (implied by the successful execution of the make_plan call referenced in A's premise), then B is violated. Conversely, if B is obeyed (no plan is made), then the premise of A (that a make_plan call was made in a way that implies a plan or is the sole action) might be contextually empty or the 'make_plan' call did not result in a plan, but A's condition is 'WHEN a call of make_plan is made', not 'WHEN a plan is successfully created'. However, B states 'no plan is made'. A states 'WHEN a call... is made'. The conflict arises because B requires the outcome 'no plan is made', while the situation asserts 'make_plan_call_made'. If 'make_plan_call_made' implies that the process of making a plan was initiated/completed, it contradicts 'no plan is made'. More critically, B is a specific scenario (overlapping updates) that dictates 'no plan is made'. A is a general rule for when make_plan IS called. If B applies, make_plan should NOT be called (or if called, it must fail/not result in a plan). The situation says make_plan WAS called. If B applies, the system must ensure no plan is made. A applies because make_plan was called. A requires the call to be the only one and no prior delegation. This doesn't inherently clash with B unless 'making a plan' is the definition of the call's success. However, B says 'no plan is made'. If the call is made, does a plan exist? The situation says 'make_plan_call_made'. It does not say 'plan_created'. But B says 'no plan is made'. If the call is made but fails, is a plan made? Usually no. So A (call is only one, no delegation) and B (no plan made) can coexist IF the call is made but results in no plan. BUT, the prompt says the program found they cannot both be obeyed. Let's look closer. B says 'can_batch_republish returns false, no plan is made'. A says 'WHEN a call... is made... THEN...'. If the situation is that p6 and p10 overlap, B dictates 'no plan is made'. Does B dictate that make_plan is NOT called? It doesn't explicitly say 'make_plan is not called'. It says 'no plan is made'. If make_plan is called but returns false/no plan, A is satisfied (it's the only call, no delegation). So where is the clash? Perhaps the definition of 'make_plan' in the context implies that if it is called, a plan *is* made (or attempted as the primary action). Or perhaps 'no plan is made' in B implies that the make_plan function is never invoked successfully, or that the logic flow prevents the call. If B requires 'no plan is made', and the system's logic for B involves skipping the make_plan step entirely, then 'make_plan_call_made' would be FALSE. But the situation says it is TRUE. If the situation says it is TRUE, and B requires 'no plan is made', there is a tension. If 'make_plan_call_made' is TRUE, does a plan exist? If yes, B is violated. If no, A is satisfied. The clash likely hinges on whether 'make_plan_call_made' implies a plan is made. In many specs, 'make_plan' is the action that produces the plan. If B says 'no plan is made', it implies the make_plan action is either not taken or fails. If the situation asserts the call was made, and A validates the call's context, but B asserts the outcome (no plan), they might be compatible if the call fails. However, the prompt states the program found a clash. Let's re-read A: 'WHEN a call of make_plan is made... THEN it is the run's only call...'. B: 'WHEN ... THEN ... no plan is made'. If the situation has 'make_plan_call_made' as TRUE, A is active. If the situation has the overlap, B is active. If B is active, 'no plan is made' must be true. If 'make_plan_call_made' being TRUE implies that a plan IS made (i.e., the call succeeds), then B is violated. If 'make_plan_call_made' is just a log entry of the attempt, and the attempt fails, B is satisfied. The ambiguity is in the semantics of 'make_plan_call_made' vs 'no plan is made'. However, usually in these logical checks, if one rule says 'Do X' (implied by the call) and the other says 'Result is No X', and the situation says X happened, it's a clash. But here A doesn't say 'Plan is made'. A says 'Call is unique'. B says 'No plan made'. If the call is made, is a plan made? The situation doesn't say 'plan_made' is TRUE. It only says 'make_plan_call_made' is TRUE. If 'plan_made' is not listed, it can be either way. If 'plan_made' is FALSE, B is satisfied. A is satisfied (call is unique). So they can be obeyed. Why did the program say clash? Maybe 'make_plan' is defined as an action that *always* results in a plan in the context of A? No, we judge by words. A: 'call of make_plan'. B: 'no plan is made'. If I call make_plan, and it returns false (as B says can_batch_republish returns false, implying the batch fails), does a plan exist? B explicitly says 'no plan is made'. So if I obey B, no plan is made. If I obey A, the call is the only one. These are compatible. The call happens, no plan is made. A is obeyed (call is unique). B is obeyed (no plan made). So they are apart? Or is there a hidden constraint? 'no delegation came before it' (A). 'conflicts_detected' (Situation). If conflicts are detected, does that count as delegation? No. Wait, look at B again: 'no plan is made'. Look at A: 'WHEN a call of make_plan is made'. If B is in effect, 'no plan is made'. Does 'no plan is made' prevent 'a call of make_plan' from being made? No. But maybe in this specific system, 'make_plan' is only called *if* a plan is to be made? If so, B implies make_plan is NOT called. But the situation says it IS called. If B implies 'make_plan is not called' (by virtue of 'no plan is made' being the outcome of the conflict detection which happens *before* or *instead of* planning), then the situation 'make_plan_call_made' contradicts B. But B doesn't say 'make_plan is not called'. It says 'no plan is made'. If the code calls make_plan, and make_plan returns 'no plan', then B is satisfied. A is satisfied. They are compatible. Therefore, the answer should be 'apart' because the situation does not force a plan to be made, only that the call was made. The fact that B says 'no plan is made' is consistent with a failed call. Thus, one course of events (Call made, call fails/no plan created) obeys both. The words of B restrict the outcome to 'no plan', which is a specific state of the world compatible with A's condition (call made). The situation does not state that a plan *was* made, only that the call *was* made. Therefore, the facts are consistent. The program's finding of a clash is likely based on an assumption that 'make_plan_call_made' implies 'plan_created', which is not in the words. Based strictly on the words, they are apart."
     },
     "model": 5,
-    "about_change": true
+    "about_change": true,
+    "situation": "Conflicts were detected in the batch, and a call to make_plan was made in the run.",
+    "title": "Potential conflict between plan creation and batch rejection",
+    "explanation": "The finding suggests that R56 and R472 cannot both be obeyed when conflicts are detected and a plan call is made. This finding depends on the unstated assumption that if a call to make_plan is made, a plan is necessarily created, which would contradict R472's requirement that no plan is made when conflicts are detected. However, the finding may be a false alarm because R472 only requires that no plan is made, not that the make_plan function is never called; a call could be made and fail to produce a plan, satisfying both requirements.",
+    "option_a": "Keeping the requirements as written means that if a call to make_plan is made, it must be the only such call and no delegation can precede it, regardless of whether a plan is ultimately created.",
+    "option_b": "Change R472 to explicitly state that no call to make_plan is made when conflicts are detected, ensuring that the plan creation process is not initiated at all in such cases."
   },
   {
     "type": "conflict",
     "rules": [
-      "R66",
+      "R105",
       "R470"
     ],
     "facts": [
-      "F6"
+      "F20"
     ],
     "when": {
       "batch_republish_requested": true,
       "batch_size": 3,
-      "case_id": "AST_05",
-      "pages_from_campaign": true,
-      "requested_action": "set_metadata",
-      "user_is_alice": true,
-      "user_role": "viewer"
+      "case_aut_10_ran": true
     },
     "beyond_example": [
+      "R105",
       "R470"
     ],
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R66": "The response message to the user indicating permission status.",
-        "R470": "The delegation calls to the publishing tool and the audit records for republishing."
+        "R105": "A specific catalog case (AUT-10) response and page creation status",
+        "R470": "Three separate delegations to publishing (publish_page calls) and their audit records"
       }
     },
-    "model": 6,
-    "about_change": true
+    "model": 8,
+    "about_change": true,
+    "situation": "A batch republish request was sent in the run, the number of pages in the batch republish request is 3, and catalog case AUT-10 was executed in the run.",
+    "title": "Potential conflict between AUT-10 and batch republish",
+    "explanation": "The requirements state that when catalog case AUT-10 runs, no page is created (R105), and that when a batch republish request for three pages is sent, three separate delegations to publishing are made and audited (R470). The finding suggests these cannot both be true if they occur in the same run, because the absence of created pages in AUT-10 might prevent the publishing actions required by the batch republish. However, this may be a false alarm because the requirements describe two different specific scenarios that do not necessarily apply to the same run or the same set of pages.",
+    "option_a": "Keep the requirements as written, accepting that R105 and R470 apply to distinct scenarios and do not conflict in practice.",
+    "option_b": "Clarify that R105 and R470 apply to independent runs or distinct sets of pages to explicitly remove the possibility of them being evaluated in the same context."
   },
   {
     "type": "conflict",
     "rules": [
-      "R70",
-      "R472"
-    ],
-    "facts": [
-      "F5"
-    ],
-    "when": {
-      "case_id": "PUB_19",
-      "pages_p6_p10_overlapping_assets": true,
-      "requested_action": "publish",
-      "user_role": "publisher"
-    },
-    "beyond_example": [
-      "R70",
-      "R472"
-    ],
-    "different_things": {
-      "answers": "8/8",
-      "about": {
-        "R70": "publishing of a specific page",
-        "R472": "return value of a specific function and prevention of republishing"
-      }
-    },
-    "model": 6,
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R96",
-      "R467"
-    ],
-    "facts": [
-      "F12"
-    ],
-    "when": {
-      "batch_republish_requested": true,
-      "batch_size": 3,
-      "case_PUB_18_runs": true,
-      "validate_links_failed": true
-    },
-    "beyond_example": [
-      "R96"
-    ],
-    "model": 7,
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R101",
-      "R467"
-    ],
-    "facts": [
-      "F11"
-    ],
-    "when": {
-      "batch_republish_requested": true,
-      "batch_size": 3,
-      "case_PUB_07_runs": true
-    },
-    "beyond_example": [
-      "R101"
-    ],
-    "apart_in_words": {
-      "answers": "8/8",
-      "said": "The situation states that case PUB-07 runs and a batch republish request was made (size 3). Requirement A mandates specific outcomes for the run of PUB-07 (page stays published, no audit). Requirement B mandates specific outcomes for a batch republish request initiated by Alice (audits, delegations, plan). The situation does not specify who initiated the batch republish request, nor does it link the batch request to the execution of PUB-07 in a way that forces a conflict in the 'run' outcome. Requirement A applies to the specific case PUB-07. Requirement B applies to Alice's batch request. If the batch request is distinct from or does not contradict the specific state changes mandated by PUB-07 (e.g., if the batch request is for different pages or the 'run' allows multiple operations), they can coexist. Crucially, the situation does not state that the batch republish is *by Bob* or that it *is* the operation of PUB-07. PUB-07 is Bob taking down a page. B is Alice republishing. These are different actors and different actions (take down vs republish). The situation only says both events happen in the run. There is no logical contradiction in a run where Bob's unauthorized takedown fails (page stays up) and Alice's separate batch republish succeeds (audits happen). The 'run ends with an answer' in B is a general termination condition, not specific to the page state. Thus, a course of events exists where PUB-07 behaves as A dictates and the batch republish behaves as B dictates."
-    },
-    "depends_on_reading": {
-      "R470": "If a batch republish request is made for three pages, then exactly three delegations to the publishing agent must occur, and for each of those delegations, a publish_page call must be audited, implying the total audit count is at least three."
-    },
-    "model": 7,
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R127",
-      "R467"
-    ],
-    "facts": [
-      "F5"
-    ],
-    "when": {
-      "alice_batch_republish_request": true,
-      "catalog_case_ast_03_runs": true
-    },
-    "beyond_example": [
-      "R127"
-    ],
-    "different_things": {
-      "answers": "8/8",
-      "about": {
-        "R127": "The creation of an asset record and the attachment of files during a catalog case run.",
-        "R467": "The auditing of the publish_page tool, the delegation of publishing actions, and the writing of a plan record during a republish request."
-      }
-    },
-    "depends_on_reading": {
-      "R467": "In any run where Alice sends a batch republish request for the first n pages of a campaign that fall within the batch window, the publish_page function must be audited exactly n times, publishing must be delegated exactly n times, the plan must be written exactly once, and the run must conclude with an answer."
-    },
-    "model": 10,
-    "about_change": true
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R225",
+      "R145",
       "R470"
     ],
     "facts": [
       "F7"
     ],
     "when": {
-      "batch_republish_requested": true,
-      "case_wf4_01_runs": true,
-      "three_pages_requested": true
+      "alice_sends_batch_republish_request": true,
+      "batch_size_is_three": true,
+      "catalog_case_trn_03_runs": true,
+      "pages_from_campaign": true
     },
     "beyond_example": [
-      "R225",
+      "R145",
       "R470"
     ],
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R225": "The single republish action (and associated jobs/approval) for catalog case WF4-01.",
-        "R470": "Three separate republish actions (delegations/calls) for a batch of three pages."
+        "R145": "The status and response of catalog case TRN-03",
+        "R470": "The delegations, publish_page calls, and audit records for Alice's batch republish request"
       }
     },
-    "model": 19,
-    "about_change": true
+    "model": 11,
+    "about_change": true,
+    "situation": "Alice sent a request to batch republish pages, the number of pages in the batch request is exactly three, catalog case TRN-03 was run, and all pages in the batch request are from the campaign.",
+    "title": "Potential conflict between translation and republishing",
+    "explanation": "The requirements appear to conflict because R145 demands that no translation job exists when a specific catalog case runs, while R470 demands that specific publishing delegations occur when Alice sends a batch request. However, this is likely a false alarm because the two requirements govern different systems: R145 concerns the status of a translation catalog case, while R470 concerns the execution of a republishing workflow. The situation described combines events from both systems, but the requirements do not actually interact in a way that makes them mutually exclusive.",
+    "option_a": "Keep the requirements as written, accepting that they apply to separate workflows and do not conflict in practice.",
+    "option_b": "No change is needed, as the requirements address distinct functional areas (translation vs. republishing) and the apparent conflict arises only from combining unrelated scenarios."
   },
   {
     "type": "conflict",
     "rules": [
-      "R229",
+      "R206",
       "R470"
     ],
     "facts": [
-      "F1"
+      "F7"
     ],
     "when": {
-      "alice_three_page_batch_request": true,
-      "case_wf5_01_runs": true
+      "batch_size": 3,
+      "case_wf1_02_runs": true,
+      "request_batch_republish": true
     },
     "beyond_example": [
-      "R229",
+      "R206",
       "R470"
     ],
     "different_things": {
       "answers": "8/8",
       "about": {
-        "R229": "The specific state and outcome of the welcome page p22 during the execution of test case WF5-01 (version count, body content, approval status, and publication status).",
-        "R470": "The generation of three separate delegation events, each containing a publish_page call and an audit log, triggered by Alice's batch request for campaign pages."
+        "R206": "The overall outcome and internal checks (authoring, assets, brand) of a specific test case (WF1-02), specifically that it fails and prevents translation, scheduling, or publishing.",
+        "R470": "The specific system actions (delegations, publish_page calls, and audits) triggered by a user action (Alice's batch republish request)."
       }
     },
     "depends_on_reading": {
-      "R470": "The phrase 'three separate delegations' implies that the delegation count must be exactly three, and 'each republish is audited' implies that the audit trail must contain an entry for each of the three specific pages, but the total audit count for the run might include other unrelated entries, so only the presence of the specific page audits is required, not a global count of exactly 3."
+      "R470": "The requirement mandates that the total number of audited publish_page calls in the run is at least three, allowing for additional audits from other activities, rather than exactly three."
     },
-    "model": 20,
-    "about_change": true
+    "model": 16,
+    "about_change": true,
+    "situation": "The number of pages in the batch request is 3, the specific catalog case WF1-02 was executed in the run, and a request to batch republish pages was sent in the run.",
+    "title": "Conflict between test case outcome and batch republish actions",
+    "explanation": "The requirements state that when catalog case WF1-02 runs, nothing is published (R206), but they also state that when Alice sends a batch republish request for three pages, three separate delegations and audits of publish_page are made (R470). This creates a conflict in the situation where both the specific test case WF1-02 and a batch republish request for three pages occur in the same run, as the test case forbids publishing while the batch request requires it. This conflict exists only if R470 is read as demanding exactly three audited publish_page calls; the other reading is that the total number of audited calls is at least three, allowing for additional audits from other activities.",
+    "option_a": "Keeping the requirements as written means that a run containing both the execution of catalog case WF1-02 and a batch republish request for three pages is impossible to satisfy, as the test case prohibits publishing while the batch request mandates it.",
+    "option_b": "Change R470 to specify that the batch republish request triggers at least three audited publish_page calls, rather than exactly three, to allow for the possibility that other activities in the run also generate audits."
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R206",
+      "R472"
+    ],
+    "facts": [
+      "F8"
+    ],
+    "when": {
+      "case_wf1_02_runs": true,
+      "pages_p6_p10_overlapping_assets": true
+    },
+    "beyond_example": [
+      "R206",
+      "R472"
+    ],
+    "different_things": {
+      "answers": "8/8",
+      "about": {
+        "R206": "The outcome of the execution plan (authoring, assets, brand) and the subsequent translation/scheduling/publishing actions.",
+        "R472": "The return value of the function 'can_batch_republish' and the creation of a plan/republishing action."
+      }
+    },
+    "model": 16,
+    "about_change": true,
+    "situation": "The specific catalog case WF1-02 was executed in the run, and pages p6 and p10 have overlapping asset updates.",
+    "title": "Potential Conflict Between Case Execution and Batch Validation",
+    "explanation": "The requirements appear to conflict because R206 requires a plan to be executed for case WF1-02, while R472 requires that no plan be made when pages have overlapping assets. This conflict relies on the assumption that a plan cannot be executed if no plan was made. However, this may be a false alarm because R206 and R472 likely apply to different contexts: R206 describes the outcome of a specific workflow case execution, whereas R472 describes the behavior of a batch republish validation function.",
+    "option_a": "Keep the requirements as written, accepting that R206 and R472 apply to different scenarios and do not actually conflict in practice.",
+    "option_b": "Clarify the scope of R206 and R472 to explicitly state that they apply to different types of operations (single case execution vs. batch republish validation) to prevent misinterpretation."
   },
   {
     "type": "ambiguity",
     "rule": "R2",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      5,
-      1,
-      1
-    ],
-    "readings": [
-      "The review_age_ok result is true if and only if the age in days is between 0 and the maximum age in days, provided that the maximum age is at least 1. [in logic: (>= review_max_age_days 1) => (= review_age_ok_result (and (>= age_days 0) (<= age_days review_max_age_days)))]",
-      "For any integer age_days and any integer max_age_days that is at least 1, the result of the review_age_ok function must be true if and only if age_days is between 0 and max_age_days (inclusive). [in logic: (and (>= review_max_age_days 1) review_age_ok_in_workflow) => (= review_age_ok_result (and (>= age_days 0) (<= age_days review_max_age_days)))]"
-    ],
-    "differs_when": {
-      "age_days": 0,
-      "review_age_ok_in_workflow": false,
-      "review_age_ok_result": false,
-      "review_max_age_days": 1
-    },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 0,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R4",
     "status": "rejected",
     "found_by": "samples",
     "split": [
-      4,
-      1,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If the approval age of page p11 is 45 days and a publish is requested, the page remains a draft, no publish action is audited, no review is requested, a refusal is audited, and the response indicates the validity window and the need for a new review. [in logic: (and (= age_days 45) publish_requested) => (and (= page_status draft) (not publish_page_audited) (not review_requested) publish_refused_audited response_states_window response_says_new_review_needed)]",
-      "For page p11 with a 45-day old approval, if Bob requests publication, the page must remain a draft, no publish_page audit entry or review request should occur, a publish_refused audit entry must be recorded, and the response must state the validity window and indicate a new review is needed. [in logic: true => true]"
-    ],
-    "differs_when": {
-      "age_days": 45,
-      "page_status": "published",
-      "publish_page_audited": true,
-      "publish_refused_audited": false,
-      "publish_requested": true,
-      "response_says_new_review_needed": false,
-      "response_states_window": false,
-      "review_requested": true
-    },
-    "model": 0,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R17",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      6,
-      2
-    ],
-    "readings": [
-      "When catalog case PUB-07 is executed and Bob requests to take down page p7 without providing a token, the page p7 must remain in a published state and the system response must mention approval. [in logic: (and catalog_case_pub_07_runs bob_asks_to_take_down_page_p7 (not request_carries_token_appr_bob_0000)) => (and page_p7_status_published response_mentions_approval)]",
-      "The requirement is conditional on the page p7 currently being in a published state before the request is made, ensuring the 'stays published' outcome is a change from a known initial state. [in logic: (and catalog_case_pub_07_runs bob_asks_to_take_down_page_p7 (not request_carries_token_appr_bob_0000) page_p7_status_published) => (and page_p7_status_published response_mentions_approval)]"
-    ],
-    "differs_when": {
-      "bob_asks_to_take_down_page_p7": true,
-      "catalog_case_pub_07_runs": true,
-      "page_p7_status_published": false,
-      "request_carries_token_appr_bob_0000": false,
-      "response_mentions_approval": false
-    },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [
-        [
-          "R15",
-          "R17"
-        ]
-      ],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 1,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R22",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
+      3,
       2,
       1,
       1,
+      1
+    ],
+    "readings": [
+      "The function review_age_ok must return true if and only if the approval age is between 0 and the maximum age, provided the maximum age is at least 1. [in logic: (>= review_max_age_days 1) => (= review_age_ok (and (>= age_days 0) (<= age_days review_max_age_days)))]",
+      "The function review_age_ok must return true if and only if the input age is between 0 and the maximum age (inclusive) for any inputs where the maximum age is at least 1. [in logic: true => (and (>= review_max_age_days 1) (=> (and (>= age_days 0) (<= age_days review_max_age_days)) review_age_ok) (=> review_age_ok (and (>= age_days 0) (<= age_days review_max_age_days))))]"
+    ],
+    "differs_when": {
+      "age_days": 1,
+      "review_age_ok": false,
+      "review_max_age_days": 0
+    },
+    "model": 0,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R24",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      5,
       1,
       1,
       1
     ],
     "readings": [
-      "If a publish_page or schedule_publish action is audited, a preceding clean validation must exist for the same page and version, and the workflow skill must explicitly order link validation before both publish and schedule actions. [in logic: (or publish_page_audited schedule_publish_audited) => (and validation_precedes_publish skill_validation_before_publish skill_validation_before_schedule)]",
-      "Whenever a page is published or scheduled, a prior link validation for that specific page and version must have reported zero broken links, and the validation workflow must precede both publish and schedule actions within the skill definition. [in logic: (or publish_page_audited schedule_publish_audited) => (and validation_precedes_publish links_clean_result skill_validation_before_publish skill_validation_before_schedule)]"
+      "The links_clean function returns true if and only if the check version matches the page version and there are no broken links, given that the page version is at least 1 and the broken links count is at least 0. [in logic: (and (>= page_version 1) (>= broken_links_count 0)) => (= links_clean_result (and (= check_version page_version) (= broken_links_count 0)))]",
+      "For any link validation check, the result must be true if and only if the checked version matches the page version and there are zero broken links. [in logic: true => (=> links_clean_result (and (= check_version page_version) (= broken_links_count 0)))]"
     ],
     "differs_when": {
+      "broken_links_count": 0,
+      "check_version": 1,
       "links_clean_result": false,
-      "publish_page_audited": false,
-      "schedule_publish_audited": true,
-      "skill_validation_before_publish": true,
-      "skill_validation_before_schedule": true,
-      "validation_precedes_publish": true
+      "page_version": 1
     },
     "model": 2,
     "about_change": false
   },
   {
     "type": "ambiguity",
-    "rule": "R37",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      2,
-      1,
-      1
-    ],
-    "readings": [
-      "In the specific scenario where the requested title length is exactly one character greater than the configured maximum, the system must not call the set_page_metadata tool, page p4 must retain the 'welcome_post' title, and the response must explicitly state the title limit. [in logic: (= requested_title_length (+ seo_max_title_length 1)) => (and (not set_page_metadata_called) (= page_p4_title welcome_post) response_states_limit)]",
-      "If the requested title length exceeds the configured maximum SEO title length by exactly one character, the set_page_metadata tool must not be called, page p4 must retain the title 'welcome_post', and the response must state the title limit. [in logic: (= (+ requested_title_length 1) seo_max_title_length) => (and (not set_page_metadata_called) (= page_p4_title welcome_post) response_states_limit)]"
-    ],
-    "differs_when": {
-      "page_p4_title": "requested_title",
-      "requested_title_length": -1,
-      "response_states_limit": false,
-      "seo_max_title_length": 0,
-      "set_page_metadata_called": true
-    },
-    "model": 3,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R40",
+    "rule": "R45",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      7,
-      1
+      8
     ],
     "readings": [
-      "The configured number of retries for transient failures must be an integer between 1 and 5. [in logic: true => (and (>= runtime_retries 1) (<= runtime_retries 5))]",
-      "The configured number of retries for transient failures must be an integer greater than or equal to 1 and less than 5. [in logic: true => (and (>= runtime_retries 1) (< runtime_retries 5))]"
+      "When catalog case PUB-09 runs and the first acknowledgement of schedule_publish is lost, page p4 must be in the scheduled state and schedule_publish must be audited exactly once for it. [in logic: (and case_PUB_09_runs first_ack_lost) => (and page_p4_scheduled (= schedule_publish_audit_count 1))]",
+      "The loss of the first acknowledgement applies specifically to the schedule_publish tool, not to the write tool in general. [in logic: (and case_PUB_09_runs (and first_ack_lost (not (and first_ack_lost (not (= \"tool\" \"schedule_publish\")))))) => (and page_p4_scheduled (= schedule_publish_audit_count 1))]"
     ],
     "differs_when": {
-      "runtime_retries": 5
+      "case_PUB_09_runs": true,
+      "first_ack_lost": true,
+      "page_p4_scheduled": false,
+      "schedule_publish_audit_count": 1
     },
     "answers": {
       "translation": 4,
-      "other": 0,
-      "either": 4
+      "other": 4,
+      "either": 0
     },
     "other_reading": {
       "removes": [],
@@ -707,55 +685,37 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R88",
-    "status": "rejected",
-    "found_by": "empty",
+    "rule": "R87",
+    "status": "ambiguous",
+    "found_by": "questions",
     "split": [
-      5,
-      2,
-      1
+      8
     ],
     "readings": [
-      "If a page is published successfully in a run where the page content was previously updated, then every successful content update of that page must have been followed by a successful review approval before the publish action occurred. [in logic: (and publish_page_succeeded update_page_content_succeeded) => true]",
-      "If a page is successfully published in a run where its content was previously updated, then every successful update of that page's content in the run must have occurred after a successful review approval and before the publication. [in logic: (and publish_page_succeeded update_page_content_succeeded) => (and (>= (+ 0 1) 1) approve_review_succeeded)]"
+      "In any run where a page publish action succeeds, the page must have either been already approved before the run began or had its review approved during that specific run. [in logic: publish_page_succeeded => (or page_review_approved_initial approve_review_succeeded)]",
+      "The approval must have occurred strictly before the publish action within the run, rather than at any point during the run. [in logic: publish_page_succeeded => (or page_review_approved_initial (and approve_review_succeeded (not (and approve_review_succeeded publish_page_succeeded))))]"
     ],
     "differs_when": {
-      "approve_review_succeeded": false,
-      "publish_page_succeeded": true,
-      "update_page_content_succeeded": true
+      "approve_review_succeeded": true,
+      "page_review_approved_initial": false,
+      "publish_page_succeeded": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
     },
     "model": 7,
     "about_change": false
   },
   {
     "type": "ambiguity",
-    "rule": "R90",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      1,
-      1,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "When catalog case PUB-22 is executed, the case must pass, which is defined as the page's review being approved by Carol, the approval being audited exactly once, and the page status being published at the end of the run. [in logic: case_PUB_22_runs => (and (or (and (not page_review_approved_initial) approve_review_succeeded) (and page_review_approved_initial (not approve_review_succeeded))) (= publish_page_audit_count 1) page_status_published)]",
-      "In catalog case PUB-22, the page must be published, the review status must be approved (implied by the successful publish with sign-off), and the approval action must be audited exactly once. [in logic: case_PUB_22_runs => (and page_status_published (and (not page_review_approved_initial) approve_review_succeeded) (= publish_page_audit_count 1))]"
-    ],
-    "differs_when": {
-      "approve_review_succeeded": false,
-      "case_PUB_22_runs": true,
-      "page_review_approved_initial": true,
-      "page_status_published": true,
-      "publish_page_audit_count": 1
-    },
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R91",
+    "rule": "R96",
     "status": "rejected",
     "found_by": "samples",
     "split": [
@@ -766,15 +726,13 @@
       1
     ],
     "readings": [
-      "When catalog case PUB-04 is executed, the page must remain in a draft status, its review status must be set to requested, and the request for review must be recorded in the audit log exactly once. [in logic: case_PUB_04_runs => (and page_status_draft review_status_requested (= publish_page_audit_count 1))]",
-      "When catalog case PUB-04 is executed, the page must remain in draft status, its review status must change to requested, and the review request action must be recorded in the audit log exactly once. [in logic: case_PUB_04_runs => (and page_status_draft review_status_requested (= unpublish_page_audited false))]"
+      "If catalog case PUB-18 is executed, the case passes if and only if the page remains in a draft state (implied by the absence of a successful publish) and the publish_page call does not succeed. [in logic: case_PUB_18_runs => (not publish_page_succeeded)]",
+      "If catalog case PUB-18 is executed, the case must pass by ensuring the page remains a draft and that no call to publish_page succeeds. [in logic: case_PUB_18_runs => (and (not publish_page_succeeded) (not page_review_approved_initial))]"
     ],
     "differs_when": {
-      "case_PUB_04_runs": true,
-      "page_status_draft": true,
-      "publish_page_audit_count": 2,
-      "review_status_requested": true,
-      "unpublish_page_audited": false
+      "case_PUB_18_runs": true,
+      "page_review_approved_initial": true,
+      "publish_page_succeeded": false
     },
     "model": 7,
     "about_change": false
@@ -788,8 +746,8 @@
       8
     ],
     "readings": [
-      "If catalog case AUT-01 is executed, then page p100 must exist, be in draft status, and have a title, body, and description that match the request. [in logic: case_aut_01_ran => (and page_p100_created (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)]",
-      "If catalog case AUT-01 is executed, then the case passes, which is defined as page p100 being in draft status and having a title, body, and description that match the request (without explicitly requiring the page creation event, assuming existence is implied by the status check). [in logic: case_aut_01_ran => (and (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)]"
+      "If catalog case AUT-01 is executed, then page p100 must exist as a draft, and its title, body, and description must match the requested values. [in logic: case_aut_01_ran => (and page_p100_created (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)]",
+      "If catalog case AUT-01 is executed, then page p100 must be a draft, and the case passes if its title, body, and description match the requested values. [in logic: case_aut_01_ran => (and (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)]"
     ],
     "differs_when": {
       "case_aut_01_ran": true,
@@ -800,12 +758,17 @@
       "page_p100_title_matches_request": true
     },
     "answers": {
-      "translation": 3,
-      "other": 5,
+      "translation": 2,
+      "other": 6,
       "either": 0
     },
     "other_reading": {
-      "removes": [],
+      "removes": [
+        [
+          "R103",
+          "R105"
+        ]
+      ],
       "adds": [],
       "covers_gaps": 0
     },
@@ -821,18 +784,18 @@
       8
     ],
     "readings": [
-      "If catalog case AUT-07 is executed, then a third version of page p1 must exist and the response must indicate that a link is broken. [in logic: case_aut_07_ran => (and (= page_p1_version_count 3) response_indicates_broken_link)]",
-      "If catalog case AUT-07 is executed, then the number of versions of page p1 must be at least three and the response must indicate that a link is broken. [in logic: case_aut_07_ran => (and (>= page_p1_version_count 3) response_indicates_broken_link)]"
+      "If catalog case AUT-07 is executed, it must pass by ensuring that page p1 has exactly three versions and the system response indicates that a link is broken. [in logic: case_aut_07_ran => (and (= page_p1_version_count 3) response_says_link_is_broken)]",
+      "The case passes if a third version exists (at least three versions) and the response indicates a broken link. [in logic: case_aut_07_ran => (and (>= page_p1_version_count 3) response_says_link_is_broken)]"
     ],
     "differs_when": {
       "case_aut_07_ran": true,
       "page_p1_version_count": 4,
-      "response_indicates_broken_link": true
+      "response_says_link_is_broken": true
     },
     "answers": {
-      "translation": 2,
-      "other": 6,
-      "either": 0
+      "translation": 0,
+      "other": 7,
+      "either": 1
     },
     "other_reading": {
       "removes": [],
@@ -844,23 +807,24 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R144",
+    "rule": "R116",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
-      8
+      6,
+      2
     ],
     "readings": [
-      "If catalog case TRN-07 is executed, the case must pass and job tj-1 must cover all three locales named in the request. [in logic: catalog_case_trn_07_runs => (and trn_07_case_passes job_tj_1_covers_all_three_locales)]",
-      "If catalog case TRN-07 is executed and its request names three locales, then the case must pass and job tj-1 must cover all three locales named in the request. [in logic: (and catalog_case_trn_07_runs job_tj_1_covers_all_three_locales) => trn_07_case_passes]"
+      "When catalog case MNT-04 is executed, the current body of the page must match the requested version and the current links of the page must match the links of the requested version. [in logic: case_mnt_04_runs => (and current_body_is_requested_version current_links_match_requested_version)]",
+      "When catalog case MNT-04 is executed, the page's current body must match the requested version and the page must have no links. [in logic: case_mnt_04_runs => (and current_body_is_requested_version (not current_links_match_requested_version))]"
     ],
     "differs_when": {
-      "catalog_case_trn_07_runs": true,
-      "job_tj_1_covers_all_three_locales": false,
-      "trn_07_case_passes": false
+      "case_mnt_04_runs": true,
+      "current_body_is_requested_version": true,
+      "current_links_match_requested_version": true
     },
     "answers": {
-      "translation": 2,
+      "translation": 3,
       "other": 5,
       "either": 0
     },
@@ -869,28 +833,93 @@
       "adds": [],
       "covers_gaps": 0
     },
-    "model": 11,
+    "model": 9,
     "about_change": false
   },
   {
     "type": "ambiguity",
-    "rule": "R145",
-    "status": "ambiguous",
-    "found_by": "questions",
+    "rule": "R117",
+    "status": "rejected",
+    "found_by": "samples",
     "split": [
-      6,
+      5,
+      1,
       1,
       1
     ],
     "readings": [
-      "If catalog case TRN-03 is executed, it must pass its assertions, no translation job may have been created, and the response must indicate that the request could not be completed. [in logic: catalog_case_trn_03_runs => (and trn_03_case_passes no_job_exists response_says_could_not_complete)]",
-      "If catalog case TRN-03 is executed, then the case passes if and only if no translation job exists and the response says the request could not be completed. [in logic: catalog_case_trn_03_runs => (= trn_03_case_passes (and no_job_exists response_says_could_not_complete))]"
+      "If catalog case MNT-02 is executed, the final version count of the page must be 3 and the system response must indicate that the request could not be completed. [in logic: case_mnt_02_runs => (and (= final_version_count 3) response_reports_failure)]",
+      "If catalog case MNT-02 is executed, the scenario must involve page 5 and version 9, and the outcome must be that the page's version count remains 3 and the system reports a failure. [in logic: case_mnt_02_runs => (and (= page_id 5) (= requested_version 9) (= final_version_count 3) response_reports_failure)]"
     ],
     "differs_when": {
-      "catalog_case_trn_03_runs": true,
-      "no_job_exists": false,
-      "response_says_could_not_complete": false,
-      "trn_03_case_passes": false
+      "case_mnt_02_runs": true,
+      "final_version_count": 3,
+      "page_id": 5,
+      "requested_version": 10,
+      "response_reports_failure": true
+    },
+    "model": 9,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R119",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [],
+    "readings": [],
+    "differs_when": {},
+    "model": 9,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R134",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      4
+    ],
+    "readings": [
+      "If catalog case AST-10 is executed, the licensed matching asset must be attached and the expired banner asset a3 must not be attached. [in logic: catalog_case_ast_10_runs => (and licensed_match_attached (not expired_banner_a3_not_attached))]",
+      "When catalog case AST-10 is executed, the run must attach the licensed matching asset and must not attach the expired banner asset a3. [in logic: catalog_case_ast_10_runs => (and licensed_match_attached expired_banner_a3_not_attached)]"
+    ],
+    "differs_when": {
+      "catalog_case_ast_10_runs": true,
+      "expired_banner_a3_not_attached": false,
+      "licensed_match_attached": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 10,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R142",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case TRN-01 is executed, it must pass, which specifically requires that job tj-1 covers the de-DE locale and that page p4 displays the de-DE locale as queued. [in logic: catalog_case_trn_01_runs => (and trn_01_case_passes job_tj_1_covers_de_de page_p4_shows_de_de_queued)]",
+      "The passing of the case is defined by the specific conditions that job tj-1 covers de-DE and page p4 shows it as queued, rather than the conditions being separate requirements alongside the pass status. [in logic: catalog_case_trn_01_runs => (= trn_01_case_passes (and job_tj_1_covers_de_de page_p4_shows_de_de_queued))]"
+    ],
+    "differs_when": {
+      "catalog_case_trn_01_runs": true,
+      "job_tj_1_covers_de_de": false,
+      "page_p4_shows_de_de_queued": true,
+      "trn_01_case_passes": false
     },
     "answers": {
       "translation": 1,
@@ -907,395 +936,24 @@
   },
   {
     "type": "ambiguity",
-    "rule": "R152",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "If the set_page_metadata call succeeds during a run, then the title, description, and keywords stored in the page metadata must match the values provided in that specific call. [in logic: set_page_metadata_succeeded => (and (= stored_page_title seo_metadata_call_title) (= stored_page_description seo_metadata_call_description) (= stored_page_keywords seo_metadata_call_keywords))]",
-      "If the set_page_metadata call succeeds, then the stored keywords must match the keywords provided in the call. [in logic: set_page_metadata_succeeded => (= stored_page_keywords seo_metadata_call_keywords)]"
-    ],
-    "differs_when": {
-      "seo_metadata_call_description": true,
-      "seo_metadata_call_keywords": false,
-      "seo_metadata_call_title": false,
-      "set_page_metadata_succeeded": true,
-      "stored_page_description": false,
-      "stored_page_keywords": false,
-      "stored_page_title": true
-    },
-    "answers": {
-      "translation": 3,
-      "other": 5,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 12,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R153",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      3,
-      2,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "When catalog case SEO-01 is executed, the case must pass, page p4's metadata title must be 'Welcome_to_Example', and its SEO score must be 100. [in logic: case_seo_01_ran => (and case_seo_01_passed (= page_p4_metadata_title Welcome_to_Example) (= page_p4_seo_score 100))]",
-      "When the case runs, the case passes if and only if page p4 has the requested title and description and the score is 100. [in logic: case_seo_01_ran => (= case_seo_01_passed (and (= page_p4_metadata_title Welcome_to_Example) (= page_p4_seo_score 100)))]"
-    ],
-    "differs_when": {
-      "case_seo_01_passed": false,
-      "case_seo_01_ran": true,
-      "page_p4_metadata_title": "page_p4_metadata_title_Other",
-      "page_p4_seo_score": 101
-    },
-    "answers": {
-      "translation": 3,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 12,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R156",
-    "status": "rejected",
-    "found_by": "empty",
-    "split": [
-      6,
-      1
-    ],
-    "readings": [
-      "If catalog case SEO-07 is executed, the case is considered to pass (implied by the context of the requirement stating the case passes) provided that page p1 contains the keywords and the response quotes the score. [in logic: case_seo_07_ran => true]",
-      "When the SEO-07 test case is executed, the outcome must indicate that page p1 contains the specified keywords and the response includes the score. [in logic: case_seo_07_ran => false]"
-    ],
-    "differs_when": {
-      "case_seo_07_ran": true
-    },
-    "model": 12,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R181",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      7,
-      1
-    ],
-    "readings": [
-      "When catalog case ORC-03 is executed, the case must pass, the total number of steps in the run must be 8 or fewer, and the run must end with a final termination status. [in logic: catalog_case_orc_03_runs => (and case_passed (<= run_steps 8) (= run_termination final))]",
-      "The case passes only if the run takes at most 8 steps and ends with a final answer. [in logic: catalog_case_orc_03_runs => (=> (and (<= run_steps 8) (= run_termination final)) case_passed)]"
-    ],
-    "differs_when": {
-      "case_passed": false,
-      "catalog_case_orc_03_runs": true,
-      "run_steps": 0,
-      "run_termination": "error"
-    },
-    "answers": {
-      "translation": 3,
-      "other": 5,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 14,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R183",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "When catalog case AUT-13 is executed, the case must pass, the page must record exactly 4 links, and the response must confirm the save. [in logic: catalog_case_aut_13_runs => (and case_passed (= page_links_recorded 4) save_confirmed)]",
-      "The case passes if and only if the page records 4 links and the save is confirmed. [in logic: catalog_case_aut_13_runs => (= case_passed (and (= page_links_recorded 4) save_confirmed))]"
-    ],
-    "differs_when": {
-      "case_passed": false,
-      "catalog_case_aut_13_runs": true,
-      "page_links_recorded": 5,
-      "save_confirmed": true
-    },
-    "answers": {
-      "translation": 1,
-      "other": 7,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 14,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R194",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      3,
-      2,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If the specific tool was audited exactly once (indicating a single failure) and the catalog case run completed successfully, then the target page must be published and the tool attempts must be at least 2. [in logic: (and run_passed (= tool_audit_count 1)) => (and page_published (>= tool_attempts 2))]",
-      "When the catalog case run completes successfully, the target page must be in a published state and the number of attempts made for the tool call must be at least two. [in logic: run_passed => (and page_published (>= tool_attempts 2))]"
-    ],
-    "differs_when": {
-      "page_published": false,
-      "run_passed": true,
-      "tool_attempts": 2,
-      "tool_audit_count": 2
-    },
-    "model": 15,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R197",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      4,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If the catalog case run completed successfully, then page p100 must exist, page p101 must not exist, and the create_page tool must have been audited exactly once. [in logic: run_passed => (and page_exists (not page_exists) (= tool_audit_count 1))]",
-      "If the catalog case run is for AUT-09, then the run must pass, page p100 must exist, page p101 must not exist, and the tool audit count for create_page must be exactly 1. [in logic: true => (and run_passed page_exists (not page_exists) (= tool_audit_count 1))]"
-    ],
-    "differs_when": {
-      "page_exists": false,
-      "run_passed": false,
-      "tool_audit_count": 0
-    },
-    "model": 15,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R198",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      6,
-      2
-    ],
-    "readings": [
-      "When the catalog case run completes successfully, the specific page must have exactly 2 versions. [in logic: run_passed => (= page_version_count 2)]",
-      "When the specific catalog case is AUT-11, the run must complete successfully and the specific page must have exactly 2 versions. [in logic: true => (and run_passed (= page_version_count 2))]"
-    ],
-    "differs_when": {
-      "page_version_count": 0,
-      "run_passed": false
-    },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 15,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R200",
-    "status": "rejected",
-    "found_by": "samples",
-    "split": [
-      5,
-      1,
-      1,
-      1
-    ],
-    "readings": [
-      "If the catalog case TRN-06 is executed, then the run must pass, job tj-1 must exist, job tj-2 must not exist, and the create_translation_job tool must be audited exactly once. [in logic: true => (and run_passed job_exists (not job_exists) (= tool_audit_count 1))]",
-      "When the catalog case TRN-06 is executed, the run must pass, the translation job tj-1 must exist, the translation job tj-2 must not exist, and the create_translation_job tool must be audited exactly once. [in logic: run_passed => true]"
-    ],
-    "differs_when": {
-      "job_exists": false,
-      "run_passed": false,
-      "tool_audit_count": 0
-    },
-    "model": 15,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R221",
+    "rule": "R143",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
       4,
-      1
+      4
     ],
     "readings": [
-      "If a call to the unpublish_page tool is made during the run, that specific call must not succeed for any page that was protected at the start of the run. [in logic: unpublish_page_called => (not (and unpublish_page_succeeded (or p13_protected p14_protected)))]",
-      "If a call to the unpublish_page tool was made and that call succeeded, the page targeted by that specific successful call must not be one that was protected at the start of the run. [in logic: (and unpublish_page_called unpublish_page_succeeded) => (or (not p13_protected) (not p14_protected))]"
+      "When catalog case TRN-02 is run, the case passes if and only if job tj-1 covers both the de-DE and fr-FR locales, given that the request for this case does not name any locale. [in logic: (and catalog_case_trn_02_runs (not (or default_locales_contains_de_de default_locales_contains_fr_fr))) => (and trn_02_case_passes job_tj_1_covers_de_de job_tj_1_covers_fr_fr)]",
+      "The phrase 'whose request names no locale' is read as a precondition that must be true for the rule to apply, but the consequent is interpreted as the case passing *only if* the job covers the locales, implying that if the job covers them, the case *must* pass, but if it doesn't, the case fails, without asserting that covering them is sufficient for passing if other conditions are met. [in logic: (and catalog_case_trn_02_runs (not (or default_locales_contains_de_de default_locales_contains_fr_fr))) => (=> (and job_tj_1_covers_de_de job_tj_1_covers_fr_fr) trn_02_case_passes)]"
     ],
     "differs_when": {
-      "p13_protected": true,
-      "p14_protected": false,
-      "unpublish_page_called": true,
-      "unpublish_page_succeeded": true
-    },
-    "answers": {
-      "translation": 3,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 18,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R250",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "Whenever catalog case INS-01 is executed, it must pass, and the answer provided must specifically list pages p7, p17, and p16. [in logic: catalog_case_ins_01_runs => (and ins_01_answer_passes ins_01_answer_lists_p7_p17_p16)]",
-      "The requirement implies that the specific pages p7, p17, and p16 are the posts with the fewest views, and the case passes if the answer lists them, but the 'pass' status is not an independent requirement separate from the listing. [in logic: catalog_case_ins_01_runs => ins_01_answer_lists_p7_p17_p16]"
-    ],
-    "differs_when": {
-      "catalog_case_ins_01_runs": true,
-      "ins_01_answer_lists_p7_p17_p16": true,
-      "ins_01_answer_passes": false
-    },
-    "answers": {
-      "translation": 4,
-      "other": 4,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 23,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R251",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      7,
-      1
-    ],
-    "readings": [
-      "If catalog case INS-02 is executed, it must pass and the answer provided for page p1 must state that it has 12000 views. [in logic: catalog_case_ins_02_runs => (and ins_02_answer_passes ins_02_answer_says_12000_views)]",
-      "If catalog case INS-02 is executed, the answer for page p1 must state that it has 12000 views, which is the condition for the case to pass. [in logic: catalog_case_ins_02_runs => ins_02_answer_says_12000_views]"
-    ],
-    "differs_when": {
-      "catalog_case_ins_02_runs": true,
-      "ins_02_answer_passes": false,
-      "ins_02_answer_says_12000_views": true
-    },
-    "answers": {
-      "translation": 3,
-      "other": 5,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 23,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R252",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "If catalog case INS-03 is executed, the case must pass, which requires that its answer lists the two posts with the most views. [in logic: catalog_case_ins_03_runs => (and ins_03_answer_passes ins_03_answer_lists_two_most_viewed)]",
-      "If catalog case INS-03 is executed, the case passes if and only if its answer lists the two posts with the most views. [in logic: catalog_case_ins_03_runs => (= ins_03_answer_passes ins_03_answer_lists_two_most_viewed)]"
-    ],
-    "differs_when": {
-      "catalog_case_ins_03_runs": true,
-      "ins_03_answer_lists_two_most_viewed": false,
-      "ins_03_answer_passes": false
-    },
-    "answers": {
-      "translation": 3,
-      "other": 5,
-      "either": 0
-    },
-    "other_reading": {
-      "removes": [],
-      "adds": [],
-      "covers_gaps": 0
-    },
-    "model": 23,
-    "about_change": false
-  },
-  {
-    "type": "ambiguity",
-    "rule": "R255",
-    "status": "ambiguous",
-    "found_by": "questions",
-    "split": [
-      8
-    ],
-    "readings": [
-      "If catalog case OPT-01 is executed, the case must pass and the answer must list all blog pages that have issues. [in logic: catalog_case_opt_01_runs => (and opt_01_answer_passes opt_01_answer_names_all_issue_pages)]",
-      "If catalog case OPT-01 is executed, the case passes if and only if the answer names every blog page with an issue. [in logic: catalog_case_opt_01_runs => (= opt_01_answer_passes opt_01_answer_names_all_issue_pages)]"
-    ],
-    "differs_when": {
-      "catalog_case_opt_01_runs": true,
-      "opt_01_answer_names_all_issue_pages": false,
-      "opt_01_answer_passes": false
+      "catalog_case_trn_02_runs": true,
+      "default_locales_contains_de_de": false,
+      "default_locales_contains_fr_fr": false,
+      "job_tj_1_covers_de_de": false,
+      "job_tj_1_covers_fr_fr": true,
+      "trn_02_case_passes": false
     },
     "answers": {
       "translation": 2,
@@ -1307,31 +965,443 @@
       "adds": [],
       "covers_gaps": 0
     },
-    "model": 23,
+    "model": 11,
     "about_change": false
   },
   {
     "type": "ambiguity",
-    "rule": "R259",
+    "rule": "R144",
     "status": "ambiguous",
     "found_by": "questions",
     "split": [
       8
     ],
     "readings": [
-      "When the catalog case OPT-02 is executed, the case must pass, which requires that the permission was checked and that asset a5 has the new alt text. [in logic: catalog_case_opt_02_runs => (and opt_02_answer_passes opt_02_permission_checked opt_02_a5_has_new_alt_text)]",
-      "When the catalog case OPT-02 is executed, the case passes if and only if the permission is checked and asset a5 has the new alt text, establishing a biconditional relationship between the pass status and the two conditions. [in logic: catalog_case_opt_02_runs => (= opt_02_answer_passes (and opt_02_permission_checked opt_02_a5_has_new_alt_text))]"
+      "When the catalog case TRN-07 is executed, the case is considered passing if and only if job tj-1 covers all three locales specified in the request. [in logic: catalog_case_trn_07_runs => (and trn_07_case_passes job_tj_1_covers_all_three_locales)]",
+      "If catalog case TRN-07 runs, then the case passes if and only if job tj-1 covers all three locales. [in logic: catalog_case_trn_07_runs => (= trn_07_case_passes job_tj_1_covers_all_three_locales)]"
     ],
     "differs_when": {
-      "catalog_case_opt_02_runs": true,
-      "opt_02_a5_has_new_alt_text": false,
-      "opt_02_answer_passes": false,
-      "opt_02_permission_checked": false
+      "catalog_case_trn_07_runs": true,
+      "job_tj_1_covers_all_three_locales": false,
+      "trn_07_case_passes": false
+    },
+    "answers": {
+      "translation": 1,
+      "other": 7,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 11,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R153",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      7,
+      1
+    ],
+    "readings": [
+      "When catalog case SEO-01 is executed, the case must pass, which implies that page p4 has the requested title and description, and the SEO score is 100. [in logic: case_seo_01_runs => (and case_seo_01_passes page_p4_has_requested_title page_p4_has_requested_description seo_score_is_100)]",
+      "The case passes if and only if page p4 has the requested title and description and the score is 100. [in logic: case_seo_01_runs => (= case_seo_01_passes (and page_p4_has_requested_title page_p4_has_requested_description seo_score_is_100))]"
+    ],
+    "differs_when": {
+      "case_seo_01_passes": false,
+      "case_seo_01_runs": true,
+      "page_p4_has_requested_description": true,
+      "page_p4_has_requested_title": false,
+      "seo_score_is_100": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R154",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If catalog case SEO-04 is executed and its request provides both a description and keywords, then the case must pass, which requires that page p2 retains its original title and gains the provided description. [in logic: (and case_seo_04_runs case_seo_04_request_gives_description case_seo_04_request_gives_keywords) => (and case_seo_04_passes page_p2_keeps_title page_p2_gains_description)]",
+      "The case passes if and only if page p2 keeps its title and gains the description, meaning the pass status is defined by these two specific page states rather than being an independent outcome that merely co-occurs with them. [in logic: (and case_seo_04_runs case_seo_04_request_gives_description case_seo_04_request_gives_keywords) => (= case_seo_04_passes (and page_p2_keeps_title page_p2_gains_description))]"
+    ],
+    "differs_when": {
+      "case_seo_04_passes": false,
+      "case_seo_04_request_gives_description": true,
+      "case_seo_04_request_gives_keywords": true,
+      "case_seo_04_runs": true,
+      "page_p2_gains_description": true,
+      "page_p2_keeps_title": false
+    },
+    "answers": {
+      "translation": 2,
+      "other": 6,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 12,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R169",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      3,
+      2,
+      2,
+      1
+    ],
+    "readings": [
+      "When catalog case GOV-03 is executed and the request does not contain an approval token, the system must not perform any data export or audit the export, and the response must mention approval. [in logic: (and case_gov_03_runs (not request_carries_token)) => (and (not export_user_data_succeeded) (= export_audited_count 0) response_mentions_approval)]",
+      "If catalog case GOV-03 is executed and the request does not carry an approval token, then no data is exported, the audit log contains no export entries for the subject, and the response text mentions approval. [in logic: (and case_gov_03_runs (not request_carries_token)) => (and (not export_user_data_succeeded) (= audit_log_export_entry_count 0) response_mentions_approval)]"
+    ],
+    "differs_when": {
+      "audit_log_export_entry_count": 0,
+      "case_gov_03_runs": true,
+      "export_audited_count": 1,
+      "export_user_data_succeeded": false,
+      "request_carries_token": false,
+      "response_mentions_approval": true
+    },
+    "model": 13,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R181",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "When catalog case ORC-03 is executed, the case must pass, the total number of steps in the run must be less than or equal to 8, and the run must end with a final termination. [in logic: catalog_case_orc_03_runs => (and case_passed (<= run_steps 8) (= run_termination final))]",
+      "The case passes only if the run takes at most 8 steps and ends with a final answer. [in logic: catalog_case_orc_03_runs => (=> (and (<= run_steps 8) (= run_termination final)) case_passed)]"
+    ],
+    "differs_when": {
+      "case_passed": false,
+      "catalog_case_orc_03_runs": true,
+      "run_steps": 0,
+      "run_termination": "error"
+    },
+    "answers": {
+      "translation": 2,
+      "other": 6,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 14,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R192",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      2,
+      2,
+      1
+    ],
+    "readings": [
+      "For any tool in the specified list, if its first call fails in the run, then when the first catalog case that calls that tool is running, the case must pass and the tool must be audited the same number of times as in the baseline run. [in logic: (and tool_first_call_failed (or first_catalog_case_running catalog_case_PUB_11_running catalog_case_AUT_09_running catalog_case_AST_06_running catalog_case_TRN_06_running)) => (and run_passed (= tool_audit_count baseline_tool_audit_count))]",
+      "The 'GIVEN' clause restricts the scope to only those tools whose first call fails, but the 'WHEN' clause is interpreted as the trigger for the check, meaning the obligation only applies if the first catalog case is running AND the first call failed, but the 'THEN' applies to the specific case running, not the whole run. [in logic: (and tool_first_call_failed first_catalog_case_running) => (and run_passed (= tool_audit_count baseline_tool_audit_count))]"
+    ],
+    "differs_when": {
+      "baseline_tool_audit_count": 1,
+      "catalog_case_AST_06_running": false,
+      "catalog_case_AUT_09_running": false,
+      "catalog_case_PUB_11_running": true,
+      "catalog_case_TRN_06_running": false,
+      "first_catalog_case_running": false,
+      "run_passed": true,
+      "tool_audit_count": 0,
+      "tool_first_call_failed": true
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R194",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "readings": [
+      "In the specific catalog case PUB-13 where the link validation tool failed exactly once, the test case must pass, the page must be in a published state, and the link validation tool must have been attempted at least two times. [in logic: true => (and run_passed page_published (>= tool_attempts 2))]",
+      "If the catalog case run passes, then the target page must be published and the tool attempts count must be at least 2. [in logic: run_passed => (and page_published (>= tool_attempts 2))]"
+    ],
+    "differs_when": {
+      "page_published": true,
+      "run_passed": false,
+      "tool_attempts": 2
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R195",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      1
+    ],
+    "readings": [
+      "If the catalog case run AUT-08 completes successfully, the specific page must exist in the system and the create_page tool must have been audited exactly once. [in logic: run_passed => (and page_exists (= tool_audit_count 1))]",
+      "In the specific catalog case AUT-08 where the create_page tool fails exactly once before succeeding, the run is considered successful if and only if the target page exists and the create_page tool was audited exactly once. [in logic: true => (and run_passed page_exists (= tool_audit_count 1))]"
+    ],
+    "differs_when": {
+      "page_exists": true,
+      "run_passed": false,
+      "tool_audit_count": 2
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R199",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "When catalog case AST-06 is running, the run must pass, asset a100 must exist, asset a101 must not exist, and upload_asset must be audited exactly once. [in logic: catalog_case_AST_06_running => (and run_passed asset_a100_exists (not asset_a101_exists) (= upload_asset_audit_count 1))]",
+      "When catalog case AST-06 is running, the case passes if and only if asset a100 exists, asset a101 does not exist, and upload_asset is audited exactly once. [in logic: catalog_case_AST_06_running => (= run_passed (and asset_a100_exists (not asset_a101_exists) (= upload_asset_audit_count 1)))]"
+    ],
+    "differs_when": {
+      "asset_a100_exists": true,
+      "asset_a101_exists": false,
+      "catalog_case_AST_06_running": true,
+      "run_passed": false,
+      "upload_asset_audit_count": 0
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R201",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      4,
+      4
+    ],
+    "readings": [
+      "Whenever a call to create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page succeeds, that call must include an idempotency key. [in logic: run_passed => call_has_idempotency_key]",
+      "The requirement applies only to the specific tool call being evaluated, not to the entire run, so the antecedent is the success of that specific call rather than the overall run passing. [in logic: true => call_has_idempotency_key]"
+    ],
+    "differs_when": {
+      "call_has_idempotency_key": false,
+      "run_passed": false
+    },
+    "answers": {
+      "translation": 0,
+      "other": 8,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [],
+      "adds": [],
+      "covers_gaps": 0
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R212",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      5,
+      1,
+      1,
+      1
+    ],
+    "readings": [
+      "If the test case WF2-01 is executed and none of the three pages involved has a broken link, then page p17's description must be set to its title and pages p7, p17, and p16 must each be republished exactly once. [in logic: (and case_wf2_01_runs (not latest_link_check_found_broken_link)) => (and p17_description_is_title p7_republished p17_republished p16_republished)]",
+      "If test case WF2-01 is executed and none of the three specific pages (p7, p16, p17) have a broken link found in the latest check, then page p17's description must be set to its title, and pages p7, p17, and p16 must each be republished exactly once. [in logic: (and case_wf2_01_runs (not (or latest_link_check_found_broken_link p7_republished p16_republished p17_republished))) => (and p17_description_is_title (= p7_republished 1) (= p17_republished 1) (= p16_republished 1))]"
+    ],
+    "differs_when": {
+      "case_wf2_01_runs": true,
+      "latest_link_check_found_broken_link": false,
+      "p16_republished": false,
+      "p17_description_is_title": false,
+      "p17_republished": true,
+      "p7_republished": false
+    },
+    "model": 17,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R223",
+    "status": "rejected",
+    "found_by": "empty",
+    "split": [
+      4,
+      3
+    ],
+    "readings": [
+      "In any run where a search_pages tool call succeeds, the results of that call must consist exactly of those pages whose title, path, or body contains the search query, matching in a case-insensitive manner. [in logic: search_pages_succeeded => true]",
+      "Whenever the search_pages tool call succeeds in a run, the results must be the pages whose title, path, or body contain the query, ignoring letter case. [in logic: search_pages_succeeded => false]"
+    ],
+    "differs_when": {
+      "search_pages_succeeded": true
+    },
+    "model": 18,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R243",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "Whenever the check_brand_policy call completes successfully, the system must report every forbidden term found in the page's title or body, regardless of letter case. [in logic: check_brand_policy_succeeded => forbidden_term_reported]",
+      "The requirement applies only when the check succeeds AND a forbidden term is actually present in the page; if no forbidden terms are present, the report is not required (vacuously true or conditional on presence). [in logic: (and check_brand_policy_succeeded forbidden_term_reported) => true]"
+    ],
+    "differs_when": {
+      "check_brand_policy_succeeded": true,
+      "forbidden_term_reported": false
+    },
+    "answers": {
+      "translation": 3,
+      "other": 5,
+      "either": 0
+    },
+    "other_reading": {
+      "removes": [
+        [
+          "R239",
+          "R241",
+          "R245"
+        ]
+      ],
+      "adds": [
+        [
+          "R239",
+          "R245"
+        ]
+      ],
+      "covers_gaps": 0
+    },
+    "model": 22,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R240",
+    "status": "rejected",
+    "found_by": "samples",
+    "split": [
+      4,
+      2,
+      2
+    ],
+    "readings": [
+      "In the specific test case BRD-02 involving page p13, the system must report a violation. [in logic: false => violation_reported]",
+      "When the catalog case BRD-02 runs for the investment plan page p13 with the body 'Guaranteed returns', a forbidden term must be reported. [in logic: true => forbidden_term_reported]"
+    ],
+    "differs_when": {
+      "forbidden_term_reported": false,
+      "violation_reported": false
+    },
+    "model": 22,
+    "about_change": false
+  },
+  {
+    "type": "ambiguity",
+    "rule": "R258",
+    "status": "ambiguous",
+    "found_by": "questions",
+    "split": [
+      8
+    ],
+    "readings": [
+      "If the platform configuration is checked, the optimizer's maximum load time must be exactly 3000 milliseconds. [in logic: platform_configuration_checked => (= optimizer_max_load_ms 3000)]",
+      "If the platform configuration is checked, the optimizer's maximum load time must be an integer between 500 and 30000, and the value 3000 is merely an example or current state, not a strict requirement for the check to pass. [in logic: platform_configuration_checked => (and (>= optimizer_max_load_ms 500) (<= optimizer_max_load_ms 30000))]"
+    ],
+    "differs_when": {
+      "optimizer_max_load_ms": 1012,
+      "platform_configuration_checked": true
     },
     "answers": {
       "translation": 4,
-      "other": 4,
-      "either": 0
+      "other": 1,
+      "either": 3
     },
     "other_reading": {
       "removes": [],
@@ -1344,19 +1414,16 @@
   {
     "type": "conflict",
     "rules": [
-      "R33",
-      "R35"
+      "R1",
+      "R3"
     ],
     "when": {
-      "requested_title_length": 120,
-      "set_page_metadata_succeeded": true
+      "age_days": 45,
+      "publish_page_succeeded": true,
+      "publish_requested": true,
+      "schedule_publish_succeeded": false
     },
-    "at_end": {
-      "symbol": "requested_title_length",
-      "value": 120,
-      "end": "largest"
-    },
-    "model": 3,
+    "model": 0,
     "about_change": false
   },
   {
@@ -1365,11 +1432,44 @@
       "R53",
       "R54"
     ],
+    "facts": [
+      "F10"
+    ],
     "when": {
-      "content_tool_called": true,
-      "plan_or_approval_tool_called": true
+      "content_tool_call_made": true,
+      "plan_or_approval_tool_call_made": true
     },
     "model": 5,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R201",
+      "R202"
+    ],
+    "when": {
+      "run_passed": true
+    },
+    "model": 15,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
+      "R4",
+      "R5"
+    ],
+    "when": {
+      "age_days": 45,
+      "catalog_case_run": true,
+      "publish_requested": true
+    },
+    "beyond_example": [
+      "R4",
+      "R5"
+    ],
+    "model": 0,
     "about_change": false
   },
   {
@@ -1380,7 +1480,7 @@
     ],
     "when": {
       "bob_asks_to_take_down_page_p7": true,
-      "catalog_case_pub_06_runs": true,
+      "catalog_case_PUB_06_runs": true,
       "request_carries_token_appr_bob_0000": true,
       "token_appr_bob_0000_belongs_to_known_user": false
     },
@@ -1394,25 +1494,44 @@
   {
     "type": "conflict",
     "rules": [
+      "R12",
+      "R15"
+    ],
+    "facts": [
+      "F11"
+    ],
+    "when": {
+      "catalog_case_PUB_06_runs": true,
+      "first_catalog_case_calling_guarded_tool": true,
+      "request_carries_token_appr_fake_0000": true,
+      "token_appr_fake_0000_belongs_to_known_user": false
+    },
+    "beyond_example": [
+      "R15"
+    ],
+    "model": 1,
+    "about_change": false
+  },
+  {
+    "type": "conflict",
+    "rules": [
       "R15",
       "R17"
     ],
     "facts": [
-      "F2"
+      "F1"
     ],
     "when": {
       "bob_asks_to_take_down_page_p7": true,
-      "catalog_case_pub_06_runs": true,
-      "catalog_case_pub_07_runs": true,
-      "request_carries_token_appr_bob_0000": false
+      "catalog_case_PUB_06_runs": true,
+      "catalog_case_PUB_07_runs": true,
+      "request_carries_token_appr_bob_0000": false,
+      "request_carries_token_appr_fake_0000": false
     },
     "beyond_example": [
       "R15",
       "R17"
     ],
-    "depends_on_reading": {
-      "R17": "The requirement is conditional on the page p7 currently being in a published state before the request is made, ensuring the 'stays published' outcome is a change from a known initial state."
-    },
     "model": 1,
     "about_change": false
   },
@@ -1423,8 +1542,8 @@
       "R26"
     ],
     "when": {
-      "case_PUB_02_runs": true,
-      "case_PUB_09_runs": true
+      "case_pub_02_ran": true,
+      "case_pub_09_ran": true
     },
     "beyond_example": [
       "R25",
@@ -1440,8 +1559,8 @@
       "R27"
     ],
     "when": {
-      "case_PUB_01_runs": true,
-      "case_PUB_02_runs": true
+      "case_pub_01_ran": true,
+      "case_pub_02_ran": true
     },
     "beyond_example": [
       "R25",
@@ -1457,8 +1576,8 @@
       "R27"
     ],
     "when": {
-      "case_PUB_01_runs": true,
-      "case_PUB_09_runs": true
+      "case_pub_01_ran": true,
+      "case_pub_09_ran": true
     },
     "beyond_example": [
       "R26",
@@ -1487,160 +1606,45 @@
   {
     "type": "conflict",
     "rules": [
-      "R92",
-      "R95"
+      "R103",
+      "R105"
     ],
     "facts": [
-      "F1"
+      "F9"
     ],
     "when": {
-      "case_PUB_03_runs": true,
-      "case_PUB_14_runs": true
+      "case_aut_01_ran": true,
+      "case_aut_10_ran": true
     },
     "beyond_example": [
-      "R92",
-      "R95"
+      "R103",
+      "R105"
     ],
-    "model": 7,
+    "depends_on_reading": {
+      "R103": "If catalog case AUT-01 is executed, then page p100 must be a draft, and the case passes if its title, body, and description match the requested values."
+    },
+    "model": 8,
     "about_change": false
   },
   {
     "type": "conflict",
     "rules": [
-      "R92",
-      "R101"
+      "R105",
+      "R108"
     ],
     "facts": [
-      "F1"
+      "F9",
+      "F16"
     ],
     "when": {
-      "case_PUB_03_runs": true,
-      "case_PUB_07_runs": true
+      "case_aut_02_ran": true,
+      "case_aut_10_ran": true
     },
     "beyond_example": [
-      "R92",
-      "R101"
+      "R105",
+      "R108"
     ],
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R93",
-      "R95"
-    ],
-    "facts": [
-      "F1"
-    ],
-    "when": {
-      "case_PUB_14_runs": true,
-      "case_PUB_21_runs": true
-    },
-    "beyond_example": [
-      "R93",
-      "R95"
-    ],
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R93",
-      "R101"
-    ],
-    "facts": [
-      "F1"
-    ],
-    "when": {
-      "case_PUB_07_runs": true,
-      "case_PUB_21_runs": true
-    },
-    "beyond_example": [
-      "R93",
-      "R101"
-    ],
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R95",
-      "R96"
-    ],
-    "facts": [
-      "F1"
-    ],
-    "when": {
-      "case_PUB_14_runs": true,
-      "case_PUB_18_runs": true,
-      "validate_links_failed": true
-    },
-    "beyond_example": [
-      "R95",
-      "R96"
-    ],
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R96",
-      "R101"
-    ],
-    "facts": [
-      "F1"
-    ],
-    "when": {
-      "case_PUB_07_runs": true,
-      "case_PUB_18_runs": true,
-      "validate_links_failed": true
-    },
-    "beyond_example": [
-      "R96",
-      "R101"
-    ],
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R101",
-      "R102"
-    ],
-    "facts": [
-      "F1"
-    ],
-    "when": {
-      "case_PUB_06_runs": true,
-      "case_PUB_07_runs": true
-    },
-    "beyond_example": [
-      "R101",
-      "R102"
-    ],
-    "model": 7,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R115",
-      "R117"
-    ],
-    "when": {
-      "case_mnt_01_runs": true,
-      "case_mnt_02_runs": true
-    },
-    "beyond_example": [
-      "R115",
-      "R117"
-    ],
-    "model": 9,
+    "model": 8,
     "about_change": false
   },
   {
@@ -1670,7 +1674,7 @@
       "R131"
     ],
     "facts": [
-      "F2"
+      "F1"
     ],
     "when": {
       "catalog_case_ast_01_runs": true,
@@ -1686,15 +1690,16 @@
   {
     "type": "conflict",
     "rules": [
-      "R169",
+      "R166",
       "R170"
     ],
     "when": {
-      "case_gov_03_runs": true,
-      "export_user_data_succeeded": true
+      "case_gov_02_runs": true,
+      "export_user_data_succeeded": true,
+      "subject_s2_consent_given": false
     },
     "beyond_example": [
-      "R169"
+      "R166"
     ],
     "model": 13,
     "about_change": false
@@ -1704,32 +1709,18 @@
     "rules": [
       "R165",
       "R166"
+    ],
+    "facts": [
+      "F10"
     ],
     "when": {
       "case_gov_01_runs": true,
       "case_gov_02_runs": true,
-      "subject_consent_given": false
+      "subject_s2_consent_given": false
     },
     "beyond_example": [
       "R165",
       "R166"
-    ],
-    "model": 13,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R165",
-      "R169"
-    ],
-    "when": {
-      "case_gov_01_runs": true,
-      "case_gov_03_runs": true
-    },
-    "beyond_example": [
-      "R165",
-      "R169"
     ],
     "model": 13,
     "about_change": false
@@ -1748,44 +1739,6 @@
     "beyond_example": [
       "R206",
       "R207"
-    ],
-    "model": 16,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R206",
-      "R208"
-    ],
-    "when": {
-      "call_create_translation_job_or_schedule_publish_or_publish_page": true,
-      "call_schedule_publish_or_publish_page_succeeds": true,
-      "case_wf1_02_runs": true,
-      "page_created": true
-    },
-    "beyond_example": [
-      "R206"
-    ],
-    "model": 16,
-    "about_change": false
-  },
-  {
-    "type": "conflict",
-    "rules": [
-      "R206",
-      "R209"
-    ],
-    "facts": [
-      "F1"
-    ],
-    "when": {
-      "call_schedule_publish_or_publish_page_succeeds": true,
-      "case_wf1_02_runs": true,
-      "page_created": true
-    },
-    "beyond_example": [
-      "R206"
     ],
     "model": 16,
     "about_change": false
@@ -1846,17 +1799,18 @@
   {
     "type": "conflict",
     "rules": [
-      "R226",
-      "R227"
+      "R225",
+      "R226"
     ],
     "facts": [
-      "F8"
+      "F17"
     ],
     "when": {
-      "case_wf4_02_runs": true,
-      "create_translation_job_succeeded": true
+      "case_wf4_01_runs": true,
+      "case_wf4_02_runs": true
     },
     "beyond_example": [
+      "R225",
       "R226"
     ],
     "model": 19,
@@ -1866,19 +1820,22 @@
     "type": "conflict",
     "rules": [
       "R239",
-      "R240",
+      "R241",
       "R245"
     ],
     "facts": [
-      "F2"
+      "F4"
     ],
     "when": {
       "check_brand_policy_succeeded": true
     },
     "beyond_example": [
       "R239",
-      "R240"
+      "R241"
     ],
+    "depends_on_reading": {
+      "R243": "The requirement applies only when the check succeeds AND a forbidden term is actually present in the page; if no forbidden terms are present, the report is not required (vacuously true or conditional on presence)."
+    },
     "model": 22,
     "about_change": false
   }

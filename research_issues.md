@@ -993,7 +993,39 @@ cannot be built, for four reasons.
 
 ---
 
-## H. Not solved
+## H. Somebody else runs it
+
+### 47. Would a first run by somebody else show what we report?
+
+- **The problem.** The result that we reported on the real project was
+  made in steps. One run wrote the documents, and the questions of three
+  later steps were asked on its saved answers. Somebody who clones the
+  repository does not work that way. They run one command, once, and look
+  at what comes out.
+- **Example.** For the change that cannot be built we reported 5
+  contradictions, all of them reasons that its authors give, and 1, 1 and 0
+  for the three changes that can be built. No single run had produced
+  these four reports.
+- **What we did.** We wrote one page for somebody who tries the tool
+  (`QUICKSTART.md`), made a fresh clone, and ran every command of the page
+  as it is written. The four changes of the real project were each checked
+  from scratch, by one command, in 28 to 43 minutes on two GPUs.
+- **The result.** 6 contradictions on the change that cannot be built, all
+  of them the authors' reasons, the same three of four. The two contracts
+  on one function come up in 18 of 24 documents, where 17. On the three
+  changes that can be built: 1, 2 and 0, where the right number is 0. So of
+  9 reported contradictions 6 are real, where 5 of 7. What we reported
+  holds for a first run (T75).
+- **What also showed.** In one small test project of our own, the planted
+  contradiction was found and then marked doubtful by one wrong answer of
+  the model ("the two rules speak of two different things"). The page
+  tells a tester that two runs give two reports.
+- **Still open.** Each of these is one run. And a clone weighs 1.7 GB,
+  nearly all of it the saved runs of our experiments.
+
+---
+
+## I. Not solved
 
 What the tool still does not do is one list: section 9 of
 [experiments.md](experiments.md), each limit with an example and its size.

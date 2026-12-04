@@ -1429,10 +1429,10 @@ checked in parts, and no option is needed:
    another spec file shows up only in the part of that file. What is not
    doubtful comes first.
 
-> **8. Conflict (found in 16 of 24 parts, R479 is a special case of R477): ...**
+> **8. Conflict (found in 18 of 24 parts, R479 is a special case of R477): Conflicting rules for zero-size bulk requests**
 
 That count is worth reading. The rules of the change are translated once for
-each part, each time with other symbols, so a conflict that 16 of 24 parts
+each part, each time with other symbols, so a conflict that 18 of 24 parts
 find does not hang on the symbols, and one that a single part finds may
 (3.4). With `--against PATTERN` the change is checked only against the spec
 files whose name matches; the report above is against the 24 spec files of

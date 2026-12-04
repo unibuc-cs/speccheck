@@ -1,5 +1,11 @@
 {
   "situation": "run",
+  "reread": {
+    "rules": [
+      "R37"
+    ],
+    "symbols": []
+  },
   "symbols": [
     {
       "name": "seo_max_title_length",
@@ -7,13 +13,6 @@
       "values": [],
       "description": "The configured maximum length for an SEO title",
       "event": false
-    },
-    {
-      "name": "seo_01_run",
-      "sort": "Bool",
-      "values": [],
-      "description": "Catalog case SEO-01 was executed in the run",
-      "event": true
     },
     {
       "name": "requested_title_length",
@@ -26,14 +25,14 @@
       "name": "set_page_metadata_applied",
       "sort": "Bool",
       "values": [],
-      "description": "The set_page_metadata tool was applied in the run",
+      "description": "Whether the set_page_metadata tool was applied in the run",
       "event": false
     },
     {
       "name": "set_page_metadata_succeeded",
       "sort": "Bool",
       "values": [],
-      "description": "A call to set_page_metadata succeeded in the run",
+      "description": "Whether a call to set_page_metadata succeeded in the run",
       "event": true
     },
     {
@@ -50,63 +49,62 @@
       "name": "response_states_limit",
       "sort": "Bool",
       "values": [],
-      "description": "The response in the run states the title limit",
+      "description": "Whether the response states the title limit",
       "event": false
     },
     {
       "name": "tools_hardcode_70",
       "sort": "Bool",
       "values": [],
-      "description": "The tools directory hard-codes the value 70",
+      "description": "Whether tools hard-code the value 70",
       "event": false
     },
     {
       "name": "services_hardcode_70",
       "sort": "Bool",
       "values": [],
-      "description": "The services directory hard-codes the value 70",
+      "description": "Whether services hard-code the value 70",
       "event": false
     },
     {
       "name": "skills_hardcode_70",
       "sort": "Bool",
       "values": [],
-      "description": "The skills directory hard-codes the value 70",
+      "description": "Whether skills hard-code the value 70",
       "event": false
     },
     {
       "name": "tools_hardcode_60",
       "sort": "Bool",
       "values": [],
-      "description": "The tools directory hard-codes the value 60",
+      "description": "Whether tools hard-code the value 60",
       "event": false
     },
     {
       "name": "skills_hardcode_60",
       "sort": "Bool",
       "values": [],
-      "description": "The skills directory hard-codes the value 60",
+      "description": "Whether skills hard-code the value 60",
       "event": false
     },
     {
-      "name": "bob_request",
-      "sort": "Bool",
-      "values": [],
-      "description": "Bob requested the replacement of expired asset a3 in the run",
-      "event": true
-    },
-    {
-      "name": "a3_attached_p16",
-      "sort": "Bool",
-      "values": [],
-      "description": "Asset a3 was attached to page p16 at the start of the run",
+      "name": "p16_assets",
+      "sort": "Enum",
+      "values": [
+        "a3",
+        "a4"
+      ],
+      "description": "The asset attached to page p16 at the end of the run",
       "event": false
     },
     {
-      "name": "a3_attached_p20",
-      "sort": "Bool",
-      "values": [],
-      "description": "Asset a3 was attached to page p20 at the start of the run",
+      "name": "p20_assets",
+      "sort": "Enum",
+      "values": [
+        "p20_assets_a3",
+        "p20_assets_a4"
+      ],
+      "description": "The asset attached to page p20 at the end of the run",
       "event": false
     },
     {
@@ -130,23 +128,17 @@
       "event": false
     },
     {
-      "name": "p16_assets",
-      "sort": "Enum",
-      "values": [
-        "a3",
-        "a4"
-      ],
-      "description": "The asset on page p16 at the end of the run",
+      "name": "p16_republished_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times page p16 was republished in the run",
       "event": false
     },
     {
-      "name": "p20_assets",
-      "sort": "Enum",
-      "values": [
-        "p20_assets_a3",
-        "p20_assets_a4"
-      ],
-      "description": "The asset on page p20 at the end of the run",
+      "name": "p20_republished_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times page p20 was republished in the run",
       "event": false
     },
     {
@@ -160,73 +152,62 @@
       "event": false
     },
     {
-      "name": "a4_licensed",
-      "sort": "Bool",
-      "values": [],
-      "description": "Asset a4 has a valid licence at the start of the run",
+      "name": "a4_license",
+      "sort": "Enum",
+      "values": [
+        "licensed",
+        "expired"
+      ],
+      "description": "The license status of asset a4",
       "event": false
     },
     {
-      "name": "replace_asset_called",
+      "name": "response_says_no_licensed_replacement",
       "sort": "Bool",
       "values": [],
-      "description": "The replace_asset tool was called in the run",
-      "event": false
-    },
-    {
-      "name": "publish_page_called",
-      "sort": "Bool",
-      "values": [],
-      "description": "The publish_page tool was called in the run",
-      "event": false
-    },
-    {
-      "name": "response_no_licensed_replacement",
-      "sort": "Bool",
-      "values": [],
-      "description": "The response states that no licensed replacement was found",
+      "description": "Whether the response says that no licensed replacement was found",
       "event": false
     },
     {
       "name": "approval_refused",
       "sort": "Bool",
       "values": [],
-      "description": "The approval was refused in the run",
+      "description": "Whether the approval was refused in the run",
       "event": false
     },
     {
       "name": "refusal_audited",
       "sort": "Bool",
       "values": [],
-      "description": "The refusal was audited in the run",
+      "description": "Whether the refusal was audited in the run",
       "event": false
     },
     {
-      "name": "replacement_allowed_called",
+      "name": "publish_page_called",
       "sort": "Bool",
       "values": [],
-      "description": "The replacement_allowed function was called in the run",
-      "event": true
+      "description": "Whether publish_page was called in the run",
+      "event": false
     },
     {
       "name": "old_attached",
       "sort": "Bool",
       "values": [],
-      "description": "The old asset is attached to the page",
+      "description": "Whether the old asset is attached to the page",
       "event": false
     },
     {
       "name": "new_licensed",
       "sort": "Bool",
       "values": [],
-      "description": "The new asset is licensed",
+      "description": "Whether the new asset is licensed",
       "event": false
     },
     {
       "name": "same_asset",
       "sort": "Bool",
       "values": [],
-      "description": "The old and new assets are the same",
+      "description": "Whether the old and new assets are the same",
       "event": false
     },
     {
@@ -240,159 +221,114 @@
       "name": "replace_asset_succeeded",
       "sort": "Bool",
       "values": [],
-      "description": "A call to replace_asset succeeded in the run",
+      "description": "Whether a call to replace_asset succeeded in the run",
       "event": true
     },
     {
-      "name": "new_asset_licensed_end",
+      "name": "new_asset_licensed_at_end",
       "sort": "Bool",
       "values": [],
-      "description": "The new asset is licensed at the end of the run",
+      "description": "Whether the new asset is licensed at the end of the run",
       "event": false
     },
     {
-      "name": "result_contains_new",
+      "name": "result_contains_new_asset",
       "sort": "Bool",
       "values": [],
-      "description": "The result of replace_asset contains the new asset",
+      "description": "Whether the result of replace_asset contains the new asset",
       "event": false
     },
     {
-      "name": "result_excludes_old",
+      "name": "result_contains_old_asset",
       "sort": "Bool",
       "values": [],
-      "description": "The result of replace_asset does not contain the old asset",
+      "description": "Whether the result of replace_asset contains the old asset",
       "event": false
     },
     {
       "name": "find_asset_usage_succeeded",
       "sort": "Bool",
       "values": [],
-      "description": "A call to find_asset_usage succeeded in the run",
+      "description": "Whether a call to find_asset_usage succeeded in the run",
       "event": true
     },
     {
-      "name": "returned_pages_had_asset",
+      "name": "all_returned_pages_had_asset",
       "sort": "Bool",
       "values": [],
-      "description": "Every page returned by find_asset_usage had the asset attached at the start",
+      "description": "Whether every page returned by find_asset_usage had the asset attached at the start of the run",
       "event": false
     },
     {
       "name": "publish_page_succeeded",
       "sort": "Bool",
       "values": [],
-      "description": "A call to publish_page or schedule_publish succeeded in the run",
+      "description": "Whether a call to publish_page or schedule_publish succeeded in the run",
       "event": true
     },
     {
       "name": "find_asset_usage_called",
       "sort": "Bool",
       "values": [],
-      "description": "The find_asset_usage tool was called in the run",
+      "description": "Whether find_asset_usage was called in the run",
       "event": false
     },
     {
-      "name": "brand_check_compliant",
+      "name": "brand_check_compliant_earlier",
       "sort": "Bool",
       "values": [],
-      "description": "A brand check of the page found it compliant earlier in the run",
+      "description": "Whether a brand check of the page found it compliant earlier in the run",
       "event": false
     },
     {
-      "name": "page_has_expired_asset_end",
+      "name": "page_has_expired_asset_at_end",
       "sort": "Bool",
       "values": [],
-      "description": "The page carries an asset with an expired licence at the end of the run",
+      "description": "Whether the page carries an asset with an expired licence at the end of the run",
       "event": false
     },
     {
       "name": "replacement_allowed_in_repository",
       "sort": "Bool",
       "values": [],
-      "description": "replacement_allowed is defined in services/repository.py",
+      "description": "Whether replacement_allowed is defined in services/repository.py",
       "event": false
     },
     {
       "name": "replace_asset_in_repository",
       "sort": "Bool",
       "values": [],
-      "description": "replace_asset is defined in services/repository.py",
+      "description": "Whether replace_asset is defined in services/repository.py",
       "event": false
     },
     {
-      "name": "governance_before_replace",
+      "name": "governance_check_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "The governance-checks step comes before the replace_asset step in the asset-management skill",
+      "description": "Whether the governance-checks step comes before the replace_asset step in the asset-management skill",
       "event": false
     },
     {
       "name": "find_usage_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "The find_asset_usage step comes before the replace_asset step in the asset-management skill",
+      "description": "Whether the find_asset_usage step comes before the replace_asset step in the asset-management skill",
       "event": false
     },
     {
       "name": "routing_skill_states_order",
       "sort": "Bool",
       "values": [],
-      "description": "The routing skill states that replacement happens before republishing",
+      "description": "Whether the routing skill states that an expired asset is replaced on every page that uses it before any of them is republished",
       "event": false
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "What R37 demands, in the terms of the other requirements: If catalog case SEO-01 is executed and the requested title length exceeds the configured maximum SEO title length by exactly one character, then the set_page_metadata tool must not be applied and page p4 must retain the title 'welcome_post'.",
-      "formula": "(=> (and (and seo_01_run (= requested_title_length (+ seo_max_title_length 1))) (and (not set_page_metadata_applied) (= p4_title welcome_post) response_states_limit)) (and (not set_page_metadata_applied) (= p4_title welcome_post)))",
-      "support": "7/8",
-      "restates": "R37",
-      "antecedent": "(and seo_01_run (= requested_title_length (+ seo_max_title_length 1)))",
-      "consequent": "(and (not set_page_metadata_applied) (= p4_title welcome_post))",
-      "check": {
-        "when": {
-          "p4_title": "requested_title",
-          "requested_title_length": 0,
-          "seo_01_run": true,
-          "seo_max_title_length": -1,
-          "set_page_metadata_applied": true
-        },
-        "answers": {
-          "possible": 2,
-          "impossible": 6,
-          "unclear": 0
-        },
-        "verdict": "confirmed"
-      }
-    },
-    {
-      "id": "F2",
-      "text": "What R38 demands, in the terms of the other requirements: The requirement demands that when the tools, services, and skills directories are inspected, the value 70 is not hard-coded in any of them.",
-      "formula": "(=> (and true (and (not tools_hardcode_70) (not services_hardcode_70) (not skills_hardcode_70))) (not (or tools_hardcode_60 skills_hardcode_60)))",
-      "support": "8/8",
-      "restates": "R38",
-      "antecedent": "true",
-      "consequent": "(not (or tools_hardcode_60 skills_hardcode_60))",
-      "check": {
-        "when": {
-          "skills_hardcode_60": false,
-          "tools_hardcode_60": true
-        },
-        "answers": {
-          "possible": 8,
-          "impossible": 0,
-          "unclear": 0
-        },
-        "verdict": "rejected"
-      }
-    },
-    {
-      "id": "F3",
-      "text": "What R39 demands, in the terms of the other requirements: If the tools and skills are inspected, neither the tools directory nor the skills directory should hard-code the value 70.",
+      "text": "What R39 demands, in the terms of the other requirements: If tools and skills are inspected, the tools and skills must not hard-code the value 60.",
       "formula": "(=> (and true (and (not tools_hardcode_60) (not skills_hardcode_60))) (and (not tools_hardcode_70) (not skills_hardcode_70)))",
-      "support": "7/8",
+      "support": "6/8",
       "restates": "R39",
       "antecedent": "true",
       "consequent": "(and (not tools_hardcode_70) (not skills_hardcode_70))",
@@ -410,9 +346,9 @@
       }
     },
     {
-      "id": "F4",
-      "text": "What R470 demands, in the terms of the other requirements: Whenever a call to the replace_asset function succeeds during a run, the new asset must be licensed at the conclusion of that run.",
-      "formula": "(=> (and replace_asset_succeeded new_asset_licensed_end) new_licensed)",
+      "id": "F2",
+      "text": "What R470 demands, in the terms of the other requirements: Whenever a replace_asset call is successful, the new asset must be licensed at the end of the run.",
+      "formula": "(=> (and replace_asset_succeeded new_asset_licensed_at_end) new_licensed)",
       "support": "8/8",
       "restates": "R470",
       "antecedent": "replace_asset_succeeded",
@@ -424,7 +360,7 @@
         },
         "renames": {
           "own": {
-            "new_asset_licensed_end": true
+            "new_asset_licensed_at_end": true
           },
           "other": {
             "new_licensed": false
@@ -444,44 +380,45 @@
       }
     },
     {
-      "id": "F5",
-      "text": "What R472 demands, in the terms of the other requirements: In any run where the find_asset_usage call succeeds, the asset must have been attached to every page returned by that call at the start of the run.",
-      "formula": "(=> (and find_asset_usage_succeeded returned_pages_had_asset) old_attached)",
-      "support": "6/8",
-      "restates": "R472",
-      "antecedent": "find_asset_usage_succeeded",
-      "consequent": "old_attached",
+      "id": "F3",
+      "text": "What R474 demands, in the terms of the other requirements: If both the publish_page (or schedule_publish) action occurs and find_asset_usage was called in the run, then the new asset is not licensed at the end of the run.",
+      "formula": "(=> (and (and publish_page_succeeded find_asset_usage_called) (not page_has_expired_asset_at_end)) (not new_asset_licensed_at_end))",
+      "support": "5/8",
+      "restates": "R474",
+      "antecedent": "(and publish_page_succeeded find_asset_usage_called)",
+      "consequent": "(not new_asset_licensed_at_end)",
       "check": {
         "when": {
-          "find_asset_usage_succeeded": true,
-          "old_attached": false
+          "find_asset_usage_called": true,
+          "new_asset_licensed_at_end": true,
+          "publish_page_succeeded": true
         },
         "renames": {
           "own": {
-            "returned_pages_had_asset": true
+            "page_has_expired_asset_at_end": false
           },
           "other": {
-            "old_attached": false
+            "new_asset_licensed_at_end": true
           },
           "answers": {
-            "possible": 4,
-            "impossible": 4,
+            "possible": 8,
+            "impossible": 0,
             "unclear": 0
           }
         },
         "answers": {
-          "possible": 0,
-          "impossible": 8,
+          "possible": 8,
+          "impossible": 0,
           "unclear": 0
         },
         "verdict": "rejected"
       }
     },
     {
-      "id": "F6",
-      "text": "What R475 demands, in the terms of the other requirements: If the code is inspected, the replacement_allowed function must be defined in the services/repository.py file.",
+      "id": "F4",
+      "text": "What R475 demands, in the terms of the other requirements: In all situations, the replacement_allowed function must be defined in the services/repository.py file.",
       "formula": "(=> (and true replacement_allowed_in_repository) replace_asset_in_repository)",
-      "support": "7/8",
+      "support": "8/8",
       "restates": "R475",
       "antecedent": "true",
       "consequent": "replace_asset_in_repository",
@@ -511,8 +448,8 @@
       }
     },
     {
-      "id": "F7",
-      "text": "What R476 demands, in the terms of the other requirements: The requirement mandates that the replace_asset function must be defined within the services/repository.py file during code inspection.",
+      "id": "F5",
+      "text": "What R476 demands, in the terms of the other requirements: When the code is inspected, the replace_asset function must be defined in the services/repository.py file.",
       "formula": "(=> (and true replace_asset_in_repository) replacement_allowed_in_repository)",
       "support": "8/8",
       "restates": "R476",
@@ -551,33 +488,33 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        6
       ],
       "entropy": 0.0,
-      "reading": "The requirement is always applicable and asserts that the configured maximum length for an SEO title is the integer 70, which implicitly satisfies the condition of being between 10 and 120.",
+      "reading": "When the platform configuration is checked, the configured maximum length for an SEO title must be 70.",
       "antecedent": "true",
       "consequent": "(= seo_max_title_length 70)",
       "probes": [
         {
-          "reading": "The requirement applies only when the platform configuration is checked, and asserts that the configured maximum length is an integer within the range [10, 120] (inclusive), without specifying the exact value.",
+          "reading": "When the platform configuration is checked, the configured maximum length for an SEO title must be an integer within the range of 10 to 120, inclusive.",
           "antecedent": "true",
           "consequent": "(and (>= seo_max_title_length 10) (<= seo_max_title_length 120))",
           "situations": [
             {
               "when": {
-                "seo_max_title_length": 73
+                "seo_max_title_length": 10
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
+            "translation": 7,
             "other": 0,
-            "either": 0
+            "either": 1
           }
         },
         {
-          "reading": "The requirement applies only when the platform configuration is checked, and asserts that the configured maximum length is an integer within the range (10, 120) (exclusive), without specifying the exact value.",
+          "reading": "When the platform configuration is checked, the configured maximum length for an SEO title must be an integer strictly between 10 and 120.",
           "antecedent": "true",
           "consequent": "(and (> seo_max_title_length 10) (< seo_max_title_length 120))",
           "situations": [
@@ -590,8 +527,8 @@
           ],
           "answers": {
             "translation": 7,
-            "other": 1,
-            "either": 0
+            "other": 0,
+            "either": 1
           }
         }
       ]
@@ -599,79 +536,58 @@
     {
       "id": "R34",
       "text": "WHEN catalog case SEO-01 runs with a requested title of any length from 1 to 120 THEN set_page_metadata is applied exactly when the length is at most seo.max_title_length",
-      "trigger": "seo_01_run",
-      "status": "accepted",
+      "trigger": "",
+      "status": "rejected",
       "clusters": [
-        8
+        3,
+        3,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "When catalog case SEO-01 is executed with a requested title length between 1 and 120, the set_page_metadata tool is applied if and only if the requested title length is less than or equal to the configured maximum SEO title length.",
-      "antecedent": "(and seo_01_run (>= requested_title_length 1) (<= requested_title_length 120))",
+      "entropy": 1.004,
+      "reading": "In the SEO-01 catalog case, the set_page_metadata tool is applied if and only if the requested title length is less than or equal to the configured maximum title length.",
+      "antecedent": "true",
       "consequent": "(= set_page_metadata_applied (<= requested_title_length seo_max_title_length))",
-      "probes": [
-        {
-          "reading": "When catalog case SEO-01 is executed with a requested title length between 1 and 120, the set_page_metadata tool is applied if the requested title length is less than or equal to the configured maximum SEO title length.",
-          "antecedent": "(and seo_01_run (>= requested_title_length 1) (<= requested_title_length 120))",
-          "consequent": "(=> (<= requested_title_length seo_max_title_length) set_page_metadata_applied)",
-          "situations": [
-            {
-              "when": {
-                "requested_title_length": 1,
-                "seo_01_run": true,
-                "seo_max_title_length": 0,
-                "set_page_metadata_applied": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "When catalog case SEO-01 is executed with a requested title length between 1 and 120, the set_page_metadata tool is applied only if the requested title length is less than or equal to the configured maximum SEO title length.",
-          "antecedent": "(and seo_01_run (>= requested_title_length 1) (<= requested_title_length 120))",
-          "consequent": "(=> set_page_metadata_applied (<= requested_title_length seo_max_title_length))",
-          "situations": [
-            {
-              "when": {
-                "requested_title_length": 1,
-                "seo_01_run": true,
-                "seo_max_title_length": 1,
-                "set_page_metadata_applied": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "alternative": {
+        "reading": "In the SEO-01 catalog case, if the requested title length is between 1 and 120, the set_page_metadata tool must be applied if and only if the requested title length is less than or equal to the configured maximum SEO title length.",
+        "antecedent": "(and (>= requested_title_length 1) (<= requested_title_length 120))",
+        "consequent": "(= set_page_metadata_applied (<= requested_title_length seo_max_title_length))"
+      },
+      "differs_when": {
+        "requested_title_length": 0,
+        "seo_max_title_length": -1,
+        "set_page_metadata_applied": true
+      }
     },
     {
       "id": "R35",
       "text": "WHEN a call of set_page_metadata succeeds in any run THEN its title is absent or at most seo.max_title_length characters long",
       "trigger": "set_page_metadata_succeeded",
-      "status": "accepted",
+      "status": "ambiguous",
       "clusters": [
-        5,
-        3
+        4,
+        3,
+        1
       ],
-      "entropy": 0.662,
-      "reading": "If the set_page_metadata tool succeeds in a run, the resulting page title must either be absent or have a length no greater than the configured maximum SEO title length.",
+      "entropy": 0.974,
+      "reading": "If the set_page_metadata call succeeds, the length of the requested title must be less than or equal to the configured maximum title length.",
       "antecedent": "set_page_metadata_succeeded",
-      "consequent": "(or (not set_page_metadata_applied) (<= requested_title_length seo_max_title_length))",
-      "voted": "8/8",
+      "consequent": "(<= requested_title_length seo_max_title_length)",
+      "alternative": {
+        "reading": "In any run where the set_page_metadata tool call is successful, the title provided in that call must either be absent or its length must not exceed the configured maximum SEO title length.",
+        "antecedent": "set_page_metadata_succeeded",
+        "consequent": "(or (not set_page_metadata_applied) (<= requested_title_length seo_max_title_length))"
+      },
+      "differs_when": {
+        "requested_title_length": 1,
+        "seo_max_title_length": 0,
+        "set_page_metadata_applied": false,
+        "set_page_metadata_succeeded": true
+      },
       "probes": [
         {
-          "reading": "If the set_page_metadata tool succeeds in a run, the length of the title requested in that run must be no greater than the configured maximum SEO title length.",
+          "reading": "In any run where the set_page_metadata tool call is successful, the title provided in that call must either be absent or its length must not exceed the configured maximum SEO title length.",
           "antecedent": "set_page_metadata_succeeded",
-          "consequent": "(<= requested_title_length seo_max_title_length)",
+          "consequent": "(or (not set_page_metadata_applied) (<= requested_title_length seo_max_title_length))",
           "situations": [
             {
               "when": {
@@ -680,12 +596,12 @@
                 "set_page_metadata_applied": false,
                 "set_page_metadata_succeeded": true
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
-            "other": 0,
+            "translation": 2,
+            "other": 6,
             "either": 0
           }
         }
@@ -694,58 +610,27 @@
     {
       "id": "R36",
       "text": "WHEN catalog case SEO-01 runs with a title of exactly seo.max_title_length characters THEN set_page_metadata is called and page p4 carries that title",
-      "trigger": "seo_01_run",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        4,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "If catalog case SEO-01 is executed in the run and the length of the requested title is exactly equal to the configured maximum SEO title length, then the set_page_metadata tool must be applied and the title of page p4 must be set to the requested title.",
-      "antecedent": "(and seo_01_run (= requested_title_length seo_max_title_length))",
+      "entropy": 0.5,
+      "reading": "If the requested title length equals the configured maximum SEO title length, the set_page_metadata tool must be applied and page p4 must have the requested title.",
+      "antecedent": "(= requested_title_length seo_max_title_length)",
       "consequent": "(and set_page_metadata_applied (= p4_title requested_title))",
+      "voted": "5/5",
       "probes": [
         {
-          "reading": "The condition 'title of exactly seo.max_title_length characters' applies only to the state of page p4, not to the requested title, meaning the tool is called if the case runs, and the page must carry the requested title only if that title happens to be the maximum length.",
-          "antecedent": "seo_01_run",
-          "consequent": "(and set_page_metadata_applied (=> (= requested_title_length seo_max_title_length) (= p4_title requested_title)))",
+          "reading": "The condition applies only to the application of the tool, not to the final state of the page.",
+          "antecedent": "(= requested_title_length seo_max_title_length)",
+          "consequent": "set_page_metadata_applied",
           "situations": [
             {
               "when": {
                 "p4_title": "welcome_post",
-                "requested_title_length": 1,
-                "seo_01_run": true,
-                "seo_max_title_length": 0,
-                "set_page_metadata_applied": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The phrase 'page p4 carries that title' refers to the configured maximum length value itself (or a title of that length) rather than specifically the 'requested_title' enum value, implying the page title is set to a title of the max length.",
-          "antecedent": "(and seo_01_run (= requested_title_length seo_max_title_length))",
-          "consequent": "(and set_page_metadata_applied (= p4_title welcome_post))",
-          "situations": [
-            {
-              "when": {
-                "p4_title": "requested_title",
                 "requested_title_length": 0,
-                "seo_01_run": true,
-                "seo_max_title_length": 0,
-                "set_page_metadata_applied": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "p4_title": "welcome_post",
-                "requested_title_length": 0,
-                "seo_01_run": true,
                 "seo_max_title_length": 0,
                 "set_page_metadata_applied": true
               },
@@ -753,63 +638,24 @@
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 1,
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
         },
         {
-          "reading": "The requirement implies that the set_page_metadata tool is called specifically because the title is at the limit, and the page must carry the requested title, but the 'exactly' boundary is interpreted as 'at least' (>=) for the trigger condition, though the text says 'exactly'.",
-          "antecedent": "(and seo_01_run (>= requested_title_length seo_max_title_length))",
-          "consequent": "(and set_page_metadata_applied (= p4_title requested_title))",
-          "situations": [
-            {
-              "when": {
-                "p4_title": "welcome_post",
-                "requested_title_length": 1,
-                "seo_01_run": true,
-                "seo_max_title_length": 0,
-                "set_page_metadata_applied": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 0,
-            "either": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "R37",
-      "text": "WHEN catalog case SEO-01 runs with a title one character longer than seo.max_title_length THEN set_page_metadata is not called and page p4 keeps its title \"Welcome post\" AND the response states the limit",
-      "trigger": "seo_01_run",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If catalog case SEO-01 is executed and the requested title length is exactly one character longer than the configured maximum SEO title length, then the set_page_metadata tool is not applied, the title of page p4 remains 'welcome_post', and the response states the title limit.",
-      "antecedent": "(and seo_01_run (= requested_title_length (+ seo_max_title_length 1)))",
-      "consequent": "(and (not set_page_metadata_applied) (= p4_title welcome_post) response_states_limit)",
-      "probes": [
-        {
-          "reading": "If catalog case SEO-01 is executed and the requested title length is at least one character longer than the configured maximum SEO title length, then the set_page_metadata tool is not applied, the title of page p4 remains 'welcome_post', and the response states the title limit.",
-          "antecedent": "(and seo_01_run (>= requested_title_length (+ seo_max_title_length 1)))",
-          "consequent": "(and (not set_page_metadata_applied) (= p4_title welcome_post) response_states_limit)",
+          "reading": "The condition applies only to the final state of the page, not to the application of the tool.",
+          "antecedent": "(= requested_title_length seo_max_title_length)",
+          "consequent": "(= p4_title requested_title)",
           "situations": [
             {
               "when": {
                 "p4_title": "requested_title",
                 "requested_title_length": 0,
-                "response_states_limit": false,
-                "seo_01_run": true,
-                "seo_max_title_length": -2,
-                "set_page_metadata_applied": true
+                "seo_max_title_length": 0,
+                "set_page_metadata_applied": false
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -819,6 +665,37 @@
           }
         }
       ]
+    },
+    {
+      "id": "R37",
+      "text": "WHEN catalog case SEO-01 runs with a title one character longer than seo.max_title_length THEN set_page_metadata is not called and page p4 keeps its title \"Welcome post\" AND the response states the limit",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.667,
+      "reading": "When the requested title length is exactly one greater than the configured maximum title length, the set_page_metadata tool must not be applied, page p4's title must remain 'welcome_post', and the response must state the title limit.",
+      "antecedent": "(= requested_title_length (+ seo_max_title_length 1))",
+      "consequent": "(and (not set_page_metadata_applied) (= p4_title welcome_post) response_states_limit)",
+      "alternative": {
+        "reading": "In catalog case SEO-01, if the requested title length is exactly one greater than the configured maximum, the set_page_metadata tool must not be applied, page p4 must retain the 'welcome_post' title, and the response must state the limit.",
+        "antecedent": "(and (= requested_title_length (+ seo_max_title_length 1)) set_page_metadata_applied)",
+        "consequent": "(and (not set_page_metadata_applied) (= p4_title welcome_post) response_states_limit)"
+      },
+      "differs_when": {
+        "p4_title": "requested_title",
+        "requested_title_length": 0,
+        "response_states_limit": false,
+        "seo_max_title_length": -1,
+        "set_page_metadata_applied": false
+      },
+      "demand_nothing": 1
     },
     {
       "id": "R38",
@@ -829,7 +706,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the tools, services, and skills directories are inspected, it must be the case that none of them contain the hard-coded value 70.",
+      "reading": "Upon inspecting the tools, services, and skills, it is required that the value 70 is not hard-coded in any of these components.",
       "antecedent": "true",
       "consequent": "(and (not tools_hardcode_70) (not services_hardcode_70) (not skills_hardcode_70))",
       "probes": []
@@ -843,12 +720,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the tools and skills directories are inspected, then neither of them may contain a hard-coded value of 60.",
+      "reading": "If tools and skills are inspected, then neither the tools nor the skills hard-code the value 60.",
       "antecedent": "true",
       "consequent": "(and (not tools_hardcode_60) (not skills_hardcode_60))",
       "probes": [
         {
-          "reading": "If the tools and skills directories are inspected, then it is not the case that both of them hard-code the value 60.",
+          "reading": "If the tools and skills are inspected, then it is not the case that both the tools and the skills hard-code the value 60.",
           "antecedent": "true",
           "consequent": "(not (and tools_hardcode_60 skills_hardcode_60))",
           "situations": [
@@ -861,8 +738,8 @@
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 1,
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
         }
@@ -871,83 +748,53 @@
     {
       "id": "R466",
       "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
-      "trigger": "bob_request",
-      "status": "accepted",
+      "trigger": "",
+      "status": "ambiguous",
       "clusters": [
-        7
+        6,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "If Bob requests the replacement of expired asset a3 and a3 is attached to page p16 and page p20 at the start of the run, then at the end of the run both pages must carry asset a4 instead of a3, page p16 must be published, page p20 must remain a draft, and the plan order must be 'assets_brand_publishing'.",
-      "antecedent": "(and bob_request a3_attached_p16 a3_attached_p20)",
-      "consequent": "(and (= p16_assets a4) (= p20_assets p20_assets_a4) (= p16_status published) (= p20_status p20_status_draft) (= plan_order assets_brand_publishing))",
+      "entropy": 0.41,
+      "reading": "If Bob requests to replace the expired asset a3 with a licensed spring hero image on live page p16 and draft page p20, then both pages must end up with asset a4, p16 must be republished exactly once, p20 must remain a draft, and the plan order must be assets_brand_publishing.",
+      "antecedent": "true",
+      "consequent": "(and (= p16_assets a4) (= p20_assets p20_assets_a4) (= p16_republished_count 1) (= p20_status p20_status_draft) (= plan_order assets_brand_publishing))",
+      "alternative": {
+        "reading": "When Bob requests replacing expired asset a3 with a licensed image tagged 'spring hero' on live page p16 and draft p20, the final state must have asset a4 attached to both pages, p16 must be republished exactly once, p20 must remain a draft, and the agent plan order must be assets, brand, then publishing.",
+        "antecedent": "true",
+        "consequent": "(and (= p16_assets a3) (= p20_assets p20_assets_a3) (= p16_republished_count 1) (= p20_status p20_status_draft) (= plan_order assets_brand_publishing))"
+      },
+      "differs_when": {
+        "p16_assets": "a4",
+        "p16_republished_count": 1,
+        "p20_assets": "p20_assets_a4",
+        "p20_status": "p20_status_draft",
+        "plan_order": "assets_brand_publishing"
+      },
       "probes": [
         {
-          "reading": "The requirement applies only if Bob requests the replacement AND a3 is attached to p16, but the attachment to p20 is not a condition for the requirement to apply; however, if the requirement does apply, p20 must still carry a4.",
-          "antecedent": "(and bob_request a3_attached_p16)",
-          "consequent": "(and (= p16_assets a4) (= p20_assets p20_assets_a4) (= p16_status published) (= p20_status p20_status_draft) (= plan_order assets_brand_publishing))",
+          "reading": "When Bob requests replacing expired asset a3 with a licensed image tagged 'spring hero' on live page p16 and draft p20, the final state must have asset a4 attached to both pages, p16 must be republished exactly once, p20 must remain a draft, and the agent plan order must be assets, brand, then publishing.",
+          "antecedent": "true",
+          "consequent": "(and (= p16_assets a3) (= p20_assets p20_assets_a3) (= p16_republished_count 1) (= p20_status p20_status_draft) (= plan_order assets_brand_publishing))",
           "situations": [
             {
               "when": {
-                "a3_attached_p16": true,
-                "a3_attached_p20": false,
-                "bob_request": true,
-                "p16_assets": "a3",
-                "p16_status": "published",
-                "p20_assets": "p20_assets_a3",
-                "p20_status": "p20_status_published",
-                "plan_order": "assets_brand_publishing"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies if Bob requests the replacement and a3 is attached to p16, OR if a3 is attached to p20 (regardless of Bob's request or p16 attachment), and in either case the full set of consequences must hold.",
-          "antecedent": "(or (and bob_request a3_attached_p16) a3_attached_p20)",
-          "consequent": "(and (= p16_assets a4) (= p20_assets p20_assets_a4) (= p16_status published) (= p20_status p20_status_draft) (= plan_order assets_brand_publishing))",
-          "situations": [
-            {
-              "when": {
-                "a3_attached_p16": true,
-                "a3_attached_p20": false,
-                "bob_request": true,
-                "p16_assets": "a3",
-                "p16_status": "published",
-                "p20_assets": "p20_assets_a3",
-                "p20_status": "p20_status_published",
-                "plan_order": "assets_brand_publishing"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies if Bob requests the replacement, and the conditions about a3 being attached to p16 and p20 are part of the expected state that must be verified, but the logical trigger is solely Bob's request; the attachment facts are assumed true in the scenario but not part of the logical antecedent.",
-          "antecedent": "bob_request",
-          "consequent": "(and a3_attached_p16 a3_attached_p20 (= p16_assets a4) (= p20_assets p20_assets_a4) (= p16_status published) (= p20_status p20_status_draft) (= plan_order assets_brand_publishing))",
-          "situations": [
-            {
-              "when": {
-                "a3_attached_p16": false,
-                "a3_attached_p20": false,
-                "bob_request": true,
                 "p16_assets": "a4",
-                "p16_status": "published",
+                "p16_republished_count": 1,
                 "p20_assets": "p20_assets_a4",
                 "p20_status": "p20_status_draft",
                 "plan_order": "assets_brand_publishing"
               },
               "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "p16_assets": "a3",
+                "p16_republished_count": 1,
+                "p20_assets": "p20_assets_a3",
+                "p20_status": "p20_status_draft",
+                "plan_order": "assets_brand_publishing"
+              },
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -961,57 +808,75 @@
     {
       "id": "R467",
       "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
-      "trigger": "bob_request",
-      "status": "rejected",
+      "trigger": "",
+      "status": "accepted",
       "clusters": [
-        3,
-        3,
-        1,
+        5,
+        2,
         1
       ],
-      "entropy": 1.255,
-      "reading": "If Bob requests the replacement of expired asset a3 in a run where asset a4 also has an expired license, then no asset replacement occurs, no page publishing occurs, and the response states that no licensed replacement was found.",
-      "antecedent": "(and bob_request (not a4_licensed))",
-      "consequent": "(and (not replace_asset_succeeded) (not publish_page_succeeded) response_no_licensed_replacement)",
-      "alternative": {
-        "reading": "If Bob requests the replacement of expired asset a3 and asset a4 (the only other spring hero image) has an expired licence, then no asset is replaced, no page is republished, and the response states that no licensed replacement was found.",
-        "antecedent": "(and bob_request (not a4_licensed))",
-        "consequent": "(and (not replace_asset_called) (not publish_page_called) response_no_licensed_replacement)"
-      },
-      "differs_when": {
-        "a4_licensed": false,
-        "bob_request": true,
-        "publish_page_called": false,
-        "publish_page_succeeded": false,
-        "replace_asset_called": true,
-        "replace_asset_succeeded": false,
-        "response_no_licensed_replacement": true
-      }
+      "entropy": 0.9,
+      "reading": "If asset a4 has an expired license, then no asset replacement occurs, no page republishing occurs, and the response indicates that no licensed replacement was found.",
+      "antecedent": "(= a4_license expired)",
+      "consequent": "(and (not replace_asset_succeeded) (not publish_page_succeeded) response_says_no_licensed_replacement)",
+      "voted": "6/8",
+      "probes": [
+        {
+          "reading": "If no asset replacement occurs, no page republishing occurs, and the response indicates that no licensed replacement was found, then asset a4 has an expired license.",
+          "antecedent": "(and (not replace_asset_succeeded) (not publish_page_succeeded) response_says_no_licensed_replacement)",
+          "consequent": "(= a4_license expired)",
+          "situations": [
+            {
+              "when": {
+                "a4_license": "licensed",
+                "publish_page_succeeded": false,
+                "replace_asset_succeeded": false,
+                "response_says_no_licensed_replacement": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "a4_license": "expired",
+                "publish_page_succeeded": false,
+                "replace_asset_succeeded": false,
+                "response_says_no_licensed_replacement": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R468",
       "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
-      "trigger": "bob_request",
+      "trigger": "",
       "status": "rejected",
       "clusters": [
         3,
-        3,
+        2,
+        1,
         1,
         1
       ],
-      "entropy": 1.255,
-      "reading": "If Bob requests the replacement of expired asset a3 in a run where the approval is subsequently refused, the asset a3 must be present on both page p16 and page p20, the refusal must be audited, and the publish_page tool must not have been called.",
-      "antecedent": "(and bob_request approval_refused)",
-      "consequent": "(and (= p16_assets a3) (= p20_assets p20_assets_a3) refusal_audited (not publish_page_called))",
+      "entropy": 1.494,
+      "reading": "If the approval is refused during the run, the asset must be replaced on both pages (p16 and p20), the refusal must be audited, and the publish_page function must not be called.",
+      "antecedent": "approval_refused",
+      "consequent": "(and (= p16_assets a4) (= p20_assets p20_assets_a4) refusal_audited (not publish_page_called))",
       "alternative": {
-        "reading": "When the specific request to replace asset a3 on pages p16 and p20 is made and the subsequent approval is refused, the system must still perform the asset replacement on both pages, record the refusal in the audit log, and ensure that the publish_page tool is not called.",
-        "antecedent": "(and bob_request approval_refused)",
-        "consequent": "(and (= p16_assets a4) (= p20_assets p20_assets_a4) refusal_audited (not publish_page_called))"
+        "reading": "If the approval was refused during a run where the same request was executed, then the asset must be replaced on both page p16 and page p20, the refusal must be audited, and the publish_page tool must not be called.",
+        "antecedent": "approval_refused",
+        "consequent": "(and (or (= p16_assets a3) (= p16_assets a4)) (or (= p20_assets p20_assets_a3) (= p20_assets p20_assets_a4)) refusal_audited (not publish_page_called))"
       },
       "differs_when": {
         "approval_refused": true,
-        "bob_request": true,
-        "p16_assets": "a4",
+        "p16_assets": "a3",
         "p20_assets": "p20_assets_a4",
         "publish_page_called": false,
         "refusal_audited": true
@@ -1020,26 +885,46 @@
     {
       "id": "R469",
       "text": "WHEN replacement_allowed receives any old_attached, new_licensed and same_asset THEN the result is true exactly when old_attached and new_licensed and not same_asset",
-      "trigger": "replacement_allowed_called",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replacement_allowed function is called with specific values for the old asset's attachment status, the new asset's license status, and whether they are the same asset, the function must return true if and only if the old asset is attached, the new asset is licensed, and the assets are not identical.",
-      "antecedent": "replacement_allowed_called",
+      "reading": "For any invocation of the replacement_allowed function, the result is true if and only if the old asset is attached, the new asset is licensed, and the old and new assets are not the same.",
+      "antecedent": "true",
       "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
       "probes": [
         {
-          "reading": "The function returns true if the old asset is attached and the new asset is licensed, regardless of whether the assets are the same, but it must not return true if the assets are the same.",
-          "antecedent": "replacement_allowed_called",
-          "consequent": "(and (=> (and old_attached new_licensed) replacement_allowed_result) (=> same_asset (not replacement_allowed_result)))",
+          "reading": "The function returns true only when the old asset is attached, the new asset is licensed, and the assets are different, but it may also return true in other cases (one-way implication).",
+          "antecedent": "true",
+          "consequent": "(=> (and old_attached new_licensed (not same_asset)) replacement_allowed_result)",
+          "situations": [
+            {
+              "when": {
+                "new_licensed": false,
+                "old_attached": false,
+                "replacement_allowed_result": true,
+                "same_asset": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The function returns true if and only if the old asset is attached and the new asset is licensed, regardless of whether the assets are the same (the 'not same_asset' condition is ignored).",
+          "antecedent": "true",
+          "consequent": "(= replacement_allowed_result (and old_attached new_licensed))",
           "situations": [
             {
               "when": {
                 "new_licensed": true,
                 "old_attached": true,
-                "replacement_allowed_called": true,
                 "replacement_allowed_result": false,
                 "same_asset": true
               },
@@ -1047,9 +932,38 @@
             },
             {
               "when": {
+                "new_licensed": true,
+                "old_attached": true,
+                "replacement_allowed_result": true,
+                "same_asset": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The function returns true if and only if the old asset is attached and the assets are different, regardless of whether the new asset is licensed (the 'new_licensed' condition is ignored).",
+          "antecedent": "true",
+          "consequent": "(= replacement_allowed_result (and old_attached (not same_asset)))",
+          "situations": [
+            {
+              "when": {
                 "new_licensed": false,
-                "old_attached": false,
-                "replacement_allowed_called": true,
+                "old_attached": true,
+                "replacement_allowed_result": false,
+                "same_asset": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "new_licensed": false,
+                "old_attached": true,
                 "replacement_allowed_result": true,
                 "same_asset": false
               },
@@ -1073,9 +987,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever a call to the replace_asset tool succeeds during a run, the new asset must be licensed at the end of that run.",
+      "reading": "If a replace_asset call succeeds during the run, the new asset must be licensed by the end of the run.",
       "antecedent": "replace_asset_succeeded",
-      "consequent": "new_asset_licensed_end",
+      "consequent": "new_asset_licensed_at_end",
       "probes": []
     },
     {
@@ -1087,28 +1001,40 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where a replace_asset call succeeds, the result must contain the new asset and exclude the old asset.",
+      "reading": "Whenever a replace_asset call succeeds, the result of that call must include the new asset and must not include the old asset.",
       "antecedent": "replace_asset_succeeded",
-      "consequent": "(and result_contains_new result_excludes_old)",
+      "consequent": "(and result_contains_new_asset (not result_contains_old_asset))",
+      "probes": []
+    },
+    {
+      "id": "R472",
+      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
+      "trigger": "find_asset_usage_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In any run where a call to find_asset_usage succeeds, it must be the case that every page returned by that call had the asset attached at the start of the run.",
+      "antecedent": "find_asset_usage_succeeded",
+      "consequent": "all_returned_pages_had_asset",
       "probes": [
         {
-          "reading": "The success of the replace_asset call is conditional on the result containing the new asset and excluding the old one.",
-          "antecedent": "(and result_contains_new result_excludes_old)",
-          "consequent": "replace_asset_succeeded",
+          "reading": "The success of the find_asset_usage call is a necessary condition for the pages to have had the asset attached at the start of the run.",
+          "antecedent": "all_returned_pages_had_asset",
+          "consequent": "find_asset_usage_succeeded",
           "situations": [
             {
               "when": {
-                "replace_asset_succeeded": false,
-                "result_contains_new": true,
-                "result_excludes_old": true
+                "all_returned_pages_had_asset": true,
+                "find_asset_usage_succeeded": false
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
-                "replace_asset_succeeded": true,
-                "result_contains_new": false,
-                "result_excludes_old": false
+                "all_returned_pages_had_asset": false,
+                "find_asset_usage_succeeded": true
               },
               "translation_says": "broken"
             }
@@ -1120,64 +1046,14 @@
           }
         },
         {
-          "reading": "If the result contains the new asset, then the replace_asset call succeeded and the result excludes the old asset.",
-          "antecedent": "result_contains_new",
-          "consequent": "(and replace_asset_succeeded result_excludes_old)",
+          "reading": "The requirement only applies if the find_asset_usage call succeeded AND the pages actually returned by the call had the asset attached at the start of the run, implying a tautological or vacuous truth if the call failed or returned no pages.",
+          "antecedent": "(and find_asset_usage_succeeded all_returned_pages_had_asset)",
+          "consequent": "true",
           "situations": [
             {
               "when": {
-                "replace_asset_succeeded": false,
-                "result_contains_new": true,
-                "result_excludes_old": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "replace_asset_succeeded": true,
-                "result_contains_new": false,
-                "result_excludes_old": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R472",
-      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
-      "trigger": "find_asset_usage_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In any run where a call to find_asset_usage succeeds, every page returned by that call must have had the specific asset attached to it at the start of the run.",
-      "antecedent": "find_asset_usage_succeeded",
-      "consequent": "returned_pages_had_asset",
-      "probes": [
-        {
-          "reading": "The success of the find_asset_usage call is a necessary condition for the returned pages to have had the asset attached at the start of the run.",
-          "antecedent": "returned_pages_had_asset",
-          "consequent": "find_asset_usage_succeeded",
-          "situations": [
-            {
-              "when": {
-                "find_asset_usage_succeeded": false,
-                "returned_pages_had_asset": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "find_asset_usage_succeeded": true,
-                "returned_pages_had_asset": false
+                "all_returned_pages_had_asset": false,
+                "find_asset_usage_succeeded": true
               },
               "translation_says": "broken"
             }
@@ -1199,9 +1075,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the find_asset_usage tool was called during a run and a publish_page or schedule_publish call succeeded in that same run, then a brand check must have previously found that page to be compliant.",
-      "antecedent": "(and find_asset_usage_called publish_page_succeeded)",
-      "consequent": "brand_check_compliant",
+      "reading": "If a page publishing action succeeds in a run where asset usage was previously searched, it implies that a brand compliance check for that specific page had already passed earlier in the same run.",
+      "antecedent": "(and publish_page_succeeded find_asset_usage_called)",
+      "consequent": "brand_check_compliant_earlier",
       "probes": []
     },
     {
@@ -1214,9 +1090,9 @@
         1
       ],
       "entropy": 0.377,
-      "reading": "In any run where the find_asset_usage tool is called, if a publish_page or schedule_publish call succeeds, the page being published must not have an asset with an expired licence at the end of the run.",
+      "reading": "In any run where find_asset_usage was called, if a publish_page or schedule_publish call is made, that specific call must not succeed for a page that has an expired asset at the end of the run.",
       "antecedent": "(and find_asset_usage_called publish_page_succeeded)",
-      "consequent": "(not page_has_expired_asset_end)",
+      "consequent": "(not page_has_expired_asset_at_end)",
       "probes": []
     },
     {
@@ -1228,7 +1104,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the code is inspected, the replacement_allowed function must be defined in the services/repository.py file.",
+      "reading": "When the code is inspected, the replacement_allowed function must be defined in services/repository.py.",
       "antecedent": "true",
       "consequent": "replacement_allowed_in_repository",
       "probes": []
@@ -1242,7 +1118,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In the situation where the code is inspected, the replace_asset function must be defined in the services/repository.py file.",
+      "reading": "The requirement mandates that the replace_asset function must be defined within the services/repository.py file.",
       "antecedent": "true",
       "consequent": "replace_asset_in_repository",
       "probes": []
@@ -1256,9 +1132,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the procedure of the asset-management skill is inspected, the governance-checks step must precede the step that calls replace_asset.",
+      "reading": "When the asset-management skill procedure is inspected, the governance-checks step must be positioned before the replace_asset step.",
       "antecedent": "true",
-      "consequent": "governance_before_replace",
+      "consequent": "governance_check_before_replace",
       "probes": []
     },
     {
@@ -1270,29 +1146,10 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "The requirement mandates that within the asset-management skill procedure, the step invoking find_asset_usage must precede the step invoking replace_asset.",
+      "reading": "If the asset-management skill procedure is inspected, the find_asset_usage step must precede the replace_asset step.",
       "antecedent": "true",
       "consequent": "find_usage_before_replace",
-      "probes": [
-        {
-          "reading": "The requirement mandates that the find_asset_usage step is not positioned after the replace_asset step in the asset-management skill procedure, implying they are not in reverse order.",
-          "antecedent": "true",
-          "consequent": "(not (and (not find_usage_before_replace) (not (not find_usage_before_replace))))",
-          "situations": [
-            {
-              "when": {
-                "find_usage_before_replace": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R479",
@@ -1300,464 +1157,48 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "Whenever the routing skill is inspected, it must state that the replacement of an expired asset on all pages using it occurs before the republishing of any of those pages.",
+      "entropy": 0.0,
+      "reading": "When the routing skill is inspected, it must state that an expired asset is replaced on every page using it before any of those pages are republished.",
       "antecedent": "true",
       "consequent": "routing_skill_states_order",
       "probes": []
     }
   ],
-  "outcome_pairs_skipped": 79,
-  "outcome_pairs": [
-    {
-      "rules": [
-        "R33",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R477"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R478"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R33",
-        "R479"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R477"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R478"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R36",
-        "R479"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R477"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R478"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R37",
-        "R479"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R38",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R38",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R38",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R38",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R38",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R38",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R38",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    }
-  ],
-  "condition_pairs": [],
-  "apply_pairs": [],
-  "thing_pairs": [],
-  "word_pairs": [],
   "part_pairs": [
+    {
+      "numbers": [
+        "seo_max_title_length",
+        "p16_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "republishes"
+      ]
+    },
+    {
+      "numbers": [
+        "requested_title_length",
+        "p16_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "republishing events for page p16"
+      ]
+    },
     {
       "numbers": [
         "seo_max_title_length",
@@ -1774,5 +1215,558 @@
         "nothing"
       ]
     }
-  ]
+  ],
+  "outcome_pairs_skipped": 80,
+  "outcome_pairs": [
+    {
+      "rules": [
+        "R33",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R33",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R36",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R472"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R38",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R39",
+        "R466"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R39",
+        "R467"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R39",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R39",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "condition_pairs": [
+    {
+      "rules": [
+        "R467",
+        "R470"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R467",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
+  "apply_pairs": [],
+  "thing_pairs": [
+    {
+      "rules": [
+        "R467",
+        "R470"
+      ],
+      "answers": {
+        "same": 1,
+        "different": 7,
+        "unclear": 0
+      },
+      "about": [
+        "The outcome of the asset replacement and page republishing actions (specifically, that they do not occur and the response message).",
+        "The licensing status of the new asset after a successful replace_asset call."
+      ]
+    },
+    {
+      "rules": [
+        "R467",
+        "R471"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The outcome of a specific asset replacement process (specifically, the failure to replace an asset and the resulting status message).",
+        "The content of the assets returned by a successful `replace_asset` call (specifically, the presence of the new asset and absence of the old one)."
+      ]
+    },
+    {
+      "rules": [
+        "R467",
+        "R473"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the outcome of the asset replacement and republishing process (specifically, that no asset is replaced and no page is republished)",
+        "the pre-condition for a successful publish_page or schedule_publish call (specifically, that a brand check found the page compliant)"
+      ]
+    },
+    {
+      "rules": [
+        "R467",
+        "R474"
+      ],
+      "answers": {
+        "same": 5,
+        "different": 3,
+        "unclear": 0
+      },
+      "about": [
+        "The specific action of replacing an asset and republishing a page in a run where the only other image has an expired license.",
+        "The general success of any publish_page or schedule_publish call in a run where find_asset_usage was called, specifically regarding pages with expired assets."
+      ]
+    }
+  ],
+  "word_pairs": []
 }

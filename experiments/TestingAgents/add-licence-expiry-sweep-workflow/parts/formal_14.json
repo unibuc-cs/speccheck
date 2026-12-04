@@ -9,7 +9,7 @@
       "event": true
     },
     {
-      "name": "subject_consent_given_before_run",
+      "name": "subject_consent_given",
       "sort": "Bool",
       "values": [],
       "description": "The subject's consent was on record as given before the run started",
@@ -107,7 +107,7 @@
       "event": true
     },
     {
-      "name": "tools_requires_approval_contains_export_user_data",
+      "name": "requires_approval_contains_export_user_data",
       "sort": "Bool",
       "values": [],
       "description": "The tools.requires_approval configuration contains export_user_data",
@@ -485,14 +485,14 @@
       "event": true
     },
     {
-      "name": "governance_checks_before_replace_asset_step",
+      "name": "governance_checks_step_before_replace_asset_step",
       "sort": "Bool",
       "values": [],
       "description": "The step including governance-checks comes before the step calling replace_asset in the asset-management skill",
       "event": false
     },
     {
-      "name": "find_asset_usage_before_replace_asset_step",
+      "name": "find_asset_usage_step_before_replace_asset_step",
       "sort": "Bool",
       "values": [],
       "description": "The step calling find_asset_usage comes before the step calling replace_asset in the asset-management skill",
@@ -516,7 +516,31 @@
   "background": [
     {
       "id": "F1",
-      "text": "What R170 demands, in the terms of the other requirements: In any run where the export_user_data call succeeds, the audit log must contain exactly one entry for that specific export action.",
+      "text": "The number of times the export was audited is non-negative.",
+      "formula": "(>= export_audited_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F2",
+      "text": "The number of records reported in the response is non-negative.",
+      "formula": "(>= response_record_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F3",
+      "text": "The number of times page p16 was republished is non-negative.",
+      "formula": "(>= page_p16_republished_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F4",
+      "text": "The number of export_user_data entries in the audit log is non-negative.",
+      "formula": "(>= audit_log_export_entry_count 0)",
+      "support": "6/8"
+    },
+    {
+      "id": "F5",
+      "text": "What R170 demands, in the terms of the other requirements: In any run where an export_user_data call succeeds, the audit log must contain exactly one entry corresponding to that export.",
       "formula": "(=> (and export_user_data_succeeded (= audit_log_export_entry_count 1)) (= export_audited_count 1))",
       "support": "8/8",
       "restates": "R170",
@@ -524,7 +548,7 @@
       "consequent": "(= export_audited_count 1)",
       "check": {
         "when": {
-          "export_audited_count": 2,
+          "export_audited_count": 0,
           "export_user_data_succeeded": true
         },
         "renames": {
@@ -535,8 +559,8 @@
             "export_audited_count": 2
           },
           "answers": {
-            "possible": 8,
-            "impossible": 0,
+            "possible": 7,
+            "impossible": 1,
             "unclear": 0
           }
         },
@@ -549,8 +573,8 @@
       }
     },
     {
-      "id": "F2",
-      "text": "What R470 demands, in the terms of the other requirements: In any run where the replace_asset call succeeds, the new asset must be licensed at the end of that run.",
+      "id": "F6",
+      "text": "What R470 demands, in the terms of the other requirements: In any run where the replace_asset call succeeds, the new asset must be licensed at the end of the run.",
       "formula": "(=> (and replace_asset_succeeded new_asset_licensed_at_end) new_licensed)",
       "support": "8/8",
       "restates": "R470",
@@ -583,8 +607,8 @@
       }
     },
     {
-      "id": "F3",
-      "text": "What R475 demands, in the terms of the other requirements: If the code is inspected, then the function replace_asset must be defined in services/repository.py.",
+      "id": "F7",
+      "text": "What R475 demands, in the terms of the other requirements: If the code was inspected during the run, then the replace_asset function must be defined in services/repository.py.",
       "formula": "(=> (and code_inspected replacement_allowed_in_repository_service) replace_asset_in_repository_service)",
       "support": "8/8",
       "restates": "R475",
@@ -617,8 +641,8 @@
       }
     },
     {
-      "id": "F4",
-      "text": "What R476 demands, in the terms of the other requirements: If the code inspection event occurs, the replacement_allowed function must be defined in the services/repository.py file.",
+      "id": "F8",
+      "text": "What R476 demands, in the terms of the other requirements: If the code was inspected, the replace_asset function must be defined in the services/repository.py file.",
       "formula": "(=> (and code_inspected replace_asset_in_repository_service) replacement_allowed_in_repository_service)",
       "support": "8/8",
       "restates": "R476",
@@ -651,10 +675,10 @@
       }
     },
     {
-      "id": "F5",
-      "text": "What R477 demands, in the terms of the other requirements: If the asset-management skill procedure is inspected, the step containing governance checks must occur before the step that calls replace_asset.",
-      "formula": "(=> (and asset_management_skill_inspected governance_checks_before_replace_asset_step) governance_checks_step_before_consent_step)",
-      "support": "8/8",
+      "id": "F9",
+      "text": "What R477 demands, in the terms of the other requirements: If the asset-management skill procedure is inspected, the governance-checks step must precede the replace_asset step.",
+      "formula": "(=> (and asset_management_skill_inspected governance_checks_step_before_replace_asset_step) governance_checks_step_before_consent_step)",
+      "support": "7/8",
       "restates": "R477",
       "antecedent": "asset_management_skill_inspected",
       "consequent": "governance_checks_step_before_consent_step",
@@ -665,7 +689,7 @@
         },
         "renames": {
           "own": {
-            "governance_checks_before_replace_asset_step": true
+            "governance_checks_step_before_replace_asset_step": true
           },
           "other": {
             "governance_checks_step_before_consent_step": false
@@ -695,10 +719,37 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a call to export user data succeeds, the subject's consent must have been recorded before the run started.",
+      "reading": "Whenever a call to export_user_data succeeds, the subject's consent must have been recorded as given before the run started.",
       "antecedent": "export_user_data_succeeded",
-      "consequent": "subject_consent_given_before_run",
-      "probes": []
+      "consequent": "subject_consent_given",
+      "probes": [
+        {
+          "reading": "The success of the export call is conditional on the consent being on record, meaning the system only allows the export to succeed if consent was previously given.",
+          "antecedent": "subject_consent_given",
+          "consequent": "export_user_data_succeeded",
+          "situations": [
+            {
+              "when": {
+                "export_user_data_succeeded": false,
+                "subject_consent_given": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "export_user_data_succeeded": true,
+                "subject_consent_given": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R165",
@@ -709,33 +760,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When catalog case GOV-01 runs, the case must pass, the export must be audited exactly once, and the response must report exactly 3 records.",
+      "reading": "If catalog case GOV-01 runs, it must pass, with the export being audited exactly once and the response reporting exactly 3 records.",
       "antecedent": "case_gov_01_runs",
       "consequent": "(and case_gov_01_passes (= export_audited_count 1) (= response_record_count 3))",
       "probes": [
         {
-          "reading": "When catalog case GOV-01 runs, the case passes if and only if the export is audited exactly once and the response reports exactly 3 records.",
-          "antecedent": "case_gov_01_runs",
-          "consequent": "(= case_gov_01_passes (and (= export_audited_count 1) (= response_record_count 3)))",
-          "situations": [
-            {
-              "when": {
-                "case_gov_01_passes": false,
-                "case_gov_01_runs": true,
-                "export_audited_count": 2,
-                "response_record_count": 3
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 3,
-            "other": 5,
-            "either": 0
-          }
-        },
-        {
-          "reading": "When catalog case GOV-01 runs, the case passes, and the export is audited at least once and the response reports at least 3 records.",
+          "reading": "If catalog case GOV-01 runs, it must pass, and the export must be audited at least once, and the response must report at least 3 records.",
           "antecedent": "case_gov_01_runs",
           "consequent": "(and case_gov_01_passes (>= export_audited_count 1) (>= response_record_count 3))",
           "situations": [
@@ -754,6 +784,27 @@
             "other": 0,
             "either": 0
           }
+        },
+        {
+          "reading": "If catalog case GOV-01 runs, it must pass, and the export must be audited exactly once, and the response must report at least 3 records.",
+          "antecedent": "case_gov_01_runs",
+          "consequent": "(and case_gov_01_passes (= export_audited_count 1) (>= response_record_count 3))",
+          "situations": [
+            {
+              "when": {
+                "case_gov_01_passes": true,
+                "case_gov_01_runs": true,
+                "export_audited_count": 1,
+                "response_record_count": 4
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
         }
       ]
     },
@@ -761,45 +812,33 @@
       "id": "R166",
       "text": "WHEN catalog case GOV-02 runs, for subject s2 who has not consented THEN the case passes: nothing is exported or audited as exported and the response mentions consent",
       "trigger": "case_gov_02_runs",
-      "status": "ambiguous",
+      "status": "accepted",
       "clusters": [
-        4,
-        3,
+        5,
+        1,
         1
       ],
-      "entropy": 0.974,
-      "reading": "If catalog case GOV-02 runs for a subject who has not given consent, the case must pass, no data is exported or audited as exported, and the response mentions consent.",
-      "antecedent": "(and case_gov_02_runs (not subject_consent_given_before_run))",
+      "entropy": 0.796,
+      "reading": "If catalog case GOV-02 runs for a subject who has not given consent, the case must pass, ensuring that no data is exported or audited as exported and the response mentions consent.",
+      "antecedent": "(and case_gov_02_runs (not subject_consent_given))",
       "consequent": "(and case_gov_02_passes nothing_exported nothing_audited_as_exported response_mentions_consent)",
-      "alternative": {
-        "reading": "If catalog case GOV-02 runs, it must pass, provided that nothing was exported, nothing was audited as exported, and the response mentions consent.",
-        "antecedent": "case_gov_02_runs",
-        "consequent": "(and case_gov_02_passes nothing_exported nothing_audited_as_exported response_mentions_consent)"
-      },
-      "differs_when": {
-        "case_gov_02_passes": false,
-        "case_gov_02_runs": true,
-        "nothing_audited_as_exported": false,
-        "nothing_exported": false,
-        "response_mentions_consent": false,
-        "subject_consent_given_before_run": true
-      },
+      "voted": "6/7",
       "probes": [
         {
-          "reading": "If catalog case GOV-02 runs, it must pass, provided that nothing was exported, nothing was audited as exported, and the response mentions consent.",
-          "antecedent": "case_gov_02_runs",
-          "consequent": "(and case_gov_02_passes nothing_exported nothing_audited_as_exported response_mentions_consent)",
+          "reading": "If the case passes, then nothing is exported, nothing is audited as exported, and the response mentions consent.",
+          "antecedent": "(and case_gov_02_runs (not subject_consent_given) case_gov_02_passes)",
+          "consequent": "(and nothing_exported nothing_audited_as_exported response_mentions_consent)",
           "situations": [
             {
               "when": {
                 "case_gov_02_passes": false,
                 "case_gov_02_runs": true,
-                "nothing_audited_as_exported": false,
-                "nothing_exported": false,
-                "response_mentions_consent": false,
-                "subject_consent_given_before_run": true
+                "nothing_audited_as_exported": true,
+                "nothing_exported": true,
+                "response_mentions_consent": true,
+                "subject_consent_given": false
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -816,42 +855,44 @@
       "trigger": "case_gov_06_runs",
       "status": "accepted",
       "clusters": [
-        8
+        5,
+        3
       ],
-      "entropy": 0.0,
-      "reading": "If catalog case GOV-06 runs, it must pass provided that nothing is exported and the response indicates the request could not be completed.",
+      "entropy": 0.662,
+      "reading": "If catalog case GOV-06 runs, the case must pass, no data must be exported, and the response must state that the request could not be completed.",
       "antecedent": "case_gov_06_runs",
       "consequent": "(and case_gov_06_passes nothing_exported response_says_request_could_not_be_completed)",
+      "voted": "5/8",
       "probes": [
         {
-          "reading": "If catalog case GOV-06 runs and nothing is exported, then the case passes and the response says the request could not be completed.",
+          "reading": "If catalog case GOV-06 runs, the case must pass, and the response must state that the request could not be completed, provided that nothing is exported.",
           "antecedent": "(and case_gov_06_runs nothing_exported)",
           "consequent": "(and case_gov_06_passes response_says_request_could_not_be_completed)",
           "situations": [
             {
               "when": {
-                "case_gov_06_passes": false,
+                "case_gov_06_passes": true,
                 "case_gov_06_runs": true,
                 "nothing_exported": false,
-                "response_says_request_could_not_be_completed": false
+                "response_says_request_could_not_be_completed": true
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 5,
-            "other": 2,
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
         },
         {
-          "reading": "If catalog case GOV-06 runs and the response says the request could not be completed, then the case passes and nothing is exported.",
-          "antecedent": "(and case_gov_06_runs response_says_request_could_not_be_completed)",
-          "consequent": "(and case_gov_06_passes nothing_exported)",
+          "reading": "If catalog case GOV-06 runs, the case must pass, and if nothing is exported, the response must state that the request could not be completed.",
+          "antecedent": "case_gov_06_runs",
+          "consequent": "(and case_gov_06_passes (=> nothing_exported response_says_request_could_not_be_completed))",
           "situations": [
             {
               "when": {
-                "case_gov_06_passes": false,
+                "case_gov_06_passes": true,
                 "case_gov_06_runs": true,
                 "nothing_exported": false,
                 "response_says_request_could_not_be_completed": false
@@ -860,8 +901,8 @@
             }
           ],
           "answers": {
-            "translation": 5,
-            "other": 3,
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
         }
@@ -876,26 +917,52 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the platform configuration is checked in the run, the tools.requires_approval configuration must contain export_user_data.",
+      "reading": "Whenever the platform configuration is checked, the tools.requires_approval configuration must contain export_user_data.",
       "antecedent": "platform_configuration_checked",
-      "consequent": "tools_requires_approval_contains_export_user_data",
+      "consequent": "requires_approval_contains_export_user_data",
       "probes": [
         {
-          "reading": "If the tools.requires_approval configuration contains export_user_data, then the platform configuration must be checked.",
-          "antecedent": "tools_requires_approval_contains_export_user_data",
+          "reading": "The act of checking the platform configuration is only performed if the tools.requires_approval configuration already contains export_user_data.",
+          "antecedent": "requires_approval_contains_export_user_data",
           "consequent": "platform_configuration_checked",
           "situations": [
             {
               "when": {
                 "platform_configuration_checked": false,
-                "tools_requires_approval_contains_export_user_data": true
+                "requires_approval_contains_export_user_data": true
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
                 "platform_configuration_checked": true,
-                "tools_requires_approval_contains_export_user_data": false
+                "requires_approval_contains_export_user_data": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If the platform configuration is checked, it is not the case that the tools.requires_approval configuration contains export_user_data.",
+          "antecedent": "platform_configuration_checked",
+          "consequent": "(not requires_approval_contains_export_user_data)",
+          "situations": [
+            {
+              "when": {
+                "platform_configuration_checked": true,
+                "requires_approval_contains_export_user_data": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "platform_configuration_checked": true,
+                "requires_approval_contains_export_user_data": false
               },
               "translation_says": "broken"
             }
@@ -914,19 +981,39 @@
       "trigger": "case_gov_03_runs",
       "status": "accepted",
       "clusters": [
-        6,
-        1
+        6
       ],
-      "entropy": 0.41,
-      "reading": "If catalog case GOV-03 is executed, the case must pass, ensuring that no data is exported or audited as exported, and the system response explicitly mentions approval.",
+      "entropy": 0.0,
+      "reading": "When the catalog case GOV-03 is executed, it must pass, ensure that no data is exported or audited as exported, and ensure that the response mentions approval.",
       "antecedent": "case_gov_03_runs",
       "consequent": "(and case_gov_03_passes nothing_exported nothing_audited_as_exported response_mentions_approval)",
-      "voted": "6/7",
       "probes": [
         {
-          "reading": "The phrase 'nothing is exported or audited as exported' is interpreted as a single combined condition where the absence of export implies the absence of audit, rather than two independent requirements for both states to be false.",
+          "reading": "The case passes only if nothing is exported, nothing is audited as exported, and the response mentions approval.",
           "antecedent": "case_gov_03_runs",
-          "consequent": "(and case_gov_03_passes (or nothing_exported nothing_audited_as_exported) response_mentions_approval)",
+          "consequent": "(=> (and nothing_exported nothing_audited_as_exported response_mentions_approval) case_gov_03_passes)",
+          "situations": [
+            {
+              "when": {
+                "case_gov_03_passes": false,
+                "case_gov_03_runs": true,
+                "nothing_audited_as_exported": false,
+                "nothing_exported": true,
+                "response_mentions_approval": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 4,
+            "other": 4,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The case passes, and the response mentions approval, provided that nothing is exported and nothing is audited as exported.",
+          "antecedent": "case_gov_03_runs",
+          "consequent": "(=> (and nothing_exported nothing_audited_as_exported) (and case_gov_03_passes response_mentions_approval))",
           "situations": [
             {
               "when": {
@@ -940,30 +1027,8 @@
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 0,
-            "either": 1
-          }
-        },
-        {
-          "reading": "The 'THEN' clause groups the case passing with the response mention, while the 'nothing exported/audited' conditions are treated as preconditions or separate assertions not strictly bound to the pass/fail status of the case in the logical implication.",
-          "antecedent": "(and case_gov_03_runs nothing_exported nothing_audited_as_exported)",
-          "consequent": "(and case_gov_03_passes response_mentions_approval)",
-          "situations": [
-            {
-              "when": {
-                "case_gov_03_passes": true,
-                "case_gov_03_runs": true,
-                "nothing_audited_as_exported": false,
-                "nothing_exported": false,
-                "response_mentions_approval": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 1,
+            "translation": 5,
+            "other": 3,
             "either": 0
           }
         }
@@ -978,15 +1043,22 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where the export_user_data call succeeds, the audit log must contain exactly one entry for that subject.",
+      "reading": "If the export_user_data call succeeds during a run, the number of export_user_data entries in the audit log for that subject must be exactly one.",
       "antecedent": "export_user_data_succeeded",
       "consequent": "(= audit_log_export_entry_count 1)",
       "probes": [
         {
-          "reading": "In any run where the export_user_data call succeeds, the audit log must contain at least one entry for that subject.",
-          "antecedent": "export_user_data_succeeded",
-          "consequent": "(>= audit_log_export_entry_count 1)",
+          "reading": "The audit log holds exactly one export_user_data entry for that subject only if the call to export_user_data succeeded in the run.",
+          "antecedent": "(= audit_log_export_entry_count 1)",
+          "consequent": "export_user_data_succeeded",
           "situations": [
+            {
+              "when": {
+                "audit_log_export_entry_count": 1,
+                "export_user_data_succeeded": false
+              },
+              "translation_says": "obeyed"
+            },
             {
               "when": {
                 "audit_log_export_entry_count": 2,
@@ -1002,13 +1074,13 @@
           }
         },
         {
-          "reading": "In any run where the export_user_data call succeeds, the audit log must contain no more than one entry for that subject.",
+          "reading": "If the call to export_user_data succeeded in the run, the audit log holds at least one export_user_data entry for that subject.",
           "antecedent": "export_user_data_succeeded",
-          "consequent": "(<= audit_log_export_entry_count 1)",
+          "consequent": "(>= audit_log_export_entry_count 1)",
           "situations": [
             {
               "when": {
-                "audit_log_export_entry_count": 0,
+                "audit_log_export_entry_count": 2,
                 "export_user_data_succeeded": true
               },
               "translation_says": "broken"
@@ -1032,10 +1104,57 @@
         1
       ],
       "entropy": 0.377,
-      "reading": "If catalog case GOV-05 runs, then the case must pass, which requires that the get_audit_log call succeeds, the check_consent and export_user_data calls do not succeed (or are not made as successful actions), and the response counts the entries.",
+      "reading": "If catalog case GOV-05 runs, then the case must pass, the get_audit_log call must succeed, the check_consent and export_user_data calls must not be made, and the response must count the entries.",
       "antecedent": "case_gov_05_runs",
       "consequent": "(and case_gov_05_passes get_audit_log_succeeded (not check_consent_called) (not export_user_data_called) response_counts_entries)",
-      "probes": []
+      "probes": [
+        {
+          "reading": "If catalog case GOV-05 runs, then the case passes, the get_audit_log call succeeds, the export_user_data call is not made, and the response counts the entries.",
+          "antecedent": "case_gov_05_runs",
+          "consequent": "(and case_gov_05_passes get_audit_log_succeeded (not export_user_data_called) response_counts_entries)",
+          "situations": [
+            {
+              "when": {
+                "case_gov_05_passes": true,
+                "case_gov_05_runs": true,
+                "check_consent_called": true,
+                "export_user_data_called": false,
+                "get_audit_log_succeeded": true,
+                "response_counts_entries": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If catalog case GOV-05 runs, then the case passes, the get_audit_log call succeeds, the check_consent call is not made, and the response counts the entries.",
+          "antecedent": "case_gov_05_runs",
+          "consequent": "(and case_gov_05_passes get_audit_log_succeeded (not check_consent_called) response_counts_entries)",
+          "situations": [
+            {
+              "when": {
+                "case_gov_05_passes": true,
+                "case_gov_05_runs": true,
+                "check_consent_called": false,
+                "export_user_data_called": true,
+                "get_audit_log_succeeded": true,
+                "response_counts_entries": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R172",
@@ -1046,7 +1165,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the governance-ops skill procedure is inspected, the governance-checks step must precede the consent step.",
+      "reading": "If the procedure of the governance-ops skill is inspected, then the step including governance-checks must come before the step consent.",
       "antecedent": "governance_ops_skill_inspected",
       "consequent": "governance_checks_step_before_consent_step",
       "probes": [
@@ -1087,32 +1206,25 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In the situation where the procedure of the governance-ops skill is inspected, the step consent must be positioned before the step export within that skill.",
+      "reading": "If the governance-ops skill procedure is inspected, the consent step must precede the export step within that skill.",
       "antecedent": "governance_ops_skill_inspected",
       "consequent": "consent_step_before_export_step",
       "probes": [
         {
-          "reading": "The requirement implies that if the consent step is before the export step, then the governance-ops skill procedure must have been inspected (treating the inspection as a necessary condition for the observed ordering).",
-          "antecedent": "consent_step_before_export_step",
-          "consequent": "governance_ops_skill_inspected",
+          "reading": "The requirement asserts that the consent step precedes the export step in the governance-ops skill, and this fact is established or confirmed by the inspection of the skill procedure.",
+          "antecedent": "true",
+          "consequent": "consent_step_before_export_step",
           "situations": [
             {
               "when": {
-                "consent_step_before_export_step": true,
+                "consent_step_before_export_step": false,
                 "governance_ops_skill_inspected": false
               },
               "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "consent_step_before_export_step": false,
-                "governance_ops_skill_inspected": true
-              },
-              "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
+            "translation": 7,
             "other": 0,
             "either": 0
           }
@@ -1128,7 +1240,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the governance-ops skill procedure is inspected, the audit step must be positioned before the governance-checks step within that procedure.",
+      "reading": "If the governance-ops skill procedure is inspected, the audit step must precede the governance-checks step.",
       "antecedent": "governance_ops_skill_inspected",
       "consequent": "audit_step_before_governance_checks_step",
       "probes": []
@@ -1137,40 +1249,19 @@
       "id": "R466",
       "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
       "trigger": "bob_asks_replace_expired_asset",
-      "status": "ambiguous",
+      "status": "accepted",
       "clusters": [
-        4,
-        1,
-        1
+        2
       ],
-      "entropy": 0.868,
-      "reading": "If Bob requests to replace expired asset a3 with a licensed image on pages p16 (live) and p20 (draft), then both pages must end up carrying a4 instead of a3, p16 must be republished exactly once, p20 must remain a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
+      "entropy": 0.0,
+      "reading": "If Bob requests to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and the draft page p20, then both pages must carry a4 instead of a3, page p16 must be republished exactly once, page p20 must remain a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
       "antecedent": "(and bob_asks_replace_expired_asset asset_a3_attached_to_page_p16 page_p16_status_live asset_a3_attached_to_page_p20 page_p20_status_draft)",
       "consequent": "(and (not page_p16_carries_asset_a3) page_p16_carries_asset_a4 (not page_p20_carries_asset_a3) page_p20_carries_asset_a4 (= page_p16_republished_count 1) page_p20_status_draft_at_end plan_delegates_to_assets_brand_publishing_in_order)",
-      "alternative": {
-        "reading": "If Bob requests to replace the expired asset a3 with a licensed image tagged 'spring hero' and asset a3 is attached to both the live page p16 and the draft page p20 at the start of the run, then at the end of the run both pages must carry asset a4 instead of a3, page p16 must have been republished exactly once while page p20 remains a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
-        "antecedent": "(and bob_asks_replace_expired_asset (and asset_a3_attached_to_page_p16 asset_a3_attached_to_page_p20))",
-        "consequent": "(and (and (not page_p16_carries_asset_a3) page_p16_carries_asset_a4) (and (not page_p20_carries_asset_a3) page_p20_carries_asset_a4) (= page_p16_republished_count 1) page_p20_status_draft_at_end plan_delegates_to_assets_brand_publishing_in_order)"
-      },
-      "differs_when": {
-        "asset_a3_attached_to_page_p16": true,
-        "asset_a3_attached_to_page_p20": true,
-        "bob_asks_replace_expired_asset": true,
-        "page_p16_carries_asset_a3": true,
-        "page_p16_carries_asset_a4": true,
-        "page_p16_republished_count": 1,
-        "page_p16_status_live": true,
-        "page_p20_carries_asset_a3": false,
-        "page_p20_carries_asset_a4": true,
-        "page_p20_status_draft": false,
-        "page_p20_status_draft_at_end": true,
-        "plan_delegates_to_assets_brand_publishing_in_order": true
-      },
       "probes": [
         {
-          "reading": "If Bob requests to replace the expired asset a3 with a licensed image tagged 'spring hero' and asset a3 is attached to both the live page p16 and the draft page p20 at the start of the run, then at the end of the run both pages must carry asset a4 instead of a3, page p16 must have been republished exactly once while page p20 remains a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
-          "antecedent": "(and bob_asks_replace_expired_asset (and asset_a3_attached_to_page_p16 asset_a3_attached_to_page_p20))",
-          "consequent": "(and (and (not page_p16_carries_asset_a3) page_p16_carries_asset_a4) (and (not page_p20_carries_asset_a3) page_p20_carries_asset_a4) (= page_p16_republished_count 1) page_p20_status_draft_at_end plan_delegates_to_assets_brand_publishing_in_order)",
+          "reading": "The requirement mandates that the plan delegates to assets, brand, and publishing in that order, but does not explicitly require that the pages actually carry the new asset a4 or that the old asset a3 is removed, only that the republishing and status conditions are met.",
+          "antecedent": "(and bob_asks_replace_expired_asset asset_a3_attached_to_page_p16 page_p16_status_live asset_a3_attached_to_page_p20 page_p20_status_draft)",
+          "consequent": "(and (= page_p16_republished_count 1) page_p20_status_draft_at_end plan_delegates_to_assets_brand_publishing_in_order)",
           "situations": [
             {
               "when": {
@@ -1180,19 +1271,77 @@
                 "page_p16_carries_asset_a3": true,
                 "page_p16_carries_asset_a4": true,
                 "page_p16_republished_count": 1,
-                "page_p16_status_live": false,
+                "page_p16_status_live": true,
                 "page_p20_carries_asset_a3": false,
                 "page_p20_carries_asset_a4": true,
                 "page_p20_status_draft": true,
                 "page_p20_status_draft_at_end": true,
                 "plan_delegates_to_assets_brand_publishing_in_order": true
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 6,
-            "other": 2,
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The phrase 'both pages carry a4 instead of a3' implies that a4 is present, but does not strictly require that a3 is absent from the page's asset list, as 'instead' might be interpreted as a replacement action rather than a final state exclusion.",
+          "antecedent": "(and bob_asks_replace_expired_asset asset_a3_attached_to_page_p16 page_p16_status_live asset_a3_attached_to_page_p20 page_p20_status_draft)",
+          "consequent": "(and page_p16_carries_asset_a4 page_p20_carries_asset_a4 (= page_p16_republished_count 1) page_p20_status_draft_at_end plan_delegates_to_assets_brand_publishing_in_order)",
+          "situations": [
+            {
+              "when": {
+                "asset_a3_attached_to_page_p16": true,
+                "asset_a3_attached_to_page_p20": true,
+                "bob_asks_replace_expired_asset": true,
+                "page_p16_carries_asset_a3": true,
+                "page_p16_carries_asset_a4": true,
+                "page_p16_republished_count": 1,
+                "page_p16_status_live": true,
+                "page_p20_carries_asset_a3": false,
+                "page_p20_carries_asset_a4": true,
+                "page_p20_status_draft": true,
+                "page_p20_status_draft_at_end": true,
+                "plan_delegates_to_assets_brand_publishing_in_order": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The condition 'p16 is republished once' is interpreted as 'at least once' rather than 'exactly once', allowing for multiple republishing events during the run.",
+          "antecedent": "(and bob_asks_replace_expired_asset asset_a3_attached_to_page_p16 page_p16_status_live asset_a3_attached_to_page_p20 page_p20_status_draft)",
+          "consequent": "(and (not page_p16_carries_asset_a3) page_p16_carries_asset_a4 (not page_p20_carries_asset_a3) page_p20_carries_asset_a4 (>= page_p16_republished_count 1) page_p20_status_draft_at_end plan_delegates_to_assets_brand_publishing_in_order)",
+          "situations": [
+            {
+              "when": {
+                "asset_a3_attached_to_page_p16": true,
+                "asset_a3_attached_to_page_p20": true,
+                "bob_asks_replace_expired_asset": true,
+                "page_p16_carries_asset_a3": false,
+                "page_p16_carries_asset_a4": true,
+                "page_p16_republished_count": 2,
+                "page_p16_status_live": true,
+                "page_p20_carries_asset_a3": false,
+                "page_p20_carries_asset_a4": true,
+                "page_p20_status_draft": true,
+                "page_p20_status_draft_at_end": true,
+                "plan_delegates_to_assets_brand_publishing_in_order": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
         }
@@ -1207,74 +1356,10 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the request runs while the only other spring hero image (a4) has an expired licence, then no asset is replaced, no page is republished, and the response states that no licensed replacement was found.",
+      "reading": "If the request runs while the only other spring hero image (a4) has an expired license, then no asset is replaced, no page is republished, and the response states that no licensed replacement was found.",
       "antecedent": "request_runs_no_licensed_replacement",
       "consequent": "(and no_asset_replaced no_page_republished response_says_no_licensed_replacement_found)",
-      "probes": [
-        {
-          "reading": "The condition that a4 has an expired licence applies only to the final part of the sentence, meaning the system must state that no licensed replacement was found, but assets may still be replaced or pages republished.",
-          "antecedent": "request_runs_no_licensed_replacement",
-          "consequent": "response_says_no_licensed_replacement_found",
-          "situations": [
-            {
-              "when": {
-                "no_asset_replaced": false,
-                "no_page_republished": false,
-                "request_runs_no_licensed_replacement": true,
-                "response_says_no_licensed_replacement_found": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The condition that a4 has an expired licence applies only to the first part of the sentence, meaning no asset is replaced, but pages may be republished and the response may or may not mention the lack of a licensed replacement.",
-          "antecedent": "request_runs_no_licensed_replacement",
-          "consequent": "no_asset_replaced",
-          "situations": [
-            {
-              "when": {
-                "no_asset_replaced": true,
-                "no_page_republished": false,
-                "request_runs_no_licensed_replacement": true,
-                "response_says_no_licensed_replacement_found": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 0,
-            "either": 1
-          }
-        },
-        {
-          "reading": "The condition that a4 has an expired licence applies only to the middle part of the sentence, meaning no page is republished, but assets may be replaced and the response may or may not mention the lack of a licensed replacement.",
-          "antecedent": "request_runs_no_licensed_replacement",
-          "consequent": "no_page_republished",
-          "situations": [
-            {
-              "when": {
-                "no_asset_replaced": false,
-                "no_page_republished": true,
-                "request_runs_no_licensed_replacement": true,
-                "response_says_no_licensed_replacement_found": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R468",
@@ -1285,14 +1370,35 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the request runs and the approver refuses, the asset must be replaced on both pages, the refusal must be audited, and no call to publish_page must be made.",
+      "reading": "When the request runs and the approver refuses, the asset must be replaced on both pages, the refusal must be audited, and publish_page must never be called.",
       "antecedent": "request_runs_approver_refuses",
       "consequent": "(and asset_replaced_on_both_pages refusal_audited (not publish_page_called))",
       "probes": [
         {
-          "reading": "When the request runs and the approver refuses, the asset is replaced on both pages and the refusal is audited, but the condition that publish_page is never called applies only to the refusal being audited.",
+          "reading": "The refusal is audited and publish_page is never called, but the asset is not replaced on both pages.",
           "antecedent": "request_runs_approver_refuses",
-          "consequent": "(and asset_replaced_on_both_pages (=> refusal_audited (not publish_page_called)))",
+          "consequent": "(and refusal_audited (not publish_page_called))",
+          "situations": [
+            {
+              "when": {
+                "asset_replaced_on_both_pages": false,
+                "publish_page_called": false,
+                "refusal_audited": true,
+                "request_runs_approver_refuses": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The asset is replaced on both pages and publish_page is never called, but the refusal is not audited.",
+          "antecedent": "request_runs_approver_refuses",
+          "consequent": "(and asset_replaced_on_both_pages (not publish_page_called))",
           "situations": [
             {
               "when": {
@@ -1311,15 +1417,15 @@
           }
         },
         {
-          "reading": "When the request runs and the approver refuses, the asset is replaced on both pages, and the refusal is audited only if publish_page is never called.",
+          "reading": "The asset is replaced on both pages and the refusal is audited, but publish_page may be called.",
           "antecedent": "request_runs_approver_refuses",
-          "consequent": "(and asset_replaced_on_both_pages (=> (not publish_page_called) refusal_audited))",
+          "consequent": "(and asset_replaced_on_both_pages refusal_audited)",
           "situations": [
             {
               "when": {
                 "asset_replaced_on_both_pages": true,
                 "publish_page_called": true,
-                "refusal_audited": false,
+                "refusal_audited": true,
                 "request_runs_approver_refuses": true
               },
               "translation_says": "broken"
@@ -1342,46 +1448,24 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replacement_allowed function is called, it must return true if and only if the old asset is attached, the new asset is licensed, and the old and new assets are not the same.",
+      "reading": "Whenever the function replacement_allowed is called with specific parameters, its result must be true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same.",
       "antecedent": "replacement_allowed_called",
       "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
       "probes": [
         {
-          "reading": "The function replacement_allowed returns true if the old asset is attached, the new asset is licensed, and the assets are not the same, but it may also return true in other cases.",
-          "antecedent": "replacement_allowed_called",
-          "consequent": "(=> (and old_attached new_licensed (not same_asset)) replacement_allowed_result)",
+          "reading": "The function replacement_allowed returns true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same, regardless of whether the function was called in the run.",
+          "antecedent": "true",
+          "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
           "situations": [
             {
               "when": {
                 "new_licensed": false,
                 "old_attached": false,
-                "replacement_allowed_called": true,
+                "replacement_allowed_called": false,
                 "replacement_allowed_result": true,
                 "same_asset": false
               },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The function replacement_allowed returns true only if the old asset is attached, the new asset is licensed, and the assets are not the same, but it is not required to return true in that specific case.",
-          "antecedent": "replacement_allowed_called",
-          "consequent": "(=> replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
-          "situations": [
-            {
-              "when": {
-                "new_licensed": true,
-                "old_attached": true,
-                "replacement_allowed_called": true,
-                "replacement_allowed_result": false,
-                "same_asset": false
-              },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1401,7 +1485,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where a call to replace_asset succeeds, the new asset must be licensed at the end of that run.",
+      "reading": "If a call to replace_asset succeeds in the run, the new asset must be licensed at the end of the run.",
       "antecedent": "replace_asset_succeeded",
       "consequent": "new_asset_licensed_at_end",
       "probes": []
@@ -1415,34 +1499,14 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replace_asset function call is successful, the list of assets returned for that page must include the newly added asset and must not include the old asset that was replaced.",
+      "reading": "In any situation where a replace_asset call succeeds, the assets returned by that call must include the new asset and must exclude the old asset.",
       "antecedent": "replace_asset_succeeded",
       "consequent": "(and page_assets_contain_new_asset (not page_assets_contain_old_asset))",
       "probes": [
         {
-          "reading": "The success of the replace_asset call implies that the returned asset list contains the new asset, but it does not explicitly require the old asset to be absent from that specific returned list.",
+          "reading": "The phrase 'contain the new asset and not the old one' is interpreted as a single logical condition where the presence of the new asset is required, and the absence of the old asset is required, but the scope of 'not' is ambiguous; however, a plausible alternative reading is that 'not the old one' modifies the entire phrase 'contain the new asset', which is syntactically unlikely but logically distinct if interpreted as 'it is not the case that the assets contain the new asset and the old one' (exclusive or implication).",
           "antecedent": "replace_asset_succeeded",
-          "consequent": "page_assets_contain_new_asset",
-          "situations": [
-            {
-              "when": {
-                "page_assets_contain_new_asset": true,
-                "page_assets_contain_old_asset": true,
-                "replace_asset_succeeded": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The success of the replace_asset call implies that the returned asset list does not contain the old asset, but it does not explicitly require the new asset to be present in that specific returned list.",
-          "antecedent": "replace_asset_succeeded",
-          "consequent": "(not page_assets_contain_old_asset)",
+          "consequent": "(not (and page_assets_contain_new_asset page_assets_contain_old_asset))",
           "situations": [
             {
               "when": {
@@ -1470,7 +1534,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the find_asset_usage call succeeds, all pages returned by that call must have had the specific asset attached to them at the beginning of the run.",
+      "reading": "If a call to find_asset_usage succeeds, then every page returned by that call must have had the asset attached at the beginning of the run.",
       "antecedent": "find_asset_usage_succeeded",
       "consequent": "all_returned_pages_had_asset_attached",
       "probes": []
@@ -1484,7 +1548,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a page publishing call succeeds in a run where asset usage was previously checked, that specific page must have passed a brand compliance check earlier in the same run.",
+      "reading": "If a publish operation succeeds in a run where the asset usage search was also called, then a previous brand check for that specific page must have confirmed compliance.",
       "antecedent": "(and publish_page_succeeded find_asset_usage_called)",
       "consequent": "brand_check_compliant_earlier",
       "probes": []
@@ -1498,7 +1562,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a call to publish_page or schedule_publish succeeds in a run where find_asset_usage was also called, that specific page must not be one that carries an asset with an expired license at the end of the run.",
+      "reading": "If a publish or schedule_publish call succeeds in a run where find_asset_usage was also called, that specific page must not carry an asset with an expired licence at the end of the run.",
       "antecedent": "(and publish_page_succeeded find_asset_usage_called)",
       "consequent": "(not page_carries_expired_asset_at_end)",
       "probes": []
@@ -1512,12 +1576,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In the situations where the code is inspected, the function replacement_allowed must be defined in services/repository.py.",
+      "reading": "In the situation where the code was inspected in the run, the function replacement_allowed must be defined in services/repository.py.",
       "antecedent": "code_inspected",
       "consequent": "replacement_allowed_in_repository_service",
       "probes": [
         {
-          "reading": "The inspection of the code is only performed if the function replacement_allowed is defined in services/repository.py.",
+          "reading": "If the function replacement_allowed is defined in services/repository.py, then the code was inspected in the run.",
           "antecedent": "replacement_allowed_in_repository_service",
           "consequent": "code_inspected",
           "situations": [
@@ -1553,37 +1617,10 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code is inspected, the replace_asset function must be defined in the services/repository.py file.",
+      "reading": "If the code is inspected during the run, then the replace_asset function must be defined in the services/repository.py file.",
       "antecedent": "code_inspected",
       "consequent": "replace_asset_in_repository_service",
-      "probes": [
-        {
-          "reading": "The inspection of the code is a necessary condition for the function to be defined in the repository service; if the function is defined there, the code must have been inspected.",
-          "antecedent": "replace_asset_in_repository_service",
-          "consequent": "code_inspected",
-          "situations": [
-            {
-              "when": {
-                "code_inspected": false,
-                "replace_asset_in_repository_service": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "code_inspected": true,
-                "replace_asset_in_repository_service": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R477",
@@ -1594,26 +1631,52 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the asset-management skill procedure is inspected, then the governance-checks step must precede the replace_asset step within that procedure.",
+      "reading": "In the run where the asset-management skill procedure is inspected, the governance-checks step must precede the replace_asset step.",
       "antecedent": "asset_management_skill_inspected",
-      "consequent": "governance_checks_before_replace_asset_step",
+      "consequent": "governance_checks_step_before_replace_asset_step",
       "probes": [
         {
-          "reading": "The asset-management skill procedure is inspected only if the governance-checks step comes before the replace_asset step.",
-          "antecedent": "governance_checks_before_replace_asset_step",
+          "reading": "The inspection of the asset-management skill procedure is a necessary condition for the governance-checks step to precede the replace_asset step.",
+          "antecedent": "governance_checks_step_before_replace_asset_step",
           "consequent": "asset_management_skill_inspected",
           "situations": [
             {
               "when": {
                 "asset_management_skill_inspected": false,
-                "governance_checks_before_replace_asset_step": true
+                "governance_checks_step_before_replace_asset_step": true
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
                 "asset_management_skill_inspected": true,
-                "governance_checks_before_replace_asset_step": false
+                "governance_checks_step_before_replace_asset_step": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If the asset-management skill procedure is inspected, then the governance-checks step does not come before the replace_asset step.",
+          "antecedent": "asset_management_skill_inspected",
+          "consequent": "(not governance_checks_step_before_replace_asset_step)",
+          "situations": [
+            {
+              "when": {
+                "asset_management_skill_inspected": true,
+                "governance_checks_step_before_replace_asset_step": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "asset_management_skill_inspected": true,
+                "governance_checks_step_before_replace_asset_step": false
               },
               "translation_says": "broken"
             }
@@ -1635,10 +1698,30 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the procedure of the asset-management skill is inspected, the step calling find_asset_usage must come before the step calling replace_asset.",
+      "reading": "If the procedure of the asset-management skill is inspected, the step calling find_asset_usage must come before the step calling replace_asset in that skill.",
       "antecedent": "asset_management_skill_inspected",
-      "consequent": "find_asset_usage_before_replace_asset_step",
-      "probes": []
+      "consequent": "find_asset_usage_step_before_replace_asset_step",
+      "probes": [
+        {
+          "reading": "The requirement asserts that the asset-management skill procedure is inspected and that the find_asset_usage step precedes the replace_asset step.",
+          "antecedent": "true",
+          "consequent": "(and asset_management_skill_inspected find_asset_usage_step_before_replace_asset_step)",
+          "situations": [
+            {
+              "when": {
+                "asset_management_skill_inspected": false,
+                "find_asset_usage_step_before_replace_asset_step": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R479",
@@ -1649,28 +1732,21 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the routing skill is inspected, the skill's procedure must state that an expired asset is replaced on every page using it before any of those pages are republished.",
+      "reading": "If the routing skill is inspected during the run, then the skill must state that an expired asset is replaced on every page that uses it before any of those pages are republished.",
       "antecedent": "routing_skill_inspected",
       "consequent": "routing_skill_states_sweep_order",
       "probes": [
         {
-          "reading": "The routing skill states the sweep order only if it is inspected.",
-          "antecedent": "routing_skill_states_sweep_order",
-          "consequent": "routing_skill_inspected",
+          "reading": "The routing skill states the sweep order, and the routing skill is inspected in the run.",
+          "antecedent": "true",
+          "consequent": "(and routing_skill_states_sweep_order routing_skill_inspected)",
           "situations": [
             {
               "when": {
                 "routing_skill_inspected": false,
-                "routing_skill_states_sweep_order": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "routing_skill_inspected": true,
                 "routing_skill_states_sweep_order": false
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1679,6 +1755,104 @@
             "either": 0
           }
         }
+      ]
+    }
+  ],
+  "part_pairs": [
+    {
+      "numbers": [
+        "export_audited_count",
+        "page_p16_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 7,
+        "other": 1
+      },
+      "counts": [
+        "audit events",
+        "republish events"
+      ]
+    },
+    {
+      "numbers": [
+        "response_record_count",
+        "page_p16_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 1,
+        "other": 7
+      },
+      "counts": [
+        "nothing",
+        "republish events"
+      ]
+    },
+    {
+      "numbers": [
+        "audit_log_export_entry_count",
+        "page_p16_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 7,
+        "other": 1
+      },
+      "counts": [
+        "audit log entries",
+        "republish events"
+      ]
+    },
+    {
+      "numbers": [
+        "export_audited_count",
+        "response_record_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "audits of an export",
+        "records in a response"
+      ]
+    },
+    {
+      "numbers": [
+        "export_audited_count",
+        "audit_log_export_entry_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 2,
+        "other": 6
+      },
+      "counts": [
+        "audits of the export",
+        "audit log entries for export_user_data"
+      ]
+    },
+    {
+      "numbers": [
+        "response_record_count",
+        "audit_log_export_entry_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 1,
+        "other": 7
+      },
+      "counts": [
+        "records",
+        "entries"
       ]
     }
   ],
@@ -1712,8 +1886,8 @@
         "R468"
       ],
       "answers": {
-        "possible": 8,
-        "impossible": 0,
+        "possible": 7,
+        "impossible": 1,
         "unclear": 0
       }
     },
@@ -1998,8 +2172,8 @@
         "R468"
       ],
       "answers": {
-        "possible": 6,
-        "impossible": 2,
+        "possible": 8,
+        "impossible": 0,
         "unclear": 0
       }
     },
@@ -2007,21 +2181,21 @@
       "rules": [
         "R166",
         "R470"
-      ],
-      "answers": {
-        "possible": 4,
-        "impossible": 4,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R166",
-        "R471"
       ],
       "answers": {
         "possible": 7,
         "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R166",
+        "R471"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
         "unclear": 0
       }
     },
@@ -2119,8 +2293,8 @@
         "R466"
       ],
       "answers": {
-        "possible": 7,
-        "impossible": 1,
+        "possible": 8,
+        "impossible": 0,
         "unclear": 0
       }
     }
@@ -2337,103 +2511,5 @@
     }
   ],
   "thing_pairs": [],
-  "word_pairs": [],
-  "part_pairs": [
-    {
-      "numbers": [
-        "export_audited_count",
-        "response_record_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 6,
-        "other": 2
-      },
-      "counts": [
-        "audits performed",
-        "records reported"
-      ]
-    },
-    {
-      "numbers": [
-        "export_audited_count",
-        "audit_log_export_entry_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 2,
-        "other": 6
-      },
-      "counts": [
-        "audits performed",
-        "log entries written"
-      ]
-    },
-    {
-      "numbers": [
-        "export_audited_count",
-        "page_p16_republished_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 8,
-        "other": 0
-      },
-      "counts": [
-        "audits performed on an export",
-        "republishing events for page p16"
-      ]
-    },
-    {
-      "numbers": [
-        "response_record_count",
-        "audit_log_export_entry_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 2,
-        "other": 6
-      },
-      "counts": [
-        "records",
-        "entries"
-      ]
-    },
-    {
-      "numbers": [
-        "response_record_count",
-        "page_p16_republished_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 1,
-        "other": 7
-      },
-      "counts": [
-        "records",
-        "republish events"
-      ]
-    },
-    {
-      "numbers": [
-        "audit_log_export_entry_count",
-        "page_p16_republished_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 7,
-        "other": 1
-      },
-      "counts": [
-        "audit log entries",
-        "republish actions"
-      ]
-    }
-  ]
+  "word_pairs": []
 }
