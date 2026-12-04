@@ -1,22 +1,32 @@
 """llm.py: the only place that talks to the language model.
 
-The model is reached through the OpenAI-compatible chat API, which vLLM (and
-most other servers) provide. Every call asks for JSON that must follow a given
+The model is reached through the OpenAI chat API. Two kinds of server speak
+it: a local one such as vLLM, on which every experiment ran, and the hosted
+models of OpenAI itself. Every call asks for JSON that must follow a given
 JSON schema, so the rest of the code never has to parse free text.
 """
 
 import json
 import os
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
-from openai import OpenAI
+from openai import BadRequestError, OpenAI
+
+# What a hosted model of OpenAI may refuse in a request, each model its own
+# part: the length limit under the name `max_tokens`, a temperature of our
+# choice, several answers to one request (`n`), the request not to think.
+# vLLM takes all four. A refusal names the parameter, and the connection then
+# leaves it out (`LLM._send`).
+REFUSABLE = ("max_tokens", "temperature", "n", "reasoning_effort")
 
 
 class LLM:
     """A connection to one model on one server."""
 
     def __init__(self, base_url: str, model: str | None = None):
-        # base_url  e.g. "http://localhost:18200/v1"
+        # base_url  e.g. "http://localhost:18200/v1", or
+        #           "https://api.openai.com/v1" for the hosted models of OpenAI
         # The key comes from the OPENAI_API_KEY environment variable. Servers
         # started without a key accept any value, hence the "none" default.
         # timeout: the read step of a long document may write some 15,000
@@ -24,8 +34,14 @@ class LLM:
         # default of 10 minutes; the client would then send the request again.
         self.client = OpenAI(base_url=base_url, api_key=os.environ.get("OPENAI_API_KEY", "none"),
                              timeout=1800)
+        # The hosted API offers a hundred models, and each request costs money.
+        self.hosted = "api.openai.com" in base_url
+        if self.hosted and not model:
+            raise SystemExit("give --model: the hosted API of OpenAI offers many models")
         # If no model name is given, use the (first) model the server offers.
         self.model = model or self.client.models.list().data[0].id
+        # The parameters this server has refused so far (see REFUSABLE).
+        self.refused: set[str] = set()
         # What this connection has cost so far. The experiments compare two
         # ways of checking a change by it. (`ask` is called from threads.)
         self.usage = {"requests": 0, "prompt_tokens": 0, "completion_tokens": 0}
@@ -49,29 +65,68 @@ class LLM:
         Returns up to `samples` dicts. An answer that is not valid JSON (for
         example cut off by the length limit) is dropped.
         """
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
+        request = {
+            "model": self.model,
+            "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            response_format={
+            "response_format": {
                 "type": "json_schema",
                 "json_schema": {"name": "answer", "schema": schema, "strict": True},
             },
-            n=samples,
-            temperature=temperature,
-            max_tokens=max_tokens,
-        )
+            "n": samples,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        if self.hosted:
+            # Our local server is started with thinking off (QUICKSTART.md,
+            # step 3). A hosted model is asked for the same with every request.
+            request["reasoning_effort"] = "none"
+        responses = self._send(request)
         with self._lock:
-            self.usage["requests"] += 1
-            if response.usage:
-                self.usage["prompt_tokens"] += response.usage.prompt_tokens
-                self.usage["completion_tokens"] += response.usage.completion_tokens
+            self.usage["requests"] += len(responses)
+            for response in responses:
+                if response.usage:
+                    self.usage["prompt_tokens"] += response.usage.prompt_tokens
+                    self.usage["completion_tokens"] += response.usage.completion_tokens
         answers = []
-        for choice in response.choices:
-            try:
-                answers.append(json.loads(choice.message.content))
-            except (TypeError, ValueError):
-                pass
+        for response in responses:
+            for choice in response.choices:
+                try:
+                    answers.append(json.loads(choice.message.content))
+                except (TypeError, ValueError):
+                    pass
         return answers
+
+    def _send(self, request: dict) -> list:
+        """Send a request in the form this server takes, and return its responses.
+
+        A local server takes the request as it is and gives one response.
+        A server that refuses a parameter of REFUSABLE, in the way OpenAI
+        does, gets the request again without it, and so does every later
+        request of this connection:
+
+            max_tokens        the same limit under its newer name,
+                              `max_completion_tokens`
+            temperature       left out: the model then uses its own (1)
+            n                 one request for each answer, sent together;
+                              that gives one response for each
+            reasoning_effort  left out: the model then thinks as it likes
+        """
+        create = self.client.chat.completions.create
+        while True:
+            body = {name: value for name, value in request.items() if name not in self.refused}
+            if "max_tokens" in self.refused:
+                body["max_completion_tokens"] = request["max_tokens"]
+            copies = request["n"] if "n" in self.refused else 1
+            try:
+                if copies == 1:
+                    return [create(**body)]
+                with ThreadPoolExecutor(copies) as pool:
+                    return list(pool.map(lambda _: create(**body), range(copies)))
+            except BadRequestError as error:
+                refusal = error.code in ("unsupported_parameter", "unsupported_value")
+                if not refusal or error.param not in REFUSABLE or error.param in self.refused:
+                    raise
+                self.refused.add(error.param)
