@@ -305,8 +305,9 @@ of [experiments.md](experiments.md).
 ## Run it
 
 [QUICKSTART.md](QUICKSTART.md) has the way from a clone to a report: the
-install, two examples that need no GPU, what a model server must offer, the
-commands for your own specs, and how long a check takes.
+install, two examples that need no GPU, what a model server must offer, how
+to use a hosted model of OpenAI in its place, the commands for your own
+specs, and how long a check takes.
 [commands.md](commands.md) has every other command: the model on our
 cluster, the cheaper way to check a change (`--incremental`), several
 symbol sets, the second model, the LLM review of the text (`--review`, off
