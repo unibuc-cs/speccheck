@@ -49,14 +49,21 @@ the repository.
 - New on 2026-12-05: the tool can also run on a hosted model of OpenAI
   (`--base-url https://api.openai.com/v1 --model gpt-6-luna`, the key in
   `.env`, which git ignores; QUICKSTART.md, step 3; `research_log.md`,
-  T76). It was tried with our own model behind a stand-in that refuses
-  requests as OpenAI does (`.scratch/like_openai.py`). **It has not run
-  against OpenAI itself: the key in `.env` was expired.** When a key
-  works: `uv run --env-file .env python .scratch/with_cost.py
-  specs/order/requirements.md --base-url https://api.openai.com/v1 --model
-  gpt-6-luna --out out/order_openai` also prints what the run was billed
-  for. Then bring QUICKSTART.md, experiments.md 1.17 and T76 up to date.
-- 162 tests pass, and the 12 saved examples give the same findings offline
+  T76). `--reasoning low` lets the model think. It was tried with our own
+  model behind a stand-in that refuses requests as OpenAI does
+  (`.scratch/like_openai.py`). Against OpenAI itself `gpt-6-luna`
+  answered the first 22 requests of the order spec; then the account was
+  stopped, because **it has no credits** (50 requests a day for that
+  model, none for `gpt-6.2-sol`). When it has: `PYTHONPATH=. uv run
+  --env-file .env python .scratch/with_cost.py specs/order/requirements.md
+  --base-url https://api.openai.com/v1 --model gpt-6-luna --out
+  out/order_openai` also prints what the run was billed for, and
+  `.scratch/probe_model.py gpt-6.2-sol low 8` how much that model thinks
+  for one answer. Then bring QUICKSTART.md, experiments.md 1.17 and T76 up
+  to date. What the real project would cost is in T76: about $9 with
+  `gpt-6-luna`, $600 to $1,500 with `gpt-6.2-sol`. Such a run is the
+  user's to order.
+- 164 tests pass, and the 12 saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
 - Nothing is left uncommitted.
 

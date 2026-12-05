@@ -1045,8 +1045,18 @@ cannot be built, for four reasons.
   three parts as OpenAI does, the order spec gave the same two
   contradictions and the same gap as the local way (T76). The request to
   our own server did not change, and a test holds it.
-- **Still open.** No run with a model of OpenAI yet: the key that we had
-  was expired. And a result with another model tests that model too: two
+- **Against OpenAI itself.** The cheap model, `gpt-6-luna`, answered the
+  first 22 requests of the order spec as it should, 126 answers. It refused
+  one thing, the old name of the length limit. Then the account, which has
+  no credits, was stopped at its 50 requests a day.
+- **What a real check would cost.** The four changes of the real project
+  take about 23,000 requests with 136,000 answers: 18 million tokens sent
+  and 14 million written (measured on our own GPUs). With the cheap model
+  that is about $9. With a model that thinks before each answer the
+  thinking is billed for every one of the 136,000 answers: about $600 to
+  $1,500 with `gpt-6.2-sol`.
+- **Still open.** No spec has been checked to its end with a hosted model.
+  And a result with another model tests that model too: two
   other models found 29 and 90 of 162 planted contradictions where Qwen
   finds 147 (entries 44 and 45).
 

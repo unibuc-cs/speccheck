@@ -7924,13 +7924,69 @@ translations of every rule agreed (for R3 the local way, 7 and 1). Behind
 the stand-in the model also answered every step at its own temperature,
 the first step too, which the tool otherwise asks at 0.
 
-**Not done.** No request reached a model of OpenAI: the key was answered
-with `expired_secret_key`. So four things are not known: which of the three
-parts `gpt-6-luna` refuses, whether it takes "do not think" together with a
-limit, how many requests a minute the key allows, and what the model finds.
-The model's name is from OpenAI's own pages of that day (GPT-6 Luna,
-`gpt-6-luna`, "our most efficient model for focused, high-volume tasks").
-There is no 6.2 Luna.
+**The first requests to OpenAI** (the same day, with a new key; the first
+one was answered with `expired_secret_key`). The order spec with
+`gpt-6-luna`, the cheap model of OpenAI's pages of that day (there is no
+6.2 Luna):
+
+- 22 requests were answered: 10,702 tokens sent, 6,059 written, 126
+  answers, every one of them complete, no token of thinking.
+- The model refused one part of the request, the name `max_tokens`. It took
+  the temperature, eight answers to one request, and "do not think".
+- Then the run was stopped: "Rate limit reached ... on requests per day:
+  Limit 50". The account has no credits. `gpt-6.2-sol` answered no request
+  at all: "You have no credits remaining."
+
+So the connection works against OpenAI itself, and no spec has been checked
+to its end with a hosted model.
+
+**`--reasoning EFFORT`** (the user: "maybe you add some reasoning too?").
+The option says how much the model is to think before each answer (`low`,
+`medium`, `high`; the value goes into every request as `reasoning_effort`).
+Without it a local server is told nothing and a hosted model is told `none`.
+When a hosted model thinks, the limit of each answer is raised by 25,000
+tokens, because the limit counts the thinking too (OpenAI's advice). By
+OpenAI's pages `gpt-6.2-sol` refuses `none`; the tool then says so and the
+model thinks as much as it does by itself. None of this could be tried
+with a hosted model, for want of credits.
+
+One fault of the first version was found by reading it again, and has a
+test now: when a model refuses a part in the middle of several requests
+sent together, the others, which were on their way, were raised as errors
+instead of sent again.
+
+**What the real project would cost on a hosted model** (the user: "would it
+cost so much for our testingthegents real experiment?"). Measured on our
+own GPUs, no request to OpenAI: one document of middle size of the first
+change (`parts/merged_14.md`, 25 rules, 51 symbols) checked with Qwen, with
+a count of the tokens of each kind of request (`.scratch/with_cost.py`; 385
+seconds). It took 417 requests: 411,379 tokens sent and 236,624 written.
+Each kind of request was then multiplied by how often the run of T75 made
+it (the counts are in the saved `parts/formal_*.json`):
+
+| Change | Requests | Answers | Tokens sent | Tokens written |
+|---|---|---|---|---|
+| the one that cannot be built | 7,200 | 45,000 | 5.1 M | 4.2 M |
+| the licence sweep | 5,200 | 29,000 | 4.2 M | 3.2 M |
+| the page retirement | 6,100 | 34,000 | 5.0 M | 3.6 M |
+| the batch republish | 4,700 | 28,000 | 3.6 M | 2.6 M |
+| all four | 23,000 | 136,000 | 18 M | 14 M |
+
+At OpenAI's prices of that day, for all four changes:
+
+| Model | A million tokens sent / written | Without thinking | With 300 tokens of thinking an answer | With 1,000 |
+|---|---|---|---|---|
+| `gpt-6-luna` | $0.10 / $0.50 | about $9 | about $30 | about $80 |
+| `gpt-6.2-sol` | $2 / $10 | (it always thinks) | about $580 | about $1,500 |
+| `gpt-6.2-astra` | $8 / $40 | (it always thinks) | about $2,300 | about $6,100 |
+
+Thinking is billed as written tokens, for each of the 136,000 answers, so
+it decides the price. How much a model thinks for one answer is not
+measured: 300 and 1,000 are two guesses. `.scratch/probe_model.py MODEL
+low 8` asks for the eight translations of one rule and prints the tokens
+of thinking: one request, which settles it once the account has credits.
+The token counts are Qwen's, and OpenAI's tokens are cut a little
+differently.
 
 **The rule about local models.** Every experiment still runs on the local
 model. A run on a hosted model sends the text of a spec out and is billed

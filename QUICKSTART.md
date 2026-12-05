@@ -17,7 +17,7 @@ uv sync
 uv run python -m pytest tests -q
 ```
 
-The last command must end with `162 passed`. The tests need no model.
+The last command must end with `164 passed`. The tests need no model.
 
 If `uv sync` stops with a "hardlink" error on Windows, set
 `UV_LINK_MODE=copy` and run it again.
@@ -122,19 +122,27 @@ Then give the address of OpenAI and the name of a model:
 uv run --env-file .env python -m speccheck specs/order/requirements.md --base-url https://api.openai.com/v1 --model gpt-6-luna --out out/order_openai
 ```
 
-Four things to know before you do:
+Five things to know before you do:
 
 - The text of the spec goes to OpenAI, and the run is billed to your key.
-- A hosted model refuses some settings that our server takes: a temperature
-  that the tool chooses, several answers to one request. The tool then goes
-  on without that setting. It asks the model not to think, as our server is
-  set.
+  The account needs credits: without them ours was stopped after 50
+  requests, which is less than this spec of five rules takes.
+- The model is asked not to think, as our server is set. `--reasoning low`
+  (or `medium`, `high`) lets it think before each answer, which is slower
+  and dearer. By OpenAI's pages some models always think, `gpt-6.2-sol`
+  among them.
+- A hosted model may refuse a setting that our server takes: a temperature
+  that the tool chooses, several answers to one request. The tool then
+  says so and goes on without that setting. `gpt-6-luna` refused none of
+  these.
 - Give `--env-file .env` only with this address: the key in the file goes
   to whatever server `--base-url` names.
 - Every number in this repository was measured with Qwen, none with a
-  hosted model. This way was tried with our own model behind a server that
-  refuses requests as OpenAI does, and gave the same two conflicts and the
-  same gap for this spec. It has not yet run against OpenAI itself.
+  hosted model. This command has not yet run to its end: `gpt-6-luna`
+  answered the first 22 requests as it should, and then the account's
+  limit stopped the run. The whole way was tried with our own model behind
+  a server that refuses requests as OpenAI does, and gave the same two
+  conflicts and the same gap for this spec.
 
 **Another server or another model.** The tool needs the OpenAI chat API
 with two things: an answer that is held to a JSON schema (`response_format`

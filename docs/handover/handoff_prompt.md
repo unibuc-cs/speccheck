@@ -81,5 +81,5 @@ steps on one real example.
 - Read, and score saved runs again without a GPU (`python -m
   experiments.two_models A.json B.json`, `python -m experiments.evaluate
   --rescore FILE`).
-- Run the tests (`python -m pytest tests`: 162 pass).
+- Run the tests (`python -m pytest tests`: 164 pass).
 - Answer questions about the results from the saved files.

@@ -1535,7 +1535,7 @@ that section 2 described:
 
 | File | Lines | What to look for |
 |---|---|---|
-| `speccheck/llm.py` | 130 | one function, `ask`: a prompt goes in, N answers come out as JSON. `_send` under it leaves out what a hosted model of OpenAI refuses in a request |
+| `speccheck/llm.py` | 160 | one function, `ask`: a prompt goes in, N answers come out as JSON. `_send` under it leaves out what a hosted model of OpenAI refuses in a request |
 | `speccheck/logic.py` | 260 | `model` and `impossible`, the two questions for Z3 (1.2), and `same_meaning` |
 | `speccheck/checks.py` | 1,080 | `_search` forces rules to apply (2.3); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
 | `speccheck/formalize.py` | 1,180 | the seven steps of 3.5. The prompts at the top show what the LLM is asked. With `base`, `formalize` adds new rules to a formal model that exists (part 5) |

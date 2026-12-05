@@ -1298,7 +1298,8 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
   is the same. A hosted model refuses parts of it, each model its own
   (`max_tokens`, a temperature of our choice, `n`); the refusal names the
   part, and `llm.LLM._send` leaves it out from then on. The model is asked
-  not to think, as our server is set. No experiment ran this way: such a run
+  not to think, as our server is set; `--reasoning low` says otherwise, to
+  any server. No experiment ran this way: such a run
   sends the text of the spec out and is billed to the key, so it is made
   only when the user asks for it.
 - **2 GPUs:** the account's limit, for all its jobs together: a second job
