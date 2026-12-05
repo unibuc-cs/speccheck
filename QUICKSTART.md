@@ -92,9 +92,6 @@ vllm serve Qwen/Qwen3.8-27B-FP8 --port 18200 \
 | `--max-num-seqs 128` | with vLLM's default the server did not start for this model |
 | `--data-parallel-size 2` (add it for two GPUs) | one copy of the model on each GPU |
 
-The script that we run on our cluster, with three more settings that only
-our machine needs, is `experiments/slurm/serve.sbatch`.
-
 Then tell the tool where the server is. The key is read from
 `OPENAI_API_KEY`; a server that was started without a key accepts any
 value.
@@ -104,10 +101,9 @@ export OPENAI_API_KEY=<the key of your server>        # PowerShell: $env:OPENAI_
 uv run python -m speccheck specs/order/requirements.md --base-url http://localhost:18200/v1 --out out/order_model
 ```
 
-This takes about a minute and gives the findings of step 2 with their
-wording. The report says a little more than that of step 2: it has a
-scenario, which needs the model, and it marks the second conflict, R1
-against R5, as doubtful (README.md, "A worked example").
+This takes about a minute. The report has the findings of step 2 with
+their wording and one scenario more, and it marks the second conflict as
+doubtful (README.md, "A worked example").
 
 **Without a GPU: a hosted model of OpenAI.** Write your key into a file
 named `.env` in the folder of the clone. Git ignores that file.
@@ -122,35 +118,19 @@ Then give the address of OpenAI and the name of a model:
 uv run --env-file .env python -m speccheck specs/order/requirements.md --base-url https://api.openai.com/v1 --model gpt-6-luna --out out/order_openai
 ```
 
-Five things to know before you do:
-
 - The text of the spec goes to OpenAI, and the run is billed to your key.
-  The account needs credits: without them ours was stopped after 50
-  requests, which is less than this spec of five rules takes.
 - The model is asked not to think, as our server is set. `--reasoning low`
-  (or `medium`, `high`) lets it think before each answer, which is slower
-  and dearer. By OpenAI's pages some models always think, `gpt-6.2-sol`
-  among them.
-- A hosted model may refuse a setting that our server takes: a temperature
-  that the tool chooses, several answers to one request. The tool then
-  says so and goes on without that setting. `gpt-6-luna` refused none of
-  these.
+  (or `medium`, `high`) lets it think before each answer.
 - Give `--env-file .env` only with this address: the key in the file goes
   to whatever server `--base-url` names.
-- Every number in this repository was measured with Qwen, none with a
-  hosted model. This command has not yet run to its end: `gpt-6-luna`
-  answered the first 22 requests as it should, and then the account's
-  limit stopped the run. The whole way was tried with our own model behind
-  a server that refuses requests as OpenAI does, and gave the same two
-  conflicts and the same gap for this spec.
+- We checked only that the connection works. No number in this repository
+  was measured with a hosted model.
 
 **Another server or another model.** The tool needs the OpenAI chat API
 with two things: an answer that is held to a JSON schema (`response_format`
-of type `json_schema`), and several answers to one request (`n`). Our
-experiments ran on vLLM only. Two other models were tried with nothing
-changed for them, and found far fewer of the planted contradictions (29 and
-90 of 162, where Qwen finds 147). So a test with another model tests that
-model as well.
+of type `json_schema`), and several answers to one request (`n`). Two
+other models found far fewer of the planted contradictions than Qwen, so a
+test with another model tests that model as well.
 
 ## 4. Check your own specs
 
@@ -195,7 +175,7 @@ requirements: about 10 minutes. The change above: 43 minutes on two GPUs.
 A project with more than 100 scenarios does not fit into one request, so
 its change is checked in parts, one document for each spec file, and the
 report says in how many of them a finding came up. One spec file may have
-about 140 requirements (`READ_MAX_TOKENS` in `speccheck/formalize.py`).
+about 140 requirements.
 
 ## 5. Read the report
 
