@@ -1,8 +1,6 @@
 # speccheck: from a clone to a report on your own specs
 
-This page is for somebody who wants to try the tool. Steps 1 and 2 take ten
-minutes and need no GPU. From step 3 on you need a language model on a
-server. What the tool does is in [README.md](README.md).
+Tech description [README.md](README.md).
 
 ## 1. Install
 
@@ -29,7 +27,7 @@ formula, and the Z3 solver then proves what is wrong with the formulas. For
 some specs the formulas are saved in the repository (`formal.json`), so the
 second half can be run alone.
 
-**A spec of five lines** (`specs/order/requirements.md`). Its rule R2 says
+**A sample spec of five lines** (`specs/order/requirements.md`). Its rule R2 says
 "when stock is unavailable, backorder the order", and its rule R3 says
 "never backorder":
 
