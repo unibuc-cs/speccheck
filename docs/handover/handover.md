@@ -61,8 +61,10 @@ the repository.
   `.scratch/probe_model.py gpt-6.2-sol low 8` how much that model thinks
   for one answer. Then bring QUICKSTART.md, experiments.md 1.17 and T76 up
   to date. What the real project would cost is in T76: about $9 with
-  `gpt-6-luna`, $600 to $1,500 with `gpt-6.2-sol`. Such a run is the
-  user's to order.
+  `gpt-6-luna`, $600 to $1,500 with `gpt-6.2-sol`. The user decided on
+  2026-12-05 to leave it at this: the way to OpenAI is there and written
+  down, and no run on a hosted model is planned. Do not start one unless
+  they ask.
 - 164 tests pass, and the 12 saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
 - Nothing is left uncommitted.
