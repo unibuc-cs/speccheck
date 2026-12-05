@@ -7,12 +7,14 @@ it was sent.
 
 import json
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 from openai import BadRequestError
 
-from speccheck.llm import LLM
+from speccheck.llm import LLM, THINKING_ROOM
 
 SCHEMA = {"type": "object", "properties": {"word": {"type": "string"}},
           "required": ["word"], "additionalProperties": False}
@@ -31,10 +33,11 @@ OPENAI_SAYS = {
 class StandIn(ThreadingHTTPServer):
     """A model server that refuses the parameters in `refuses` and keeps every request it got."""
 
-    def __init__(self, refuses=(), error=None):
+    def __init__(self, refuses=(), error=None, delay=0.0):
         super().__init__(("127.0.0.1", 0), _Handler)
         self.refuses = refuses      # names of OPENAI_SAYS
         self.error = error          # or: one error body for every request
+        self.delay = delay          # seconds before each answer
         self.requests = []          # the JSON bodies, in the order they came
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
@@ -49,6 +52,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.requests.append(request)
+        time.sleep(self.server.delay)
         refused = next((name for name in self.server.refuses if name in request), None)
         if self.server.error or refused:
             code, message = OPENAI_SAYS[refused] if refused else (None, None)
@@ -100,22 +104,50 @@ def test_what_a_hosted_model_refuses_is_left_out_from_then_on():
     assert llm.usage["requests"] == 5
 
 
+def as_hosted(server: StandIn) -> LLM:
+    """A connection to the stand-in that is treated like one to api.openai.com."""
+    llm = LLM(server.url, "m")
+    llm.hosted, llm.reasoning = True, "none"
+    return llm
+
+
 def test_the_hosted_api_is_asked_not_to_think_and_needs_the_name_of_a_model():
     with pytest.raises(SystemExit):
         LLM("https://api.openai.com/v1")
     assert LLM("https://api.openai.com/v1", "m").hosted
     server = StandIn(refuses=("max_tokens",))
-    llm = LLM(server.url, "m")
-    assert not llm.hosted
-    llm.hosted = True       # the stand-in in the place of api.openai.com
-    llm.ask("system", "user", SCHEMA)
+    assert not LLM(server.url, "m").hosted
+    as_hosted(server).ask("system", "user", SCHEMA)
     assert server.requests[-1]["reasoning_effort"] == "none"
-    # a model that cannot be told so is asked without it
+    assert server.requests[-1]["max_completion_tokens"] == 4096
+    # a model that cannot be told so is asked without it, and gets room in the limit for its thinking
     older = StandIn(refuses=("reasoning_effort",))
-    llm = LLM(older.url, "m")
-    llm.hosted = True
+    llm = as_hosted(older)
     assert llm.ask("system", "user", SCHEMA) == [{"word": "yes"}]
     assert "reasoning_effort" not in older.requests[-1]
+    assert llm.ask("system", "user", SCHEMA, max_tokens=100) == [{"word": "yes"}]
+    assert older.requests[-1]["max_tokens"] == 100 + THINKING_ROOM
+
+
+def test_how_much_the_model_thinks_can_be_said_to_any_server():
+    server = StandIn()
+    LLM(server.url, "m").ask("system", "user", SCHEMA)
+    assert "reasoning_effort" not in server.requests[-1]        # a local server: nothing is said
+    LLM(server.url, "m", reasoning="low").ask("system", "user", SCHEMA, max_tokens=100)
+    assert server.requests[-1]["reasoning_effort"] == "low"
+    assert server.requests[-1]["max_tokens"] == 100             # and its limit is as it was
+    assert LLM("https://api.openai.com/v1", "m").reasoning == "none"
+    assert LLM("https://api.openai.com/v1", "m", "high").reasoning == "high"
+
+
+def test_requests_that_were_on_their_way_when_a_refusal_came_are_sent_again():
+    # four prompts at the same time: each is refused before any of them knows of the refusal
+    server = StandIn(refuses=("temperature",), delay=0.3)
+    llm = LLM(server.url, "m")
+    with ThreadPoolExecutor(4) as pool:
+        answers = list(pool.map(lambda _: llm.ask("system", "user", SCHEMA, temperature=0.7), range(4)))
+    assert answers == [[{"word": "yes"}]] * 4
+    assert len(server.requests) == 8
 
 
 def test_any_other_error_of_the_server_is_raised_as_before():

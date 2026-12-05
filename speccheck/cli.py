@@ -79,6 +79,12 @@ keeps one model of all the specs, which must fit one document.
                       a second model, of another family, translates every
                       rule again (formalize step 7); where its reading differs,
                       the rule is reported as ambiguous. Off by default.
+    --reasoning EFFORT
+                      how much the model is to think before each answer, in
+                      the server's words: none, low, medium, high. Without
+                      it a local server is told nothing, and a hosted model
+                      of OpenAI is told none. Thinking makes a run slower,
+                      and with a hosted model dearer.
     (no --base-url)   no LLM at all: needs --formal; the report holds the
                       proven facts without wording, and no scenarios.
     --review          also let an LLM review the text itself (refine.py).
@@ -113,6 +119,9 @@ def main() -> None:
                              "scenarios are formalized. Finds a little less than the full run (experiments.md 7.3)")
     parser.add_argument("--base-url", help="OpenAI-compatible server, e.g. http://localhost:18200/v1")
     parser.add_argument("--model", help="model name (default: the model the server offers)")
+    parser.add_argument("--reasoning", metavar="EFFORT",
+                        help="how much the model is to think before each answer: none, low, medium, high "
+                             "(default: nothing is said to a local server, none to a hosted model of OpenAI)")
     parser.add_argument("--samples", type=int, default=8, help="answers drawn per rule and for the domain facts")
     parser.add_argument("--temperature", type=float, default=0.7, help="variety of those answers")
     parser.add_argument("--symbol-sets", type=int, default=1, help="formalize this many times, each with its own symbols")
@@ -168,7 +177,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     if merged:
         (out / ("new.md" if args.incremental else "merged.md")).write_text(spec_text, encoding="utf-8")
-    llm = LLM(args.base_url, args.model) if args.base_url else None
+    llm = LLM(args.base_url, args.model, args.reasoning) if args.base_url else None
     if args.review and not llm:
         parser.error("--review needs the LLM: give --base-url")
     # The rules of the change: step 6 asks about their pairs first.
@@ -205,7 +214,7 @@ def main() -> None:
         (out / "parts").mkdir(exist_ok=True)
         print(f"speccheck: {len(merged.scenarios)} scenarios, too many for one document; "
               f"checking the change in {len(pieces)} parts", file=sys.stderr)
-        jobs = [(args.base_url, llm.model, piece, args.samples, args.temperature, args.whole_run, first)
+        jobs = [(args.base_url, llm.model, args.reasoning, piece, args.samples, args.temperature, args.whole_run, first)
                 for piece in pieces]
         models = []
         with ProcessPoolExecutor(max_workers=min(len(pieces), 32)) as pool:
@@ -305,18 +314,18 @@ def main() -> None:
 def _formalize_part(job: tuple) -> dict:
     """Formalize the document of one part of a large project. Runs in a worker process.
 
-    job = (base_url, model name, the part's document (a Merged), samples,
-    temperature, whole_run, the rules of the change). Returns the formal
+    job = (base_url, model name, reasoning, the part's document (a Merged),
+    samples, temperature, whole_run, the rules of the change). Returns the formal
     model, or {"error": the reason} when the part could not be formalized in
     two tries: the LLM failed, it did not keep the scenario labels, or it
     made a rule without a label (the id of such a rule could be the label
     that a scenario of another part has).
     """
-    base_url, model_name, piece, samples, temperature, whole_run, first = job
+    base_url, model_name, reasoning, piece, samples, temperature, whole_run, first = job
     reason = ""
     for _ in range(2):
         try:
-            llm = LLM(base_url, model_name)
+            llm = LLM(base_url, model_name, reasoning)
             model = formalize(llm, piece.text, samples, temperature, whole_run=whole_run, first=first)
             changed_rules(model, piece)  # raises if a scenario label did not come back
             unlabelled = [rule["id"] for rule in model["rules"] if rule["id"] not in piece.scenarios]

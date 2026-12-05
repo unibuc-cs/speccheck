@@ -467,8 +467,8 @@ def test_saved_models_of_the_parts_are_taken_by_their_rules(tmp_path, monkeypatc
 def test_a_part_with_a_rule_that_has_no_label_is_left_out(tmp_path, monkeypatch):
     piece = merge(project(tmp_path), only={"gifts", "depot"})
     model = part_models()[0]
-    job = ("http://nowhere/v1", "a model", piece, 8, 0.7, False, None)
-    monkeypatch.setattr(cli, "LLM", lambda base_url, model_name: None)
+    job = ("http://nowhere/v1", "a model", None, piece, 8, 0.7, False, None)
+    monkeypatch.setattr(cli, "LLM", lambda base_url, model_name, reasoning: None)
     monkeypatch.setattr(cli, "formalize", lambda *args, **options: model)
     assert cli._formalize_part(job) == model
     # R3 is the label of a scenario in the other part: a rule of that name here would be taken for it.

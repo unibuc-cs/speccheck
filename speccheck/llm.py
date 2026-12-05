@@ -8,6 +8,7 @@ JSON schema, so the rest of the code never has to parse free text.
 
 import json
 import os
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -17,16 +18,31 @@ from openai import BadRequestError, OpenAI
 # part: the length limit under the name `max_tokens`, a temperature of our
 # choice, several answers to one request (`n`), the request not to think.
 # vLLM takes all four. A refusal names the parameter, and the connection then
-# leaves it out (`LLM._send`).
-REFUSABLE = ("max_tokens", "temperature", "n", "reasoning_effort")
+# leaves it out (`LLM._send`). Where that changes the run, the user is told so.
+REFUSABLE = {
+    "max_tokens": None,     # the same limit, under its newer name
+    "temperature": "it answers at its own temperature",
+    "n": "one request is sent for each answer",
+    "reasoning_effort": "it thinks as much as it does by itself",
+}
+
+# A hosted model counts its thinking in the limit of an answer. When it
+# thinks, the limit is raised by this much, which is what OpenAI advises to
+# keep free for thinking. (Not for a local server: its window is too short.)
+THINKING_ROOM = 25_000
 
 
 class LLM:
     """A connection to one model on one server."""
 
-    def __init__(self, base_url: str, model: str | None = None):
-        # base_url  e.g. "http://localhost:18200/v1", or
-        #           "https://api.openai.com/v1" for the hosted models of OpenAI
+    def __init__(self, base_url: str, model: str | None = None, reasoning: str | None = None):
+        # base_url   e.g. "http://localhost:18200/v1", or
+        #            "https://api.openai.com/v1" for the hosted models of OpenAI
+        # reasoning  how much the model is to think before it answers, in the
+        #            server's words: "none", "low", "medium", "high". Without
+        #            it a local server is told nothing (ours is started with
+        #            thinking off, QUICKSTART.md, step 3), and a hosted model
+        #            is told "none".
         # The key comes from the OPENAI_API_KEY environment variable. Servers
         # started without a key accept any value, hence the "none" default.
         # timeout: the read step of a long document may write some 15,000
@@ -36,6 +52,7 @@ class LLM:
         self.hosted = "api.openai.com" in base_url
         if self.hosted and not model:
             raise SystemExit("give --model: the hosted API of OpenAI offers many models")
+        self.reasoning = reasoning or ("none" if self.hosted else None)
         # max_retries: the hosted API allows a number of requests a minute, and
         # the tool sends its prompts in bursts. A request that is turned away
         # for that waits and is sent again, more often than the client's 2.
@@ -82,10 +99,10 @@ class LLM:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
-        if self.hosted:
-            # Our local server is started with thinking off (QUICKSTART.md,
-            # step 3). A hosted model is asked for the same with every request.
-            request["reasoning_effort"] = "none"
+        if self.reasoning:
+            request["reasoning_effort"] = self.reasoning
+        if self.hosted and (self.reasoning != "none" or "reasoning_effort" in self.refused):
+            request["max_tokens"] = max_tokens + THINKING_ROOM
         responses = self._send(request)
         with self._lock:
             self.usage["requests"] += len(responses)
@@ -115,14 +132,21 @@ class LLM:
             temperature       left out: the model then uses its own (1)
             n                 one request for each answer, sent together;
                               that gives one response for each
-            reasoning_effort  left out: the model then thinks as it likes
+            reasoning_effort  left out: the model then thinks as much as it
+                              does by itself
+
+        The last three are said once, on stderr: the run is then not the
+        one that was asked for.
         """
         create = self.client.chat.completions.create
         while True:
-            body = {name: value for name, value in request.items() if name not in self.refused}
-            if "max_tokens" in self.refused:
+            # A copy: another thread may learn of a refusal while this
+            # request is on its way.
+            refused = set(self.refused)
+            body = {name: value for name, value in request.items() if name not in refused}
+            if "max_tokens" in refused:
                 body["max_completion_tokens"] = request["max_tokens"]
-            copies = request["n"] if "n" in self.refused else 1
+            copies = request["n"] if "n" in refused else 1
             try:
                 if copies == 1:
                     return [create(**body)]
@@ -130,6 +154,11 @@ class LLM:
                     return list(pool.map(lambda _: create(**body), range(copies)))
             except BadRequestError as error:
                 refusal = error.code in ("unsupported_parameter", "unsupported_value")
-                if not refusal or error.param not in REFUSABLE or error.param in self.refused:
+                if not refusal or error.param not in REFUSABLE or error.param in refused:
                     raise
-                self.refused.add(error.param)
+                with self._lock:
+                    first = error.param not in self.refused
+                    self.refused.add(error.param)
+                if first and REFUSABLE[error.param]:
+                    print(f"speccheck: {self.model} refuses {error.param}={request[error.param]}: "
+                          f"{REFUSABLE[error.param]}", file=sys.stderr)
