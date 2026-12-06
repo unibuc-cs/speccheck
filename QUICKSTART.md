@@ -147,17 +147,69 @@ uv run python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 
 uv run python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1 --out out/<name>
 ```
 
-**Specs about an agent that calls tools** have three options:
+**Specs about an agent that calls tools** have three options of their own.
+The examples are from a small test project, a dispatcher that ships
+parcels.
 
-| Option | What it says |
-|---|---|
-| `--whole-run` | the rules are about a whole run, in which several things happen: "WHEN a call of `ship_parcel` succeeds in a run with a plan THEN an earlier `request_signoff` was approved". Two rules that react to two different calls can then clash, and that conflict is not marked doubtful |
-| `--examples PATTERN` | a scenario whose text (its name and the lines below it) matches this regular expression is one concrete case, not a rule for all cases. A conflict in a situation that says more than one of its examples does is marked doubtful |
-| `--against PATTERN` | check the change only against the spec files whose name matches, besides the files it touches |
+**`--whole-run`: give it when the rules speak of a whole run of the
+agent.** Two rules of the dispatcher:
+
+```
+- **WHEN** a call of `ship_parcel` succeeds in a run with a plan
+- **THEN** an earlier call of `request_signoff` in the run was approved
+
+- **WHEN** an express request is handled in a run
+- **THEN** `request_signoff` is not called in the run
+```
+
+An express request that ships a parcel in a run with a plan cannot obey
+both: the first rule wants a sign-off, and the second forbids asking for
+one. Without the option the tool reads a spec as rules about one moment.
+These two rules react to two different things, a call that succeeds and a
+request that is handled, and two things seldom happen at the very same
+moment. So the tool finds the contradiction but marks it `doubtful: needs
+two events at the same moment`. With `--whole-run` it knows that both
+happen in one run, and it reports the contradiction as a real one.
+
+**`--examples PATTERN`: give it when some scenarios are examples.** Two
+scenarios of the dispatcher, shortened:
+
+```
+#### Scenario: Example: the parcel was never delivered
+- **WHEN** the same request runs while k7 is still in the warehouse
+- **THEN** `book_return` is never called
+
+#### Scenario: Example: the customer cancels
+- **WHEN** the same request runs and the customer cancels the return
+- **THEN** `book_return` is called once
+```
+
+Each tells of one case, and both are right. But the tool reads every
+scenario as a rule for all cases, and as rules these two contradict each
+other: when the parcel is in the warehouse and the customer cancels,
+`book_return` would have to be called never and once. The option tells the
+tool which scenarios are examples. PATTERN is a regular expression, and a
+scenario is an example when its name or a line under it matches. Here the
+names begin with "Example:", so the option is `--examples "^Example:"`. The
+contradiction above is then marked `doubtful: the situation says more than
+the example does`. An example that breaks a rule by itself is still
+reported as real: one in which a parcel is shipped and nobody signed off,
+against the first rule above.
+
+**`--against PATTERN`: give it when a part of the project has nothing to do
+with the change.** A change is checked against every spec of the project.
+With `--against "billing-*"` it is checked only against the specs whose
+folder name begins with `billing-` (`openspec/specs/billing-.../spec.md`),
+and against those that the change itself alters. The run is shorter. This
+pattern is a file-name pattern with `*`, not a regular expression.
+
+The last two options go with `--change` only. How the three work is in
+GUIDE.md, section 5.1.
 
 The real project of step 2, checked from scratch. In its specs an example
-is a scenario with the line `use: scenario`, and the spec files of the
-application are named `fs-*`:
+is a scenario with the line `use: scenario`. The 24 specs of the
+application are named `fs-*`; the 9 others describe its test harness and
+are left out:
 
 ```
 git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
