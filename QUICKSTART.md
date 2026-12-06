@@ -206,18 +206,37 @@ pattern is a file-name pattern with `*`, not a regular expression.
 The last two options go with `--change` only. How the three work is in
 GUIDE.md, section 5.1.
 
-The real project of step 2, checked from scratch. In its specs an example
-is a scenario with the line `use: scenario`. The 24 specs of the
-application are named `fs-*`; the 9 others describe its test harness and
-are left out:
+**All three on a real project.**
+[TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents) is the
+project of step 2: an agent system that manages the pages of a web site. An
+orchestrator hands each request to a specialist, and a page goes live only
+after a review. Its folder `trace-eval/openspec` holds 33 specs and four
+changes that its authors wrote. One of the changes, an emergency workflow
+that takes down up to 60 pages at once, cannot be built as it is written,
+and the authors say why in the project (`changes/README.md`). So this is a
+check with a known answer.
+
+The command below checks that change. Its three options are set for this
+project:
+
+- `--whole-run`, because the rules are about runs of the agents: "WHEN a
+  call of `unpublish_page` succeeds in a run with a plan THEN an earlier
+  `request_approval` in the run was approved".
+- `--examples "^use: scenario$"`, because in these specs an example is a
+  scenario that has the line `use: scenario` under it.
+- `--against "fs-*"`, because 24 of the specs describe the application and
+  are named `fs-*`. The 9 others describe the test harness.
+
+First fetch the project next to your clone, then check the change:
 
 ```
 git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
 uv run python -m speccheck --change ../TestingTheAgents/trace-eval/openspec/changes/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-*" --base-url http://localhost:18200/v1 --out out/bulk
 ```
 
-What this command gave us is in `experiments/TestingAgents/`, so you can
-set your report next to ours.
+What this command gave us is in `experiments/TestingAgents/`: 6
+contradictions, which are three of the authors' four reasons. Set your
+report next to ours.
 
 **How long it takes.** A spec of 5 rules: about a minute. A change to a
 small project about an agent, 9 rules: under five minutes. A spec of 100
