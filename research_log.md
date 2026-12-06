@@ -7992,6 +7992,79 @@ differently.
 model. A run on a hosted model sends the text of a spec out and is billed
 to the key, so it is made when the user asks for one.
 
+---
+
+## T77 — Should every spec be read as whole runs? Scored on saved runs (2026-12-06)
+
+**Question.** `--whole-run` is an option that the user of the tool must
+give. Is it needed, and would it not be simpler to read every spec as whole
+runs?
+
+**What the option changes.** Three things (steps 44 and 52):
+
+1. A conflict between two rules that react to two different events is not
+   marked "doubtful: needs two events at the same moment".
+2. The question whether what two rules demand can both be the case is asked
+   of such pairs too.
+3. The model is told that a name is a fact about the whole run.
+
+**That it is needed for a spec about runs** was measured before: without it
+all 12 contradictions between two rules that react to two calls were found
+and all 12 were marked doubtful (E29). Point 3 came later: with it a
+contradiction of three rules was found in 12 of 12 runs, where 3 (E36).
+
+**How the default was scored.** The saved runs of six sets whose specs are
+about one moment: `eval12/`, `eval14/`, `eval18/`, `eval19/`, `real4/` and
+`real5/`, 480 runs of 174 documents (the files `T69_*`). The solver scored
+each run twice: as saved, and with the formal model saying that a situation
+is a run. That is point 1 alone, since points 2 and 3 need the model.
+Doubtful conflicts are set aside in both counts, as a reader does. The
+script is `.scratch/run_default.py`; for the runs as saved it gives the
+numbers of T69.
+
+**Result.**
+
+| Set | Planted contradictions found | read as runs | Contradictions that nobody planted | read as runs | Runs with none planted that show one | read as runs |
+|---|---|---|---|---|---|---|
+| `eval12/` | 34 of 36 | 34 | 19 | 20 | 10 of 72 | 11 |
+| `eval14/` | 51 of 54 | 54 | 3 | 3 | 0 of 54 | 0 |
+| `eval18/` | 18 of 18 | 18 | 112 | 252 | 39 of 72 | 52 |
+| `eval19/` | 48 of 54 | 54 | 2 | 37 | 0 of 36 | 14 |
+| `real4/` | 22 of 26 | 22 | 97 | 291 | 15 of 26 | 20 |
+| `real5/` | 6 of 16 | 10 | 44 | 68 | 5 of 16 | 10 |
+| all | 179 of 204 | 192 | 277 | 671 | 69 of 276 | 107 |
+
+- **Gained: 13 planted contradictions.** The 6 of `eval19/` are two pairs
+  in which a state is written with WHEN: "WHEN the daylight sensor reports
+  a dark day THEN the controller switches the grow lamps on" against "WHEN
+  the price of electricity is at its daily peak THEN the controller
+  switches the grow lamps off". The model lists both as events, so the mark
+  is given. The 4 of `real5/` are the same limit (experiments.md 9.8). The
+  3 of `eval14/` were not read.
+- **Lost: 394 more contradictions that nobody planted**, 2.4 times as many.
+  "WHEN the user runs mig up AND no change is pending THEN the tool prints
+  'database is up to date' AND exits with code 0" against "WHEN the user
+  runs mig down AND the last change is not reversible THEN the tool prints
+  'cannot revert' AND exits with code 5" (`eval18/`). Each rule says what
+  one command does. They clash only if both commands run at the same
+  moment, which is what the mark says. Read as facts about one run in which
+  both commands are given, they are reported as a real contradiction.
+- In the real specs (`real4/`, `real5/`) nobody judged the contradictions
+  that were not planted. In our own sets the specs were written without
+  them.
+- **Not counted: the questions.** On the set where point 2 was measured,
+  1,530 pairs were asked about where 74, a change took 87 requests where
+  55, and 55 assumed facts came of it where 9, wrong ones among them (E29).
+  So the table is the lower end of the price.
+
+**Decision.** By the rule for a default, the gains must be larger than the
+losses: 13 more found against 394 more that nobody planted. It stays an
+option. The reason is in the rules, not in the mark: a rule like "exits
+with code 5" says what happens at one moment, and it is not true of a whole
+run; a rule like "`request_signoff` is not called in the run" is written
+about the run. Whether the tool could tell the two kinds of spec apart by
+itself was not tried.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

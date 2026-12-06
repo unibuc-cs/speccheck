@@ -345,6 +345,14 @@ cannot be built, for four reasons.
 - **What we did.** An option, `--whole-run`, says that a situation is a
   whole run.
 - **The result.** 12 of 12 found and not doubtful (E29).
+- **Why it is an option and not the way every spec is read.** An ordinary
+  spec says what happens at one moment: "WHEN the user runs mig up AND no
+  change is pending THEN the tool exits with code 0", "WHEN the user runs
+  mig down AND the last change is not reversible THEN the tool exits with
+  code 5". Read as facts about one run in which both commands are given,
+  the two exit codes clash. On saved runs of six ordinary sets, read that
+  way, 13 more planted contradictions were found (192 of 204) and 394 more
+  that nobody planted were shown (671, where 277) (T77).
 
 ### 24. Examples were read as rules
 
