@@ -105,7 +105,7 @@ them, a stray space in the translation prompt, was taken out.)
 
 ## 7. State of the repository
 
-- GitHub (`unibuc-cs/spelcheck`, `main`) has everything, the three
+- GitHub (`unibuc-cs/speccheck`, `main`) has everything, the three
   hand-over files too (pushed on 2026-12-04).
 - The code under `speccheck/` does what it did before 2026-12-03: the step
   that failed is out. 164 tests pass, and the 12 saved examples give the

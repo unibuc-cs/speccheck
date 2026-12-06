@@ -8,7 +8,8 @@ the repository.
 
 ## 1. State
 
-- GitHub (`unibuc-cs/spelcheck`) has everything (pushed on 2026-12-04).
+- GitHub (`unibuc-cs/speccheck`; named `spelcheck` until 2026-12-06, and
+  the old address still leads there) has everything.
   The large files are there on a ref of their own, not on `main`
   (section 6).
 - New on 2026-12-04: the newest check of the real project is in the

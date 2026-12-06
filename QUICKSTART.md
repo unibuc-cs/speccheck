@@ -9,8 +9,8 @@ libraries that the tool uses, the Z3 solver and the OpenAI client, and
 Python itself if yours is older than 3.12.
 
 ```
-git clone https://github.com/unibuc-cs/spelcheck
-cd spelcheck
+git clone https://github.com/unibuc-cs/speccheck
+cd speccheck
 uv sync
 uv run python -m pytest tests -q
 ```
