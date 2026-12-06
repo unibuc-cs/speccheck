@@ -58,9 +58,9 @@ Source pointers remain in the editable LaTeX and evidence index. Internal file r
 
 The links below are pinned to the documented source revision, so future repository changes do not alter the examples discussed here.
 
-- **[Authentication base specification (OpenSpec)](https://github.com/unibuc-cs/speccheck/blob/498dea06df250964013b2abb2b06c94d341b223b/specs/auth_change/openspec/specs/auth/spec.md):** the main running example, with four login and account-lockout scenarios, including the phrase "reaches 5" used to explain ambiguity.
-- **[Administrator-access change (OpenSpec)](https://github.com/unibuc-cs/speccheck/blob/498dea06df250964013b2abb2b06c94d341b223b/specs/auth_change/openspec/changes/admin-never-locked/specs/auth/spec.md):** the proposed requirement that administrators must not be locked out. It shows why a change must be checked with the existing specification.
-- **[Order requirements (EARS)](https://github.com/unibuc-cs/speccheck/blob/498dea06df250964013b2abb2b06c94d341b223b/specs/order/requirements.md):** a secondary worked example retained in the paper, with separate order rule IDs and predicates. Its removal variation is constructed; no OpenSpec order project is claimed.
+- **[Authentication base specification (OpenSpec)](https://github.com/unibuc-cs/speccheck/blob/58985cdd6711bae4e6f5a552fb5d251251d945e5/specs/auth_change/openspec/specs/auth/spec.md):** the main running example, with four login and account-lockout scenarios, including the phrase "reaches 5" used to explain ambiguity.
+- **[Administrator-access change (OpenSpec)](https://github.com/unibuc-cs/speccheck/blob/58985cdd6711bae4e6f5a552fb5d251251d945e5/specs/auth_change/openspec/changes/admin-never-locked/specs/auth/spec.md):** the proposed requirement that administrators must not be locked out. It shows why a change must be checked with the existing specification.
+- **[Order requirements (EARS)](https://github.com/unibuc-cs/speccheck/blob/58985cdd6711bae4e6f5a552fb5d251251d945e5/specs/order/requirements.md):** a secondary worked example retained in the paper, with separate order rule IDs and predicates. Its removal variation is constructed; no OpenSpec order project is claimed.
 
 These small cases let the audience follow each reasoning step and check it by hand. They explain the method; the separate evaluation section reports measured results and their limits. The examples do not establish performance on independent production requirements.
 
