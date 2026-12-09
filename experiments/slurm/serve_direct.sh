@@ -19,9 +19,10 @@
 # VENV         the Python environment with vLLM (default ~/.venv)
 # PORT         default 18300
 # GPU_MEMORY   the share of each GPU's memory to take (default 0.85)
-# MODEL        default Qwen/Qwen3.8-27B-FP8. The one other model it can start is
+# MODEL        default Qwen/Qwen3.8-27B-FP8. The two other models it can start:
 #              openai/gpt-oss-120b, the third model of experiment E45 (it needs
-#              GPU_MEMORY=0.92)
+#              GPU_MEMORY=0.92), and Qwen/Qwen4-35B-A3B-FP8 (it needs
+#              VENV=~/speccheck/venv-qwen4, which setup_qwen4.sh makes)
 
 MODEL=${MODEL:-Qwen/Qwen3.8-27B-FP8}
 PORT=${PORT:-18300}
@@ -42,12 +43,15 @@ echo "$VLLM_API_KEY" > "$HOME/speccheck/api_key_$PORT"
 echo $$ > "$HOME/speccheck/serve_direct.pid"
 
 # What each model needs is explained in its own script: serve.sbatch for Qwen,
-# serve_third.sbatch for the third model.
+# serve_third.sbatch for the third model, serve_fourth.sbatch for Qwen4.
 if [ "$MODEL" = openai/gpt-oss-120b ]; then
   export NCCL_CUMEM_ENABLE=0
   export NCCL_NVLS_ENABLE=0
   OPTIONS=(--revision b5c939de8f754692c1647ca79fbf85e8c1e70f8a --enforce-eager
            --attention-backend TRITON_ATTN --moe-backend humming --no-enable-prefix-caching)
+elif [ "$MODEL" = Qwen/Qwen4-35B-A3B-FP8 ]; then
+  OPTIONS=(--trust-remote-code --language-model-only --enable-prefix-caching --reasoning-parser qwen4
+           --default-chat-template-kwargs '{"enable_thinking": false}')
 else
   OPTIONS=(--gdn-prefill-backend triton --enable-prefix-caching --reasoning-parser qwen3
            --default-chat-template-kwargs '{"enable_thinking": false}'
