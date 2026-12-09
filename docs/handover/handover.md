@@ -79,7 +79,7 @@ the repository.
 | `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem (47 entries) |
-| `research_log.md` | the archive: every experiment and trial (up to E46 and T78), the list of steps, the plan of each step from 44 on |
+| `research_log.md` | the archive: every experiment and trial (up to E46 and T79), the list of steps, the plan of each step from 44 on |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
@@ -100,7 +100,7 @@ be built, for four reasons:
 |---|---|
 | 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 11 of 24 parts |
 | 2. no approval, against the rule about plans | yes |
-| 3. a hand-over between two specialists, against the rule about who delegates | **no**, and out of reach: it is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario. Two ways to reach it were tried and closed (T71: the change next to two spec files; T72: the clauses, in four forms) |
+| 3. a hand-over between two specialists, against the rule about who delegates | **no**, and out of reach: it is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario. Two ways to reach it were tried and closed (T71: the change next to two spec files; T72: the clauses, in four forms). With one fact of the code, put in by hand, it comes out in 24 of 24 parts (T78): that is what the work on knowledge of the code is for (section 4) |
 | 4. two contracts on one function | yes, in 18 of 24 parts |
 
 The newest reports, one run from scratch (T75): 6 contradictions that are
@@ -112,11 +112,21 @@ from scratch since.
 
 ## 4. What is next
 
+**Agreed, and in work since 2026-12-09: knowledge of the code** (plan.md,
+section 2, item 2). A project gets a catalog, one JSON file with the names
+that its code declares, their connections, and facts from its comments. The
+tool is to report a rule of a change that demands what the code as it is
+does not allow. Written so far: the format, the catalogs of the real
+project and of a small project of our own, and the test set `eval35` with
+the rules for the two steps (`experiments/sets/eval35/README.md`). Nothing
+is built and nothing was run. The user asked for the runs to be made with
+`Qwen/Qwen4-35B-A3B`, which cannot be served yet (T79).
+
 1. **For the user to decide, after E45 and E46.** None is agreed:
    - a step for the state that is listed as an event. It is what both
      other models lose most to, and what stopped step 60. It would be
      about the list of symbols or about the mark "two events in one
-     moment", and needs `eval35` first. Qwen loses little to it (4 of 72
+     moment", and needs a new set first. Qwen loses little to it (4 of 72
      on `eval34/`), so the gain would be for other models;
    - a fourth model. `google/gemma-4-31B-it` was named as the strongest
      one that fits the GPUs; it is not in the cluster's cache (about 62 GB
@@ -128,8 +138,9 @@ from scratch since.
    bring it up to date, run the saved examples offline, scan for secrets
    and personal details.
 
-A new design needs a new test set, `eval35`: every set up to `eval34` has
-been read.
+A new design needs a new test set. Every set up to `eval34` has been read.
+`eval35` is written for the steps on knowledge of the code and has not been
+run. The next new set is `eval36`.
 
 ## 5. Working rules
 

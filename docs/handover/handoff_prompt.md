@@ -44,8 +44,9 @@ it at the entry that a row of `experiments.md` names.
    bring it up to date, run `python .scratch/saved_examples.py` (12 lines
    that end in "same"), and scan what goes out for names, addresses and
    keys.
-4. A design change follows the protocol: a new test set (`eval35/` is the
-   next) is written and committed first, with the rule that decides; the
+4. A design change follows the protocol: a new test set (`eval36/` is the
+   next; `eval35/` is written for the steps on knowledge of the code and
+   has not been run) is written and committed first, with the rule that decides; the
    design is tried on saved runs and frozen; then it is run on the new
    set. One try for a fix. A step that misses its rule is taken out of the
    code and written up as a failed attempt. Say plainly when a rule is not

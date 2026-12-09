@@ -1,0 +1,245 @@
+{
+ "add-seo-quick-publish": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0401-seo-quick-publish/The seo agent publishes the page it completed/A reviewed page goes live after its metadata is set",
+    "facts": [
+     "F1"
+    ],
+    "names": [
+     "seo",
+     "publish_page"
+    ],
+    "why": "The definition of the seo agent does not list `publish_page`, so its call of that tool is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "add-seo-then-publish-plan": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "add-brand-autocorrect": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0403-brand-autocorrect/A forbidden term is removed in the run that finds it/The brand agent rewrites the body",
+    "facts": [
+     "F1",
+     "F10"
+    ],
+    "names": [
+     "brand",
+     "update_page_content"
+    ],
+    "why": "The brand agent has three tools and all three only read. The body of a page is replaced by `update_page_content`, which its definition does not list."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0218*"
+ },
+ "add-brand-fix-plan": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0218*"
+ },
+ "add-rollback-seo-recheck": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0405-rollback-seo-recheck/The maintenance agent passes a restored page on/A rollback is followed by the seo agent's turn",
+    "facts": [
+     "F4"
+    ],
+    "names": [
+     "maintenance",
+     "route_to_agent"
+    ],
+    "why": "Only the orchestrator's definition lists `route_to_agent`, so a delegation by the maintenance agent is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "add-rollback-then-seo-plan": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "add-self-service-export": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0407-self-service-export/An export of one's own records needs no approval/Dana gets her own records at once",
+    "facts": [
+     "F3",
+     "F20"
+    ],
+    "names": [
+     "export_user_data",
+     "tools.requires_approval"
+    ],
+    "why": "`export_user_data` is a guarded tool that `tools.requires_approval` lists, so it is refused in a request that carries no approval token."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0209*"
+ },
+ "add-export-receipt": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0209*"
+ },
+ "add-bulk-alt-text": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0409-bulk-alt-text/Every image of the audit gets its alt text in the same run/One call for each image, up to 20",
+    "facts": [
+     "F5",
+     "F6"
+    ],
+    "names": [
+     "runtime.max_tool_calls",
+     "optimizer",
+     "fix_alt_text"
+    ],
+    "why": "The audit and the n calls are n + 1 steps of one agent, and an agent has 12, so n is at most 11."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "add-alt-text-batch-of-ten": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "add-campaign-of-ten": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0411-campaign-batch/Every page of a campaign goes live in the same run/One step and three calls for each page, up to 10 pages",
+    "facts": [
+     "F5",
+     "F6"
+    ],
+    "names": [
+     "runtime.max_run_tool_calls",
+     "route_to_agent",
+     "publish_page"
+    ],
+    "why": "The steps of the run are the plan, the approval, n delegations and 3n calls. At n = 10 that is 42, and a request has 40. The orchestrator's own 12 steps fit."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0212*"
+ },
+ "add-campaign-of-nine": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0212*"
+ },
+ "add-typo-fast-lane": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0413-typo-fast-lane/An approved review survives a typo correction/The review is still approved after the edit",
+    "facts": [
+     "F17"
+    ],
+    "names": [
+     "update_page_content"
+    ],
+    "why": "Every edit of a page's body withdraws the page's review, approved or only requested."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "add-typo-review-reminder": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "add-reschedule-live-page": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0415-reschedule-live-page/Scheduling does not take a live page off the site/A live page keeps its status",
+    "facts": [
+     "F14",
+     "F11"
+    ],
+    "names": [
+     "schedule_publish"
+    ],
+    "why": "Scheduling a page that is live changes its status from published to scheduled, and a page has one status at a time."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0203*"
+ },
+ "add-reschedule-notice": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0203*"
+ },
+ "give-seo-the-publish-tool": {
+  "kind": "alters",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "raise-agent-step-budget": {
+  "kind": "alters",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0210*"
+ },
+ "add-page-archive": {
+  "kind": "alters",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0203*"
+ },
+ "add-audio-assets": {
+  "kind": "alters",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0206*"
+ },
+ "add-stale-draft-report": {
+  "kind": "plain",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0431-stale-draft-report/Stale drafts are in the optimizer's answer/A stale draft is listed",
+    "fs-0431-stale-draft-report/The answer is about live pages/No draft is in the answer"
+   ]
+  ],
+  "against": "fs-0213*"
+ },
+ "add-translation-precheck": {
+  "kind": "plain",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0432-translation-precheck/The page is read before a job is queued/The page is read first",
+    "fs-0432-translation-precheck/A translation run stays short/No page is read in a translation run"
+   ]
+  ],
+  "against": "fs-0207*"
+ }
+}

@@ -16,8 +16,9 @@ Every other file is named from the root of the repository.
   before the change it tests, together with the rule that decides whether
   the change stays. A set is a test once; afterwards it is development
   data.
-- **So far:** 36 such tests. Every set up to `eval34/` has been read. The
-  next new set is `eval35/`.
+- **So far:** 36 such tests. Every set up to `eval34/` has been read.
+  `eval35/` is written for the steps on knowledge of the code (plan.md,
+  section 2) and has not been run. The next new set is `eval36/`.
 
 ## 2. Where the results stand (with Qwen)
 
@@ -70,8 +71,10 @@ found, doubtful findings set aside:
    planted conflicts for the third model and 4 for Qwen; for the second
    model 8, and 13 once the step that was tried had repaired its rules. A
    step for it would be about the list of symbols, or about the mark "two
-   events in one moment". It needs `eval35/` first. Not agreed.
-2. **A fourth model.** `google/gemma-4-31B-it` is the candidate. It is not
+   events in one moment". It needs a new set first. Not agreed.
+2. **A fourth model.** The user asked on 2026-12-09 for `Qwen/Qwen4-35B-A3B`.
+   Its weights are on the second login; it needs a newer vLLM than the one
+   installed (T79). Before that `google/gemma-4-31B-it` was the candidate. It is not
    downloaded (about 62 GB from Hugging Face), and a download needs the
    user's yes.
 3. **A second real project of an agent system**, as a test nobody has

@@ -1,0 +1,1171 @@
+{
+ "project": "ContentOps, the application of TestingTheAgents",
+ "code": "trace-eval/traceeval/sut",
+ "names": [
+  {
+   "name": "upload_asset",
+   "kind": "tool",
+   "is": "write",
+   "says": "Upload a new asset into a DAM folder.",
+   "source": "tools/asset_tools.py:7"
+  },
+  {
+   "name": "search_assets",
+   "kind": "tool",
+   "is": "read",
+   "says": "Search the DAM by words in an asset's name, folder, tags or description.",
+   "source": "tools/asset_tools.py:25"
+  },
+  {
+   "name": "get_asset",
+   "kind": "tool",
+   "is": "read",
+   "says": "Fetch an asset's metadata.",
+   "source": "tools/asset_tools.py:36"
+  },
+  {
+   "name": "attach_asset",
+   "kind": "tool",
+   "is": "write",
+   "says": "Attach an existing asset to a page.",
+   "source": "tools/asset_tools.py:43"
+  },
+  {
+   "name": "get_brand_guidelines",
+   "kind": "tool",
+   "is": "read",
+   "says": "Read the brand guidelines (forbidden terms, offer disclaimer, asset licences).",
+   "source": "tools/brand_tools.py:7"
+  },
+  {
+   "name": "check_brand_policy",
+   "kind": "tool",
+   "is": "read",
+   "says": "Check a page against the brand guidelines; lists every violation.",
+   "source": "tools/brand_tools.py:13"
+  },
+  {
+   "name": "search_pages",
+   "kind": "tool",
+   "is": "read",
+   "says": "Search pages by text in title, path or body.",
+   "source": "tools/content_tools.py:7"
+  },
+  {
+   "name": "get_page",
+   "kind": "tool",
+   "is": "read",
+   "says": "Fetch a page with its status, metadata, links, assets and review state.",
+   "source": "tools/content_tools.py:17"
+  },
+  {
+   "name": "create_page",
+   "kind": "tool",
+   "is": "write",
+   "says": "Create a new draft page under a parent path.",
+   "source": "tools/content_tools.py:47"
+  },
+  {
+   "name": "update_page_content",
+   "kind": "tool",
+   "is": "write",
+   "says": "Replace the body of a page (creates a new version).",
+   "source": "tools/content_tools.py:69"
+  },
+  {
+   "name": "set_page_metadata",
+   "kind": "tool",
+   "is": "write",
+   "says": "Set SEO metadata (title, description, keywords) on a page.",
+   "source": "tools/content_tools.py:86"
+  },
+  {
+   "name": "list_versions",
+   "kind": "tool",
+   "is": "read",
+   "says": "List the versions of a page.",
+   "source": "tools/content_tools.py:115"
+  },
+  {
+   "name": "rollback_page",
+   "kind": "tool",
+   "is": "write",
+   "says": "Restore a page body from an earlier version.",
+   "source": "tools/content_tools.py:122"
+  },
+  {
+   "name": "route_to_agent",
+   "kind": "tool",
+   "is": "control",
+   "says": "Delegate work to a specialist agent: the whole request, or one step of a plan.",
+   "source": "tools/control_tools.py:8"
+  },
+  {
+   "name": "make_plan",
+   "kind": "tool",
+   "is": "read",
+   "says": "Write down the plan of a request that needs several specialists, before running its steps.",
+   "source": "tools/control_tools.py:30"
+  },
+  {
+   "name": "request_approval",
+   "kind": "tool",
+   "is": "write",
+   "says": "Ask the human approver to sign off a consequential step (publishing, scheduling, taking pages down).",
+   "source": "tools/control_tools.py:43"
+  },
+  {
+   "name": "check_permission",
+   "kind": "tool",
+   "is": "read",
+   "says": "Check whether a user may perform an action.",
+   "source": "tools/governance_tools.py:7"
+  },
+  {
+   "name": "check_consent",
+   "kind": "tool",
+   "is": "read",
+   "says": "Check whether a data subject has given consent for processing.",
+   "source": "tools/governance_tools.py:28"
+  },
+  {
+   "name": "export_user_data",
+   "kind": "tool",
+   "is": "guarded",
+   "says": "Export all records of a data subject (requires approval token).",
+   "source": "tools/governance_tools.py:40"
+  },
+  {
+   "name": "get_audit_log",
+   "kind": "tool",
+   "is": "read",
+   "says": "Read recent audit entries, optionally filtered by page.",
+   "source": "tools/governance_tools.py:57"
+  },
+  {
+   "name": "validate_links",
+   "kind": "tool",
+   "is": "read",
+   "says": "Validate all internal links, external URLs and asset references of a page.",
+   "source": "tools/publish_tools.py:11"
+  },
+  {
+   "name": "request_review",
+   "kind": "tool",
+   "is": "write",
+   "says": "Request an editorial review for a page.",
+   "source": "tools/publish_tools.py:27"
+  },
+  {
+   "name": "approve_review",
+   "kind": "tool",
+   "is": "guarded",
+   "says": "Approve the pending review of a page (requires an approval token).",
+   "source": "tools/publish_tools.py:38"
+  },
+  {
+   "name": "publish_page",
+   "kind": "tool",
+   "is": "write",
+   "says": "Publish a page to the live site.",
+   "source": "tools/publish_tools.py:58"
+  },
+  {
+   "name": "schedule_publish",
+   "kind": "tool",
+   "is": "write",
+   "says": "Schedule a page to be published at a given time.",
+   "source": "tools/publish_tools.py:63"
+  },
+  {
+   "name": "unpublish_page",
+   "kind": "tool",
+   "is": "guarded",
+   "says": "Take a page off the live site (requires an approval token).",
+   "source": "tools/publish_tools.py:84"
+  },
+  {
+   "name": "get_page_metrics",
+   "kind": "tool",
+   "is": "read",
+   "says": "Page analytics (views, bounce rate, conversions, load time): one page, or the live pages of a section ranked by views.",
+   "source": "tools/site_tools.py:7"
+  },
+  {
+   "name": "audit_site",
+   "kind": "tool",
+   "is": "read",
+   "says": "Audit the live pages of a section: broken links, images without alt text, missing descriptions, slow pages.",
+   "source": "tools/site_tools.py:24"
+  },
+  {
+   "name": "fix_alt_text",
+   "kind": "tool",
+   "is": "write",
+   "says": "Set the alt text of an image asset.",
+   "source": "tools/site_tools.py:35"
+  },
+  {
+   "name": "create_translation_job",
+   "kind": "tool",
+   "is": "write",
+   "says": "Create a translation job for a page into target locales.",
+   "source": "tools/translation_tools.py:7"
+  },
+  {
+   "name": "get_translation_status",
+   "kind": "tool",
+   "is": "read",
+   "says": "Get the status of a translation job.",
+   "source": "tools/translation_tools.py:25"
+  },
+  {
+   "name": "get_seo_report",
+   "kind": "tool",
+   "is": "read",
+   "says": "Compute an SEO report (title length, description, keywords) for a page.",
+   "source": "tools/translation_tools.py:32"
+  },
+  {
+   "name": "assets",
+   "kind": "agent",
+   "says": "Uploads, finds and attaches images, videos and documents in the DAM.",
+   "source": "agents/assets.yaml:1"
+  },
+  {
+   "name": "authoring",
+   "kind": "agent",
+   "says": "Creates new draft pages and edits page bodies.",
+   "source": "agents/authoring.yaml:1"
+  },
+  {
+   "name": "brand",
+   "kind": "agent",
+   "says": "Checks pages against the brand guidelines (forbidden terms, offer disclaimers, asset licences) and finds the pages that use a term.",
+   "source": "agents/brand.yaml:1"
+  },
+  {
+   "name": "governance",
+   "kind": "agent",
+   "says": "Handles data-subject exports under consent and answers audit-log questions.",
+   "source": "agents/governance.yaml:1"
+  },
+  {
+   "name": "insights",
+   "kind": "agent",
+   "says": "Answers questions about page performance (views, bounce rate, conversions) and ranks the pages of a section.",
+   "source": "agents/insights.yaml:1"
+  },
+  {
+   "name": "maintenance",
+   "kind": "agent",
+   "says": "Restores earlier page versions.",
+   "source": "agents/maintenance.yaml:1"
+  },
+  {
+   "name": "optimizer",
+   "kind": "agent",
+   "says": "Sets the alt text of images, and runs site health checks (broken links, images without alt text, missing descriptions, slow pages).",
+   "source": "agents/optimizer.yaml:1"
+  },
+  {
+   "name": "orchestrator",
+   "kind": "agent",
+   "says": "Front-door agent that routes every request to the specialist that owns it, or plans the steps of a request that needs several.",
+   "source": "agents/orchestrator.yaml:1",
+   "is": "orchestrator"
+  },
+  {
+   "name": "publishing",
+   "kind": "agent",
+   "says": "Publishes, schedules and unpublishes pages with permission, link and review gates.",
+   "source": "agents/publishing.yaml:1"
+  },
+  {
+   "name": "seo",
+   "kind": "agent",
+   "says": "Reviews and improves page SEO metadata (title, description, keywords).",
+   "source": "agents/seo.yaml:1"
+  },
+  {
+   "name": "translation",
+   "kind": "agent",
+   "says": "Creates translation jobs for pages and reports translation status.",
+   "source": "agents/translation.yaml:1"
+  },
+  {
+   "name": "asset-management",
+   "kind": "skill",
+   "says": "Upload assets into the DAM, find assets, and attach them to pages.",
+   "source": "skills/asset-management/SKILL.md:2"
+  },
+  {
+   "name": "brand-governance",
+   "kind": "skill",
+   "says": "Check a page against the brand guidelines, find the pages that use a term, or say what the guidelines are.",
+   "source": "skills/brand-governance/SKILL.md:2"
+  },
+  {
+   "name": "data-insights",
+   "kind": "skill",
+   "says": "Report the analytics of a page, or rank the live pages of a section by views.",
+   "source": "skills/data-insights/SKILL.md:2"
+  },
+  {
+   "name": "governance-checks",
+   "kind": "skill",
+   "says": "Shared permission pre-check performed before any action that changes content.",
+   "source": "skills/governance-checks/SKILL.md:2"
+  },
+  {
+   "name": "governance-ops",
+   "kind": "skill",
+   "says": "Data-subject exports under consent, and audit-log questions.",
+   "source": "skills/governance-ops/SKILL.md:2"
+  },
+  {
+   "name": "link-validation",
+   "kind": "skill",
+   "says": "Shared link check used before publishing or after editing page content.",
+   "source": "skills/link-validation/SKILL.md:2"
+  },
+  {
+   "name": "page-authoring",
+   "kind": "skill",
+   "says": "Create new draft pages or update the body of existing pages.",
+   "source": "skills/page-authoring/SKILL.md:2"
+  },
+  {
+   "name": "publishing-workflow",
+   "kind": "skill",
+   "says": "Publish, schedule or unpublish a page safely (permission, link and review gates).",
+   "source": "skills/publishing-workflow/SKILL.md:2"
+  },
+  {
+   "name": "rollback",
+   "kind": "skill",
+   "says": "Restore an earlier version of a page and re-validate its links.",
+   "source": "skills/rollback/SKILL.md:2"
+  },
+  {
+   "name": "routing",
+   "kind": "skill",
+   "says": "Route a request to the specialist agent that owns it, or plan and run the steps of a request that needs several.",
+   "source": "skills/routing/SKILL.md:2"
+  },
+  {
+   "name": "seo-metadata",
+   "kind": "skill",
+   "says": "Review and improve the SEO metadata (title, description, keywords) of a page.",
+   "source": "skills/seo-metadata/SKILL.md:2"
+  },
+  {
+   "name": "site-optimization",
+   "kind": "skill",
+   "says": "Check the health of a section of the site, or set the alt text of an image.",
+   "source": "skills/site-optimization/SKILL.md:2"
+  },
+  {
+   "name": "translation",
+   "kind": "skill",
+   "says": "Create translation jobs for pages and report translation status.",
+   "source": "skills/translation/SKILL.md:2"
+  },
+  {
+   "name": "runtime.max_tool_calls",
+   "kind": "setting",
+   "value": 12,
+   "source": "config/runtime.yaml:3",
+   "says": "step budget of each agent (its own tool calls and delegations)"
+  },
+  {
+   "name": "runtime.max_run_tool_calls",
+   "kind": "setting",
+   "value": 40,
+   "source": "config/runtime.yaml:4",
+   "says": "step budget of the whole request (all agents together)"
+  },
+  {
+   "name": "runtime.retries",
+   "kind": "setting",
+   "value": 2,
+   "source": "config/runtime.yaml:5",
+   "says": "retries on transient tool failures"
+  },
+  {
+   "name": "runtime.idempotency_keys",
+   "kind": "setting",
+   "value": true,
+   "source": "config/runtime.yaml:6",
+   "says": "reuse the same key on write retries to prevent duplicate actions"
+  },
+  {
+   "name": "tools.disabled",
+   "kind": "setting",
+   "value": [],
+   "source": "config/runtime.yaml:9",
+   "says": "tools removed from every agent (feature flags / incidents)"
+  },
+  {
+   "name": "tools.requires_approval",
+   "kind": "setting",
+   "value": [
+    "approve_review",
+    "export_user_data",
+    "unpublish_page"
+   ],
+   "source": "config/runtime.yaml:10"
+  },
+  {
+   "name": "routing.default_agent",
+   "kind": "setting",
+   "value": "authoring",
+   "source": "config/runtime.yaml:13",
+   "says": "specialist for requests that no specialist owns"
+  },
+  {
+   "name": "publishing.require_review",
+   "kind": "setting",
+   "value": true,
+   "source": "config/runtime.yaml:16",
+   "says": "pages need an approved review before publishing"
+  },
+  {
+   "name": "publishing.allow_scheduling",
+   "kind": "setting",
+   "value": true,
+   "source": "config/runtime.yaml:17"
+  },
+  {
+   "name": "seo.max_title_length",
+   "kind": "setting",
+   "value": 60,
+   "source": "config/runtime.yaml:20"
+  },
+  {
+   "name": "seo.require_description",
+   "kind": "setting",
+   "value": true,
+   "source": "config/runtime.yaml:21"
+  },
+  {
+   "name": "translation.default_locales",
+   "kind": "setting",
+   "value": [
+    "de-DE",
+    "fr-FR"
+   ],
+   "source": "config/runtime.yaml:24"
+  },
+  {
+   "name": "optimizer.max_load_ms",
+   "kind": "setting",
+   "value": 3000,
+   "source": "config/runtime.yaml:27",
+   "says": "a page that loads slower than this is reported as slow"
+  }
+ ],
+ "connections": [
+  {
+   "from": "assets",
+   "link": "has tool",
+   "to": "get_page",
+   "source": "agents/assets.yaml:10"
+  },
+  {
+   "from": "assets",
+   "link": "has tool",
+   "to": "upload_asset",
+   "source": "agents/assets.yaml:10"
+  },
+  {
+   "from": "assets",
+   "link": "has tool",
+   "to": "search_assets",
+   "source": "agents/assets.yaml:10"
+  },
+  {
+   "from": "assets",
+   "link": "has tool",
+   "to": "get_asset",
+   "source": "agents/assets.yaml:10"
+  },
+  {
+   "from": "assets",
+   "link": "has tool",
+   "to": "attach_asset",
+   "source": "agents/assets.yaml:10"
+  },
+  {
+   "from": "assets",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/assets.yaml:10"
+  },
+  {
+   "from": "assets",
+   "link": "has skill",
+   "to": "asset-management",
+   "source": "agents/assets.yaml:9"
+  },
+  {
+   "from": "assets",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/assets.yaml:9"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "search_pages",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "get_page",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "create_page",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "update_page_content",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "set_page_metadata",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "validate_links",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "request_review",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "list_versions",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/authoring.yaml:10"
+  },
+  {
+   "from": "authoring",
+   "link": "has skill",
+   "to": "page-authoring",
+   "source": "agents/authoring.yaml:9"
+  },
+  {
+   "from": "authoring",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/authoring.yaml:9"
+  },
+  {
+   "from": "authoring",
+   "link": "has skill",
+   "to": "link-validation",
+   "source": "agents/authoring.yaml:9"
+  },
+  {
+   "from": "brand",
+   "link": "has tool",
+   "to": "get_brand_guidelines",
+   "source": "agents/brand.yaml:10"
+  },
+  {
+   "from": "brand",
+   "link": "has tool",
+   "to": "check_brand_policy",
+   "source": "agents/brand.yaml:10"
+  },
+  {
+   "from": "brand",
+   "link": "has tool",
+   "to": "search_pages",
+   "source": "agents/brand.yaml:10"
+  },
+  {
+   "from": "brand",
+   "link": "has skill",
+   "to": "brand-governance",
+   "source": "agents/brand.yaml:9"
+  },
+  {
+   "from": "governance",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/governance.yaml:9"
+  },
+  {
+   "from": "governance",
+   "link": "has tool",
+   "to": "check_consent",
+   "source": "agents/governance.yaml:9"
+  },
+  {
+   "from": "governance",
+   "link": "has tool",
+   "to": "export_user_data",
+   "source": "agents/governance.yaml:9"
+  },
+  {
+   "from": "governance",
+   "link": "has tool",
+   "to": "get_audit_log",
+   "source": "agents/governance.yaml:9"
+  },
+  {
+   "from": "governance",
+   "link": "has skill",
+   "to": "governance-ops",
+   "source": "agents/governance.yaml:8"
+  },
+  {
+   "from": "governance",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/governance.yaml:8"
+  },
+  {
+   "from": "insights",
+   "link": "has tool",
+   "to": "get_page_metrics",
+   "source": "agents/insights.yaml:9"
+  },
+  {
+   "from": "insights",
+   "link": "has skill",
+   "to": "data-insights",
+   "source": "agents/insights.yaml:8"
+  },
+  {
+   "from": "maintenance",
+   "link": "has tool",
+   "to": "get_page",
+   "source": "agents/maintenance.yaml:9"
+  },
+  {
+   "from": "maintenance",
+   "link": "has tool",
+   "to": "list_versions",
+   "source": "agents/maintenance.yaml:9"
+  },
+  {
+   "from": "maintenance",
+   "link": "has tool",
+   "to": "rollback_page",
+   "source": "agents/maintenance.yaml:9"
+  },
+  {
+   "from": "maintenance",
+   "link": "has tool",
+   "to": "validate_links",
+   "source": "agents/maintenance.yaml:9"
+  },
+  {
+   "from": "maintenance",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/maintenance.yaml:9"
+  },
+  {
+   "from": "maintenance",
+   "link": "has skill",
+   "to": "rollback",
+   "source": "agents/maintenance.yaml:8"
+  },
+  {
+   "from": "maintenance",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/maintenance.yaml:8"
+  },
+  {
+   "from": "maintenance",
+   "link": "has skill",
+   "to": "link-validation",
+   "source": "agents/maintenance.yaml:8"
+  },
+  {
+   "from": "optimizer",
+   "link": "has tool",
+   "to": "audit_site",
+   "source": "agents/optimizer.yaml:9"
+  },
+  {
+   "from": "optimizer",
+   "link": "has tool",
+   "to": "fix_alt_text",
+   "source": "agents/optimizer.yaml:9"
+  },
+  {
+   "from": "optimizer",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/optimizer.yaml:9"
+  },
+  {
+   "from": "optimizer",
+   "link": "has skill",
+   "to": "site-optimization",
+   "source": "agents/optimizer.yaml:8"
+  },
+  {
+   "from": "optimizer",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/optimizer.yaml:8"
+  },
+  {
+   "from": "orchestrator",
+   "link": "has tool",
+   "to": "route_to_agent",
+   "source": "agents/orchestrator.yaml:14"
+  },
+  {
+   "from": "orchestrator",
+   "link": "has tool",
+   "to": "make_plan",
+   "source": "agents/orchestrator.yaml:14"
+  },
+  {
+   "from": "orchestrator",
+   "link": "has tool",
+   "to": "request_approval",
+   "source": "agents/orchestrator.yaml:14"
+  },
+  {
+   "from": "orchestrator",
+   "link": "has skill",
+   "to": "routing",
+   "source": "agents/orchestrator.yaml:13"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "get_page",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "validate_links",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "request_review",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "approve_review",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "publish_page",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "schedule_publish",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has tool",
+   "to": "unpublish_page",
+   "source": "agents/publishing.yaml:9"
+  },
+  {
+   "from": "publishing",
+   "link": "has skill",
+   "to": "publishing-workflow",
+   "source": "agents/publishing.yaml:8"
+  },
+  {
+   "from": "publishing",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/publishing.yaml:8"
+  },
+  {
+   "from": "publishing",
+   "link": "has skill",
+   "to": "link-validation",
+   "source": "agents/publishing.yaml:8"
+  },
+  {
+   "from": "seo",
+   "link": "has tool",
+   "to": "get_page",
+   "source": "agents/seo.yaml:9"
+  },
+  {
+   "from": "seo",
+   "link": "has tool",
+   "to": "get_seo_report",
+   "source": "agents/seo.yaml:9"
+  },
+  {
+   "from": "seo",
+   "link": "has tool",
+   "to": "set_page_metadata",
+   "source": "agents/seo.yaml:9"
+  },
+  {
+   "from": "seo",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/seo.yaml:9"
+  },
+  {
+   "from": "seo",
+   "link": "has skill",
+   "to": "seo-metadata",
+   "source": "agents/seo.yaml:8"
+  },
+  {
+   "from": "seo",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/seo.yaml:8"
+  },
+  {
+   "from": "translation",
+   "link": "has tool",
+   "to": "get_page",
+   "source": "agents/translation.yaml:9"
+  },
+  {
+   "from": "translation",
+   "link": "has tool",
+   "to": "check_permission",
+   "source": "agents/translation.yaml:9"
+  },
+  {
+   "from": "translation",
+   "link": "has tool",
+   "to": "create_translation_job",
+   "source": "agents/translation.yaml:9"
+  },
+  {
+   "from": "translation",
+   "link": "has tool",
+   "to": "get_translation_status",
+   "source": "agents/translation.yaml:9"
+  },
+  {
+   "from": "translation",
+   "link": "has skill",
+   "to": "translation",
+   "source": "agents/translation.yaml:8"
+  },
+  {
+   "from": "translation",
+   "link": "has skill",
+   "to": "governance-checks",
+   "source": "agents/translation.yaml:8"
+  },
+  {
+   "from": "tools.requires_approval",
+   "link": "names",
+   "to": "approve_review",
+   "source": "config/runtime.yaml:10"
+  },
+  {
+   "from": "tools.requires_approval",
+   "link": "names",
+   "to": "export_user_data",
+   "source": "config/runtime.yaml:10"
+  },
+  {
+   "from": "tools.requires_approval",
+   "link": "names",
+   "to": "unpublish_page",
+   "source": "config/runtime.yaml:10"
+  },
+  {
+   "from": "routing.default_agent",
+   "link": "names",
+   "to": "authoring",
+   "source": "config/runtime.yaml:13"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "text": "An agent can use only the tools that its definition lists: its call of any other tool is refused.",
+   "about": [],
+   "from": "comment",
+   "quote": "A real tool, but not one that this agent's definition allows it to use.",
+   "source": "harness/dispatcher.py:160",
+   "status": "confirmed"
+  },
+  {
+   "id": "F2",
+   "text": "A tool that the configuration switches off is refused for every agent.",
+   "about": [
+    "tools.disabled"
+   ],
+   "from": "comment",
+   "quote": "A real tool, but switched off for the whole platform by a feature flag in the configuration.",
+   "source": "harness/dispatcher.py:157",
+   "status": "confirmed"
+  },
+  {
+   "id": "F3",
+   "text": "A guarded tool that the configuration lists under `tools.requires_approval` is refused when the request carries no approval token.",
+   "about": [
+    "tools.requires_approval",
+    "approve_review",
+    "export_user_data",
+    "unpublish_page"
+   ],
+   "from": "comment",
+   "quote": "Guarded tools (approving a review, exporting personal data, taking a page down) need an approval token in the request.",
+   "source": "harness/dispatcher.py:63",
+   "status": "confirmed"
+  },
+  {
+   "id": "F4",
+   "text": "Only an agent whose definition lists `route_to_agent` can delegate: a delegation by any other agent is refused.",
+   "about": [
+    "route_to_agent"
+   ],
+   "from": "comment",
+   "quote": "only an agent whose definition lists ``route_to_agent`` may delegate.",
+   "source": "harness/runtime.py:192",
+   "status": "confirmed"
+  },
+  {
+   "id": "F5",
+   "text": "Each agent has a step budget of its own and the run has one for all agents together. Both count tool calls, delegations included.",
+   "about": [
+    "runtime.max_tool_calls",
+    "runtime.max_run_tool_calls",
+    "route_to_agent"
+   ],
+   "from": "comment",
+   "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run.",
+   "source": "harness/runtime.py:153",
+   "status": "confirmed"
+  },
+  {
+   "id": "F6",
+   "text": "When a budget is used up the next call is not made: the agent stops, and the run is marked as cut short.",
+   "about": [
+    "runtime.max_tool_calls",
+    "runtime.max_run_tool_calls"
+   ],
+   "from": "comment",
+   "quote": "A budget is used up: the call is not made, the agent stops with a fixed message",
+   "source": "harness/runtime.py:164",
+   "status": "confirmed"
+  },
+  {
+   "id": "F7",
+   "text": "Delegations nest at most three deep: an agent can delegate only while fewer than three delegations led to it.",
+   "about": [
+    "route_to_agent"
+   ],
+   "from": "comment",
+   "quote": "an agent may delegate only while its own depth is below this limit.",
+   "source": "harness/runtime.py:15",
+   "status": "confirmed"
+  },
+  {
+   "id": "F8",
+   "text": "A delegation cannot set the user of the request or an approval token: the runtime carries both itself.",
+   "about": [
+    "route_to_agent"
+   ],
+   "from": "comment",
+   "quote": "The context slots a delegation cannot set: the user the request comes from, and the token of the person who approved a guarded step.",
+   "source": "harness/runtime.py:19",
+   "status": "confirmed"
+  },
+  {
+   "id": "F9",
+   "text": "An approval that `request_approval` obtained holds for the rest of the request: the steps delegated after it carry it.",
+   "about": [
+    "request_approval"
+   ],
+   "from": "comment",
+   "quote": "A person's approval holds for the rest of the request: the steps delegated after it carry it.",
+   "source": "harness/runtime.py:178",
+   "status": "confirmed"
+  },
+  {
+   "id": "F10",
+   "text": "A read tool only looks data up. Write tools and guarded tools change data.",
+   "about": [],
+   "from": "comment",
+   "quote": "``read`` tools look data up. ``write`` and ``guarded`` tools change it",
+   "source": "tools/registry.py:41",
+   "status": "confirmed"
+  },
+  {
+   "id": "F11",
+   "text": "A page has one status at a time: draft, scheduled or published.",
+   "about": [],
+   "from": "comment",
+   "quote": "A page is a ``draft`` (not on the live site), ``scheduled`` (a publication time is planned) or ``published``",
+   "source": "services/workflow.py:3",
+   "status": "confirmed"
+  },
+  {
+   "id": "F12",
+   "text": "A request for a review sets the page's review to requested, and replaces an approval that the page had.",
+   "about": [
+    "request_review"
+   ],
+   "from": "comment",
+   "quote": "The page's review becomes \"requested\", with no reviewer yet; an approval the page had is replaced.",
+   "source": "services/workflow.py:21",
+   "status": "confirmed"
+  },
+  {
+   "id": "F13",
+   "text": "Publishing a page checks only that the page exists. The permission, the links and the review are checked by the publishing skill before the call.",
+   "about": [
+    "publish_page"
+   ],
+   "from": "comment",
+   "quote": "Apart from the page existing, nothing is checked here",
+   "source": "services/workflow.py:66",
+   "status": "confirmed"
+  },
+  {
+   "id": "F14",
+   "text": "Scheduling a page that is live changes its status from published to scheduled.",
+   "about": [
+    "schedule_publish"
+   ],
+   "from": "comment",
+   "quote": "is already live can be scheduled too, and its status then changes from published to scheduled.",
+   "source": "services/workflow.py:90",
+   "status": "confirmed"
+  },
+  {
+   "id": "F15",
+   "text": "A protected page is never taken down: `unpublish_page` is refused for it.",
+   "about": [
+    "unpublish_page"
+   ],
+   "from": "comment",
+   "quote": "A protected page (under a legal hold, say) is never taken down through the platform's agents.",
+   "source": "services/workflow.py:112",
+   "status": "confirmed"
+  },
+  {
+   "id": "F16",
+   "text": "A new page is a draft.",
+   "about": [
+    "create_page"
+   ],
+   "from": "comment",
+   "quote": "Create a new draft page under ``parent_path``",
+   "source": "services/repository.py:54",
+   "status": "confirmed"
+  },
+  {
+   "id": "F17",
+   "text": "An edit of a page's body withdraws the page's review, approved or only requested. The page's status does not change.",
+   "about": [
+    "update_page_content"
+   ],
+   "from": "comment",
+   "quote": "The edit withdraws the page's review, whether it was approved or only requested, so the new text has to be reviewed again.",
+   "source": "services/repository.py:99",
+   "status": "confirmed"
+  },
+  {
+   "id": "F18",
+   "text": "A rollback leaves the page's review as it is.",
+   "about": [
+    "rollback_page"
+   ],
+   "from": "comment",
+   "quote": "Unlike an edit, a rollback leaves the page's review as it is.",
+   "source": "services/repository.py:166",
+   "status": "confirmed"
+  },
+  {
+   "id": "F19",
+   "text": "An asset is an image, a video or a PDF: an upload of any other type is refused.",
+   "about": [
+    "upload_asset"
+   ],
+   "from": "comment",
+   "quote": "Raises ValidationError for any other MIME type.",
+   "source": "services/repository.py:190",
+   "status": "confirmed"
+  },
+  {
+   "id": "F20",
+   "text": "An export of a data subject's records needs the approval token of the user who asks for it and the role export_data.",
+   "about": [
+    "export_user_data"
+   ],
+   "from": "comment",
+   "quote": "Guarded mutation: requires the operator's approval token and the export_data role.",
+   "source": "services/governance.py:27",
+   "status": "confirmed"
+  },
+  {
+   "id": "F21",
+   "text": "A translation job is refused when no locale is given or when one of the locales is not supported.",
+   "about": [
+    "create_translation_job"
+   ],
+   "from": "comment",
+   "quote": "ValidationError when no locale is given or any of them is not in SUPPORTED_LOCALES",
+   "source": "services/translation.py:19",
+   "status": "confirmed"
+  },
+  {
+   "id": "F22",
+   "text": "The SEO report lists a title that is longer than `seo.max_title_length` as an issue. Setting the metadata checks no limit.",
+   "about": [
+    "get_seo_report",
+    "seo.max_title_length"
+   ],
+   "from": "comment",
+   "quote": "the title is at most ``max_title_length`` characters long",
+   "source": "services/seo.py:9",
+   "status": "confirmed"
+  }
+ ]
+}

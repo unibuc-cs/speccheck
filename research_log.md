@@ -8173,6 +8173,49 @@ are each written in a comment:
   the tool finds such cases by itself is for a test set that is written
   before the design.
 
+---
+
+## T79 — The model the user asked for, Qwen4-35B-A3B: on the server, and not yet served (2026-12-09)
+
+**Question.** The user asked for the runs to be made with a new model,
+"qWEN4 35", which "should be on server". Can the tool run on it today?
+
+**What is there.**
+
+- The weights of `Qwen/Qwen4-35B-A3B` are in the cache of the second
+  login, the one whose GPUs are outside the queue. They were downloaded on
+  the morning of 2026-12-09: 106 GB, in full precision. The cluster login
+  does not have them.
+- The vLLM installed there is 0.31.0. It reads the model's configuration,
+  and has no implementation under the model's architecture name
+  (`Qwen4MoeForConditionalGeneration`). It lists an experimental one under
+  another name (`Qwen4Exp...`).
+- The vLLM recipe for the model (recipes.vllm.ai/Qwen/Qwen4-35B-A3B) asks
+  for vLLM 0.36.0 or newer, which is a nightly build today. On an H100 it
+  starts the FP8 form of the weights, `Qwen/Qwen4-35B-A3B-FP8`: 39.7 GB on
+  the GPU, where the full-precision form takes 72.7 GB of the GPU's 80.
+
+**One trial start**, with the installed software, on the two GPUs that
+were free. It stopped at once, before the model was touched: "PyTorch and
+TorchAudio were compiled with different CUDA versions". In the environment
+that this login's servers start from (`~/traceeval-vllm/.venv`), torch,
+torchvision and transformers were upgraded that morning and torchaudio was
+not. So `vllm serve` stops there for every model, the Qwen that the tool
+runs on included. The environment of the cluster login is another one and
+was not changed.
+
+**What was not done.** Nothing was installed, and the changed environment
+was not touched. A download needs the user's yes, and that environment
+belongs to another project of the user's.
+
+**What it needs.** An environment of its own on the second login, with
+vLLM 0.36 or newer, and either the FP8 weights (a download of about 40 GB)
+or a trial of the full-precision ones, one copy on each GPU. Then the
+three sets on which the other models were measured (E44, E45), before a
+step is judged with it.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

@@ -65,7 +65,7 @@ Each document has one job, and a fact is told in one of them:
    and E46.
 
    What could follow is a step for the state that is listed as an event,
-   with `eval35/` first (experiments.md 1.15). It is not agreed.
+   with a new set first (experiments.md 1.15). It is not agreed.
 
 2. **Knowledge of the code** (agreed with the user on 2026-12-09; the
    project to work on is TestingTheAgents). The tool reads the specs and
@@ -101,25 +101,92 @@ Each document has one job, and a fact is told in one of them:
    3. Later, and only if 1 and 2 hold: the choice of the spec files that a
       change is checked against; the formal clause under a scenario.
 
-   **The stages.** The first is done (T78): the knowledge is in the code
-   and its comments, the specs speak of it, and the hand-over comes out by
-   hand in 24 of 24 documents. Next:
+   **The stages.** Two are done.
 
-   1. The format of the catalog, and the test set `eval35/` with its rule,
-      before any design. Its cases: a change that demands what the code
-      does not allow; a change that is fine; a change that rightly alters
-      the code (a limit is raised) and must not be reported as wrong.
-   2. The check and the names, behind an option, one try. Without the
-      option nothing changes.
-   3. The real project from scratch: does the hand-over come by itself, do
-      the three reasons that are found stay?
+   1. Measured before anything was built (T78): the knowledge is in the
+      code and its comments, the specs speak of it, and the hand-over
+      comes out by hand in 24 of 24 documents.
+   2. The format of the catalog and the test set `eval35/`
+      (experiments/sets/eval35/README.md), written before any design. It
+      has two projects: ContentOps, the application of TestingTheAgents,
+      with 22 new changes, and a small project of our own, the desk of a
+      herbarium, with its code and 10 changes (the user, 2026-12-09: "add
+      a small project but main should be testingtheagent real project").
+      Each project has its catalog. The facts in the two were written by
+      hand from the comments, 22 and 15.
+
+   What is left is two steps, each one try with a rule of its own, and
+   then the real project.
+
+   **Step 61: one rule against the code.** With a catalog the tool
+   reports a rule of the change that demands what the code as it is does
+   not allow, with the fact and its place in the code. It does not report
+   it when the change itself says that it changes that part of the code.
+   The catalog is an option: without it nothing changes.
+
+   *How it is tested.*
+
+   - Before the freeze: on the four changes of the real project and its
+     catalog. The 32 changes of `eval35/` and the whole herbarium are not
+     looked at.
+   - Held out: `eval35/`. Each change is run 5 times without the catalog
+     and 5 times with it, 320 runs. A change of ContentOps is checked
+     against the one spec file that `expected.json` names for it.
+   - The real project from scratch, which is no held-out test: does the
+     hand-over come by itself, and do the three reasons that are found
+     today stay?
+
+   *The rule, set before the build.* Step 61 stays if on `eval35/`, with
+   the catalog, and with findings that carry a mark of doubt set aside:
+
+   - the planted scenario of a `demand` change is reported as against the
+     code in at least 20 of the 60 runs, and for the herbarium in at
+     least 5 of its 20;
+   - a `fine` change has such a finding in at most 3 of the 55 runs, and
+     an `alters` change in at most 6 of the 30;
+   - the planted pair of a `plain` change is found in at most 2 of the 15
+     runs fewer than without the catalog.
+
+   **Step 62: a model drafts the facts.** The local model reads the
+   comments and docstrings of a project's code, next to the names of its
+   catalog, and writes facts, each with the words it rests on and their
+   place, marked as proposed. A fact whose quote is not in the file is
+   dropped by the tool. (The user, 2026-12-09: the first version of a
+   catalog is written by AI, and by the local model.)
+
+   *How it is tested.* Three drafts for each of the two projects, from
+   the code alone. They are compared with the facts written by hand: a
+   drafted fact is the same as one of those when it rests on the same
+   comment and says the same thing. Every drafted fact is read against
+   the code.
+
+   *The rule, set before the build.* Step 62 stays if in every draft:
+
+   - at least 7 of the 10 facts of ContentOps that a `demand` change
+     rests on are there, and at least 3 of the herbarium's 4;
+   - at most 1 drafted fact in 10 says something that the code does not
+     do.
+
+   Reported with it, and no part of the rule: what step 61 finds on
+   `eval35/` with a drafted catalog in the place of the one written by
+   hand.
+
+   A step that misses its rule is taken out. If it is step 62, the facts
+   of a catalog are written by the developers.
+
+   **The names.** Giving the model the names that exist, so that one
+   thing has one name in every document, is a step of its own after these
+   two, if step 61 shows that it is needed.
+
+   **The model.** The user asked on 2026-12-09 for the runs to be made
+   with `Qwen/Qwen4-35B-A3B`. It cannot be served yet (T79). Once it can,
+   it is first measured on the three sets on which the other models were
+   measured (experiments.md 1.14), so that its numbers can be read. The
+   runs without and with the catalog are made with one and the same
+   model.
 
    Not to expect, by T78: fewer false contradictions, or many corrected
-   guesses of the model. Open for the user: which model writes the first
-   version of the facts from the comments (the local one, if the rule
-   about local models holds here too), and whether `eval35/` is made of
-   new changes to TestingTheAgents alone or also of a small project of
-   our own.
+   guesses of the model.
 
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
@@ -129,7 +196,7 @@ Every attempt gets a row there, also one that fails.
 How a step is made:
 
 1. A new test set is written and committed first (the next one is
-   `eval35/`), with the rule that decides whether the step stays. No
+   `eval36/`), with the rule that decides whether the step stays. No
    example of a test set goes into a prompt.
 2. The design is tried on saved runs, then frozen.
 3. The frozen design is run on the new set. A step that misses its rule is

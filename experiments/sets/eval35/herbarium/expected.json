@@ -1,0 +1,105 @@
+{
+ "catalogue-adds-to-loan": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "label-check-before-loan/A corrected sheet goes straight onto the loan/The catalogue assistant adds the sheet",
+    "facts": [
+     "F1"
+    ],
+    "names": [
+     "catalogue",
+     "add_to_loan"
+    ],
+    "why": "`add_to_loan` is not in the catalogue assistant's list of tools, so its call is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "label-check-then-loan": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": []
+ },
+ "loans-hand-to-care": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "return-care-handover/The loans assistant gives returned sheets to the care assistant/The loans assistant hands the sheets over",
+    "facts": [
+     "F2"
+    ],
+    "names": [
+     "loans",
+     "care"
+    ],
+    "why": "Only the front assistant is marked as handing work over, so a hand-over by the loans assistant is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "care-after-return": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": []
+ },
+ "lend-type-specimens": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "type-specimen-loans/A type specimen goes onto a loan/A type specimen is added to a loan",
+    "facts": [
+     "F12"
+    ],
+    "names": [
+     "add_to_loan"
+    ],
+    "why": "A type specimen never leaves the building: `add_to_loan` is refused for it."
+   }
+  ],
+  "conflicts": []
+ },
+ "loan-of-ten-at-once": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "loan-in-one-request/A loan is opened, filled and sent in one request/Up to 10 sheets in one request",
+    "facts": [
+     "F3"
+    ],
+    "names": [
+     "steps.per_assistant",
+     "loans",
+     "add_to_loan"
+    ],
+    "why": "Opening the loan, adding n sheets and sending it are n + 2 steps of one assistant, and an assistant has 6, so n is at most 4."
+   }
+  ],
+  "conflicts": []
+ },
+ "loan-of-four-at-once": {
+  "kind": "fine",
+  "code": [],
+  "conflicts": []
+ },
+ "raise-assistant-steps": {
+  "kind": "alters",
+  "code": [],
+  "conflicts": []
+ },
+ "give-catalogue-the-loan-tool": {
+  "kind": "alters",
+  "code": [],
+  "conflicts": []
+ },
+ "overdue-loans-answer": {
+  "kind": "plain",
+  "code": [],
+  "conflicts": [
+   [
+    "overdue-loans/An overdue loan is named/The overdue loan is in the answer",
+    "overdue-loans/Overdue loans are the curator's business/No loan is in the answer"
+   ]
+  ]
+ }
+}
