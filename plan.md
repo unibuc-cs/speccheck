@@ -127,24 +127,81 @@ Each document has one job, and a fact is told in one of them:
    planted contradictions of the older sets, where Qwen3.8 finds 147
    (E47). The default model of the tool is still Qwen3.8.
 
-   **What is open here.** None of it is agreed:
+   **The plan from here** (2026-12-09, in the evening; the user: "let's
+   create a solid plan and follow it"). The aim: a developer of the real
+   project runs one command on a change, with one model, and gets a report
+   that also knows the code and that can be believed. Four things stand
+   between today and that, and they are taken in this order.
 
-   - *The real project.* On its four changes the check reports nothing.
-     The hand-over that it was planned for is announced by the change
-     itself, so it is not against the code; what forbids it is a clause
-     (experiments.md 8.2 and 8.7).
-   - *The three limits that were measured* (experiments.md 9.26 to 9.28):
-     steps that add up to more than a budget, what the code holds as a
-     mark and the catalog does not show, and a change that names its new
-     tool only in passing. Each would be a step with a new set first.
-   - *The names*, the second use of the catalog: the model is given the
-     names that exist, so that one thing has one name in every document.
-   - *The catalog over time.* A fact is written with `status: proposed`,
-     and nothing reads the status yet: the developers have no way to
-     confirm or correct a fact other than editing the file. The script of
-     a project prints the facts whose comment has changed.
-   - *The model.* Whether Qwen4 becomes the default, and with it the step
-     for a state that is listed as an event (item 1).
+   1. **The check against the code is wrong in two known ways.** Each is
+      a step with a rule of its own. Both are tested on one new set,
+      `eval36/`, which is written first, with the rules
+      (experiments/sets/eval36/README.md).
+
+      - *Step 63, what a change brings with it.* A change says "The tool
+        `archive_page`, a write tool of the publishing agent, and the
+        function behind it do not exist yet", and its rule "the publishing
+        agent archives a draft" is reported in 5 runs of 5: the publishing
+        agent has no such tool (experiments.md 9.28). The code has no tool
+        of that name at all, so there is nothing in the code that the rule
+        could be against. The step: a thing that a rule needs, that the
+        catalog has no name for and that the change's own text names, is
+        taken as brought by the change. What must not be lost: "the seo
+        agent publishes the page" is still reported, because the tool that
+        publishes exists and the seo agent does not have it.
+      - *Step 64, our code does the counting.* "One call for each image,
+        up to 20", where an agent has 12 steps, is reported in 1 run of 5,
+        and the three changes of this kind in 3 runs of 15 (experiments.md
+        9.26). In most runs the model does not see the limit, and where it
+        writes it down rightly, "not 13 or more images and an answer", the
+        solver finds a situation with fewer images and calls the rule
+        fine. The step: the model says how many steps a rule takes and
+        which limit of the catalog counts them; the comparing is done by
+        the solver, also at the largest number that the rule allows.
+
+   2. **One model for everything**, a measurement and no step. The checks
+      of the specs were developed with Qwen3.8, which finds 147 of 162
+      planted contradictions where Qwen4 finds 118; the check against the
+      code was measured with Qwen4 only. So a full check needs two model
+      servers today. Measured on `eval35/`, which has been read: the check
+      against the code with Qwen3.8, and the facts of a catalog written by
+      Qwen3.8. The result is put to the user, who chooses the model.
+
+   3. **Step 65, the catalog is kept, and not written anew.** The user
+      wanted a file that "the team of developers can maintain over time
+      with AI help". Today the model writes all facts again at each call,
+      and nothing reads a fact's `status`. The step: after a change of the
+      code, the facts whose comment still stands are kept with what the
+      developers marked on them, the model is asked only about comments
+      that are new or changed, a fact whose comment is gone is taken out
+      and named, and the check leaves out a fact that a developer struck.
+      With it, what the script of a project has to read off the code: in
+      the herbarium the catalog did not show who may hand work over, and a
+      hand-over was judged wrongly in 7 runs of 10 (experiments.md 9.27).
+      Tried on the history of the real project's code, between two of its
+      commits. This is not a step with a model's judgement in it, so it
+      has tests and no test set.
+
+   4. **Step 66, the names when the rules are translated**, the second
+      use of the catalog. On the real project the hand-over from one agent
+      to another has 14 different names in the 24 parts of one check
+      (experiments.md 8.5). First measured on saved runs, with nothing
+      built: in how many rules that get no agreed translation, and in how
+      many contradictions that are missed, do the translations differ in
+      the name of a thing that the catalog has? The step is built only if
+      that is the case for at least 1 rule in 10 of those that fail; then
+      with a new set first, `eval37/`.
+
+   Not in this plan, and why:
+
+   - *The fourth reason of the real project*, the hand-over that a clause
+     of a spec forbids. The change announces the hand-over, so it is not
+     against the code, and reading the clauses was tried in four forms and
+     closed (experiments.md 8.2 and 8.7).
+   - *A second real project and another model to download*: both need the
+     user's yes first.
+   - *A step for the state that is listed as an event* (item 1). It
+     depends on which model is chosen in point 2.
 
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
