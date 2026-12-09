@@ -71,7 +71,7 @@ the model answered. Its README says what was found and what was not.
 
 ## 3. Connect a model
 
-Every number in this repository was measured with one model,
+Nearly every number in this repository was measured with one model,
 **Qwen3.8-27B-FP8**, served by [vLLM](https://docs.vllm.ai) 0.31 on H100
 GPUs. One GPU is enough for a spec, and two are better for a large project.
 This is how we start it:

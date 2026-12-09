@@ -23,7 +23,9 @@ spec text ──formalize.py──► formal.json ──checks.py──► findi
 ```
 
 It also checks an OpenSpec *change* against the specs that already exist, and
-reports what the change breaks.
+reports what the change breaks. As an option, it holds the change against
+the code of the project as well: it reports a rule that demands what the
+code, as it is, does not allow.
 
 ## The project in one minute
 
@@ -75,9 +77,16 @@ Where the project stands:
   of the four are found. The rules, the documents, the model's answers and
   the reports of that check are in
   [experiments/TestingAgents/](experiments/TestingAgents/).
-- Every number is from one local model, Qwen, and the prompts were written
-  with it. Two other local models that do every step, with nothing changed
-  for them, find 29 and 90 of 162 planted conflicts where Qwen finds 147.
+- A change held against the code of its project (the option `--catalog`):
+  on changes that we wrote for two projects, a demand that the code does
+  not allow is reported in 36 of 60 runs, and a change that the code
+  allows has such a finding in 3 of 55 runs. On the four changes of
+  TestingTheAgents it reports nothing. This was measured with one model
+  only, Qwen4.
+- Every other number is from one local model, Qwen3.8, and the prompts
+  were written with it. Three other local models that do every step, with
+  nothing changed for them, find 29, 90 and 118 of 162 planted conflicts
+  where it finds 147.
 
 What was tried to get there, what failed, and what the tool cannot do is in
 [experiments.md](experiments.md), one row for each idea.
@@ -267,6 +276,7 @@ The title of each finding says how far to trust it. These are real titles:
 | "Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention" | optional: the spec was translated K times, each time with other symbols, and k of them found it | the higher k, the better. A low k does not mean wrong |
 | "Conflict (found in 18 of 24 parts, R479 is a special case of R477)" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown. Here: two contracts of one function, in a change to a real project, checked against its 24 spec files of 261 scenarios (experiments.md, section 8) | the higher k, the better |
 | "Gap (opened by removing X1): Missing rule for unauthorized check-in" | only when a change is checked: a rule that the change removes used to cover this situation (GUIDE.md, part 5) | certain: the change left this case open |
+| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our test changes 36 such findings are right and 9 are wrong; 5 of the 9 are one change that adds the missing tool itself and says so only in passing |
 | "Gap (no event happens): ..." | nothing happens, and no rule applies | certain, but rarely something to fix. Almost every spec has this gap, so it is shown once, after the other gaps |
 | "Ambiguity: ..." | not a proof: a question to the author about a rule that has two readings | a fair question, though some are asked about clear rules. One model finds about half of the unclear rules |
 | "Not checked: Uncheckable Success Message Requirement" | not a finding about the spec: the requirement could not be written in logic, because no symbol stands for what it demands, and it took no part in the checks. Here: a rule that demands a message with three prompts in it | nothing was found about it because nothing was looked for. Stating its outcome as one plain fact helps |

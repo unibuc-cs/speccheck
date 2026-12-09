@@ -62,8 +62,8 @@ The same tool also checks a *change* against specs that already exist, which
 is how OpenSpec projects work. That is part 5.
 
 To give an idea of the size: about 6,500 lines of Python now, half of them comments
-and prompts, one local model (Qwen3.8, 27B), and results measured on 405 versions
-of small specs and on 456 changes. Part 6 says how we measure, and where
+and prompts, one local model (Qwen3.8, 27B), and results measured on more than
+400 versions of small specs and more than 500 changes. Part 6 says how we measure, and where
 the results are.
 
 ---

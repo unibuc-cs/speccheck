@@ -174,8 +174,9 @@ E3).
    defects.** Twelve sets with 70 base specs (321 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs
    with conditions that exclude each other (30 versions), twenty-nine
-   OpenSpec projects with 163 changes, and fifty-five projects about an
-   assistant that calls tools with 227 changes.
+   OpenSpec projects with 163 changes, fifty-five projects about an
+   assistant that calls tools with 227 changes, and two projects with
+   their code, with 32 changes that are held against it.
 3. **Two real projects, and neither is a clean test.** For the 69 changes
    of the OpenSpec tool's own repository no answer is known: we read 20 of
    the reported conflicts by hand. The project of an agent system has an
@@ -184,7 +185,7 @@ E3).
    that kind has not been run.
 4. **A set is a test once.** Each was written and committed before the
    change it tests, with the rule that decides, and its results were read
-   afterwards: all sets are development data now. 36 held-out tests, from
+   afterwards: all sets are development data now. 38 held-out tests, from
    16 runs to a few hundred each.
 5. **The runs of one spec mostly agree**, so a number rests on fewer cases
    than it seems to. Of the 79 planted conflicts of the first ten held-out
