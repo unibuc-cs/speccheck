@@ -23,7 +23,9 @@ it at the entry that a row of `experiments.md` names.
 
 ## What is decided, and what is not
 
-- The tool's code is stable and pushed. Nothing is in progress.
+- The tool's code is stable. Nothing is in progress. The work of 2026-12-09 (a
+  catalog of a project's code, and the option `--catalog`) is committed
+  locally: it is pushed when the user asks.
 - Three things wait for the user (section 5 of `handoff_research.md`):
   whether the step that failed stays out, whether a fourth model is
   downloaded, and which question comes next. **Do not start any of them on
@@ -45,8 +47,7 @@ it at the entry that a row of `experiments.md` names.
    that end in "same"), and scan what goes out for names, addresses and
    keys.
 4. A design change follows the protocol: a new test set (`eval36/` is the
-   next; `eval35/` is written for the steps on knowledge of the code and
-   has not been run) is written and committed first, with the rule that decides; the
+   next) is written and committed first, with the rule that decides; the
    design is tried on saved runs and frozen; then it is run on the new
    set. One try for a fix. A step that misses its rule is taken out of the
    code and written up as a failed attempt. Say plainly when a rule is not
@@ -82,5 +83,5 @@ steps on one real example.
 - Read, and score saved runs again without a GPU (`python -m
   experiments.two_models A.json B.json`, `python -m experiments.evaluate
   --rescore FILE`).
-- Run the tests (`python -m pytest tests`: 164 pass).
+- Run the tests (`python -m pytest tests`: 174 pass).
 - Answer questions about the results from the saved files.

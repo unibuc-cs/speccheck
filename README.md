@@ -56,6 +56,7 @@ project deals with what can go wrong there:
 | a formula says more than the words of its rule: a circumstance or a restriction got lost | for a conflict of two rules that is found, it asks the model whether the two clash as they are written, and marks the conflict *doubtful* if not | [How sure is a finding](#how-sure-is-a-finding) |
 | the findings depend on the symbols the model chose | it can formalize the spec several times and say how often each finding came up | GUIDE.md 3.4 |
 | the spec is about the runs of an agent that calls tools: its rules are about a whole run, it mixes rules with examples, and it has hundreds of scenarios | two options say so (`--whole-run`, `--examples`), and a project with more than 100 scenarios is checked in parts | GUIDE.md 5.1 |
+| a change demands what no spec forbids and the code of the project, as it is, does not allow: "the seo agent publishes the page itself", where that agent has no tool that publishes | with `--catalog` it holds each rule of the change against a *catalog* of the code: the names that the code declares, how they are connected, and what its comments say, written down by the model. A rule that cannot be obeyed there is reported, unless the change says that it alters that part of the code | GUIDE.md 5.3 |
 
 Where the project stands:
 
@@ -311,7 +312,8 @@ specs, and how long a check takes.
 [commands.md](commands.md) has every other command: the model on our
 cluster, the cheaper way to check a change (`--incremental`), several
 symbol sets, the second model, the LLM review of the text (`--review`, off
-by default), the evaluations, and the real project.
+by default), the catalog of a project's code (`--catalog`), the
+evaluations, and the real project.
 
 The output is written next to the spec, or into `--out`:
 
@@ -323,6 +325,7 @@ The output is written next to the spec, or into `--out`:
 | `merged.md` | only with `--change`: the specs with the change applied, every scenario labelled. What the change removes is still in it, under the labels X1, X2, ...; the checks leave it out. The output goes into the change's folder |
 | `new.md`, `openspec/.speccheck/base.json` | only with `--change --incremental`: the new scenarios of the change, which is all that is formalized for it; and the saved formal model of the specs that exist |
 | `parts/merged_01.md`, `parts/formal_01.json`, ... | only for a project that is checked in parts: the document and the formal model of each part. To run the solver again on them: `--formal out/parts/formal_*.json` |
+| `code_rules.json` | only with `--change --catalog`: the names that the change says it alters, and for each rule of the change the names of the catalog it is about, what the code fixes about it, and the verdict |
 
 ## Files
 
@@ -339,18 +342,20 @@ what to look for in each of its files.
 | `speccheck/explain.py` | stage 3: wording, the scenario judge, the Markdown report |
 | `speccheck/cli.py` | runs the three stages |
 | `speccheck/change.py` | for `--change`: applies an OpenSpec change to the specs, labels the scenarios, sets apart what the change removes, selects the findings about the change; splits a large project into parts and puts their findings together |
+| `speccheck/catalog.py` | writes the facts of a catalog of a project's code: the model reads the comments of every file and writes one fact for each statement about how the system behaves, with the words of the comment and their place |
+| `speccheck/code_check.py` | for `--change --catalog`: holds each rule of a change against the catalog. The model says what the change alters, what a rule is about and what the code says of each thing the rule needs; Z3 says whether the rule applies and can be obeyed |
 | `speccheck/refine.py` | optional LLM review, off by default |
-| `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch`, `experiments/slurm/serve_third.sbatch` | start the vLLM servers on the cluster: the main model, the second model, and the third model of one experiment |
+| `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch`, `experiments/slurm/serve_third.sbatch`, `experiments/slurm/serve_fourth.sbatch` | start the vLLM servers on the cluster: the main model, the second model, the third model of one experiment, and the fourth (`Qwen/Qwen4-35B-A3B-FP8`), which needs the environment that `experiments/slurm/setup_qwen4.sh` makes |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third), started directly on a machine with free GPUs, without the queue |
 | `specs/` | the three small specs the prompts were developed on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
-| `tests/` | 164 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`; not run yet). `real1` to `real5` are not written by it (`experiments/real/`) |
+| `tests/` | 174 tests of everything that needs no LLM |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`, run and counted by `experiments/eval35.py`, and `experiments/eval35_facts.py` counts which comments a drafted catalog holds). `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 1.3 GB) are on no branch, so a clone does not fetch them: `bash experiments/large_files.sh load` does |
 | `experiments/large_files.sh` | fetches the files that are too large for the history, or saves new ones: the raw runs, and the zip files of `docs/management/`. They are on GitHub on a ref of their own, `refs/data/large-files` |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
 | `experiments/two_models.py` | puts two saved results on the same set into one table: two models, or the code before a step and with it |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
-| `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, and the script that puts its reports into one table |
+| `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, the script that puts its reports into one table, and the script that reads the names and connections of its catalog off the code (`catalog.py`) |
 | `experiments/TestingAgents/` | the newest check of the four changes of that project: for each change its rules in one text, the documents it was checked in, the model's answers and the report. Its README says where the rules come from and how the documents hang together |
 | `docs/handover/` | three notes for whoever takes the work over: where it stands, what is open, the working rules |
 | `experiments/stability.py`, `fact_threshold.py` | the earlier experiments |

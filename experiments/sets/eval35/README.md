@@ -6,10 +6,15 @@ change says "a successful delegation from publishing to translation
 follows", and in the code only the orchestrator has the tool that delegates
 (research_log.md, T78).
 
-This set is for that question, and it was written before the tool can
+This set is for that question, and it was written before the tool could
 answer it. It gives the tool one more input for each project, a **catalog**
 of what the code declares and what its comments say, and 32 changes for
 which the right answer is known.
+
+Both steps that it was written for have been run on it: the model wrote
+the facts of the two catalogs (research_log.md, E48), and the check of a
+change against the code was measured (E49). So the set is development data
+now, and a new design needs a new set.
 
 ## The two projects
 

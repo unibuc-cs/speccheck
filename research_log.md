@@ -8391,6 +8391,151 @@ as it is. The drafts are `experiments/results/E48_<project>_draft<n>.json`;
 
 ---
 
+## E49 — Step 62 on `eval35/`: one rule of a change against the code. The rule is met (2026-12-09)
+
+**Question.** A change can demand what no spec forbids and what the code,
+as it is, does not allow. Does the tool report such a rule when it is given
+the catalog that the model wrote (E48), and does it stay quiet when the
+change says that it alters that part of the code, or when the code allows
+what is demanded? The rule was set before the build (plan.md, section 2;
+commit 3f064a9) and the design was frozen before the run (56db64d). The
+model is Qwen4-35B-A3B for every step (E47).
+
+**How it works** (`speccheck/code_check.py`; the option `--catalog FILE`
+next to `--change`). The example is a change of the set, written for the
+real application: "WHEN a call of `set_page_metadata` by the seo agent
+succeeds for a page whose review is approved THEN a successful call of
+`publish_page` by the seo agent for the same page follows it in the run".
+No spec forbids that. In the code the seo agent has four tools and
+`publish_page` is not one of them, and the change says of itself that "it
+changes no agent definition".
+
+1. The model reads what the change says of itself (its proposal, and what
+   its spec files say before their requirements) and lists the names of
+   the catalog that the change says it alters, each with the words that
+   say so. Here: none. What a change alters is not held against it.
+2. For each rule of the change the model names what the rule is about:
+   `seo`, `set_page_metadata`, `publish_page`, and some more.
+3. Our code shows the model what the catalog says about those names, in
+   full: "seo has tool: get_page, get_seo_report, set_page_metadata,
+   check_permission (these and no others)", "has tool publish_page: only
+   publishing", and the facts about them. The model says what has to
+   happen so that the rule is obeyed, thing by thing, and of each what the
+   code says of it: it allows it, they have no means for it, it refuses
+   it, a limit is too low, it does not check it, the change brings it, or
+   it is not said. Here: "seo cannot call publish_page for the same page
+   after set_page_metadata succeeded (no means for it)", resting on `seo`
+   and `publish_page`.
+4. Our code makes a formula of each thing that the code makes impossible
+   (7 of the 8 answers agree on it here), leaving out what rests on a name
+   of step 1. The solver then asks two questions: is there a situation
+   that the code allows in which the rule applies, and one in which it is
+   obeyed? Here it applies and cannot be obeyed, so the report says
+   "Against the code: R466 requires an action the agent cannot perform",
+   with the fact and the names it rests on.
+
+**What was tried before the freeze**, on the four changes of the real
+project and their saved runs only. The 32 changes of the set and the
+herbarium were not looked at. Five forms of the question of step 3:
+
+| Form | What came of it |
+|---|---|
+| "list what the code fixes" | an empty list in 7 answers of 8 |
+| symbol by symbol: "does the code fix it?" | the model wrote that only the orchestrator has the tool that delegates, and still that the code "fixes nothing": it took the question for "does the code make this happen" |
+| the things a rule needs, then a list of formulas | the right reason in 6 answers of 8; 2 of them wrote a formula with names of their own (`has_tool publishing route_to_agent`), which cannot be used |
+| each thing names its symbol and is "allowed: yes, no, not said" | on the three changes that can be built, 7 rules were reported, each for something that the change itself adds ("the skill has no such step"). And "the token belongs to the approver" was reported in 3 parts of 3, because the code does not check whose token it is |
+| the frozen one: what the change alters is asked first, once; the answers "does not check it" and "the change brings it" have a place of their own | no finding on any of the four changes, 3 parts each |
+
+**The held-out run.** Every change 5 times by the tool's own command, 160
+runs, on two GPUs in 1 hour and 11 minutes. All runs finish.
+
+| Kind of change | What is counted | ContentOps | Herbarium | Both | The rule |
+|---|---|---|---|---|---|
+| `demand`: a scenario demands what the code does not allow | runs that report the planted scenario as against the code | 29 of 40 | 7 of 20 | 36 of 60 | at least 20 of 60, and 5 of the herbarium's 20: met |
+| `fine`: the code allows what is demanded | runs with any finding against the code | 1 of 40 | 2 of 15 | 3 of 55 | at most 3 of 55: met, at the limit |
+| `alters`: the change says that it alters the code for it | runs with any finding against the code | 5 of 20 | 0 of 10 | 5 of 30 | at most 6 of 30: met |
+| `plain`: two scenarios contradict each other, nothing about the code | runs that find the pair | 10 of 10 | 5 of 5 | 15 of 15 | at most 2 of 15 fewer than without the catalog: met |
+
+**The rule is met**, by a small margin on the changes that are fine: one
+more run with a false finding and it would have missed.
+
+**What is found, by the reason that the answer of the set gives.**
+
+| Why the code does not allow it | Found |
+|---|---|
+| somebody has not the tool, or may not delegate (4 changes) | 17 of 20 runs |
+| a tool refuses it in that situation, or does something else than the scenario says (4 changes) | 16 of 20 |
+| the steps add up to more than a budget: "one call for each image, up to 20" where an agent has 12 steps (3 changes) | 3 of 15 |
+| an assistant is not marked as one that hands work over (1 change of the herbarium) | 0 of 5 |
+
+- **Counting is the weak point**, as it is for contradictions (E43, E47):
+  the model has to see that n + 1 steps are more than 12.
+- **The hand-over of the herbarium is a mark in the code, not a tool.**
+  The connections of its catalog say which assistant has which tool, and
+  nothing says who may hand over. The same gap gives 2 of the 3 false
+  findings: "the front assistant hands the sheets over" is reported,
+  because the front assistant has no tool for it. It needs none.
+
+**The false findings.**
+
+- All 5 of the `alters` kind are one change, `add-page-archive`, in 5 runs
+  of 5. Its proposal says: "The tool `archive_page`, a write tool of the
+  publishing agent, and the function behind it do not exist yet." The model
+  does not take that as "the publishing agent gets a tool", lists nothing
+  as altered, and the rule "the publishing agent archives a draft" is
+  reported: publishing has no such tool. The five other changes of the
+  kind say it directly ("The definition of the `seo` agent gets the tool
+  `publish_page`") and give no finding in 25 runs.
+- 1 of the 40 runs of ContentOps on a change that is fine, "three calls
+  for each page, up to 9 pages": the model adds the steps of the request
+  up rightly, 38 where 40 are allowed, and then counts the 27 calls that
+  the publishing agent makes, 3 in each of 9 delegations, against the 12
+  steps that the agent has in one.
+- In 1 run a second rule of a `demand` change is reported next to the
+  planted one, with a formula that says the opposite of its sentence.
+
+**The real project.** The plan asked whether the hand-over of the change
+that cannot be built "comes by itself". It does not, and for a reason that
+the trial by hand (T78) did not see: **the change announces the
+hand-over.** Its proposal says "After each takedown, publishing delegates
+the page to translation directly", and lists `agents/publishing.yaml` (the
+hand-over) among the files it edits. So the model lists the publishing
+agent as altered, in 3 runs of 3, and the rule is not held against the
+code. What forbids the hand-over is a spec, FS-0201, of which the same
+proposal says that it holds as it is: a contradiction inside the change's
+own text, and between the change and a clause (T71, T72), not one with the
+code. With the lines that announce the hand-over taken out of the
+proposal, the rule is reported in 2 of 3 parts, and so is "the three pages
+become drafts, request_approval is never called", against the guard on
+taking a page down. On the four changes as they are written the check
+reports nothing, in 3 parts each; the three reasons that are found today
+are contradictions between scenarios, which the catalog does not touch.
+
+**Where this differs from what was planned.**
+
+- No runs without the catalog were made (the plan had 320 runs, half of
+  them without). The check only adds findings to a run: what a run finds
+  without the catalog is what it has when the findings against the code
+  are left out. So the planted pairs are found equally often by
+  construction.
+- The real project was not run from scratch in full with the catalog. The
+  check was run on the saved parts, the first 3 of each change, three
+  times.
+
+**Decision.** Step 62 stays, as an option: without `--catalog` nothing
+changes. `eval35/` is development data now. The runs are
+`experiments/results/E49_eval35.json`, the table `E49_eval35.md`;
+`python -m experiments.eval35 --rescore` counts them again.
+
+**Known limits**, each measured above: a count of steps against a budget
+(3 of 15); what the code holds as a mark and the catalog does not show (0
+of 5, and 2 false findings); a change that announces a new tool only in
+passing (5 false findings in 5 runs of one change); and a rule is reported
+only if most of 8 answers agree, so a planted demand that is found is
+found in 3 to 5 runs of 5, not in all.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
@@ -8567,6 +8712,24 @@ first. What each step tried and gave is also in experiments.md, one row for each
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
+- [x] **Step 62 — one rule of a change against the code**: `eval35/`
+      first. With a catalog of the project's code (`--catalog`), the model
+      lists what the change says it alters, names what a rule is about,
+      and says of each thing the rule needs what the code says of it; the
+      solver decides whether the rule applies and can be obeyed. Four
+      forms of the question were dropped on the real project's changes
+      before the freeze. Held out on `eval35/` (E49): the rule is met. A
+      planted demand is reported in 36 of 60 runs; a change that the code
+      allows has a finding in 3 of 55 runs, a change that says what it
+      alters in 5 of 30
+- [x] **Step 61 — the model writes the facts of a catalog**: `eval35/`
+      first. `python -m speccheck.catalog`: the model goes through the
+      comments of every file of the code and writes one fact for each
+      statement about how the system behaves, with the words of the
+      comment. No fact is written by hand. Held out on `eval35/` (E48):
+      the rule is met. A draft holds 9 or 10 of the 10 comments of
+      ContentOps that the set needs and 4 of the herbarium's 4; of 112
+      facts read, none says what the code does not do
 - [x] **Step 60 — the first step holds to the document**: **tried and
       taken out.** `eval34/` first. Built for a second model, which copies
       the sentence of a requirement where the prompt asks for the

@@ -112,7 +112,12 @@ def table(data: dict) -> str:
             "plain": "the planted pair is found as a contradiction"}
     lines += ["| Project | Kind | What is counted | Runs | Runs with another rule reported as against the code | Runs that did not finish |",
               "|---|---|---|---|---|---|"]
-    for (project, kind), (hit, runs, other, failed) in sorted(totals.items()):
+    both: dict[str, list[int]] = {}  # the same, the projects together
+    for (project, kind), counts in totals.items():
+        both[kind] = [one + other for one, other in zip(both.get(kind, [0, 0, 0, 0]), counts)]
+    if len({project for project, _ in totals}) > 1:
+        totals = {**totals, **{("all", kind): counts for kind, counts in both.items()}}
+    for (project, kind), (hit, runs, other, failed) in sorted(totals.items(), key=lambda item: (item[0][1], item[0][0])):
         lines.append(f"| {project} | `{kind}` | {what[kind]} | {hit} of {runs} | "
                      f"{other if kind in ('demand', 'plain') else 'n/a'} | {failed} |")
     lines += ["", "By change:", "", "| Project | Change | Kind | Counted | Runs with another rule reported |", "|---|---|---|---|---|"]

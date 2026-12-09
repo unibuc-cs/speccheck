@@ -293,7 +293,11 @@ def main() -> None:
     if args.catalog:
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         code_findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature)
-        findings += [{**finding, "about_change": True} for finding in code_findings]
+        for finding in code_findings:
+            finding["about_change"] = True
+            if not pieces and "parts" in finding:  # several symbol sets of one document, not parts of a project
+                finding["support"] = finding.pop("parts")
+        findings += code_findings
         _save(out / "code_rules.json", {"alters": models[0]["code_alters"],
                                         "rules": [model["code_rules"] for model in models]})
 

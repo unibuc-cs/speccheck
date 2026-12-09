@@ -66,9 +66,16 @@ the repository.
   2026-12-05 to leave it at this: the way to OpenAI is there and written
   down, and no run on a hosted model is planned. Do not start one unless
   they ask.
-- 164 tests pass, and the 12 saved examples give the same findings offline
+- New on 2026-12-09: **knowledge of the code** (section 4). A fourth
+  model, `Qwen/Qwen4-35B-A3B`, is installed on both logins and measured
+  (118 of 162, E47). It wrote the facts of a catalog of a project's code
+  (`python -m speccheck.catalog`, E48), and the tool has an option
+  `--catalog` that holds a change against such a catalog (E49). Both steps
+  met the rule set before them.
+- 174 tests pass, and the 12 saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
-- Nothing is left uncommitted.
+- Nothing is left uncommitted. The commits of 2026-12-09 are local: they
+  are pushed when the user asks.
 
 ## 2. Read first
 
@@ -79,7 +86,7 @@ the repository.
 | `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem (47 entries) |
-| `research_log.md` | the archive: every experiment and trial (up to E46 and T79), the list of steps, the plan of each step from 44 on |
+| `research_log.md` | the archive: every experiment and trial (up to E49 and T80), the list of steps, the plan of each step from 44 on |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
@@ -112,15 +119,17 @@ from scratch since.
 
 ## 4. What is next
 
-**Agreed, and in work since 2026-12-09: knowledge of the code** (plan.md,
-section 2, item 2). A project gets a catalog, one JSON file with the names
-that its code declares, their connections, and facts from its comments. The
-tool is to report a rule of a change that demands what the code as it is
-does not allow. Written so far: the format, the catalogs of the real
-project and of a small project of our own, and the test set `eval35` with
-the rules for the two steps (`experiments/sets/eval35/README.md`). Nothing
-is built and nothing was run. The user asked for the runs to be made with
-`Qwen/Qwen4-35B-A3B`, which cannot be served yet (T79).
+**Done on 2026-12-09: knowledge of the code** (plan.md, section 2, item 2;
+GUIDE.md 5.3). A project gets a catalog, one JSON file with the names that
+its code declares, their connections, and facts from its comments. The
+model writes the facts, never a person (the user's word). With `--catalog`
+the tool reports a rule of a change that demands what the code as it is
+does not allow, unless the change says that it alters that part. On the
+test set `eval35` a planted demand is reported in 36 of 60 runs, with a
+false finding in 3 of 55 runs of changes that are fine. On the real project
+it reports nothing: the change that cannot be built announces its
+hand-over, so that is not against the code. What is open there is in
+plan.md, under "What is open here"; none of it is agreed.
 
 1. **For the user to decide, after E45 and E46.** None is agreed:
    - a step for the state that is listed as an event. It is what both
@@ -128,9 +137,10 @@ is built and nothing was run. The user asked for the runs to be made with
      about the list of symbols or about the mark "two events in one
      moment", and needs a new set first. Qwen loses little to it (4 of 72
      on `eval34/`), so the gain would be for other models;
-   - a fourth model. `google/gemma-4-31B-it` was named as the strongest
+   - another model. `google/gemma-4-31B-it` was named as the strongest
      one that fits the GPUs; it is not in the cluster's cache (about 62 GB
-     from Hugging Face). **Ask before downloading**;
+     from Hugging Face). **Ask before downloading**. The model measured
+     since, Qwen4, loses to the same thing (E47);
    - leave the other models as a measured limit and go on to item 2.
 2. **For the paper**: a second real project of an agent system, as a
    test nobody has seen. Ask before cloning one.
@@ -138,9 +148,8 @@ is built and nothing was run. The user asked for the runs to be made with
    bring it up to date, run the saved examples offline, scan for secrets
    and personal details.
 
-A new design needs a new test set. Every set up to `eval34` has been read.
-`eval35` is written for the steps on knowledge of the code and has not been
-run. The next new set is `eval36`.
+A new design needs a new test set. Every set up to `eval35` has been read.
+The next new set is `eval36`.
 
 ## 5. Working rules
 

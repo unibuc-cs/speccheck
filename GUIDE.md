@@ -8,7 +8,7 @@
 | [2](#2-the-basic-pipeline-on-one-small-spec) | the basic pipeline, followed on a spec of five rules |
 | [3](#3-four-ways-the-translation-goes-wrong-and-the-four-repairs) | the four things that go wrong, and the repair for each |
 | [4](#4-how-sure-is-a-finding) | how much to trust a finding |
-| [5](#5-checking-a-change-against-the-specs-that-exist) | the same check for a change to specs that already exist (OpenSpec) |
+| [5](#5-checking-a-change-against-the-specs-that-exist) | the same check for a change to specs that already exist (OpenSpec), and a change held against the code of its project |
 | [6](#6-where-we-are) | how we measure, and where the results are written |
 | [7](#7-what-to-open-next) | what to run and read, in order, and a small glossary |
 
@@ -61,7 +61,7 @@ we cannot, do we say so clearly?
 The same tool also checks a *change* against specs that already exist, which
 is how OpenSpec projects work. That is part 5.
 
-To give an idea of the size: about 5,800 lines of Python now, half of them comments
+To give an idea of the size: about 6,500 lines of Python now, half of them comments
 and prompts, one local model (Qwen3.8, 27B), and results measured on 405 versions
 of small specs and on 456 changes. Part 6 says how we measure, and where
 the results are.
@@ -1445,6 +1445,78 @@ The files of such a check are saved in
 changes of that project: the merged text with its labels, the documents of
 the parts, the model's answers for each, and the report.
 
+### 5.3 A change that the code does not allow
+
+Everything so far reads specs. A change can also ask for something that no
+spec forbids and that the code of the project, as it is, cannot do. Here is
+a scenario of a change to the application of TestingTheAgents, written for
+a test set:
+
+> WHEN a call of `set_page_metadata` by the seo agent succeeds for a page
+> whose review is approved THEN a successful call of `publish_page` by the
+> seo agent for the same page follows it in the run
+
+No spec says that the seo agent must not publish. But in the code the seo
+agent has four tools, and `publish_page` is not one of them. And the change
+says of itself that "it changes no agent definition".
+
+To see this, the tool has to know something about the code. It does not
+read the code. It reads a **catalog**: one JSON file for the project, with
+three lists.
+
+| List | Example | Who writes it |
+|---|---|---|
+| names: the tools, agents, skills and settings that the code declares | `seo`, an agent; `publish_page`, a tool that writes | a script of the project, from the code |
+| connections | `seo` has the tool `set_page_metadata` | the same script |
+| facts: what a comment of the code says about how the system behaves | "only an agent whose definition lists `route_to_agent` may delegate" (`harness/runtime.py:191`) | the model: `python -m speccheck.catalog`. A fact carries the words of its comment, and is kept only if they are in the file |
+
+Nobody writes a fact by hand. The developers of the project can correct the
+file over time.
+
+With `--catalog FILE`, each rule of a change is held against the catalog:
+
+1. **The model reads what the change says of itself**, in its proposal and
+   in the purpose of its spec files, and lists the names that the change
+   says it alters, with the words that say so. Here: none. What a change
+   alters is not held against it: a change that gives the seo agent the
+   tool may demand that the agent uses it.
+2. **The model names what the rule is about**: `seo`, `set_page_metadata`,
+   `publish_page`.
+3. **Our code shows the model what the catalog says of these names**, in
+   full: "seo has tool: get_page, get_seo_report, set_page_metadata,
+   check_permission (these and no others)". **The model says what has to
+   happen** so that the rule is obeyed, and of each thing what the code
+   says of it: it allows it, they have no means for it, it refuses it, a
+   limit is too low, it does not check it, the change brings it, or it is
+   not said. Here: "seo cannot call publish_page for the same page after
+   set_page_metadata succeeded (no means for it)".
+4. **Z3 decides.** A thing that cannot happen becomes a formula, if most
+   of 8 answers agree on it. With it Z3 is asked two questions: is there a
+   situation in which the rule applies, and one in which it is obeyed?
+   Here the rule applies, and it cannot be obeyed.
+
+> **2. Against the code: R466 requires an action the agent cannot perform**
+>
+> *Proven, if the catalog of the code is right:* Requirement R466 demands
+> what the code of the project, as it is, does not allow [...] seo has
+> tool: get_page, get_seo_report, set_page_metadata, check_permission
+> (these and no others), so it does not have publish_page. [seo,
+> publish_page]
+
+Two things to keep in mind when you read such a finding:
+
+- The proof starts from the catalog, and a model wrote the catalog. So the
+  finding names what it rests on, and the fact behind it has its place in
+  the code.
+- The seven answers of step 3 are there on purpose. Asked only "does the
+  code allow it?", the model also said "no" where the code merely does not
+  check something, and where the change itself adds what is missing. Given
+  an answer of its own for each of the two, it uses them.
+
+This is an option: without `--catalog` nothing changes. How often it is
+right, and what it does not see (it cannot count steps against a budget),
+is in experiments.md, rows 8.7 and 9.26 to 9.28.
+
 ---
 
 ## 6. Where we are
@@ -1540,9 +1612,11 @@ that section 2 described:
 | `speccheck/checks.py` | 1,080 | `_search` forces rules to apply (2.3); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
 | `speccheck/formalize.py` | 1,180 | the seven steps of 3.5. The prompts at the top show what the LLM is asked. With `base`, `formalize` adds new rules to a formal model that exists (part 5) |
 | `speccheck/probe.py` | 1,600 | the nine kinds of question of step 6; `parts` asks whether one count is a part of another (5.1), and the others are: `question` asks about one rule in a concrete situation (3.1 and 3.2), with `_renamed` for the second question about a link (3.2); `outcomes` and `conditions` ask about two outcomes and two conditions (3.2, 3.3); `applies` about a chain, `things` and `words` about two rules that clash (5.1, 3.3) |
-| `speccheck/explain.py` | 450 | `evidence` writes the *Proven* lines; the wording prompt is above it |
-| `speccheck/cli.py` | 370 | the three stages, called one after the other |
+| `speccheck/explain.py` | 470 | `evidence` writes the *Proven* lines; the wording prompt is above it |
+| `speccheck/cli.py` | 400 | the three stages, called one after the other |
 | `speccheck/change.py` | 600 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
+| `speccheck/catalog.py` | 200 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog |
+| `speccheck/code_check.py` | 380 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters, `_verdict` puts the two questions to Z3 |
 
 About half of each file is comments, docstrings and prompts.
 
@@ -1571,4 +1645,5 @@ About half of each file is comments, docstrings and prompts.
 | formal model | one `formal.json`: symbols, assumed facts and rules | `specs/order/formal.json` |
 | question | something small that the LLM is asked 8 times, after the translation; there are nine kinds | "can a payment be taken and refused in the same snapshot?" (3.2) |
 | second reader | optional: a second local model, of another family, translates every rule again; where it reads a rule otherwise, the rule is reported as ambiguous | `--second-model` (3.1) |
-| finding | one thing reported to the author: a conflict, a gap, an ambiguity or a scenario | part 4 |
+| finding | one thing reported to the author: a conflict, a gap, an ambiguity or a scenario; with a catalog also a demand against the code | part 4 |
+| catalog | one JSON file with what the code of a project declares (names, connections) and what its comments say (facts); an option of the check of a change | `--catalog catalog.json` (5.3) |

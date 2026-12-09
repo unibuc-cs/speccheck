@@ -101,97 +101,50 @@ Each document has one job, and a fact is told in one of them:
    3. Later, and only if 1 and 2 hold: the choice of the spec files that a
       change is checked against; the formal clause under a scenario.
 
-   **The stages.** Two are done.
+   **The stages.** All four are done (2026-12-09).
 
    1. Measured before anything was built (T78): the knowledge is in the
-      code and its comments, the specs speak of it, and the hand-over
-      comes out by hand in 24 of 24 documents.
+      code and its comments, and the specs speak of it.
    2. The format of the catalog and the test set `eval35/`
-      (experiments/sets/eval35/README.md), written before any design. It
-      has two projects: ContentOps, the application of TestingTheAgents,
-      with 22 new changes, and a small project of our own, the desk of a
-      herbarium, with its code and 10 changes (the user, 2026-12-09: "add
-      a small project but main should be testingtheagent real project").
-      Each project has its catalog, with the names and connections that
-      a script reads off the code. No fact in it is written by hand (the
-      user, 2026-12-09: "do not leave hand written facts or others. use
-      AI, the new model to do that"): the model writes them, in step 61.
-      An answer of the set names the comment of the code that its planted
-      scenario is against, in the code's own words.
+      (experiments/sets/eval35/README.md), written before any design: 22
+      new changes to ContentOps, the application of TestingTheAgents, and
+      10 to a small project of our own, the desk of a herbarium (the
+      user: "add a small project but main should be testingtheagent real
+      project").
+   3. Step 61, the model writes the facts of a catalog
+      (`python -m speccheck.catalog`). No fact is written by hand (the
+      user: "do not leave hand written facts or others. use AI, the new
+      model to do that"). Its rule is met: a draft holds 9 or 10 of the
+      10 comments that the set needs, and of 112 facts read none is wrong
+      (E48).
+   4. Step 62, one rule of a change against the code (the option
+      `--catalog`). Its rule is met: a planted demand is reported in 36
+      of 60 runs, a change that is fine in 3 of 55, a change that says
+      what it alters in 5 of 30 (E49).
 
-   What is left is two steps, each one try with a rule of its own, and
-   then the real project.
+   The runs were made with `Qwen/Qwen4-35B-A3B`, which the user asked
+   for. It is served since 2026-12-09 (T80) and finds 118 of the 162
+   planted contradictions of the older sets, where Qwen3.8 finds 147
+   (E47). The default model of the tool is still Qwen3.8.
 
-   **Step 61: the model writes the facts of a catalog.** The local model
-   reads the comments and docstrings of a project's code, next to the
-   names of its catalog, and writes the facts: one sentence each, with
-   the words of the code it rests on and their place. The tool keeps a
-   fact only if its quote is in the file that it names. Nobody writes or
-   corrects a fact by hand.
+   **What is open here.** None of it is agreed:
 
-   *How it is tested.* Three drafts for each of the two projects, from
-   the code alone.
-
-   - The set names the 14 comments that its planted scenarios are
-     against, 10 in ContentOps and 4 in the herbarium. A comment is found
-     when a drafted fact quotes it: same file, and the two quotes overlap.
-   - Every drafted fact is read against the code.
-   - Before the freeze: the code of ContentOps. The herbarium is not run.
-
-   *The rule, set before the build.* Step 61 stays if in every draft:
-
-   - at least 7 of the 10 comments of ContentOps are found, and at least
-     3 of the herbarium's 4;
-   - at most 1 drafted fact in 10 says something that the code does not
-     do.
-
-   If it misses, no fact is written by hand in its place: the result is
-   reported, and step 62 is tried with the names and connections alone.
-
-   **Step 62: one rule against the code.** With a catalog the tool
-   reports a rule of the change that demands what the code as it is does
-   not allow, with the fact and its place in the code. It does not report
-   it when the change itself says that it changes that part of the code.
-   The catalog is an option: without it nothing changes.
-
-   *How it is tested.* The catalog of a project is the one that step 61
-   wrote: its first draft, as it is.
-
-   - Before the freeze: on the four changes of the real project and its
-     catalog. The 32 changes of `eval35/` and the whole herbarium are not
-     looked at.
-   - Held out: `eval35/`. Each change is run 5 times without the catalog
-     and 5 times with it, 320 runs. A change of ContentOps is checked
-     against the one spec file that `expected.json` names for it.
-   - The real project from scratch, which is no held-out test: does the
-     hand-over come by itself, and do the three reasons that are found
-     today stay?
-
-   *The rule, set before the build.* Step 62 stays if on `eval35/`, with
-   the catalog, and with findings that carry a mark of doubt set aside:
-
-   - the planted scenario of a `demand` change is reported as against the
-     code in at least 20 of the 60 runs, and for the herbarium in at
-     least 5 of its 20;
-   - a `fine` change has such a finding in at most 3 of the 55 runs, and
-     an `alters` change in at most 6 of the 30;
-   - the planted pair of a `plain` change is found in at most 2 of the 15
-     runs fewer than without the catalog.
-
-   A step that misses its rule is taken out.
-
-   **The names.** Giving the model the names that exist, so that one
-   thing has one name in every document, is a step of its own after these
-   two, if step 62 shows that it is needed.
-
-   **The model.** The user asked on 2026-12-09 for the runs to be made
-   with `Qwen/Qwen4-35B-A3B`. It is served since that day (T80) and was
-   measured on the sets on which the other models were measured: 118 of
-   162 planted contradictions, where Qwen3.8 finds 147 (E47). The runs
-   of steps 61 and 62 are made with it.
-
-   Not to expect, by T78: fewer false contradictions, or many corrected
-   guesses of the model.
+   - *The real project.* On its four changes the check reports nothing.
+     The hand-over that it was planned for is announced by the change
+     itself, so it is not against the code; what forbids it is a clause
+     (experiments.md 8.2 and 8.7).
+   - *The three limits that were measured* (experiments.md 9.26 to 9.28):
+     steps that add up to more than a budget, what the code holds as a
+     mark and the catalog does not show, and a change that names its new
+     tool only in passing. Each would be a step with a new set first.
+   - *The names*, the second use of the catalog: the model is given the
+     names that exist, so that one thing has one name in every document.
+   - *The catalog over time.* A fact is written with `status: proposed`,
+     and nothing reads the status yet: the developers have no way to
+     confirm or correct a fact other than editing the file. The script of
+     a project prints the facts whose comment has changed.
+   - *The model.* Whether Qwen4 becomes the default, and with it the step
+     for a state that is listed as an event (item 1).
 
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to

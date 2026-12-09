@@ -964,6 +964,9 @@ cannot be built, for four reasons.
 - **Still open.** Nothing was changed for the third model. To tell the
   first step that a state named with WHEN is a state would be a design
   step, with a new test set first (E45).
+- **A fourth model, later** (E47). `Qwen/Qwen4-35B-A3B`, of Qwen's own
+  family and again with nothing changed: 118 of 162. 25 of the 44 that are
+  missing were found and set aside by the same cause.
 
 ### 46. Holding the first step to the document (tried and dropped)
 
@@ -1088,9 +1091,83 @@ cannot be built, for four reasons.
   a takedown. A fact of the code needs a check of its own.
 - **The comments.** How steps are counted, who may delegate, and that a
   guarded tool needs a token: each is written in a comment of the code.
-- **Still open.** Nothing is built. The plan is a file of names,
-  connections and facts for a project, a check of one rule against it, and
-  a test set first (plan.md, section 2).
+- **What followed.** A file of names, connections and facts for a project
+  (entry 50) and a check of one rule against it (entries 51 and 52).
+
+### 50. Who writes down what the code says?
+
+- **The problem.** The tool is to know what the comments of the code say:
+  "only an agent whose definition lists `route_to_agent` may delegate". For
+  the first version of the test set these facts were written by hand, 22
+  of them. The user did not want that: the model is to write them, and the
+  developers correct the file later.
+- **What we did** (E48). The model reads one file of the code at a time
+  and writes a fact for each statement of a comment that is about how the
+  system behaves, with the words of the comment. The tool keeps a fact
+  only if those words are in the file.
+- **What went wrong on the way.** Asked for "the facts of this file", the
+  model sometimes answered with an empty list, for a file in which it
+  found a dozen facts the next time. Asked for every statement, with a
+  label "behaviour" or "other" on each, it answered every time. A model
+  that may answer "nothing" sometimes does.
+- **The result.** Of the 14 comments that the test set needs, a draft has
+  13 or 14, and of 112 facts read against the code none is wrong. There
+  are many: about 590 for the real application, where a person had
+  written 22.
+- **Still open.** Nobody has read all 590. And 238 of them name no tool,
+  agent or setting, so the check cannot reach them.
+
+### 51. "No" for what is only not checked, and for what the change itself adds
+
+- **The problem.** The model is asked whether the code allows what a rule
+  demands. It says "no" too easily.
+- **Example 1.** "THEN the token it was made with belongs to the
+  approver". A comment says that the token's value "is never compared with
+  any user's". The model: the code does not allow it. But the code only
+  does not check it; a run in which the token is the approver's is
+  possible.
+- **Example 2.** A change adds a step to a skill, and a rule says that the
+  step comes before another. The model: the skill has no such step. Of
+  course not: the change brings it. On the three changes of the real
+  project that can be built, 7 rules were reported in this way.
+- **What helped** (E49). Two things, both about the form of the question.
+  1. The answer is no longer "yes or no". It is one of seven, and "the
+     code does not check it" and "the change brings it" are two of them.
+     Given a place for these answers, the model uses it.
+  2. What the change alters is asked once, before any rule, with the words
+     of the change that say so. A demand that rests on an altered name is
+     left out by our code, not by the model.
+- **The result.** No finding on the four real changes, and on the test set
+  3 false findings in 55 runs of changes that are fine.
+- **Still open.** A change that names its new tool only in passing ("the
+  tool `archive_page`, a write tool of the publishing agent, does not
+  exist yet") is not understood as giving the agent a tool: 5 false
+  findings in 5 runs.
+
+### 52. The problem we built the check for is announced by the change
+
+- **The problem.** The check against the code was planned around one rule
+  of the real project: "a successful delegation from publishing to
+  translation follows", where only the orchestrator can delegate. With the
+  fact put in by hand, the solver said "cannot be obeyed" in 24 of 24
+  documents (entry 49).
+- **What the built check says.** Nothing, and it is right. The proposal of
+  that change says "After each takedown, publishing delegates the page to
+  translation directly", and lists the file of the publishing agent among
+  those it edits, "(the hand-over)". A change that gives an agent a new
+  ability is not against the code for demanding that ability.
+- **Where the problem really is.** The same proposal says of "the rules of
+  plans and delegation" that they "hold as they are", and those rules let
+  only the orchestrator delegate. So the change contradicts a spec, in a
+  clause that the tool does not read (entry 43), and its own text. The trial by hand had the
+  right verdict for a reason that does not hold.
+- **How we know the check works.** With the lines that announce the
+  hand-over taken out of the proposal, the rule is reported in 2 of 3
+  documents. And on the test set, where a change says "it changes no agent
+  definition", such a demand is reported in 17 of 20 runs.
+- **What it means.** A trial by hand answers the question that the hand
+  asked. Whether the change itself alters the code was not asked until the
+  check had to work on changes that can be built.
 
 ---
 
