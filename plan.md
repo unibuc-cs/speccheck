@@ -185,11 +185,10 @@ Each document has one job, and a fact is told in one of them:
    two, if step 62 shows that it is needed.
 
    **The model.** The user asked on 2026-12-09 for the runs to be made
-   with `Qwen/Qwen4-35B-A3B`. It cannot be served yet (T79). Once it can,
-   it is first measured on the three sets on which the other models were
-   measured (experiments.md 1.14), so that its numbers can be read. The
-   runs without and with the catalog are made with one and the same
-   model.
+   with `Qwen/Qwen4-35B-A3B`. It is served since that day (T80) and was
+   measured on the sets on which the other models were measured: 118 of
+   162 planted contradictions, where Qwen3.8 finds 147 (E47). The runs
+   of steps 61 and 62 are made with it.
 
    Not to expect, by T78: fewer false contradictions, or many corrected
    guesses of the model.

@@ -8175,7 +8175,7 @@ are each written in a comment:
 
 ---
 
-## T79 — The model the user asked for, Qwen4-35B-A3B: on the server, and not yet served (2026-12-09)
+## T79 — The model the user asked for, Qwen4-35B-A3B: on the server, and not yet served (2026-12-09; served later that day, T80)
 
 **Question.** The user asked for the runs to be made with a new model,
 "qWEN4 35", which "should be on server". Can the tool run on it today?
@@ -8213,6 +8213,94 @@ vLLM 0.36 or newer, and either the FP8 weights (a download of about 40 GB)
 or a trial of the full-precision ones, one copy on each GPU. Then the
 three sets on which the other models were measured (E44, E45), before a
 step is judged with it.
+
+---
+
+## T80 — Qwen4-35B-A3B is served, on both logins (2026-12-09)
+
+**Question.** T79 ended with what the model needs. The user: "yes install
+vllm nightly and download the FP8 weights. and all the things necessarily.
+Do this both on SLURM account and fmi0 !"
+
+**What was installed**, the same on the cluster login and on the second
+login (`experiments/slurm/setup_qwen4.sh` does both steps):
+
+1. An environment of its own, `~/speccheck/venv-qwen4`, with the nightly
+   build of vLLM (it reports 0.35.0rc1.dev616) and torch 2.14. The
+   environments of the other servers were not touched. The cluster login
+   has no GPU, so the installer is told the CUDA version there
+   (`BACKEND=cu132`).
+2. The weights `Qwen/Qwen4-35B-A3B-FP8`: 60 GB on disk, 35 GiB on a GPU.
+
+**How it starts.** `sbatch --gres=gpu:1 serve_fourth.sbatch` on the
+cluster, port 18203, the same key as the other servers. It answers about
+three minutes after the start. On the second login
+`serve_direct.sh` has a branch for the model; it was not started there,
+because the GPUs of that login were in use all day.
+
+**One thing to know: the model thinks before it answers.** Asked as the
+tool asks, it wrote 362 tokens for an answer of 81: the rest was thinking,
+which the tool does not read. The server is started with thinking switched
+off for every request, so the tool needs no option for it.
+
+**First check.** The order spec of the README, end to end in 34 seconds on
+one GPU: the two contradictions (one of them marked doubtful), the gap and
+one scenario.
+
+---
+
+## E47 — The fourth main model: `Qwen/Qwen4-35B-A3B` does every step (2026-12-09)
+
+**Question.** The steps on knowledge of the code are run with the model
+that the user asked for. How does the tool do with it on the sets where
+the other models were measured (E44, E45)? The plan asked for this before
+a step is judged with it. Nothing is tuned for it, and there is no rule to
+keep or drop: nothing is built.
+
+**How.** As E44 and E45: `specs/`, `eval12/`, `eval15/` and `eval33/`,
+every version 3 times, 300 runs; doubtful findings set aside. One GPU,
+shared with other runs of the day: 1 hour and 25 minutes.
+
+| | Qwen3.8-27B | next-70b | gpt-oss-120b | Qwen4-35B-A3B |
+|---|---|---|---|---|
+| runs that finish | 300 of 300 | 292 of 300 | 290 of 300 | 300 of 300 |
+| planted conflicts found, `specs/` | 15 of 18 | 2 of 18 | 6 of 18 | 8 of 18 |
+| ... `eval12/` | 31 of 36 | 18 of 36 | 23 of 36 | 25 of 36 |
+| ... `eval15/` | 69 of 72 | 7 of 72 | 36 of 72 | 58 of 72 |
+| ... `eval33/` | 32 of 36 | 2 of 36 | 25 of 36 | 27 of 36 |
+| ... the four sets | 147 of 162 | 29 of 162 | 90 of 162 | 118 of 162 |
+| the 54 planted conflicts: found in all 3 runs / in some / in none | 48 / 3 / 3 | 6 / 8 / 40 | 23 / 14 / 17 | 33 / 12 / 9 |
+| planted conflicts found, the doubtful ones counted too | 153 of 162 | 53 of 162 | 130 of 162 | 143 of 162 |
+| planted gaps found, `eval12/` and `eval15/` | 36 of 36 | 22 of 36 | 36 of 36 | 36 of 36 |
+| planted unclear rules found, `eval12/` | 20 of 36 | 20 of 36 | 17 of 36 | 21 of 36 |
+| versions that should give no conflict, with one | 1 of 72 | 0 of 72 | 2 of 72 | 0 of 72 |
+| conflicts that nobody planted | 10 | 9 | 12 | 4 |
+| rules whose translations are thrown out | 5 of 1,962 | 559 of 1,907 | 9 of 1,899 | 17 of 1,967 |
+| requests for one run, `eval12/`, `eval15/`, `eval33/` | 40, 73, 58 | 23, 32, 29 | 43, 61, 71 | 35, 53, 57 |
+
+- **It is the second best of the four, and it finds less than the model
+  the tool was made with: 118 of 162, where 147.** Every run finishes, it
+  reports no conflict where none was planted, and it finds every gap.
+- **Most of what is missing was found and set aside.** With the doubtful
+  conflicts counted it has 143 of 162, so 25 of the 44 that are missing
+  were found and carry a mark of doubt. It is the cause that E45 names for
+  `gpt-oss-120b`: a state is listed as an event, so the conflict "needs
+  two events at the same moment". Example, `escaperoom_status` of
+  `eval15/`: the planted pair is found in 3 runs of 3, each time with that
+  mark; with Qwen3.8 it is found in 3 of 3 without it. By kind, `status`
+  of `eval15/` has 7 of 18 where Qwen3.8 has 15.
+- **Sums.** Of the conflicts of `eval33/` that need a sum, it finds 5 of
+  12, where Qwen3.8 finds 10. In `harbour_sum` ("a lifting run makes at
+  most 40 tool calls" against "up to 30 containers are weighed and
+  lifted") the pair is not found in any run, also not with a mark.
+- **The two examples of `specs/` in OpenSpec form** (`auth_openspec`) are
+  found in 0 runs of 6, where Qwen3.8 has 6 of 6. Not looked into.
+
+**What follows.** The runs of steps 61 and 62 are made with this model, as
+the user asked. Its numbers on contradictions are lower than Qwen3.8's, so
+the result of step 62 on the planted pairs of `eval35/` is read against
+this table, and the default model of the tool stays Qwen3.8 until the user
+says otherwise. The tables are `experiments/results/E47_<set>_qwen4.md`.
 
 ---
 
