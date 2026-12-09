@@ -79,7 +79,7 @@ the repository.
 | `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem (47 entries) |
-| `research_log.md` | the archive: every experiment and trial (up to E46 and T77), the list of steps, the plan of each step from 44 on |
+| `research_log.md` | the archive: every experiment and trial (up to E46 and T78), the list of steps, the plan of each step from 44 on |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 

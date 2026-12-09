@@ -1068,6 +1068,30 @@ cannot be built, for four reasons.
   other models found 29 and 90 of 162 planted contradictions where Qwen
   finds 147 (entries 44 and 45).
 
+### 49. The tool reads the specs and knows nothing of the code
+
+- **The problem.** A change can ask for something that the specs do not
+  forbid and the code as it is cannot do.
+- **Example.** The change says: "WHEN a call of `unpublish_page` succeeds
+  in an emergency run THEN a successful delegation from publishing to
+  translation follows it in the run". In the code only the orchestrator
+  has the tool that delegates. It is the one of the authors' four reasons
+  that the tool does not find.
+- **What we measured, before building anything** (T78). The code of the
+  real project declares 32 tools, 11 agents and 13 settings as plain data,
+  and 158 of the 275 rules name one of them. With the one fact "the
+  publishing agent cannot delegate", put in by hand, the solver says in 24
+  of 24 documents that the rule cannot be obeyed.
+- **What went wrong on the way.** Put among the facts that the model
+  assumes, the same fact took 4 of the 6 real contradictions out of the
+  report and added none: the search took the rule to forbid every run with
+  a takedown. A fact of the code needs a check of its own.
+- **The comments.** How steps are counted, who may delegate, and that a
+  guarded tool needs a token: each is written in a comment of the code.
+- **Still open.** Nothing is built. The plan is a file of names,
+  connections and facts for a project, a check of one rule against it, and
+  a test set first (plan.md, section 2).
+
 ---
 
 ## I. Not solved

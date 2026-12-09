@@ -67,6 +67,60 @@ Each document has one job, and a fact is told in one of them:
    What could follow is a step for the state that is listed as an event,
    with `eval35/` first (experiments.md 1.15). It is not agreed.
 
+2. **Knowledge of the code** (agreed with the user on 2026-12-09; the
+   project to work on is TestingTheAgents). The tool reads the specs and
+   nothing else. A change can ask for what the code as it is cannot do:
+   "a successful delegation from publishing to translation follows", where
+   only the orchestrator has the tool that delegates. The tool is to get
+   what the code declares and what its comments say, not what it
+   computes: the code is not formalized.
+
+   **The catalog.** One JSON file for a project, with its names (tools,
+   agents, settings), their connections (which agent has which tool), and
+   facts. Every entry says where it comes from, because the three sources
+   are trusted and kept up to date differently:
+
+   | Source | Example | Who writes it |
+   |---|---|---|
+   | declared in the code as data | "the publishing agent has these 8 tools"; "`runtime.max_run_tool_calls` is 40" | a script, each time anew. Never by hand |
+   | said in a comment or a docstring | "only an agent whose definition lists `route_to_agent` may delegate" | a model writes the first version, each fact with the comment it rests on and its place; the developers confirm |
+   | known to the developers only | what no comment says | the developers, with a model's help |
+
+   A fact also keeps a mark of the lines it was read from, so that the
+   tool can say "these lines changed: look at the fact again".
+
+   **Where it is used**, in this order:
+
+   1. *One rule against the code*, a check of its own: does the rule apply
+      in a situation that the code allows, and can it be obeyed there? A
+      new kind of finding, with the fact and its place in the code, and
+      the remark that the code may be meant to change. Not among the
+      assumed facts: there it hides real findings (experiments.md 8.4).
+   2. *Names*: the model is given the names that exist, so that one thing
+      has one name in every document.
+   3. Later, and only if 1 and 2 hold: the choice of the spec files that a
+      change is checked against; the formal clause under a scenario.
+
+   **The stages.** The first is done (T78): the knowledge is in the code
+   and its comments, the specs speak of it, and the hand-over comes out by
+   hand in 24 of 24 documents. Next:
+
+   1. The format of the catalog, and the test set `eval35/` with its rule,
+      before any design. Its cases: a change that demands what the code
+      does not allow; a change that is fine; a change that rightly alters
+      the code (a limit is raised) and must not be reported as wrong.
+   2. The check and the names, behind an option, one try. Without the
+      option nothing changes.
+   3. The real project from scratch: does the hand-over come by itself, do
+      the three reasons that are found stay?
+
+   Not to expect, by T78: fewer false contradictions, or many corrected
+   guesses of the model. Open for the user: which model writes the first
+   version of the facts from the comments (the local one, if the rule
+   about local models holds here too), and whether `eval35/` is made of
+   new changes to TestingTheAgents alone or also of a small project of
+   our own.
+
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
 be different before it is tried again; the known limits are its section 9.

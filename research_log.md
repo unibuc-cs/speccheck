@@ -8065,6 +8065,114 @@ run; a rule like "`request_signoff` is not called in the run" is written
 about the run. Whether the tool could tell the two kinds of spec apart by
 itself was not tried.
 
+---
+
+## T78 — Knowledge of the code: what the real project's code holds, and one fact tried by hand (2026-12-09)
+
+**Question.** The tool reads the specs and nothing else. The user wants it
+to know something of the project's code too: the names, the connections,
+the facts. Before anything is built: is that knowledge in the code of the
+real project, and would it change what the tool finds there? Nothing was
+built, no model was asked. Everything is from the code of TestingTheAgents
+(`trace-eval/traceeval/sut`, commit `f6cb12b`) and the saved check of its
+four changes (`experiments/TestingAgents/`).
+
+**What the code declares as plain data** (`.scratch/code_names.py`):
+
+| What | How many | Where |
+|---|---|---|
+| tools, each with a kind | 32: 16 read, 12 write, 3 guarded, 1 control | the `@tool(...)` line above each tool |
+| agents, each with its list of tools and skills | 11 | one YAML file for each |
+| settings with their values | 13 | `config/runtime.yaml` |
+| skills | 13 | one folder for each, the procedure in prose |
+
+The project builds a model of its own code already
+(`traceeval/spec/product.py`), and its own validator turns down a spec that
+names a tool which is not there.
+
+**Do the specs speak of these things?** Of the 275 rules of the first
+change's document, 158 name a tool, a setting or an agent of the code in
+their own lines: 111 a tool, 31 a setting, 67 an agent.
+
+**One fact, tried by hand: the hand-over.** It is the one of the authors'
+four reasons that the tool does not find. The change has the rule R475:
+"WHEN a call of `unpublish_page` succeeds in an emergency run THEN a
+successful delegation from publishing to translation follows it in the
+run". In the code only the orchestrator's definition lists the tool
+`route_to_agent`, so the publishing agent cannot delegate.
+
+1. In all 24 saved documents R475 is written the same way: its condition,
+   and one name for the hand-over. That one thing has 14 different names
+   in the 24 documents (`publishing_to_translation_delegation`,
+   `delegation_to_translation_followed`, ...).
+2. **The fact added to the facts that the model assumed**
+   (`.scratch/code_fact_trial.py`, then the report made again without a
+   model): no finding names R475. And of the 6 contradictions that are not
+   doubtful, 4 are gone: the three about the size of a batch and the one
+   about the missing approval. The search reads one rule that cannot be
+   obeyed with the facts as "the spec forbids this situation" (`_search`
+   in `checks.py`). With the fact, R475 forbids every emergency run in
+   which a page is taken down, and the other contradictions are all in
+   such a run.
+3. **The fact as a check of its own**: is there a situation that the code
+   allows in which the rule applies, and can the rule be obeyed there? For
+   R475 the solver says "applies, and cannot be obeyed" in 24 of 24
+   documents.
+
+**The facts that the model assumed.** The four saved runs hold 1,166 of
+them. 529 are facts about the domain that the model proposed by itself, and
+215 of those name a tool, a setting or an agent of the code. Of 45 read at
+random:
+
+| What the fact says | Of 45 | Would the code decide it? |
+|---|---|---|
+| a count is not negative | 27 | no need |
+| two names of one thing: "was called" and "was never called", "succeeded" and "was made" | 12 | no: it is about the names |
+| two states exclude each other: a draft and published, a video and a PDF | 3 | yes, a docstring says it ("A page is a `draft`, `scheduled` or `published`"), and all 3 are right |
+| about one page of an example | 2 | no |
+| how the system orders a list | 1 | only by what it computes |
+
+None of the 45 is wrong by the code.
+
+**The contradictions that nobody wanted.** The three changes that can be
+built show 1, 2 and 0. A fact of the code would take away none of the 3:
+one is between three rules about a tool that the change itself brings, one
+rests on a rule that the report calls ambiguous, and the third on a fact
+that the code confirms ("a page that becomes a draft does not stay
+published").
+
+**What a fact of the code would steady.** The contradiction about the size
+of a batch is found in 11 of 24 documents. It needs to know that steps are
+tool calls and delegations together, and the model proposed that in 11
+documents. A fact of the code is the same in every document.
+
+**The comments.** The 2,354 lines of Python have 159 functions and classes,
+143 of them with a docstring (6,622 words), and 344 comment lines. The
+three things about how the system behaves that the authors' reasons need
+are each written in a comment:
+
+| What | The comment |
+|---|---|
+| how steps are counted | `config/runtime.yaml`: "step budget of each agent (its own tool calls and delegations)" |
+| who may delegate | `harness/runtime.py`: "only an agent whose definition lists `route_to_agent` may delegate" |
+| a guarded tool needs a token | `harness/dispatcher.py`: "is a guarded operation and requires an approval token" |
+
+**What follows for the plan** (plan.md, section 2):
+
+- The knowledge is there, as data and in comments, and the specs speak of
+  it.
+- A fact of the code must not go among the assumed facts. It needs a check
+  of its own, one rule against the code, and that is a new kind of
+  finding: "the change demands what the code as it is does not allow".
+- The gain to expect is such findings, and findings that no longer hang on
+  a guess. Fewer false contradictions are not to be expected, nor many
+  corrected guesses.
+- Most of what the model assumes is bookkeeping about its own names and
+  numbers: 39 of the 45 facts above.
+- The hand-over is one case, and it was known before the trial. Whether
+  the tool finds such cases by itself is for a test set that is written
+  before the design.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
