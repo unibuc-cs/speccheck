@@ -50,6 +50,9 @@ if [ "$MODEL" = openai/gpt-oss-120b ]; then
   OPTIONS=(--revision b5c939de8f754692c1647ca79fbf85e8c1e70f8a --enforce-eager
            --attention-backend TRITON_ATTN --moe-backend humming --no-enable-prefix-caching)
 elif [ "$MODEL" = Qwen/Qwen4-35B-A3B-FP8 ]; then
+  # On two GPUs the start fails with "NCCL error ... NVLS" without these two, as for the third model (2026-12-09).
+  export NCCL_CUMEM_ENABLE=0
+  export NCCL_NVLS_ENABLE=0
   OPTIONS=(--trust-remote-code --language-model-only --enable-prefix-caching --reasoning-parser qwen4
            --default-chat-template-kwargs '{"enable_thinking": false}')
 else
