@@ -135,6 +135,7 @@ def main() -> None:
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
     parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) or eval36")
     parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
+    parser.add_argument("--changes", nargs="*", help="only these changes of the set (to finish a round that was cut)")
     parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")
     parser.add_argument("--rescore", type=Path, help="count saved runs again, no LLM")
     args = parser.parse_args()
@@ -146,6 +147,10 @@ def main() -> None:
     else:
         if not args.base_url:
             parser.error("give --base-url, or --rescore with saved runs")
+        # The model's name is asked for now: at the end the server may be gone (a time limit of the queue), and
+        # the runs that finished are still to be saved.
+        from speccheck.llm import LLM
+        model = LLM(args.base_url).model
         work = Path(tempfile.mkdtemp(prefix=f"{args.set}_"))
         jobs, entries = [], {}
         SET = SETS / args.set
@@ -161,6 +166,8 @@ def main() -> None:
                 shutil.copytree(SET / project / "openspec" / "specs", openspec / "specs")
             shutil.copytree(SET / project / "openspec" / "changes", openspec / "changes")
             for name, answer in expected.items():
+                if args.changes and name not in args.changes:
+                    continue
                 change = openspec / "changes" / name
                 entries[(project, name)] = {"paths": labels(change, answer.get("against")), "runs": []}
                 for run in range(args.runs):
@@ -171,9 +178,8 @@ def main() -> None:
             for (project, name, _), run in zip(jobs, pool.map(lambda job: one_run(job[2]), jobs)):
                 entries[(project, name)]["runs"].append(run)
                 print(f"{project} {name}: " + (run.get("error") or "done"), file=sys.stderr, flush=True)
-        from speccheck.llm import LLM
         data = {"name": args.name, "set": args.set, "date": datetime.now().isoformat(timespec="seconds"),
-                "model": LLM(args.base_url).model, "runs_per_change": args.runs, "projects": {}}
+                "model": model, "runs_per_change": args.runs, "projects": {}}
         for (project, name), entry in entries.items():
             data["projects"].setdefault(project, {})[name] = entry
         results.mkdir(exist_ok=True)
