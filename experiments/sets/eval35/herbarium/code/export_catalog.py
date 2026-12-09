@@ -36,6 +36,10 @@ def declared() -> tuple[list[dict], list[dict]]:
         entry = {"name": assistant.name, "kind": "assistant", "says": assistant.does, "source": source}
         if assistant.hands_over:
             entry["is"] = "hands work over"
+            # In the code this is a mark on one assistant. Here it is also a connection to each of the others:
+            # the check shows a connection as "these and no others", and so says who does not hand work over.
+            connections += [{"from": assistant.name, "link": "hands work over to", "to": other, "source": source}
+                            for other in ASSISTANTS if other != assistant.name]
         names.append(entry)
         connections += [{"from": assistant.name, "link": "has tool", "to": tool, "source": source} for tool in assistant.tools]
     lines = (CODE / "limits.toml").read_text(encoding="utf-8").splitlines()
@@ -63,7 +67,7 @@ def main() -> None:
     target = Path(sys.argv[1])
     catalog = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     names, connections = declared()
-    catalog = {"project": "The desk of a herbarium", "code": "code/herbarium",
+    catalog = {**catalog, "project": "The desk of a herbarium", "code": "code/herbarium",
                "names": names, "connections": connections, "facts": catalog.get("facts", [])}
     target.write_text(json.dumps(catalog, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(names)} names, {len(connections)} connections, {len(catalog['facts'])} facts")

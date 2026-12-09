@@ -14,7 +14,10 @@ which the right answer is known.
 Both steps that it was written for have been run on it: the model wrote
 the facts of the two catalogs (research_log.md, E48), and the check of a
 change against the code was measured (E49). So the set is development data
-now, and a new design needs a new set.
+now, and a new design needs a new set. One thing is not as it was in E49:
+the catalog of the herbarium now holds who hands work over as connections
+too ("front hands work over to catalogue"), which its script writes since
+T83; the facts are the same.
 
 ## The two projects
 
@@ -73,11 +76,16 @@ Who writes what:
 | List | Who writes it | How it stays right |
 |---|---|---|
 | names, connections | a script of the project, each time anew: `experiments/agents/catalog.py` for ContentOps, `herbarium/code/export_catalog.py` for the herbarium | they are never edited by hand |
-| facts | the local model, from the comments and docstrings of the code (`"from": "comment"`, `"status": "proposed"`) | a fact is kept only if its quote is in the file it names. The script looks every quote up again: a fact whose quote is no longer there is printed, because the code changed in that place |
+| facts | the local model, from the comments and docstrings of the code (`"from": "comment"`, `"status": "proposed"`): `python -m speccheck.catalog CODE CATALOG` | the same command, called again after the code has changed (step 65). A fact stays while the lines that hold its quote stand; one with a changed line, or whose quote is gone, is taken out and named. The model reads only the files that changed, and only what it says of new lines becomes a new fact |
 
 The file is the team's to keep afterwards: a developer can mark a fact
-`"confirmed"`, strike one, or add what no comment says (`"from": "team"`).
-None of that is done in this set.
+`"confirmed"`, strike one (`"status": "struck"`: the check does not use
+it, and it stays in the file so that it is not proposed again), or add what
+no comment says (`"from": "team"`). None of that is done in this set.
+
+Since step 65 a catalog has a fourth entry, `files`, which nobody reads or
+edits: for each file of the code, six characters for each of its lines.
+With it the command knows which lines are new since it last read the file.
 
 `kind`, `is` and `link` are the project's own words: the herbarium has
 `assistant` and `limit` where ContentOps has `agent` and `setting`.

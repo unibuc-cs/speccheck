@@ -17,7 +17,8 @@ A catalog has three lists (the format is in experiments/sets/eval35/README.md):
     facts        what a comment or a developer says about how the system
                  behaves. This script writes none. It prints the facts whose
                  quote is no longer in the file they name: the code changed
-                 there, so the fact is to be read again.
+                 there. `python -m speccheck.catalog SUT CATALOG` then reads
+                 the changed files again and takes these facts out.
 
 The script is this project's: it knows that a tool is a function under
 `@tool(name, kind, description)`, an agent a YAML file under agents/, and the
@@ -133,7 +134,7 @@ def main() -> None:
     sut, target = Path(sys.argv[1]), Path(sys.argv[2])
     catalog = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     names, connections = declared(sut)
-    catalog = {"project": catalog.get("project", "ContentOps, the application of TestingTheAgents"),
+    catalog = {**catalog, "project": catalog.get("project", "ContentOps, the application of TestingTheAgents"),
                "code": catalog.get("code", "trace-eval/traceeval/sut"),
                "names": names, "connections": connections, "facts": catalog.get("facts", [])}
     target.parent.mkdir(parents=True, exist_ok=True)

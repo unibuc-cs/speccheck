@@ -354,10 +354,11 @@ def knowledge(catalog: dict, names: set[str]) -> str:
              for (link, target), sources in incoming.items() if target in names]
     if tied:
         lines += ["", "Connections:"] + tied
-    facts = [fact for fact in catalog["facts"] if names & set(fact["about"])]
+    # A fact that a developer struck stays in the file and is not used (catalog.py).
+    facts = [fact for fact in catalog["facts"] if names & set(fact["about"]) and fact.get("status") != "struck"]
     if facts:
         lines += ["", "Facts from the comments of the code:"]
-        lines += [f"- {fact['id']} ({fact['source']}): {fact['text']}" for fact in facts]
+        lines += [f"- {fact['id']} ({fact.get('source', 'said by the team')}): {fact['text']}" for fact in facts]
     return "\n".join(lines)
 
 

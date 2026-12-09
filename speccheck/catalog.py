@@ -9,7 +9,7 @@ allows. It is one JSON file with three lists:
     facts        what a comment of the code says about how the system behaves
 
 A script of the project writes the names and the connections from the code.
-This module writes the facts, with the model, and nobody edits them by hand:
+This module writes the facts, with the model, and nobody edits their words:
 
     python -m speccheck.catalog CODE CATALOG --base-url http://localhost:18200/v1
 
@@ -21,10 +21,30 @@ This module writes the facts, with the model, and nobody edits them by hand:
    file. It gets their place, `file:line`, and the names of the catalog
    that it is about.
 
-The facts that are already in CATALOG are replaced.
+The catalog is kept over time: the command is run again after the code has
+changed, and a fact that is already in CATALOG stays as long as the lines
+of its comment stand.
+
+4. A file that has not changed since it was read is not read again: the
+   catalog holds a short digest of each line of every file, under "files".
+5. A file that has changed is read by the model as in 1 to 3, the whole
+   file, but only what it says of new lines counts: a statement with a line
+   that is new or changed since the last reading becomes a new fact, with
+   the next id.
+6. A fact stays while the lines that hold its copied words stand. It keeps
+   its id, its sentence and its status, and gets its new line number. A
+   fact with a changed line, or whose words are gone, is taken out, and the
+   command names it.
+
+A fact has a status. "proposed": the model wrote it, and nobody has looked.
+A developer who has read it sets "confirmed", or "struck" for a fact that
+is wrong. A struck fact is not used by the check against the code
+(code_check.py). It stays in the file, so that the next reading does not
+propose it again.
 """
 
 import argparse
+import hashlib
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -36,6 +56,7 @@ from .llm import LLM
 SUFFIXES = {".py", ".yaml", ".yml", ".toml", ".md"}
 PIECE = 12_000  # characters
 MAX_TOKENS = 8192
+MARK = 6  # characters of the digest that the catalog holds of each line of a file
 
 # The model is asked for every statement, also those that are no fact. Asked
 # for the facts alone it sometimes gave an empty list for a file in which it
@@ -150,11 +171,15 @@ def statements(llm: LLM, listing: str, file: str, first: int, piece: str, temper
     return [entry for entry in entries if entry["line"] is not None]
 
 
-def draft(llm: LLM, code: Path, names: list[dict], temperature: float = 0.0) -> list[dict]:
-    """The facts that the comments of the files under `code` state, in the order of the files."""
+def draft(llm: LLM, code: Path, names: list[dict], temperature: float = 0.0, only: set[str] | None = None) -> list[dict]:
+    """The facts that the comments of the files under `code` state, in the order of the files.
+
+    only  read these files and no others (paths from `code`)
+    """
     known = {entry["name"] for entry in names}
     listing = "\n".join(f"- {entry['name']} ({entry['kind']})" for entry in names)
-    files = sorted(path for path in code.rglob("*") if path.is_file() and path.suffix in SUFFIXES)
+    files = sorted(path for path in code.rglob("*") if path.is_file() and path.suffix in SUFFIXES
+                   and (only is None or path.relative_to(code).as_posix() in only))
     work = [(path.relative_to(code).as_posix(), first, piece)
             for path in files for first, piece in _pieces(path.read_text(encoding="utf-8"))]
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
@@ -174,11 +199,109 @@ def draft(llm: LLM, code: Path, names: list[dict], temperature: float = 0.0) -> 
     return facts
 
 
+def _where(text: str, quote: str) -> tuple[int, int] | None:
+    """The lines of `text` that hold `quote`, the first and the last, counted from 1; None if it is not there.
+
+    Words that are there several times are taken where they are last, as in `_line`.
+    """
+    words, parts = plain(quote), [plain(line) for line in text.splitlines()]
+    starts, at = [], 0
+    for part in parts:  # where the words of each line begin in the words of the whole text
+        starts.append(at)
+        at += len(part) + 1 if part else 0
+    found = " ".join(part for part in parts if part).rfind(words)
+    if not words or found < 0:
+        return None
+    first, last = (max(index for index, start in enumerate(starts) if parts[index] and start <= place)
+                   for place in (found, found + len(words) - 1))
+    return first + 1, last + 1
+
+
+def _marks(text: str) -> list[str]:
+    """A short digest of each line of `text`, the same however the line is indented."""
+    return [hashlib.sha256(" ".join(line.split()).encode("utf-8")).hexdigest()[:MARK] for line in text.splitlines()]
+
+
+def _file(fact: dict) -> str:
+    return fact["source"].rsplit(":", 1)[0]
+
+
+def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dict:
+    """Bring the facts of `catalog` up to the code under `code`. The catalog is changed in place.
+
+        Since the last reading one file was edited, harness/runtime.py: a
+        number on the line of one comment was raised, a comment on retries
+        was added, the other comments stand.
+        ->  the model reads this one file. The facts of the comments that
+            stand are kept, with what a developer marked on them. The fact
+            of the line with the number is taken out and named, and what
+            the model says of that line now is a new fact, "proposed", as
+            is the one on retries.
+
+    A fact is kept by the lines that hold its copied words, not by what the
+    model says this time. Its `about` loses the names that the catalog no
+    longer has. A fact that is not from a comment is left as it is. A
+    catalog without facts gets its first draft. Of a file that the catalog
+    holds no digests of, the facts whose words are there are kept, and the
+    other lines count as new.
+
+    Returns {"read": the files that the model read, "kept": how many facts
+    were kept, "new": the new facts, "changed": the facts taken out because
+    their lines changed, "gone": those whose words are no longer there}.
+    """
+    texts = {path.relative_to(code).as_posix(): path.read_text(encoding="utf-8")
+             for path in sorted(code.rglob("*")) if path.is_file() and path.suffix in SUFFIXES}
+    marks = {file: _marks(text) for file, text in texts.items()}
+    seen = {file: {record[at:at + MARK] for at in range(0, len(record), MARK)}
+            for file, record in catalog.get("files", {}).items()}
+    read = {file for file in texts if "".join(marks[file]) != catalog.get("files", {}).get(file)}
+    # The lines of each file to read that were not there at its last reading, counted from 1.
+    fresh = {file: {number for number, mark in enumerate(marks[file], 1) if mark not in seen.get(file, ())}
+             for file in read}
+    known = {entry["name"] for entry in catalog["names"]}
+    kept, changed, gone = [], [], []
+    for fact in catalog.get("facts", []):
+        if fact.get("from") != "comment":
+            kept.append(fact)
+            continue
+        file = _file(fact)
+        where = _where(texts[file], fact["quote"]) if file in texts else None
+        lines = set(range(where[0], where[1] + 1)) if where else set()
+        if where is None:
+            gone.append(fact)
+        elif file in seen and lines & fresh.get(file, set()):
+            changed.append(fact)
+        else:
+            kept.append({**fact, "about": [name for name in fact["about"] if name in known],
+                         "source": f"{file}:{where[0]}"})
+            if file not in seen:
+                fresh[file] -= lines
+
+    number = max((int(fact["id"][1:]) for fact in catalog.get("facts", []) if re.fullmatch(r"F\d+", fact["id"])),
+                 default=0)
+    new = []
+    for fact in draft(llm, code, catalog["names"], temperature, only=read) if read else []:
+        file = _file(fact)
+        where = _where(texts[file], fact["quote"])
+        if where is None or not set(range(where[0], where[1] + 1)) & fresh[file]:
+            continue  # nothing of it is new
+        number += 1
+        new.append({**fact, "id": f"F{number}", "source": f"{file}:{where[0]}"})
+
+    order = {file: index for index, file in enumerate(texts)}
+    placed = [fact for fact in kept + new if fact.get("from") == "comment"]
+    placed.sort(key=lambda fact: (order[_file(fact)], int(fact["source"].rsplit(":", 1)[1])))
+    catalog["facts"] = placed + [fact for fact in kept if fact.get("from") != "comment"]
+    catalog["files"] = {file: "".join(marks[file]) for file in texts}
+    return {"read": sorted(read), "kept": len(kept), "new": new, "changed": changed, "gone": gone}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m speccheck.catalog", description=__doc__.split("\n\n")[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("code", type=Path, help="the folder with the project's code")
-    parser.add_argument("catalog", type=Path, help="the catalog, with its names and connections; its facts are written")
+    parser.add_argument("catalog", type=Path, help="the catalog, with its names and connections. Its facts are "
+                                                   "written; those that it has are kept while their lines stand")
     parser.add_argument("--base-url", required=True, help="ask the LLM at this OpenAI-compatible server")
     parser.add_argument("--model", help="the model's name on that server (default: the first it offers)")
     parser.add_argument("--reasoning", choices=["none", "low", "medium", "high"],
@@ -188,10 +311,18 @@ def main() -> None:
 
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
     llm = LLM(args.base_url, args.model, args.reasoning)
-    catalog["facts"] = draft(llm, args.code, catalog["names"], args.temperature)
+    first = not catalog.get("facts")
+    done = update(llm, args.code, catalog, args.temperature)
     args.catalog.write_text(json.dumps(catalog, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    files = len({fact["source"].rsplit(":", 1)[0] for fact in catalog["facts"]})
-    print(f"{len(catalog['facts'])} facts from {files} files, written by {llm.model}")
+    print(f"{len(catalog['facts'])} facts: {done['kept']} kept, {len(done['new'])} new, {len(done['changed'])} taken "
+          f"out because their lines changed, {len(done['gone'])} because their words are gone. "
+          f"{len(done['read'])} of {len(catalog['files'])} files read by {llm.model}")
+    for fact in done["gone"]:
+        print(f"gone     {fact['id']} ({fact['source']}, {fact['status']}): {fact['text']}")
+    for fact in done["changed"]:
+        print(f"changed  {fact['id']} ({fact['source']}, {fact['status']}): {fact['text']}")
+    for fact in [] if first else done["new"]:  # in a first draft every fact is new
+        print(f"new      {fact['id']} ({fact['source']}): {fact['text']}")
 
 
 if __name__ == "__main__":

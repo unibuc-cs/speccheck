@@ -77,7 +77,7 @@ def main() -> None:
     target = Path(sys.argv[1])
     catalog = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     names, connections = declared()
-    catalog = {"project": "The office of a canal lock", "code": "code/lock",
+    catalog = {**catalog, "project": "The office of a canal lock", "code": "code/lock",
                "names": names, "connections": connections, "facts": catalog.get("facts", [])}
     target.write_text(json.dumps(catalog, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(names)} names, {len(connections)} connections, {len(catalog['facts'])} facts")
