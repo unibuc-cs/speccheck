@@ -8216,6 +8216,93 @@ step is judged with it.
 
 ---
 
+## E48 — Step 61 on `eval35/`: the model writes the facts of a catalog. The rule is met (2026-12-09)
+
+**Question.** A catalog holds what the comments of the code say about how
+the system behaves, as facts. The first version of the set had facts that
+were written by hand, and the user did not want that: "do not leave hand
+written facts or others. use AI , the new model to do that". Can the local
+model write them? The rule was set before the build (plan.md, section 2;
+commit 3f064a9) and the design was frozen before it was run (ef2a0c5).
+
+**How it works** (`speccheck/catalog.py`; one request for each file, at
+most 12,000 characters of it):
+
+1. The tool gives the model one file of the code and the names of the
+   catalog.
+2. The model goes through the comments and docstrings of the file. Of each
+   statement it copies the words, and says whether they describe how the
+   system behaves or something else (how the code is organised, a note for
+   developers). For a statement about behaviour it writes one sentence and
+   the names of the catalog that it is about.
+3. The tool keeps a sentence as a fact only if the copied words are in the
+   file, and gives it their place.
+
+Example, from `harness/runtime.py:191`. The comment: "The dispatcher's
+gates hold for a delegation as for any tool call: the configuration can
+switch it off, and only an agent whose definition lists ``route_to_agent``
+may delegate." The fact: "The dispatcher's gates apply to a delegation just
+as they do to any tool call: the configuration can switch off delegation,
+and only an agent whose definition lists route_to_agent may delegate",
+about `route_to_agent` and `tools.disabled`.
+
+**What was tried before the freeze**, on eight files of ContentOps. The
+first form asked for the facts of a file. For a file in which it found 9 to
+17 facts, the model gave an empty list in 1 of 3 answers, and for one file
+in 3 of 3 where it gave 17 when the file was asked for alone. So the model
+is now asked for every statement, also those that are no fact: then each of
+the eight files gave its statements in 3 answers of 3.
+
+**The run.** Three drafts for each project, from the code alone, with
+`Qwen/Qwen4-35B-A3B-FP8` on one GPU, next to the runs of E47. A draft of
+ContentOps (62 requests) took a little over two minutes.
+
+| | ContentOps | Herbarium |
+|---|---|---|
+| facts in the three drafts | 593, 582, 607, from 46 of the 58 files | 52, 52, 53, from the 3 files |
+| the comments that the planted scenarios rest on, found | 10, 10 and 9 of 10 | 4, 4 and 4 of 4 |
+| facts read against the code | 60 of the first draft, drawn at random | all 52 of the first draft |
+| ... that say something the code does not do | 0 | 0 |
+| facts that name a name of the catalog (first draft) | 355 of 593 | 50 of 52 |
+
+**The rule.** In every draft at least 7 of the 10 comments of ContentOps
+and 3 of the herbarium's 4 are found: met, with 9 as the lowest and 4. At
+most 1 fact in 10 says something that the code does not do: met on what was
+read, 0 of 112.
+
+**Where this differs from what was planned.** The plan said that every
+drafted fact is read against the code. With some 600 facts in a draft of
+ContentOps that was not done: 60 facts of its first draft were read, drawn
+at random, and the two other drafts of each project were not read. One of
+the 60 calls a function of a service a tool ("the page_metrics tool"); what
+it says the function does is right.
+
+**What to know about these facts.**
+
+- There are many: about 590 for ContentOps, where 22 had been written by
+  hand. The model takes most statements of a docstring for behaviour, also
+  one such as "An optional list parameter is described as a bare array in
+  the schema". Nothing wrong was found in them, and the check of step 62
+  uses only the facts about the names that a rule is about.
+- 238 of the 593 facts name no name of the catalog, so step 62 cannot
+  reach them.
+- The one comment that the third draft of ContentOps misses is the
+  sentence "A page is a ``draft`` (not on the live site), ``scheduled`` (a
+  publication time is planned) or ``published``": the model had cut it
+  into pieces that are shorter than six words in a row.
+- A quote that runs over two comment lines was stored with the comment
+  mark in its middle, so the script of the project that looks every quote
+  up again did not find it (3, 20 and 13 quotes of the three drafts of
+  ContentOps). The tool now stores a quote without the marks, and the
+  drafts were corrected in that one point.
+
+**Decision.** Step 61 stays. The first draft of each project is the
+catalog of the set from now on (`experiments/sets/eval35/*/catalog.json`),
+as it is. The drafts are `experiments/results/E48_<project>_draft<n>.json`;
+`python -m experiments.eval35_facts` counts the comments.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

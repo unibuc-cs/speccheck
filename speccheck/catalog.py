@@ -169,7 +169,7 @@ def draft(llm: LLM, code: Path, names: list[dict], temperature: float = 0.0) -> 
             seen.add(key)
             facts.append({"id": f"F{len(facts) + 1}", "text": " ".join(entry["text"].split()),
                           "about": [name for name in dict.fromkeys(entry["about"]) if name in known],
-                          "from": "comment", "quote": " ".join(entry["quote"].split()),
+                          "from": "comment", "quote": plain(entry["quote"]),
                           "source": f"{file}:{entry['line']}", "status": "proposed"})
     return facts
 
