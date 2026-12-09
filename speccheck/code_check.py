@@ -12,6 +12,10 @@ change against it:
    skill whose procedure changes. It copies the words that say so (8
    answers; a name that a quarter of them give, with words that are in the
    change, is taken). What the change alters is not held against it.
+   Our code lists the names that are new with the change: what its text
+   writes as code and the catalog does not have (`archive_page`, where the
+   code has no tool of that name). Somebody who lacks a new thing lacks
+   nothing that the code has, so that is not held against the change either.
 2. For each rule the model names the entries of the catalog that the rule
    is about (8 answers; a name that a quarter of them give is taken).
 3. The model is given those names, their connections and the facts about
@@ -22,9 +26,23 @@ change against it:
    formula: the symbol is never true. A thing that rests on a name of step
    1 is left out (8 answers; a formula that most of them agree on is kept,
    as for the assumed facts).
-4. The solver asks: is there a situation that the code allows in which the
+4. Where a name of the rule is a limit with a number (12 steps for an agent
+   in one turn), the model says how many of what the limit counts the rule
+   takes when it is obeyed, as an expression: (+ 1 n) for one check and one
+   call for each of n images. It does not compare. The fact is "if the rule
+   is obeyed, that number is at most 12", with the 12 of the catalog (8
+   answers, agreed on as in step 3). The model also says whether work is
+   passed to the agent once or several times in the run; the count of an
+   agent that is given work several times is held against its limit only
+   where the code says that the limit is for all the times together. A
+   thing that the model itself calls over such a limit is left out: our
+   code does that comparing.
+5. The solver asks: is there a situation that the code allows in which the
    rule applies? Can the rule be obeyed in one? If it applies and cannot be
    obeyed, that is a finding: the rule demands what the code does not allow.
+   A rule that leaves a number open ("for any n from 1 to 20") is also
+   tried with the number at the two ends of what its condition allows: with
+   5 images it can be obeyed, and with 20 it cannot.
 
 The formulas of the code are used for this question only. They are not
 added to the assumed facts: there one rule that cannot be obeyed would read
@@ -40,7 +58,7 @@ import z3
 from .catalog import plain
 from .formalize import _agreed_facts, _fact_formula, _symbol_list
 from .llm import LLM
-from .logic import Vocabulary
+from .logic import SOLVER_TIMEOUT_MS, Vocabulary
 
 # A name is taken when at least this share of the answers gives it. Low: a
 # name of a rule that is missed cannot be made up for later, and a name
@@ -142,6 +160,65 @@ happen, (<= x 12) for a limit. Otherwise none.
 Only the code as it is given can make a thing impossible. The requirement \
 is no source for that, and neither is what would be sensible."""
 
+# The model is not asked whether a limit is kept. Asked that, in the question
+# above, it saw "one call for each image, up to 20" go over 12 steps in 1 run
+# of 5, and once took 38 steps for more than 40 (E49). It is asked for the
+# number that the limit counts, and our code compares.
+LIMITS_SYSTEM = """\
+You are given one requirement of a change to a software system, the symbols \
+that its formula is written in, and what the code of the system says: the \
+names that it declares, how they are connected, and facts from its comments.
+
+Some of the names are limits: the code allows at most that many of \
+something. Think of a run of the system in which the requirement applies \
+and is obeyed in full. For each limit, and for each one whose count it \
+limits in that run, give one entry:
+- limit: the name of the limit.
+- of: whose count it is, or the count of what. For a limit on what several \
+do together, all of them together.
+- given_work: "once" if the one of `of` gets the request, or one piece of \
+work, and does all of its part in one go, however many things it does in \
+it. "several times" if work is passed to it again and again in that run, \
+each time a piece of its own, such as once for each of several things. \
+For all together: "once".
+- holds_for: what the code says that the limit holds for. "each time" if \
+the code says that the count starts again every time the one is given \
+work; "all together" if the code says that the count runs over the whole \
+run; "not said" if the code says neither.
+- counted: what the requirement makes happen in the whole run that this \
+limit counts, thing by thing, each with how many times. Go by what the \
+code says is counted, also where that is no call of a tool.
+- number: their sum, as an SMT-LIB integer expression in prefix notation, \
+with whole numbers and the symbols of the list, written exactly as the list \
+names them: (+ 2 (* 3 crate_count)) for two things once and three for each \
+crate, where the list has a symbol crate_count. A letter by which the \
+requirement names a number is not a symbol: write the symbol of the list \
+that stands for that number, and put no value in its place.
+
+Count what the requirement says has to happen, and what the code says must \
+come with it. Do not count what would only be sensible. Leave out a limit \
+that counts nothing of what the requirement demands.
+
+You do not compare the number with the limit: a program does that \
+afterwards. So give an entry also when the number is small."""
+
+
+def _limits_schema(limits: list[str]) -> dict:
+    """The schema of an answer about the limits of one rule."""
+    return {
+        "type": "object",
+        "properties": {"limits": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"limit": {"type": "string", "enum": limits}, "of": {"type": "string"},
+                           "given_work": {"type": "string", "enum": ["once", "several times"]},
+                           "holds_for": {"type": "string", "enum": ["each time", "all together", "not said"]},
+                           "counted": {"type": "string"}, "number": {"type": "string"}},
+            "required": ["limit", "of", "given_work", "holds_for", "counted", "number"],
+            "additionalProperties": False}}},
+        "required": ["limits"],
+        "additionalProperties": False,
+    }
+
 
 def _code_schema(names: list[str]) -> dict:
     """The schema of an answer about one rule; what a thing rests on is one of the rule's names."""
@@ -172,6 +249,55 @@ def said(change_dir: Path) -> str:
         if before:
             texts.append(before)
     return "\n\n".join(texts)[:SAYS_LIMIT]
+
+
+def new_names(change_dir: Path, catalog: dict) -> set[str]:
+    """The names that are new with a change: its text writes them as code, and the catalog does not have them.
+
+    "Written as code" is a word between backticks, or a word with an
+    underscore in it: `archive_page`, `translation.max_open_jobs`,
+    pin_asset. The whole text of the change is read, its rules too: a tool
+    can be named nowhere but in the rule that uses it. The names of files
+    are left out.
+    """
+    text = "\n".join(path.read_text(encoding="utf-8") for path in sorted(change_dir.rglob("*.md")))
+    known = {entry["name"] for entry in catalog["names"]}
+    written = re.findall(r"`([^`\s]+)`", text) + re.findall(r"(?<![\w./`-])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+(?![\w/-])", text)
+    names = set()
+    for word in written:
+        word = word.strip(".,;:()")  # `bulk_size_ok()`, and a name at the end of a sentence
+        if (len(word) > 2 and re.fullmatch(r"[A-Za-z][\w.-]*", word)
+                and not re.search(r"\.(py|md|json|ya?ml|toml|txt)$", word) and word not in known):
+            names.add(word)
+    return names
+
+
+def _named(text: str, names) -> set[str]:
+    """The names of `names` that `text` holds as whole words."""
+    return {name for name in names if re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-])", text)}
+
+
+def _comes_with_the_change(need: dict, new: set[str], known: set[str]) -> bool:
+    """Is the one who lacks a means, or the means, new with the change?
+
+        who "the publishing agent", by "archive_page", and the code has no
+        tool `archive_page`: the change brings the tool, and whose tool it
+        is, is the change's to say.
+
+    It is, if the answer names a new thing there and nothing that the code
+    has. Where the answer has no name for the means, what has to be done is
+    looked at in the same way, for the new names that look like code. A
+    demand of a thing that the code has stays: "the translation agent calls
+    `set_page_metadata`", which exists and which that agent does not have,
+    also in a change that brings another tool.
+    """
+    who, means = _named(need["who"], known), _named(need["by"], known) - _named(need["who"], known)
+    if _named(need["who"], new) and not who:
+        return True
+    if _named(need["by"], new):
+        return not means
+    like_code = {name for name in new if "_" in name or "." in name}
+    return not means and bool(_named(need["does"], like_code)) and not _named(need["does"], known)
 
 
 def _entry(entry: dict, value: bool = False) -> str:
@@ -247,7 +373,8 @@ def _ask_names(llm: LLM, rule: dict, catalog: dict, samples: int, temperature: f
     return [name for name in known if given.count(name) >= NAMES_SHARE * samples]
 
 
-def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[str]) -> dict:
+def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[str],
+              new: set[str] = frozenset(), known: set[str] = frozenset(), counted: set[str] = frozenset()) -> dict:
     """The facts in logic that one answer gives: one for each thing that the code makes impossible.
 
     changes  the names that the change alters. A thing is left out if it
@@ -256,6 +383,13 @@ def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[st
              tool that refuses, or a limit, stays whoever meets it: that the
              change gives an agent a new tool does not open a guard.
     agents   the names of the catalog that are agents
+    new      the names that are new with the change (new_names). Somebody
+             who has no means for a thing is left out if they, or the means,
+             are new (_comes_with_the_change)
+    known    all names of the catalog
+    counted  the limits of the catalog that have a number. A thing that the
+             model calls over such a limit is left out: the comparing is
+             done from the counts (_counts_of)
 
     The formula of the entry is taken if it can be read. If not, and the
     entry names a yes/no symbol, the fact is that the symbol is never true.
@@ -269,6 +403,10 @@ def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[st
             if any(name in need["rests_on"] or re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-])", actors)
                    for name in changes):
                 continue
+            if new and _comes_with_the_change(need, set(new), set(known)):
+                continue
+        elif need["code"] == "limit too low" and set(counted) & set(need["rests_on"]):
+            continue
         elif (changes - agents) & set(need["rests_on"]):
             continue
         formula = need["formula"].strip()
@@ -283,21 +421,103 @@ def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[st
     return {"facts": facts}
 
 
+def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, int]) -> dict:
+    """The facts in logic that one answer about the limits gives: one for each count.
+
+        limit "runtime.max_tool_calls" (12 in the catalog), number "(+ 1 n)"
+        ->  (=> (and <the rule's condition> <what it demands>) (<= (+ 1 n) 12))
+
+    The number is what the rule takes when it is obeyed, so the fact says:
+    if the rule applies and is obeyed, the number is within the limit. A
+    number that cannot be read gives no fact.
+
+    An agent that is given work nine times and makes three calls each time
+    makes 27 in the run. The 27 are held against its limit only if the code
+    says that the limit is for all the times together. Where the code says
+    "each time", or does not say, the entry is left out: what the code does
+    not say is not held against a change.
+    """
+    facts = []
+    for entry in answer["limits"]:
+        if entry["given_work"] == "several times" and entry["holds_for"] != "all together":
+            continue
+        number, most = entry["number"].strip(), values.get(entry["limit"])
+        if " " in number and not number.startswith("("):
+            number = f"({number})"  # "+ 2 n": the outer parentheses are missing, as in formalize._fact_formula
+        formula = f"(=> (and {rule.get('antecedent', 'true')} {rule['consequent']}) (<= {number} {most}))"
+        try:
+            vocab.parse(formula)
+        except ValueError:
+            continue
+        facts.append({"text": f"{entry['limit']} is {most}, and the requirement takes {number} of it "
+                              f"({entry['of']}: {entry['counted']})",
+                      "formula": formula, "rests_on": [entry["limit"]]})
+    return {"facts": facts}
+
+
+def _end_against(vocab: Vocabulary, compiled, formulas: list) -> dict | None:
+    """A number that the rule's condition leaves open, at an end of its range where the rule cannot be obeyed.
+
+        "WHEN a request names n images, for any n from 1 to 20 THEN the
+         optimizer makes one call for each image AND ends with an answer"
+
+    With 5 images the rule can be obeyed, so the question "can it be obeyed
+    in a situation that the code allows" says yes. With 20 it cannot, and
+    that is a situation in which it applies as well. So for each whole
+    number in the condition, Z3 is asked for the largest and for the
+    smallest value that the condition and the code leave it, and the rule
+    is tried with the number held there. Only the two ends: counts grow with
+    the number (as in checks._Screen.end_that_clashes, for contradictions).
+
+    Returns {"symbol": "n", "value": 20, "end": "largest"} or None.
+    """
+    for name in sorted(vocab.symbols_in(compiled.antecedent)):
+        number = vocab.variables[name]
+        if not z3.is_int(number):
+            continue
+        for end in ("largest", "smallest"):
+            search = z3.Optimize(ctx=vocab.ctx)
+            search.set("timeout", SOLVER_TIMEOUT_MS)
+            search.add(compiled.antecedent, *formulas)
+            goal = search.maximize(number) if end == "largest" else search.minimize(number)
+            if search.check() != z3.sat:
+                return None
+            value = search.upper(goal) if end == "largest" else search.lower(goal)
+            if not z3.is_int_value(value):
+                continue  # no end on this side
+            if vocab.impossible([compiled.antecedent, compiled.consequent, number == value] + formulas):
+                return {"symbol": name, "value": value.as_long(), "end": end}
+    return None
+
+
 def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
-             changes: set[str] = frozenset(), agents: set[str] = frozenset()) -> tuple[str, list[dict]]:
-    """What the solver says of one rule, given the model's answers about the code: (verdict, facts). Z3.
+             changes: set[str] = frozenset(), agents: set[str] = frozenset(), new: set[str] = frozenset(),
+             known: set[str] = frozenset(), counts: list[dict] = (),
+             values: dict[str, int] | None = None) -> tuple[str, list[dict], dict | None]:
+    """What the solver says of one rule, given the model's answers about the code: (verdict, facts, end). Z3.
 
     "against the code"  the rule applies in a situation that the code allows
                         and cannot be obeyed in any; the facts are then only
-                        those that are needed for that
+                        those that are needed for that. `end` is None, or
+                        the number that was held at an end of its range for
+                        this (_end_against)
     "never applies"     the code allows no situation in which it applies
     "fine"              it can be obeyed
     "nothing known"     the answers agree on nothing about its symbols
+
+    counts  the model's answers about the limits of the rule (_counts_of)
+    values  the limits of the catalog that have a number: name -> number
     """
-    answers = [_facts_of(vocab, answer, set(changes), set(agents)) for answer in answers]
+    values = values or {}
+    answers = [_facts_of(vocab, answer, set(changes), set(agents), new, known, set(values)) for answer in answers]
     facts = _agreed_facts(vocab, answers, samples)
+    if counts:
+        answers += [_counts_of(vocab, rule, answer, values) for answer in counts]
+        facts += _agreed_facts(vocab, answers[-len(counts):], samples)
+        for number, fact in enumerate(facts, start=1):
+            fact["id"] = f"F{number}"
     if not facts:
-        return "nothing known", []
+        return "nothing known", [], None
     # _agreed_facts keeps the text and the formula of a fact; what it rests on is looked up again.
     rests = {fact["formula"].strip(): fact["rests_on"] for answer in answers for fact in answer["facts"]}
     for fact in facts:
@@ -305,38 +525,47 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
     compiled = vocab.rule(rule)
     formulas = [vocab.parse(fact["formula"]) for fact in facts]
     if vocab.impossible([compiled.antecedent] + formulas):
-        return "never applies", facts
+        return "never applies", facts, None
+    end, held = None, []
     if not vocab.impossible([compiled.antecedent, compiled.consequent] + formulas):
-        return "fine", facts
+        end = _end_against(vocab, compiled, formulas)
+        if end is None:
+            return "fine", facts, None
+        held = [vocab.variables[end["symbol"]] == end["value"]]
     # The facts that are needed: one is left out if the rule cannot be obeyed without it either.
     needed = list(range(len(facts)))
     for index in range(len(facts)):
         rest = [formulas[other] for other in needed if other != index]
-        if vocab.impossible([compiled.antecedent, compiled.consequent] + rest):
+        if vocab.impossible([compiled.antecedent, compiled.consequent] + held + rest):
             needed.remove(index)
-    return "against the code", [facts[index] for index in needed]
+    return "against the code", [facts[index] for index in needed], end
 
 
 def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict, says: str = "",
-            samples: int = 8, temperature: float = 0.7) -> list[dict]:
+            samples: int = 8, temperature: float = 0.7, new: set[str] = frozenset()) -> list[dict]:
     """The rules of a change that demand what the code does not allow, as findings.
 
     models   the formal models of the change: one for its document, or one
              for each part of a large project. Every one holds its rules.
     changed  for each model, the ids of the rules that the change added or modified
     says     what the change says of itself (`said`)
+    new      the names that are new with the change (`new_names`)
 
     Each model gets "code_alters", the names that the change alters, and
     "code_rules", what was found for every rule: its id, the names it is
     about, the facts of the code about its symbols (text, formula, support,
-    rests_on) and the verdict. A finding is {"type": "code", "rules": [id],
+    rests_on), the verdict, and "at_end" if the verdict holds with a number
+    at an end of its range. A finding is {"type": "code", "rules": [id],
     "code_facts": [...], "names": [...], "model": the index of the first
-    model that has it}, and for a change in parts "parts": "5/24", found in
-    5 of the 24 parts.
+    model that has it}, with "at_end" where that applies, and for a change
+    in parts "parts": "5/24", found in 5 of the 24 parts.
     """
     alters = altered(llm, says, catalog, samples, temperature)
     changes = {entry["name"] for entry in alters}
     agents = {entry["name"] for entry in catalog["names"] if entry["kind"] == "agent"}
+    known = {entry["name"] for entry in catalog["names"]}
+    values = {entry["name"]: entry["value"] for entry in catalog["names"]
+              if isinstance(entry.get("value"), int) and not isinstance(entry.get("value"), bool)}
     brought = "\n".join(f"- {entry['name']}: {entry['how']}" for entry in alters) or "- nothing of the names below"
     items = []  # (index of the model, vocabulary, rule, the symbols of its formula)
     for index, (formal, ids) in enumerate(zip(models, changed)):
@@ -350,29 +579,35 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
                 items.append((index, vocab, rule,
                               vocab.symbols_in(compiled.antecedent) | vocab.symbols_in(compiled.consequent)))
 
-    def ask(item: tuple) -> tuple[list[str], list[dict]]:
+    def ask(item: tuple) -> tuple[list[str], list[dict], list[dict]]:
         index, _, rule, symbols = item
         names = _ask_names(llm, rule, catalog, samples, temperature)
         if not names:
-            return [], []
+            return [], [], []
         listing = _symbol_list([symbol for symbol in models[index]["symbols"] if symbol["name"] in symbols])
-        user = (f"What the change alters in the code:\n{brought}\n\n"
-                f"What the code says:\n{knowledge(catalog, set(names))}\n\n"
+        code = (f"What the code says:\n{knowledge(catalog, set(names))}\n\n"
                 f"The symbols:\n{listing}\n\nThe requirement:\n{rule['id']}: {rule['text']}")
-        return names, llm.ask(CODE_SYSTEM, user, _code_schema(names), samples=samples, temperature=temperature)
+        answers = llm.ask(CODE_SYSTEM, f"What the change alters in the code:\n{brought}\n\n{code}",
+                          _code_schema(names), samples=samples, temperature=temperature)
+        limits = [name for name in names if name in values]
+        counts = llm.ask(LIMITS_SYSTEM, code, _limits_schema(limits), samples=samples,
+                         temperature=temperature) if limits else []
+        return names, answers, counts
 
     with ThreadPoolExecutor(max_workers=32) as pool:  # LLM calls only; Z3 below
         asked = list(pool.map(ask, items))
     for formal in models:
         formal["code_alters"], formal["code_rules"] = alters, []
     merged: dict[str, dict] = {}
-    for (index, vocab, rule, _), (names, answers) in zip(items, asked):
-        verdict, facts = (_verdict(vocab, rule, answers, samples, changes, agents) if answers
-                          else ("nothing known", []))
-        models[index]["code_rules"].append({"rule": rule["id"], "names": names, "facts": facts, "verdict": verdict})
+    for (index, vocab, rule, _), (names, answers, counts) in zip(items, asked):
+        verdict, facts, end = (_verdict(vocab, rule, answers, samples, changes, agents, set(new), known, counts, values)
+                               if answers else ("nothing known", [], None))
+        at_end = {"at_end": end} if end else {}
+        models[index]["code_rules"].append({"rule": rule["id"], "names": names, "facts": facts, "verdict": verdict,
+                                            **at_end})
         if verdict == "against the code":
             finding = merged.setdefault(rule["id"], {"type": "code", "rules": [rule["id"]], "code_facts": facts,
-                                                     "names": names, "model": index, "found": 0})
+                                                     "names": names, "model": index, "found": 0, **at_end})
             finding["found"] += 1
     for finding in merged.values():
         found = finding.pop("found")

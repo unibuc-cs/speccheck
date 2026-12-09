@@ -171,6 +171,10 @@ def evidence(finding: dict, formal: dict) -> str:
                 "What the code fixes (from the catalog of the code):"
                 + "".join(f"\n- {fact['text']}" + (f" [{', '.join(fact['rests_on'])}]" if fact["rests_on"] else "")
                           for fact in finding["code_facts"])
+                # found with a number at an end of its range (code_check._end_against)
+                + (f"\nThe requirement leaves {finding['at_end']['symbol']} open. This is with the "
+                   f"{finding['at_end']['end']} value that its condition allows, {finding['at_end']['value']}; with "
+                   "other values it may be obeyed." if finding.get("at_end") else "")
                 + "\nIf the change is meant to alter this part of the code, it should say so.")
     if finding["type"] == "conflict":
         text = (f"Requirements {', '.join(finding['rules'])} cannot all be obeyed "

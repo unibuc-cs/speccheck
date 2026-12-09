@@ -103,7 +103,7 @@ from pathlib import Path
 from .change import (Merged, about_change, after_model, base_document, changed_rules, combine_parts, merge, parts,
                      report_lines, with_examples)
 from .checks import analyze, combine, find_scenarios
-from .code_check import against, said
+from .code_check import against, new_names, said
 from .explain import explain, judge, render
 from .formalize import formalize, formalize_sets
 from .llm import LLM
@@ -292,7 +292,8 @@ def main() -> None:
     # code (code_check.py). What was asked and found for every rule is saved.
     if args.catalog:
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
-        code_findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature)
+        code_findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature,
+                                new_names(args.change, catalog))
         for finding in code_findings:
             finding["about_change"] = True
             if not pieces and "parts" in finding:  # several symbol sets of one document, not parts of a project
