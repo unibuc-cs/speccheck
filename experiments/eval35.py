@@ -1,0 +1,179 @@
+"""eval35.py: does the tool see that a change demands what the code does not allow? A batch experiment.
+
+    python -m experiments.eval35 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run
+    python -m experiments.eval35 --rescore experiments/results/my_run.json
+
+The set `experiments/sets/eval35/` has two projects, each with the catalog
+of its code and changes of four kinds (its README). Every change is checked
+RUNS times by the tool's own command, with the catalog:
+
+    python -m speccheck --change <change> --catalog <catalog> --whole-run --examples <pattern> [--against <one spec file>]
+
+The first form runs the checks and saves, for every run, its findings and
+what the check against the code asked and found, to
+experiments/results/<name>.json. Both forms then count and write the table
+to experiments/results/<name>.md:
+
+    demand   the planted scenario is reported as against the code
+    fine     the change has no finding against the code
+    alters   the same
+    plain    the planted pair is found as a contradiction that is not doubtful
+
+The catalog only adds findings: what a run finds without it is what the run
+has when the findings against the code are left out. So no second run
+without the catalog is made.
+
+A change of ContentOps is checked against the specs of the fetched project
+(--contentops), in a copy: the folder of the project is not written to.
+"""
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from pathlib import Path
+
+from speccheck.change import merge, parts
+from speccheck.checks import is_doubtful
+
+SET = Path("experiments/sets/eval35")
+# How the scenarios that are examples are marked in each project.
+EXAMPLES = {"contentops": "^use: scenario$", "herbarium": "^Example:"}
+
+
+def one_run(job: tuple) -> dict:
+    """Check one change once, in a process of its own. Returns what it found, or {"error": ...}."""
+    base_url, project, change, against, catalog, out = job
+    command = [sys.executable, "-m", "speccheck", "--change", str(change), "--catalog", str(catalog),
+               "--base-url", base_url, "--whole-run", "--examples", EXAMPLES[project], "--out", str(out)]
+    if against:
+        command += ["--against", against]
+    done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if done.returncode != 0:
+        return {"error": done.stderr.strip().splitlines()[-1][:300] if done.stderr.strip() else "no output"}
+    return {"findings": json.loads((out / "findings.json").read_text(encoding="utf-8")),
+            "code_rules": json.loads((out / "code_rules.json").read_text(encoding="utf-8"))}
+
+
+def labels(change: Path, against: str | None) -> dict[str, str]:
+    """For each scenario of the documents that a check of `change` reads: capability/requirement/scenario -> label."""
+    found = {}
+    for group in parts(change, against):
+        for label, scenario in merge(change, only=group).scenarios.items():
+            found[f"{scenario['capability']}/{scenario['requirement']}/{scenario['scenario']}"] = label
+    return found
+
+
+def score(run: dict, expected: dict, paths: dict[str, str]) -> dict:
+    """One run against the answer of its change.
+
+    planted  the planted scenario is reported as against the code (demand)
+    code     the rules that the run reports as against the code
+    pair     the planted pair is a contradiction that is not doubtful (plain)
+    """
+    if "error" in run:
+        return {"planted": False, "code": [], "pair": False, "error": True}
+    code = sorted({rule for finding in run["findings"] if finding["type"] == "code" for rule in finding["rules"]})
+    wanted = {paths[planted["scenario"]] for planted in expected["code"]}
+    pairs = [{paths[path] for path in pair} for pair in expected["conflicts"]]
+    conflicts = [set(finding["rules"]) for finding in run["findings"]
+                 if finding["type"] == "conflict" and not is_doubtful(finding)]
+    return {"planted": bool(wanted) and wanted <= set(code), "code": code,
+            "pair": bool(pairs) and all(any(pair <= conflict for conflict in conflicts) for pair in pairs)}
+
+
+def table(data: dict) -> str:
+    """The Markdown tables of one saved experiment."""
+    lines = [f"# {data['name']}: eval35, {data['runs_per_change']} runs of each change, model {data['model']}", ""]
+    totals: dict[tuple, list[int]] = {}
+    rows = []
+    for project, changes in data["projects"].items():
+        expected = json.loads((SET / project / "expected.json").read_text(encoding="utf-8"))
+        for name, entry in changes.items():
+            kind = expected[name]["kind"]
+            scores = [score(run, expected[name], entry["paths"]) for run in entry["runs"]]
+            hit = sum(s["planted"] for s in scores) if kind == "demand" else \
+                sum(s["pair"] for s in scores) if kind == "plain" else sum(bool(s["code"]) for s in scores)
+            other = sum(bool(set(s["code"]) - {entry["paths"][p["scenario"]] for p in expected[name]["code"]})
+                        for s in scores)
+            total = totals.setdefault((project, kind), [0, 0, 0, 0])
+            total[0] += hit
+            total[1] += len(scores)
+            total[2] += other
+            total[3] += sum(s.get("error", False) for s in scores)
+            rows.append(f"| {project} | `{name}` | {kind} | {hit} of {len(scores)} | {other} |")
+    what = {"demand": "the planted scenario is reported as against the code",
+            "fine": "runs with a finding against the code (none is right)",
+            "alters": "runs with a finding against the code (none is right)",
+            "plain": "the planted pair is found as a contradiction"}
+    lines += ["| Project | Kind | What is counted | Runs | Runs with another rule reported as against the code | Runs that did not finish |",
+              "|---|---|---|---|---|---|"]
+    for (project, kind), (hit, runs, other, failed) in sorted(totals.items()):
+        lines.append(f"| {project} | `{kind}` | {what[kind]} | {hit} of {runs} | "
+                     f"{other if kind in ('demand', 'plain') else 'n/a'} | {failed} |")
+    lines += ["", "By change:", "", "| Project | Change | Kind | Counted | Runs with another rule reported |", "|---|---|---|---|---|"]
+    return "\n".join(lines + rows) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--base-url", help="ask the LLM at this OpenAI-compatible server")
+    parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
+    parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
+    parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
+    parser.add_argument("--only", nargs="*", help="only these projects (contentops, herbarium)")
+    parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")
+    parser.add_argument("--rescore", type=Path, help="count saved runs again, no LLM")
+    args = parser.parse_args()
+    results = Path("experiments/results")
+
+    if args.rescore:
+        data = json.loads(args.rescore.read_text(encoding="utf-8"))
+        args.name = args.rescore.stem
+    else:
+        if not args.base_url:
+            parser.error("give --base-url, or --rescore with saved runs")
+        work = Path(tempfile.mkdtemp(prefix="eval35_"))
+        jobs, entries = [], {}
+        for project in args.only or ["contentops", "herbarium"]:
+            expected = json.loads((SET / project / "expected.json").read_text(encoding="utf-8"))
+            # A copy of the project's openspec folder, with the changes of the set in it.
+            openspec = work / project / "openspec"
+            if project == "contentops":
+                if not args.contentops:
+                    parser.error("give --contentops: the openspec folder of the fetched project")
+                shutil.copytree(args.contentops / "specs", openspec / "specs")
+            else:
+                shutil.copytree(SET / project / "openspec" / "specs", openspec / "specs")
+            shutil.copytree(SET / project / "openspec" / "changes", openspec / "changes")
+            for name, answer in expected.items():
+                change = openspec / "changes" / name
+                entries[(project, name)] = {"paths": labels(change, answer.get("against")), "runs": []}
+                for run in range(args.runs):
+                    jobs.append((project, name, (args.base_url, project, change, answer.get("against"),
+                                                 SET / project / "catalog.json",
+                                                 work / "out" / project / name / f"run{run + 1}")))
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:  # each check is a process of its own
+            for (project, name, _), run in zip(jobs, pool.map(lambda job: one_run(job[2]), jobs)):
+                entries[(project, name)]["runs"].append(run)
+                print(f"{project} {name}: " + (run.get("error") or "done"), file=sys.stderr, flush=True)
+        from speccheck.llm import LLM
+        data = {"name": args.name, "date": datetime.now().isoformat(timespec="seconds"),
+                "model": LLM(args.base_url).model, "runs_per_change": args.runs, "projects": {}}
+        for (project, name), entry in entries.items():
+            data["projects"].setdefault(project, {})[name] = entry
+        results.mkdir(exist_ok=True)
+        (results / f"{args.name}.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
+        shutil.rmtree(work, ignore_errors=True)
+    text = table(data)
+    (results / f"{args.name}.md").write_text(text, encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(text)
+
+
+if __name__ == "__main__":
+    main()

@@ -165,6 +165,13 @@ def evidence(finding: dict, formal: dict) -> str:
         """A witness as text, on the lines after the sentence that names it."""
         return "\n" + describe(witness, descriptions)
 
+    if finding["type"] == "code":  # code_check.py: one rule of a change against the code of the project
+        return (f"Requirement {finding['rules'][0]} demands what the code of the project, as it is, does not "
+                "allow: it applies in a situation that the code allows, and it cannot be obeyed in any. "
+                "What the code fixes (from the catalog of the code):"
+                + "".join(f"\n- {fact['text']}" + (f" [{', '.join(fact['rests_on'])}]" if fact["rests_on"] else "")
+                          for fact in finding["code_facts"])
+                + "\nIf the change is meant to alter this part of the code, it should say so.")
     if finding["type"] == "conflict":
         text = (f"Requirements {', '.join(finding['rules'])} cannot all be obeyed "
                 f"in this situation:{situation(finding['when'])}")
@@ -349,7 +356,7 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
     solver = [f for f in findings if f["type"] != "review"]
     notes = [f for f in findings if f["type"] == "review"]
     counts = {kind: sum(f["type"] == kind for f in solver)
-              for kind in ("conflict", "gap", "ambiguity", "scenario")}
+              for kind in ("conflict", "gap", "ambiguity", "scenario", "code")}
     # Requirements whose translation demands nothing are listed with the
     # ambiguities, and counted apart: they were not checked.
     unchecked = sum(f.get("found_by") == "empty" for f in solver)
@@ -367,7 +374,8 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         + (f" ({doubtful['gap']} doubtful)" if doubtful["gap"] else "") + ", "
         f"{counts['ambiguity']} ambiguity(ies)"
         + (f", {unchecked} requirement(s) not checked" if unchecked else "")
-        + (f", {counts['scenario']} scenario(s) to confirm" if counts["scenario"] else "") + "."
+        + (f", {counts['scenario']} scenario(s) to confirm" if counts["scenario"] else "")
+        + (f", {counts['code']} demand(s) against the code" if counts["code"] else "") + "."
         + (f" Review of the text: {len(notes)} note(s)." if notes else ""),
         *([""] if note else []), *note,
     ]
@@ -404,6 +412,8 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
             kind = "Scenario, allowed" if finding["verdict"] == "accepted" else "Scenario, ruled out"
         elif finding.get("found_by") == "empty":
             kind = "Not checked"
+        elif finding["type"] == "code":
+            kind = "Against the code"
         else:
             kind = finding["type"].capitalize()
         remarks = []
@@ -437,7 +447,9 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
             kind += f" ({', '.join(remarks)})"
         # The footer is the exact fact behind the wording, so the reader can check it.
         sheet = evidence(finding, models[finding.get("model", 0)])
-        lines += section("##", number, kind, finding, f"*Proven:* {sheet}")
+        # A finding against the code is proven from what the catalog says of the code, which a model wrote.
+        proven = "*Proven, if the catalog of the code is right:*" if finding["type"] == "code" else "*Proven:*"
+        lines += section("##", number, kind, finding, f"{proven} {sheet}")
 
     # The notes of the optional review, as a part of their own.
     if notes:

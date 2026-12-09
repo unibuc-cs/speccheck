@@ -103,6 +103,7 @@ from pathlib import Path
 from .change import (Merged, about_change, after_model, base_document, changed_rules, combine_parts, merge, parts,
                      report_lines, with_examples)
 from .checks import analyze, combine, find_scenarios
+from .code_check import against, said
 from .explain import explain, judge, render
 from .formalize import formalize, formalize_sets
 from .llm import LLM
@@ -139,6 +140,10 @@ def main() -> None:
     parser.add_argument("--against", metavar="PATTERN",
                         help="with --change: check it only against the spec files whose name matches (billing-*), "
                              "besides the files it touches")
+    parser.add_argument("--catalog", type=Path, metavar="FILE",
+                        help="with --change: the catalog of the project's code (names, connections, facts; see "
+                             "speccheck/catalog.py). Each rule of the change is then also held against the code: "
+                             "does it demand what the code, as it is, does not allow?")
     args = parser.parse_args()
 
     if bool(args.spec) == bool(args.change):
@@ -150,6 +155,8 @@ def main() -> None:
                      "it formalizes only the new scenarios of the change, once")
     if (args.examples or args.against) and not args.change:
         parser.error("--examples and --against go with --change")
+    if args.catalog and not (args.change and args.base_url):
+        parser.error("--catalog goes with --change, and it needs the LLM: give --base-url")
     if args.incremental and args.against:
         parser.error("--incremental cannot be combined with --against: it uses the saved model of all the specs")
     pieces = []  # a project too large for one document: the document of each part (change.parts)
@@ -280,6 +287,15 @@ def main() -> None:
         others = [finding for finding in findings if not finding["about_change"]]
         findings = [finding for finding in findings if finding["about_change"]]
         scenarios = [scenario for scenario in scenarios if scenario["about_change"]]
+
+    # A change, with the catalog of the code: each of its rules against the
+    # code (code_check.py). What was asked and found for every rule is saved.
+    if args.catalog:
+        catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
+        code_findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature)
+        findings += [{**finding, "about_change": True} for finding in code_findings]
+        _save(out / "code_rules.json", {"alters": models[0]["code_alters"],
+                                        "rules": [model["code_rules"] for model in models]})
 
     # Stage 3: findings -> plain language. Skipped when there is no LLM. The
     # defects are all worded; of the scenarios only the surprising ones stay.
