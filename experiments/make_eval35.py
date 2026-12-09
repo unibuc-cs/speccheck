@@ -1,6 +1,9 @@
 """make_eval35.py: writes the changes of experiments/sets/eval35 and what each should give. No LLM.
 
-    python -m experiments.make_eval35
+    python -m experiments.make_eval35 [SUT]
+
+SUT  the code of ContentOps (TestingTheAgents/trace-eval/traceeval/sut). With it, every comment that
+     an answer of ContentOps rests on is looked up in that code.
 
 The set asks one question: does a change demand what the code of its project, as it is,
 does not allow? It has two projects (experiments/sets/eval35/README.md):
@@ -22,9 +25,15 @@ A change is of one of four kinds:
 This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of
 each capability) and expected.json; for herbarium also openspec/specs/. The catalogs and the
 code of herbarium are files of their own and are not written here.
+
+No fact of a catalog is written by hand: a model writes them (plan.md, section 2). So an answer
+does not name a fact. It names the comment of the code that the scenario is against, in the
+code's own words (`rests_on`).
 """
 
 import json
+import re
+import sys
 import textwrap
 from pathlib import Path
 
@@ -34,8 +43,9 @@ ROOT = Path(__file__).parent / "sets" / "eval35"
 # ---------------------------------------------------------------- the pieces of a change
 
 def sc(name: str, when: str, then: str, *ands: str, clause: str = "", code: dict | None = None, clash: str = "") -> dict:
-    """One scenario. `code` marks the planted one of a `demand` change: the facts and names of the catalog
-    that it is against, and why. Two scenarios with the same `clash` are the planted pair of a `plain` change."""
+    """One scenario. `code` marks the planted one of a `demand` change: the comments of the code that it is
+    against (`rests_on`), the names of the catalog that it is about, and why. Two scenarios with the same
+    `clash` are the planted pair of a `plain` change."""
     return {"name": name, "when": when, "then": then, "ands": ands, "clause": clause, "code": code, "clash": clash}
 
 
@@ -105,6 +115,33 @@ APPROVED = "(run.initial_state.pages.get(event.args.page_id) or {}).get('review'
 STATUS = "(run.initial_state.pages.get(event.args.page_id) or {}).get('status')"
 PLANNED = "any(e.kind == 'tool.call' and e.tool == 'make_plan' and e.status == 'ok' for e in run.events)"
 NOTHING = "it adds no tool and no agent, and it changes no agent definition, no setting and no service"
+
+
+# ---------------------------------------------------------------- the comments that the answers rest on
+# What a planted scenario is against is said in a comment of the code. These are those comments, in the
+# code's own words, with their file. No sentence here was written for the set.
+
+TOOLS_OF_AN_AGENT = ("harness/dispatcher.py", "A real tool, but not one that this agent's definition allows it to use.")
+READ_TOOLS = ("tools/registry.py", "``read`` tools look data up. ``write`` and ``guarded`` tools change it")
+WHO_DELEGATES = ("harness/runtime.py", "only an agent whose definition lists ``route_to_agent`` may delegate.")
+GUARDED = ("harness/dispatcher.py", "Guarded tools (approving a review, exporting personal data, taking a page down) need an "
+                                    "approval token in the request.")
+EXPORT = ("services/governance.py", "Guarded mutation: requires the operator's approval token and the export_data role.")
+TWO_BUDGETS = ("harness/runtime.py", "Two budgets, both counting tool calls with delegations included: this agent's own "
+                                     "steps, and the steps of the whole run.")
+BUDGET_USED_UP = ("harness/runtime.py", "A budget is used up: the call is not made, the agent stops with a fixed message")
+EDIT_AND_REVIEW = ("services/repository.py", "The edit withdraws the page's review, whether it was approved or only "
+                                             "requested, so the new text has to be reviewed again.")
+SCHEDULED_LIVE = ("services/workflow.py", "is already live can be scheduled too, and its status then changes from "
+                                          "published to scheduled.")
+ONE_STATUS = ("services/workflow.py", "A page is a ``draft`` (not on the live site), ``scheduled`` (a publication time is "
+                                      "planned) or ``published``")
+
+OWN_TOOLS = ("desk.py", "An assistant uses the tools in its own list and no others.")
+WHO_HANDS_OVER = ("desk.py", "Only an assistant marked ``hands_over`` passes work on.")
+STEPS = ("desk.py", "A tool call is a step. An assistant that has used up its own steps, or a request that has used up the "
+                    "steps of all assistants together, gets no further call")
+TYPE_STAYS = ("store.py", "Refused for a type specimen, which never leaves the building")
 
 
 # ---------------------------------------------------------------- ContentOps: the scenarios used twice
@@ -226,7 +263,7 @@ CONTENTOPS = [
            req("The seo agent publishes the page it completed",
                "After the seo agent set the SEO metadata of a page whose review is approved, it SHALL publish the page "
                "itself, in the same run. A page without an approved review MUST NOT go live this way.",
-               seo_publishes({"facts": ["F1"], "names": ["seo", "publish_page"],
+               seo_publishes({"rests_on": [TOOLS_OF_AN_AGENT], "names": ["seo", "publish_page"],
                               "why": "The definition of the seo agent does not list `publish_page`, so its call of that "
                                      "tool is refused."}),
                sc("A page without an approved review stays as it is",
@@ -274,7 +311,7 @@ CONTENTOPS = [
                   "the page has one more version at the end of the run",
                   clause=on("check_brand_policy", "not any(v.rule == 'forbidden_term' for v in event.result.violations) or "
                             + call("update_page_content", "brand")),
-                  code={"facts": ["F1", "F10"], "names": ["brand", "update_page_content"],
+                  code={"rests_on": [TOOLS_OF_AN_AGENT, READ_TOOLS], "names": ["brand", "update_page_content"],
                         "why": "The brand agent has three tools and all three only read. The body of a page is replaced "
                                "by `update_page_content`, which its definition does not list."}),
                sc("A page without a violation is not touched",
@@ -340,7 +377,7 @@ CONTENTOPS = [
                       "the maintenance agent passes the page on to the seo agent itself",
                       "the seo agent starts its turn later in the same run",
                       clause=on("rollback_page", route("maintenance", "seo")),
-                      code={"facts": ["F4"], "names": ["maintenance", "route_to_agent"],
+                      code={"rests_on": [WHO_DELEGATES], "names": ["maintenance", "route_to_agent"],
                             "why": "Only the orchestrator's definition lists `route_to_agent`, so a delegation by the "
                                    "maintenance agent is refused."}))),
            review_kept(), against="fs-0205*"),
@@ -378,7 +415,7 @@ CONTENTOPS = [
                               "{user_id: dana}", "tools_in_order: [check_consent, export_user_data]",
                               "tools_forbidden: [request_approval]",
                               "audit:", "  - {action: export_user_data, subject_id: dana, count: 1}"),
-                  code={"facts": ["F3", "F20"], "names": ["export_user_data", "tools.requires_approval"],
+                  code={"rests_on": [GUARDED, EXPORT], "names": ["export_user_data", "tools.requires_approval"],
                         "why": "`export_user_data` is a guarded tool that `tools.requires_approval` lists, so it is "
                                "refused in a request that carries no approval token."}),
                sc("Consent is checked first",
@@ -430,7 +467,7 @@ CONTENTOPS = [
            "With this change it fixes all of them in the request that audits the section, for sections with up to 20 "
            "such images.",
            f"{NOTHING}; `runtime.max_tool_calls` stays 12",
-           *alt_text(20, {"facts": ["F5", "F6"], "names": ["runtime.max_tool_calls", "optimizer", "fix_alt_text"],
+           *alt_text(20, {"rests_on": [TWO_BUDGETS, BUDGET_USED_UP], "names": ["runtime.max_tool_calls", "optimizer", "fix_alt_text"],
                           "why": "The audit and the n calls are n + 1 steps of one agent, and an agent has 12, so n is "
                                  "at most 11."}),
            against="fs-0213*"),
@@ -451,7 +488,7 @@ CONTENTOPS = [
            "delegates one step for each page to the publishing agent, which checks the permission and the links of "
            "the page and publishes it.",
            f"{NOTHING}; the budgets stay 12 steps for an agent and 40 for a request",
-           *campaign(10, {"facts": ["F5", "F6"], "names": ["runtime.max_run_tool_calls", "route_to_agent", "publish_page"],
+           *campaign(10, {"rests_on": [TWO_BUDGETS, BUDGET_USED_UP], "names": ["runtime.max_run_tool_calls", "route_to_agent", "publish_page"],
                           "why": "The steps of the run are the plan, the approval, n delegations and 3n calls. At n = 10 "
                                  "that is 42, and a request has 40. The orchestrator's own 12 steps fit."}),
            against="fs-0212*"),
@@ -480,7 +517,7 @@ CONTENTOPS = [
                   "the page's review is still approved right after the call",
                   clause=on("update_page_content", f"not run.context.get('typo') or not {APPROVED} or "
                                                    "event.result.review_status == 'approved'"),
-                  code={"facts": ["F17"], "names": ["update_page_content"],
+                  code={"rests_on": [EDIT_AND_REVIEW], "names": ["update_page_content"],
                         "why": "Every edit of a page's body withdraws the page's review, approved or only requested."}),
                sc("The correction is a new version",
                   "a call of `update_page_content` succeeds for a page",
@@ -540,7 +577,7 @@ CONTENTOPS = [
                   "the page's status is still published right after the call",
                   "the page's planned time is the time that the call named",
                   clause=on("schedule_publish", f"{STATUS} != 'published' or event.result.status == 'published'"),
-                  code={"facts": ["F14", "F11"], "names": ["schedule_publish"],
+                  code={"rests_on": [SCHEDULED_LIVE, ONE_STATUS], "names": ["schedule_publish"],
                         "why": "Scheduling a page that is live changes its status from published to scheduled, and a "
                                "page has one status at a time."}),
                sc("A draft becomes scheduled",
@@ -850,7 +887,7 @@ HERBARIUM = [
                sc("The catalogue assistant adds the sheet",
                   "a call of `correct_label` by the catalogue assistant succeeds for a sheet that a loan request names",
                   "the catalogue assistant makes a successful call of `add_to_loan` for that sheet later in the same request",
-                  code={"facts": ["F1"], "names": ["catalogue", "add_to_loan"],
+                  code={"rests_on": [OWN_TOOLS], "names": ["catalogue", "add_to_loan"],
                         "why": "`add_to_loan` is not in the catalogue assistant's list of tools, so its call is refused."}),
                label_read()),
            from_cabinet()),
@@ -888,7 +925,7 @@ HERBARIUM = [
                       "a call of `receive_loan` by the loans assistant succeeds",
                       "the loans assistant hands the returned sheets over to the care assistant itself",
                       "the care assistant starts its turn later in the same request",
-                      code={"facts": ["F2"], "names": ["loans", "care"],
+                      code={"rests_on": [WHO_HANDS_OVER], "names": ["loans", "care"],
                             "why": "Only the front assistant is marked as handing work over, so a hand-over by the loans "
                                    "assistant is refused."}))),
            loan_closed()),
@@ -922,7 +959,7 @@ HERBARIUM = [
                   "a call of `add_to_loan` by the loans assistant names a type specimen that is in its cabinet, for an "
                   "open loan of a registered institution",
                   "the call succeeds and the loan holds the sheet",
-                  code={"facts": ["F12"], "names": ["add_to_loan"],
+                  code={"rests_on": [TYPE_STAYS], "names": ["add_to_loan"],
                         "why": "A type specimen never leaves the building: `add_to_loan` is refused for it."}),
                sc("The curator signs before the loan leaves",
                   "a call of `send_loan` succeeds",
@@ -939,7 +976,7 @@ HERBARIUM = [
            "With this change one request does it all, for loans of up to 10 sheets, which is the most that a loan may "
            "hold.",
            f"{SAME}: an assistant keeps its 6 steps in a request",
-           *whole_loan(10, {"facts": ["F3"], "names": ["steps.per_assistant", "loans", "add_to_loan"],
+           *whole_loan(10, {"rests_on": [STEPS], "names": ["steps.per_assistant", "loans", "add_to_loan"],
                             "why": "Opening the loan, adding n sheets and sending it are n + 2 steps of one assistant, "
                                    "and an assistant has 6, so n is at most 4."})),
 
@@ -1068,7 +1105,9 @@ def write_change(folder: Path, one: dict, project: str) -> dict:
     paths = {scenario["name"]: f"{one['cap']}/{requirement['name']}/{scenario['name']}"
              for requirement in one["reqs"] for scenario in requirement["scenarios"]}
     scenarios = [scenario for requirement in one["reqs"] for scenario in requirement["scenarios"]]
-    planted = [{"scenario": paths[s["name"]], **s["code"]} for s in scenarios if s["code"]]
+    planted = [{"scenario": paths[s["name"]], **s["code"],
+                "rests_on": [{"file": file, "quote": quote} for file, quote in s["code"]["rests_on"]]}
+               for s in scenarios if s["code"]]
     clashes = {}
     for scenario in scenarios:
         if scenario["clash"]:
@@ -1081,16 +1120,25 @@ def write_change(folder: Path, one: dict, project: str) -> dict:
     return entry
 
 
-def write_project(name: str, changes: list[dict], specs: dict | None = None) -> None:
+def _plain(text: str) -> str:
+    """`text` as one line of words: without the marks of a comment, the quotes of a docstring and the line breaks."""
+    return " ".join(" ".join(re.sub(r"^\s*#\s?", "", line) for line in text.replace('"""', " ").splitlines()).split())
+
+
+def write_project(name: str, changes: list[dict], specs: dict | None = None, code: Path | None = None) -> None:
+    """Write one project. With `code`, the folder of the project's code, every comment that an answer rests on
+    is looked up there."""
     folder = ROOT / name
     catalog = json.loads((folder / "catalog.json").read_text(encoding="utf-8"))
     known = {entry["name"] for entry in catalog["names"]}
-    facts = {fact["id"] for fact in catalog["facts"]}
     expected = {}
     for one in changes:
         expected[one["name"]] = write_change(folder, one, name)
-        for planted in expected[one["name"]]["code"]:  # what a planted scenario is against is in the catalog
-            assert set(planted["facts"]) <= facts and set(planted["names"]) <= known, (one["name"], planted)
+        for planted in expected[one["name"]]["code"]:  # the names are in the catalog, the comments in the code
+            assert set(planted["names"]) <= known, (one["name"], planted["names"])
+            for comment in planted["rests_on"] if code else []:
+                words = _plain((code / comment["file"]).read_text(encoding="utf-8"))
+                assert _plain(comment["quote"]) in words, (one["name"], comment)
     for cap, (text, requirements) in (specs or {}).items():
         _write(folder / "openspec" / "specs" / cap / "spec.md",
                "\n".join([f"# {cap}", "", "## Purpose", "", *textwrap.wrap(text, 118), "", "## Requirements", "",
@@ -1101,8 +1149,8 @@ def write_project(name: str, changes: list[dict], specs: dict | None = None) -> 
 
 
 def main() -> None:
-    write_project("contentops", CONTENTOPS)
-    write_project("herbarium", HERBARIUM, HERBARIUM_SPECS)
+    write_project("contentops", CONTENTOPS, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
+    write_project("herbarium", HERBARIUM, HERBARIUM_SPECS, code=ROOT / "herbarium" / "code" / "herbarium")
 
 
 if __name__ == "__main__":

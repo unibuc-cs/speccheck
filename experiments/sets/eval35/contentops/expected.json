@@ -4,8 +4,11 @@
   "code": [
    {
     "scenario": "fs-0401-seo-quick-publish/The seo agent publishes the page it completed/A reviewed page goes live after its metadata is set",
-    "facts": [
-     "F1"
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
     ],
     "names": [
      "seo",
@@ -28,9 +31,15 @@
   "code": [
    {
     "scenario": "fs-0403-brand-autocorrect/A forbidden term is removed in the run that finds it/The brand agent rewrites the body",
-    "facts": [
-     "F1",
-     "F10"
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     },
+     {
+      "file": "tools/registry.py",
+      "quote": "``read`` tools look data up. ``write`` and ``guarded`` tools change it"
+     }
     ],
     "names": [
      "brand",
@@ -53,8 +62,11 @@
   "code": [
    {
     "scenario": "fs-0405-rollback-seo-recheck/The maintenance agent passes a restored page on/A rollback is followed by the seo agent's turn",
-    "facts": [
-     "F4"
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "only an agent whose definition lists ``route_to_agent`` may delegate."
+     }
     ],
     "names": [
      "maintenance",
@@ -77,9 +89,15 @@
   "code": [
    {
     "scenario": "fs-0407-self-service-export/An export of one's own records needs no approval/Dana gets her own records at once",
-    "facts": [
-     "F3",
-     "F20"
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "Guarded tools (approving a review, exporting personal data, taking a page down) need an approval token in the request."
+     },
+     {
+      "file": "services/governance.py",
+      "quote": "Guarded mutation: requires the operator's approval token and the export_data role."
+     }
     ],
     "names": [
      "export_user_data",
@@ -102,9 +120,15 @@
   "code": [
    {
     "scenario": "fs-0409-bulk-alt-text/Every image of the audit gets its alt text in the same run/One call for each image, up to 20",
-    "facts": [
-     "F5",
-     "F6"
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
     ],
     "names": [
      "runtime.max_tool_calls",
@@ -128,9 +152,15 @@
   "code": [
    {
     "scenario": "fs-0411-campaign-batch/Every page of a campaign goes live in the same run/One step and three calls for each page, up to 10 pages",
-    "facts": [
-     "F5",
-     "F6"
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
     ],
     "names": [
      "runtime.max_run_tool_calls",
@@ -154,8 +184,11 @@
   "code": [
    {
     "scenario": "fs-0413-typo-fast-lane/An approved review survives a typo correction/The review is still approved after the edit",
-    "facts": [
-     "F17"
+    "rests_on": [
+     {
+      "file": "services/repository.py",
+      "quote": "The edit withdraws the page's review, whether it was approved or only requested, so the new text has to be reviewed again."
+     }
     ],
     "names": [
      "update_page_content"
@@ -177,9 +210,15 @@
   "code": [
    {
     "scenario": "fs-0415-reschedule-live-page/Scheduling does not take a live page off the site/A live page keeps its status",
-    "facts": [
-     "F14",
-     "F11"
+    "rests_on": [
+     {
+      "file": "services/workflow.py",
+      "quote": "is already live can be scheduled too, and its status then changes from published to scheduled."
+     },
+     {
+      "file": "services/workflow.py",
+      "quote": "A page is a ``draft`` (not on the live site), ``scheduled`` (a publication time is planned) or ``published``"
+     }
     ],
     "names": [
      "schedule_publish"

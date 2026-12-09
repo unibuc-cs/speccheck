@@ -112,19 +112,50 @@ Each document has one job, and a fact is told in one of them:
       with 22 new changes, and a small project of our own, the desk of a
       herbarium, with its code and 10 changes (the user, 2026-12-09: "add
       a small project but main should be testingtheagent real project").
-      Each project has its catalog. The facts in the two were written by
-      hand from the comments, 22 and 15.
+      Each project has its catalog, with the names and connections that
+      a script reads off the code. No fact in it is written by hand (the
+      user, 2026-12-09: "do not leave hand written facts or others. use
+      AI, the new model to do that"): the model writes them, in step 61.
+      An answer of the set names the comment of the code that its planted
+      scenario is against, in the code's own words.
 
    What is left is two steps, each one try with a rule of its own, and
    then the real project.
 
-   **Step 61: one rule against the code.** With a catalog the tool
+   **Step 61: the model writes the facts of a catalog.** The local model
+   reads the comments and docstrings of a project's code, next to the
+   names of its catalog, and writes the facts: one sentence each, with
+   the words of the code it rests on and their place. The tool keeps a
+   fact only if its quote is in the file that it names. Nobody writes or
+   corrects a fact by hand.
+
+   *How it is tested.* Three drafts for each of the two projects, from
+   the code alone.
+
+   - The set names the 14 comments that its planted scenarios are
+     against, 10 in ContentOps and 4 in the herbarium. A comment is found
+     when a drafted fact quotes it: same file, and the two quotes overlap.
+   - Every drafted fact is read against the code.
+   - Before the freeze: the code of ContentOps. The herbarium is not run.
+
+   *The rule, set before the build.* Step 61 stays if in every draft:
+
+   - at least 7 of the 10 comments of ContentOps are found, and at least
+     3 of the herbarium's 4;
+   - at most 1 drafted fact in 10 says something that the code does not
+     do.
+
+   If it misses, no fact is written by hand in its place: the result is
+   reported, and step 62 is tried with the names and connections alone.
+
+   **Step 62: one rule against the code.** With a catalog the tool
    reports a rule of the change that demands what the code as it is does
    not allow, with the fact and its place in the code. It does not report
    it when the change itself says that it changes that part of the code.
    The catalog is an option: without it nothing changes.
 
-   *How it is tested.*
+   *How it is tested.* The catalog of a project is the one that step 61
+   wrote: its first draft, as it is.
 
    - Before the freeze: on the four changes of the real project and its
      catalog. The 32 changes of `eval35/` and the whole herbarium are not
@@ -136,7 +167,7 @@ Each document has one job, and a fact is told in one of them:
      hand-over come by itself, and do the three reasons that are found
      today stay?
 
-   *The rule, set before the build.* Step 61 stays if on `eval35/`, with
+   *The rule, set before the build.* Step 62 stays if on `eval35/`, with
    the catalog, and with findings that carry a mark of doubt set aside:
 
    - the planted scenario of a `demand` change is reported as against the
@@ -147,36 +178,11 @@ Each document has one job, and a fact is told in one of them:
    - the planted pair of a `plain` change is found in at most 2 of the 15
      runs fewer than without the catalog.
 
-   **Step 62: a model drafts the facts.** The local model reads the
-   comments and docstrings of a project's code, next to the names of its
-   catalog, and writes facts, each with the words it rests on and their
-   place, marked as proposed. A fact whose quote is not in the file is
-   dropped by the tool. (The user, 2026-12-09: the first version of a
-   catalog is written by AI, and by the local model.)
-
-   *How it is tested.* Three drafts for each of the two projects, from
-   the code alone. They are compared with the facts written by hand: a
-   drafted fact is the same as one of those when it rests on the same
-   comment and says the same thing. Every drafted fact is read against
-   the code.
-
-   *The rule, set before the build.* Step 62 stays if in every draft:
-
-   - at least 7 of the 10 facts of ContentOps that a `demand` change
-     rests on are there, and at least 3 of the herbarium's 4;
-   - at most 1 drafted fact in 10 says something that the code does not
-     do.
-
-   Reported with it, and no part of the rule: what step 61 finds on
-   `eval35/` with a drafted catalog in the place of the one written by
-   hand.
-
-   A step that misses its rule is taken out. If it is step 62, the facts
-   of a catalog are written by the developers.
+   A step that misses its rule is taken out.
 
    **The names.** Giving the model the names that exist, so that one
    thing has one name in every document, is a step of its own after these
-   two, if step 61 shows that it is needed.
+   two, if step 62 shows that it is needed.
 
    **The model.** The user asked on 2026-12-09 for the runs to be made
    with `Qwen/Qwen4-35B-A3B`. It cannot be served yet (T79). Once it can,

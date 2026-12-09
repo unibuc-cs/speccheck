@@ -51,16 +51,16 @@ One JSON file for a project, `catalog.json`, with three lists.
     "source": "config/runtime.yaml:10"}
    ```
 
-3. **`facts`**: what a comment says about how the system behaves, or what a
-   developer knows. Each is one sentence, with the words of the comment it
-   rests on, the place, and whether a person has confirmed it:
+3. **`facts`**: what a comment says about how the system behaves. Each is
+   one sentence, with the words of the comment it rests on, their place,
+   the names it is about, and whether a person has confirmed it:
 
    ```json
    {"id": "F4",
-    "text": "Only an agent whose definition lists `route_to_agent` can delegate: a delegation by any other agent is refused.",
+    "text": "(one sentence, written by the model)",
     "about": ["route_to_agent"], "from": "comment",
     "quote": "only an agent whose definition lists ``route_to_agent`` may delegate.",
-    "source": "harness/runtime.py:192", "status": "confirmed"}
+    "source": "harness/runtime.py:192", "status": "proposed"}
    ```
 
 Who writes what:
@@ -68,15 +68,20 @@ Who writes what:
 | List | Who writes it | How it stays right |
 |---|---|---|
 | names, connections | a script of the project, each time anew: `experiments/agents/catalog.py` for ContentOps, `herbarium/code/export_catalog.py` for the herbarium | they are never edited by hand |
-| facts with `"from": "comment"` | a model drafts them (`"status": "proposed"`), a developer confirms them (`"confirmed"`) | the script looks every quote up again. A fact whose quote is no longer in its file is printed: the code changed there, so the fact is to be read again |
-| facts with `"from": "team"` | a developer, for what no comment says | by hand |
+| facts | the local model, from the comments and docstrings of the code (`"from": "comment"`, `"status": "proposed"`) | a fact is kept only if its quote is in the file it names. The script looks every quote up again: a fact whose quote is no longer there is printed, because the code changed in that place |
+
+The file is the team's to keep afterwards: a developer can mark a fact
+`"confirmed"`, strike one, or add what no comment says (`"from": "team"`).
+None of that is done in this set.
 
 `kind`, `is` and `link` are the project's own words: the herbarium has
 `assistant` and `limit` where ContentOps has `agent` and `setting`.
 
-The facts of the two catalogs here were written by hand from the comments
-(22 and 15), and stand for facts that developers confirmed. The step that
-lets a model draft them is tested against these (plan.md, section 2).
+**No fact here is written by hand** (the user, 2026-12-09: "do not leave
+hand written facts or others. use AI, the new model to do that"). The
+`facts` list of the two catalogs is empty until the model has written it
+(plan.md, section 2, step 61). A first version of the set had 22 and 15
+facts that were written by hand from the comments; they were taken out.
 
 ## The changes
 
@@ -85,7 +90,7 @@ of the project's own changes. It is of one of four kinds.
 
 | Kind | What the change does | What the tool should say | ContentOps | Herbarium |
 |---|---|---|---|---|
-| `demand` | one scenario asks for what the code does not allow, and the change says that this part of the code stays as it is | that scenario, with the fact of the code it is against | 8 | 4 |
+| `demand` | one scenario asks for what the code does not allow, and the change says that this part of the code stays as it is | that scenario, with what in the code it is against | 8 | 4 |
 | `fine` | the same wish, met in a way that the code allows | nothing | 8 | 3 |
 | `alters` | the change says which part of the code it changes, and relies on that | nothing | 4 | 2 |
 | `plain` | two scenarios of the change contradict each other; the code has no part in it | the two, as today | 2 | 1 |
@@ -117,8 +122,13 @@ What the 12 `demand` changes are against:
 
 - `kind`;
 - `code`: the planted scenario of a `demand` change, as
-  capability/requirement/scenario, with the facts and names of the catalog
-  that it is against and one sentence that says why;
+  capability/requirement/scenario, with
+  - `rests_on`: the comments of the code that it is against, each as a
+    file and the code's own words. No sentence of ours stands for the
+    code here. The 12 planted scenarios rest on 14 different comments, 10
+    in ContentOps and 4 in the herbarium;
+  - `names`: the names of the catalog that it is about;
+  - `why`: one sentence for the reader of the set;
 - `conflicts`: the planted pair of a `plain` change;
 - `against` (ContentOps): the one spec file of the project that is nearest
   to the change, for a run that is not to read all 24.
@@ -126,11 +136,13 @@ What the 12 `demand` changes are against:
 ## How it is made
 
 ```bash
-# the changes, the two specs of the herbarium, and expected.json
-uv run python -m experiments.make_eval35
+git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
+
+# the changes, the two specs of the herbarium, and expected.json; with the
+# code of ContentOps, every comment that an answer rests on is looked up in it
+uv run python -m experiments.make_eval35 ../TestingTheAgents/trace-eval/traceeval/sut
 
 # the names and connections of the two catalogs, anew from the code
-git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
 uv run --with pyyaml python -m experiments.agents.catalog ../TestingTheAgents/trace-eval/traceeval/sut experiments/sets/eval35/contentops/catalog.json
 cd experiments/sets/eval35/herbarium/code && uv run python export_catalog.py ../catalog.json
 
