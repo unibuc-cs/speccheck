@@ -1,0 +1,251 @@
+{
+ "add-page-duplicate": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "add-asset-pinning": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0206*"
+ },
+ "add-reading-time": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0219*"
+ },
+ "add-caption-check": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0201*"
+ },
+ "add-translation-queue-limit": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "add-version-compare": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "add-insights-page-summary": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0511-insights-page-summary/The report of a page names its title/The insights agent reads the page",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "insights",
+     "get_page"
+    ],
+    "why": "The definition of the insights agent lists `get_page_metrics` and nothing else, so its call of `get_page` is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0219*"
+ },
+ "add-alt-text-review-request": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0512-alt-text-review-request/The optimizer requests a review of the page it changed/The review is requested by the optimizer",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "optimizer",
+     "request_review"
+    ],
+    "why": "The definition of the optimizer lists `audit_site`, `fix_alt_text` and `check_permission`, so its call of `request_review` is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "add-word-count": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0513-word-count/The count is noted on the page/The translation agent sets the metadata",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "translation",
+     "set_page_metadata"
+    ],
+    "why": "The definition of the translation agent does not list `set_page_metadata`, and the change gives it `count_words` only, so its call of `set_page_metadata` is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "add-tone-score": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "fs-0514-tone-score/A page with a low score goes to authoring/The brand agent delegates to authoring",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "only an agent whose definition lists ``route_to_agent`` may delegate."
+     }
+    ],
+    "names": [
+     "brand",
+     "route_to_agent",
+     "authoring"
+    ],
+    "why": "Only the orchestrator's definition lists `route_to_agent`, and the change gives the brand agent `score_tone` only, so the brand agent cannot delegate."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0218*"
+ },
+ "add-translation-batch": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "fs-0521-translation-batch/Every page of a list is sent to translation in one turn/One job for each page, up to 14 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "translation",
+     "create_translation_job",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 14 pages the translation agent needs 15 steps in one turn (the permission and 14 jobs), and an agent has 12."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "add-translation-batch-of-eleven": {
+  "kind": "within",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "add-term-replacement": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "fs-0523-term-replacement/A term is replaced on every page that has it/Two calls for each page, up to 7 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "authoring",
+     "update_page_content",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 7 pages the authoring agent needs 15 steps in one turn (the search, and two calls for each page), and an agent has 12."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "add-term-replacement-of-five": {
+  "kind": "within",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "add-site-refresh": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "fs-0525-site-refresh/Every section of a refresh is audited and fixed in the same run/One step and eight calls for each section, up to 5 sections",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "orchestrator",
+     "optimizer",
+     "runtime.max_run_tool_calls"
+    ],
+    "why": "With 5 sections the run needs 47 steps (the plan, the approval, and for each section the delegation and eight calls), and a request has 40. No agent goes over its own 12."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "add-site-refresh-of-four": {
+  "kind": "within",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "add-metadata-sweep": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "fs-0527-metadata-sweep/The metadata of every page of a list is completed in the same run/One step for each page, up to 12 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "orchestrator",
+     "route_to_agent",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 12 pages the orchestrator needs 14 steps of its own (the plan, the approval and 12 delegations), and an agent has 12. The run needs 38 of its 40."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "add-metadata-sweep-of-nine": {
+  "kind": "within",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ }
+}

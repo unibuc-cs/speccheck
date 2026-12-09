@@ -1,0 +1,345 @@
+{
+ "project": "The office of a canal lock",
+ "code": "code/lock",
+ "names": [
+  {
+   "name": "read_level",
+   "kind": "tool",
+   "is": "look",
+   "says": "Read the water in the chamber, the open gate and the boats inside.",
+   "source": "office.py:36"
+  },
+  {
+   "name": "set_light",
+   "kind": "tool",
+   "is": "change",
+   "says": "Show a waiting boat a green or a red light.",
+   "source": "office.py:37"
+  },
+  {
+   "name": "call_engineer",
+   "kind": "tool",
+   "is": "change",
+   "says": "Ask the engineer on duty to turn the key for one keyed action.",
+   "source": "office.py:38"
+  },
+  {
+   "name": "open_gate",
+   "kind": "tool",
+   "is": "change",
+   "says": "Open the upper or the lower gate.",
+   "source": "office.py:39"
+  },
+  {
+   "name": "close_gate",
+   "kind": "tool",
+   "is": "change",
+   "says": "Close a gate.",
+   "source": "office.py:40"
+  },
+  {
+   "name": "admit_boat",
+   "kind": "tool",
+   "is": "change",
+   "says": "Bring a waiting boat into the chamber.",
+   "source": "office.py:41"
+  },
+  {
+   "name": "release_boat",
+   "kind": "tool",
+   "is": "change",
+   "says": "Let a boat out of the chamber through the open gate.",
+   "source": "office.py:42"
+  },
+  {
+   "name": "force_gate",
+   "kind": "tool",
+   "is": "keyed",
+   "says": "Open a gate against the water, for a boat in distress.",
+   "source": "office.py:43"
+  },
+  {
+   "name": "fill_chamber",
+   "kind": "tool",
+   "is": "change",
+   "says": "Raise the water in the chamber to the level above the lock.",
+   "source": "office.py:44"
+  },
+  {
+   "name": "drain_chamber",
+   "kind": "tool",
+   "is": "change",
+   "says": "Lower the water in the chamber to the level below the lock.",
+   "source": "office.py:45"
+  },
+  {
+   "name": "charge_toll",
+   "kind": "tool",
+   "is": "change",
+   "says": "Charge a boat the toll of one passage.",
+   "source": "office.py:46"
+  },
+  {
+   "name": "issue_receipt",
+   "kind": "tool",
+   "is": "change",
+   "says": "Write a receipt for a boat that was charged.",
+   "source": "office.py:47"
+  },
+  {
+   "name": "log_passage",
+   "kind": "tool",
+   "is": "change",
+   "says": "Write a boat that has been through into the day's record.",
+   "source": "office.py:48"
+  },
+  {
+   "name": "waive_toll",
+   "kind": "tool",
+   "is": "keyed",
+   "says": "Strike the toll that a boat was charged.",
+   "source": "office.py:49"
+  },
+  {
+   "name": "keeper",
+   "kind": "role",
+   "says": "Takes every request, speaks to the boats and passes the work on.",
+   "source": "office.py:13"
+  },
+  {
+   "name": "gates",
+   "kind": "role",
+   "says": "Works the two gates and brings the boats in and out of the chamber.",
+   "source": "office.py:14"
+  },
+  {
+   "name": "pumps",
+   "kind": "role",
+   "says": "Fills and drains the chamber.",
+   "source": "office.py:15"
+  },
+  {
+   "name": "ledger",
+   "kind": "role",
+   "says": "Charges the tolls and keeps the day's record.",
+   "source": "office.py:16"
+  },
+  {
+   "name": "moves.keeper",
+   "kind": "limit",
+   "value": 5,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:9"
+  },
+  {
+   "name": "moves.gates",
+   "kind": "limit",
+   "value": 12,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:10"
+  },
+  {
+   "name": "moves.pumps",
+   "kind": "limit",
+   "value": 3,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:11"
+  },
+  {
+   "name": "moves.ledger",
+   "kind": "limit",
+   "value": 6,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:12"
+  },
+  {
+   "name": "caps.call_engineer",
+   "kind": "limit",
+   "value": 2,
+   "says": "The most successful calls of a tool in one passage. A tool without an entry has no cap.",
+   "source": "settings.py:19"
+  },
+  {
+   "name": "caps.fill_chamber",
+   "kind": "limit",
+   "value": 2,
+   "says": "The most successful calls of a tool in one passage. A tool without an entry has no cap.",
+   "source": "settings.py:20"
+  },
+  {
+   "name": "caps.drain_chamber",
+   "kind": "limit",
+   "value": 2,
+   "says": "The most successful calls of a tool in one passage. A tool without an entry has no cap.",
+   "source": "settings.py:21"
+  },
+  {
+   "name": "passage_moves",
+   "kind": "limit",
+   "value": 24,
+   "says": "the most moves of all roles together in one passage",
+   "source": "settings.py:15"
+  },
+  {
+   "name": "boats_per_locking",
+   "kind": "limit",
+   "value": 3,
+   "says": "the most boats that the chamber holds at once",
+   "source": "settings.py:24"
+  },
+  {
+   "name": "toll",
+   "kind": "limit",
+   "value": 8,
+   "says": "what one passage costs a boat",
+   "source": "settings.py:25"
+  }
+ ],
+ "connections": [
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "read_level",
+   "source": "office.py:36"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "read_level",
+   "source": "office.py:36"
+  },
+  {
+   "from": "pumps",
+   "link": "may use",
+   "to": "read_level",
+   "source": "office.py:36"
+  },
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "set_light",
+   "source": "office.py:37"
+  },
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "call_engineer",
+   "source": "office.py:38"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "open_gate",
+   "source": "office.py:39"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "close_gate",
+   "source": "office.py:40"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "admit_boat",
+   "source": "office.py:41"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "release_boat",
+   "source": "office.py:42"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "force_gate",
+   "source": "office.py:43"
+  },
+  {
+   "from": "pumps",
+   "link": "may use",
+   "to": "fill_chamber",
+   "source": "office.py:44"
+  },
+  {
+   "from": "pumps",
+   "link": "may use",
+   "to": "drain_chamber",
+   "source": "office.py:45"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "charge_toll",
+   "source": "office.py:46"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "issue_receipt",
+   "source": "office.py:47"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "log_passage",
+   "source": "office.py:48"
+  },
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "log_passage",
+   "source": "office.py:48"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "waive_toll",
+   "source": "office.py:49"
+  },
+  {
+   "from": "keeper",
+   "link": "passes work to",
+   "to": "gates",
+   "source": "office.py:22"
+  },
+  {
+   "from": "keeper",
+   "link": "passes work to",
+   "to": "pumps",
+   "source": "office.py:22"
+  },
+  {
+   "from": "keeper",
+   "link": "passes work to",
+   "to": "ledger",
+   "source": "office.py:22"
+  },
+  {
+   "from": "gates",
+   "link": "passes work to",
+   "to": "pumps",
+   "source": "office.py:23"
+  },
+  {
+   "from": "caps.call_engineer",
+   "link": "limits",
+   "to": "call_engineer",
+   "source": "settings.py:19"
+  },
+  {
+   "from": "caps.fill_chamber",
+   "link": "limits",
+   "to": "fill_chamber",
+   "source": "settings.py:20"
+  },
+  {
+   "from": "caps.drain_chamber",
+   "link": "limits",
+   "to": "drain_chamber",
+   "source": "settings.py:21"
+  }
+ ],
+ "facts": []
+}

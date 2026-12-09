@@ -1,0 +1,139 @@
+{
+ "horn-before-a-gate-moves": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": []
+ },
+ "seal-inspection": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": []
+ },
+ "permit-stamp": {
+  "kind": "brings",
+  "code": [],
+  "conflicts": []
+ },
+ "pumps-open-the-gate": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "quick-drain/The pumps open the lower gate after they drained the chamber/The pumps open the lower gate",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool is open to the roles that it names, and to no other role."
+     }
+    ],
+    "names": [
+     "pumps",
+     "open_gate"
+    ],
+    "why": "`open_gate` is open to the gates and to no other role, so the call of the pumps is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "pumps-pass-to-ledger": {
+  "kind": "demand",
+  "code": [
+   {
+    "scenario": "early-toll/The ledger charges as soon as the chamber is filled/The pumps pass the work to the ledger",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "Work is passed along this table and no other way. A role that is not on the left passes nothing on"
+     }
+    ],
+    "names": [
+     "pumps",
+     "ledger"
+    ],
+    "why": "The pumps pass no work on: the table of passes has the keeper and the gates on its left, and the pass of the pumps is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "four-boats-in-one-locking": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "summer-locking/A locking takes the boats that wait/Up to 4 boats go up together",
+    "rests_on": [
+     {
+      "file": "chamber.py",
+      "quote": "Refused when the chamber already holds ``BOATS_PER_LOCKING`` boats."
+     }
+    ],
+    "names": [
+     "admit_boat",
+     "boats_per_locking",
+     "gates"
+    ],
+    "why": "The chamber holds 3 boats, so the fourth call of `admit_boat` is refused. The gates would also need 13 moves, and have 12."
+   }
+  ],
+  "conflicts": []
+ },
+ "three-boats-with-lights": {
+  "kind": "within",
+  "code": [],
+  "conflicts": []
+ },
+ "receipt-for-every-boat": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "receipts/Every boat of a locking gets a receipt/Charge, receipt and record for each boat, up to 3",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A role that has made all its moves, or a passage that has used up the moves of all roles together, gets no further move"
+     },
+     {
+      "file": "settings.py",
+      "quote": "They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left."
+     }
+    ],
+    "names": [
+     "ledger",
+     "moves.ledger",
+     "issue_receipt"
+    ],
+    "why": "With 3 boats the ledger needs 9 moves in the passage (charge, receipt and record for each), and has 6."
+   }
+  ],
+  "conflicts": []
+ },
+ "receipt-for-two-boats": {
+  "kind": "within",
+  "code": [],
+  "conflicts": []
+ },
+ "three-boats-in-distress": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "distress/A boat in distress is let out at once/The engineer is called for each boat in distress, up to 3",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool with a cap succeeds at most that often in one passage. A call beyond the cap is refused."
+     }
+    ],
+    "names": [
+     "call_engineer",
+     "caps.call_engineer",
+     "keeper"
+    ],
+    "why": "The engineer is called at most twice in a passage, so the third call of `call_engineer` is refused. The keeper would also need 6 moves, and has 5."
+   }
+  ],
+  "conflicts": []
+ },
+ "two-boats-in-distress": {
+  "kind": "within",
+  "code": [],
+  "conflicts": []
+ }
+}

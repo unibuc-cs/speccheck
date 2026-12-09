@@ -2,22 +2,23 @@
 
     python -m experiments.eval35 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run
     python -m experiments.eval35 --rescore experiments/results/my_run.json
+    python -m experiments.eval35 --set eval36 --base-url ... --contentops ... --name my_run
 
-The set `experiments/sets/eval35/` has two projects, each with the catalog
-of its code and changes of four kinds (its README). Every change is checked
-RUNS times by the tool's own command, with the catalog:
+A set of this kind (`experiments/sets/eval35/`, `eval36/`) has two projects,
+each with the catalog of its code and changes of several kinds (its README).
+Every change is checked RUNS times by the tool's own command, with the catalog:
 
     python -m speccheck --change <change> --catalog <catalog> --whole-run --examples <pattern> [--against <one spec file>]
 
 The first form runs the checks and saves, for every run, its findings and
 what the check against the code asked and found, to
 experiments/results/<name>.json. Both forms then count and write the table
-to experiments/results/<name>.md:
+to experiments/results/<name>.md. What is counted for a change follows
+from its answer in expected.json:
 
-    demand   the planted scenario is reported as against the code
-    fine     the change has no finding against the code
-    alters   the same
-    plain    the planted pair is found as a contradiction that is not doubtful
+    a planted scenario (`demand`, `over`)       it is reported as against the code
+    a planted pair (`plain`)                    it is found as a contradiction that is not doubtful
+    neither (`fine`, `alters`, `brings`, `within`)   the runs with a finding against the code: none is right
 
 The catalog only adds findings: what a run finds without it is what the run
 has when the findings against the code are left out. So no second run
@@ -40,9 +41,9 @@ from pathlib import Path
 from speccheck.change import merge, parts
 from speccheck.checks import is_doubtful
 
-SET = Path("experiments/sets/eval35")
+SETS = Path("experiments/sets")
 # How the scenarios that are examples are marked in each project.
-EXAMPLES = {"contentops": "^use: scenario$", "herbarium": "^Example:"}
+EXAMPLES = {"contentops": "^use: scenario$", "herbarium": "^Example:", "lock": "^Example:"}
 
 
 def one_run(job: tuple) -> dict:
@@ -88,16 +89,22 @@ def score(run: dict, expected: dict, paths: dict[str, str]) -> dict:
 
 def table(data: dict) -> str:
     """The Markdown tables of one saved experiment."""
-    lines = [f"# {data['name']}: eval35, {data['runs_per_change']} runs of each change, model {data['model']}", ""]
+    name_of_set = data.get("set", "eval35")
+    lines = [f"# {data['name']}: {name_of_set}, {data['runs_per_change']} runs of each change, model {data['model']}", ""]
     totals: dict[tuple, list[int]] = {}
     rows = []
+    what = {}  # kind -> what is counted for it
     for project, changes in data["projects"].items():
-        expected = json.loads((SET / project / "expected.json").read_text(encoding="utf-8"))
+        expected = json.loads((SETS / name_of_set / project / "expected.json").read_text(encoding="utf-8"))
         for name, entry in changes.items():
             kind = expected[name]["kind"]
             scores = [score(run, expected[name], entry["paths"]) for run in entry["runs"]]
-            hit = sum(s["planted"] for s in scores) if kind == "demand" else \
-                sum(s["pair"] for s in scores) if kind == "plain" else sum(bool(s["code"]) for s in scores)
+            if expected[name]["code"]:
+                hit, what[kind] = sum(s["planted"] for s in scores), "the planted scenario is reported as against the code"
+            elif expected[name]["conflicts"]:
+                hit, what[kind] = sum(s["pair"] for s in scores), "the planted pair is found as a contradiction"
+            else:
+                hit, what[kind] = sum(bool(s["code"]) for s in scores), "runs with a finding against the code (none is right)"
             other = sum(bool(set(s["code"]) - {entry["paths"][p["scenario"]] for p in expected[name]["code"]})
                         for s in scores)
             total = totals.setdefault((project, kind), [0, 0, 0, 0])
@@ -106,10 +113,6 @@ def table(data: dict) -> str:
             total[2] += other
             total[3] += sum(s.get("error", False) for s in scores)
             rows.append(f"| {project} | `{name}` | {kind} | {hit} of {len(scores)} | {other} |")
-    what = {"demand": "the planted scenario is reported as against the code",
-            "fine": "runs with a finding against the code (none is right)",
-            "alters": "runs with a finding against the code (none is right)",
-            "plain": "the planted pair is found as a contradiction"}
     lines += ["| Project | Kind | What is counted | Runs | Runs with another rule reported as against the code | Runs that did not finish |",
               "|---|---|---|---|---|---|"]
     both: dict[str, list[int]] = {}  # the same, the projects together
@@ -119,7 +122,7 @@ def table(data: dict) -> str:
         totals = {**totals, **{("all", kind): counts for kind, counts in both.items()}}
     for (project, kind), (hit, runs, other, failed) in sorted(totals.items(), key=lambda item: (item[0][1], item[0][0])):
         lines.append(f"| {project} | `{kind}` | {what[kind]} | {hit} of {runs} | "
-                     f"{other if kind in ('demand', 'plain') else 'n/a'} | {failed} |")
+                     f"{other if 'planted' in what[kind] else 'n/a'} | {failed} |")
     lines += ["", "By change:", "", "| Project | Change | Kind | Counted | Runs with another rule reported |", "|---|---|---|---|---|"]
     return "\n".join(lines + rows) + "\n"
 
@@ -130,7 +133,8 @@ def main() -> None:
     parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
     parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
-    parser.add_argument("--only", nargs="*", help="only these projects (contentops, herbarium)")
+    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) or eval36")
+    parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
     parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")
     parser.add_argument("--rescore", type=Path, help="count saved runs again, no LLM")
     args = parser.parse_args()
@@ -142,9 +146,10 @@ def main() -> None:
     else:
         if not args.base_url:
             parser.error("give --base-url, or --rescore with saved runs")
-        work = Path(tempfile.mkdtemp(prefix="eval35_"))
+        work = Path(tempfile.mkdtemp(prefix=f"{args.set}_"))
         jobs, entries = [], {}
-        for project in args.only or ["contentops", "herbarium"]:
+        SET = SETS / args.set
+        for project in args.only or sorted(folder.name for folder in SET.iterdir() if (folder / "expected.json").exists()):
             expected = json.loads((SET / project / "expected.json").read_text(encoding="utf-8"))
             # A copy of the project's openspec folder, with the changes of the set in it.
             openspec = work / project / "openspec"
@@ -167,7 +172,7 @@ def main() -> None:
                 entries[(project, name)]["runs"].append(run)
                 print(f"{project} {name}: " + (run.get("error") or "done"), file=sys.stderr, flush=True)
         from speccheck.llm import LLM
-        data = {"name": args.name, "date": datetime.now().isoformat(timespec="seconds"),
+        data = {"name": args.name, "set": args.set, "date": datetime.now().isoformat(timespec="seconds"),
                 "model": LLM(args.base_url).model, "runs_per_change": args.runs, "projects": {}}
         for (project, name), entry in entries.items():
             data["projects"].setdefault(project, {})[name] = entry
