@@ -1461,19 +1461,145 @@ agent has four tools, and `publish_page` is not one of them. And the change
 says of itself that "it changes no agent definition".
 
 To see this, the tool has to know something about the code. It does not
-read the code. It reads a **catalog**: one JSON file for the project, with
-three lists.
+read the code when it checks a change. It reads a **catalog**: one JSON
+file for the project, made from the code beforehand. So the code reaches a
+finding in two parts, and this is the whole path:
 
-| List | Example | Who writes it |
-|---|---|---|
-| names: the tools, agents, skills and settings that the code declares | `seo`, an agent; `publish_page`, a tool that writes | a script of the project, from the code |
-| connections | `seo` has the tool `set_page_metadata` | the same script |
-| facts: what a comment of the code says about how the system behaves | "only an agent whose definition lists `route_to_agent` may delegate" (`harness/runtime.py:191`) | the model: `python -m speccheck.catalog`. A fact carries the words of its comment, and is kept only if they are in the file |
+```mermaid
+flowchart TD
+    CODE["the code of the project"] -- "a script of the project<br/>(no model)" --> ND["names and connections:<br/>seo is an agent,<br/>seo has the tool set_page_metadata"]
+    CODE -- "the model reads the comments,<br/>one file at a time" --> F["facts: one sentence for a comment,<br/>with its words and its place"]
+    ND --> CAT["catalog.json"]
+    F --> CAT
+    CAT -- "our code takes the lines<br/>about the names of one rule" --> Q["the model is asked: what has to<br/>happen for this rule, and what<br/>does the code say of it?"]
+    RULE["one rule of the change,<br/>as a formula (part 2)"] --> Q
+    Q -- "8 answers; what most of them<br/>agree on is a formula" --> Z["Z3: does the rule apply?<br/>can it be obeyed?"]
+    RULE --> Z
+    Z -- "it applies and<br/>cannot be obeyed" --> FIND["finding: against the code"]
+```
 
-Nobody writes a fact by hand. The file is the team's to keep: the same
-command is called again after the code has changed, and it keeps what is
-there. The numbers are from two commits of the real project, six days
-apart.
+**First, the code becomes a catalog.** This is done once for a project,
+and again when its code has changed.
+
+1. **A script of the project reads what the code declares. No model.** In
+   the application of TestingTheAgents an agent is a YAML file. Three of
+   the lines of `agents/seo.yaml`:
+
+   ```yaml
+   name: seo
+   description: Reviews and improves page SEO metadata (title, description, keywords).
+   tools: [get_page, get_seo_report, set_page_metadata, check_permission]
+   ```
+
+   The script (`experiments/agents/catalog.py`) writes a *name* for the
+   agent and a *connection* for each of its tools:
+
+   ```json
+   {"name": "seo", "kind": "agent", "says": "Reviews and improves page SEO metadata (title, description, keywords).", "source": "agents/seo.yaml:1"}
+   {"from": "seo", "link": "has tool", "to": "set_page_metadata", "source": "agents/seo.yaml:9"}
+   ```
+
+   A tool, a skill and a setting with its value (`runtime.max_tool_calls`,
+   12) are names as well. The script belongs to the project, because only
+   the project knows where it declares its agents and tools. Another
+   project needs a script of its own; the two small test projects have one
+   each (`export_catalog.py`).
+
+2. **The model reads the comments and writes the facts**
+   (`python -m speccheck.catalog`). This is the only place where a model
+   sees the code. It gets one file at a time, copies each statement of a
+   comment, and writes one sentence for a statement that says how the
+   system behaves. From this comment of `harness/runtime.py`:
+
+   ```python
+   # The dispatcher's gates hold for a delegation as for any tool call: the configuration can switch it off,
+   # and only an agent whose definition lists ``route_to_agent`` may delegate.
+   ```
+
+   it wrote this *fact*:
+
+   ```json
+   {"id": "F171",
+    "text": "The dispatcher's gates apply to a delegation just as they do to any tool call: the configuration can switch off delegation, and only an agent whose definition lists route_to_agent may delegate.",
+    "about": ["route_to_agent", "tools.disabled"],
+    "quote": "The dispatcher's gates hold for a delegation as for any tool call: [...]",
+    "source": "harness/runtime.py:191",
+    "status": "proposed"}
+   ```
+
+   Our code keeps a fact only if its quoted words are in the file. Nobody
+   writes a fact by hand.
+
+For this application the catalog holds 69 names, 76 connections and 593
+facts (`experiments/sets/eval35/contentops/catalog.json`).
+
+**Then a change is checked with the catalog** (`--catalog
+catalog.json`). The rules of the change are first translated into formulas
+as in part 2; the catalog plays no part in that. Then each rule of the
+change goes through four steps (`speccheck/code_check.py`). In them the
+model never sees the code, only lines of the catalog.
+
+1. **What does the change alter?** The model gets the names of the catalog
+   and what the change says of itself, in its proposal and in the purpose
+   of its spec files. It lists the names that the change says it alters,
+   with the words that say so. Here: none. What a change alters is not
+   held against it: a change that gives the seo agent the tool may demand
+   that the agent uses it.
+2. **What is the rule about?** The model gets the names of the catalog and
+   the rule, and picks the names that the rule is about: `seo`,
+   `set_page_metadata` and `publish_page` among them.
+3. **What does the code say of them?** Our code takes everything that the
+   catalog has about those names and puts it into the question as text.
+   Some of its lines:
+
+   ```
+   Connections:
+   - seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)
+   - has tool publish_page: only publishing
+
+   Facts from the comments of the code:
+   - F379 (services/workflow.py:66): The publish_page tool checks only that the page exists; [...]
+   ```
+
+   The model says what has to happen so that the rule is obeyed, thing by
+   thing, and of each thing what the code says of it: it allows it, they
+   have no means for it, it refuses it, a limit is too low, it does not
+   check it, the change brings it, or it is not said. For a thing that
+   cannot happen it writes a formula as well, in the symbols of the rule.
+   Here, in 7 answers of 8:
+
+   ```
+   who:      seo
+   does:     call publish_page for the same page after set_page_metadata succeeded
+   code:     no means for it
+   rests_on: seo, publish_page
+   because:  seo has tool: get_page, get_seo_report, set_page_metadata, check_permission
+             (these and no others), so it does not have publish_page.
+   formula:  (not (and set_page_metadata_succeeded [...] publish_page_succeeded publish_page_caller_is_seo [...]))
+   ```
+
+4. **Z3 decides.** The formula is kept if most of the 8 answers agree on
+   it. With it Z3 is asked two questions about the rule: is there a
+   situation in which it applies, and one in which it is obeyed? Here the
+   rule applies, and it cannot be obeyed. That is the finding, and it
+   names the lines of the catalog that it rests on:
+
+> **2. Against the code: R466 requires an action the agent cannot perform**
+>
+> *Proven, if the catalog of the code is right:* Requirement R466 demands
+> what the code of the project, as it is, does not allow [...] seo has
+> tool: get_page, get_seo_report, set_page_metadata, check_permission
+> (these and no others), so it does not have publish_page. [seo,
+> publish_page]
+
+What each step gave is in `code_rules.json` of the report folder: the
+names that the change alters, and for every rule of the change its names,
+the facts with their formulas, and the verdict.
+
+**The catalog is the team's file to keep.** The command that writes the
+facts is called again after the code has changed, and it keeps what is
+there. The
+numbers are from two commits of the real project, six days apart.
 
 1. **A file that did not change is not read again.** Three of the 58 files
    had changed, and the model read those three.
@@ -1487,38 +1613,8 @@ apart.
 4. **The check does not use a struck fact.** It stays in the file, so that
    it is not proposed again.
 
-With `--catalog FILE`, each rule of a change is held against the catalog:
-
-1. **The model reads what the change says of itself**, in its proposal and
-   in the purpose of its spec files, and lists the names that the change
-   says it alters, with the words that say so. Here: none. What a change
-   alters is not held against it: a change that gives the seo agent the
-   tool may demand that the agent uses it.
-2. **The model names what the rule is about**: `seo`, `set_page_metadata`,
-   `publish_page`.
-3. **Our code shows the model what the catalog says of these names**, in
-   full: "seo has tool: get_page, get_seo_report, set_page_metadata,
-   check_permission (these and no others)". **The model says what has to
-   happen** so that the rule is obeyed, and of each thing what the code
-   says of it: it allows it, they have no means for it, it refuses it, a
-   limit is too low, it does not check it, the change brings it, or it is
-   not said. Here: "seo cannot call publish_page for the same page after
-   set_page_metadata succeeded (no means for it)".
-4. **Z3 decides.** A thing that cannot happen becomes a formula, if most
-   of 8 answers agree on it. With it Z3 is asked two questions: is there a
-   situation in which the rule applies, and one in which it is obeyed?
-   Here the rule applies, and it cannot be obeyed.
-
-> **2. Against the code: R466 requires an action the agent cannot perform**
->
-> *Proven, if the catalog of the code is right:* Requirement R466 demands
-> what the code of the project, as it is, does not allow [...] seo has
-> tool: get_page, get_seo_report, set_page_metadata, check_permission
-> (these and no others), so it does not have publish_page. [seo,
-> publish_page]
-
-Two more things happen in steps 3 and 4. Each repairs something that the
-check got wrong.
+Two more things happen in steps 3 and 4 of the check. Each repairs
+something that the check got wrong.
 
 **A name that is new with the change.** Another change says, in passing:
 "The tool `archive_page`, a write tool of the publishing agent, and the

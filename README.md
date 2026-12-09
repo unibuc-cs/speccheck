@@ -84,7 +84,9 @@ Where the project stands:
   steps go over a budget), and a change that the code allows, or that
   brings what it needs, has such a finding in 1 of 80 runs. On the four
   changes of TestingTheAgents it reports nothing. This was measured with
-  one model only, Qwen4.
+  one model, Qwen4. On an earlier set of such changes, with the check as
+  it was then, the main model Qwen3.8 comes close to it (33 of 60 demands
+  reported where Qwen4 has 36) and needs three times as long.
 - Every other number is from one local model, Qwen3.8, and the prompts
   were written with it. Three other local models that do every step, with
   nothing changed for them, find 29, 90 and 118 of 162 planted conflicts
@@ -310,7 +312,9 @@ Three things hold for every finding:
 
 A conflict can also hold for one value of a number only. Its *Proven* lines
 then say so: "This is the largest value they allow, 30; with other values
-the requirements may be obeyed."
+the requirements may be obeyed." A finding against the code that counts
+steps says the same: "This is with the largest value that its condition
+allows, 14; with other values it may be obeyed."
 
 What the tool does not find, each with an example and its size, is section 9
 of [experiments.md](experiments.md).
@@ -358,10 +362,10 @@ what to look for in each of its files.
 | `speccheck/code_check.py` | for `--change --catalog`: holds each rule of a change against the catalog. The model says what the change alters, what a rule is about and what the code says of each thing the rule needs; Z3 says whether the rule applies and can be obeyed. What a change brings with it is not held against it, and what a rule counts against a limit is compared by our code |
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch`, `experiments/slurm/serve_third.sbatch`, `experiments/slurm/serve_fourth.sbatch` | start the vLLM servers on the cluster: the main model, the second model, the third model of one experiment, and the fourth (`Qwen/Qwen4-35B-A3B-FP8`), which needs the environment that `experiments/slurm/setup_qwen4.sh` makes |
-| `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third), started directly on a machine with free GPUs, without the queue |
+| `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third or the fourth), started directly on a machine with free GPUs, without the queue |
 | `specs/` | the three small specs the prompts were developed on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
 | `tests/` | 184 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`, run and counted by `experiments/eval35.py`, and `experiments/eval35_facts.py` counts which comments a drafted catalog holds). `eval36` asks the same of changes that bring a new tool, agent or setting, and of scenarios whose steps go over a budget or just fit (`experiments/sets/eval36/README.md`; run by `experiments/eval35.py --set eval36`). `real1` to `real5` are not written by it (`experiments/real/`) |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`, run and counted by `experiments/eval35.py`, and `experiments/eval35_facts.py` counts which comments a drafted catalog holds). `eval36` asks the same of changes that bring a new tool, agent or setting, and of scenarios whose steps go over a budget or just fit (`experiments/sets/eval36/README.md`; written by `experiments/make_eval36.py`, run by `experiments/eval35.py --set eval36`). `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 1.3 GB) are on no branch, so a clone does not fetch them: `bash experiments/large_files.sh load` does |
 | `experiments/large_files.sh` | fetches the files that are too large for the history, or saves new ones: the raw runs, and the zip files of `docs/management/`. They are on GitHub on a ref of their own, `refs/data/large-files` |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
