@@ -192,6 +192,13 @@ Each document has one job, and a fact is told in one of them:
       that is the case for at least 1 rule in 10 of those that fail; then
       with a new set first, `eval37/`.
 
+      **Measured (T82), and not built.** Of 91 rules of the real changes
+      whose answers do not agree, 14 differ in a symbol with a name of the
+      catalog in it, and read one by one none of them is one thing under
+      two names (experiments.md 8.8). The count by the symbols alone is
+      over the bar and the reading is under it; the reading was taken,
+      and the user can overrule it.
+
    Not in this plan, and why:
 
    - *The fourth reason of the real project*, the hand-over that a clause

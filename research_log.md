@@ -8536,6 +8536,108 @@ found in 3 to 5 runs of 5, not in all.
 
 ---
 
+## T82 — Before step 66: would the names of the catalog help the translation? Measured on the saved check of the real project: no (2026-12-09)
+
+**Why.** The second use that was planned for the catalog is the names
+(plan.md, section 2): the model is given the tools, agents and settings
+that exist, so that one thing has one name when the rules are translated.
+What speaks for it: in the 24 parts of one check the hand-over from
+publishing to translation has 14 different names (experiments.md 8.5). The
+plan says to measure before anything is built, and sets the bar: the step
+is built only if, of the rules that get no agreed translation, at least 1
+in 10 fails because the translations differ in the name of a thing that
+the catalog has.
+
+**On what.** The newest check of the four changes of TestingTheAgents, as
+it is saved in `experiments/TestingAgents/` (T75): 95 formal models, one
+for each part, 23 or 24 for a change. No model was asked anything. A part
+is translated and checked on its own, so only the names inside one part
+matter: that a thing is called `publishing_delegation_count` in one part
+and `delegation_to_publishing_count` in another changes nothing.
+
+**The rules of the changes.** A rule of a change is translated once in
+every part: 1,141 translations of 48 rules. 983 are accepted, 67 are
+marked as having two readings, and 91 are rejected: the 8 answers fall
+into groups, and no group is large enough.
+
+For a rejected rule the saved model keeps its two largest groups. In the 91:
+
+| What the two largest groups differ in | Rules |
+|---|---|
+| the same symbols, another formula | 20 |
+| other symbols, none with a name of the catalog in it | 46 |
+| other symbols, one of them with a name of the catalog in it (a tool, an agent, a setting or a skill) | 14 |
+| only one group was kept | 11 |
+
+So by the symbols alone it is 14 of 91, which is over the bar. The 14 were
+looked at one by one, and none of them is one thing under two names:
+
+- In 10, one group has every symbol of the other and more: it writes
+  down more of the sentence. "THEN three separate delegations to
+  publishing are made, each with a `publish_page` call, and each republish
+  is audited" (the batch change, R470, rejected in 7 parts of 24) is
+  `separate_delegations_made` and `each_republish_audited` in one group,
+  and the same with `(= publishing_delegation_count 3)`, or with `(=
+  publish_page_audited_count 3)`, in the other. The list of symbols of the
+  part holds a flag and a count for one fact, and an answer uses one or
+  both.
+- In 2, the groups take two different facts about one tool. "No asset is
+  replaced, no page is republished" is `(not replace_asset_called)` in one
+  group and `(not replace_asset_succeeded)` in the other (the licence
+  change, part 11, R467); a takedown that must not happen is `(not
+  unpublish_page_succeeded)` and `unpublish_page_refused_for_linked_page`
+  (the retirement change, part 10, R471). Both groups use the tool's name.
+- In 1, the groups are about two different things: the tool
+  `unpublish_page` in one, the function `may_take_down`, which the change
+  adds, in the other (the retirement change, part 19, R472).
+- In 1, the symbol is `page_assets`, which only holds the word `assets`.
+
+This is what the build of the tool leads one to expect: the first step of
+a part writes the list of symbols, and every translation of the part has
+to use that list. Inside a part a thing has two names only if the list
+holds it twice.
+
+**The contradictions that are missed.** Two real contradictions of the
+takedown change are found in some parts and not in others. Each part was
+checked again by the solver on its saved model, which gives the saved
+counts.
+
+- The two contracts of one function (R477 against R479) are found in 19
+  parts of 24, in one of them together with a third rule. In the 5 others
+  R477 is rejected, and none of the 5 is among the 14 above: the function
+  `bulk_size_ok` is added by the change, and no catalog has it.
+- The 60 pages that do not fit the budget (R467, R468, R470) are found in
+  11 parts. Of the 13 others, R467, a scenario with four demands in its
+  THEN, is rejected in 6, again none of them among the 14. In 3 (parts 10,
+  11, 22) the rule "the run stays within `runtime.max_run_tool_calls`" is
+  written as one flag, `run_within_max_run_tool_calls`, and the comparison
+  with the limit is gone. In 1 (part 15) R467 compares a count with
+  itself, and in 1 (part 8) the range "from 1 to 60" is missing from its
+  condition (experiments.md 9.15). In 2 (parts 5 and 13) all three rules
+  are written with the same symbols for the counts and for the limit, and
+  the contradiction is still not found; why, was not followed up here.
+
+In no part that misses one of the two is the cause a thing with two names.
+
+**Result.** By the symbols alone 14 of 91 rejected rules differ in a
+symbol that carries a name of the catalog, which is over the bar of 1 in
+10. Read one by one, none of the 14 is what step 66 would repair: 0 of 91,
+or 2 if "called" against "succeeded" is counted as a name. **Step 66 is
+not built.** That is our reading of the bar, "differ in the name of a
+thing", and not the count by the symbols; it is said to the user as such.
+
+What the 91 show instead: a long THEN with several demands is written
+down in part by one answer and in full by another (10 of the 14), and a
+fact that the list of symbols holds twice, as a flag and as a count,
+splits the answers. Not measured, because it needs the model: whether the
+list of a part would hold fewer such doubles if the first step were given
+the names of the catalog.
+
+The counting was done by a script on the saved models, which is not kept;
+the reading of the 14 is ours.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

@@ -1171,6 +1171,38 @@ cannot be built, for four reasons.
 
 ---
 
+### 53. Would the names of the code help the translation? Counted first: no
+
+- **The idea.** The catalog knows what exists: 32 tools, 11 agents, 13
+  settings. If the model were given these names when it translates the
+  rules, one thing would have one name. On the real project the hand-over
+  from publishing to translation has 14 different names in the 24
+  documents of one check.
+- **What was counted, before building anything.** In the saved check of
+  the four real changes, 91 translations of a rule were rejected because
+  the model's 8 answers did not agree. For each, the two largest groups of
+  answers were compared.
+- **What came out.** In 14 of the 91 the groups differ in a symbol that
+  has a name of the code in it. None of the 14 is one thing under two
+  names. In 10, one group simply writes down more of the sentence: "three
+  separate delegations to publishing are made, each with a `publish_page`
+  call, and each republish is audited" becomes two flags in one group, and
+  the two flags with "the number of delegations is 3" in the other. In 2,
+  the groups take two different facts about one tool: "no asset is
+  replaced" as "`replace_asset` was not called" or as "`replace_asset` did
+  not succeed".
+- **Why the 14 names do no harm.** A document is translated on its own,
+  and its first step writes the list of names that every translation of
+  that document has to use. The 14 names are in different documents,
+  which are never compared with each other.
+- **What it means.** The step was not built. What splits the answers is
+  the length of a THEN line with several demands, and a fact that the list
+  holds twice, as a flag and as a count. Still open: whether the list
+  would hold fewer such doubles if its writer saw the names of the code;
+  that needs the model.
+
+---
+
 ## I. Not solved
 
 What the tool still does not do is one list: section 9 of
