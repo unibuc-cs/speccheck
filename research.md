@@ -144,7 +144,7 @@ them into `experiments/results/`.
 | E49 | `eval35/`, held-out: one rule of a change against the code, with the catalog that the model wrote (`--catalog`); the frozen code, with Qwen4 | 160 runs | the planted scenario is reported as against the code in 36 of 60 runs (7 of the herbarium's 20), where the rule asked for 20 (and 5); a change that the code allows has such a finding in 3 of 55 runs, the limit of the rule; a change that says what it alters in 5 of 30 (limit 6), all of one change; the planted pairs of two scenarios found in 15 of 15. By the reason: 17 of 20 where somebody has not the tool or may not delegate, 16 of 20 where a tool refuses, 3 of 15 where steps add up to more than a budget, 0 of 5 where the code holds a mark that the catalog does not show |
 | E50 | `eval36/`, held-out: what a change brings with it is not held against it, and our code compares what a rule counts with the limit (steps 63 and 64); the code before and the frozen code, with Qwen4 | 2 x 145 runs | a change that brings a new tool, agent or setting has a finding against the code in 26 of 45 runs before and in 0 after, where the rule allowed 5; a scenario whose steps go over a budget is reported in 7 of 35 before and 24 after, where the rule asked for 18; a demand of a thing that the code has in 23 of 30 before and 25 after (the rule: at least 15, and at most 3 fewer); a scenario whose numbers fit has a finding in 4 of 35 before and 1 after (the limit: 4). No run failed to finish. By what is counted: the moves of a role and the cap of a tool 10 of 10, the steps of one agent in a turn 7 of 10, a sum over two agents against the budget of a request 1 of 5 |
 
-The trials (T1 to T83; there is no T34) were run between these experiments,
+The trials (T1 to T84; there is no T34) were run between these experiments,
 on data that had been seen. experiments.md names the trials behind each
 idea, and research_log.md has them in order, with the bugs that changed
 results before they were fixed (L1 to L10).
@@ -174,7 +174,11 @@ E3).
    to E50) was measured with that fourth model, on two sets. On the first
    of the two, Qwen3.8 has close sums on different changes (T81: 33 of 60
    planted demands where 36, and 9 of 32 changes differ by two runs of
-   five or more).
+   five or more). On the second it reports 33 of 65 where Qwen4 has 49
+   (T84): it counts steps against a budget as well, and it takes a
+   sentence about what somebody does from now on as the change altering
+   that somebody, so most demands of a thing that somebody has not are
+   set aside.
 2. **We wrote the specs that have a known answer, and planted the
    defects.** Twelve sets with 70 base specs (321 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs

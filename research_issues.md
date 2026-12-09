@@ -1328,9 +1328,27 @@ cannot be built, for four reasons.
 - **What it means.** A sum over a test set can hide that two models are
   right on different cases. Which model to use cannot be read off one
   number; the cases have to be looked at.
-- **Still open.** The older model needs about three times as long. And
-  the two repairs of entries 54 and 55 were built with the newer model
-  only.
+- **The second set** (T84). The two repairs of entries 54 and 55 were
+  built with the newer model, so their test set was run with the older
+  one as well. The counting works with it: a scenario whose steps go over
+  a budget is reported in 23 of 35 runs, where the newer model has 24.
+  But a demand of a thing that somebody does not have is reported in 10
+  of 30 runs, where the newer model has 25.
+- **Example.** A change says "With this change the pumps open the lower
+  gate themselves as soon as the chamber is drained", and then "no tool is
+  opened to another role". In the code only the gates may call
+  `open_gate`. The older model lists the pumps as altered by the change
+  in 5 runs of 5, so the rule is never held against the code. It did this
+  in all 20 runs in which it missed a planted demand.
+- **What it means, with both sets.** No model is the better one for
+  everything: the older one finds more contradictions in the specs (147
+  of 162 where 118), the newer one more of what the code does not allow
+  (49 of 65 where 33). The habit that cost nothing in the sum of the
+  first set costs half of the demands on the second.
+- **Still open.** Which model to use, or both: the user's choice. The
+  older model needs two to three times as long. Nothing was changed for
+  it; whether another wording of the first question takes the habit away
+  was not tried.
 
 ---
 

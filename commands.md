@@ -122,10 +122,11 @@ not have). Where a rule counts something against a limit of the code, the
 finding says with which number: "This is with the largest value that its
 condition allows, 20; with other values it may be obeyed." Without
 `--catalog` nothing changes. This check was
-built and measured with the fourth model (section 7, port 18203). On an
-earlier set, with the check as it was then, the main model came close to
-it and needed three times as long (experiments.md 8.12). GUIDE.md 5.3
-follows one line of the code to a finding.
+built and measured with the fourth model (section 7, port 18203): use
+that model for it. The main model counts steps against a budget as well,
+and reports fewer of the demands of a thing that somebody does not have
+(10 of 30 runs where 25; experiments.md 8.12, 8.13 and 9.30). GUIDE.md
+5.3 follows one line of the code to a finding.
 
 ## 6. What comes out
 

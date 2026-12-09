@@ -1670,8 +1670,8 @@ Two things to keep in mind when you read such a finding:
   an answer of its own for each of the two, it uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
-right is in experiments.md, rows 8.7 to 8.11, and what it does not see in
-rows 9.26 to 9.29: a count that is a sum over two agents, for one.
+right is in experiments.md, rows 8.7 to 8.13, and what it does not see in
+rows 9.26 to 9.30: a count that is a sum over two agents, for one.
 
 ---
 

@@ -181,9 +181,22 @@ Each document has one job, and a fact is told in one of them:
       has, and none of Qwen4's 5 on the change that names its tool in
       passing. It needs about three times as long (3 hours 40 minutes for
       the 160 runs where 1 hour 11). Its draft of a catalog holds all the
-      comments that the set needs. Not known from this: whether steps 63
-      and 64, built with Qwen4, hold with Qwen3.8; `eval36/` is run with
-      it for that (T84).
+      comments that the set needs.
+
+      On `eval36/` with the code of steps 63 and 64 (T84) the counting
+      holds with Qwen3.8: a scenario over a budget is reported in 23 of 35
+      runs where Qwen4 has 24. A demand of a thing that somebody has not
+      is reported in 10 of 30 runs where Qwen4 has 25: Qwen3.8 reads "with
+      this change the pumps open the lower gate themselves" as the change
+      altering the pumps, and what a change alters is not held against it.
+      So no model is the better one for everything (the specs: 147 of 162
+      against 118; the check against the code on `eval36/`: 33 of 65
+      against 49). Three ways, for the user to choose: (a) each check with
+      the model that it was built with, today as two calls of the tool,
+      one without `--catalog` on Qwen3.8 and one with it on Qwen4; (b)
+      Qwen3.8 for everything, with a step that takes that habit away (a
+      new set, `eval37/`, and one try); (c) Qwen4 for everything, with the
+      weaker checks of the specs.
 
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time

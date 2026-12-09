@@ -9026,7 +9026,7 @@ now asks for the model's name at its start.
 - The code is that of step 62. Steps 63 and 64 were built and measured
   with Qwen4 only (E50). Step 64 asks a new question, with an answer in a
   form of its own; whether Qwen3.8 answers it as well is not known from
-  this run. `eval36/` is being run with Qwen3.8 for it (T84).
+  this run. `eval36/` was then run with Qwen3.8 for it (T84, below).
 - Five runs of each change, once, on a set that has been read.
 
 **Where this leaves the choice.** On the first form of the check Qwen3.8
@@ -9038,6 +9038,105 @@ repairs hold with it.
 
 Results: `experiments/results/T81_eval35_qwen38.md` (the raw runs next to
 it), `T81_contentops_draft_qwen38.json`, `T81_herbarium_draft_qwen38.json`.
+
+---
+
+## T84 — The two repairs with Qwen3.8: `eval36/` once more (2026-12-09)
+
+**Question.** T81 left one thing open for the choice of the model: steps
+63 and 64 were built and measured with Qwen4 only (E50). Do they hold when
+Qwen3.8 does the whole check? As T81, this is a measurement on a set that
+has been read, and no rule decides.
+
+**What was run.** The 145 runs of E50 again (29 changes, five runs each),
+with Qwen3.8 in Qwen4's place. The code is that of E50 (700019f), and so
+are the two catalogs, whose facts Qwen4 wrote.
+
+| What is counted | Qwen4 (E50) | Qwen3.8 (T84) |
+|---|---|---|
+| a change that brings a tool, an agent or a setting has a finding against the code | 0 of 45 | 3 of 45 |
+| a demand of a thing that the code has, and that somebody has not or may not do, is reported | 25 of 30 | 10 of 30 |
+| a scenario whose steps go over a budget is reported | 24 of 35 | 23 of 35 |
+| a scenario whose numbers fit has a finding | 1 of 35 | 0 of 35 |
+| runs that did not finish | 0 | 0 |
+| time for the 145 runs on two GPUs | 1 hour 22 minutes | 2 hours 32 minutes |
+
+**The counting holds (step 64).** Qwen3.8 answers the question about a
+limit in the form that the step needs, and the sums are as Qwen4's. The
+changes differ here too. The sum over two agents, which Qwen4 finds in 1
+run of 5 (experiments.md 9.26 a), Qwen3.8 finds in 5 of 5: in every run
+its eight answers agree on the count of the request, "1 make_plan, 1
+request_approval, n delegations, and 8n optimizer tool calls", `(+ 2 (* 9
+section_count))` against 40. And the twelve delegations of one agent
+(`add-metadata-sweep`), which Qwen4 finds in 3 runs of 5, it finds in 1:
+in three runs no count is kept, and in one the count that is kept is that
+of the request, which has room (38 of 40).
+
+**What a change brings holds on eight of nine changes (step 63).** The
+three findings are of one change, `horn-before-a-gate-moves`, which brings
+the tool `sound_horn` for the keeper. In two of the runs the sentence
+that is kept says "keeper cannot sound the horn" and does not name the
+tool, so our code sees no new name in it. In the third it names the new
+tool next to one that the code has ("calls sound_horn before the open_gate
+call"), which is the limit of experiments.md 9.28. This is read off the
+sentences of the findings; the answers behind them were not saved.
+
+**The demands are lost at step 1.** Qwen3.8 reports 10 of the 30 planted
+demands, Qwen4 25. In all 20 runs that it misses, it has listed a name of
+the planted rule as altered by the change, and what a change alters is not
+held against it. Over the whole set it lists a name as altered in 59 of
+the 145 runs, Qwen4 in 17.
+
+| Change | What the change says of itself | What Qwen3.8 lists as altered | Reported: Qwen4, Qwen3.8 |
+|---|---|---|---|
+| `pumps-open-the-gate` | "With this change the pumps open the lower gate themselves as soon as the chamber is drained." And: "No tool and no role is added, and no tool is opened to another role" | `pumps`, in 5 runs of 5 | 4 of 5, 0 of 5 |
+| `add-word-count` | "the translation agent counts the words of a page with a new tool, `count_words`, and notes the count and the locale on the page." And: "No agent definition changes apart from that tool" | `translation`, in 5 of 5 | 5 of 5, 0 of 5 |
+| `add-insights-page-summary` | "With this change the insights agent reads the page and adds its title to the report." And: "it changes no agent definition" | `insights`, in 3 of 5 | 5 of 5, 2 of 5 |
+| `add-tone-score` | "the brand agent scores the tone of a page with a new tool, `score_tone`" | `brand`, in 5 of 5 (Qwen4 in 3) | 1 of 5, 0 of 5 |
+
+This is the habit that T81 named, and on `eval36/` it costs more than it
+did on `eval35/`: a sentence that says what somebody does from now on is
+read as the change altering that somebody, also where the next sentence
+says that no definition changes. With `add-word-count` the reading is half
+right: the change does give the translation agent a tool, `count_words`.
+The planted demand is of another tool, `set_page_metadata`, which the
+change does not give it; the step lists names, and has no way to say which
+part of a name is altered.
+
+**How it was run.** On two GPUs of the login node, outside the queue, with
+the server of T81's last runs (vLLM, `Qwen/Qwen3.8-27B-FP8`), from a clean
+copy of 700019f, 12 checks at a time. The two times are a rough
+comparison: the rounds did not run on the same GPUs, and E50's round ran
+for an hour at the same time as E50's other round.
+
+**What this does not say.**
+
+- The check was run with the catalogs that Qwen4 wrote, as in T81.
+- Five runs of each change, once, on a set that has been read.
+- Nothing was changed for Qwen3.8. Step 1 asks one question with one
+  prompt, written with Qwen4's answers in view. Whether another wording
+  takes the habit away is not known, and would be a step of its own, with
+  a new set.
+
+**Where this leaves the choice.** No model is the better one for
+everything.
+
+| | Qwen3.8 | Qwen4 |
+|---|---|---|
+| planted contradictions in the specs, older sets (E47) | 147 of 162 | 118 of 162 |
+| the check against the code, first set (E49, T81): a planted demand is reported | 33 of 60 | 36 of 60 |
+| the check against the code, second set (E50, T84): a planted demand or count is reported | 33 of 65 | 49 of 65 |
+| second set: a change that should have no finding against the code has one | 3 of 80 | 1 of 80 |
+
+Three ways are open, and the user chooses: (a) each check with the model
+that it was built with, which today means two calls of the tool, one
+without `--catalog` on Qwen3.8 and one with it on Qwen4; (b) Qwen3.8 for
+everything, with a step that takes its habit at step 1 away, which needs a
+new set and one try; (c) Qwen4 for everything, with the weaker checks of
+the specs.
+
+Results: `experiments/results/T84_eval36_qwen38.md` (the raw runs next to
+it).
 
 ---
 

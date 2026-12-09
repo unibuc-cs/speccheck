@@ -83,10 +83,12 @@ Where the project stands:
   somebody has not the tool or may not hand work over, 24 of 35 where
   steps go over a budget), and a change that the code allows, or that
   brings what it needs, has such a finding in 1 of 80 runs. On the four
-  changes of TestingTheAgents it reports nothing. This was measured with
-  one model, Qwen4. On an earlier set of such changes, with the check as
-  it was then, the main model Qwen3.8 comes close to it (33 of 60 demands
-  reported where Qwen4 has 36) and needs three times as long.
+  changes of TestingTheAgents it reports nothing. These numbers are of
+  Qwen4, which this check was built with. The main model Qwen3.8 reports
+  33 of the 65 (10 of 30 and 23 of 35), with a finding in 3 of the 80
+  runs that should have none, and needs about twice as long: it takes
+  "with this change the pumps open the gate themselves" as the change
+  altering the pumps, and what a change alters is not held against it.
 - Every other number is from one local model, Qwen3.8, and the prompts
   were written with it. Three other local models that do every step, with
   nothing changed for them, find 29, 90 and 118 of 162 planted conflicts
