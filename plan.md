@@ -175,6 +175,16 @@ Each document has one job, and a fact is told in one of them:
       against the code with Qwen3.8, and the facts of a catalog written by
       Qwen3.8. The result is put to the user, who chooses the model.
 
+      **Measured (T81); the choice is the user's.** On `eval35/` with the
+      code of step 62, Qwen3.8 reports a planted demand in 33 of 60 runs
+      where Qwen4 has 36, has a false finding in 3 of 55 runs as Qwen4
+      has, and none of Qwen4's 5 on the change that names its tool in
+      passing. It needs about three times as long (3 hours 40 minutes for
+      the 160 runs where 1 hour 11). Its draft of a catalog holds all the
+      comments that the set needs. Not known from this: whether steps 63
+      and 64, built with Qwen4, hold with Qwen3.8; `eval36/` is run with
+      it for that (T84).
+
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time
       with AI help". Today the model writes all facts again at each call,

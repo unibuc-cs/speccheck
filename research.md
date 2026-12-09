@@ -171,7 +171,10 @@ E3).
    document gave the second model 34 of 72 where 23, less than was set for
    it, and is not in the tool (E46). A fourth model, `Qwen/Qwen4-35B-A3B`,
    finds 118 of 162 (E47). The check of a change against the code (E48
-   to E50) was measured with that fourth model, on two sets.
+   to E50) was measured with that fourth model, on two sets. On the first
+   of the two, Qwen3.8 has close sums on different changes (T81: 33 of 60
+   planted demands where 36, and 9 of 32 changes differ by two runs of
+   five or more).
 2. **We wrote the specs that have a known answer, and planted the
    defects.** Twelve sets with 70 base specs (321 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs

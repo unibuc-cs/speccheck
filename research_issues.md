@@ -1303,6 +1303,35 @@ cannot be built, for four reasons.
   comment stands and is no longer true, because the code under it
   changed, the fact stays.
 
+### 57. Two models with the same score, on different changes
+
+- **The problem.** The checks of the specs were developed with one model
+  (Qwen3.8), the check against the code with a newer one (Qwen4). A
+  developer who checks a change would need two model servers. Can one
+  model do both?
+- **What was measured** (T81). The 160 runs of the check against the code
+  again, with the older model.
+- **What came out.** The sums are close: a demand that the code does not
+  allow is reported in 33 of 60 runs, where the newer model has 36, and
+  both have a false finding in 3 of 55. But of the 32 changes, 9 differ by
+  two runs of five or more.
+- **Example.** A change says "With this change the seo agent takes such a
+  page live itself", and then "It adds no tool and no agent, and it
+  changes no agent definition". The newer model reports that the seo
+  agent has no tool that publishes, in 3 runs of 5. The older model reads
+  the first sentence as the change altering the seo agent, and what a
+  change alters is not held against it: 0 runs of 5.
+- **The other side of the same habit.** "The tool `archive_page` ... do
+  not exist yet": the older model takes that as the change bringing the
+  tool and reports nothing; the newer one reported it in 5 runs of 5,
+  which needed a repair of its own (entry 54).
+- **What it means.** A sum over a test set can hide that two models are
+  right on different cases. Which model to use cannot be read off one
+  number; the cases have to be looked at.
+- **Still open.** The older model needs about three times as long. And
+  the two repairs of entries 54 and 55 were built with the newer model
+  only.
+
 ---
 
 ## I. Not solved

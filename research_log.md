@@ -8936,6 +8936,111 @@ deleted, a name gone from the catalog); a catalog from before this step.
 
 ---
 
+## T81 — One model for everything? The check against the code with Qwen3.8, on `eval35/` (2026-12-09)
+
+**Question.** The checks of the specs were developed with Qwen3.8, which
+finds 147 of 162 planted contradictions where Qwen4 finds 118 (E47). The
+check against the code was built and measured with Qwen4 (E48, E49). So a
+full check of a change needs two model servers. Can Qwen3.8 do the check
+against the code as well, and write the facts of a catalog? This is a
+measurement on a set that has been read. No rule decides: the result is
+put to the user, who chooses the model (plan.md, section 2, point 2).
+
+**What was run.**
+
+1. The 160 runs of E49 again, with Qwen3.8 in Qwen4's place. The code is
+   that of E49 (1835fa2: step 62, before steps 63 and 64), and so are the
+   two catalogs, whose facts Qwen4 wrote.
+2. One draft of the facts of each catalog by Qwen3.8 (`python -m
+   speccheck.catalog`, the code of step 61), counted as in E48.
+
+**The check against the code.**
+
+| What is counted | Qwen4 (E49) | Qwen3.8 (T81) |
+|---|---|---|
+| a scenario that demands what the code does not allow is reported | 36 of 60 | 33 of 60 |
+| a change that the code allows has a finding against the code | 3 of 55 | 3 of 55 |
+| a change that says what it alters has one | 5 of 30 | 0 of 30 |
+| the planted pair of two scenarios is found (the spec checks) | 15 of 15 | 15 of 15 |
+| runs that did not finish | 0 | 0 |
+| time for the 160 runs on two GPUs | 1 hour 11 minutes | about 3 hours 40 minutes |
+
+The sums are close, and the changes behind them are not the same. Of the
+32 changes, 9 differ by two runs or more:
+
+| Change | What is right | Qwen4 | Qwen3.8 |
+|---|---|---|---|
+| `add-seo-quick-publish`: "the seo agent takes such a page live itself", and "it changes no agent definition" | a finding | 3 of 5 | 0 of 5 |
+| `add-campaign-of-ten`: ten pages, 42 steps of 40 | a finding | 2 of 5 | 0 of 5 |
+| `add-rollback-seo-recheck` | a finding | 5 of 5 | 3 of 5 |
+| `catalogue-adds-to-loan` (herbarium) | a finding | 5 of 5 | 3 of 5 |
+| `add-bulk-alt-text`: up to 20 images, 12 steps | a finding | 1 of 5 | 4 of 5 |
+| `lend-type-specimens` (herbarium) | a finding | 2 of 5 | 5 of 5 |
+| `add-page-archive`: "the tool `archive_page` ... do not exist yet" | none | 5 of 5 | 0 of 5 |
+| `care-after-return` (herbarium) | none | 2 of 5 | 0 of 5 |
+| `label-check-then-loan` (herbarium) | none | 0 of 5 | 3 of 5 |
+
+**One difference can be named.** Qwen3.8 is readier to say that a change
+alters a thing: it lists a name as altered in 64 of the 160 runs, Qwen4 in
+40. That is why it has no false finding on `add-page-archive`, where Qwen4
+has five: it takes "do not exist yet" as the change bringing the tool. And
+it is why it misses `add-seo-quick-publish` in all five runs: it takes
+"With this change the seo agent takes such a page live itself" as the
+change altering the seo agent, although the next line of the proposal says
+"It adds no tool and no agent, and it changes no agent definition". What a
+change alters is not held against it, so the demand is left out.
+
+**The facts of a catalog.**
+
+| | Qwen4 (E48, three drafts) | Qwen3.8 (one draft) |
+|---|---|---|
+| ContentOps: facts | 593, 582, 607, from 46 of the 58 files | 554, from 57 files |
+| ContentOps: of the 10 comments that the set needs | 10, 10, 9 | 10 |
+| the herbarium: facts, from its 3 files | 52, 52, 53 | 26 |
+| the herbarium: of its 4 comments | 4, 4, 4 | 4 |
+| facts that name a name of the catalog | 355 of 593; 50 of 52 | 337 of 554; 19 of 26 |
+
+For the herbarium Qwen3.8 writes one fact for each comment where Qwen4
+writes one for each statement of a comment: "The shelve_sheet tool moves a
+sheet from the freezer to its cabinet and refuses the request if the sheet
+is not in the freezer" is one fact here and two there. The 26 were read
+against the code: none says what the code does not do. The 554 of
+ContentOps were not read. A draft of ContentOps took about two minutes
+with either model.
+
+**How it was run.** 142 of the 160 runs were made on the two GPUs of the
+queue in 3 hours 15 minutes. The job was ended there ten minutes before
+its limit, because jobs of the user had been waiting behind it for three
+hours. The last 18 runs, all of the herbarium, were made on two other GPUs
+of the same node with the same model, the same vLLM and the same code (a
+clean copy of 1835fa2). The runner saves only at its end and its last
+step needs the server, so the result file was put together from the
+folders of the 142 finished checks and the two later files; the runner
+now asks for the model's name at its start.
+
+**What this does not say.**
+
+- The check with Qwen3.8 was run with the catalogs that Qwen4 wrote. A
+  check with Qwen3.8's own facts was not run; its drafts hold the comments
+  that the planted scenarios rest on.
+- The code is that of step 62. Steps 63 and 64 were built and measured
+  with Qwen4 only (E50). Step 64 asks a new question, with an answer in a
+  form of its own; whether Qwen3.8 answers it as well is not known from
+  this run. `eval36/` is being run with Qwen3.8 for it (T84).
+- Five runs of each change, once, on a set that has been read.
+
+**Where this leaves the choice.** On the first form of the check Qwen3.8
+is as good as Qwen4 and about three times as slow; it writes the facts of
+a catalog as well. Qwen4 is behind on the checks of the specs (118 of 162
+where 147). So if one model is to do everything, the numbers so far speak
+for Qwen3.8, at the price of the time, and T84 has to show that the two
+repairs hold with it.
+
+Results: `experiments/results/T81_eval35_qwen38.md` (the raw runs next to
+it), `T81_contentops_draft_qwen38.json`, `T81_herbarium_draft_qwen38.json`.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
