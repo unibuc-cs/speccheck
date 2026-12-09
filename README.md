@@ -58,7 +58,7 @@ project deals with what can go wrong there:
 | a formula says more than the words of its rule: a circumstance or a restriction got lost | for a conflict of two rules that is found, it asks the model whether the two clash as they are written, and marks the conflict *doubtful* if not | [How sure is a finding](#how-sure-is-a-finding) |
 | the findings depend on the symbols the model chose | it can formalize the spec several times and say how often each finding came up | GUIDE.md 3.4 |
 | the spec is about the runs of an agent that calls tools: its rules are about a whole run, it mixes rules with examples, and it has hundreds of scenarios | two options say so (`--whole-run`, `--examples`), and a project with more than 100 scenarios is checked in parts | GUIDE.md 5.1 |
-| a change demands what no spec forbids and the code of the project, as it is, does not allow: "the seo agent publishes the page itself", where that agent has no tool that publishes | with `--catalog` it holds each rule of the change against a *catalog* of the code: the names that the code declares, how they are connected, and what its comments say, written down by the model. A rule that cannot be obeyed there is reported, unless the change says that it alters that part of the code | GUIDE.md 5.3 |
+| a change demands what no spec forbids and the code of the project, as it is, does not allow: "the seo agent publishes the page itself", where that agent has no tool that publishes | with `--catalog` it holds each rule of the change against a *catalog* of the code: the names that the code declares, how they are connected, and what its comments say, written down by the model. A rule that cannot be obeyed there is reported, unless the change says that it alters that part of the code, or brings the missing thing itself. Steps are counted against a budget by our code: "one call for each image, up to 20", where an agent has 12 steps, is reported for 20 images | GUIDE.md 5.3 |
 
 Where the project stands:
 
@@ -78,11 +78,13 @@ Where the project stands:
   the reports of that check are in
   [experiments/TestingAgents/](experiments/TestingAgents/).
 - A change held against the code of its project (the option `--catalog`):
-  on changes that we wrote for two projects, a demand that the code does
-  not allow is reported in 36 of 60 runs, and a change that the code
-  allows has such a finding in 3 of 55 runs. On the four changes of
-  TestingTheAgents it reports nothing. This was measured with one model
-  only, Qwen4.
+  on the latest changes that we wrote for two projects, a demand that the
+  code does not allow is reported in 49 of 65 runs (25 of 30 where
+  somebody has not the tool or may not hand work over, 24 of 35 where
+  steps go over a budget), and a change that the code allows, or that
+  brings what it needs, has such a finding in 1 of 80 runs. On the four
+  changes of TestingTheAgents it reports nothing. This was measured with
+  one model only, Qwen4.
 - Every other number is from one local model, Qwen3.8, and the prompts
   were written with it. Three other local models that do every step, with
   nothing changed for them, find 29, 90 and 118 of 162 planted conflicts
@@ -276,7 +278,7 @@ The title of each finding says how far to trust it. These are real titles:
 | "Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention" | optional: the spec was translated K times, each time with other symbols, and k of them found it | the higher k, the better. A low k does not mean wrong |
 | "Conflict (found in 18 of 24 parts, R479 is a special case of R477)" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown. Here: two contracts of one function, in a change to a real project, checked against its 24 spec files of 261 scenarios (experiments.md, section 8) | the higher k, the better |
 | "Gap (opened by removing X1): Missing rule for unauthorized check-in" | only when a change is checked: a rule that the change removes used to cover this situation (GUIDE.md, part 5) | certain: the change left this case open |
-| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our test changes 36 such findings are right and 9 are wrong; 5 of the 9 are one change that adds the missing tool itself and says so only in passing |
+| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our latest test changes such a finding is right in 49 runs and wrong in 5 |
 | "Gap (no event happens): ..." | nothing happens, and no rule applies | certain, but rarely something to fix. Almost every spec has this gap, so it is shown once, after the other gaps |
 | "Ambiguity: ..." | not a proof: a question to the author about a rule that has two readings | a fair question, though some are asked about clear rules. One model finds about half of the unclear rules |
 | "Not checked: Uncheckable Success Message Requirement" | not a finding about the spec: the requirement could not be written in logic, because no symbol stands for what it demands, and it took no part in the checks. Here: a rule that demands a message with three prompts in it | nothing was found about it because nothing was looked for. Stating its outcome as one plain fact helps |
@@ -352,14 +354,14 @@ what to look for in each of its files.
 | `speccheck/explain.py` | stage 3: wording, the scenario judge, the Markdown report |
 | `speccheck/cli.py` | runs the three stages |
 | `speccheck/change.py` | for `--change`: applies an OpenSpec change to the specs, labels the scenarios, sets apart what the change removes, selects the findings about the change; splits a large project into parts and puts their findings together |
-| `speccheck/catalog.py` | writes the facts of a catalog of a project's code: the model reads the comments of every file and writes one fact for each statement about how the system behaves, with the words of the comment and their place |
-| `speccheck/code_check.py` | for `--change --catalog`: holds each rule of a change against the catalog. The model says what the change alters, what a rule is about and what the code says of each thing the rule needs; Z3 says whether the rule applies and can be obeyed |
+| `speccheck/catalog.py` | writes the facts of a catalog of a project's code: the model reads the comments of every file and writes one fact for each statement about how the system behaves, with the words of the comment and their place. Called again after the code has changed, it reads only the files that changed and keeps every fact whose comment stands, with what a developer marked on it |
+| `speccheck/code_check.py` | for `--change --catalog`: holds each rule of a change against the catalog. The model says what the change alters, what a rule is about and what the code says of each thing the rule needs; Z3 says whether the rule applies and can be obeyed. What a change brings with it is not held against it, and what a rule counts against a limit is compared by our code |
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch`, `experiments/slurm/serve_third.sbatch`, `experiments/slurm/serve_fourth.sbatch` | start the vLLM servers on the cluster: the main model, the second model, the third model of one experiment, and the fourth (`Qwen/Qwen4-35B-A3B-FP8`), which needs the environment that `experiments/slurm/setup_qwen4.sh` makes |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third), started directly on a machine with free GPUs, without the queue |
 | `specs/` | the three small specs the prompts were developed on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
-| `tests/` | 174 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`, run and counted by `experiments/eval35.py`, and `experiments/eval35_facts.py` counts which comments a drafted catalog holds). `real1` to `real5` are not written by it (`experiments/real/`) |
+| `tests/` | 184 tests of everything that needs no LLM |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`, run and counted by `experiments/eval35.py`, and `experiments/eval35_facts.py` counts which comments a drafted catalog holds). `eval36` asks the same of changes that bring a new tool, agent or setting, and of scenarios whose steps go over a budget or just fit (`experiments/sets/eval36/README.md`; run by `experiments/eval35.py --set eval36`). `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 1.3 GB) are on no branch, so a clone does not fetch them: `bash experiments/large_files.sh load` does |
 | `experiments/large_files.sh` | fetches the files that are too large for the history, or saves new ones: the raw runs, and the zip files of `docs/management/`. They are on GitHub on a ref of their own, `refs/data/large-files` |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |

@@ -159,6 +159,14 @@ Each document has one job, and a fact is told in one of them:
         which limit of the catalog counts them; the comparing is done by
         the solver, also at the largest number that the rule allows.
 
+      **Done (E50): both rules are met, both steps stay.** On `eval36/`,
+      a change that brings a tool, an agent or a setting has a finding
+      against the code in 0 of 45 runs where it was 26, and a scenario
+      over a budget is reported in 24 of 35 runs where it was 7; a demand
+      of a thing that the code has in 25 of 30 (23), a scenario that fits
+      in 1 of 35 (4). What is left is experiments.md 9.26, 9.28 and 9.29:
+      a sum over two agents, for one, is found in 1 run of 5.
+
    2. **One model for everything**, a measurement and no step. The checks
       of the specs were developed with Qwen3.8, which finds 147 of 162
       planted contradictions where Qwen4 finds 118; the check against the
@@ -181,6 +189,14 @@ Each document has one job, and a fact is told in one of them:
       Tried on the history of the real project's code, between two of its
       commits. This is not a step with a model's judgement in it, so it
       has tests and no test set.
+
+      **Done (T83), and it stays.** Between two commits of the real
+      project the model read 3 of 58 files again, 575 of 582 facts were
+      kept (the 12 marked ones with their mark), 7 were taken out and
+      named, and 18 are new, all on lines that the commits changed. With
+      who may hand work over written as connections, the hand-over of the
+      herbarium is reported in 3 runs of 5 where it was 0 (experiments.md
+      9.27 has the price).
 
    4. **Step 66, the names when the rules are translated**, the second
       use of the catalog. On the real project the hand-over from one agent

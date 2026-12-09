@@ -21,7 +21,7 @@ text is in the history, `git show 9d67ec4:research.md`.
   in another, E45, a third local model does, `openai/gpt-oss-120b` (run
   with the 4-bit weights of its makers); in E47 a fourth,
   `Qwen/Qwen4-35B-A3B` (8-bit weights), which also makes the runs of E48
-  and E49.
+  to E50.
 - **Development specs** (`specs/`). The prompts were developed on three small
   specs: `order` (Kiro EARS, the blog's 2 conflicts), `auth_openspec` (a login
   spec in OpenSpec format, 2 conflicts planted by us) and `delete_property`
@@ -71,6 +71,7 @@ text is in the history, `git show 9d67ec4:research.md`.
   | `eval33/` | 24 changes on 4 projects of that kind with numbers: a budget of steps, and a cap on one tool | 12 conflicts: 4 that are a chain of three rules, 4 where a range of calls goes past the cap, 4 where two counts fit the budget alone and not together; 12 changes that should give no conflict: a smaller range, a range of things that an answer lists, one more setting | E43 |
   | `eval34/` | 24 changes on 4 OpenSpec projects in the form of `eval15/`, where every requirement has a sentence above its scenarios; and 4 single specs in 6 versions each, in the form of `eval12/` | 24 conflicts, 8 gaps, 8 unclear rules | E46 |
   | `eval35/` | 32 changes on 2 projects, each with a catalog of its code: 22 on ContentOps, the application of a real project of an agent system, and 10 on a small project of our own with its code | 12 scenarios that demand what the code does not allow, each resting on comments of the code (14 comments); 11 changes that the code allows, 6 that say what they alter in the code, 3 with a conflict of two scenarios | E48, E49 |
+  | `eval36/` | 29 changes on 2 projects, each with a catalog of its code: 18 on ContentOps and 11 on a second small project of our own with its code, the office of a canal lock | 9 changes that bring a new tool, agent or setting (nothing is to be reported), 6 that demand a thing which the code has and somebody may not use, 7 with a scenario whose steps go over a budget, and for each of the 7 the same scenario with numbers that fit | E50 |
   | `mixed/` | 1 change on one larger project, 39 scenarios in four spec files; the change adds, rewrites, removes and renames at once | 3 conflicts, 3 gaps | E22 (not held-out: no design was tuned on it) |
   | `size/` | 4 versions of one spec of 30 requirements | 2 conflicts, 1 gap | E13 |
   | `size2/` | 4 versions of one spec of 100 requirements | 2 conflicts, 1 gap | E14 (not held-out: no design was tuned on it) |
@@ -141,8 +142,9 @@ them into `experiments/results/`.
 | E47 | the four sets of E44: a fourth main model, `Qwen/Qwen4-35B-A3B`, does every step with nothing changed for it; next to the runs of E44 and E45 | 300 runs | with doubtful conflicts set aside: planted conflicts found 118 of 162 (33 of the 54 in all 3 runs), where 147, 29 and 90; with the doubtful ones counted 143, where 153; versions that should give no conflict, with one, 0 of 72; planted gaps 36 of 36; planted unclear rules 21 of 36. 25 of the 44 that are missing are set aside by the cause of E45, a state listed as an event; of the conflicts that need a sum it finds 5 of 12, where 10 |
 | E48 | `eval35/`, held-out: the model (Qwen4) writes the facts of a catalog from the comments of the code; three drafts for each of the two projects | 6 drafts | of the 10 comments of ContentOps that the planted scenarios rest on, 10, 10 and 9 are found, and 4 of the herbarium's 4 in each draft, where the rule asked for 7 and 3; of 112 facts read against the code (60 of 593 drawn at random, and all 52 of the herbarium) none says what the code does not do |
 | E49 | `eval35/`, held-out: one rule of a change against the code, with the catalog that the model wrote (`--catalog`); the frozen code, with Qwen4 | 160 runs | the planted scenario is reported as against the code in 36 of 60 runs (7 of the herbarium's 20), where the rule asked for 20 (and 5); a change that the code allows has such a finding in 3 of 55 runs, the limit of the rule; a change that says what it alters in 5 of 30 (limit 6), all of one change; the planted pairs of two scenarios found in 15 of 15. By the reason: 17 of 20 where somebody has not the tool or may not delegate, 16 of 20 where a tool refuses, 3 of 15 where steps add up to more than a budget, 0 of 5 where the code holds a mark that the catalog does not show |
+| E50 | `eval36/`, held-out: what a change brings with it is not held against it, and our code compares what a rule counts with the limit (steps 63 and 64); the code before and the frozen code, with Qwen4 | 2 x 145 runs | a change that brings a new tool, agent or setting has a finding against the code in 26 of 45 runs before and in 0 after, where the rule allowed 5; a scenario whose steps go over a budget is reported in 7 of 35 before and 24 after, where the rule asked for 18; a demand of a thing that the code has in 23 of 30 before and 25 after (the rule: at least 15, and at most 3 fewer); a scenario whose numbers fit has a finding in 4 of 35 before and 1 after (the limit: 4). No run failed to finish. By what is counted: the moves of a role and the cap of a tool 10 of 10, the steps of one agent in a turn 7 of 10, a sum over two agents against the budget of a request 1 of 5 |
 
-The trials (T1 to T80; there is no T34) were run between these experiments,
+The trials (T1 to T83; there is no T34) were run between these experiments,
 on data that had been seen. experiments.md names the trials behind each
 idea, and research_log.md has them in order, with the bugs that changed
 results before they were fixed (L1 to L10).
@@ -157,7 +159,7 @@ E3).
 
 ## 3. What limits validity
 
-1. **One main model.** Every number but those of E44 to E49 is from
+1. **One main model.** Every number but those of E44 to E50 is from
    `Qwen/Qwen3.8-27B-FP8`, and every prompt was written and tried with it.
    Two other models did every step with nothing changed for them:
    `thelamapi/next-70b` (with 8-bit weights) finds 29 of 162 planted
@@ -168,8 +170,8 @@ E3).
    listed as a state. A step that takes the words of a rule from the
    document gave the second model 34 of 72 where 23, less than was set for
    it, and is not in the tool (E46). A fourth model, `Qwen/Qwen4-35B-A3B`,
-   finds 118 of 162 (E47). The check of a change against the code (E48,
-   E49) was measured with that fourth model only, on one set.
+   finds 118 of 162 (E47). The check of a change against the code (E48
+   to E50) was measured with that fourth model, on two sets.
 2. **We wrote the specs that have a known answer, and planted the
    defects.** Twelve sets with 70 base specs (321 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs
@@ -185,7 +187,7 @@ E3).
    that kind has not been run.
 4. **A set is a test once.** Each was written and committed before the
    change it tests, with the rule that decides, and its results were read
-   afterwards: all sets are development data now. 38 held-out tests, from
+   afterwards: all sets are development data now. 39 held-out tests, from
    16 runs to a few hundred each.
 5. **The runs of one spec mostly agree**, so a number rests on fewer cases
    than it seems to. Of the 79 planted conflicts of the first ten held-out

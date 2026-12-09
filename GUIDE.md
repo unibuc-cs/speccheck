@@ -1470,8 +1470,22 @@ three lists.
 | connections | `seo` has the tool `set_page_metadata` | the same script |
 | facts: what a comment of the code says about how the system behaves | "only an agent whose definition lists `route_to_agent` may delegate" (`harness/runtime.py:191`) | the model: `python -m speccheck.catalog`. A fact carries the words of its comment, and is kept only if they are in the file |
 
-Nobody writes a fact by hand. The developers of the project can correct the
-file over time.
+Nobody writes a fact by hand. The file is the team's to keep: the same
+command is called again after the code has changed, and it keeps what is
+there. The numbers are from two commits of the real project, six days
+apart.
+
+1. **A file that did not change is not read again.** Three of the 58 files
+   had changed, and the model read those three.
+2. **A fact stays while the lines of its comment stand,** with its id and
+   with what a developer marked on it: `"status": "confirmed"` for a fact
+   that they found right, `"struck"` for one that is wrong. 575 of 582
+   facts stayed, 72 of them with a new line number.
+3. **A fact with a changed line is taken out, and the command names it:**
+   7 facts. What the model says of the new lines becomes new facts: 18,
+   every one on a line that the commits had changed.
+4. **The check does not use a struck fact.** It stays in the file, so that
+   it is not proposed again.
 
 With `--catalog FILE`, each rule of a change is held against the catalog:
 
@@ -1503,6 +1517,52 @@ With `--catalog FILE`, each rule of a change is held against the catalog:
 > (these and no others), so it does not have publish_page. [seo,
 > publish_page]
 
+Two more things happen in steps 3 and 4. Each repairs something that the
+check got wrong.
+
+**A name that is new with the change.** Another change says, in passing:
+"The tool `archive_page`, a write tool of the publishing agent, and the
+function behind it do not exist yet." Its rule: the publishing agent
+archives a draft. In step 1 the model lists nothing as altered, and in
+step 3 it says that the publishing agent has no means for it. That is
+true, and it is no finding: the change brings the tool.
+
+1. Our code lists the names that are new with the change: every word that
+   the change's text writes as code (between backticks, or with an
+   underscore) and that the catalog has no name for. Here: `archive_page`.
+2. A thing that somebody "has no means for" is left out if the means, or
+   that somebody, is such a new name. The code has no `archive_page` at
+   all, so there is nothing in the code that the rule could be against.
+3. "The seo agent publishes the page" stays a finding, also in a change
+   that brings a new tool: `publish_page` is a name of the catalog, and
+   the seo agent does not have it.
+
+**A count against a limit.** A third change: "WHEN the audit of a section
+lists n images without alt text, for any n from 1 to 20 THEN the optimizer
+calls `fix_alt_text` once for each of them AND ends with an answer". In the
+code an agent has 12 steps (`runtime.max_tool_calls`). The model does not
+compare numbers well, so it is not asked to.
+
+1. For a rule that is about a limit with a number in the catalog, the
+   model gets a second question: what does this limit count, in a run in
+   which the rule is obeyed? It answers with an expression: "1 call of
+   `audit_site`, then n calls of `fix_alt_text`", `(+ 1
+   n_images_without_alt)`.
+2. Our code makes the fact from it: where the rule applies and is obeyed,
+   that number is at most 12.
+3. Z3 is asked as before whether the rule can be obeyed. With 5 images it
+   can. So Z3 also tries each number that the rule's condition leaves
+   open at its largest and its smallest value. With 20 images the rule
+   cannot be obeyed, and the finding says: "This is with the largest value
+   that its condition allows, 20; with other values it may be obeyed."
+4. The model also says, by choosing one of two words, whether work is
+   passed to the one it counts "once" or "several times" in that run. An
+   agent that is given a page nine times and makes three calls each time
+   makes 27 calls. They are held against its 12 steps only if the code
+   says that the 12 are for all the times together. Where the code does
+   not say, the count is left out: what the code does not say is not held
+   against a change.
+
 Two things to keep in mind when you read such a finding:
 
 - The proof starts from the catalog, and a model wrote the catalog. So the
@@ -1514,8 +1574,8 @@ Two things to keep in mind when you read such a finding:
   an answer of its own for each of the two, it uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
-right, and what it does not see (it cannot count steps against a budget),
-is in experiments.md, rows 8.7 and 9.26 to 9.28.
+right is in experiments.md, rows 8.7 to 8.11, and what it does not see in
+rows 9.26 to 9.29: a count that is a sum over two agents, for one.
 
 ---
 
@@ -1615,8 +1675,8 @@ that section 2 described:
 | `speccheck/explain.py` | 470 | `evidence` writes the *Proven* lines; the wording prompt is above it |
 | `speccheck/cli.py` | 400 | the three stages, called one after the other |
 | `speccheck/change.py` | 600 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
-| `speccheck/catalog.py` | 200 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog |
-| `speccheck/code_check.py` | 380 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters, `_verdict` puts the two questions to Z3 |
+| `speccheck/catalog.py` | 330 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog; `update` keeps a catalog that is there: it reads only the files that changed and keeps a fact while the lines of its comment stand |
+| `speccheck/code_check.py` | 620 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range |
 
 About half of each file is comments, docstrings and prompts.
 

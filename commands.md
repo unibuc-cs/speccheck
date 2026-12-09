@@ -116,7 +116,12 @@ Such a rule comes into the report under "Against the code", with what the
 code fixes and the names it rests on, and `code_rules.json` says what was
 found for every rule of the change. A rule is not reported when the change
 says, in its proposal or in the purpose of its spec files, that it alters
-that part of the code. Without `--catalog` nothing changes. This check was
+that part of the code, or when what the rule lacks is a name that the
+change itself brings (a word that it writes as code and the catalog does
+not have). Where a rule counts something against a limit of the code, the
+finding says with which number: "This is with the largest value that its
+condition allows, 20; with other values it may be obeyed." Without
+`--catalog` nothing changes. This check was
 measured with the fourth model (section 7, port 18203), not with the main
 one.
 
@@ -199,6 +204,18 @@ python -m experiments.agents.catalog ../TestingTheAgents/trace-eval/traceeval/su
 python -m speccheck.catalog ../TestingTheAgents/trace-eval/traceeval/sut out/catalog.json --base-url http://localhost:18203/v1    # the facts
 ```
 
+After the code has changed, call the same two commands again. The second
+one keeps every fact whose comment still stands, with what the team has
+marked on it (`"status": "confirmed"`, or `"struck"` for a fact that is
+wrong and that the check is not to use). It reads only the files that
+changed, and prints the facts that it takes out and the new ones:
+
+```
+593 facts: 575 kept, 18 new, 3 taken out because their lines changed, 4 because their words are gone. 3 of 58 files read by Qwen/Qwen4-35B-A3B-FP8
+gone     F166 (harness/runtime.py:180, proposed): A route_to_agent call with an unknown target, a non-object context, or a chain already at the depth limit gets an error result instead of running the target agent.
+new      F597 (harness/runtime.py:188): A delegation the agent may not make, an unknown target, arguments or a context that are not an object, or a chain already at the depth limit gets an error result instead of running the target agent.
+```
+
 ## 8. Run an evaluation
 
 A set is a folder with one sub-folder for each spec, and the expected
@@ -228,12 +245,14 @@ python -m experiments.evaluate --rescore experiments/results/my_run.json --words
 python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-again-base-url http://localhost:18200/v1 --name my_run_again    # ask the questions about two outcomes, two conditions and whether a rule applies again on runs that have them (to compare two prompts on the same runs)
 ```
 
-The set for the check against the code, `eval35`, has a script of its own.
-It runs every change by the command of section 5, with the catalog of its
-project, and counts:
+The sets for the check against the code, `eval35` and `eval36`, have a
+script of their own. It runs every change by the command of section 5, with
+the catalog of its project, and counts:
 
 ```
 python -m experiments.eval35 --base-url http://localhost:18203/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run    # 160 runs
+python -m experiments.eval35 --set eval36 --base-url http://localhost:18203/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run36    # 145 runs
+python -m experiments.eval35 --set eval36 --changes add-site-refresh add-translation-batch --only contentops --runs 2 --base-url http://localhost:18203/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_try    # only the named changes
 python -m experiments.eval35 --rescore experiments/results/E49_eval35.json           # count saved runs again, no LLM
 python -m experiments.eval35_facts experiments/sets/eval35/contentops experiments/results/E48_contentops_draft1.json    # which comments of the set a drafted catalog holds
 ```

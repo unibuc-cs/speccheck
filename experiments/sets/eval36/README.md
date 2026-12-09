@@ -19,6 +19,12 @@ step 63, what a change brings with it; step 64, our code does the
 counting). It was written before either was designed, with the rule for
 each.
 
+Both steps have been run on it (research_log.md, E50), and both met their
+rule: a change that brings a new thing has a finding against the code in 0
+of 45 runs, where the code before has 26, and a scenario over a budget is
+reported in 24 of 35 runs, where it was 7. So the set is development data
+now, and a new design needs a new set.
+
 ## The two projects
 
 | Folder | The project | What is here |

@@ -1139,10 +1139,10 @@ cannot be built, for four reasons.
      left out by our code, not by the model.
 - **The result.** No finding on the four real changes, and on the test set
   3 false findings in 55 runs of changes that are fine.
-- **Still open.** A change that names its new tool only in passing ("the
-  tool `archive_page`, a write tool of the publishing agent, does not
-  exist yet") is not understood as giving the agent a tool: 5 false
-  findings in 5 runs.
+- **Then open, now repaired** (entry 54). A change that names its new
+  tool only in passing ("the tool `archive_page`, a write tool of the
+  publishing agent, does not exist yet") was not understood as giving the
+  agent a tool: 5 false findings in 5 runs.
 
 ### 52. The problem we built the check for is announced by the change
 
@@ -1200,6 +1200,108 @@ cannot be built, for four reasons.
   holds twice, as a flag and as a count. Still open: whether the list
   would hold fewer such doubles if its writer saw the names of the code;
   that needs the model.
+
+### 54. A change that brings a tool, and says so only in passing
+
+- **The problem.** A change adds a way to archive a draft. Its proposal
+  says: "The tool `archive_page`, a write tool of the publishing agent,
+  and the function behind it do not exist yet." Its rule: the publishing
+  agent archives a draft. The check against the code reported the rule in
+  5 runs of 5: the publishing agent has no such tool.
+- **Why.** The model is asked first what the change says it alters. A
+  sentence like "the definition of the publishing agent gets the tool" it
+  understands. "Do not exist yet" it does not take as that, and lists
+  nothing.
+- **What we did** (E50, step 63). The model is not asked a second time.
+  Our code looks at the names: every word that the change writes as code
+  and that the catalog does not know is new with the change. The code has
+  no tool `archive_page` at all, so there is nothing in the code that the
+  rule could be against. A thing that somebody "has no means for" is left
+  out when the means, or that somebody, is such a new name.
+- **What must not be lost.** "The seo agent publishes the page", in a
+  change that also brings a new tool. `publish_page` exists, and the seo
+  agent does not have it: that stays a finding.
+- **The result.** On a new test set, nine changes bring a tool, an agent
+  or a setting: said plainly, in passing, only in the list of files, or
+  only in the rules that use it. The tool before the repair has a false
+  finding in 26 of 45 runs, with it in none. A demand of a thing that the
+  code has is reported in 25 of 30 runs (23 before).
+- **Still open.** "The translation agent cannot call `count_words` before
+  calling `create_translation_job`": the first tool is new, the second is
+  the code's, and the finding stays (2 runs of 5 of one change).
+
+### 55. The model counts, our code compares
+
+- **The problem.** "One call for each image, up to 20", where an agent has
+  12 steps. Asked whether the code allows the rule, the model saw the
+  limit in 1 run of 5. And where it wrote the limit down rightly, the
+  solver found a situation with 5 images and said the rule can be obeyed.
+- **What we did** (E50, step 64). The model no longer compares. It writes
+  what the limit counts as an expression, "1 call of audit_site, then n
+  calls of fix_alt_text": `(+ 1 n)`. Our code holds that against the 12 of
+  the catalog, and the solver also tries the rule with n at the largest
+  value that its condition allows.
+- **What went wrong on the way, 1: the letter.** The requirement says "n
+  images". The formula calls that number `n_images_without_alt`. In half
+  of its answers the model wrote `(+ 1 n)`, which our code cannot read.
+  Telling it that "a letter of the requirement is not a symbol" brought
+  that down to 1 answer in 10.
+- **What went wrong on the way, 2: whose count, over what time.** A
+  campaign of nine pages: the orchestrator hands each page to the
+  publishing agent, which makes three calls. That is 27 calls of the
+  publishing agent, and an agent has 12 steps. But the 12 are for one
+  time that the agent is given work, and the code's comments do not say
+  so. The model held the 27 against the 12 in 3 runs of 4.
+- **What did not help.** Asking for two numbers, "in one time" and "in the
+  whole run": the model wrote the same number twice. Asking "how many
+  times is it given work", as a number: the answers fell apart.
+- **What helped.** Asking for one of two words: is work passed to it
+  "once" or "several times"? 45 answers of 46 said "several times" for the
+  publishing agent. Our code then leaves that count out unless the code
+  says that the limit is for all the times together.
+- **What it means.** A choice between words is answered the same way each
+  time. A second number is not. And what the code does not say, the tool
+  does not hold against a change.
+- **The result.** On a new test set, a scenario that goes over a budget
+  is reported in 24 of 35 runs (7 before), and one whose numbers fit in 1
+  of 35 (4 before). In the small project of a canal lock: "a receipt for
+  every boat", three calls for each of 3 boats where the ledger has 6
+  moves, in 5 runs of 5, where it was 0.
+- **Still open.** A sum over two agents: "one step and eight calls for
+  each section, up to 5 sections", 47 steps of the 40 of a request, in 1
+  run of 5. Half of the answers say nothing about that budget. And the
+  count needs the number in the formula: where the translation made a
+  flag of "n pages, for any n from 1 to 14", there is nothing to count
+  with.
+
+### 56. A file that a team keeps, and a model that reads it again
+
+- **The problem.** The catalog of a project's code has about 590 facts,
+  written by the model from the comments. The team is to keep the file:
+  mark a fact as right, strike one that is wrong. But the command wrote
+  all facts again at each call, so a mark did not survive the next call,
+  and after a change of the code nobody could tell which facts were new.
+- **What we did** (T83). The command now keeps a fact as long as the lines
+  of its comment stand, with its id and its mark. It reads only the files
+  that changed. A fact with a changed line is taken out and named.
+- **What went wrong on the way.** In the first form, whatever the model
+  said about a changed file became a new fact, unless a fact that stayed
+  was already on those lines. Between two commits of the real project
+  that gave 34 new facts, and 16 of them were about lines that nobody had
+  touched. The model had read the same comment twice and judged it
+  differently: "root of the SUT copy; agent definitions and skills are
+  read from it" was no statement about behaviour at the first reading and
+  was one at the second.
+- **What helped.** The model's judgement is asked once for each line. The
+  catalog remembers every line that was read (six characters each), and at
+  the next call only what the model says of new lines counts. With that,
+  18 new facts, all 18 on lines that the two commits had changed.
+- **What it means.** A model asked twice does not answer twice the same.
+  Where a person is to maintain what the model wrote, the model must not
+  be asked again about what has not changed.
+- **Still open.** A fact is tied to the lines of its comment. If the
+  comment stands and is no longer true, because the code under it
+  changed, the fact stays.
 
 ---
 

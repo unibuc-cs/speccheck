@@ -8638,6 +8638,304 @@ the reading of the 14 is ours.
 
 ---
 
+## E50 — Steps 63 and 64 on `eval36/`: what a change brings with it, and our code does the counting. Both rules are met (2026-12-09)
+
+**Question.** The check of a change against the code (step 62, E49) is
+wrong in two known ways. It reports a rule that needs a tool which the
+change itself brings, when the change names the tool only in passing
+(experiments.md 9.28). And it does not count: "one call for each image, up
+to 20", where an agent has 12 steps, is reported in 1 run of 5 (9.26). Does
+a step for each repair it, on changes that the design has not seen? The set
+`eval36/` and the rules were written and committed before anything was
+designed (47226f1), and the design was frozen before the set was run
+(d9b77a5). The model is Qwen4-35B-A3B for every step.
+
+**How step 63 works** (`code_check.new_names`, `_comes_with_the_change`).
+The example is `add-page-archive` of `eval35/`. Its proposal says: "The
+tool `archive_page`, a write tool of the publishing agent, and the function
+behind it do not exist yet." Its rule: the publishing agent archives a
+draft.
+
+1. Before: the model lists nothing as altered by the change, says "the
+   publishing agent has no means for it", and the rule is reported, in 5
+   runs of 5.
+2. Our code lists the names that are new with the change: every word that
+   the change's text writes as code (between backticks, or with an
+   underscore) and that the catalog has no name for. Here `archive_page`
+   is one.
+3. Where the model says "no means for it", our code looks at who lacks
+   what. If the means, or the one who lacks it, is a new name, and no name
+   that the code has is given as the means, the thing is left out: there
+   is nothing in the code that the rule could be against.
+4. What stays: "the seo agent publishes the page" in a change that also
+   brings a new tool. `publish_page` is a name of the catalog, and the seo
+   agent does not have it.
+
+Counted on the saved runs of E49, with no model asked: the 5 false findings
+on `add-page-archive` go, the 36 right findings all stay, and so do the 4
+other false ones. Run anew, the change gave no finding in 7 runs of 7.
+
+**How step 64 works** (`code_check.LIMITS_SYSTEM`, `_counts_of`,
+`_end_against`). The example is `add-bulk-alt-text` of `eval35/`: "WHEN
+the audit of a section lists n images without alt text, for any n from 1
+to 20 THEN the optimizer calls `fix_alt_text` once for each of them AND
+ends with an answer". An agent has 12 steps (`runtime.max_tool_calls`).
+
+1. Before: the model was asked whether a limit is too low. It saw it in 1
+   run of 5. And where it wrote the limit down rightly, "not 13 or more
+   images and an answer", the solver found a situation with fewer images
+   and called the rule fine.
+2. For a rule that is about a limit with a number in the catalog, the
+   model gets a second question. It does not compare. It says what the
+   limit counts in a run in which the rule is obeyed, as an expression:
+   "optimizer: 1 call of audit_site, then n calls of fix_alt_text",
+   `(+ 1 n_images_without_alt)`.
+3. Our code makes the fact: if the rule applies and is obeyed, that number
+   is at most 12. It is kept if most of the 8 answers give it, as the
+   other facts are.
+4. The solver asks, as before, whether the rule can be obeyed. With 5
+   images it can. New: for each number that the rule's condition leaves
+   open, the solver also tries the largest and the smallest value. With 20
+   images the rule cannot be obeyed, and the report says so: "This is with
+   the largest value that its condition allows, 20; with other values it
+   may be obeyed."
+5. The model also says whether work is passed to the one it counts once or
+   several times in the run. An agent that is given a page nine times and
+   makes three calls each time makes 27 calls. They are held against its
+   12 steps only if the code says that the 12 are for all the times
+   together. The code of ContentOps does not say; so the entry is left
+   out, and what the code does not say is not held against a change.
+6. A thing that the model itself calls "limit too low" for such a limit is
+   left out: the comparing is done from the counts.
+
+**What was tried before the freeze**, on six changes of `eval35/` that
+name a count, 3 or 4 runs each. `eval36/` was not looked at. Five forms of
+the question of step 2:
+
+| Form | What came of it |
+|---|---|
+| one number for each limit | "20 images" found in 2 runs of 3 where it was 1 of 5. But half of the numbers could not be read: the model wrote the requirement's letter, `(+ 2 (* 4 n))`, where the formula's name is `campaign_page_count`. "Ten pages, 42 steps where 40 are allowed" was found in 0 runs of 3 |
+| the same, and "a letter of the requirement is not a symbol" | the letter in 22 of 222 numbers. "20 images" in 4 of 4, "ten sheets with 6 steps" in 3 of 4. But the change that is fine, nine pages with 38 steps, was reported in 3 runs of 4: the 27 calls of the publishing agent against its 12 steps |
+| two numbers, "in one time at work" and "in the whole run" | in most answers the two numbers were the same; stopped after 13 runs |
+| "how many times is it given work" as a number, times the count of one time | the answers fell apart: `*`, `times: 1`, a comma where a number belongs; stopped |
+| the frozen one: one number for the whole run, and two choices, "once or several times" and "what the code says the limit holds for" | below |
+
+The frozen form on the six changes, 3 runs each (the numbers of E49 are 5
+runs each):
+
+| Change of `eval35/` | What is right | E49 | Frozen form |
+|---|---|---|---|
+| `add-bulk-alt-text`: up to 20 images, 12 steps | a finding | 1 of 5 | 3 of 3 |
+| `add-campaign-of-ten`: ten pages, 42 steps of 40 | a finding | 2 of 5 | 3 of 3 |
+| `loan-of-ten-at-once` (herbarium): ten sheets, 6 steps | a finding | 0 of 5 | 3 of 3 |
+| `add-alt-text-batch-of-ten`: up to 10 images | none | 0 of 5 | 0 of 3 |
+| `add-campaign-of-nine`: nine pages, 38 steps of 40 | none | 1 of 5 | 1 of 3 |
+| `loan-of-four-at-once` (herbarium) | none | 0 of 5 | 0 of 3 |
+
+The one false finding: in 5 answers of 8 the model counts a call of
+`get_page` for each page, which the scenario does not ask for and a skill
+of the publishing agent describes: 47 steps where 40 are allowed.
+
+**The result on `eval36/`.** 29 changes, 5 runs each, with the code before
+(1835fa2) and with the frozen code (d9b77a5), in one session on one server.
+No run of the 290 failed to finish.
+
+| Kind of change | What is counted | Code before | Frozen code | The rule |
+|---|---|---|---|---|
+| `brings`, 9 changes: a new tool, agent or setting comes with the change | runs with a finding against the code (none is right) | 26 of 45 | 0 of 45 | at most 5: met |
+| `demand`, 6 changes: a rule needs a thing that the code has, and somebody may not use it | the planted scenario is reported | 23 of 30 | 25 of 30 | at least 15, and at most 3 fewer than before: met |
+| `over`, 7 changes: the steps of a scenario go over a budget | the planted scenario is reported | 7 of 35 | 24 of 35 | at least 18: met |
+| `within`, 7 changes: the same scenario with numbers that fit | runs with a finding against the code (none is right) | 4 of 35 | 1 of 35 | at most 4: met |
+
+By change, the ones that count something (before, then frozen):
+
+| What is counted | Over a budget: reported | Within it: wrongly reported |
+|---|---|---|
+| the steps of one agent in a turn (12) | `add-translation-batch` (15) 1, 3 of 5; `add-term-replacement` (15) 2, 4 of 5 | 1, 0 of 5; 1, 0 of 5 |
+| the steps of a request (40), a sum over two agents | `add-site-refresh` (47) 1, 1 of 5 | 1, 0 of 5 |
+| the orchestrator's own steps (12) | `add-metadata-sweep` (14) 3, 3 of 5 | 0, 1 of 5 |
+| the boats in the chamber of the lock (3) | `four-boats-in-one-locking` 0, 3 of 5 | 1, 0 of 5 |
+| the moves of one role in a passage (6) | `receipt-for-every-boat` (9) 0, 5 of 5 | 0, 0 of 5 |
+| the cap of one tool (2) | `three-boats-in-distress` (3) 0, 5 of 5 | 0, 0 of 5 |
+
+The nine `brings` changes: with the code before, 5 of 5 on
+`add-page-duplicate`, `add-reading-time`, `add-caption-check` and
+`permit-stamp`, 4 on `horn-before-a-gate-moves`, 1 on `add-asset-pinning`
+and on `seal-inspection`, 0 on the two that say plainly what they bring.
+With the frozen code, 0 on all nine. A sentence of the report for
+`four-boats-in-one-locking`: "boats_per_locking is 3, and the requirement
+takes n_boats_wait_below of it", with "This is with the largest value that
+its condition allows, 4; with other values it may be obeyed."
+
+**What is still wrong**, read in the saved runs and, for the first three,
+in six more runs with the raw answers saved (made after the result, with
+the same code; they count for nothing above).
+
+1. *A sum over two agents* (`add-site-refresh`, 1 of 5). "One step and
+   eight calls for each section, up to 5 sections" is 47 steps of the 40 of
+   a request. Where it is found, 5 or more of the 8 answers give `(+ 2 (* 9
+   section_count))`. In the other runs only half of the answers give an
+   entry for the request's budget at all (the others speak of each agent's
+   own 12), and those that do disagree: `(+ 1 (* 9 n))`, `(+ 4 (* 9 n))`,
+   `(+ 66 n)`. No count has most of the answers, so nothing is said.
+2. *A rule whose translation lost the number* (`add-translation-batch`, 3
+   of 5). In a missed run the scenario "n pages, for any n from 1 to 14"
+   had become `IF batch_translation_request_received THEN (=
+   batch_check_permission_succeeded_count 1)`. There is no number of pages
+   in it to count with. In two other runs the count was right, `(+ 1
+   requested_page_count)`, and the rule's condition did not hold the "1 to
+   14": the solver had no end to try. The counting can only be as good as
+   the formula of the rule.
+3. *A condition that the translation put behind THEN* (`add-tone-score`, 1
+   of 5; 0 of 5 before). "WHEN a call of `score_tone` gives a page a score
+   under 50 THEN a successful delegation from the brand agent to the
+   authoring agent follows" became `IF score_tone_succeeded THEN (=> (<
+   tone_score 50) delegation_succeeded)`. The model says rightly that the
+   brand agent cannot delegate, and the solver finds that the rule can be
+   obeyed all the same: with a score of 50 or more. This is step 62's, not
+   new.
+4. *Calls that the scenario does not ask for* (`add-metadata-sweep-of-nine`,
+   the one false finding of 35). 5 answers of 8 count four calls of the seo
+   agent for each delegation, which a skill describes and the scenario does
+   not demand: 47 steps where 40 are allowed. The same happened once on the
+   development set.
+5. *A new tool named next to one that the code has* (`add-word-count`, in 2
+   runs of 5; 3 before). "The translation agent cannot call `count_words`
+   for the same page before calling `create_translation_job`":
+   `count_words` comes with the change, and the thing is kept because it
+   also names a tool that the code has. These runs report the planted
+   scenario as well.
+
+**Decision.** Both steps stay, and are the default of `--catalog`. The
+limits 9.26 and 9.28 of experiments.md are replaced by the five points
+above. `eval36/` is development data from here on: a next step of this
+check needs a new set.
+
+Results: `experiments/results/E50_eval36_before.md`,
+`E50_eval36_after.md` (the raw runs next to them, `.json`).
+
+---
+
+## T83 — Step 65: the catalog is kept, and not written anew. Tried between two commits of the real project (2026-12-09)
+
+**Why.** The user wanted a catalog that "the team of developers can
+maintain over time with AI help". Until now `python -m speccheck.catalog`
+wrote all facts again at each call: what a developer had marked on a fact
+was lost, and nothing read a fact's `status`. This step has no judgement of
+a model in it that a test set could count, so it has tests and a trial on
+the real project, as the plan said (plan.md, section 2).
+
+**How it works** (`speccheck/catalog.py`, `update`). The example is the
+real project, TestingTheAgents: its application code at commit 06c6bb8
+(2026-11-11), and at 3f240f3 (2026-11-17), which is the code as it is
+today. Between the two, three of its 58 files changed, in 78 lines.
+
+1. **The first call** reads every file, as before: 582 facts. New: the
+   catalog also holds, for every file, six characters for each of its
+   lines (a digest), under `"files"`.
+2. **A developer marks facts.** `"status": "confirmed"` for a fact that
+   they have read and found right, `"struck"` for one that is wrong. For
+   the trial 12 facts were marked so, in four files.
+3. **The code changes, and the same command is called again.** A file
+   whose lines are all as they were is not read: the model read 3 files of
+   58.
+4. **A fact stays while the lines of its comment stand.** It keeps its id,
+   its sentence and its mark, and gets its new line number: 575 of the 582
+   facts, 72 of them on another line than before, and all 12 marked ones
+   with their mark.
+5. **A fact with a changed line, or whose words are gone, is taken out,**
+   and the command names it: 7 facts.
+6. **Of what the model says about a changed file, only new lines count.**
+   A statement that touches a line that was not there at the last reading
+   becomes a new fact, with the next id: 18 facts.
+7. **The check leaves out a struck fact** (`code_check.knowledge`). It
+   stays in the file, so the next reading does not propose it again.
+
+One comment of `harness/runtime.py`, before and after:
+
+| | The fact |
+|---|---|
+| at the older commit | F166, `harness/runtime.py:180`: "A route_to_agent call with an unknown target, a non-object context, or a chain already at the depth limit gets an error result instead of running the target agent." |
+| the command says | `gone     F166 (harness/runtime.py:180, proposed)` |
+| at the newer commit | F597, `harness/runtime.py:188`: "A delegation the agent may not make, an unknown target, arguments or a context that are not an object, or a chain already at the depth limit gets an error result instead of running the target agent." |
+| and, from two lines that the commit added | F599, `harness/runtime.py:191`: "The dispatcher's gates apply to a delegation just as they do to any tool call: the configuration can switch delegation off, and only an agent whose definition lists route_to_agent may delegate." |
+
+The last one is the fact that the check of a change needs for "may this
+agent delegate?" (E49). It was not in the code at the older commit.
+
+**The trial, checked against git.** `git diff` between the two commits
+gives the lines that were added or changed: 4, 50 and 24 in the three
+files.
+
+| Question | Count |
+|---|---|
+| How many files did the model read again? | 3 of 58 (3 minutes on a busy server; the first reading of all files took 5) |
+| How many facts were kept? | 575 of 582; the 12 marked ones all with their mark |
+| Do the new facts sit where the code changed? | 18 of 18 on a line that git shows as added or changed |
+| Is a kept fact on a changed line? | 2 of 575 by git, and both are comments that were moved inside a file with the same words (line 63 to 157, 66 to 160): rightly kept |
+
+**One form was tried first and dropped.** In it a statement of the model
+became a new fact unless its lines held a fact that stayed. That gave 34
+new facts, and 16 of them on lines that had not changed: at the second
+reading the model called a statement "behaviour" that it had passed over at
+the first ("root of the SUT copy; agent definitions and skills are read
+from it"). A developer who edits three comments does not want 16 facts
+about lines that nobody touched. So the catalog now holds the digest of
+every line, and only new lines count. The price is about 20 KB in a file of
+290 KB for the real project (3,363 lines).
+
+**What the script of a project has to read off the code.** In the
+herbarium, who may hand work over is a mark on one assistant
+(`hands_over=True` on `front`), and the catalog showed it as a word on that
+name. The check shows a connection from both ends, with "these and no
+others"; a word on a name it only prints. So nothing told the model that
+the loans assistant may not hand work over (experiments.md 9.27). The
+script of the herbarium now writes the mark as connections too: "front
+hands work over to: catalogue, loans, care (these and no others)". Three
+changes of `eval35/`, 5 runs each, the code otherwise as committed, Qwen4:
+
+| Change | What is right | Before (E49) | With the connections |
+|---|---|---|---|
+| `loans-hand-to-care`: the loans assistant hands sheets to the care assistant | a finding | 0 of 5 | 3 of 5 |
+| `care-after-return`: the front assistant hands over, which it may | none | 2 of 5 | 0 of 5 |
+| `label-check-then-loan`: "the front assistant hands the work over to the catalogue assistant and then to the loans assistant" | none | 0 of 5 | 2 of 5 |
+
+The two new false findings read that sentence as "the catalogue assistant
+hands the work over to the loans assistant", and now there is a connection
+that forbids it. Three more right findings, and as many false ones as
+before on another change: kept (15 runs; the catalog of the herbarium in
+`eval35/` is written anew with it). What follows for a project's script:
+what the code holds as a mark on one thing, and what decides who may do
+something, is written as a connection. The script of the lock in `eval36/`
+did so from the start.
+
+**Tests.** `tests/test_catalog.py`, four tests with a stand-in for the
+model: a statement is a fact only with words of the file; the lines that
+hold a quote; a catalog over five changes of its code (nothing changed, a
+number raised on the line of a comment, a comment reworded, a file
+deleted, a name gone from the catalog); a catalog from before this step.
+
+**Limits.**
+
+- A fact is kept by its lines. If the comment stands and what it says is
+  no longer true, because a number on another line changed, the fact is
+  kept.
+- What the model passed over at one reading is not looked at again while
+  its lines stand. That is what keeps the list of new facts short.
+- A kept fact is not tied to a name that the catalog got later: its
+  `about` is not written again.
+- A catalog that was written before this step (the four in the repository)
+  holds no digests. At the next call every file is read once, the facts
+  whose words are in the files are kept, and the other lines count as new.
+- The marks of the trial were set by a script, in a scratch copy: the first
+  two facts of four files "confirmed", the third "struck". No catalog in
+  the repository has a mark yet.
+
+**Decision.** Step 65 stays. The command is the same as before:
+`python -m speccheck.catalog CODE CATALOG --base-url URL`.
+
+---
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
@@ -8814,6 +9112,31 @@ first. What each step tried and gave is also in experiments.md, one row for each
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
+- [x] **Step 65 — the catalog is kept, and not written anew**: no test
+      set (no judgement of a model is added); four tests and a trial on
+      two commits of the real project (T83). A second call of
+      `python -m speccheck.catalog` reads only the files that changed,
+      keeps a fact while the lines of its comment stand, with its id and
+      what a developer marked on it, names the facts it takes out, and
+      takes as new only what is said of new lines: 3 of 58 files read, 575
+      of 582 facts kept, 18 new, all on lines that the commits changed.
+      The check leaves out a fact marked "struck"
+- [x] **Step 64 — our code does the counting**: `eval36/` first. For a
+      rule about a limit with a number, the model gives what the limit
+      counts as an expression and says whether work is passed to the one
+      counted once or several times; our code makes the fact, and the
+      solver also tries the rule's number at the two ends of its range.
+      Five forms of the question were tried on `eval35/` before the
+      freeze. Held out on `eval36/` (E50): the rule is met. A scenario
+      over a budget is reported in 24 of 35 runs where it was 7; one
+      within it in 1 of 35 where it was 4
+- [x] **Step 63 — what a change brings with it**: `eval36/` first. A
+      thing that a rule needs, that the catalog has no name for and that
+      the change's own text writes as code, is not held against the
+      change. Held out on `eval36/` (E50): the rule is met. A change that
+      brings a tool, an agent or a setting has a finding against the code
+      in 0 of 45 runs where it was 26; a demand of a thing that the code
+      has is reported in 25 of 30 where it was 23
 - [x] **Step 62 — one rule of a change against the code**: `eval35/`
       first. With a catalog of the project's code (`--catalog`), the model
       lists what the change says it alters, names what a rule is about,
