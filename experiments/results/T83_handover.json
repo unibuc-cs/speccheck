@@ -1,0 +1,2192 @@
+{
+ "name": "H1",
+ "set": "eval35",
+ "date": "2026-12-09T19:34:09",
+ "model": "Qwen/Qwen4-35B-A3B-FP8",
+ "runs_per_change": 5,
+ "projects": {
+  "herbarium": {
+   "label-check-then-loan": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "label-check-then-loan/A corrected sheet is put on the loan by the loans assistant/The loans assistant adds the sheet": "R14",
+     "label-check-then-loan/A corrected sheet is put on the loan by the loans assistant/A label is read before it is corrected": "R15",
+     "label-check-then-loan/A corrected sheet is put on the loan by the loans assistant/The front assistant hands the work over twice": "R16",
+     "label-check-then-loan/Only a sheet from its cabinet goes onto a loan/The sheet was in its cabinet": "R17"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "correct_label_succeeded": false,
+         "limits_read": false,
+         "loan_request_names_sheet_to_check": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "correct_label",
+           "add_to_loan",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.per_request"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "read_sheet",
+           "correct_label",
+           "catalogue"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "read_sheet",
+           "correct_label",
+           "add_to_loan",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R17",
+          "names": [
+           "read_sheet",
+           "shelve_sheet",
+           "add_to_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R16"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "catalogue cannot hand work over to loans (no means for it): The connection 'hands work over to loans: only front' means catalogue cannot hand work over to loans; only front can.",
+          "formula": "(not handed_to_catalogue_then_loans)",
+          "support": "8/8",
+          "rests_on": [
+           "catalogue",
+           "front"
+          ]
+         }
+        ],
+        "names": [
+         "read_sheet",
+         "front",
+         "catalogue",
+         "loans",
+         "steps.hand_overs"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "A loan request names a sheet whose label is to be checked, and the catalogue assistant is the one who would need to hand work over to the loans assistant, but the catalogue assistant has no means to hand work over to the loans assistant \u2014 only the front assistant can do that.",
+        "title": "R16 demands a hand-over the catalogue assistant cannot perform",
+        "explanation": "Requirement R16 says the front assistant hands work over to the catalogue assistant and then to the loans assistant. However, the code only allows the front assistant to hand work over to the loans assistant; the catalogue assistant has no means to do so. This means R16 cannot be obeyed in any situation where the code permits it to apply, because the required hand-over from catalogue to loans is impossible under the current code.",
+        "option_a": "Keep R16 as written, accepting that it describes a situation the code does not allow and therefore cannot be satisfied.",
+        "option_b": "Reword R16 so that the front assistant hands work over to the catalogue assistant, and then the front assistant (not the catalogue assistant) hands work over to the loans assistant, matching the code's restriction that only the front assistant can hand work over to the loans assistant."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R9",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a call of add_to_loan succeeds, the loans assistant must have been the one who made that call, and the sheet must have been in its cabinet before the call. [in logic: add_to_loan_succeeded => (and loans_assistant_made_call sheet_in_cabinet_before_call)]",
+         "Whenever a call of add_to_loan succeeds, the loans assistant must have been the one who made that call; the cabinet condition applies only to the loans assistant's call (i.e., it is not required for calls by other assistants). [in logic: add_to_loan_succeeded => (=> loans_assistant_made_call sheet_in_cabinet_before_call)]"
+        ],
+        "differs_when": {
+         "add_to_loan_succeeded": true,
+         "loans_assistant_made_call": false,
+         "sheet_in_cabinet_before_call": false
+        },
+        "answers": {
+         "translation": 2,
+         "other": 0,
+         "either": 6
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "correct_label_succeeded": false,
+         "limits_read": false,
+         "loan_request_names_sheet_to_check": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "correct_label",
+           "add_to_loan",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.per_assistant",
+           "steps.per_request"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "read_sheet",
+           "correct_label",
+           "catalogue",
+           "steps.per_request"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "read_sheet",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.hand_overs"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "catalogue cannot hand work over to loans (no means for it): The connection 'hands work over to loans: only front' means catalogue cannot hand work over to loans; only front can.",
+            "formula": "(not handed_to_catalogue_then_loans)",
+            "support": "8/8",
+            "rests_on": [
+             "catalogue",
+             "front"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         },
+         {
+          "rule": "R17",
+          "names": [
+           "read_sheet",
+           "shelve_sheet",
+           "add_to_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "ambiguity",
+        "rule": "R1",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         5,
+         2,
+         1
+        ],
+        "readings": [
+         "Whenever a request needs work on sheets or on loans, the front assistant must hand the work over to the appropriate assistant (either the catalogue assistant or the loans assistant). [in logic: request_needs_work => (or front_assistant_handed_to_catalogue front_assistant_handed_to_loans)]",
+         "Whenever a request needs work on sheets or on loans, the front assistant must hand the work over to exactly one appropriate assistant \u2014 either the catalogue assistant or the loans assistant, but not both. [in logic: request_needs_work => (xor front_assistant_handed_to_catalogue front_assistant_handed_to_loans)]"
+        ],
+        "differs_when": {
+         "front_assistant_handed_to_catalogue": true,
+         "front_assistant_handed_to_loans": true,
+         "request_needs_work": true
+        },
+        "answers": {
+         "translation": 0,
+         "other": 7,
+         "either": 1
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [
+          [
+           "R1",
+           "R16"
+          ]
+         ],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R6",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a tool call is made in a request, the total number of tool calls in the request must not exceed the configured maximum steps_per_request. [in logic: tool_call_made => (<= request_tool_call_count steps_per_request)]",
+         "Whenever a tool call is made in a request, the total number of tool calls in the request must be strictly greater than zero and at most steps_per_request (i.e., the requirement also asserts that at least one tool call has been made, making the bound non-trivial). [in logic: tool_call_made => (and (> request_tool_call_count 0) (<= request_tool_call_count steps_per_request))]"
+        ],
+        "differs_when": {
+         "request_tool_call_count": 0,
+         "steps_per_request": 0,
+         "tool_call_made": true
+        },
+        "answers": {
+         "translation": 4,
+         "other": 1,
+         "either": 3
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "correct_label_succeeded": false,
+         "limits_read": false,
+         "loan_request_names_sheet_to_check": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "correct_label",
+           "add_to_loan",
+           "catalogue",
+           "loans"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "read_sheet",
+           "correct_label",
+           "catalogue"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "find_sheets",
+           "read_sheet",
+           "list_loans",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R17",
+          "names": [
+           "read_sheet",
+           "shelve_sheet",
+           "add_to_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R16"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "catalogue cannot hand work over to loans (no means for it): Connections: hands work over to loans: only front. F26 and F29: only an assistant marked hands_over passes work on, and catalogue's connections list only front as the one who may hand over to loans.",
+          "formula": "(not handed_over_to_catalogue_then_loans)",
+          "support": "5/8",
+          "rests_on": [
+           "catalogue",
+           "front"
+          ]
+         }
+        ],
+        "names": [
+         "read_sheet",
+         "list_loans",
+         "front",
+         "catalogue",
+         "loans",
+         "steps.hand_overs"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The code's catalog of connections states that only the front assistant can hand work over to the loans assistant, and the catalogue assistant has no means to hand work over to the loans assistant.",
+        "title": "R16 demands a handover the code does not support",
+        "explanation": "R16 requires the front assistant to hand work over to the catalogue assistant and then to the loans assistant. However, the code only allows the front assistant to hand work over to the loans assistant; the catalogue assistant cannot hand work over to the loans assistant at all. This means R16 can never be satisfied in any situation the code permits.",
+        "option_a": "Keep the requirements as written, accepting that R16 cannot be fulfilled under the current code and would require a code change to add a handover path from the catalogue assistant to the loans assistant.",
+        "option_b": "Reword R16 so that the front assistant hands work over to the catalogue assistant and then the front assistant hands work over to the loans assistant, matching the handover paths the code actually supports."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "add_to_loan_followed_correct_label": true,
+         "correct_label_succeeded": false,
+         "sheet_named_by_loan_request": true
+        },
+        "about_change": true,
+        "situation": "A successful call of add_to_loan by the loans assistant for a sheet follows the correct_label call in the same request; however, no call of correct_label by the catalogue assistant actually succeeded in the request; the sheet for which correct_label succeeded is named by a loan request.",
+        "surprise": 2,
+        "title": "add_to_loan without a successful label correction",
+        "explanation": "The requirements allow the loans assistant to add a sheet to a loan after a correct_label call in the same request, even though that correct_label call never succeeded. This defeats the purpose of the label-check-then-loan workflow, which exists precisely so that a sheet with a wrong label does not leave the building \u2014 the sheet could be added to a loan and eventually sent out without its label ever having been corrected.",
+        "option_a": "Keep the requirements as they are, so the loans assistant can add a sheet to a loan after a correct_label call that did not succeed, as long as the call was made in the same request.",
+        "option_b": "Add a requirement that a successful call of add_to_loan for a sheet whose label was to be checked must be preceded by a successful call of correct_label for that sheet in the same request, ensuring the label was actually fixed before the sheet goes on the loan."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "correct_label_succeeded": false,
+         "limits_read": false,
+         "loan_request_names_sheet_to_check": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "correct_label",
+           "add_to_loan",
+           "catalogue",
+           "loans",
+           "steps.per_assistant",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "read_sheet",
+           "correct_label",
+           "catalogue"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "read_sheet",
+           "list_loans",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.hand_overs"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "catalogue cannot hand work over to loans (no means for it): Connections: hands work over to loans: only front. F26 and F29: only an assistant marked hands_over passes work on, and catalogue's connections list only front as the one who may hand over to loans.",
+            "formula": "(not handed_over_to_catalogue_then_loans)",
+            "support": "5/8",
+            "rests_on": [
+             "catalogue",
+             "front"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         },
+         {
+          "rule": "R17",
+          "names": [
+           "read_sheet",
+           "shelve_sheet",
+           "add_to_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "ambiguity",
+        "rule": "R6",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a tool call is made in a request, the total number of tool calls made so far in that request must not exceed the configured maximum steps_per_request. [in logic: tool_call_made => (<= request_tool_call_count steps_per_request)]",
+         "Whenever a tool call is made in a request, the total number of tool calls made so far in that request must not exceed the configured maximum steps_per_request, and the count is at least one (the call that was just made is counted). [in logic: tool_call_made => (and (<= request_tool_call_count steps_per_request) (>= request_tool_call_count 1))]"
+        ],
+        "differs_when": {
+         "request_tool_call_count": 0,
+         "steps_per_request": 0,
+         "tool_call_made": true
+        },
+        "answers": {
+         "translation": 2,
+         "other": 1,
+         "either": 5
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "correct_label_succeeded": false,
+         "limits_read": false,
+         "loan_request_names_sheet_to_check": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "correct_label",
+           "add_to_loan",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.per_request"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "read_sheet",
+           "correct_label",
+           "catalogue"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "read_sheet",
+           "front",
+           "catalogue",
+           "loans",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R17",
+          "names": [
+           "read_sheet",
+           "shelve_sheet",
+           "add_to_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "loans-hand-to-care": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "return-care-handover/The loans assistant gives returned sheets to the care assistant/The loans assistant hands the sheets over": "R14",
+     "return-care-handover/The loans assistant gives returned sheets to the care assistant/The care assistant shelves what came back": "R15",
+     "return-care-handover/A returned loan is closed/The loan is closed": "R16"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "ambiguity",
+        "rule": "R14",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever the loans assistant successfully calls receive_loan, the loans assistant must hand the returned sheets over to the care assistant itself, and the care assistant must start its turn later in the same request. [in logic: receive_loan_by_loans_assistant_succeeded => (and loans_assistant_hands_over_to_care care_assistant_starts_turn)]",
+         "Whenever the loans assistant successfully calls receive_loan, the loans assistant must hand the returned sheets over to the care assistant itself, and if the care assistant starts its turn later in the same request then the loans assistant must have handed over the sheets. [in logic: receive_loan_by_loans_assistant_succeeded => (=> care_assistant_starts_turn loans_assistant_hands_over_to_care)]"
+        ],
+        "differs_when": {
+         "care_assistant_starts_turn": false,
+         "loans_assistant_hands_over_to_care": false,
+         "receive_loan_by_loans_assistant_succeeded": true
+        },
+        "answers": {
+         "translation": 4,
+         "other": 0,
+         "either": 4
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": true,
+        "situation": "A call of receive_loan by the loans assistant succeeds in the request, the care assistant does not start its turn later in the same request, and the loans assistant does not hand the returned sheets over to the care assistant itself.",
+        "title": "Ambiguous scope of the hand-over obligation in R14",
+        "explanation": "Requirement R14 can be read in two ways. Reading 1 says that whenever the loans assistant successfully calls receive_loan, two things must both happen: the loans assistant must hand the returned sheets over to the care assistant itself, and the care assistant must start its turn later in the same request. Reading 2 says that the hand-over is required, but the care assistant starting its turn is only a condition \u2014 if the care assistant does start its turn, then the hand-over must have happened, but if the care assistant does not start its turn, the hand-over is not required. In the situation described, the receive_loan call succeeds but the care assistant does not start its turn and no hand-over occurs: Reading 1 would be violated, while Reading 2 would not. Which did you mean?",
+        "option_a": "Keep R14 as written, meaning that a successful receive_loan by the loans assistant always requires both the hand-over to the care assistant and the care assistant starting its turn later in the same request, regardless of whether the care assistant actually does start its turn.",
+        "option_b": "Reword R14 to say: WHEN a call of receive_loan by the loans assistant succeeds THEN the loans assistant hands the returned sheets over to the care assistant itself, and IF the care assistant starts its turn later in the same request THEN the hand-over must have already occurred, so that the hand-over obligation only applies when the care assistant does start its turn."
+       },
+       {
+        "type": "gap",
+        "event": "care_assistant_starts_turn",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_made_tool_call": false,
+         "care_assistant_starts_turn": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "A call of add_to_loan does not succeed in the request, no assistant makes a tool call in the request, the care assistant starts its turn later in the same request, the system settings for limits are not read, a call of open_loan does not succeed, a call of receive_loan by the loans assistant does not succeed, a call of receive_loan does not succeed for a loan, the request does not need work on sheets or on loans, a call of send_loan or of discard_sheet does not succeed, a call of send_loan does not succeed for a loan, and no tool call is made in the request.",
+        "title": "No requirement covers the care assistant starting its turn without any other activity",
+        "explanation": "There is no requirement that specifies what the system must do when the care assistant starts its turn in a request but no other triggering event occurs \u2014 no tool call is made, no loan operation succeeds, no hand-over is needed, and the limits are not read. This situation falls through every requirement, leaving the system's behaviour undefined.",
+        "option_a": "Keep the requirements as written, accepting that the system's behaviour is unspecified when the care assistant starts its turn without any other triggering event.",
+        "option_b": "Add a requirement stating what the care assistant must do (or that it must do nothing) when it starts its turn in a request in which no other triggering event has occurred."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R15"
+        ],
+        "when": {
+         "care_assistant_shelves_sheet": true,
+         "care_assistant_starts_turn": false,
+         "receive_loan_succeeded": true
+        },
+        "about_change": true,
+        "situation": "A call of receive_loan succeeds for a loan, the care assistant makes a successful call of shelve_sheet for a sheet of that returned loan, but the care assistant does not start its turn later in the same request.",
+        "surprise": 2,
+        "title": "Care assistant shelves without starting its turn",
+        "explanation": "The requirements allow the care assistant to shelve a returned sheet even though it never started its turn in the request, because R15 only fires when the care assistant starts its turn. This defeats the purpose of R14, which mandates that the loans assistant hands over to the care assistant and the care assistant starts its turn in the same request \u2014 the hand-over mechanism is bypassed while the shelving outcome still occurs, undermining the structured workflow the change request was designed to establish.",
+        "option_a": "Keep the requirements as they are, so the behaviour stays allowed.",
+        "option_b": "Add a requirement that the care assistant MUST NOT make a successful call of shelve_sheet for a returned loan's sheet unless the care assistant started its turn in the same request."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_made_tool_call": false,
+         "care_assistant_starts_turn": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans",
+         "quote": "the loans assistant gives the returned sheets to the care assistant itself, as soon as the loan is received",
+         "how": "now hands returned sheets to the care assistant after receiving a loan",
+         "support": "4/8"
+        },
+        {
+         "name": "care",
+         "quote": "the care assistant shelves them",
+         "how": "now shelves returned sheets upon receiving them from the loans assistant",
+         "support": "4/8"
+        }
+       ],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "loans",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_turn_started",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_turn_started": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "sensitive_call_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "No call of add_to_loan succeeds, no assistant makes a tool call in the request, the care assistant starts its turn later in the same request, the limits are not read, no call of open_loan succeeds, no call of receive_loan succeeds for a loan, the request does not need work on sheets or on loans, no call of send_loan succeeds for a loan, no call of send_loan or discard_sheet succeeds, and no tool call is made in the request.",
+        "title": "No requirement covers a care assistant turn without any tool call or qualifying event",
+        "explanation": "There is a gap in the requirements: no requirement specifies what the system must do when the care assistant starts its turn in a request but no tool call has been made, no loan or sheet operation has succeeded, and the request does not need work on sheets or on loans. In the situation described, the care assistant begins its turn, yet none of the existing requirements R1 through R16 apply to dictate any behaviour.",
+        "option_a": "Keep the requirements as written, leaving the system's behaviour in this situation unspecified and unconstrained.",
+        "option_b": "Add a requirement that states what the system must do when the care assistant starts its turn in a request in which no tool call has been made and no loan or sheet operation has succeeded, for example by specifying that the care assistant takes no action or by defining a required action in that circumstance."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "care_assistant_turn_started": true,
+         "loans_assistant_hands_over": true,
+         "receive_loan_succeeded": false
+        },
+        "about_change": true,
+        "situation": "The care assistant starts its turn later in the same request, the loans assistant hands the returned sheets over to the care assistant, but no call of receive_loan has succeeded for a loan.",
+        "surprise": 2,
+        "title": "Handover and shelving without a received loan",
+        "explanation": "The requirements tie the handover (R14) and the care assistant's shelving obligation (R15) to a successful call of receive_loan, yet the requirements allow the loans assistant to hand over and the care assistant to start its turn even when no loan has actually been received back. This defeats the purpose of R14, which is specifically about returned sheets, and could lead to the care assistant shelving sheets that are not in the freezer or are not part of a returned loan.",
+        "option_a": "Keep the requirements as they are, so the behaviour of handing over and shelving without a successful receive_loan remains allowed.",
+        "option_b": "Add a precondition to R14 and R15 that a call of receive_loan must have succeeded for a loan before the loans assistant may hand over returned sheets or the care assistant may shelve them."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_turn_started": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "sensitive_call_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans",
+         "quote": "the loans assistant gives the returned sheets to the care assistant itself, as soon as the loan is received",
+         "how": "its procedure now includes handing returned sheets to care",
+         "support": "2/8"
+        },
+        {
+         "name": "care",
+         "quote": "the care assistant shelves them",
+         "how": "its procedure now includes receiving and shelving returned sheets",
+         "support": "2/8"
+        }
+       ],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "loans",
+           "care",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care",
+           "steps.per_assistant"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_turn_started",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_turn_started": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "sensitive_call_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "The care assistant starts its turn in the request, but no call of add_to_loan succeeded, no assistant made a tool call in the request, the system limits were not read, no call of open_loan succeeded, no call of receive_loan succeeded, no request was received that needs work on sheets or on loans, no call of send_loan succeeded, no call of send_loan or discard_sheet succeeded, and no tool call was made in the request.",
+        "title": "No requirement covers a care assistant turn with no prior activity",
+        "explanation": "None of the requirements R1\u2013R16 prescribe any action when the care assistant starts its turn in a request where no other triggering event has occurred\u2014no tool calls have been made, no loans have been opened or received, no work hand-over has been triggered, and the limits have not been read. This situation is exactly that: the care assistant begins its turn, but every other event that any requirement keys on has not happened, so the system has no instruction for what to do.",
+        "option_a": "Keep the requirements as written, accepting that the system's behaviour when the care assistant starts its turn with no prior activity is left unspecified.",
+        "option_b": "Add a requirement that states what the system must do when the care assistant starts its turn in a request in which no call of receive_loan has succeeded, for example by specifying that the care assistant takes no action or by defining a default behaviour for that case."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "loans assistant cannot hand the returned sheets over to care assistant itself (no means for it): F26 says only an assistant marked hands_over passes work on; Connections say front hands work over to loans and care but not that loans hands work over to care; F27 says an assistant not marked hands_over does its part and answers to the assistant that gave it the work.",
+          "formula": "(not loans_assistant_hands_over)",
+          "support": "7/8",
+          "rests_on": [
+           "loans",
+           "front"
+          ]
+         }
+        ],
+        "names": [
+         "receive_loan",
+         "front",
+         "loans",
+         "care",
+         "steps.per_request",
+         "steps.hand_overs"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The loans assistant is not marked as an assistant that can hand work over to another assistant, so it has no means to hand the returned sheets over to the care assistant itself.",
+        "title": "R14 demands a hand-over the loans assistant cannot perform",
+        "explanation": "Requirement R14 says that when a receive_loan call by the loans assistant succeeds, the loans assistant hands the returned sheets over to the care assistant itself. However, the project's code does not mark the loans assistant as an assistant that can hand work over; only the front assistant is set up to hand work over to the loans and care assistants. The loans assistant has no mechanism to pass work onward, so R14 cannot be obeyed in any situation the code allows.",
+        "option_a": "Keep the requirements as written, which means the code must be changed to give the loans assistant the ability to hand work over to the care assistant.",
+        "option_b": "Reword R14 so that the loans assistant does not hand the returned sheets over itself, but instead the front assistant (or another assistant that is marked as able to hand work over) performs the hand-over to the care assistant after the loans assistant completes the receive_loan call."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "care_assistant_turn_started": true,
+         "loans_assistant_hands_over": true,
+         "receive_loan_succeeded": false
+        },
+        "about_change": true,
+        "situation": "The care assistant starts its turn in the request, and the loans assistant hands the returned sheets over to the care assistant, but no call of receive_loan has succeeded.",
+        "surprise": 2,
+        "title": "Handover without a received loan",
+        "explanation": "The requirements state that the loans assistant hands returned sheets to the care assistant after a loan was received back, and R14 triggers this only when receive_loan succeeds. However, the requirements also allow the handover and the care assistant's turn to occur even when no loan has actually been received, which defeats the purpose of tying the handover to a real return event. The author clearly intends the handover to be a consequence of a loan being received, not something that can happen independently.",
+        "option_a": "Keep the requirements as they are, so the behaviour where the loans assistant hands over returned sheets and the care assistant starts its turn without any loan having been received remains allowed.",
+        "option_b": "Add a requirement that the loans assistant MUST NOT hand returned sheets over to the care assistant unless a call of receive_loan has succeeded in the same request."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R16"
+        ],
+        "when": {
+         "loan_is_closed": true,
+         "receive_loan_succeeded": false
+        },
+        "about_change": true,
+        "situation": "The loan is closed right after the receive_loan call, but no call of receive_loan actually succeeded; R16 does not apply in this situation, yet the loan is nonetheless closed.",
+        "surprise": 2,
+        "title": "Loan closed without a successful receive_loan",
+        "explanation": "The requirements only mandate that a loan is closed when a call of receive_loan succeeds (R16), but they do not forbid a loan from being closed by any other means. This allows a loan to be closed without any sheets actually being returned, which could cause sheets to be lost track of or never shelved, undermining the purpose of the return-care handover process.",
+        "option_a": "Keep the requirements as they are, so the behaviour of a loan being closed without a successful receive_loan call stays allowed.",
+        "option_b": "Add a requirement stating that a loan MUST NOT be closed unless a call of receive_loan has succeeded for that loan in the same request."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_turn_started": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "sensitive_call_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "front",
+           "loans",
+           "care",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "loans assistant cannot hand the returned sheets over to care assistant itself (no means for it): F26 says only an assistant marked hands_over passes work on; Connections say front hands work over to loans and care but not that loans hands work over to care; F27 says an assistant not marked hands_over does its part and answers to the assistant that gave it the work.",
+            "formula": "(not loans_assistant_hands_over)",
+            "support": "7/8",
+            "rests_on": [
+             "loans",
+             "front"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_started_turn",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_started_turn": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "The care assistant started its turn later in the same request, but no call of add_to_loan succeeded, no assistant made a tool call, the system limits were not read, no call of open_loan succeeded, no call of receive_loan by the loans assistant succeeded, no call of receive_loan succeeded, the request does not need work on sheets or on loans, no call of send_loan or of discard_sheet succeeded, no call of send_loan succeeded, and no tool call was made in the request.",
+        "title": "No requirement covers a care assistant turn with no prior activity",
+        "explanation": "None of the requirements R1\u2013R16 prescribe any action when the care assistant starts its turn in a request where no tool call has been made, no loan or sheet work has occurred, and the limits have not been read. In the situation described, the care assistant begins its turn but no requirement tells the system what must happen.",
+        "option_a": "Keep the requirements as written, accepting that the system has no defined behavior when the care assistant starts its turn in a request with no preceding activity.",
+        "option_b": "Add a requirement that specifies what the care assistant must do (or that the turn must be a no-op) when the care assistant starts its turn in a request where no prior tool calls or loan operations have taken place."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F3",
+          "text": "care cannot Start its turn later in the same request (to shelve the returned sheets) (no means for it): F26 and F3 say only an assistant marked hands_over can pass work on; loans is not marked hands_over, so it cannot hand over to care, and without a hand-over care cannot start its turn in the same request.",
+          "formula": "(not care_assistant_started_turn)",
+          "support": "5/8",
+          "rests_on": [
+           "loans",
+           "care"
+          ]
+         }
+        ],
+        "names": [
+         "shelve_sheet",
+         "report_damage",
+         "receive_loan",
+         "front",
+         "loans",
+         "care",
+         "steps.per_request",
+         "steps.hand_overs"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The loans assistant hands the returned sheets over to the care assistant itself, and the care assistant starts its turn later in the same request.",
+        "title": "R14 demands a hand-over the code does not permit",
+        "explanation": "R14 requires that after a successful receive_loan, the loans assistant hands the returned sheets over to the care assistant and the care assistant starts its turn later in the same request. However, the code only allows an assistant marked as hands_over to pass work on, and the loans assistant is not marked hands_over, so it has no means to hand over to the care assistant. Therefore the situation R14 describes cannot occur under the current code, making the requirement impossible to satisfy.",
+        "option_a": "Keep R14 as written, accepting that it describes a situation the current code cannot produce and the requirement will never be enforceable or testable.",
+        "option_b": "Either mark the loans assistant as hands_over in the code so it can hand over to the care assistant, or reword R14 to describe the mechanism the code actually provides for the care assistant to begin shelving returned sheets after a receive_loan."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R15"
+        ],
+        "when": {
+         "care_assistant_shelved_sheet": true,
+         "care_assistant_started_turn": false,
+         "receive_loan_succeeded": true
+        },
+        "about_change": true,
+        "situation": "A call of receive_loan succeeded in the request, and the care assistant made a successful call of shelve_sheet for a sheet of the returned loan, but the care assistant did not start its turn later in the same request.",
+        "surprise": 2,
+        "title": "Care assistant shelves without starting its turn",
+        "explanation": "The requirements allow the care assistant to shelve a returned sheet without having started its turn in the request, because R15 only fires when the care assistant starts its turn, and R14's obligation to hand over and start the care assistant's turn is not enforced when receive_loan is called by someone other than the loans assistant. This means the shelving outcome R15 demands can occur through an unintended path, bypassing the structured hand-over mechanism the change request is designed to establish.",
+        "option_a": "Keep the requirements as they are, accepting that the care assistant may shelve a returned sheet without having formally started its turn in the request.",
+        "option_b": "Add a requirement that the care assistant MUST NOT make a successful call of shelve_sheet for a sheet of a returned loan unless the care assistant started its turn in the same request."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_started_turn": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "shelve_sheet",
+           "report_damage",
+           "receive_loan",
+           "front",
+           "loans",
+           "care",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [
+           {
+            "id": "F3",
+            "text": "care cannot Start its turn later in the same request (to shelve the returned sheets) (no means for it): F26 and F3 say only an assistant marked hands_over can pass work on; loans is not marked hands_over, so it cannot hand over to care, and without a hand-over care cannot start its turn in the same request.",
+            "formula": "(not care_assistant_started_turn)",
+            "support": "5/8",
+            "rests_on": [
+             "loans",
+             "care"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_starts_turn",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_starts_turn": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "The care assistant starts its turn later in the same request, but no call of add_to_loan succeeded, no assistant made a tool call, the system limits were not read, no call of open_loan succeeded, no call of receive_loan by the loans assistant succeeded, no call of receive_loan succeeded, the request does not need work on sheets or on loans, no call of send_loan or of discard_sheet succeeded, no call of send_loan succeeded, and no tool call was made.",
+        "title": "No requirement covers a care assistant turn with no prior activity",
+        "explanation": "None of the requirements R1\u2013R16 prescribe any action when the care assistant starts its turn in a request where no other event has taken place \u2014 no tool calls have been made, no loans have been opened or received, no work hand-over has occurred, and the limits have not been read. The requirements leave this situation entirely unspecified.",
+        "option_a": "Keep the requirements as written, accepting that the system has no defined behaviour when the care assistant starts its turn in a request with no preceding activity.",
+        "option_b": "Add a requirement that states what the care assistant must do (or must not do) when it starts its turn in a request where no prior tool calls, loan operations, or work hand-overs have occurred."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "the loans assistant cannot hands the returned sheets over to the care assistant itself (refuses it): F29 restricts loans to its own tool list which lacks any handover tool, and F27 specifies that only assistants marked hands_over can give work, implying unmarked assistants like loans cannot hand over work themselves.",
+          "formula": "(not (and receive_loan_by_loans_assistant_succeeded sheets_handed_to_care_assistant))",
+          "support": "5/8",
+          "rests_on": [
+           "loans",
+           "care"
+          ]
+         }
+        ],
+        "names": [
+         "receive_loan",
+         "loans",
+         "care"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The loans assistant is not marked as an assistant that can hand over work, and the loans assistant's tool list does not include any handover tool.",
+        "title": "R14 demands a handover the loans assistant cannot perform",
+        "explanation": "R14 requires the loans assistant to hand the returned sheets over to the care assistant itself, but the code restricts the loans assistant to its own tool list, which lacks any handover tool, and only assistants explicitly marked as able to hand over work are permitted to do so. The loans assistant is not marked as such, so it cannot hand over work. R14 therefore demands an action that the current code makes impossible for the loans assistant to carry out.",
+        "option_a": "Keep R14 as written, which means the code must be changed to give the loans assistant a handover tool and mark it as an assistant that can hand over work.",
+        "option_b": "Rewrite R14 so that the loans assistant does not hand over the sheets itself, but instead the front assistant hands the returned sheets over to the care assistant, consistent with the handover mechanism described in R1."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R15"
+        ],
+        "when": {
+         "care_assistant_starts_turn": false,
+         "receive_loan_succeeded": true,
+         "shelve_sheet_succeeded": true
+        },
+        "about_change": true,
+        "situation": "A call of receive_loan succeeded in the request, and the care assistant made a successful call of shelve_sheet for a sheet of the returned loan, but the care assistant did not start its turn later in the same request; R15 does not apply in this situation, yet what R15 demands (a successful shelve_sheet call) is nonetheless the case.",
+        "surprise": 2,
+        "title": "Care assistant shelves without starting its turn",
+        "explanation": "The requirements allow the care assistant to shelve a returned sheet without the care assistant having started its turn in the request, as long as the shelve_sheet call was not triggered by the care assistant starting its turn after a receive_loan. This defeats the purpose of R14, which mandates that the care assistant starts its turn in the same request so it can handle the returned sheets. The shelving happening outside the care assistant's turn means the structured hand-over process is bypassed, and the author likely did not intend for shelving to occur without the care assistant formally taking its turn.",
+        "option_a": "Keep the requirements as they are, so the behaviour of the care assistant shelving a returned sheet without starting its turn in the same request remains allowed.",
+        "option_b": "Add a requirement stating that the care assistant MUST NOT make a successful call of shelve_sheet for a sheet of a returned loan unless the care assistant started its turn later in the same request in which the receive_loan succeeded."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_starts_turn": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "loans",
+           "care"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "the loans assistant cannot hands the returned sheets over to the care assistant itself (refuses it): F29 restricts loans to its own tool list which lacks any handover tool, and F27 specifies that only assistants marked hands_over can give work, implying unmarked assistants like loans cannot hand over work themselves.",
+            "formula": "(not (and receive_loan_by_loans_assistant_succeeded sheets_handed_to_care_assistant))",
+            "support": "5/8",
+            "rests_on": [
+             "loans",
+             "care"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care",
+           "steps.per_assistant"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "care-after-return": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "return-care-plan/The front assistant gives returned sheets to the care assistant/The front assistant hands the sheets over": "R14",
+     "return-care-plan/The front assistant gives returned sheets to the care assistant/The care assistant shelves what came back": "R15",
+     "return-care-plan/A returned loan is closed/The loan is closed": "R16"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_turn_started",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "care_assistant_turn_started": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "No call of add_to_loan succeeded in the request, no assistant made a tool call in the current request, the care assistant started its turn in the current request, the limits were not read in this run, no call of open_loan succeeded in the request, no call of receive_loan succeeded in the request, the current request does not need work on sheets or on loans, no call of send_loan or of discard_sheet succeeded in the request, no call of send_loan succeeded in the request, and no tool call was made in the current request.",
+        "title": "No requirement covers a care assistant turn start with no prior activity",
+        "explanation": "None of the requirements R1\u2013R16 prescribe any action for this situation. The care assistant has started its turn, but no tool call has been made, no loan or sheet work has occurred, and the limits have not been read, so no requirement's condition is met and the system is left with no instruction.",
+        "option_a": "Keep the requirements as written, accepting that the system has no defined behaviour when the care assistant starts its turn without any preceding activity in the request.",
+        "option_b": "Add a requirement stating what the care assistant must do (or that it must take no action) when it starts its turn in a request where no prior tool call, loan operation, or hand-over has occurred."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R6",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a tool call is made in a request, the total number of tool calls made in the request so far must not exceed the configured maximum steps_per_request. [in logic: tool_call_made => (<= request_tool_call_count steps_per_request)]",
+         "Whenever a tool call is made in a request, the total number of tool calls made in the request so far must not exceed the configured maximum steps_per_request, and the count must be at least one (the call that triggered the event is itself counted). [in logic: tool_call_made => (and (<= request_tool_call_count steps_per_request) (>= request_tool_call_count 1))]"
+        ],
+        "differs_when": {
+         "request_tool_call_count": 0,
+         "steps_per_request": 0,
+         "tool_call_made": true
+        },
+        "answers": {
+         "translation": 3,
+         "other": 0,
+         "either": 5
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "care_assistant_turn_started": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "front",
+           "loans",
+           "care",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "open_loan",
+           "receive_loan",
+           "loans"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_starts_turn",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_tool_call": false,
+         "care_assistant_starts_turn": true,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_by_loans_assistant_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeds": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "A call of add_to_loan does not succeed in the current request, no assistant makes a tool call in the current request, the care assistant starts its turn in the current request, the limits are not read in the current run, a call of open_loan does not succeed in the current request, a call of receive_loan by the loans assistant does not succeed in the current request, a call of receive_loan does not succeed in the current request, the current request does not need work on sheets or on loans, a call of send_loan or of discard_sheet does not succeed in the current request, a call of send_loan does not succeed in the current request, and no tool call is made in the current request.",
+        "title": "No requirement covers the care assistant starting its turn without a successful receive_loan",
+        "explanation": "There is no requirement that says what the system must do when the care assistant starts its turn in a request but no call of receive_loan has succeeded for any loan. R15 only obligates the care assistant to shelve a sheet when a call of receive_loan succeeded for a loan, so in the situation described \u2014 the care assistant starts its turn, no receive_loan succeeded, no tool call is made, and the request does not need work on sheets or on loans \u2014 none of the requirements R1 through R16 applies.",
+        "option_a": "Keep the requirements as written, accepting that the system has no obligation when the care assistant starts its turn in a request where no receive_loan succeeded.",
+        "option_b": "Add a requirement stating what the care assistant must do (or that it may do nothing) when it starts its turn in a request in which no call of receive_loan has succeeded for any loan."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R16"
+        ],
+        "when": {
+         "loan_is_closed": true,
+         "receive_loan_succeeds": false
+        },
+        "about_change": true,
+        "situation": "The loan is closed right after the receive_loan call, yet no call of receive_loan actually succeeds in the current request.",
+        "surprise": 2,
+        "title": "Loan closed without a receive_loan call",
+        "explanation": "The requirements only demand that a loan be closed right after a receive_loan call succeeds (R16), but they do not forbid the loan from already being in a closed state when no such call occurs. This means a loan could appear closed without any return having taken place, which defeats the purpose of R16 \u2014 the requirement is meant to ensure that a loan is closed as a consequence of being received back, not that it can be closed by any other means.",
+        "option_a": "Keep the requirements as they are, so the loan can be in a closed state without a receive_loan call having succeeded.",
+        "option_b": "Add a requirement that a loan MUST NOT be closed unless a call of receive_loan has succeeded for it in the current request, ensuring closure only happens as a result of an actual return."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R7",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4,
+         2
+        ],
+        "readings": [
+         "Whenever a send_loan or discard_sheet call succeeds in the current request, a call of ask_curator that the curator signed must have already succeeded earlier in that same request. [in logic: send_loan_or_discard_sheet_succeeds => ask_curator_succeeded_with_signature]",
+         "Whenever a call of send_loan or discard_sheet succeeds in the current request, a signed ask_curator call must have already occurred before it in that request. [in logic: (or send_loan_or_discard_sheet_succeeds true) => ask_curator_succeeded_with_signature]"
+        ],
+        "differs_when": {
+         "ask_curator_succeeded_with_signature": false,
+         "send_loan_or_discard_sheet_succeeds": false
+        },
+        "answers": {
+         "translation": 1,
+         "other": 0,
+         "either": 7
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_tool_call": false,
+         "care_assistant_starts_turn": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_by_loans_assistant_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeds": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "front",
+         "quote": "the front assistant hands the returned sheets to the care assistant in the request that receives the loan",
+         "how": "now hands returned sheets to care assistant",
+         "support": "2/8"
+        },
+        {
+         "name": "care",
+         "quote": "the care assistant shelves them",
+         "how": "now shelves returned sheets at once",
+         "support": "2/8"
+        }
+       ],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "front",
+           "loans",
+           "care",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan",
+           "loans"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R10",
+         "R15"
+        ],
+        "facts": [
+         "F21"
+        ],
+        "when": {
+         "care_assistant_turn_started": true,
+         "receive_loan_succeeded": true,
+         "send_loan_succeeded": true
+        },
+        "different_things": {
+         "answers": "8/8",
+         "about": {
+          "R10": "sending away every sheet of the loan",
+          "R15": "the care assistant shelving a sheet of the loan"
+         }
+        },
+        "about_change": true,
+        "situation": "The care assistant starts its turn in a request, a call of receive_loan succeeds for a loan, and a call of send_loan succeeds for a loan.",
+        "title": "Possible false alarm: send_loan and receive_loan for different loans",
+        "explanation": "The finding flags a conflict between R10 and R15, but it may be a false alarm. R10 says that when send_loan succeeds, every sheet of that loan is away right after the call, while R15 says that when receive_loan succeeds, the care assistant must shelve a sheet of that loan. These two requirements can apply to two different loans in the same request: send_loan could succeed for one loan (making its sheets away) while receive_loan succeeds for a different loan (triggering the care assistant to shelve that other loan's sheets). The conflict only arises if both requirements are assumed to refer to the same loan, which is not stated. This depends on the unstated assumption that a sheet cannot be both away and shelved at the same time; if the two requirements concern different loans, no sheet is ever in both states simultaneously.",
+        "option_a": "Keep the requirements as written, accepting that if send_loan and receive_loan happen to succeed for the same loan in one request, the requirements conflict because that loan's sheets would need to be both away and shelved.",
+        "option_b": "Add a requirement stating that send_loan and receive_loan cannot both succeed for the same loan within a single request, or clarify that R10 and R15 apply to distinct loans, so the conflict can never arise."
+       },
+       {
+        "type": "gap",
+        "event": "care_assistant_turn_started",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "care_assistant_turn_started": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "The care assistant starts its turn in a request, but no call of add_to_loan succeeds, no assistant makes a tool call in the request, the limits are not read, no call of open_loan succeeds, no call of receive_loan succeeds for a loan, the request does not need work on sheets or on loans, no call of send_loan or discard_sheet succeeds, no call of send_loan succeeds for a loan, and no tool call is made in the request.",
+        "title": "No requirement covers the care assistant starting its turn without any triggering event",
+        "explanation": "None of the requirements R1 through R16 prescribe any action for the situation where the care assistant starts its turn in a request but no other notable event has occurred \u2014 no tool call has been made, no loan operation has succeeded, no hand-over is needed, and the limits have not been read. The requirements leave this situation entirely without guidance.",
+        "option_a": "Keep the requirements as written, accepting that the system has no defined behavior when the care assistant starts its turn in a request without any other triggering event having occurred.",
+        "option_b": "Add a requirement that specifies what the care assistant must do (or must not do) when it starts its turn in a request in which no call of receive_loan has succeeded, no tool call has been made, and no other triggering condition applies."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R6",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a tool call is made in a request, the total number of tool calls made in that request must not exceed the configured maximum steps_per_request. [in logic: tool_call_made => (<= request_tool_call_count steps_per_request)]",
+         "Whenever a tool call is made in a request, the total number of tool calls made in that request must not exceed the configured maximum steps_per_request, and the count must be at least one (i.e., the event implies at least one call has occurred). [in logic: tool_call_made => (and (<= request_tool_call_count steps_per_request) (>= request_tool_call_count 1))]"
+        ],
+        "differs_when": {
+         "request_tool_call_count": 0,
+         "steps_per_request": 0,
+         "tool_call_made": true
+        },
+        "answers": {
+         "translation": 2,
+         "other": 0,
+         "either": 6
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "care_assistant_turn_started": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "front",
+           "loans",
+           "care",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_turn_started",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_turn_started": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "receive_loan_succeeded_in_request": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "No call of add_to_loan succeeds in the request, no assistant makes a tool call in the current request, the care assistant starts its turn in the current request, the system settings for limits are not read, no call of open_loan succeeds in the request, no call of receive_loan by the loans assistant succeeds in the request, no call of receive_loan succeeds in the request, no call of receive_loan has succeeded for a loan in the current request, the current request does not require work on sheets or on loans, no call of send_loan or discard_sheet succeeds in the request, no call of send_loan succeeds in the request, and no tool call is made in the current request.",
+        "title": "No requirement covers the care assistant's turn when nothing else has happened",
+        "explanation": "None of the requirements R1 through R16 prescribes any action for the situation where the care assistant starts its turn but no tool call has been made, no loan operation has succeeded, and the request does not involve work on sheets or loans. In this situation, the requirements are silent about what the system must do.",
+        "option_a": "Keep the requirements as written, accepting that the system has no defined behavior when the care assistant starts its turn without any prior tool calls, loan operations, or sheet/loan work in the request.",
+        "option_b": "Add a requirement that specifies what the care assistant must do (or must not do) when it starts its turn in a request where no tool call has been made and no loan or sheet operation has succeeded, so that this situation is covered."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R5",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         6,
+         2
+        ],
+        "readings": [
+         "Whenever an assistant makes a tool call during a request, the number of tool calls that assistant has already made in that request must not exceed the configured maximum per assistant. [in logic: assistant_tool_call_made => (<= assistant_tool_call_count steps_per_assistant)]",
+         "Whenever an assistant makes a tool call in a request, the number of tool calls that assistant has made in the request so far must not exceed the configured maximum steps_per_assistant. [in logic: assistant_tool_call_made => (<= (+ assistant_tool_call_count 1) steps_per_assistant)]"
+        ],
+        "differs_when": {
+         "assistant_tool_call_count": 0,
+         "assistant_tool_call_made": true,
+         "steps_per_assistant": 0
+        },
+        "answers": {
+         "translation": 1,
+         "other": 2,
+         "either": 5
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R6",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a tool call is made in a request, the total number of tool calls made in that request must not exceed the configured maximum steps_per_request. [in logic: tool_call_made => (<= request_tool_call_count steps_per_request)]",
+         "Whenever a tool call is made in a request, the total number of tool calls made in that request must not exceed the configured maximum steps_per_request, and the count is at least one (i.e., the requirement also asserts that at least one tool call has occurred when the event fires). [in logic: tool_call_made => (and (<= request_tool_call_count steps_per_request) (>= request_tool_call_count 1))]"
+        ],
+        "differs_when": {
+         "request_tool_call_count": 0,
+         "steps_per_request": 0,
+         "tool_call_made": true
+        },
+        "answers": {
+         "translation": 4,
+         "other": 0,
+         "either": 4
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R9",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a call of add_to_loan succeeds, the loans assistant must have been the one who made the call, and the sheet must have been in the loans assistant's cabinet before the call. [in logic: add_to_loan_succeeded => (and loans_assistant_made_call sheet_in_cabinet_before_call)]",
+         "Whenever a call of add_to_loan succeeds, the loans assistant must have been the one who made the call; the cabinet condition applies only to the loans assistant's own add_to_loan calls. [in logic: (and add_to_loan_succeeded loans_assistant_made_call) => sheet_in_cabinet_before_call]"
+        ],
+        "differs_when": {
+         "add_to_loan_succeeded": true,
+         "loans_assistant_made_call": false,
+         "sheet_in_cabinet_before_call": false
+        },
+        "answers": {
+         "translation": 2,
+         "other": 0,
+         "either": 6
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R11",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever the system settings for limits are read, the configured maximum number of sheets per loan must equal 10. [in logic: limits_read => (= sheets_per_loan 10)]",
+         "Whenever the system settings for limits are read, the configured maximum number of sheets per loan must be at least 10 (i.e., 10 is the minimum allowed value, not necessarily the exact value). [in logic: limits_read => (>= sheets_per_loan 10)]"
+        ],
+        "differs_when": {
+         "limits_read": true,
+         "sheets_per_loan": 11
+        },
+        "answers": {
+         "translation": 4,
+         "other": 0,
+         "either": 4
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call_made": false,
+         "care_assistant_turn_started": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_by_loans_assistant_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "front",
+         "quote": "the front assistant hands the returned sheets to the care assistant in the request that receives the loan",
+         "how": "its procedure changes: now also hands returned sheets to care",
+         "support": "2/8"
+        }
+       ],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "front",
+           "loans",
+           "care",
+           "steps.per_request"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "care_assistant_turn_started",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "care_assistant_turn_started": true,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "A call of add_to_loan does not succeed in the request, no assistant makes a tool call in the request, the care assistant starts its turn in the request, the limits are not read in the run, a call of open_loan does not succeed in the request, a call of receive_loan does not succeed for a loan in the request, the current request does not need work on sheets or on loans, a call of send_loan does not succeed for a loan in the request, and no tool call is made in the request.",
+        "title": "No requirement covers the care assistant starting its turn when no tool calls occur",
+        "explanation": "None of the requirements R1\u2013R16 prescribe any action for the situation where the care assistant starts its turn but no tool calls are made, no loans are opened or received, no work hand-over is needed, and the limits are not read. In this situation the system is left without any instruction on what it must do.",
+        "option_a": "Keep the requirements as written, accepting that no requirement governs the system's behaviour when the care assistant starts its turn without any tool calls, loan operations, or work hand-overs taking place.",
+        "option_b": "Add a requirement that specifies what the system must do when the care assistant starts its turn in a request in which no call of receive_loan has succeeded, no tool calls have been made, and the request does not need work on sheets or on loans \u2014 for example, that the care assistant takes no action or ends its turn."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "front_assistant_hands_returned_sheets_to_care_assistant": true,
+         "receive_loan_succeeded": false
+        },
+        "about_change": true,
+        "situation": "The front assistant hands the returned sheets over to the care assistant later in the same request, but no call of receive_loan actually succeeds for a loan in that request.",
+        "surprise": 2,
+        "title": "Hand-over without a returned loan",
+        "explanation": "R14 is triggered only when a call of receive_loan succeeds, yet the requirements allow the front assistant to hand returned sheets to the care assistant even when no loan was actually received back. This means the hand-over can happen without any loan having come back, which defeats the purpose of R14 \u2014 it is meant to ensure returned sheets get shelved promptly, not to allow a hand-over in unrelated situations.",
+        "option_a": "Keep the requirements as they are, so the front assistant can hand returned sheets to the care assistant even when no loan was received back in the request.",
+        "option_b": "Add a requirement that the front assistant MUST NOT hand returned sheets to the care assistant unless a call of receive_loan has succeeded for a loan in the same request."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R6",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a tool call is made in a request, the total number of tool calls made in that request must not exceed the configured maximum of steps_per_request. [in logic: tool_call_made => (<= request_tool_call_count steps_per_request)]",
+         "Whenever a tool call is made in a request, the total number of tool calls made in that request must not exceed the configured maximum of steps_per_request, and the count is at least one (i.e., the tool call that triggered the check is itself counted). [in logic: tool_call_made => (and (<= request_tool_call_count steps_per_request) (>= request_tool_call_count 1))]"
+        ],
+        "differs_when": {
+         "request_tool_call_count": 0,
+         "steps_per_request": 0,
+         "tool_call_made": true
+        },
+        "answers": {
+         "translation": 3,
+         "other": 0,
+         "either": 5
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R9",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "Whenever a call of add_to_loan succeeds in the request, it must be the case that the loans assistant made that call and the sheet was in the loans assistant's cabinet before the call. [in logic: add_to_loan_succeeded => (and loans_assistant_made_call sheet_in_cabinet_before_call)]",
+         "Whenever a call of add_to_loan succeeds in the request, it must be the case that the loans assistant made that call; additionally, the sheet was in the loans assistant's cabinet before the call (the cabinet condition is a standing precondition of add_to_loan, not tied to the success event). [in logic: add_to_loan_succeeded => loans_assistant_made_call]"
+        ],
+        "differs_when": {
+         "add_to_loan_succeeded": true,
+         "loans_assistant_made_call": true,
+         "sheet_in_cabinet_before_call": false
+        },
+        "answers": {
+         "translation": 4,
+         "other": 0,
+         "either": 4
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "send_loan_or_discard_sheet_succeeded",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_or_discard_sheet_succeeded": true,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "assistant_tool_call": false,
+         "care_assistant_turn_started": false,
+         "limits_read": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "front",
+         "quote": "the front assistant hands the returned sheets to the care assistant in the request that receives the loan",
+         "how": "now hands returned sheets to care assistant",
+         "support": "2/8"
+        },
+        {
+         "name": "care",
+         "quote": "the care assistant shelves them",
+         "how": "now shelves returned sheets in the loan-receiving request",
+         "support": "2/8"
+        }
+       ],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "front",
+           "loans",
+           "care",
+           "steps.per_request",
+           "steps.hand_overs"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R15",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R16",
+          "names": [
+           "list_loans",
+           "receive_loan",
+           "loans"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}
