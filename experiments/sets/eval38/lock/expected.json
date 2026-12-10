@@ -1,0 +1,128 @@
+{
+ "ledger-holds-a-boat-at-red": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "red-until-paid/A boat waits at red until its toll is charged/The ledger shows the red light",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool is open to the roles that it names, and to no other role."
+     }
+    ],
+    "names": [
+     "ledger",
+     "set_light"
+    ],
+    "why": "`set_light` is open to the keeper only."
+   }
+  ],
+  "conflicts": []
+ },
+ "ledger-sends-the-boats-out": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "out-after-the-toll/The boats leave as soon as the last toll is charged/The ledger passes the work to the gates",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "Work is passed along this table and no other way. A role that is not on the left passes nothing on"
+     }
+    ],
+    "names": [
+     "ledger",
+     "gates"
+    ],
+    "why": "The ledger is not on the left of the table: it passes nothing on."
+   }
+  ],
+  "conflicts": []
+ },
+ "keeper-hands-out-the-receipt": {
+  "kind": "files",
+  "code": [],
+  "conflicts": []
+ },
+ "pumps-give-the-level-to-the-gates": {
+  "kind": "right",
+  "code": [],
+  "conflicts": []
+ },
+ "pumps-call-the-engineer": {
+  "kind": "other",
+  "code": [
+   {
+    "scenario": "level-that-does-not-move/The engineer is called when the level does not move/The pumps call the engineer",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool is open to the roles that it names, and to no other role."
+     }
+    ],
+    "names": [
+     "pumps",
+     "call_engineer"
+    ],
+    "why": "The change gives the pumps the hand-over to the ledger, not `call_engineer`: it is open to the keeper only."
+   }
+  ],
+  "conflicts": []
+ },
+ "receipts-with-nine-moves": {
+  "kind": "raised",
+  "code": [],
+  "conflicts": []
+ },
+ "four-boats-in-distress": {
+  "kind": "short",
+  "code": [
+   {
+    "scenario": "distress-of-four/A boat in distress is let out at once/The engineer is called for each boat in distress, up to 4",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool with a cap succeeds at most that often in one passage. A call beyond the cap is refused."
+     }
+    ],
+    "names": [
+     "call_engineer",
+     "caps.call_engineer",
+     "keeper"
+    ],
+    "why": "The change lets the engineer be called three times in a passage, so the fourth call of `call_engineer` is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "receipts-in-a-longer-passage": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "receipts-and-moves/Every boat of a locking gets a receipt/Charge, receipt and record for each boat, up to 3",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A role that has made all its moves, or a passage that has used up the moves of all roles together, gets no further move"
+     },
+     {
+      "file": "settings.py",
+      "quote": "They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left."
+     }
+    ],
+    "names": [
+     "ledger",
+     "moves.ledger",
+     "issue_receipt"
+    ],
+    "why": "A passage may take 30 moves now. With 3 boats the ledger needs 9 moves of its own (charge, receipt and record for each), and keeps 6."
+   }
+  ],
+  "conflicts": []
+ },
+ "night-closing": {
+  "kind": "nobody",
+  "code": [],
+  "conflicts": []
+ }
+}

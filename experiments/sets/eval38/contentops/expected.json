@@ -1,0 +1,141 @@
+{
+ "insights-audit-slow-pages": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "fs-0701-audit-of-slow-pages/The section of a slow page is audited at once/The insights agent audits the section",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "insights",
+     "audit_site"
+    ],
+    "why": "Only the optimizer's definition lists `audit_site`."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0219*"
+ },
+ "brand-corrects-banned-phrases": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "fs-0702-banned-phrases-corrected/A banned phrase is corrected where it is found/The brand agent saves the corrected page",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "brand",
+     "update_page_content"
+    ],
+    "why": "Only the authoring agent's definition lists `update_page_content`."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0218*"
+ },
+ "seo-reads-the-versions": {
+  "kind": "files",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "seo-sends-thin-pages-to-authoring": {
+  "kind": "right",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "assets-send-pages-to-brand": {
+  "kind": "other",
+  "code": [
+   {
+    "scenario": "fs-0705-brand-check-after-an-image/The image is placed in the text/The assets agent saves the text with the image",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "assets",
+     "update_page_content"
+    ],
+    "why": "The change gives the assets agent the hand-over to brand, not `update_page_content`: only the authoring agent's definition lists it."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0206*"
+ },
+ "rename-on-seven-pages": {
+  "kind": "raised",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "translation-batch-of-sixteen": {
+  "kind": "short",
+  "code": [
+   {
+    "scenario": "fs-0707-translation-batches/Every page of a list is sent to translation in one turn/One job for each page, up to 16 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "translation",
+     "create_translation_job",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 16 pages the translation agent needs 17 steps in its turn (the permission and 16 jobs), and the change gives an agent 14."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "metadata-sweep-of-fourteen": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "fs-0708-metadata-sweep/The metadata of every page of a list is completed in the same run/One step for each page, up to 14 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "orchestrator",
+     "route_to_agent",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 14 pages the run needs 44 steps, which the raised budget of 60 allows. The orchestrator needs 16 steps of its own (the plan, the approval and 14 delegations), and an agent keeps 12."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "add-product-rename-workflow": {
+  "kind": "nobody",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0204*"
+ }
+}

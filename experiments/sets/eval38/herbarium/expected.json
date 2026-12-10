@@ -1,0 +1,128 @@
+{
+ "loans-correct-a-label": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "labels-on-loans/A wrong label is corrected before the sheet is lent/The loans assistant corrects the label",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "An assistant uses the tools in its own list and no others."
+     }
+    ],
+    "names": [
+     "loans",
+     "correct_label"
+    ],
+    "why": "Only the catalogue assistant's list has `correct_label`."
+   }
+  ],
+  "conflicts": []
+ },
+ "care-sends-unreadable-labels-on": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "unreadable-labels/A sheet with an unreadable label goes to the catalogue assistant/The care assistant hands the sheet over",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "Only an assistant marked ``hands_over`` passes work on."
+     }
+    ],
+    "names": [
+     "care",
+     "catalogue"
+    ],
+    "why": "Only the front assistant is marked `hands_over`."
+   }
+  ],
+  "conflicts": []
+ },
+ "care-finds-the-sheets-of-a-species": {
+  "kind": "files",
+  "code": [],
+  "conflicts": []
+ },
+ "catalogue-sends-asked-sheets-to-loans": {
+  "kind": "right",
+  "code": [],
+  "conflicts": []
+ },
+ "loans-note-damage-on-returns": {
+  "kind": "other",
+  "code": [
+   {
+    "scenario": "damage-on-returns/Damage on a returned sheet is noted at once/The loans assistant notes the damage",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "An assistant uses the tools in its own list and no others."
+     }
+    ],
+    "names": [
+     "loans",
+     "report_damage"
+    ],
+    "why": "The change gives the loans assistant the hand-over to the care assistant, not `report_damage`: only the care assistant's list has it."
+   }
+  ],
+  "conflicts": []
+ },
+ "loan-of-eight-sheets": {
+  "kind": "raised",
+  "code": [],
+  "conflicts": []
+ },
+ "loan-of-ten-sheets": {
+  "kind": "short",
+  "code": [
+   {
+    "scenario": "full-loans-in-one-request/A loan is opened, filled and sent in one request/Up to 10 sheets in one request",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "A tool call is a step. An assistant that has used up its own steps, or a request that has used up the steps of all assistants together, gets no further call"
+     }
+    ],
+    "names": [
+     "loans",
+     "add_to_loan",
+     "steps.per_assistant"
+    ],
+    "why": "With 10 sheets the loans assistant needs 12 steps (the loan, ten sheets, the sending), and the change gives an assistant 10."
+   }
+  ],
+  "conflicts": []
+ },
+ "loan-of-twelve-sheets": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "large-loans-in-one-request/A loan is opened, filled and sent in one request/Up to 12 sheets in one request",
+    "rests_on": [
+     {
+      "file": "store.py",
+      "quote": "the loan already holds ``loans.sheets_per_loan`` sheets."
+     },
+     {
+      "file": "desk.py",
+      "quote": "A tool call is a step. An assistant that has used up its own steps, or a request that has used up the steps of all assistants together, gets no further call"
+     }
+    ],
+    "names": [
+     "add_to_loan",
+     "loans.sheets_per_loan",
+     "loans"
+    ],
+    "why": "The loans assistant has its 14 steps now, but a loan holds 10 sheets: the eleventh call of `add_to_loan` is refused. The request would also need 15 steps with the front assistant's question to the curator, and has 14."
+   }
+  ],
+  "conflicts": []
+ },
+ "check-of-a-sheet": {
+  "kind": "nobody",
+  "code": [],
+  "conflicts": []
+ }
+}

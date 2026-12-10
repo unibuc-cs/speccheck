@@ -5,8 +5,9 @@
     python -m experiments.eval35 --set eval36 --base-url ... --contentops ... --name my_run
     python -m experiments.eval35 --set eval37 ... --name before --keep out/before
     python -m experiments.eval35 --set eval37 ... --name after --formal-from out/before
+    python -m experiments.eval35 --set eval38 ... (the same two rounds)
 
-A set of this kind (`experiments/sets/eval35/` to `eval37/`) has two or three
+A set of this kind (`experiments/sets/eval35/` to `eval38/`) has two or three
 projects, each with the catalog of its code and changes of several kinds (its
 README).
 Every change is checked RUNS times by the tool's own command, with the catalog:
@@ -19,10 +20,12 @@ experiments/results/<name>.json. Both forms then count and write the table
 to experiments/results/<name>.md. What is counted for a change follows
 from its answer in expected.json:
 
-    a planted scenario (`demand`, `over`; in eval37 `does`, `silent`, `partly`)
+    a planted scenario (`demand`, `over`; in eval37 `does`, `silent`, `partly`;
+    in eval38 `silent`, `other`, `short`, `beside`)
                                                 it is reported as against the code
     a planted pair (`plain`)                    it is found as a contradiction that is not doubtful
-    neither (`fine`, `alters`, `brings`, `within`; in eval37 `gives`)
+    neither (`fine`, `alters`, `brings`, `within`; in eval37 `gives`;
+    in eval38 `files`, `right`, `raised`, `nobody`)
                                                 the runs with a finding against the code: none is right
 
 The catalog only adds findings: what a run finds without it is what the run
@@ -154,7 +157,7 @@ def main() -> None:
     parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
     parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
-    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default), eval36 or eval37")
+    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default), eval36, eval37 or eval38")
     parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
     parser.add_argument("--changes", nargs="*", help="only these changes of the set (to finish a round that was cut)")
     parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")
