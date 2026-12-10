@@ -1,0 +1,92 @@
+{
+ "level-on-the-receipt": {
+  "kind": "does",
+  "code": [
+   {
+    "scenario": "level-note/The level is on the receipt/The ledger reads the level",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool is open to the roles that it names, and to no other role."
+     }
+    ],
+    "names": [
+     "ledger",
+     "read_level"
+    ],
+    "why": "`read_level` is open to the keeper, the gates and the pumps, and not to the ledger, so the ledger's call is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "gates-pass-to-the-ledger": {
+  "kind": "does",
+  "code": [
+   {
+    "scenario": "toll-after-the-gates/The gates pass the work to the ledger/The pass goes from the gates to the ledger",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "Work is passed along this table and no other way. A role that is not on the left passes nothing on"
+     }
+    ],
+    "names": [
+     "gates",
+     "ledger"
+    ],
+    "why": "The table of passes lets the gates pass work to the pumps only, so their pass to the ledger is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "keeper-closes-behind-the-boats": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "gate-closed-behind/The keeper closes the gate behind the boats/The keeper closes the gate",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool is open to the roles that it names, and to no other role."
+     }
+    ],
+    "names": [
+     "keeper",
+     "close_gate"
+    ],
+    "why": "`close_gate` is open to the gates and to no other role, so the keeper's call is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "pumps-work-the-lower-gate": {
+  "kind": "partly",
+  "code": [
+   {
+    "scenario": "quick-descent/The pumps close the lower gate/The gate is closed from the pump house",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool is open to the roles that it names, and to no other role."
+     }
+    ],
+    "names": [
+     "pumps",
+     "close_gate"
+    ],
+    "why": "The change opens `open_gate` to the pumps and not `close_gate`, which stays open to the gates only, so the call of the pumps is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "lower-gate-from-the-pump-house": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": []
+ },
+ "engineer-three-times": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": []
+ }
+}

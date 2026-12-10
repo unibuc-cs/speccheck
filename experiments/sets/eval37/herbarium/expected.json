@@ -1,0 +1,72 @@
+{
+ "care-names-the-loan": {
+  "kind": "does",
+  "code": [
+   {
+    "scenario": "damage-with-loan/The loan is looked up for a damage report/The care assistant lists the loans",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "An assistant uses the tools in its own list and no others."
+     }
+    ],
+    "names": [
+     "care",
+     "list_loans"
+    ],
+    "why": "`list_loans` is not in the care assistant's list of tools, so its call is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "front-finds-a-sheet": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "quick-lookup/The front assistant looks a sheet up/The front assistant finds the sheet",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "An assistant uses the tools in its own list and no others."
+     }
+    ],
+    "names": [
+     "front",
+     "find_sheets"
+    ],
+    "why": "`find_sheets` is not in the front assistant's list of tools, so its call is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "loans-look-after-returns": {
+  "kind": "partly",
+  "code": [
+   {
+    "scenario": "returns-by-loans/Sound sheets go back to their cabinets/The loans assistant shelves the sheets",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "An assistant uses the tools in its own list and no others."
+     }
+    ],
+    "names": [
+     "loans",
+     "shelve_sheet"
+    ],
+    "why": "The change gives the loans assistant `report_damage` and not `shelve_sheet`, which stays with the care assistant, so its call is refused."
+   }
+  ],
+  "conflicts": []
+ },
+ "loans-pass-returns-on": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": []
+ },
+ "care-checks-the-loan": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": []
+ }
+}

@@ -3,6 +3,8 @@
     python -m experiments.eval35 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run
     python -m experiments.eval35 --rescore experiments/results/my_run.json
     python -m experiments.eval35 --set eval36 --base-url ... --contentops ... --name my_run
+    python -m experiments.eval35 --set eval37 ... --name before --keep out/before
+    python -m experiments.eval35 --set eval37 ... --name after --formal-from out/before
 
 A set of this kind (`experiments/sets/eval35/`, `eval36/`) has two projects,
 each with the catalog of its code and changes of several kinds (its README).
@@ -26,6 +28,13 @@ without the catalog is made.
 
 A change of ContentOps is checked against the specs of the fetched project
 (--contentops), in a copy: the folder of the project is not written to.
+
+Two rounds on the same translations. --keep DIR saves the formal model of
+every run. --formal-from DIR gives each run the formal model that an earlier
+round saved for it (`--formal`), so that only what comes after the
+translation is made again: the solver's checks, the check against the code
+and the wording. Two versions of the check against the code are compared
+this way without the differences that two translations of a change bring.
 """
 
 import argparse
@@ -48,14 +57,23 @@ EXAMPLES = {"contentops": "^use: scenario$", "herbarium": "^Example:", "lock": "
 
 def one_run(job: tuple) -> dict:
     """Check one change once, in a process of its own. Returns what it found, or {"error": ...}."""
-    base_url, project, change, against, catalog, out = job
+    base_url, project, change, against, catalog, out, keep, saved = job
     command = [sys.executable, "-m", "speccheck", "--change", str(change), "--catalog", str(catalog),
                "--base-url", base_url, "--whole-run", "--examples", EXAMPLES[project], "--out", str(out)]
     if against:
         command += ["--against", against]
+    if saved:  # the translation of an earlier round (--formal-from)
+        formal = sorted(saved.glob("formal*.json"))
+        if not formal:
+            return {"error": "the earlier round saved no formal model for this run"}
+        command += ["--formal", *map(str, formal)]
     done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if done.returncode != 0:
         return {"error": done.stderr.strip().splitlines()[-1][:300] if done.stderr.strip() else "no output"}
+    if keep:  # --keep: the formal model of the document, or of each part of a large project
+        keep.mkdir(parents=True, exist_ok=True)
+        for formal in [*out.glob("formal*.json"), *(out / "parts").glob("formal_*.json")]:
+            shutil.copyfile(formal, keep / formal.name)
     return {"findings": json.loads((out / "findings.json").read_text(encoding="utf-8")),
             "code_rules": json.loads((out / "code_rules.json").read_text(encoding="utf-8"))}
 
@@ -133,11 +151,14 @@ def main() -> None:
     parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
     parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
-    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) or eval36")
+    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default), eval36 or eval37")
     parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
     parser.add_argument("--changes", nargs="*", help="only these changes of the set (to finish a round that was cut)")
     parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")
     parser.add_argument("--rescore", type=Path, help="count saved runs again, no LLM")
+    parser.add_argument("--keep", type=Path, metavar="DIR", help="save the formal model of every run under DIR")
+    parser.add_argument("--formal-from", type=Path, metavar="DIR",
+                        help="take the formal model of every run from DIR, where a round with --keep saved it")
     args = parser.parse_args()
     results = Path("experiments/results")
 
@@ -171,9 +192,11 @@ def main() -> None:
                 change = openspec / "changes" / name
                 entries[(project, name)] = {"paths": labels(change, answer.get("against")), "runs": []}
                 for run in range(args.runs):
+                    where = Path(project) / name / f"run{run + 1}"
                     jobs.append((project, name, (args.base_url, project, change, answer.get("against"),
-                                                 SET / project / "catalog.json",
-                                                 work / "out" / project / name / f"run{run + 1}")))
+                                                 SET / project / "catalog.json", work / "out" / where,
+                                                 args.keep / where if args.keep else None,
+                                                 args.formal_from / where if args.formal_from else None)))
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:  # each check is a process of its own
             for (project, name, _), run in zip(jobs, pool.map(lambda job: one_run(job[2]), jobs)):
                 entries[(project, name)]["runs"].append(run)

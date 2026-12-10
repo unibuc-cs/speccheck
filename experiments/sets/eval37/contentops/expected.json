@@ -1,0 +1,152 @@
+{
+ "maintenance-repairs-links": {
+  "kind": "does",
+  "code": [
+   {
+    "scenario": "fs-0601-link-repair-after-rollback/Broken links are repaired by the maintenance agent/The maintenance agent saves the repaired page",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "maintenance",
+     "update_page_content"
+    ],
+    "why": "The definition of the maintenance agent does not list `update_page_content`, so its call is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "governance-names-the-fields": {
+  "kind": "does",
+  "code": [
+   {
+    "scenario": "fs-0602-consent-fields/The page is read after the consent check/The governance agent reads the page",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "governance",
+     "get_page"
+    ],
+    "why": "The definition of the governance agent does not list `get_page`, so its call is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0209*"
+ },
+ "assets-describe-images": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "fs-0603-alt-text-on-attach/An attached image gets its alt text at once/The assets agent sets the alt text",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "assets",
+     "fix_alt_text"
+    ],
+    "why": "The definition of the assets agent does not list `fix_alt_text`, which only the optimizer has, so its call is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0206*"
+ },
+ "authoring-keeps-what-readers-read": {
+  "kind": "silent",
+  "code": [
+   {
+    "scenario": "fs-0604-rewrite-with-numbers/The numbers of a page are read before it is rewritten/The authoring agent reads the metrics",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "authoring",
+     "get_page_metrics"
+    ],
+    "why": "The definition of the authoring agent does not list `get_page_metrics`, which only the insights agent has, so its call is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "optimizer-compresses-images": {
+  "kind": "partly",
+  "code": [
+   {
+    "scenario": "fs-0605-image-compression/The smaller file replaces the old one/The optimizer attaches the smaller file",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "optimizer",
+     "attach_asset"
+    ],
+    "why": "The definition of the optimizer does not list `attach_asset`, and the change gives it `compress_image` only, so its call of `attach_asset` is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "seo-takes-back-its-edit": {
+  "kind": "partly",
+  "code": [
+   {
+    "scenario": "fs-0606-seo-undo/The page goes back to the version before the edit/The seo agent rolls the page back",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "seo",
+     "rollback_page"
+    ],
+    "why": "The change gives the seo agent `list_versions` and not `rollback_page`, which only the maintenance agent's definition lists, so its call is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "translation-checks-links": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "brand-checks-the-saved-text": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0218*"
+ },
+ "publishing-hands-back": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0203*"
+ },
+ "run-budget-of-sixty": {
+  "kind": "gives",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0213*"
+ }
+}
