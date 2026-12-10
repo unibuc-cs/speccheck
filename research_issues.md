@@ -1346,9 +1346,110 @@ cannot be built, for four reasons.
   (49 of 65 where 33). The habit that cost nothing in the sum of the
   first set costs half of the demands on the second.
 - **Still open.** Which model to use, or both: the user's choice. The
-  older model needs two to three times as long. Nothing was changed for
-  it; whether another wording of the first question takes the habit away
-  was not tried.
+  older model needs two to three times as long. The habit itself has a
+  repair since: entry 58.
+
+### 58. What a change does, and what it changes in the code: asked once more, name by name
+
+- **The problem.** Before a rule of a change is held against the code,
+  the model lists what the change alters: a change that gives the seo
+  agent a tool may demand that the agent uses it. The older model puts a
+  name on that list for a sentence about what somebody does (entry 57),
+  and a rule about a listed name is never reported.
+- **Example.** "The care assistant now looks the loan up itself and names
+  it in the damage report", and then "Every assistant's list of tools is
+  as it was". The care assistant does not have the tool that lists the
+  loans. The older model lists the care assistant as altered in 5 runs of
+  5, and the rule is reported in 0.
+- **The repair** (step 67). One more question, about each listed name
+  alone: do the words of the change say that the code of this name
+  changes, or what happens from now on, or that it stays as it is? The
+  name stays on the list only if most of 8 answers say that its code
+  changes. The answers also name what it gets.
+- **What came out** (E51: 21 new changes, the same translations before
+  and after). The older model reports the planted problem in 52 of 65
+  runs where 8, the newer one in 36 where 24. A change that does change
+  the code has a false finding in 6 of 40 runs where 11, and in 4 where 9.
+  In the example: 5 runs of 5. On the set where the problem was first
+  seen (entry 57), the older model now reports 29 of 30 demands where it
+  had 10, and the newer one 24 where 25 (T85).
+- **A second gain, from the same answer.** A change gives the seo agent
+  one tool ("`agents/seo.yaml` lists `list_versions` from now on") and a
+  scenario has it call another, `rollback_page`. The agent is altered,
+  rightly, and before that set aside every demand about it: 0 runs of 5
+  for both models. Now the answer says what the agent gets, and its call
+  of another tool is held against the code: 5 of 5 for both.
+- **A fault found on the way.** A change that raises a limit ("the cap of
+  `call_engineer` goes from 2 to 3") was counted against the old number in
+  every run. The step that counts (entry 55) did not look at what the
+  change alters, and its test set had no change that raises a limit. Now
+  a limit that the change alters is not counted against.
+- **On the real project.** The change that cannot be built hands work
+  from one specialist to another, which only the orchestrator may do.
+  Before the step the tool said nothing of it against the code, in 5 runs
+  of 5 with each model: the change announces the hand-over, so the
+  publishing agent counted as altered. With the step it is reported in 4
+  runs of 5 by the older model and in 3 of 5 by the newer one. It is one
+  of the authors' own four reasons, and the way to it is half wrong: asked
+  what publishing gets, the model names the new tool, which the change
+  gives to translation. A right that a change gives without a name for it
+  is not seen by the narrow question (experiments.md 9.34).
+- **What it means.** Asked one broad question about a whole text ("what
+  does this change alter?"), a model answers generously. Asked a narrow
+  question about one name, with three answers to choose from, the same
+  model sorts 45 of 46 names as the change says. The broad question finds
+  the candidates, the narrow one decides.
+- **Still open.** A change that says what somebody does and nothing about
+  the code ("the assets agent now writes the alt text") is taken as a
+  change to that somebody by both questions: reported in 7 of 20 runs with
+  the older model and 1 of 20 with the newer. The narrow question works
+  where the change also says what stays. A change that raises one of two
+  limits still has a false finding (4 and 5 runs of 5). And the newer
+  model confirms names that few of its answers had listed, so with the
+  step the older model is ahead on this set (52 of 65 against 36) and on
+  the one before (54 of 65 against 44). "No model is the better one for
+  everything" (entry 57) is no longer what the numbers say; the choice of
+  the model is entry 59.
+
+### 59. One model or two: a rule given first, and the part of "one model" that was another model's
+
+- **The problem.** Two local models, and each looked better at one job:
+  the older one (Qwen3.8) at finding rules that contradict each other,
+  the newer one (Qwen4) at holding a rule against the code (entry 57). A
+  full check would then need two servers.
+- **The rule, given by the user before the last numbers were in.** "If
+  qwen 3.8 is better we use that, if no, we could possibly use 2 models
+  but the reasoning must be done about that."
+- **What was measured for it.**
+  1. With the step of entry 58 the older model reports more on both sets
+     of the check against the code: 54 and 52 of 65 planted problems
+     where the newer one has 44 and 36. It has 9 false findings in 120
+     runs where the newer one has 6.
+  2. "One model" had a second one in it: every catalog of the code had
+     been written by the newer model. So the older one wrote the three
+     catalogs itself. They are shorter, one fact for a comment where the
+     other writes one for each statement of it (38 facts where 68), and
+     they hold all 28 comments that the planted problems rest on. The
+     check finds as much with them: 54 of 65 where 52 on the same
+     translations, 27 of 35 where 25 for the scenarios that go over a
+     budget, and no more false findings.
+  3. Two models together, counted from the saved runs, each run of one
+     paired with each run of the other. If a finding of either counts:
+     112 of 130 where the older model alone has 106, and 11 false ones
+     where 9. If only a finding of both counts: 74, and 4 false ones.
+- **The decision.** The older model does everything. A second model next
+  to it adds 6 runs in 130 for a second server. The price: for the check
+  against the code it needs about three times the GPU time of the newer
+  one.
+- **What it means.** "This model is better at that job" was a property
+  of one step of ours, not of the model: the step had been built with
+  one model's answers, and one more question made the other model the
+  better one. Before two models are run side by side, it pays to look
+  for the step at which they differ. And "one model does everything" has
+  to be checked for the inputs that another model wrote.
+- **Still open.** The sets are ours, and there is one real project. On
+  it the older model has a wrong finding on a change that can be built
+  in 3 runs of 16; the newer one had none in its one run of each change.
 
 ---
 

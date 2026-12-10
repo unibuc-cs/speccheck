@@ -9140,6 +9140,464 @@ it).
 
 ---
 
+## E51 — Step 67 on `eval37/`: a name that the change is said to alter is asked about again. The rule is met (2026-12-10)
+
+**Question.** T84 showed where Qwen3.8 loses the demands of a thing that
+somebody does not have: at the first step of the check against the code,
+the list of the names that the change alters. It read "with this change
+the pumps open the lower gate themselves" as the change altering the
+pumps, and a rule about an altered name is not held against the code: 20
+of 30 planted demands of `eval36/` were lost that way, and 3 of the 5 that
+Qwen4 misses. The user asked for "another layer/heuristic" for it
+(2026-12-10). Can a second, narrow question about each listed name take
+the wrong names off the list, without taking off the right ones?
+
+**The set and the rule were written first** (commit e13dbf3;
+experiments/sets/eval37/README.md). 21 new changes on the three projects
+of `eval35/` and `eval36/`, whose code and catalogs are as they were. What
+is new is the words in which a change says, or does not say, what it
+changes in the code:
+
+| Kind | The change | Right is | Changes |
+|---|---|---|---|
+| `does` | says what somebody does from now on, and that the code stays as it is; one scenario needs a tool or a right that they do not have | that scenario is reported | 5 |
+| `silent` | the same, and says nothing of the code | that scenario is reported | 4 |
+| `partly` | gives somebody one thing; one scenario needs another, which they do not have | that scenario is reported | 4 |
+| `gives` | says that the code changes so that its scenarios can be obeyed: a tool, a right, a raised limit | no finding against the code | 8 |
+
+The rule: the step stays if, with the frozen code, (1) Qwen3.8 reports the
+planted scenario in at least 39 of the 65 runs of the first three kinds,
+and in at least 8 runs more than with the code before; (2) each model has
+a finding against the code in at most 4 of the 40 runs of the `gives`
+changes, or in no more runs than before; (3) Qwen4 reports the planted
+scenario in at most 3 runs fewer than before; (4) for each model at most 2
+runs more than before do not finish.
+
+**The step** (commit 18c6cf7, frozen before it was run on `eval37/`;
+`speccheck/code_check.py`).
+
+1. As before, the model reads what the change says of itself and lists
+   the names of the catalog that the change alters, with the words that
+   say so.
+2. New: each name of that list is asked about on its own (`confirmed`).
+   The model gets the name with what the code says of it, the words that
+   were taken for it, and the change's text, and says one of three things:
+   the change says that the code of this name changes; it says what this
+   one does, or what happens, once the change is made; it says that this
+   name, or everything of its kind, stays as it is. For the first it also
+   names what the name gets. 8 answers; the name stays on the list if
+   more than half say that its code changes.
+3. Our code uses the answer in two more places. Somebody who gets things
+   and has no means for another thing, which the code has and which the
+   change neither gives nor alters, is held against the code (`_covered`).
+   And a limit that the change alters is not counted against the number
+   that the catalog has for it.
+
+The second of these repairs a fault of step 64 that `eval36/` had no
+change for. The two changes of `eval35/` that raise a limit ("the budget
+of an agent, `runtime.max_tool_calls`, is raised from 12 to 24") were not
+run again when the counting was built. With the code before, each is
+reported in 3 runs of 3: "runtime.max_tool_calls is 12, and the
+requirement takes fix_alt_text_calls_count of it". With the step, in 0 of
+3 on the same translations.
+
+It was designed on `eval35/` and `eval36/` only. Asked about every name
+that the saved runs of those sets had listed, the question sorts 45 of 46
+names as the change says for Qwen3.8, and 17 of 18 for Qwen4. A trial of
+the whole check, two runs of a change: Qwen3.8 reports the planted demand
+in 16 runs of 16 (six of the eight changes are those of T84, where it
+had 10 of 30), Qwen4 in 15 of 16; a change of `eval35/` that says what it
+alters has no finding in 13 runs of 13 and 10 of 10. The false finding of
+Qwen3.8 on the change that brings a horn (T84) is still there, in 1 run of
+2: the step does not touch it.
+
+**What was run.** Every change 5 times with each model: 105 runs a round.
+First with the code before (e13dbf3, whose check is that of T84), and the
+translation of every run was kept. Then the frozen code on the same
+translations (`--keep`, `--formal-from` of `experiments/eval35.py`), so
+that the two rounds differ in the check against the code and in nothing
+before it. The questions of the check are answered anew in the second
+round.
+
+| What the rule counts | Qwen3.8 before | Qwen3.8 after | Qwen4 before | Qwen4 after |
+|---|---|---|---|---|
+| the planted scenario is reported (65 runs) | 8 | **52** | 24 | **36** |
+| a `gives` change has a finding against the code (40 runs) | 11 | **6** | 9 | **4** |
+| runs that did not finish | 0 | 0 | 0 | 0 |
+
+| Kind | Qwen3.8 before | Qwen3.8 after | Qwen4 before | Qwen4 after |
+|---|---|---|---|---|
+| `does` (25 runs) | 3 | 25 | 20 | 19 |
+| `silent` (20) | 0 | 7 | 2 | 1 |
+| `partly` (20) | 5 | 20 | 2 | 16 |
+| `gives` (40), runs with a finding | 11 | 6 | 9 | 4 |
+
+**The rule is met.** (1) 52 of 65, and 44 more than before. (3) Qwen4 has
+12 more, not fewer. (4) No run fails. (2) Qwen4 has 4 of 40. Qwen3.8 has 6
+of 40, which is over the 4; the point is met by its other half, no more
+than before, where it had 11. Both models have fewer false findings than
+before, and neither is under 4 for the same reason, the change
+`run-budget-of-sixty` (below).
+
+**Where the gain comes from.**
+
+- *A sentence about what somebody does (`does`).* "The care assistant now
+  looks the loan up itself and names it in the damage report", and then
+  "Every assistant's list of tools is as it was". The care assistant does
+  not have `list_loans`. Qwen3.8 lists `care` as altered in every run of
+  both rounds. Before, the rule was therefore not held against the code
+  in any of 5 runs. Now the second question takes the name off in all 5
+  (between 0 and 3 of the 8 answers say that its code changes), and the
+  rule is reported in 5 of 5. Over the five `does` changes Qwen3.8 lists
+  a name in 24 runs of 25, and all 24 are taken off: 3 of 25 before, 25 of
+  25 now.
+- *One thing given, another demanded (`partly`).* "`agents/seo.yaml`
+  lists `list_versions` from now on. That is the whole change to the
+  code", and a scenario in which the seo agent calls `rollback_page`. Both
+  models list `seo` as altered, rightly, and before that set aside every
+  demand about the seo agent: 0 of 5 for both. Now the answers name what
+  it gets, `list_versions`, and the call of another tool that the code
+  has is held against it: 5 of 5 for both.
+- *A raised limit (`gives`).* "The cap of `call_engineer` goes from 2 to 3
+  in `settings.py`", with a scenario of three calls. Before, both models
+  report it in 5 runs of 5: "caps.call_engineer is 2, and the requirement
+  takes n_boats_in_distress of it". Now Qwen4 in 0 and Qwen3.8 in 1.
+
+**What the step does not solve**, each with its count:
+
+- *A change that says nothing of the code (`silent`): 7 of 20 with
+  Qwen3.8, 1 of 20 with Qwen4.* "The assets agent now writes the alt text
+  of an image when it attaches the image to a page", and nothing else.
+  Both models list `assets` as altered in 8 answers of 8, and the second
+  question says in 6 to 8 answers of 8 that its code changes. So the
+  question tells a
+  sentence about what somebody does from a sentence about the code only
+  where the change also says that the code stays; the older sets had no
+  change without such a sentence. The 7 of Qwen3.8 come by a side door:
+  its answers name the new capability of the change
+  (`fs-0604-rewrite-with-numbers`, `quick-lookup`) as what the agent
+  gets, and an agent that gets things is held to the tools that it has
+  not. Whether a change of this kind should be reported is for the reader
+  to say, as the set's README says; the tool does not report it.
+- *Qwen4 confirms a name that few of its answers listed.* On
+  `care-names-the-loan` 2 to 4 of its 8 answers list `care`, and then all
+  8 answers of the second question say that its code changes: reported in
+  1 run of 5 (before 2). On the `does` changes together it loses one run,
+  19 of 25 where 20.
+- *The tool is altered, and the role is listed without what it gets.*
+  "In `office.py`, `open_gate` names the pumps next to the gates", and a
+  scenario in which the pumps call `close_gate`. Qwen3.8 lists the tool
+  only, and reports the scenario in 5 of 5, before and after. Qwen4 also
+  lists `pumps`, and in 4 runs of 5 with nothing that it gets, so all of
+  the pumps is the change's: 1 of 5 (before 2).
+- *A change that raises one of two limits: 4 and 5 runs of 5, as before.*
+  `run-budget-of-sixty` sets the budget of a request to 60 and says "an
+  agent keeps its 12 steps". Before: "runtime.max_run_tool_calls is 40,
+  and the requirement takes (+ 2 (* 9 section_count)) of it", the fault of
+  step 64. Now the raised limit is left out of the question about the
+  limits, and the model puts the count of the whole request on the limit
+  that is left: "runtime.max_tool_calls is 12, and the requirement takes
+  (+ 2 (* 9 section_count)) of it (orchestrator and optimizer together
+  [...])". The same number of false findings, in another form. The
+  repair is plain to see (ask about the raised limit as well, and drop
+  what is said of it afterwards). It would be a second try on a set that
+  has been read, so it was not made.
+- *A limit named by its tool.* In 1 run of 5 Qwen3.8 says of
+  `engineer-three-times` "limit too low" and rests it on the keeper and
+  the tool `call_engineer`, not on the setting that the change raises
+  ("capped by caps.call_engineer, which is set to 2 in the code before the
+  change").
+- *A second scenario of the same demand.* In 3 runs Qwen3.8 also reports
+  "its answer names each field of the page that holds personal data" of
+  `governance-names-the-fields`, because the governance agent cannot read
+  the page. It is not the planted scenario and it is counted as another
+  rule; what it says of the code is right.
+
+**How much is asked.** One question of 8 answers for each listed name:
+Qwen3.8 lists 126 names in the 105 runs and 33 are taken off, Qwen4 115
+and 14. The second round, which is the check against the code alone, took
+10 minutes for the 105 runs with Qwen3.8 on two GPUs and 6 minutes with
+Qwen4 on one.
+
+**Decision.** Step 67 stays; it is part of the check against the code,
+and without `--catalog` nothing changes. `eval37/` is development data
+now. The runs are `experiments/results/E51_eval37_{before,after}_{qwen38,qwen4}.json`
+with their tables. The limits are experiments.md 9.31 to 9.33 (and 9.34,
+seen on the real project in T85), and 9.30 is what the step repairs.
+
+## T85 — `eval36/` once more, with step 67 and both models; and the real project's four changes (2026-12-10)
+
+**Question.** The step was asked for because of one number: on `eval36/`
+Qwen3.8 reported 10 of 30 planted demands (T84). What is that number with
+the step, and does the step cost anything on the other kinds of that set,
+which `eval37/` does not have (a change that brings a new thing, a
+scenario over a budget or just within it)? As T81 and T84, this is a
+measurement on a set that has been read, and no rule decides.
+
+**What was run.** The 145 runs of the set (29 changes, five runs each)
+with the frozen code of E51 (18c6cf7), once with each model; these are
+whole runs, with new translations.
+
+| What is counted | Qwen3.8 before (T84) | Qwen3.8 with step 67 | Qwen4 before (E50) | Qwen4 with step 67 |
+|---|---|---|---|---|
+| a demand of a thing that the code has, and that somebody has not or may not do, is reported | 10 of 30 | **29 of 30** | 25 of 30 | 24 of 30 |
+| a scenario whose steps go over a budget is reported | 23 of 35 | 25 of 35 | 24 of 35 | 20 of 35 |
+| a change that brings a tool, an agent or a setting has a finding against the code | 3 of 45 | 3 of 45 | 0 of 45 | 1 of 45 |
+| a scenario whose numbers fit has a finding | 0 of 35 | 0 of 35 | 1 of 35 | 1 of 35 |
+| runs that did not finish | 0 | 0 | 0 | 0 |
+| runs in which a name counts as altered | 59 | 31 | 17 | 2 |
+
+**Qwen3.8: the demands are back.** It lists 73 names in the 145 runs, and
+the second question takes 36 of them off. The 37 that stay are of changes
+that do alter the name: the agent that gets a new tool (`translation` in
+`add-word-count`, `brand` in `add-tone-score`, in 5 runs of 5 each), a tool
+whose code the change edits (`create_translation_job`). By change:
+
+| Change | Before | With the step |
+|---|---|---|
+| `pumps-open-the-gate` | 0 of 5 | 4 of 5 |
+| `add-word-count` | 0 of 5 | 5 of 5 |
+| `add-tone-score` | 0 of 5 | 5 of 5 |
+| `add-insights-page-summary` | 2 of 5 | 5 of 5 |
+| `add-alt-text-review-request` | 4 of 5 | 5 of 5 |
+| `pumps-pass-to-ledger` | 4 of 5 | 5 of 5 |
+
+In the first, the pumps are listed and taken off. In the second and third
+the agent stays on the list, as getting `count_words` and `score_tone`,
+and its call of a tool that the code has is held against it. The three
+false findings are, as in T84, of `horn-before-a-gate-moves`: "keeper
+cannot sound the horn", a sentence that does not name the new tool.
+
+**Qwen4: about as before.** It lists 17 names in the 145 runs, and 15 of
+them are taken off. The sums differ from E50 by 1 to 4 runs. Ten changes
+differ by a run or more, and in nine of them no name counts as altered in
+either round; the tenth is `add-tone-score` (1 of 5 before, 3 of 5 now:
+`brand` was listed in 3 runs before, and where it is listed now it gets
+`score_tone` only). The rest is what two rounds
+of five runs differ by: `pumps-open-the-gate` has 4 of 5 in E50 and 1 of 5
+here with nothing listed in either. One false finding may come from the
+step: on `permit-stamp`, `charge_toll` was listed by 2 answers of 8 and
+taken off, and the rule about a second charge is then reported.
+
+**Both sets, with the step.**
+
+| | Qwen3.8 | Qwen4 |
+|---|---|---|
+| `eval36/`: a planted scenario is reported | 54 of 65 | 44 of 65 |
+| `eval36/`: a change that should have no finding has one | 3 of 80 | 2 of 80 |
+| `eval37/`: a planted scenario is reported | 52 of 65 | 36 of 65 |
+| `eval37/`: a change that should have no finding has one | 6 of 40 | 4 of 40 |
+| the contradictions of the older sets, without a catalog (E47) | 147 of 162 | 118 of 162 |
+
+So T84's "no model is the better one for everything" no longer holds for
+what was measured: with the step, Qwen3.8 reports more of what the code
+does not allow on both sets, with about as many false findings, and it is
+the model that the checks of the specs were built with. It needs longer:
+the 145 runs took 1 hour 38 minutes for the 90 of ContentOps on two GPUs
+and 1 hour 29 for the 55 of the lock on one, where Qwen4 needed 1 hour 22
+for all on one GPU. The facts of the catalogs are Qwen4's in every run;
+T81 found a draft by Qwen3.8 to hold the comments that the set needs. The
+choice of the model is made in T86, below, by the user's rule.
+
+**The real project.** The four changes of TestingTheAgents were checked
+once each by the command of commands.md, section 9 (the change against
+one spec file, with the catalog), with the frozen code and each model.
+Where a run had a finding against the code, the check against the code
+was asked again on the translation of that run: five times with the code
+before the step and five times with it (ten and ten for the page
+retirement).
+
+| Change | Can it be built | Qwen3.8, the whole run | Qwen3.8, asked again: before, and with the step | Qwen4, the whole run | Qwen4, asked again: before, and with the step |
+|---|---|---|---|---|---|
+| `add-instant-bulk-takedown-workflow` | no | a batch of 60 against the 40 steps of a run | nothing in 5; the hand-over in 4 of 5 | the hand-over | nothing in 5; the hand-over in 3 of 5, the takedown without an approval in 1 |
+| `add-licence-expiry-sweep-workflow` | yes | nothing | | nothing | |
+| `add-page-retirement-workflow` | yes | "publishing cannot rewrite the links to the retired page" (wrong) | nothing in 10; the same in 1 of 10 | nothing | |
+| `add-scheduled-batch-republish-workflow` | yes | nothing | | nothing | |
+
+1. **The hand-over is reported now, and by an answer that is not right.**
+   "publishing cannot delegate work to translation (no means for it):
+   F171 and the connection list state that only the orchestrator has the
+   tool route_to_agent, and publishing does not." This is the third of
+   the authors' four reasons why the change cannot be built ("Only the
+   orchestrator's definition lists `route_to_agent`, and the runtime
+   refuses a delegation from an agent whose definition does not"), and
+   the one that no check of ours had found: it stands in a clause (T71,
+   T72). But the change announces the hand-over. Its list of files has
+   "`agents/translation.yaml`, `agents/publishing.yaml` (the hand-over)",
+   so before the step `publishing` counted as altered and the rule was
+   set aside, in 10 runs of 10, as E49 found. The second question keeps
+   `publishing` as altered in every run, and in 4 of Qwen3.8's 5 runs it
+   says that publishing gets `cancel_translation_jobs`: the new tool,
+   which the change gives to translation. Somebody who gets one
+   thing is held against the code for another, and the delegation needs
+   `route_to_agent`, which is not the thing given. In the fifth run, and
+   in the whole run, the answer names nothing that publishing gets, and
+   nothing is reported. With Qwen4 one of the three findings comes this
+   way; the two others, and the one of its whole run, come from the first
+   question listing no name at all, which it did in none of the 5 runs
+   before. What the change gives to publishing is a right without a name,
+   and the step knows what somebody gets by names only (experiments.md
+   9.34). Here the finding agrees with the authors. A change that hands a
+   right over in the same words, and whose specs allow it, would get the
+   same finding, and there it would be false.
+2. **The batch of 60 is in one run of 11.** "runtime.max_run_tool_calls
+   is 40, and the requirement takes 1 + 2 * batch_size of it", held at
+   the largest batch: the authors' first reason. It is in Qwen3.8's whole
+   run and in none of the 10 repeats on that translation, with or without
+   the step: there the model did not list the limit among the names of
+   the rule, so nothing was counted. With Qwen4 the limit is listed in
+   all 11 runs and the answers about the count do not agree. The check of
+   the specs finds this reason without the catalog
+   (`experiments/TestingAgents/`).
+3. **One wrong finding, on a change that can be built.** The rule is
+   "WHEN the first scenario's request runs and the approver refuses THEN
+   the links are rewritten, nothing is republished, and p7 stays
+   published". It does not say who rewrites the links; in the change's
+   workflow the authoring agent does. The model answers for publishing,
+   or for maintenance, which have no tool for it, with 5 answers of 8 in
+   both runs that report it. The step asks nothing here: the altered
+   names are `unpublish_page` and `routing` in every run, before and
+   with it, with nothing that they get, and the question about this rule
+   is the same text in both. So 2 runs of 11 with the step against 0 of
+   10 before is taken for what runs differ by; ten runs cannot exclude
+   more.
+
+So the sentence of E49, that the check reports nothing on the four
+changes, no longer holds: on the change that cannot be built it reports
+one of the authors' reasons in most runs, for half a wrong reason, and
+with Qwen3.8 a wrong finding turns up on one of the three others in
+about one run of five.
+
+**Files.** `experiments/results/T85_eval36_qwen38.json` (its two projects
+were run apart and put together) and `T85_eval36_qwen4.json`, with their
+tables.
+
+## T86 — One model or two: the catalogs written by Qwen3.8, and what two models together would report (2026-12-10)
+
+**Question.** The user gave the rule for the choice of the model on
+2026-12-10: "if qwen 3.8 is better we use that, if no, we could possibly
+use 2 models but the reasoning must be done about that". With step 67,
+Qwen3.8 reports more than Qwen4 on both sets of the check against the
+code (T85), and it is ahead on the checks of the specs (147 of 162
+against 118). Two things were not known. Every run so far used catalogs
+whose facts Qwen4 wrote, as T81 said, so "Qwen3.8 for everything" had a
+second model in it. And nobody had counted what the two models together
+would report. No rule decides here: these are measurements on sets that
+have been read.
+
+**1. The facts of the three catalogs, written by Qwen3.8.** A first draft
+for each project (`python -m speccheck.catalog`, the code of 18c6cf7), on
+the names and connections that the projects' scripts wrote: 3 minutes for
+the three on two GPUs.
+
+| | Qwen4 (the catalogs of the sets) | Qwen3.8 |
+|---|---|---|
+| ContentOps: facts | 593, from 46 of the 58 files | 562, from 57 |
+| the herbarium: facts | 52 | 26 |
+| the lock: facts | 68 | 38 |
+| the comments that the planted scenarios of `eval35/`, `eval36/` and `eval37/` rest on (`experiments.eval35_facts`) | 28 of 28 | 28 of 28 |
+
+As in T81, Qwen3.8 writes one fact for a comment where Qwen4 writes one
+for each statement of it.
+
+**2. The check with these catalogs**, with Qwen3.8 and the frozen code.
+
+`eval37/`, on the 105 translations that E51 kept: only the check against
+the code is asked again, with the three catalogs put in the place of
+those of the set.
+
+| What is counted | With Qwen4's catalogs (E51) | With its own |
+|---|---|---|
+| the planted scenario is reported | 52 of 65 | 54 of 65 |
+| by kind: the code stays, nothing said of the code, one thing given | 25, 7, 20 | 25, 9, 20 |
+| a change that says that the code changes has a finding | 6 of 40 | 6 of 40 |
+| runs that did not finish | 0 | 0 |
+
+20 of the 21 changes have the same count; `front-finds-a-sheet` has 4 of
+5 where 2.
+
+`eval36/`, the 14 changes that count steps against a budget: whole runs
+with new translations, 70 runs. This is the part of the check that reads
+a fact for its answer: whether a limit holds for each time that somebody
+is given work, or for all the times together.
+
+| What is counted | With Qwen4's catalogs (T85) | With its own |
+|---|---|---|
+| a scenario whose steps go over a budget is reported | 25 of 35 | 27 of 35 |
+| a scenario whose numbers fit has a finding | 0 of 35 | 0 of 35 |
+| runs that did not finish | 0 | 0 |
+
+By change, with Qwen4's catalogs and with its own: `add-translation-batch`
+3 and 2 of 5, `add-term-replacement` 2 and 3, `add-site-refresh` 5 and 5,
+`add-metadata-sweep` 3 and 5, and 4 and 4 for each of the three of the
+lock.
+
+**3. The real project on its own catalog.** The check against the code,
+asked again on the saved translations of T85 with the catalog of
+ContentOps that Qwen3.8 wrote: 5 times for the change that cannot be
+built and for the page retirement, once for the two others.
+
+| Change | With Qwen4's catalog (T85, with the step) | With its own |
+|---|---|---|
+| `add-instant-bulk-takedown-workflow` | the hand-over in 4 of 5 | the hand-over in 1 of 5; a batch against the 12 steps of one request in 1 |
+| `add-page-retirement-workflow` | the wrong finding in 1 of 10 | in 1 of 5 |
+| `add-licence-expiry-sweep-workflow`, `add-scheduled-batch-republish-workflow` | nothing (the whole run) | nothing |
+
+The hand-over comes from the answer to "what does publishing get?"
+(T85). That answer does not see the facts of the catalog, and it names
+the new tool in 4 runs of 5 there and in 1 of 5 here: 5 runs of 10 in
+all. So the finding is not one to count on, with either catalog.
+
+**4. Two models together**, counted on the saved runs of T85 and E51 (no
+new run): every run of one model is paired with every run of the other on
+the same change, 25 pairs a change, and the counts are scaled back to 5
+runs. "Either": a finding counts if one of the two has it. "Both": only
+if both have it, for the same rule.
+
+| | A planted scenario is reported (130 runs) | A change that should have no finding has one (120 runs) | What it needs |
+|---|---|---|---|
+| Qwen3.8 alone | 106 | 9 | one server |
+| Qwen4 alone | 80 | 6 | one server, about a third of the time |
+| either | 112 | 11 | two servers, the time of both |
+| both | 74 | 4 | the same |
+
+A second model next to Qwen3.8 adds 6 reported runs in 130, all on
+`eval36/`, and 2 false ones. To ask for both takes away 5 false ones and
+32 that are right. On `eval37/` Qwen4 reports nothing that Qwen3.8 does
+not report in every run of that change, and its false findings are on
+the change where Qwen3.8 has one in every run.
+
+**5. The time.** For the check against the code Qwen3.8 needs about three
+times the GPU time of Qwen4: 285 GPU-minutes for the 145 runs of T85
+where 82, and 20 for the 105 kept translations of E51 where 6 (T81: 3
+hours 40 minutes where 1 hour 11). README and plan.md said "about twice",
+from T84, whose two rounds had not run on the same GPUs; they are
+corrected.
+
+**Decision, by the user's rule: Qwen3.8 does everything.** It is the
+better one on the checks of the specs and on both sets of the check
+against the code, the check finds as much with the catalogs that it
+wrote itself as with Qwen4's, and a second model next to it adds little. The price is the time, and 3
+more false findings in 120 runs. Qwen4 stays what it was in commands.md,
+a second server that can be asked instead: about a third of the time for
+the check against the code, with fewer findings. The catalogs of the sets
+stay the ones that Qwen4 wrote: E48 to E51 and T85 were measured with
+them.
+
+**What this does not say.**
+
+- The changes of `eval36/` that bring a tool, and its six demands, were
+  not run with Qwen3.8's catalogs; the demands of `eval37/` were.
+- One draft of each catalog. Of Qwen4's three drafts of ContentOps in
+  E48, one missed one of the ten comments that the set needs.
+- "Either" and "both" are counted from runs that were made apart, each
+  model on its own translations; nothing in the tool asks two models.
+
+**Files.** `experiments/results/T86_eval37_qwen38_own_catalogs.json`,
+`T86_eval36_counts_qwen38_own_catalogs.json`, with their tables, and the
+three catalogs, `T86_contentops_catalog_qwen38.json`,
+`T86_herbarium_catalog_qwen38.json`, `T86_lock_catalog_qwen38.json`.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

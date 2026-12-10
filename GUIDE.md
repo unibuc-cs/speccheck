@@ -1544,7 +1544,8 @@ model never sees the code, only lines of the catalog.
    of its spec files. It lists the names that the change says it alters,
    with the words that say so. Here: none. What a change alters is not
    held against it: a change that gives the seo agent the tool may demand
-   that the agent uses it.
+   that the agent uses it. A name that is listed is asked about once more
+   before it counts (below).
 2. **What is the rule about?** The model gets the names of the catalog and
    the rule, and picks the names that the rule is about: `seo`,
    `set_page_metadata` and `publish_page` among them.
@@ -1593,8 +1594,9 @@ model never sees the code, only lines of the catalog.
 > publish_page]
 
 What each step gave is in `code_rules.json` of the report folder: the
-names that the change alters, and for every rule of the change its names,
-the facts with their formulas, and the verdict.
+names that the change alters, the names that were listed and taken off
+again, and for every rule of the change its names, the facts with their
+formulas, and the verdict.
 
 **The catalog is the team's file to keep.** The command that writes the
 facts is called again after the code has changed, and it keeps what is
@@ -1613,8 +1615,36 @@ numbers are from two commits of the real project, six days apart.
 4. **The check does not use a struck fact.** It stays in the file, so that
    it is not proposed again.
 
-Two more things happen in steps 3 and 4 of the check. Each repairs
+Three more things happen in steps 1, 3 and 4 of the check. Each repairs
 something that the check got wrong.
+
+**A name that the change only talks about.** A change to the desk of a
+herbarium, one of our test projects, says: "The care assistant now looks
+the loan up itself and names it in the damage report." And then: "Every
+assistant's list of tools is as it was, and no limit changes." Its rule:
+the care assistant calls `list_loans`. In the code the care assistant does
+not have that tool. Asked in step 1 what the change alters, the model
+(Qwen3.8) lists the care assistant, for the first sentence. A rule about a
+name that the change alters is not held against the code, so nothing was
+reported. Step 1 therefore has a second half.
+
+1. Each name that step 1 listed is asked about on its own. The model gets
+   the name, the words that were taken for it and what the change says of
+   itself, and picks one of three answers: the change says that *the code
+   of this name changes*; it says *what happens* once the change is made;
+   it says that the name *stays as it is*.
+2. The name stays on the list if more than half of the 8 answers say that
+   its code changes. Here 0 to 3 of them do. The care assistant is taken
+   off the list, and the rule is reported as against the code.
+3. For a name whose code does change, the answers also say what it gets.
+   "`agents/seo.yaml` lists `list_versions` from now on": the seo agent
+   gets `list_versions`. A rule of that change has the seo agent call
+   `rollback_page`, which the code has and which the seo agent does not
+   have. That is a finding: the change gives one tool, and the rule needs
+   another.
+4. A limit that the change alters ("the cap of `call_engineer` goes from 2
+   to 3") is not counted against the number in the catalog, which is the
+   old one.
 
 **A name that is new with the change.** Another change says, in passing:
 "The tool `archive_page`, a write tool of the publishing agent, and the
@@ -1670,8 +1700,9 @@ Two things to keep in mind when you read such a finding:
   an answer of its own for each of the two, it uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
-right is in experiments.md, rows 8.7 to 8.13, and what it does not see in
-rows 9.26 to 9.30: a count that is a sum over two agents, for one.
+right is in experiments.md, rows 8.7 to 8.16, and what it does not see in
+rows 9.26 to 9.34: a count that is a sum over two agents, for one, and a
+change that says what somebody does without a word about the code.
 
 ---
 

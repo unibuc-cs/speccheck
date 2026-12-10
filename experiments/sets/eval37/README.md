@@ -23,7 +23,10 @@ On `eval36/` one model, Qwen3.8, missed 20 of 30 planted demands this way
 
 This set is for a step that is to repair this: a second, narrow question
 about each name on the list. It was written before the step was designed,
-with the rule for it. `eval35/` and `eval36/` are the development data.
+with the rule for it. `eval35/` and `eval36/` were the development data.
+
+**The step is step 67, its rule is met (E51 in research_log.md), and this
+set is development data now.** What came out is at the end of this page.
 
 ## The projects
 
@@ -125,6 +128,25 @@ attempt. It is not kept as an option.
 
 What the code before gives on this set is not known when this is written.
 On `eval36/` Qwen3.8 reported 10 of 30 planted demands and Qwen4 25.
+
+## What came out (E51)
+
+| What the rule counts | Qwen3.8 before | Qwen3.8 after | Qwen4 before | Qwen4 after |
+|---|---|---|---|---|
+| the planted scenario is reported (65 runs) | 8 | 52 | 24 | 36 |
+| of them `does` (25 runs) | 3 | 25 | 20 | 19 |
+| `silent` (20) | 0 | 7 | 2 | 1 |
+| `partly` (20) | 5 | 20 | 2 | 16 |
+| a `gives` change has a finding against the code (40 runs) | 11 | 6 | 9 | 4 |
+| runs that did not finish | 0 | 0 | 0 | 0 |
+
+The rule is met, and the step stays. Point 2 is met for Qwen3.8 by its
+second half: 6 of 40 is over the 4, and under the 11 of before. Five of
+the 6, and all 4 of Qwen4, are of one change, `run-budget-of-sixty`, which
+raises one of two limits. The `silent` changes are not solved: where a
+change says nothing of the code, both questions take the sentence about
+what somebody does as a change to their code. The tables by change are
+`experiments/results/E51_eval37_{before,after}_{qwen38,qwen4}.md`.
 
 ## How it is made
 

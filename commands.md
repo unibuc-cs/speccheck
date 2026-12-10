@@ -109,7 +109,7 @@ all the specs, which must fit one document.
 code: does it demand what the code, as it is, does not allow?
 
 ```
-python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18203/v1 --catalog path/to/catalog.json
+python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1 --catalog path/to/catalog.json
 ```
 
 Such a rule comes into the report under "Against the code", with what the
@@ -121,12 +121,18 @@ change itself brings (a word that it writes as code and the catalog does
 not have). Where a rule counts something against a limit of the code, the
 finding says with which number: "This is with the largest value that its
 condition allows, 20; with other values it may be obeyed." Without
-`--catalog` nothing changes. This check was
-built and measured with the fourth model (section 7, port 18203): use
-that model for it. The main model counts steps against a budget as well,
-and reports fewer of the demands of a thing that somebody does not have
-(10 of 30 runs where 25; experiments.md 8.12, 8.13 and 9.30). GUIDE.md
-5.3 follows one line of the code to a finding.
+`--catalog` nothing changes. A sentence that says what somebody does from
+now on is not taken for the change altering them: each name that the
+change is read as altering is asked about once more, alone.
+
+The main model does this check too, and writes the facts of a catalog
+(section 7). It was measured against the fourth model on two sets
+(experiments.md 8.14 to 8.16): the main model reports 54 and 52 of 65
+planted scenarios, and a change that should have no finding has one in 3
+of 80 and 6 of 40 runs. The fourth model (section 7, port 18203), which
+the check was first built with, reports 44 and 36, with 2 of 80 and 4 of
+40, in about a third of the time: name its port to use it instead.
+GUIDE.md 5.3 follows one line of the code to a finding.
 
 ## 6. What comes out
 
@@ -181,8 +187,10 @@ python -m speccheck path/to/spec.md --base-url http://localhost:18202/v1
 MODEL=openai/gpt-oss-120b GPU_MEMORY=0.92 GPUS=0,1 nohup bash serve_direct.sh > serve_direct.log 2>&1 &    # without a queue
 ```
 
-A fourth model, `Qwen/Qwen4-35B-A3B-FP8`, did every step in experiment E47
-and writes the catalog of a project's code (below). It needs a newer vLLM
+A fourth model, `Qwen/Qwen4-35B-A3B-FP8`, did every step in experiment E47.
+The check against the code (section 5) and the catalog of a project's code
+(below) were first built with it, and it does both in about a third of the
+main model's time, with fewer findings. It needs a newer vLLM
 than the other servers, so it has an environment of its own, which
 `setup_qwen4.sh` makes once (the installation and a download of 60 GB). Its
 server is on port 18203 and switches the model's thinking off:
@@ -204,14 +212,15 @@ GPU; the first command needs PyYAML, `pip install pyyaml`):
 
 ```
 python -m experiments.agents.catalog ../TestingTheAgents/trace-eval/traceeval/sut out/catalog.json     # names and connections
-python -m speccheck.catalog ../TestingTheAgents/trace-eval/traceeval/sut out/catalog.json --base-url http://localhost:18203/v1    # the facts
+python -m speccheck.catalog ../TestingTheAgents/trace-eval/traceeval/sut out/catalog.json --base-url http://localhost:18200/v1    # the facts
 ```
 
 After the code has changed, call the same two commands again. The second
 one keeps every fact whose comment still stands, with what the team has
 marked on it (`"status": "confirmed"`, or `"struck"` for a fact that is
 wrong and that the check is not to use). It reads only the files that
-changed, and prints the facts that it takes out and the new ones:
+changed, and prints the facts that it takes out and the new ones (here
+from a run with the fourth model):
 
 ```
 593 facts: 575 kept, 18 new, 3 taken out because their lines changed, 4 because their words are gone. 3 of 58 files read by Qwen/Qwen4-35B-A3B-FP8
@@ -248,14 +257,16 @@ python -m experiments.evaluate --rescore experiments/results/my_run.json --words
 python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-again-base-url http://localhost:18200/v1 --name my_run_again    # ask the questions about two outcomes, two conditions and whether a rule applies again on runs that have them (to compare two prompts on the same runs)
 ```
 
-The sets for the check against the code, `eval35` and `eval36`, have a
+The sets for the check against the code, `eval35` to `eval37`, have a
 script of their own. It runs every change by the command of section 5, with
 the catalog of its project, and counts:
 
 ```
-python -m experiments.eval35 --base-url http://localhost:18203/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run    # 160 runs
-python -m experiments.eval35 --set eval36 --base-url http://localhost:18203/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run36    # 145 runs
-python -m experiments.eval35 --set eval36 --changes add-site-refresh add-translation-batch --only contentops --runs 2 --base-url http://localhost:18203/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_try    # only the named changes
+python -m experiments.eval35 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run    # 160 runs
+python -m experiments.eval35 --set eval36 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run36    # 145 runs
+python -m experiments.eval35 --set eval37 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run37 --keep out/kept37    # 105 runs; the translation of every run is kept
+python -m experiments.eval35 --set eval37 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run37_again --formal-from out/kept37    # the check against the code alone, on the kept translations (to compare two versions of it)
+python -m experiments.eval35 --set eval36 --changes add-site-refresh add-translation-batch --only contentops --runs 2 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_try    # only the named changes
 python -m experiments.eval35 --rescore experiments/results/E49_eval35.json           # count saved runs again, no LLM
 python -m experiments.eval35_facts experiments/sets/eval35/contentops experiments/results/E48_contentops_draft1.json    # which comments of the set a drafted catalog holds
 ```
@@ -310,10 +321,10 @@ python -m experiments.agents.tally $T experiments/TestingAgents
 With the catalog of the application's code, which the model wrote
 (`experiments/sets/eval35/contentops/catalog.json`; section 7 says how it is
 made), a change is also held against the code. Against one spec file this
-takes 2 minutes on one GPU:
+takes 7 minutes on two GPUs (2 minutes on one with the fourth model):
 
 ```
-python -m speccheck --change $T/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-0214*"         --catalog experiments/sets/eval35/contentops/catalog.json --base-url http://localhost:18203/v1 --out out/agents/takedown
+python -m speccheck --change $T/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-0214*"         --catalog experiments/sets/eval35/contentops/catalog.json --base-url http://localhost:18200/v1 --out out/agents/takedown
 ```
 
 ## 10. When you are done

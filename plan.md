@@ -31,7 +31,7 @@ Each document has one job, and a fact is told in one of them:
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios; both examples of the Kiro blog are found by the solver |
 | **G2** Data-driven: any spec, any format | **Done for the prototype.** Kiro EARS and OpenSpec, with no change to code or prompts; a change checked against the specs that exist (5.10); specs about the runs of an agent system, and a project too large for one document, in parts (5.2, 5.10) |
 | **G3** Code and documents a person can read | **Done** for the current state: one job for each document (the table above) |
-| **G4** Research for a paper, on the local model | **Well under way.** 36 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system three of its authors' four reasons are found (experiments.md, section 8). Two other models, with nothing changed for them, find a fifth and three fifths of what Qwen finds (E44, E45). Still small: one real project of each kind |
+| **G4** Research for a paper, on the local model | **Well under way.** 37 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system three of its authors' four reasons are found (experiments.md, section 8). Two other models, with nothing changed for them, find a fifth and three fifths of what Qwen finds (E44, E45). Still small: one real project of each kind |
 | **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
 
 ---
@@ -198,6 +198,47 @@ Each document has one job, and a fact is told in one of them:
       new set, `eval37/`, and one try); (c) Qwen4 for everything, with the
       weaker checks of the specs.
 
+      **The step of way (b) was tried and stays (step 67, E51).** The
+      user asked for "another layer/heuristic" (2026-12-10). Each name
+      that the model lists as altered by a change is asked about again,
+      alone: does the change say that the code of this name changes, or
+      what happens from now on, or that it stays as it is? On `eval37/`,
+      written first (21 changes on the three projects, the same
+      translations before and after), Qwen3.8 reports the planted
+      scenario in 52 of 65 runs where 8, and Qwen4 in 36 where 24; a
+      change that says that the code changes has a finding in 6 of 40
+      runs where 11, and in 4 where 9. Its rule is met.
+
+      On `eval36/` with the step (T85) Qwen3.8 reports 29 of the 30
+      demands where it had 10, and 54 of the 65 planted scenarios of the
+      set where Qwen4 has 44; a change that should have no finding has
+      one in 3 of 80 runs and in 2 of 80. So with the step Qwen3.8 is
+      ahead on the specs (147 of 162 against 118) and on both sets of the
+      check against the code, and for that check it needs about three
+      times the GPU time.
+
+      **Decided (2026-12-10): Qwen3.8 does everything.** The user's
+      rule: "if qwen 3.8 is better we use that, if no, we could possibly
+      use 2 models but the reasoning must be done about that". It is the
+      better one on what was measured, and the two things that were
+      still open are measured too (T86). The check finds as much with
+      catalogs whose facts Qwen3.8 wrote itself: on `eval37/` 54 of 65
+      planted scenarios where 52 with Qwen4's catalogs, 6 of 40 false
+      findings as before; on the counts of `eval36/` 27 of 35 where 25,
+      and 0 of 35 false. And a second model next to it would add 6
+      reported runs in 130, with 2 more false ones and a second server.
+      Qwen4 stays a second server that can be asked instead, for about
+      a third of the time and fewer findings (commands.md, section 7).
+
+      What the step leaves (experiments.md 9.31 to 9.34), each of which
+      would need a new set first: a change that says what somebody does
+      and nothing of the code, where it is also to be agreed what the
+      right answer is; a change that raises one of two limits; a name
+      that is altered without a word of what it gets; and a right that a
+      change gives without a name for it, which is why the hand-over of
+      the real change that cannot be built is now reported in about half
+      the runs.
+
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time
       with AI help". Today the model writes all facts again at each call,
@@ -229,7 +270,7 @@ Each document has one job, and a fact is told in one of them:
       many contradictions that are missed, do the translations differ in
       the name of a thing that the catalog has? The step is built only if
       that is the case for at least 1 rule in 10 of those that fail; then
-      with a new set first, `eval37/`.
+      with a new set first.
 
       **Measured (T82), and not built.** Of 91 rules of the real changes
       whose answers do not agree, 14 differ in a symbol with a name of the
@@ -257,7 +298,7 @@ Every attempt gets a row there, also one that fails.
 How a step is made:
 
 1. A new test set is written and committed first (the next one is
-   `eval36/`), with the rule that decides whether the step stays. No
+   `eval38/`), with the rule that decides whether the step stays. No
    example of a test set goes into a prompt.
 2. The design is tried on saved runs, then frozen.
 3. The frozen design is run on the new set. A step that misses its rule is
