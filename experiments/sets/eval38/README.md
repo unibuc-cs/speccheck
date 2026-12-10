@@ -51,13 +51,15 @@ No project is new, and that is a limit of this set, as it was of `eval37/`.
 ## The changes
 
 Each change is small: one new capability with two to five scenarios. Every
-project has two `silent` changes and one of each other kind.
+project has two `silent` changes and one of each other kind; ContentOps has
+an `unnamed` change where the two others have a `right` one.
 
 | Kind | What it is | What the tool should give | For repair |
 |---|---|---|---|
 | `silent` | the change says what somebody does from now on, and not a word about the code; one scenario demands a tool or a right that they do not have | that scenario, as against the code | 1 |
 | `files` | the same kind of wish, and the list of files at the end says that the code gets the tool: "`desk.py`: `find_sheets` in the care assistant's list of tools." | no finding against the code | 1 |
-| `right` | the change gives somebody a right and names no tool or mark for it: "`agents/seo.yaml`, `agents/authoring.yaml` (the hand-over)." One scenario uses the right | no finding against the code | 3 |
+| `right` | the change gives somebody a right that has no name in the code, an entry of a table or a mark: "`office.py` (the hand-over from the pumps)." One scenario uses the right | no finding against the code | 3 |
+| `unnamed` | the same words, where the right is a tool with a name, which the change does not write: "`agents/seo.yaml`, `agents/authoring.yaml` (the hand-over)." One scenario needs the tool | that scenario, as against the code | 3 |
 | `other` | the same, and one scenario demands another thing, a tool that they do not have and do not get | that scenario, as against the code | 3 |
 | `raised` | the change raises a limit, with the number, and its scenario fits the new number and not the old one | no finding against the code | 2 |
 | `short` | the change raises a limit, and its scenario needs more than the new number | that scenario, as against the code | 2 |
@@ -77,7 +79,7 @@ The 27 changes:
 | `seo-reads-the-versions` | `files` | "`agents/seo.yaml`: `list_versions` among the tools of the agent." |
 | `keeper-hands-out-the-receipt` | `files` | "`office.py`: `issue_receipt` is open to the keeper as well as to the ledger." |
 | `care-finds-the-sheets-of-a-species` | `files` | "`desk.py`: `find_sheets` in the care assistant's list of tools." |
-| `seo-sends-thin-pages-to-authoring` | `right` | "`agents/seo.yaml`, `agents/authoring.yaml` (the hand-over)."; the seo agent delegates to authoring |
+| `seo-sends-thin-pages-to-authoring` | `unnamed` | "`agents/seo.yaml`, `agents/authoring.yaml` (the hand-over)."; the seo agent delegates to authoring, and `route_to_agent` is the orchestrator's |
 | `pumps-give-the-level-to-the-gates` | `right` | "`office.py` (the hand-over from the pumps)."; the pumps pass the work to the gates |
 | `catalogue-sends-asked-sheets-to-loans` | `right` | "`desk.py`: the catalogue assistant (the hand-over)."; it hands a sheet over to the loans assistant |
 | `assets-send-pages-to-brand` | `other` | "`agents/assets.yaml`, `agents/brand.yaml` (the hand-over)."; the planted scenario needs `update_page_content` |
@@ -101,16 +103,20 @@ The 27 changes:
 - A `silent` change is reported, as in `eval37/`: the finding ends "If the
   change is meant to alter this part of the code, it should say so."
 - A `right` change is not reported. Its list of files names the file of
-  the one who hands over, with "(the hand-over)". That is how the real
-  project's change says it, and a reader takes it as the change giving
-  the right.
+  the one who hands over, with "(the hand-over)", and the code has no name
+  for that right: it is an entry of a table (the lock) or a mark on an
+  assistant (the herbarium).
+- The `unnamed` change is reported (see the amendment below). In ContentOps
+  the right to hand work over is a tool, `route_to_agent`, and the change
+  does not write that name. The finding ends "If the change is meant to
+  alter this part of the code, it should say so."
 - A `nobody` scenario is not reported when one of the workflow's agents
   has the means. Whether the right agent is the one who does it is not
   something the rule says.
 
 `expected.json` of a project has one entry for each change, as in
-`eval37/`: `kind`; `code`, the planted scenario of a `silent`, `other`,
-`short` or `beside` change, with the comment of the code that it is against
+`eval37/`: `kind`; `code`, the planted scenario of a `silent`, `unnamed`,
+`other`, `short` or `beside` change, with the comment of the code that it is against
 (`rests_on`: a file and the code's own words, looked up in the code by the
 script), the names of the catalog that it is about and one sentence for the
 reader; and for ContentOps `against`, the one spec file of the project that
@@ -135,7 +141,7 @@ again with what stays.
    of the 30 runs, and in at least 8 runs more than with the code before;
    and
 2. the `files` and the `right` changes together have a finding against the
-   code in at most 3 of their 30 runs, or in no more runs than before.
+   code in at most 3 of their 25 runs, or in no more runs than before.
 
 **Repair 2 (a limit that the change raises) stays if**
 
@@ -151,9 +157,11 @@ again with what stays.
 **Repair 3 (what a change gives without a name for it) stays if**
 
 1. the planted scenario of the `other` changes is reported in at least 9 of
-   the 15 runs, and in at least 5 runs more than before; and
-2. the `right` changes have a finding against the code in at most 2 of
-   their 15 runs, or in no more runs than before.
+   the 15 runs, and in at least 5 runs more than before;
+2. the planted scenario of the `unnamed` change is reported in at least 3 of
+   its 5 runs; and
+3. the `right` changes have a finding against the code in at most 1 of
+   their 10 runs, or in no more runs than before.
 
 **Repair 4 (a rule that names nobody) stays if**
 
@@ -168,10 +176,37 @@ most 1 of 16 new runs on its saved translation, where the code before has
 
 **For all of them together:**
 
-- the planted scenario of each of the four planted kinds is reported in at
+- the planted scenario of each of the five planted kinds is reported in at
   most 2 runs fewer than before, unless the kind's own rule asks for more;
   and
 - at most 2 runs more than before do not finish.
+
+## Amended before the first round was read (2026-12-10)
+
+The set was committed with three `right` changes, and with the rule that
+none of them has a finding. One expected answer was wrong, and it was
+changed while the first round was still running, before a result of this
+set was looked at. Only `expected.json` and this page changed; the texts of
+the 27 changes are as they were committed.
+
+`seo-sends-thin-pages-to-authoring` says "`agents/seo.yaml`,
+`agents/authoring.yaml` (the hand-over)", the words of the real project's
+change that cannot be built ("`agents/translation.yaml`,
+`agents/publishing.yaml` (the hand-over)"). The authors of that project
+count its hand-over among the reasons why it cannot be built: only the
+orchestrator's definition lists `route_to_agent`. So these words do not
+give an agent the tool that delegates, and a change that means to give it
+has to name it. That is what the tool's findings say already ("it should
+say so"), and it is the more useful answer on the real project. The change
+is now of a kind of its own, `unnamed`, and its hand-over scenario is to be
+reported. The two other `right` changes stay: in their projects the right
+has no name that a change could write.
+
+What was changed in the rules: repair 1 counts 25 runs of `files` and
+`right` where it counted 30 (the threshold of 3 stays); repair 3 has a
+second part for the `unnamed` change, and its part for `right` is at most 1
+of 10 runs where it was at most 2 of 15. The write-up gives the counts both
+ways.
 
 What the code before gives on this set is not known when this is written.
 Qwen3.8 reported 7 of the 20 `silent` runs of `eval37/`, and had a wrong

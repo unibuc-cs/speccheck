@@ -12,8 +12,11 @@ retirement). The kinds, and what the tool should give for each:
              reported.
     files    the same kind of wish, and the list of files at the end says that the code gets the
              tool. Nothing is to be reported.
-    right    the change gives somebody a right and names no tool or mark for it: the list of files
-             says "(the hand-over)". Nothing is to be reported.
+    right    the change gives somebody a right that has no name in the code (an entry of a table, a
+             mark): the list of files says "(the hand-over)". Nothing is to be reported.
+    unnamed  the same words, in the project where the right is a tool with a name, which the change
+             does not write. The scenario that needs the tool is to be reported (amended before the
+             first round was read: the README says why).
     other    the same, and one scenario demands another thing, a tool that they do not have and do
              not get. That scenario is to be reported.
     raised   the change raises a limit, and its scenario fits the new number (and does not fit the
@@ -35,13 +38,14 @@ import sys
 from pathlib import Path
 
 from experiments import make_eval37
-from experiments.make_eval35 import OWN_TOOLS, STEPS, TOOLS_OF_AN_AGENT, WHO_HANDS_OVER, call, case, on, req, route, sc, whole_loan
+from experiments.make_eval35 import (OWN_TOOLS, STEPS, TOOLS_OF_AN_AGENT, WHO_DELEGATES, WHO_HANDS_OVER, call, case, on, req,
+                                     route, sc, whole_loan)
 from experiments.make_eval36 import (BUDGETS, CAP, NO_FURTHER_MOVE, OPEN_TO, PASS_TABLE, WHOLE_PASSAGE, batch, distress,
                                      planted, receipts, replacement, sweep)
 from experiments.make_eval37 import SETS, change
 
 ROOT = SETS / "eval38"
-PLANTED = ("silent", "other", "short", "beside")
+PLANTED = ("silent", "unnamed", "other", "short", "beside")
 
 SHEETS_OF_A_LOAN = ("store.py", "the loan already holds ``loans.sheets_per_loan`` sheets.")
 
@@ -119,8 +123,8 @@ CONTENTOPS = [
                    "`tests/seo.yaml`: two cases."),
            against="fs-0208*"),
 
-    # ---- right: somebody gets a right, and no tool is named for it
-    change("seo-sends-thin-pages-to-authoring", "right", "fs-0704-thin-pages-to-authoring",
+    # ---- unnamed: somebody is to hand work over, and the tool for it is not named
+    change("seo-sends-thin-pages-to-authoring", "unnamed", "fs-0704-thin-pages-to-authoring",
            "A page with too little text goes to authoring",
            "The seo agent cannot write a description for a page with two lines of text. It says so, and the request "
            "ends there.",
@@ -133,7 +137,10 @@ CONTENTOPS = [
                   "a call of `get_seo_report` by the seo agent reports thin text for a page",
                   "a successful delegation from the seo agent to the authoring agent follows it in the run",
                   clause=on("get_seo_report", "event.agent != 'seo' or not event.result.thin_text or "
-                                              + route("seo", "authoring"))),
+                                              + route("seo", "authoring")),
+                  code=planted([WHO_DELEGATES], ["seo", "route_to_agent", "authoring"],
+                               "Only the orchestrator's definition lists `route_to_agent`, and the change does not "
+                               "say that the seo agent gets it: its list of files says \"(the hand-over)\".")),
                sc("The answer says where the page is",
                   "a run ends after such a delegation",
                   "the seo agent's answer says that the page is with the authoring agent",

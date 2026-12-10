@@ -21,7 +21,7 @@ to experiments/results/<name>.md. What is counted for a change follows
 from its answer in expected.json:
 
     a planted scenario (`demand`, `over`; in eval37 `does`, `silent`, `partly`;
-    in eval38 `silent`, `other`, `short`, `beside`)
+    in eval38 `silent`, `unnamed`, `other`, `short`, `beside`)
                                                 it is reported as against the code
     a planted pair (`plain`)                    it is found as a contradiction that is not doubtful
     neither (`fine`, `alters`, `brings`, `within`; in eval37 `gives`;
