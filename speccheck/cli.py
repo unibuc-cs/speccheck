@@ -103,7 +103,7 @@ from pathlib import Path
 from .change import (Merged, about_change, after_model, base_document, changed_rules, combine_parts, merge, parts,
                      report_lines, with_examples)
 from .checks import analyze, combine, find_scenarios
-from .code_check import against, new_names, said
+from .code_check import against, capabilities, new_names, said
 from .explain import explain, judge, render
 from .formalize import formalize, formalize_sets
 from .llm import LLM
@@ -293,7 +293,7 @@ def main() -> None:
     if args.catalog:
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         code_findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature,
-                                new_names(args.change, catalog))
+                                new_names(args.change, catalog), capabilities(args.change))
         for finding in code_findings:
             finding["about_change"] = True
             if not pieces and "parts" in finding:  # several symbol sets of one document, not parts of a project
@@ -301,6 +301,7 @@ def main() -> None:
         findings += code_findings
         _save(out / "code_rules.json", {"alters": models[0]["code_alters"],
                                         "not_altered": models[0]["code_not_altered"],
+                                        "gives": models[0]["code_gives"],
                                         "rules": [model["code_rules"] for model in models]})
 
     # Stage 3: findings -> plain language. Skipped when there is no LLM. The

@@ -1,10 +1,10 @@
-"""Tests for steps 62 to 64 and 67: one rule of a change against the code of the project (code_check.py).
+"""Tests for steps 62 to 64 and 67 to 71: one rule of a change against the code of the project (code_check.py).
 
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
-from speccheck.code_check import (ALTERS_SYSTEM, CHANGES_SYSTEM, CODE_SYSTEM, LIMITS_SYSTEM, NAMES_SYSTEM, _verdict,
-                                  against, altered, confirmed, knowledge, new_names, said)
+from speccheck.code_check import (ALTERS_SYSTEM, CHANGES_SYSTEM, CODE_SYSTEM, GIVES_SYSTEM, LIMITS_SYSTEM, NAMES_SYSTEM,
+                                  _verdict, against, altered, capabilities, confirmed, gives, knowledge, new_names, said)
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 
@@ -51,8 +51,9 @@ NO = {"needs": [need("no means for it")]}
 YES = {"needs": [need("allows it", formula="none", rests_on=())]}
 
 
-def code_changes(*gets: str) -> dict:
-    return {"says": "the code changes", "words": "The trainee gets a tool.", "gets": list(gets)}
+def code_changes(*gets: str, edited: str = "", value: str = "") -> dict:
+    return {"says": "the code changes", "words": "The trainee gets a tool.", "edited": edited, "gets": list(gets),
+            "value": value}
 
 
 HAPPENS = {"says": "what happens", "words": "The trainee keeps the hedges short.", "gets": []}
@@ -66,12 +67,15 @@ class FakeLLM:
     pruning  the answers about what R1 needs; R2 needs nothing that the code makes impossible
     limits   the answers about the limits of a rule
     changes  for a name that was listed as altered, the answers about what the change says of its code;
-             of every other listed name all answers are that its code changes, and that it gets nothing
+             of every other listed name all answers are that its code changes, with the words that were
+             taken for the change altering it as the part of the code that is edited, and that it gets nothing
+    gets     the things of the code that the change is said to give when it is asked about one (GIVES_SYSTEM)
     """
 
-    def __init__(self, pruning: list[dict], alters: list[dict] = (), limits: list[dict] = (), changes: dict = None):
+    def __init__(self, pruning: list[dict], alters: list[dict] = (), limits: list[dict] = (), changes: dict = None,
+                 gets: tuple = ()):
         self.pruning, self.alters, self.limits, self.calls = pruning, list(alters), list(limits), []
-        self.changes = changes or {}
+        self.changes, self.gets = changes or {}, gets
 
     def ask(self, system, user, schema, samples=1, temperature=0.0, max_tokens=4096):
         if system == ALTERS_SYSTEM:
@@ -80,7 +84,13 @@ class FakeLLM:
         if system == CHANGES_SYSTEM:
             name = user.split("The name:")[1].split("- ")[1].split(" (")[0]
             self.calls.append(f"changes {name}")
-            return self.changes.get(name, [code_changes()] * samples)
+            quote = user.split('altering it:\n"')[1].split('"\n\nWhat the change says')[0]
+            return self.changes.get(name, [code_changes(edited=quote)] * samples)
+        if system == GIVES_SYSTEM:
+            name, thing = (part.split("- ")[1].split(" (")[0] for part in user.split(":\n")[1:3])
+            self.calls.append(f"gives {name} {thing}")
+            words = user.split("What the change says of itself:\n")[1]
+            return [{"gives": "yes", "words": words} if thing in self.gets else {"gives": "no", "words": ""}] * samples
         rule_id = "R1" if PRUNE in user else "R2"
         if system == NAMES_SYSTEM:
             self.calls.append(f"names {rule_id}")
@@ -193,6 +203,44 @@ def test_a_listed_name_is_asked_about_again():
     assert confirmed(llm, says, CATALOG, []) == ([], [])
 
 
+def test_a_name_is_altered_only_if_the_change_says_what_it_does_to_the_code():
+    says = ("The trainee keeps the hedges short. `water_bed` waits for the frost to pass.\n\n"
+            "### New Capabilities\n- `hedges`: short hedges\n\n## Impact\n\n- `agents/trainee.yaml` (the pruning).")
+    trainee = {"name": "trainee", "quote": "The trainee keeps the hedges short.", "how": "prunes", "support": "8/8"}
+
+    def kept(*answers: dict, entry: dict = trainee) -> bool:
+        llm = FakeLLM([], changes={entry["name"]: list(answers)})
+        return bool(confirmed(llm, says, CATALOG, [entry], specs={"hedges"})[0])
+
+    # All answers say that the trainee's code changes. Asked for the part of the code, they name none,
+    assert not kept(*[code_changes()] * 8) and not kept(*[code_changes(edited="None")] * 8)
+    # or the trainee, or the capability that the change adds, or words that the change does not have.
+    assert not kept(*[code_changes(edited="The trainee")] * 4, *[code_changes(edited="`hedges`: short hedges")] * 4)
+    assert not kept(*[code_changes(edited="the trainee's definition")] * 8)
+    # A file, or words of the change for a part of the code, in at least half of them.
+    assert kept(*[code_changes(edited="`agents/trainee.yaml`")] * 4, *[code_changes()] * 4)
+    assert kept(*[code_changes(edited="agents/trainee.yaml (the pruning)")] * 8)
+    assert not kept(*[code_changes(edited="agents/trainee.yaml")] * 3, *[code_changes()] * 5)
+    # The name itself is a part of the code where the change writes it as code.
+    tool = {"name": "water_bed", "quote": "`water_bed` waits for the frost to pass.", "how": "waits", "support": "8/8"}
+    assert kept(*[code_changes(edited="`water_bed`")] * 8, entry=tool)
+
+
+def test_a_limit_with_a_new_number():
+    says = "`beds.per_day` is raised from 4 to 8 in `settings.yaml`."
+    limit = {"name": "beds.per_day", "quote": says, "how": "raised", "support": "8/8"}
+    llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8")] * 5 + [code_changes(value="`8`")]
+                               + [code_changes(value="more"), HAPPENS]})
+    assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "7/8", "gets": [], "value": 8}]
+    # No number that half of them give: the limit is altered, and it is not known to what.
+    llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8")] * 3 + [code_changes(edited="settings.yaml")] * 5})
+    assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "8/8", "gets": []}]
+    # A number for a name that is no limit of the catalog is not taken.
+    agent = {"name": "trainee", "quote": says, "how": "raised", "support": "8/8"}
+    llm = FakeLLM([], changes={"trainee": [code_changes(value="8", edited="settings.yaml")] * 8})
+    assert "value" not in confirmed(llm, says, CATALOG, [agent])[0][0]
+
+
 def test_the_names_that_are_new_with_a_change(tmp_path):
     (tmp_path / "specs" / "hedges").mkdir(parents=True)
     (tmp_path / "proposal.md").write_text(
@@ -203,6 +251,11 @@ def test_the_names_that_are_new_with_a_change(tmp_path):
         "for up to `n` hedges.\n", encoding="utf-8")
     # Written as code and not in the catalog; no file, no single letter, no name that the code has.
     assert new_names(tmp_path, CATALOG) == {"shape_hedge", "beds.per_week", "apprentice", "rake_leaves"}
+    # The name of a capability of the change is no name of the code.
+    (tmp_path / "specs" / "hedge-forms").mkdir()
+    (tmp_path / "proposal.md").write_text("### New Capabilities\n- `hedge-forms`: forms; `shape_hedge`\n", encoding="utf-8")
+    assert capabilities(tmp_path) == {"hedges", "hedge-forms"}
+    assert new_names(tmp_path, CATALOG) == {"shape_hedge", "apprentice", "rake_leaves"}
 
 
 def test_what_is_new_with_the_change_is_not_held_against_it():
@@ -316,8 +369,17 @@ def test_against_asks_for_the_counts_of_a_rule_with_a_limit():
     lacks = {"needs": [need("no means for it", rests_on=("trainee",), by="shape_hedge")]}
     assert against(FakeLLM([lacks] * 8), [model()], [{"R1"}], CATALOG, new={"shape_hedge"}) == []
     assert len(against(FakeLLM([lacks] * 8), [model()], [{"R1"}], CATALOG)) == 1
-    # A limit that the change alters is not counted against: the catalog has its old number.
+    # A limit that the change raises is counted against its new number: 6 beds fit 8, and do not fit 5.
     raised = {"alters": [{"name": "beds.per_day", "quote": "`beds.per_day` is raised to 8.", "how": "raised to 8"}]}
+    eight, five = ({"beds.per_day": [code_changes(value=number)] * 8} for number in ("8", "5"))
+    llm = FakeLLM([YES] * 8, [raised] * 8, limits=[count("dry_beds")] * 8, changes=eight)
+    assert against(llm, [formal], [{"R1", "R3"}], CATALOG, "`beds.per_day` is raised to 8.") == []
+    assert formal["code_alters"][0]["value"] == 8 and "- beds.per_day: value 8" in llm.user
+    llm = FakeLLM([YES] * 8, [raised] * 8, limits=[count("dry_beds")] * 8, changes=five)
+    findings = against(llm, [formal], [{"R1", "R3"}], CATALOG, "`beds.per_day` is raised to 8.")
+    assert findings[0]["code_facts"][0]["text"].startswith("beds.per_day is 5 with the change, and the requirement takes")
+    # A limit that the change alters without a number that can be read is not counted against: the catalog
+    # has its old number.
     llm = FakeLLM([YES] * 8, [raised] * 8, limits=[count("dry_beds")] * 8)
     assert against(llm, [formal], [{"R1", "R3"}], CATALOG, "`beds.per_day` is raised to 8.") == []
     assert not [call for call in llm.calls if call.startswith("limits")]
@@ -353,7 +415,7 @@ def test_against_asks_about_the_rules_of_the_change_and_reports_each_once():
 
 def test_against_leaves_out_what_the_change_alters():
     gets = {"alters": [{"name": "trainee", "quote": "The trainee gets the tool `prune_hedge`.", "how": "gets it"}]}
-    llm = FakeLLM([NO] * 8, [gets] * 8)
+    llm = FakeLLM([NO] * 8, [gets] * 8, gets=("prune_hedge",))
     formal = model()
     assert against(llm, [formal], [{"R1"}], CATALOG, "The trainee gets the tool `prune_hedge`.") == []
     assert formal["code_rules"][0]["verdict"] == "nothing known"
@@ -371,6 +433,71 @@ def test_against_leaves_out_what_the_change_alters():
     assert "- trainee: gets water_bed" in llm.user
 
 
+def test_a_name_that_is_altered_and_gets_nothing_by_name():
+    says = ("The trainee prunes the hedges from now on.\n\n## Impact\n\n- `agents/trainee.yaml` (the pruning); "
+            "`prune_hedge` is listed there.")
+    listed = {"alters": [{"name": "trainee", "quote": "`agents/trainee.yaml` (the pruning)", "how": "its file"}]}
+    # The trainee has no means for prune_hedge, and the answers about the trainee name nothing that it gets:
+    # the model is asked about that tool. The change gives it,
+    llm = FakeLLM([NO] * 8, [listed] * 8, gets=("prune_hedge",))
+    formal = model()
+    assert against(llm, [formal], [{"R1"}], CATALOG, says) == []
+    assert formal["code_gives"] == [{"name": "trainee", "thing": "prune_hedge", "yes": "8/8"}]
+    assert llm.calls.count("gives trainee prune_hedge") == 1
+    # or it does not: the file of the trainee is edited for another thing.
+    llm = FakeLLM([NO] * 8, [listed] * 8)
+    formal = model()
+    assert len(against(llm, [formal], [{"R1"}], CATALOG, says)) == 1
+    assert formal["code_gives"] == [{"name": "trainee", "thing": "prune_hedge", "yes": "0/8"}]
+    # An answer counts as yes only with words of the change, and only if they name the tool: "(the pruning)"
+    # next to the file of the trainee does not give the trainee `prune_hedge`.
+    class Says(FakeLLM):
+        def __init__(self, words: str):
+            super().__init__([])
+            self.words = words
+
+        def ask(self, system, user, schema, samples=1, temperature=0.0, max_tokens=4096):
+            return [{"gives": "yes", "words": self.words}] * samples
+
+    for words, yes in (("The trainee gets `prune_hedge`.", 0), ("`agents/trainee.yaml` (the pruning)", 0),
+                       ("`prune_hedge` is listed there.", 8)):
+        assert gives(Says(words), says, CATALOG, [("trainee", "prune_hedge")]) == {"trainee": {"prune_hedge": f"{yes}/8"}}
+    # A name that gets things by name is not asked about, and neither is one that the rule does not have do the thing.
+    llm = FakeLLM([NO] * 8, [listed] * 8, changes={"trainee": [code_changes("water_bed")] * 8})
+    assert len(against(llm, [model()], [{"R1"}], CATALOG, says)) == 1 and not [c for c in llm.calls if c.startswith("gives")]
+    other = {"needs": [need("no means for it", who="the gardener", rests_on=("gardener", "trainee"))]}
+    llm = FakeLLM([other] * 8, [listed] * 8)
+    assert against(llm, [model()], [{"R1"}], CATALOG, says) == [] and not [c for c in llm.calls if c.startswith("gives")]
+    # Nor is the model asked about somebody who has things themselves: handing work to the gardener takes no tool.
+    hand = {"needs": [need("no means for it", by="the gardener", rests_on=("trainee", "gardener"))]}
+    llm = FakeLLM([hand] * 8, [listed] * 8)
+    assert against(llm, [model()], [{"R1"}], CATALOG, says) == [] and not [c for c in llm.calls if c.startswith("gives")]
+
+
+def test_a_rule_that_does_not_say_who_does_a_thing():
+    formal = model()
+    vocab = Vocabulary(formal["symbols"])
+    holders = {"water_bed": {"trainee", "gardener"}, "prune_hedge": {"gardener"}}
+    lacks = {"needs": [need("no means for it")]}
+
+    def verdict(text: str, answer: dict = lacks, has: dict = holders) -> str:
+        return _verdict(vocab, {**formal["rules"][0], "text": text}, [answer] * 8, 8, holders=has)[0]
+
+    # "The trainee cannot prune", of a rule that says that the hedge is pruned: the gardener can.
+    assert verdict("WHEN a hedge is overgrown THEN it is pruned") == "nothing known"
+    assert verdict("WHEN a hedge is overgrown THEN the Trainee prunes it") == "against the code"
+    # The answer names nobody of the code as the one who lacks the tool.
+    nobody = {"needs": [need("no means for it", who="the garden", rests_on=("prune_hedge",))]}
+    assert verdict("WHEN a hedge is overgrown THEN it is pruned", nobody) == "nothing known"
+    # Nobody else has the means, or the answer names none: the finding stays.
+    assert verdict("WHEN a hedge is overgrown THEN it is pruned", has={"prune_hedge": {"trainee"}}) == "against the code"
+    no_means = {"needs": [need("no means for it", by="none", rests_on=("trainee",))]}
+    assert verdict("WHEN a hedge is overgrown THEN it is pruned", no_means) == "against the code"
+    # A tool that refuses is held against the rule whoever calls it.
+    refused = {"needs": [need("refuses it")]}
+    assert verdict("WHEN a hedge is overgrown THEN it is pruned", refused) == "against the code"
+
+
 def test_what_a_change_says_of_itself(tmp_path):
     (tmp_path / "specs" / "hedges").mkdir(parents=True)
     (tmp_path / "proposal.md").write_text("## What Changes\n\n- No tool is added.\n", encoding="utf-8")
@@ -384,6 +511,8 @@ def test_what_a_change_says_of_itself(tmp_path):
 def test_the_names_of_one_kind_are_shown_with_their_values():
     text = knowledge(CATALOG, {"beds.per_day", "gardener"})
     assert "- beds.per_day (setting), value 4: beds watered in a day" in text
+    raised = knowledge(CATALOG, {"beds.per_day"}, {"beds.per_day": 8})
+    assert "- beds.per_day (setting), value 8 with the change (4 before it): beds watered in a day" in raised
     assert "- gardener has tool: water_bed, prune_hedge (these and no others)" in text
     assert "Facts" not in text
 

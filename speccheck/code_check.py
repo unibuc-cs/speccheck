@@ -16,14 +16,23 @@ change against it:
    or only what happens from now on? "With this change the pumps open the
    lower gate themselves", in a change that opens no tool to another role,
    says what the pumps do. A name stays if most of 8 answers say that its
-   code changes; they also name what it gets (`publish_page`, for an agent
-   that gets that tool). What the change alters is not held against it. Of
-   a name that gets things, that is those things: an agent that gets one
-   tool and is made to call another, which it does not have, is a finding.
-   Our code lists the names that are new with the change: what its text
-   writes as code and the catalog does not have (`archive_page`, where the
-   code has no tool of that name). Somebody who lacks a new thing lacks
-   nothing that the code has, so that is not held against the change either.
+   code changes, and at least half of those say what the change does to the
+   code: what the name gets (`publish_page`, for an agent that gets that
+   tool), a new number for a limit, or the part of the code that is edited,
+   in words of the change ("`agents/seo.yaml`", "its definition"). "The
+   keeper now closes the gate behind the last boat itself", and not a word
+   about the code: the answers say that the keeper's code changes and name
+   no part of it, and the keeper is not altered. What the change alters is
+   not held against it. Of a name that gets things, that is those things:
+   an agent that gets one tool and is made to call another, which it does
+   not have, is a finding. Of a name that gets nothing by name, the model
+   is asked about each tool of the code that a rule needs from it: does the
+   change name this tool and give it to the name? "(the hand-over)" next
+   to the file of an agent does not give it the tool that delegates. Our
+   code lists the names that are new with the change: what its text writes
+   as code and the catalog does not have (`archive_page`, where the code
+   has no tool of that name). Somebody who lacks a new thing lacks nothing
+   that the code has, so that is not held against the change either.
 2. For each rule the model names the entries of the catalog that the rule
    is about (8 answers; a name that a quarter of them give is taken).
 3. The model is given those names, their connections and the facts about
@@ -33,13 +42,18 @@ change against it:
    symbol of the rule that says the thing happens, and that gives a
    formula: the symbol is never true. A thing that rests on a name of step
    1 is left out (8 answers; a formula that most of them agree on is kept,
-   as for the assumed facts).
+   as for the assumed facts). So is a thing that somebody has no means for,
+   where the rule does not name them and another has the means: "the links
+   are rewritten", in a workflow of three agents, is not held against the
+   one of them that cannot rewrite links.
 4. Where a name of the rule is a limit with a number (12 steps for an agent
    in one turn), the model says how many of what the limit counts the rule
    takes when it is obeyed, as an expression: (+ 1 n) for one check and one
    call for each of n images. It does not compare. The fact is "if the rule
-   is obeyed, that number is at most 12", with the 12 of the catalog (8
-   answers, agreed on as in step 3). The model also says whether work is
+   is obeyed, that number is at most 12", with the 12 of the catalog, or
+   with the number that the change gives the limit ("raised from 12 to
+   16": 16; 8 answers, agreed on as in step 3). The model also says
+   whether work is
    passed to the agent once or several times in the run; the count of an
    agent that is given work several times is held against its limit only
    where the code says that the limit is for all the times together. A
@@ -126,9 +140,16 @@ for it.
   "stays as it is": the change says that this name, or everything of its \
 kind, stays as it is.
 - words: the words of the change that say so, copied exactly.
+- edited: only for "the code changes": the part of the code that the change \
+says is edited for this name, in the change's own words, copied exactly: a \
+file, a definition, a list of tools, a table, a setting, a mark, or the name \
+of the tool or the right that is given. Empty if the change names no part \
+of the code for this name.
 - gets: only for "the code changes", and only if the name gets something: \
 the names of the tools, skills or rights that it gets, exactly as the \
 change writes them. Otherwise empty.
+- value: only for a setting or a limit that gets another value: the new \
+value, as the change writes it. Otherwise empty.
 
 A change often says first what somebody does from now on, and then what it \
 changes in the code, or that it changes nothing there. What it says about \
@@ -137,8 +158,40 @@ their code."""
 CHANGES_SCHEMA = {
     "type": "object",
     "properties": {"says": {"type": "string", "enum": ["the code changes", "what happens", "stays as it is"]},
-                   "words": {"type": "string"}, "gets": {"type": "array", "items": {"type": "string"}}},
-    "required": ["says", "words", "gets"],
+                   "words": {"type": "string"}, "edited": {"type": "string"},
+                   "gets": {"type": "array", "items": {"type": "string"}}, "value": {"type": "string"}},
+    "required": ["says", "words", "edited", "gets", "value"],
+    "additionalProperties": False,
+}
+
+# A name that the change alters and that gets nothing by name ("the file of
+# the agent (the hand-over)") had every demand about it set aside, also the
+# demand of a tool that the change does not give (experiments.md 9.33). So
+# where a rule needs a tool of the code from such a name, the model is asked
+# about that tool alone. A tool is given only where the change writes its
+# name: the real project's change that cannot be built lists the file of an
+# agent with "(the hand-over)", and its authors count that hand-over among
+# the reasons, because only the orchestrator has the tool that delegates.
+# Asked whether words like these give the tool, the model said no in 8
+# answers of 8, also for a change that was reworded to mean it; so a "yes"
+# without the name would be ours, not the model's, and it is not taken.
+GIVES_SYSTEM = """\
+You are given what a change to a software system says of itself, one name \
+that the code of the system declares and whose code the change changes, and \
+one thing of the code that this name does not have as the code is now.
+
+Does the change say that the name gets this thing?
+- gives: "yes" if the change names this thing and says that the name gets \
+it: it is added to the name's definition or list, opened to it, or given to \
+it. "no" if the change does not name the thing, gives the name something \
+else, changes its code for another reason, or only says what the name does \
+from now on.
+- words: for "yes", the words of the change that say so, copied exactly. \
+Otherwise empty."""
+GIVES_SCHEMA = {
+    "type": "object",
+    "properties": {"gives": {"type": "string", "enum": ["yes", "no"]}, "words": {"type": "string"}},
+    "required": ["gives", "words"],
     "additionalProperties": False,
 }
 
@@ -298,6 +351,11 @@ def said(change_dir: Path) -> str:
     return "\n\n".join(texts)[:SAYS_LIMIT]
 
 
+def capabilities(change_dir: Path) -> set[str]:
+    """The names of the capabilities of a change: the folders of its specs. They name specs, and no code."""
+    return {path.name for path in (change_dir / "specs").glob("*") if path.is_dir()}
+
+
 def new_names(change_dir: Path, catalog: dict) -> set[str]:
     """The names that are new with a change: its text writes them as code, and the catalog does not have them.
 
@@ -305,10 +363,10 @@ def new_names(change_dir: Path, catalog: dict) -> set[str]:
     underscore in it: `archive_page`, `translation.max_open_jobs`,
     pin_asset. The whole text of the change is read, its rules too: a tool
     can be named nowhere but in the rule that uses it. The names of files
-    are left out.
+    and of the change's own capabilities are left out.
     """
     text = "\n".join(path.read_text(encoding="utf-8") for path in sorted(change_dir.rglob("*.md")))
-    known = {entry["name"] for entry in catalog["names"]}
+    known = {entry["name"] for entry in catalog["names"]} | capabilities(change_dir)
     written = re.findall(r"`([^`\s]+)`", text) + re.findall(r"(?<![\w./`-])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+(?![\w/-])", text)
     names = set()
     for word in written:
@@ -347,10 +405,12 @@ def _comes_with_the_change(need: dict, new: set[str], known: set[str]) -> bool:
     return not means and bool(_named(need["does"], like_code)) and not _named(need["does"], known)
 
 
-def _entry(entry: dict, value: bool = False) -> str:
-    """One name of the catalog as a prompt shows it."""
+def _entry(entry: dict, value: bool = False, raised: dict[str, int] | None = None) -> str:
+    """One name of the catalog as a prompt shows it. `raised`: the limits that the change gives a new number."""
+    now = (raised or {}).get(entry["name"])
+    number = f", value {now} with the change ({entry['value']} before it)" if now is not None else f", value {entry.get('value')}"
     return (f"- {entry['name']} ({entry['kind']}{', ' + entry['is'] if entry.get('is') else ''})"
-            + (f", value {entry['value']}" if value and "value" in entry else "")
+            + (number if value and "value" in entry else "")
             + (f": {entry['says']}" if entry.get("says") else ""))
 
 
@@ -385,23 +445,52 @@ def altered(llm: LLM, says: str, catalog: dict, samples: int = 8, temperature: f
             for name in known if len(given.get(name, [])) >= NAMES_SHARE * samples]
 
 
+def _names_a_part(words: str, name: str, says: str, specs: set[str]) -> bool:
+    """Do `words`, which an answer gives as the part of the code that is edited for `name`, name such a part?
+
+        "`agents/seo.yaml`", "its definition", "list of tools": yes, if the
+        change has these words
+        "", "the keeper", "`quick-lookup`" (the capability that the change
+        adds): no
+
+    The name itself is such a part only where the change writes it as code:
+    "`list_loans` gains the number of days" is about the code of that tool.
+    """
+    words, text = plain(words.replace("`", "")), plain(says.replace("`", ""))
+    if not words or words not in text or any(spec in words for spec in specs):
+        return False
+    return words.lower() not in (name.lower(), f"the {name.lower()}") or f"`{name}`" in says
+
+
 def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[str] = frozenset(),
-              samples: int = 8, temperature: float = 0.7) -> tuple[list[dict], list[dict]]:
+              samples: int = 8, temperature: float = 0.7, specs: set[str] = frozenset()) -> tuple[list[dict], list[dict]]:
     """The names of `listed` whose code the change says it changes, and the other names of it. LLM.
 
         "With this change the pumps open the lower gate themselves", and
         further down "no tool is opened to another role": the pumps were
         listed, and the change does not say that their code changes.
 
+        "The keeper now closes the gate behind the last boat itself", and
+        not a word about the code. Asked, the model says that the keeper's
+        code changes; asked which part of the code, it has none to name.
+
     listed  what `altered` gives
     new     the names that are new with the change (`new_names`)
+    specs   the names of the change's capabilities (`capabilities`)
 
     Each name is asked about on its own (CHANGES_SYSTEM). It stays if most
-    of the answers say that its code changes. Its entry then has "code",
-    how many said so, and "gets": the names of the catalog, and the new
-    names, that at least half of those answers say it gets.
+    of the answers say that its code changes, and at least half of those
+    say what the change does to the code: they name something that it gets,
+    a new number for it, or the part of the code that is edited, in words
+    of the change (`_names_a_part`). Its entry then has "code", how many
+    said that the code changes, "gets": the names of the catalog, and the
+    new names, that at least half of those answers say it gets, and for a
+    limit of the catalog "value": the whole number that at least half of
+    them give as its new value.
     """
     names = {entry["name"] for entry in catalog["names"]} | set(new)
+    limits = {entry["name"] for entry in catalog["names"]
+              if isinstance(entry.get("value"), int) and not isinstance(entry.get("value"), bool)}
 
     def ask(entry: dict) -> list[dict]:
         about = "\n".join(_entry(one) for one in catalog["names"] if one["name"] == entry["name"])
@@ -413,19 +502,63 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
         asked = list(pool.map(ask, listed))
     kept, others = [], []
     for entry, answers in zip(listed, asked):
+        name = entry["name"]
         yes = [answer for answer in answers if answer["says"] == "the code changes"]
+        got = [[one for one in _named(" ".join(answer["gets"]), names - {name})] for answer in yes]
+        numbers = [re.fullmatch(r"`?(-?\d+)`?", answer.get("value", "").strip()) for answer in yes]
+        numbers = [int(number.group(1)) if number and name in limits else None for number in numbers]
+        said_how = sum(bool(gets) or number is not None or _names_a_part(answer.get("edited", ""), name, says, set(specs))
+                       for answer, gets, number in zip(yes, got, numbers))
         entry = {**entry, "code": f"{len(yes)}/{samples}"}
-        if 2 * len(yes) <= samples:
+        if 2 * len(yes) <= samples or 2 * said_how < len(yes):
             others.append(entry)
             continue
-        got = [name for answer in yes for name in _named(" ".join(answer["gets"]), names - {entry["name"]})]
-        kept.append({**entry, "gets": sorted(name for name in set(got) if 2 * got.count(name) >= len(yes))})
+        got = [one for gets in got for one in gets]
+        entry["gets"] = sorted(one for one in set(got) if 2 * got.count(one) >= len(yes))
+        for number in set(numbers) - {None}:
+            if 2 * numbers.count(number) >= len(yes):
+                entry["value"] = number
+        kept.append(entry)
     return kept, others
 
 
-def knowledge(catalog: dict, names: set[str]) -> str:
-    """What the catalog says about `names`: the entries, their connections in full, and the facts about them."""
-    lines = ["Names:"] + [_entry(entry, value=True) for entry in catalog["names"] if entry["name"] in names]
+def gives(llm: LLM, says: str, catalog: dict, pairs: list[tuple[str, str]],
+          samples: int = 8, temperature: float = 0.7) -> dict[str, dict[str, str]]:
+    """For each (name, thing) of `pairs`: does the change say that the name gets the thing? LLM.
+
+        the change lists "`agents/seo.yaml` (the hand-over)", and a rule has
+        the seo agent call `update_page_content`: the seo agent's code
+        changes, and not for that tool.
+
+    Returns name -> {thing: "6/8"}: how many answers say yes, with words
+    that are in the change and that name the thing. The name gets the thing
+    if most do.
+    """
+    entries = {entry["name"]: entry for entry in catalog["names"]}
+    text = plain(says)
+
+    def ask(pair: tuple[str, str]) -> int:
+        name, thing = pair
+        user = (f"The name:\n{_entry(entries[name])}\n\nThe thing that it does not have:\n{_entry(entries[thing])}\n\n"
+                f"What the change says of itself:\n{says}")
+        answers = llm.ask(GIVES_SYSTEM, user, GIVES_SCHEMA, samples=samples, temperature=temperature)
+        return sum(answer["gives"] == "yes" and plain(answer["words"]) in text and bool(_named(answer["words"], {thing}))
+                   for answer in answers)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:  # LLM calls only
+        counts = list(pool.map(ask, pairs))
+    told: dict[str, dict[str, str]] = {}
+    for (name, thing), count in zip(pairs, counts):
+        told.setdefault(name, {})[thing] = f"{count}/{samples}"
+    return told
+
+
+def knowledge(catalog: dict, names: set[str], raised: dict[str, int] | None = None) -> str:
+    """What the catalog says about `names`: the entries, their connections in full, and the facts about them.
+
+    raised  the limits that the change gives a new number: name -> number. They are shown with it.
+    """
+    lines = ["Names:"] + [_entry(entry, True, raised) for entry in catalog["names"] if entry["name"] in names]
     # A connection is shown from both ends, each time with all that is tied
     # there: "has no other tool" is what most findings rest on.
     outgoing: dict[tuple, list[str]] = {}
@@ -459,30 +592,67 @@ def _ask_names(llm: LLM, rule: dict, catalog: dict, samples: int, temperature: f
     return [name for name in known if given.count(name) >= NAMES_SHARE * samples]
 
 
-def _covered(need: dict, got: set[str], changes: set[str], known: set[str]) -> bool:
+def _means(need: dict, known: set[str]) -> set[str]:
+    """The names of the code that an answer gives as the means for a thing; the one who does it is none of them."""
+    return _named(need["by"], known) - _named(need["who"], known)
+
+
+def _is_yes(support: str) -> bool:
+    """ "6/8": most of the answers said yes."""
+    yes, of = map(int, support.split("/"))
+    return 2 * yes > of
+
+
+def _covered(need: dict, got: set[str], changes: set[str], known: set[str], told: dict[str, str] | None = None) -> bool:
     """Is a thing that somebody has no means for covered by what the change does to a name of it?
 
         the change gives the translation agent `count_words`, and a rule
         has that agent call `set_page_metadata`, which the code has and
         which the agent does not have: not covered, the demand stays.
 
-    got  what the change says that the name gets; empty where it alters the
-         name in another way, and then everything about the name is covered.
+    got   what the change says that the name gets, by name
+    told  for the things of the code that the model was asked about, for
+          this name: does the change say that the name gets them (`gives`)
 
-    Where the name gets things, the thing is covered unless the answer names
-    a means for it that the code has, that is not one of the things given,
-    and that the change does not alter either. A thing for which the answer
-    names no means of the code is covered: it cannot be said what is lacking.
+    The thing is covered if the answer names no means of the code for it
+    (it cannot be said what is lacking), or a means that the change gives
+    to the name or alters. Where the name gets things by name, no other
+    means is covered. Where it gets nothing by name, a means is covered
+    unless the model was asked about it and said that the change does not
+    give it.
     """
-    if not got:
+    told = told or {}
+    means = _means(need, known)
+    if not means or means & (got | changes | {thing for thing, support in told.items() if _is_yes(support)}):
         return True
-    means = _named(need["by"], known) - _named(need["who"], known)
-    return not means or bool(means & (got | changes))
+    return not got and not any(thing in told for thing in means)
+
+
+def _names_nobody(need: dict, text: str, holders: dict[str, set[str]]) -> bool:
+    """Does the rule leave open who does a thing, while somebody in the code has the means for it?
+
+        "THEN the links are rewritten, nothing is republished, and p7 stays
+         published", in a workflow of three agents. The answer: "publishing
+         cannot rewrite the links (no means for it)". The rule does not say
+         that publishing rewrites them, and the authoring agent can.
+
+    text     the text of the rule
+    holders  thing of the code -> the ones that have it (the connections of the catalog)
+
+    Yes, if the text names none of those that the answer says lack the
+    means, and one of the means that the answer names is held by another.
+    """
+    actors = set().union(*holders.values()) if holders else set()
+    lacking = _named(need["who"], actors) or set(need["rests_on"]) & actors
+    means = (set(need["rests_on"]) | _named(need["by"], set(holders))) - lacking
+    named = any(re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-])", text, re.IGNORECASE) for name in lacking)
+    return not named and any(holders.get(thing, set()) - lacking for thing in means)
 
 
 def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[str],
               new: set[str] = frozenset(), known: set[str] = frozenset(), counted: set[str] = frozenset(),
-              gets: dict[str, set[str]] | None = None) -> dict:
+              gets: dict[str, set[str]] | None = None, told: dict[str, dict[str, str]] | None = None,
+              text: str = "", holders: dict[str, set[str]] | None = None) -> dict:
     """The facts in logic that one answer gives: one for each thing that the code makes impossible.
 
     changes  the names that the change alters. A thing is left out if it
@@ -493,6 +663,13 @@ def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[st
     gets     for a name that the change alters, the things that the change
              says it gets. Somebody who gets things and has no means for
              another thing is not left out (_covered)
+    told     for a name that the change alters and that gets nothing by
+             name, what the model said of the things that rules need from
+             it (`gives`)
+    text     the text of the rule, and
+    holders  who has what in the code: somebody who has no means for a
+             thing is left out if the rule does not say that they do it and
+             another has the means (_names_nobody)
     agents   the names of the catalog that are agents
     new      the names that are new with the change (new_names). Somebody
              who has no means for a thing is left out if they, or the means,
@@ -505,16 +682,18 @@ def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[st
     The formula of the entry is taken if it can be read. If not, and the
     entry names a yes/no symbol, the fact is that the symbol is never true.
     """
-    facts, gets = [], gets or {}
+    facts, gets, told = [], gets or {}, told or {}
     for need in answer["needs"]:
         if need["code"] not in IMPOSSIBLE:
             continue
         if need["code"] == "no means for it":
             actors = f"{need['who']} {need['by']}"
             touched = [name for name in changes if name in need["rests_on"] or _named(actors, {name})]
-            if any(_covered(need, set(gets.get(name, ())), changes, set(known)) for name in touched):
+            if any(_covered(need, set(gets.get(name, ())), changes, set(known), told.get(name)) for name in touched):
                 continue
             if new and _comes_with_the_change(need, set(new), set(known)):
+                continue
+            if holders and _names_nobody(need, text, holders):
                 continue
         elif need["code"] == "limit too low" and set(counted) & set(need["rests_on"]):
             continue
@@ -532,7 +711,8 @@ def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[st
     return {"facts": facts}
 
 
-def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, int]) -> dict:
+def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, int],
+               raised: set[str] = frozenset()) -> dict:
     """The facts in logic that one answer about the limits gives: one for each count.
 
         limit "runtime.max_tool_calls" (12 in the catalog), number "(+ 1 n)"
@@ -540,7 +720,9 @@ def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, in
 
     The number is what the rule takes when it is obeyed, so the fact says:
     if the rule applies and is obeyed, the number is within the limit. A
-    number that cannot be read gives no fact.
+    number that cannot be read gives no fact. For a limit of `raised` the
+    number of `values` is the one that the change gives it, and the fact
+    says so.
 
     An agent that is given work nine times and makes three calls each time
     makes 27 in the run. The 27 are held against its limit only if the code
@@ -560,7 +742,8 @@ def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, in
             vocab.parse(formula)
         except ValueError:
             continue
-        facts.append({"text": f"{entry['limit']} is {most}, and the requirement takes {number} of it "
+        with_the_change = " with the change" if entry["limit"] in raised else ""
+        facts.append({"text": f"{entry['limit']} is {most}{with_the_change}, and the requirement takes {number} of it "
                               f"({entry['of']}: {entry['counted']})",
                       "formula": formula, "rests_on": [entry["limit"]]})
     return {"facts": facts}
@@ -604,7 +787,9 @@ def _end_against(vocab: Vocabulary, compiled, formulas: list) -> dict | None:
 def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
              changes: set[str] = frozenset(), agents: set[str] = frozenset(), new: set[str] = frozenset(),
              known: set[str] = frozenset(), counts: list[dict] = (), values: dict[str, int] | None = None,
-             gets: dict[str, set[str]] | None = None) -> tuple[str, list[dict], dict | None]:
+             gets: dict[str, set[str]] | None = None, told: dict[str, dict[str, str]] | None = None,
+             holders: dict[str, set[str]] | None = None, raised: set[str] = frozenset(),
+             ) -> tuple[str, list[dict], dict | None]:
     """What the solver says of one rule, given the model's answers about the code: (verdict, facts, end). Z3.
 
     "against the code"  the rule applies in a situation that the code allows
@@ -617,15 +802,17 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
     "nothing known"     the answers agree on nothing about its symbols
 
     counts  the model's answers about the limits of the rule (_counts_of)
-    values  the limits of the catalog that have a number: name -> number
-    gets    what the change gives to the names that it alters (_facts_of)
+    values  the limits that have a number: name -> number, and for a limit
+            of `raised` the number that the change gives it
+    gets, told, holders  what the change gives to the names that it alters,
+            and who has what in the code (_facts_of)
     """
     values = values or {}
-    answers = [_facts_of(vocab, answer, set(changes), set(agents), new, known, set(values), gets)
-               for answer in answers]
+    answers = [_facts_of(vocab, answer, set(changes), set(agents), new, known, set(values), gets, told,
+                         rule.get("text", ""), holders) for answer in answers]
     facts = _agreed_facts(vocab, answers, samples)
     if counts:
-        answers += [_counts_of(vocab, rule, answer, values) for answer in counts]
+        answers += [_counts_of(vocab, rule, answer, values, raised) for answer in counts]
         facts += _agreed_facts(vocab, answers[-len(counts):], samples)
         for number, fact in enumerate(facts, start=1):
             fact["id"] = f"F{number}"
@@ -655,7 +842,8 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
 
 
 def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict, says: str = "",
-            samples: int = 8, temperature: float = 0.7, new: set[str] = frozenset()) -> list[dict]:
+            samples: int = 8, temperature: float = 0.7, new: set[str] = frozenset(),
+            specs: set[str] = frozenset()) -> list[dict]:
     """The rules of a change that demand what the code does not allow, as findings.
 
     models   the formal models of the change: one for its document, or one
@@ -663,10 +851,13 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     changed  for each model, the ids of the rules that the change added or modified
     says     what the change says of itself (`said`)
     new      the names that are new with the change (`new_names`)
+    specs    the names of the change's capabilities (`capabilities`)
 
     Each model gets "code_alters", the names that the change alters,
     "code_not_altered", the names that were listed as altered and of which
-    the change does not say that their code changes (`confirmed`), and
+    the change does not say that their code changes (`confirmed`),
+    "code_gives", what the model said of the things that rules need from a
+    name that the change alters without naming what it gets (`gives`), and
     "code_rules", what was found for every rule: its id, the names it is
     about, the facts of the code about its symbols (text, formula, support,
     rests_on), the verdict, and "at_end" if the verdict holds with a number
@@ -676,17 +867,30 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     in parts "parts": "5/24", found in 5 of the 24 parts.
     """
     alters, others = confirmed(llm, says, catalog, altered(llm, says, catalog, samples, temperature), set(new),
-                               samples, temperature)
+                               samples, temperature, set(specs))
     changes = {entry["name"] for entry in alters}
     gets = {entry["name"]: set(entry["gets"]) for entry in alters}
     agents = {entry["name"] for entry in catalog["names"] if entry["kind"] == "agent"}
     known = {entry["name"] for entry in catalog["names"]}
-    # A limit that the change alters is not counted against: the catalog has the number that it had before.
-    values = {entry["name"]: entry["value"] for entry in catalog["names"]
+    # A limit that the change alters is counted against the number that the change gives it. Where the change
+    # gives none that can be read, it is not counted against: the catalog has the number that it had before.
+    raised = {entry["name"]: entry["value"] for entry in alters if "value" in entry}
+    values = {entry["name"]: raised.get(entry["name"], entry["value"]) for entry in catalog["names"]
               if isinstance(entry.get("value"), int) and not isinstance(entry.get("value"), bool)
-              and entry["name"] not in changes}
-    brought = "\n".join(f"- {entry['name']}: " + (f"gets {', '.join(entry['gets'])}" if entry["gets"] else entry["how"])
-                        for entry in alters) or "- nothing of the names below"
+              and (entry["name"] not in changes or entry["name"] in raised)}
+    # Who has what: the connections of the catalog, without those that start at a setting ("names", "limits").
+    settings = {entry["name"] for entry in catalog["names"] if "value" in entry}
+    holders: dict[str, set[str]] = {}
+    for connection in catalog["connections"]:
+        if connection["from"] not in settings:
+            holders.setdefault(connection["to"], set()).add(connection["from"])
+
+    def brings(entry: dict) -> str:
+        if entry["gets"]:
+            return f"gets {', '.join(entry['gets'])}"
+        return f"value {entry['value']}" if "value" in entry else entry["how"]
+
+    brought = "\n".join(f"- {entry['name']}: {brings(entry)}" for entry in alters) or "- nothing of the names below"
     items = []  # (index of the model, vocabulary, rule, the symbols of its formula)
     for index, (formal, ids) in enumerate(zip(models, changed)):
         vocab = Vocabulary(formal["symbols"])
@@ -705,7 +909,7 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
         if not names:
             return [], [], []
         listing = _symbol_list([symbol for symbol in models[index]["symbols"] if symbol["name"] in symbols])
-        code = (f"What the code says:\n{knowledge(catalog, set(names))}\n\n"
+        code = (f"What the code says:\n{knowledge(catalog, set(names), raised)}\n\n"
                 f"The symbols:\n{listing}\n\nThe requirement:\n{rule['id']}: {rule['text']}")
         answers = llm.ask(CODE_SYSTEM, f"What the change alters in the code:\n{brought}\n\n{code}",
                           _code_schema(names), samples=samples, temperature=temperature)
@@ -716,12 +920,23 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
 
     with ThreadPoolExecutor(max_workers=32) as pool:  # LLM calls only; Z3 below
         asked = list(pool.map(ask, items))
+    # A name that the change alters, and of which it names nothing that it gets: where an answer says that
+    # this one has no means for a thing of the code, the model is asked whether the change gives it that thing.
+    # Not asked about are those who have things themselves: "the pumps pass work to the gates" needs no tool.
+    unnamed = {name for name in changes if not gets[name]}
+    actors = set().union(*holders.values()) if holders else set()
+    pairs = sorted({(name, thing) for _, answers, _ in asked for answer in answers for need in answer["needs"]
+                    if need["code"] == "no means for it"
+                    for name in _named(need["who"], unnamed) for thing in _means(need, known) - changes - actors})
+    told = gives(llm, says, catalog, pairs, samples, temperature) if pairs else {}
     for formal in models:
         formal["code_alters"], formal["code_not_altered"], formal["code_rules"] = alters, others, []
+        formal["code_gives"] = [{"name": name, "thing": thing, "yes": support}
+                                for name, things in told.items() for thing, support in things.items()]
     merged: dict[str, dict] = {}
     for (index, vocab, rule, _), (names, answers, counts) in zip(items, asked):
         verdict, facts, end = (_verdict(vocab, rule, answers, samples, changes, agents, set(new), known, counts, values,
-                                        gets) if answers else ("nothing known", [], None))
+                                        gets, told, holders, set(raised)) if answers else ("nothing known", [], None))
         at_end = {"at_end": end} if end else {}
         models[index]["code_rules"].append({"rule": rule["id"], "names": names, "facts": facts, "verdict": verdict,
                                             **at_end})
