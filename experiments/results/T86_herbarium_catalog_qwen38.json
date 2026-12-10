@@ -1,0 +1,587 @@
+{
+ "project": "The desk of a herbarium",
+ "code": "code/herbarium",
+ "names": [
+  {
+   "name": "find_sheets",
+   "kind": "tool",
+   "is": "look",
+   "says": "Find the sheets of a species.",
+   "source": "desk.py:33"
+  },
+  {
+   "name": "read_sheet",
+   "kind": "tool",
+   "is": "look",
+   "says": "Read one sheet: species, label, place, type specimen or not.",
+   "source": "desk.py:34"
+  },
+  {
+   "name": "list_loans",
+   "kind": "tool",
+   "is": "look",
+   "says": "List the loans that are not closed.",
+   "source": "desk.py:35"
+  },
+  {
+   "name": "record_sheet",
+   "kind": "tool",
+   "is": "change",
+   "says": "Take a new sheet into the collection.",
+   "source": "desk.py:36"
+  },
+  {
+   "name": "correct_label",
+   "kind": "tool",
+   "is": "change",
+   "says": "Replace the label of a sheet.",
+   "source": "desk.py:37"
+  },
+  {
+   "name": "shelve_sheet",
+   "kind": "tool",
+   "is": "change",
+   "says": "Move a sheet from the freezer to its cabinet.",
+   "source": "desk.py:38"
+  },
+  {
+   "name": "report_damage",
+   "kind": "tool",
+   "is": "change",
+   "says": "Write a note about damage on a sheet.",
+   "source": "desk.py:39"
+  },
+  {
+   "name": "open_loan",
+   "kind": "tool",
+   "is": "change",
+   "says": "Start a loan for an institution.",
+   "source": "desk.py:40"
+  },
+  {
+   "name": "add_to_loan",
+   "kind": "tool",
+   "is": "change",
+   "says": "Put a sheet on an open loan.",
+   "source": "desk.py:41"
+  },
+  {
+   "name": "receive_loan",
+   "kind": "tool",
+   "is": "change",
+   "says": "Take a sent loan back and close it.",
+   "source": "desk.py:42"
+  },
+  {
+   "name": "ask_curator",
+   "kind": "tool",
+   "is": "change",
+   "says": "Ask the curator to sign for a loan to be sent or a sheet to be discarded.",
+   "source": "desk.py:43"
+  },
+  {
+   "name": "send_loan",
+   "kind": "tool",
+   "is": "signed",
+   "says": "Send an open loan to its borrower.",
+   "source": "desk.py:44"
+  },
+  {
+   "name": "discard_sheet",
+   "kind": "tool",
+   "is": "signed",
+   "says": "Take a sheet out of the collection for good.",
+   "source": "desk.py:45"
+  },
+  {
+   "name": "front",
+   "kind": "assistant",
+   "says": "Receives every request, shares the work out and asks the curator.",
+   "source": "desk.py:49",
+   "is": "hands work over"
+  },
+  {
+   "name": "catalogue",
+   "kind": "assistant",
+   "says": "Records new sheets and keeps the labels right.",
+   "source": "desk.py:51"
+  },
+  {
+   "name": "loans",
+   "kind": "assistant",
+   "says": "Puts loans together, sends them and takes them back.",
+   "source": "desk.py:53"
+  },
+  {
+   "name": "care",
+   "kind": "assistant",
+   "says": "Looks after the sheets: the freezer, the cabinets, damage.",
+   "source": "desk.py:55"
+  },
+  {
+   "name": "steps.per_assistant",
+   "kind": "limit",
+   "value": 6,
+   "source": "limits.toml:4",
+   "says": "tool calls that one assistant may make in a request"
+  },
+  {
+   "name": "steps.per_request",
+   "kind": "limit",
+   "value": 14,
+   "source": "limits.toml:5",
+   "says": "tool calls of all assistants together in a request"
+  },
+  {
+   "name": "steps.hand_overs",
+   "kind": "limit",
+   "value": 4,
+   "source": "limits.toml:6",
+   "says": "times work may be handed over in a request (a hand-over is no step)"
+  },
+  {
+   "name": "loans.sheets_per_loan",
+   "kind": "limit",
+   "value": 10,
+   "source": "limits.toml:9",
+   "says": "the most sheets that one loan may hold"
+  },
+  {
+   "name": "loans.days",
+   "kind": "limit",
+   "value": 90,
+   "source": "limits.toml:10",
+   "says": "how long a loan runs before it is overdue"
+  },
+  {
+   "name": "sign_off.tools",
+   "kind": "limit",
+   "value": [
+    "send_loan",
+    "discard_sheet"
+   ],
+   "source": "limits.toml:13",
+   "says": "these need the curator's signature on the request"
+  }
+ ],
+ "connections": [
+  {
+   "from": "front",
+   "link": "hands work over to",
+   "to": "catalogue",
+   "source": "desk.py:49"
+  },
+  {
+   "from": "front",
+   "link": "hands work over to",
+   "to": "loans",
+   "source": "desk.py:49"
+  },
+  {
+   "from": "front",
+   "link": "hands work over to",
+   "to": "care",
+   "source": "desk.py:49"
+  },
+  {
+   "from": "front",
+   "link": "has tool",
+   "to": "ask_curator",
+   "source": "desk.py:49"
+  },
+  {
+   "from": "front",
+   "link": "has tool",
+   "to": "list_loans",
+   "source": "desk.py:49"
+  },
+  {
+   "from": "catalogue",
+   "link": "has tool",
+   "to": "find_sheets",
+   "source": "desk.py:51"
+  },
+  {
+   "from": "catalogue",
+   "link": "has tool",
+   "to": "read_sheet",
+   "source": "desk.py:51"
+  },
+  {
+   "from": "catalogue",
+   "link": "has tool",
+   "to": "record_sheet",
+   "source": "desk.py:51"
+  },
+  {
+   "from": "catalogue",
+   "link": "has tool",
+   "to": "correct_label",
+   "source": "desk.py:51"
+  },
+  {
+   "from": "loans",
+   "link": "has tool",
+   "to": "find_sheets",
+   "source": "desk.py:53"
+  },
+  {
+   "from": "loans",
+   "link": "has tool",
+   "to": "read_sheet",
+   "source": "desk.py:53"
+  },
+  {
+   "from": "loans",
+   "link": "has tool",
+   "to": "list_loans",
+   "source": "desk.py:53"
+  },
+  {
+   "from": "loans",
+   "link": "has tool",
+   "to": "open_loan",
+   "source": "desk.py:53"
+  },
+  {
+   "from": "loans",
+   "link": "has tool",
+   "to": "add_to_loan",
+   "source": "desk.py:53"
+  },
+  {
+   "from": "loans",
+   "link": "has tool",
+   "to": "send_loan",
+   "source": "desk.py:53"
+  },
+  {
+   "from": "loans",
+   "link": "has tool",
+   "to": "receive_loan",
+   "source": "desk.py:53"
+  },
+  {
+   "from": "care",
+   "link": "has tool",
+   "to": "read_sheet",
+   "source": "desk.py:55"
+  },
+  {
+   "from": "care",
+   "link": "has tool",
+   "to": "shelve_sheet",
+   "source": "desk.py:55"
+  },
+  {
+   "from": "care",
+   "link": "has tool",
+   "to": "report_damage",
+   "source": "desk.py:55"
+  },
+  {
+   "from": "care",
+   "link": "has tool",
+   "to": "discard_sheet",
+   "source": "desk.py:55"
+  },
+  {
+   "from": "sign_off.tools",
+   "link": "names",
+   "to": "send_loan",
+   "source": "limits.toml:13"
+  },
+  {
+   "from": "sign_off.tools",
+   "link": "names",
+   "to": "discard_sheet",
+   "source": "limits.toml:13"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "text": "The desk executes or refuses each move and records it in the request log.",
+   "about": [],
+   "from": "comment",
+   "quote": "The desk carries each move out, or refuses it, and writes it into the log of the request.",
+   "source": "desk.py:3",
+   "status": "proposed"
+  },
+  {
+   "id": "F2",
+   "text": "An assistant with the hands_over flag set may pass work to another assistant.",
+   "about": [],
+   "from": "comment",
+   "quote": "may pass work on to another assistant",
+   "source": "desk.py:29",
+   "status": "proposed"
+  },
+  {
+   "id": "F3",
+   "text": "A request always begins with the front assistant.",
+   "about": [],
+   "from": "comment",
+   "quote": "Carry out a request. ``script`` gives each assistant its moves in order: ``(\"use\", tool, arguments)``, ``(\"hand\", assistant, task)`` or ``(\"say\", text)``. A request always begins with the front assistant.",
+   "source": "desk.py:73",
+   "status": "proposed"
+  },
+  {
+   "id": "F4",
+   "text": "A request ends as \"out of steps\" when an assistant has used up its own steps or when the request has used up the steps of all assistants together.",
+   "about": [
+    "steps.per_assistant",
+    "steps.per_request"
+   ],
+   "from": "comment",
+   "quote": "A tool call is a step. An assistant that has used up its own steps, or a request that has used up the steps of all assistants together, gets no further call: the request ends as \"out of steps\".",
+   "source": "desk.py:87",
+   "status": "proposed"
+  },
+  {
+   "id": "F5",
+   "text": "Only an assistant marked hands_over passes work on; other assistants do their part and answer to the assistant that gave them the work.",
+   "about": [],
+   "from": "comment",
+   "quote": "Only an assistant marked ``hands_over`` passes work on. The others do their part and answer to the assistant that gave them the work.",
+   "source": "desk.py:98",
+   "status": "proposed"
+  },
+  {
+   "id": "F6",
+   "text": "A request allows only the number of hand-overs specified by steps.hand_overs.",
+   "about": [
+    "steps.hand_overs"
+   ],
+   "from": "comment",
+   "quote": "Handing work over is not a step, but a request allows only ``steps.hand_overs`` of them.",
+   "source": "desk.py:103",
+   "status": "proposed"
+  },
+  {
+   "id": "F7",
+   "text": "An assistant uses only the tools in its own list.",
+   "about": [],
+   "from": "comment",
+   "quote": "An assistant uses the tools in its own list and no others.",
+   "source": "desk.py:112",
+   "status": "proposed"
+  },
+  {
+   "id": "F8",
+   "text": "A signed tool needs the curator's signature on the request, which is put there only by ask_curator when the curator signs, and holds until the request ends.",
+   "about": [
+    "ask_curator",
+    "sign_off.tools"
+   ],
+   "from": "comment",
+   "quote": "A signed tool needs the curator's signature on the request. Only ``ask_curator`` puts it there, and only when the curator signs; it then holds until the request ends.",
+   "source": "desk.py:115",
+   "status": "proposed"
+  },
+  {
+   "id": "F9",
+   "text": "One assistant may make at most 6 tool calls in a request.",
+   "about": [
+    "steps.per_assistant"
+   ],
+   "from": "comment",
+   "quote": "tool calls that one assistant may make in a request",
+   "source": "limits.toml:4",
+   "status": "proposed"
+  },
+  {
+   "id": "F10",
+   "text": "All assistants together may make at most 14 tool calls in a request.",
+   "about": [
+    "steps.per_request"
+   ],
+   "from": "comment",
+   "quote": "tool calls of all assistants together in a request",
+   "source": "limits.toml:5",
+   "status": "proposed"
+  },
+  {
+   "id": "F11",
+   "text": "Work may be handed over at most 4 times in a request, and a hand-over is not counted as a step.",
+   "about": [
+    "steps.hand_overs"
+   ],
+   "from": "comment",
+   "quote": "times work may be handed over in a request (a hand-over is no step)",
+   "source": "limits.toml:6",
+   "status": "proposed"
+  },
+  {
+   "id": "F12",
+   "text": "One loan may hold at most 10 sheets.",
+   "about": [
+    "loans.sheets_per_loan"
+   ],
+   "from": "comment",
+   "quote": "the most sheets that one loan may hold",
+   "source": "limits.toml:9",
+   "status": "proposed"
+  },
+  {
+   "id": "F13",
+   "text": "A loan runs for 90 days before it is overdue.",
+   "about": [
+    "loans.days"
+   ],
+   "from": "comment",
+   "quote": "how long a loan runs before it is overdue",
+   "source": "limits.toml:10",
+   "status": "proposed"
+  },
+  {
+   "id": "F14",
+   "text": "The tools send_loan and discard_sheet need the curator's signature on the request.",
+   "about": [
+    "sign_off.tools",
+    "send_loan",
+    "discard_sheet"
+   ],
+   "from": "comment",
+   "quote": "these need the curator's signature on the request",
+   "source": "limits.toml:13",
+   "status": "proposed"
+  },
+  {
+   "id": "F15",
+   "text": "A sheet is in one place at a time, which is its cabinet, the freezer, or away on a loan.",
+   "about": [],
+   "from": "comment",
+   "quote": "A sheet is in one place at a time: its ``cabinet``, the ``freezer``, or ``away`` on a loan.",
+   "source": "store.py:3",
+   "status": "proposed"
+  },
+  {
+   "id": "F16",
+   "text": "When the collection does not allow a request, the assistant receives the reason as its answer.",
+   "about": [],
+   "from": "comment",
+   "quote": "The collection does not allow what was asked. The assistant gets the reason as its answer.",
+   "source": "store.py:10",
+   "status": "proposed"
+  },
+  {
+   "id": "F17",
+   "text": "find_sheets returns the numbers of the sheets of a species in the order of their numbers, including sheets that are away.",
+   "about": [
+    "find_sheets"
+   ],
+   "from": "comment",
+   "quote": "The numbers of the sheets of a species, in the order of their numbers. Sheets that are away are listed too.",
+   "source": "store.py:52",
+   "status": "proposed"
+  },
+  {
+   "id": "F18",
+   "text": "record_sheet takes a new sheet into the collection, returns its number, places the new sheet in the freezer, and is refused if no species is provided.",
+   "about": [
+    "record_sheet"
+   ],
+   "from": "comment",
+   "quote": "Take a new sheet into the collection and return its number. A new sheet starts in the freezer: whatever comes into the building is frozen before it goes to a cabinet. Refused without a species.",
+   "source": "store.py:62",
+   "status": "proposed"
+  },
+  {
+   "id": "F19",
+   "text": "correct_label replaces the label of a sheet without changing the species or the place of the sheet.",
+   "about": [
+    "correct_label"
+   ],
+   "from": "comment",
+   "quote": "Replace the label of a sheet. The species and the place of the sheet do not change.",
+   "source": "store.py:71",
+   "status": "proposed"
+  },
+  {
+   "id": "F20",
+   "text": "shelve_sheet moves a sheet from the freezer to its cabinet and is refused if the sheet is not in the freezer.",
+   "about": [
+    "shelve_sheet"
+   ],
+   "from": "comment",
+   "quote": "Move a sheet from the freezer to its cabinet. Refused for a sheet that is not in the freezer.",
+   "source": "store.py:76",
+   "status": "proposed"
+  },
+  {
+   "id": "F21",
+   "text": "report_damage writes a note about damage on a sheet and the sheet stays where it is.",
+   "about": [
+    "report_damage"
+   ],
+   "from": "comment",
+   "quote": "Write a note about damage on a sheet. The sheet stays where it is.",
+   "source": "store.py:84",
+   "status": "proposed"
+  },
+  {
+   "id": "F22",
+   "text": "discard_sheet takes a sheet out of the collection for good and is refused for a type specimen and for a sheet that is away.",
+   "about": [
+    "discard_sheet"
+   ],
+   "from": "comment",
+   "quote": "Take a sheet out of the collection for good. Refused for a type specimen and for a sheet that is away.",
+   "source": "store.py:90",
+   "status": "proposed"
+  },
+  {
+   "id": "F23",
+   "text": "open_loan starts a loan for a borrower and returns its number, and is refused for a borrower that is not a registered institution because sheets are lent to institutions only, never to a person.",
+   "about": [
+    "open_loan"
+   ],
+   "from": "comment",
+   "quote": "Start a loan for a borrower and return its number. Refused for a borrower that is not a registered institution: sheets are lent to institutions only, never to a person.",
+   "source": "store.py:100",
+   "status": "proposed"
+  },
+  {
+   "id": "F24",
+   "text": "add_to_loan puts a sheet on a loan that is still open, and is refused for a type specimen, for a sheet that is not in its cabinet, and when the loan already holds the limit of loans.sheets_per_loan sheets.",
+   "about": [
+    "add_to_loan",
+    "loans.sheets_per_loan"
+   ],
+   "from": "comment",
+   "quote": "Put a sheet on a loan that is still open. Refused for a type specimen, which never leaves the building; for a sheet that is not in its cabinet (in the freezer, or away on another loan); and when the loan already holds ``loans.sheets_per_loan`` sheets.",
+   "source": "store.py:109",
+   "status": "proposed"
+  },
+  {
+   "id": "F25",
+   "text": "send_loan sends an open loan to its borrower so that its sheets are away from then on, and is refused for a loan without a sheet.",
+   "about": [
+    "send_loan"
+   ],
+   "from": "comment",
+   "quote": "Send an open loan to its borrower: its sheets are away from then on. Refused for a loan without a sheet. The desk asks for the curator's signature before this is called; nothing is checked here.",
+   "source": "store.py:126",
+   "status": "proposed"
+  },
+  {
+   "id": "F26",
+   "text": "receive_loan takes a sent loan back and closes it, and its sheets go to the freezer, not to their cabinets.",
+   "about": [
+    "receive_loan",
+    "shelve_sheet"
+   ],
+   "from": "comment",
+   "quote": "Take a sent loan back and close it. Its sheets go to the freezer, not to their cabinets: what comes back from outside is frozen first, and only ``shelve_sheet`` puts a sheet back.",
+   "source": "store.py:137",
+   "status": "proposed"
+  }
+ ],
+ "files": {
+  "__init__.py": "",
+  "desk.py": "855173e3b0c46e72318f3b52b6d267e3b0c4d0cc229e63ee6d69f2e3b0c43284f6e3b0c4263f0de3b0c4e3b0c46b38c9e5e458919c216a5268b332afafeecde3b0c4e3b0c46b38c9e8b098919c2185a2ac5b360ee9d00ee3b0c4e3b0c48bd5a06ca8da751fd3b3c4e6bd4b818a07b7d155526c72b25a7ddf19ec899f09692cd522b8d288a71e3f853217e3b0c4b88c17dc30567cce9ae7de2831875b3908f39a058f4b5c0ada88c1853217e3b0c4e3b0c4ff5b1a33bbcae3b0c422815c4f0c721b5941eea7b7df2ff49bebaaa0825768dfa9e3b0c4b7d14a5ad7b2e38a335a321ef547fde3b0c4234b15bfb858bd70e52c6924010c3c7187f03d235c9de84ae256eef676460bf5e14fc78bb512fef58acd7187f06dcc355d6dd7377feae3b0c475f10c26663ed6288bab75b49695b47187f0378906a2ddd84602367187f065756ed72bebc54208e3b0c491528217313a08d524d3f99952d70abca93892c649d502a18761c2aa775bb3b3249e644bc4692d32b251d80923",
+  "limits.toml": "b3923ee3b0c41023ebc676f68f9f2f41a2d1e3b0c47ef128c18f1349b412e3b0c4cb6e85b9443a",
+  "store.py": "88042ee3b0c408b110b6d267e3b0c4e98b1ee3b0c4e3b0c4c529eef0e281e3b0c4e3b0c4e14f902a7e7a92a56e8e1958f26cdd71ee08522a94eda497e3b0c4e3b0c4e14f9047a54792a56e676a73f2eb698b643de3b0c4e3b0c4d9ce468e8c15e3b0c48c55c21b5941c98936923a5d1b9af11548bbe3b0c4d8a8c5ec41864db31fd49161e3b0c46226fc052a6a14b3ea4674e1e3b0c4fe1c07016e8ac71f52e3b0c44d27ac1c616d76c4f99b3506ecbdcee3b0c4c3a3a084ea7100467a55a2df93a5988890f0749ed7bf1a05e3b0c4a24a992d00cd1db8e82165e3e3b0c48181d1ba296476c4f923640b66486c5573b31d6a78e3b0c4d84071efe67776c4f9105473b450bee3b0c41918e4ad3d2176c4f9fc6a46740107cd63d43ca7c147f7136117b5e3b0c40204d6b2c06091834194e778fed88c908b6ef317ca738bfde3b0c45639d18a482b9beebe95e9f8af5aa8d60aff06bfadfc6a463b62c9f093ea386c5df1e2ca6a3ec198bbcc528aadef19dae3b0c4a01eb1016edf400f6e26d708d2e8f7073ea547fac0e97d108bf5ee9e8b5de3b0c4f96d134a8f811a5c5f26d708fde8dd4618e3c4ddcee97d10dcf0e85f9f5de3b0c44d779e3b610c8e6850a9b28fe3b0c4471bc6ab674de7c862"
+ }
+}

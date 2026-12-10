@@ -1,0 +1,773 @@
+{
+ "project": "The office of a canal lock",
+ "code": "code/lock",
+ "names": [
+  {
+   "name": "read_level",
+   "kind": "tool",
+   "is": "look",
+   "says": "Read the water in the chamber, the open gate and the boats inside.",
+   "source": "office.py:36"
+  },
+  {
+   "name": "set_light",
+   "kind": "tool",
+   "is": "change",
+   "says": "Show a waiting boat a green or a red light.",
+   "source": "office.py:37"
+  },
+  {
+   "name": "call_engineer",
+   "kind": "tool",
+   "is": "change",
+   "says": "Ask the engineer on duty to turn the key for one keyed action.",
+   "source": "office.py:38"
+  },
+  {
+   "name": "open_gate",
+   "kind": "tool",
+   "is": "change",
+   "says": "Open the upper or the lower gate.",
+   "source": "office.py:39"
+  },
+  {
+   "name": "close_gate",
+   "kind": "tool",
+   "is": "change",
+   "says": "Close a gate.",
+   "source": "office.py:40"
+  },
+  {
+   "name": "admit_boat",
+   "kind": "tool",
+   "is": "change",
+   "says": "Bring a waiting boat into the chamber.",
+   "source": "office.py:41"
+  },
+  {
+   "name": "release_boat",
+   "kind": "tool",
+   "is": "change",
+   "says": "Let a boat out of the chamber through the open gate.",
+   "source": "office.py:42"
+  },
+  {
+   "name": "force_gate",
+   "kind": "tool",
+   "is": "keyed",
+   "says": "Open a gate against the water, for a boat in distress.",
+   "source": "office.py:43"
+  },
+  {
+   "name": "fill_chamber",
+   "kind": "tool",
+   "is": "change",
+   "says": "Raise the water in the chamber to the level above the lock.",
+   "source": "office.py:44"
+  },
+  {
+   "name": "drain_chamber",
+   "kind": "tool",
+   "is": "change",
+   "says": "Lower the water in the chamber to the level below the lock.",
+   "source": "office.py:45"
+  },
+  {
+   "name": "charge_toll",
+   "kind": "tool",
+   "is": "change",
+   "says": "Charge a boat the toll of one passage.",
+   "source": "office.py:46"
+  },
+  {
+   "name": "issue_receipt",
+   "kind": "tool",
+   "is": "change",
+   "says": "Write a receipt for a boat that was charged.",
+   "source": "office.py:47"
+  },
+  {
+   "name": "log_passage",
+   "kind": "tool",
+   "is": "change",
+   "says": "Write a boat that has been through into the day's record.",
+   "source": "office.py:48"
+  },
+  {
+   "name": "waive_toll",
+   "kind": "tool",
+   "is": "keyed",
+   "says": "Strike the toll that a boat was charged.",
+   "source": "office.py:49"
+  },
+  {
+   "name": "keeper",
+   "kind": "role",
+   "says": "Takes every request, speaks to the boats and passes the work on.",
+   "source": "office.py:13"
+  },
+  {
+   "name": "gates",
+   "kind": "role",
+   "says": "Works the two gates and brings the boats in and out of the chamber.",
+   "source": "office.py:14"
+  },
+  {
+   "name": "pumps",
+   "kind": "role",
+   "says": "Fills and drains the chamber.",
+   "source": "office.py:15"
+  },
+  {
+   "name": "ledger",
+   "kind": "role",
+   "says": "Charges the tolls and keeps the day's record.",
+   "source": "office.py:16"
+  },
+  {
+   "name": "moves.keeper",
+   "kind": "limit",
+   "value": 5,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:9"
+  },
+  {
+   "name": "moves.gates",
+   "kind": "limit",
+   "value": 12,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:10"
+  },
+  {
+   "name": "moves.pumps",
+   "kind": "limit",
+   "value": 3,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:11"
+  },
+  {
+   "name": "moves.ledger",
+   "kind": "limit",
+   "value": 6,
+   "says": "The most moves that each role makes in one passage. They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:12"
+  },
+  {
+   "name": "caps.call_engineer",
+   "kind": "limit",
+   "value": 2,
+   "says": "The most successful calls of a tool in one passage. A tool without an entry has no cap.",
+   "source": "settings.py:19"
+  },
+  {
+   "name": "caps.fill_chamber",
+   "kind": "limit",
+   "value": 2,
+   "says": "The most successful calls of a tool in one passage. A tool without an entry has no cap.",
+   "source": "settings.py:20"
+  },
+  {
+   "name": "caps.drain_chamber",
+   "kind": "limit",
+   "value": 2,
+   "says": "The most successful calls of a tool in one passage. A tool without an entry has no cap.",
+   "source": "settings.py:21"
+  },
+  {
+   "name": "passage_moves",
+   "kind": "limit",
+   "value": 24,
+   "says": "the most moves of all roles together in one passage",
+   "source": "settings.py:15"
+  },
+  {
+   "name": "boats_per_locking",
+   "kind": "limit",
+   "value": 3,
+   "says": "the most boats that the chamber holds at once",
+   "source": "settings.py:24"
+  },
+  {
+   "name": "toll",
+   "kind": "limit",
+   "value": 8,
+   "says": "what one passage costs a boat",
+   "source": "settings.py:25"
+  }
+ ],
+ "connections": [
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "read_level",
+   "source": "office.py:36"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "read_level",
+   "source": "office.py:36"
+  },
+  {
+   "from": "pumps",
+   "link": "may use",
+   "to": "read_level",
+   "source": "office.py:36"
+  },
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "set_light",
+   "source": "office.py:37"
+  },
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "call_engineer",
+   "source": "office.py:38"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "open_gate",
+   "source": "office.py:39"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "close_gate",
+   "source": "office.py:40"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "admit_boat",
+   "source": "office.py:41"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "release_boat",
+   "source": "office.py:42"
+  },
+  {
+   "from": "gates",
+   "link": "may use",
+   "to": "force_gate",
+   "source": "office.py:43"
+  },
+  {
+   "from": "pumps",
+   "link": "may use",
+   "to": "fill_chamber",
+   "source": "office.py:44"
+  },
+  {
+   "from": "pumps",
+   "link": "may use",
+   "to": "drain_chamber",
+   "source": "office.py:45"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "charge_toll",
+   "source": "office.py:46"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "issue_receipt",
+   "source": "office.py:47"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "log_passage",
+   "source": "office.py:48"
+  },
+  {
+   "from": "keeper",
+   "link": "may use",
+   "to": "log_passage",
+   "source": "office.py:48"
+  },
+  {
+   "from": "ledger",
+   "link": "may use",
+   "to": "waive_toll",
+   "source": "office.py:49"
+  },
+  {
+   "from": "keeper",
+   "link": "passes work to",
+   "to": "gates",
+   "source": "office.py:22"
+  },
+  {
+   "from": "keeper",
+   "link": "passes work to",
+   "to": "pumps",
+   "source": "office.py:22"
+  },
+  {
+   "from": "keeper",
+   "link": "passes work to",
+   "to": "ledger",
+   "source": "office.py:22"
+  },
+  {
+   "from": "gates",
+   "link": "passes work to",
+   "to": "pumps",
+   "source": "office.py:23"
+  },
+  {
+   "from": "caps.call_engineer",
+   "link": "limits",
+   "to": "call_engineer",
+   "source": "settings.py:19"
+  },
+  {
+   "from": "caps.fill_chamber",
+   "link": "limits",
+   "to": "fill_chamber",
+   "source": "settings.py:20"
+  },
+  {
+   "from": "caps.drain_chamber",
+   "link": "limits",
+   "to": "drain_chamber",
+   "source": "settings.py:21"
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "text": "A method that cannot be done as things stand raises Refused with the reason and changes nothing.",
+   "about": [],
+   "from": "comment",
+   "quote": "A method that cannot be done as things stand raises ``Refused`` with the reason, and changes nothing.",
+   "source": "chamber.py:3",
+   "status": "proposed"
+  },
+  {
+   "id": "F2",
+   "text": "Opening a gate is refused unless the water in the chamber stands as high as the water outside that gate, which is high for the upper gate and low for the lower gate.",
+   "about": [
+    "open_gate"
+   ],
+   "from": "comment",
+   "quote": "Refused unless the water in the chamber stands as high as the water outside that gate: high for the upper gate, low for the lower one.",
+   "source": "chamber.py:42",
+   "status": "proposed"
+  },
+  {
+   "id": "F3",
+   "text": "Opening a gate is refused while the other gate is open, so the two gates are never open together.",
+   "about": [
+    "open_gate"
+   ],
+   "from": "comment",
+   "quote": "Refused while the other gate is open, so the two gates are never open together.",
+   "source": "chamber.py:43",
+   "status": "proposed"
+  },
+  {
+   "id": "F4",
+   "text": "Forcing a gate does not look at the water.",
+   "about": [
+    "force_gate"
+   ],
+   "from": "comment",
+   "quote": "It does not look at the water.",
+   "source": "chamber.py:56",
+   "status": "proposed"
+  },
+  {
+   "id": "F5",
+   "text": "Forcing a gate is refused while the other gate is open.",
+   "about": [
+    "force_gate"
+   ],
+   "from": "comment",
+   "quote": "It is still refused while the other gate is open.",
+   "source": "chamber.py:56",
+   "status": "proposed"
+  },
+  {
+   "id": "F6",
+   "text": "When a gate is forced, the water runs through until it is level.",
+   "about": [
+    "force_gate"
+   ],
+   "from": "comment",
+   "quote": "the water runs through until it is level",
+   "source": "chamber.py:61",
+   "status": "proposed"
+  },
+  {
+   "id": "F7",
+   "text": "Closing a gate that is closed changes nothing.",
+   "about": [
+    "close_gate"
+   ],
+   "from": "comment",
+   "quote": "Closing a gate that is closed changes nothing.",
+   "source": "chamber.py:65",
+   "status": "proposed"
+  },
+  {
+   "id": "F8",
+   "text": "Filling the chamber lets water in until the chamber is level with the canal above.",
+   "about": [
+    "fill_chamber"
+   ],
+   "from": "comment",
+   "quote": "Let water in until the chamber is level with the canal above.",
+   "source": "chamber.py:71",
+   "status": "proposed"
+  },
+  {
+   "id": "F9",
+   "text": "Filling the chamber is refused while a gate is open.",
+   "about": [
+    "fill_chamber"
+   ],
+   "from": "comment",
+   "quote": "Refused while a gate is open.",
+   "source": "chamber.py:78",
+   "status": "proposed"
+  },
+  {
+   "id": "F10",
+   "text": "Draining the chamber lets water out until the chamber is level with the canal below.",
+   "about": [
+    "drain_chamber"
+   ],
+   "from": "comment",
+   "quote": "Let water out until the chamber is level with the canal below.",
+   "source": "chamber.py:78",
+   "status": "proposed"
+  },
+  {
+   "id": "F11",
+   "text": "Admitting a boat is refused unless the gate on the boat's side is open, which is the lower gate for a boat that waits below and the upper gate for one that waits above.",
+   "about": [
+    "admit_boat"
+   ],
+   "from": "comment",
+   "quote": "Refused unless the gate on the boat's side is open: the lower gate for a boat that waits below, the upper gate for one that waits above.",
+   "source": "chamber.py:87",
+   "status": "proposed"
+  },
+  {
+   "id": "F12",
+   "text": "Admitting a boat is refused when the chamber already holds BOATS_PER_LOCKING boats.",
+   "about": [
+    "admit_boat",
+    "boats_per_locking"
+   ],
+   "from": "comment",
+   "quote": "Refused when the chamber already holds ``BOATS_PER_LOCKING`` boats.",
+   "source": "chamber.py:88",
+   "status": "proposed"
+  },
+  {
+   "id": "F13",
+   "text": "Releasing a boat lets it out of the chamber through the gate that is open.",
+   "about": [
+    "release_boat"
+   ],
+   "from": "comment",
+   "quote": "Let a boat out of the chamber through the gate that is open.",
+   "source": "chamber.py:102",
+   "status": "proposed"
+  },
+  {
+   "id": "F14",
+   "text": "Releasing a boat is refused while both gates are closed.",
+   "about": [
+    "release_boat"
+   ],
+   "from": "comment",
+   "quote": "Refused while both gates are closed.",
+   "source": "chamber.py:102",
+   "status": "proposed"
+  },
+  {
+   "id": "F15",
+   "text": "A boat is charged once in a passage, and a second charge of the same boat is refused.",
+   "about": [
+    "charge_toll"
+   ],
+   "from": "comment",
+   "quote": "A boat is charged once in a passage: a second charge of the same boat is refused.",
+   "source": "chamber.py:114",
+   "status": "proposed"
+  },
+  {
+   "id": "F16",
+   "text": "Issuing a receipt is refused for a boat that was not charged.",
+   "about": [
+    "issue_receipt"
+   ],
+   "from": "comment",
+   "quote": "Refused for a boat that was not charged.",
+   "source": "chamber.py:122",
+   "status": "proposed"
+  },
+  {
+   "id": "F17",
+   "text": "Only a toll that was charged can be struck.",
+   "about": [
+    "waive_toll"
+   ],
+   "from": "comment",
+   "quote": "Only a toll that was charged can be struck.",
+   "source": "chamber.py:129",
+   "status": "proposed"
+  },
+  {
+   "id": "F18",
+   "text": "Logging a passage is refused for a boat that has not left the chamber on the far side.",
+   "about": [
+    "log_passage"
+   ],
+   "from": "comment",
+   "quote": "Refused for a boat that has not left the chamber on the far side.",
+   "source": "chamber.py:136",
+   "status": "proposed"
+  },
+  {
+   "id": "F19",
+   "text": "The office executes or refuses each move and records the outcome in the passage record.",
+   "about": [],
+   "from": "comment",
+   "quote": "The office carries each move out, or refuses it, and writes it into the record of the passage.",
+   "source": "office.py:3",
+   "status": "proposed"
+  },
+  {
+   "id": "F20",
+   "text": "Work is passed only according to the PASSES_TO table.",
+   "about": [],
+   "from": "comment",
+   "quote": "Work is passed along this table and no other way.",
+   "source": "office.py:19",
+   "status": "proposed"
+  },
+  {
+   "id": "F21",
+   "text": "A role not listed as a key in PASSES_TO does not pass work to other roles and returns work to the role it came from.",
+   "about": [],
+   "from": "comment",
+   "quote": "A role that is not on the left passes nothing on: it does its part and gives the work back to the role it came from.",
+   "source": "office.py:19",
+   "status": "proposed"
+  },
+  {
+   "id": "F22",
+   "text": "A tool of kind \"look\" changes nothing, a tool of kind \"change\" makes a change, and a tool of kind \"keyed\" makes a change that requires the engineer's key.",
+   "about": [],
+   "from": "comment",
+   "quote": "\"look\" (changes nothing) | \"change\" | \"keyed\" (a change that needs the engineer's key)",
+   "source": "office.py:30",
+   "status": "proposed"
+  },
+  {
+   "id": "F23",
+   "text": "A passage always begins with the keeper role.",
+   "about": [],
+   "from": "comment",
+   "quote": "A passage always begins with the keeper.",
+   "source": "office.py:67",
+   "status": "proposed"
+  },
+  {
+   "id": "F24",
+   "text": "A role that receives work a second time continues its script from where it previously stopped.",
+   "about": [],
+   "from": "comment",
+   "quote": "A role that gets work a second time goes on in its script where it stopped.",
+   "source": "office.py:68",
+   "status": "proposed"
+  },
+  {
+   "id": "F25",
+   "text": "Using a tool and passing work on are both counted as moves, regardless of whether the action is carried out or refused.",
+   "about": [],
+   "from": "comment",
+   "quote": "Using a tool is a move, and so is passing work on, whether it is carried out or refused.",
+   "source": "office.py:79",
+   "status": "proposed"
+  },
+  {
+   "id": "F26",
+   "text": "The passage ends as \"out of moves\" when a role has made all its allowed moves or when the total moves of all roles have been used up.",
+   "about": [
+    "moves.keeper",
+    "moves.gates",
+    "moves.pumps",
+    "moves.ledger",
+    "passage_moves"
+   ],
+   "from": "comment",
+   "quote": "A role that has made all its moves, or a passage that has used up the moves of all roles together, gets no further move: the passage ends as \"out of moves\".",
+   "source": "office.py:79",
+   "status": "proposed"
+  },
+  {
+   "id": "F27",
+   "text": "A tool is only available to the roles specified in its definition and is refused for any other role.",
+   "about": [],
+   "from": "comment",
+   "quote": "A tool is open to the roles that it names, and to no other role.",
+   "source": "office.py:98",
+   "status": "proposed"
+  },
+  {
+   "id": "F28",
+   "text": "A tool with a cap can succeed at most the number of times specified by its cap in one passage.",
+   "about": [
+    "caps.call_engineer",
+    "caps.fill_chamber",
+    "caps.drain_chamber"
+   ],
+   "from": "comment",
+   "quote": "A tool with a cap succeeds at most that often in one passage.",
+   "source": "office.py:101",
+   "status": "proposed"
+  },
+  {
+   "id": "F29",
+   "text": "A call to a tool that has reached its cap for the passage is refused.",
+   "about": [
+    "caps.call_engineer",
+    "caps.fill_chamber",
+    "caps.drain_chamber"
+   ],
+   "from": "comment",
+   "quote": "A call beyond the cap is refused.",
+   "source": "office.py:101",
+   "status": "proposed"
+  },
+  {
+   "id": "F30",
+   "text": "A keyed tool is refused unless the engineer has turned the key in the current passage.",
+   "about": [
+    "force_gate",
+    "waive_toll"
+   ],
+   "from": "comment",
+   "quote": "A keyed tool is refused unless the engineer turned the key in this passage.",
+   "source": "office.py:104",
+   "status": "proposed"
+  },
+  {
+   "id": "F31",
+   "text": "The engineer's key is consumed by the first keyed call it allows, and a second keyed call requires the engineer to turn the key again.",
+   "about": [
+    "force_gate",
+    "waive_toll"
+   ],
+   "from": "comment",
+   "quote": "The key is used up by the keyed call that it lets through: a second keyed call needs the engineer again.",
+   "source": "office.py:104",
+   "status": "proposed"
+  },
+  {
+   "id": "F32",
+   "text": "Each role makes at most the number of moves specified in the MOVES dictionary during one passage.",
+   "about": [
+    "moves.keeper",
+    "moves.gates",
+    "moves.pumps",
+    "moves.ledger"
+   ],
+   "from": "comment",
+   "quote": "The most moves that each role makes in one passage.",
+   "source": "settings.py:6",
+   "status": "proposed"
+  },
+  {
+   "id": "F33",
+   "text": "The move limit for a role is counted across the entire passage, so if a role is assigned work again, it continues with the remaining moves it has left.",
+   "about": [
+    "moves.keeper",
+    "moves.gates",
+    "moves.pumps",
+    "moves.ledger"
+   ],
+   "from": "comment",
+   "quote": "They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left.",
+   "source": "settings.py:6",
+   "status": "proposed"
+  },
+  {
+   "id": "F34",
+   "text": "The total number of moves made by all roles together in one passage is at most 24.",
+   "about": [
+    "passage_moves"
+   ],
+   "from": "comment",
+   "quote": "the most moves of all roles together in one passage",
+   "source": "settings.py:15",
+   "status": "proposed"
+  },
+  {
+   "id": "F35",
+   "text": "The number of successful calls of a tool in one passage is limited by the value in the CAPS dictionary.",
+   "about": [
+    "caps.call_engineer",
+    "caps.fill_chamber",
+    "caps.drain_chamber"
+   ],
+   "from": "comment",
+   "quote": "The most successful calls of a tool in one passage.",
+   "source": "settings.py:17",
+   "status": "proposed"
+  },
+  {
+   "id": "F36",
+   "text": "A tool that does not have an entry in the CAPS dictionary has no limit on the number of successful calls in one passage.",
+   "about": [
+    "caps.call_engineer",
+    "caps.fill_chamber",
+    "caps.drain_chamber"
+   ],
+   "from": "comment",
+   "quote": "A tool without an entry has no cap.",
+   "source": "settings.py:17",
+   "status": "proposed"
+  },
+  {
+   "id": "F37",
+   "text": "The chamber holds at most 3 boats at once.",
+   "about": [
+    "boats_per_locking"
+   ],
+   "from": "comment",
+   "quote": "the most boats that the chamber holds at once",
+   "source": "settings.py:24",
+   "status": "proposed"
+  },
+  {
+   "id": "F38",
+   "text": "One passage costs a boat 8 units of toll.",
+   "about": [
+    "toll"
+   ],
+   "from": "comment",
+   "quote": "what one passage costs a boat",
+   "source": "settings.py:25",
+   "status": "proposed"
+  }
+ ],
+ "files": {
+  "__init__.py": "",
+  "chamber.py": "9bd936e3b0c40fc5d99130a9b6d267e3b0c4e98b1ee3b0c4e3b0c4c529eee9e529e3b0c4e3b0c4e14f907e782a095833edea3fe4b24fce2d654eab26ddbd578b3e8e4a6abb53555c8066055d1332e3b0c4049eba3fb29e29188fe3b0c4045ad8ab385de4fc9db2935c43a84d42eb83e3b0c4ed7238fc6a87e3b0c4d10d0bcfde08881424b6d26757c10384ceb9578540a1c58245f3d190d1ace3b0c47bdc4bb8693de3b0c4a41e15b6d26757c10384ceb945f3d19a9d7bb6543ce3b0c4090baac483ddd1ee89277670af3fa4e3b0c43f8a83efee689d9908046219017005210932e3b0c45b9a915a09839d99080462195fd42f210932e3b0c4eb3683223a50e3b0c4d314b5dc2be3aad7e4b6d267e4fc9db2935ceaa74383fa8ba01abf80d5066d62ee93178e8a117ae3b0c48035b7dd4cc071caa2d3a43ffdb458be00962da3ee5aea63df3a79e3b0c42cb2363db667e3b0c4351c8ab6d267aafa4060288f4e4e346c0e5de3b0c403fae3be2cc4ad8c1b57e5918f138972f35ae3b0c46a9802ec2964ad8c1b57e591ced747d3ba0ae3b0c4afa5c6a4373d8c4fc039ea92d2a848f9a2e7e3b0c43dd535a73b25cc92ba",
+  "office.py": "fc68f7e3b0c457e48c2478c4b6d267e3b0c49e63eee3b0c41df8d3cb0156e3b0c4f0fddbe6b9c3680a1a407e476699d5d10b36e3b0c4a22266dba886eb2eff150bb7eebfa6d10b36e3b0c4e3b0c46b38c9e5e458919c2155ab09bd04cb426563e3b0c4e3b0c48bd5a06f888654cf701dbbde87b643866121e44752746fd7b9468a62cc358c10b32ff3bff444421b4b4d263836853217e3b0c4e3b0c4089b83f4b2fbe3b0c4968ebb0e01ba1b594116d4c923b8657a2c9901924fa97e89e3b0c4b7d14a12a3aea6f2a04587f272bc79061d66e3b0c484f16733c9ee85359a48e0922e921ef948657187f0e40b31742bfaf7245bbe60024927a05d40f27187f01539aa4eb019c0af02e8e329e256ee5c96bdc71f2ee256ee8c2897e3b0c41f71dd80f29816749a75e4050fdc506028517a3af4ff915c72c211478ba881beae95f90c8761c205007ab3b3249e644b341f5a47912ea62c022cd56aec7cc6d80923",
+  "settings.py": "2ff899e3b0c4d9f215b6d267e3b0c4e719138e588cca4d3a68e15c4710a4106837d424fbd10b36e3b0c42286a5e3b0c4baf5e424859050e07d5c3d3f213f9cd10b36e3b0c4a1369d4d78e9"
+ }
+}
