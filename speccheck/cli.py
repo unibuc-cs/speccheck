@@ -300,6 +300,7 @@ def main() -> None:
                 finding["support"] = finding.pop("parts")
         findings += code_findings
         _save(out / "code_rules.json", {"alters": models[0]["code_alters"],
+                                        "not_altered": models[0]["code_not_altered"],
                                         "rules": [model["code_rules"] for model in models]})
 
     # Stage 3: findings -> plain language. Skipped when there is no LLM. The

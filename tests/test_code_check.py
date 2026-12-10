@@ -1,10 +1,10 @@
-"""Tests for steps 62 to 64: one rule of a change against the code of the project (code_check.py).
+"""Tests for steps 62 to 64 and 67: one rule of a change against the code of the project (code_check.py).
 
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
-from speccheck.code_check import (ALTERS_SYSTEM, CODE_SYSTEM, LIMITS_SYSTEM, NAMES_SYSTEM, _verdict, against, altered,
-                                  knowledge, new_names, said)
+from speccheck.code_check import (ALTERS_SYSTEM, CHANGES_SYSTEM, CODE_SYSTEM, LIMITS_SYSTEM, NAMES_SYSTEM, _verdict,
+                                  against, altered, confirmed, knowledge, new_names, said)
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 
@@ -51,21 +51,36 @@ NO = {"needs": [need("no means for it")]}
 YES = {"needs": [need("allows it", formula="none", rests_on=())]}
 
 
+def code_changes(*gets: str) -> dict:
+    return {"says": "the code changes", "words": "The trainee gets a tool.", "gets": list(gets)}
+
+
+HAPPENS = {"says": "what happens", "words": "The trainee keeps the hedges short.", "gets": []}
+STAYS = {"says": "stays as it is", "words": "No tool is given to another agent.", "gets": []}
+
+
 class FakeLLM:
     """Stands in for llm.LLM.
 
     alters   the answers about what the change alters
     pruning  the answers about what R1 needs; R2 needs nothing that the code makes impossible
     limits   the answers about the limits of a rule
+    changes  for a name that was listed as altered, the answers about what the change says of its code;
+             of every other listed name all answers are that its code changes, and that it gets nothing
     """
 
-    def __init__(self, pruning: list[dict], alters: list[dict] = (), limits: list[dict] = ()):
+    def __init__(self, pruning: list[dict], alters: list[dict] = (), limits: list[dict] = (), changes: dict = None):
         self.pruning, self.alters, self.limits, self.calls = pruning, list(alters), list(limits), []
+        self.changes = changes or {}
 
     def ask(self, system, user, schema, samples=1, temperature=0.0, max_tokens=4096):
         if system == ALTERS_SYSTEM:
             self.calls.append("alters")
             return self.alters or [{"alters": []}] * samples
+        if system == CHANGES_SYSTEM:
+            name = user.split("The name:")[1].split("- ")[1].split(" (")[0]
+            self.calls.append(f"changes {name}")
+            return self.changes.get(name, [code_changes()] * samples)
         rule_id = "R1" if PRUNE in user else "R2"
         if system == NAMES_SYSTEM:
             self.calls.append(f"names {rule_id}")
@@ -133,6 +148,49 @@ def test_what_the_change_alters_is_not_held_against_it():
     agents = {"trainee", "gardener"}
     assert _verdict(vocab, rule, [refused] * 8, 8, {"trainee"}, agents)[0] == "against the code"
     assert _verdict(vocab, rule, [refused] * 8, 8, {"prune_hedge"}, agents) == ("nothing known", [], None)
+
+
+def test_somebody_who_gets_one_thing_and_lacks_another():
+    formal = model()
+    vocab, rule = Vocabulary(formal["symbols"]), formal["rules"][0]
+    known = {entry["name"] for entry in CATALOG["names"]}
+
+    def verdict(gets: dict, changes=frozenset({"trainee"}), **parts) -> str:
+        answer = {"needs": [need("no means for it", **parts)]}
+        return _verdict(vocab, rule, [answer] * 8, 8, set(changes), known=known, gets=gets)[0]
+
+    # The change gives the trainee another tool, and the rule needs prune_hedge, which the trainee does not have.
+    assert verdict({"trainee": {"water_bed"}}) == "against the code"
+    assert verdict({"trainee": {"shape_hedge"}}) == "against the code"
+    # It gives the tool that the rule needs, or it alters the trainee in another way: all of that is the change's.
+    assert verdict({"trainee": {"prune_hedge"}}) == "nothing known"
+    assert verdict({"trainee": {"water_bed", "prune_hedge"}}) == "nothing known"
+    assert verdict({"trainee": set()}) == "nothing known" and verdict({}) == "nothing known"
+    # The tool that is lacking is altered by the change as well.
+    assert verdict({"trainee": {"water_bed"}}, changes={"trainee", "prune_hedge"}) == "nothing known"
+    # The answer names no means of the code: it cannot be said what is lacking.
+    assert verdict({"trainee": {"water_bed"}}, by="none") == "nothing known"
+    assert verdict({"trainee": {"water_bed"}}, by="the trainee's own hands") == "nothing known"
+
+
+def test_a_listed_name_is_asked_about_again():
+    says = "The trainee keeps the hedges short. The gardener gets the tool `shape_hedge`. No setting changes."
+    listed = [{"name": "trainee", "quote": "The trainee keeps the hedges short.", "how": "prunes", "support": "6/8"},
+              {"name": "gardener", "quote": "The gardener gets the tool `shape_hedge`.", "how": "a tool", "support": "8/8"},
+              {"name": "beds.per_day", "quote": "No setting changes.", "how": "raised", "support": "2/8"}]
+    llm = FakeLLM([], changes={"trainee": [HAPPENS] * 4 + [code_changes()] * 4,  # half is not most
+                               "gardener": [code_changes("`shape_hedge`", "water_bed")] * 3
+                               + [code_changes("the tool shape_hedge")] * 3 + [STAYS] * 2,
+                               "beds.per_day": [STAYS] * 8})
+    kept, others = confirmed(llm, says, CATALOG, listed, {"shape_hedge"})
+    assert kept == [{**listed[1], "code": "6/8", "gets": ["shape_hedge", "water_bed"]}]
+    assert others == [{**listed[0], "code": "4/8"}, {**listed[2], "code": "0/8"}]
+    assert sorted(llm.calls) == ["changes beds.per_day", "changes gardener", "changes trainee"]
+    # A thing that fewer than half of them name is not given, and neither is one that is no name of the code or
+    # of the change.
+    llm = FakeLLM([], changes={"gardener": [code_changes("shape_hedge")] * 5 + [code_changes("water_bed", "a rake")] * 2})
+    assert confirmed(llm, says, CATALOG, listed[1:2], {"shape_hedge"})[0][0]["gets"] == ["shape_hedge"]
+    assert confirmed(llm, says, CATALOG, []) == ([], [])
 
 
 def test_the_names_that_are_new_with_a_change(tmp_path):
@@ -258,6 +316,11 @@ def test_against_asks_for_the_counts_of_a_rule_with_a_limit():
     lacks = {"needs": [need("no means for it", rests_on=("trainee",), by="shape_hedge")]}
     assert against(FakeLLM([lacks] * 8), [model()], [{"R1"}], CATALOG, new={"shape_hedge"}) == []
     assert len(against(FakeLLM([lacks] * 8), [model()], [{"R1"}], CATALOG)) == 1
+    # A limit that the change alters is not counted against: the catalog has its old number.
+    raised = {"alters": [{"name": "beds.per_day", "quote": "`beds.per_day` is raised to 8.", "how": "raised to 8"}]}
+    llm = FakeLLM([YES] * 8, [raised] * 8, limits=[count("dry_beds")] * 8)
+    assert against(llm, [formal], [{"R1", "R3"}], CATALOG, "`beds.per_day` is raised to 8.") == []
+    assert not [call for call in llm.calls if call.startswith("limits")]
 
 
 def test_a_name_is_altered_only_with_words_of_the_change():
@@ -295,6 +358,17 @@ def test_against_leaves_out_what_the_change_alters():
     assert against(llm, [formal], [{"R1"}], CATALOG, "The trainee gets the tool `prune_hedge`.") == []
     assert formal["code_rules"][0]["verdict"] == "nothing known"
     assert formal["code_alters"][0]["name"] == "trainee" and "- trainee: gets it" in llm.user
+    assert formal["code_alters"][0]["code"] == "8/8" and formal["code_not_altered"] == []
+    # The change says what the trainee does, and not that its code changes: the rule is held against the code.
+    llm = FakeLLM([NO] * 8, [gets] * 8, changes={"trainee": [HAPPENS] * 6 + [code_changes()] * 2})
+    formal = model()
+    assert len(against(llm, [formal], [{"R1"}], CATALOG, "The trainee gets the tool `prune_hedge`.")) == 1
+    assert formal["code_alters"] == [] and formal["code_not_altered"][0]["code"] == "2/8"
+    assert "- nothing of the names below" in llm.user
+    # The change gives the trainee another tool than the one that the rule needs: the model is shown which.
+    llm = FakeLLM([NO] * 8, [gets] * 8, changes={"trainee": [code_changes("water_bed")] * 8})
+    assert len(against(llm, [model()], [{"R1"}], CATALOG, "The trainee gets the tool `prune_hedge`.")) == 1
+    assert "- trainee: gets water_bed" in llm.user
 
 
 def test_what_a_change_says_of_itself(tmp_path):
