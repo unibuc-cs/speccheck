@@ -237,7 +237,7 @@ raw runs of our experiments come with one command, and a new one is saved
 with the other:
 
 ```
-bash experiments/large_files.sh load     # fetch the raw runs (1.3 GB) into experiments/results/
+bash experiments/large_files.sh load     # fetch the raw runs (1.4 GB) into experiments/results/
 bash experiments/large_files.sh save     # after an evaluation: put the new raw runs on GitHub
 ```
 
