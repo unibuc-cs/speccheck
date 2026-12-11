@@ -1411,14 +1411,14 @@ the list above).
 A change is read together with the specs, in one document, so that old and
 new rules get the same symbols. One document holds about 100 scenarios
 before the translations get worse. TestingTheAgents, a real project of an
-agent system, has 465, in 33 spec files. Such a change is
+agent system, has 472, in 33 spec files. Such a change is
 checked in parts, and no option is needed:
 
 1. **Our code splits.** One document is written for each spec file that the
    change does not touch. It holds that file and the files the change
    touches, with the change applied: 32 or 33 documents of 13 to 49
    scenarios.
-   Every scenario keeps the label it has in the whole project, so R477 is
+   Every scenario keeps the label it has in the whole project, so R484 is
    the same rule in every part.
 2. **The model and Z3 go through each part** as through any document, the
    parts at the same time. A part that fails twice is left out, and the
@@ -1429,10 +1429,10 @@ checked in parts, and no option is needed:
    another spec file shows up only in the part of that file. What is not
    doubtful comes first.
 
-> **8. Conflict (found in 18 of 24 parts, R479 is a special case of R477): Conflicting rules for zero-size bulk requests**
+> **5. Conflict (found in 17 of 24 parts, R486 is a special case of R484): Conflicting rules for zero-size bulk requests**
 
 That count is worth reading. The rules of the change are translated once for
-each part, each time with other symbols, so a conflict that 18 of 24 parts
+each part, each time with other symbols, so a conflict that 17 of 24 parts
 find does not hang on the symbols, and one that a single part finds may
 (3.4). With `--against PATTERN` the change is checked only against the spec
 files whose name matches; the report above is against the 24 spec files of

@@ -78,9 +78,9 @@ Where the project stands:
   of the specs, the fourth against the code (`--catalog`). Three of the
   nine findings on that change are wrong, each in 1 or 2 of its 24
   documents, and the three changes that can be built have none. A second
-  run of the same command found three of the four. The
-  rules, the documents, the catalog, the model's answers and the reports
-  of that check are in
+  run of the same command found three of the four. The rules, the
+  documents, the catalog, the model's answers and the reports of that
+  check are in
   [experiments/TestingAgents/](experiments/TestingAgents/).
 - A change held against the code of its project (the option `--catalog`):
   on the changes that we wrote for three projects, a demand that the code
@@ -293,7 +293,7 @@ The title of each finding says how far to trust it. These are real titles:
 | "Conflict (if the assumed facts hold, R2 is a special case of R1)" | only for a conflict of two rules: R2 applies only where R1 does, which the solver proves. On a real project: "`createChange(...)` is called: create the directory" against "... and the directory already exists: throw an error" | as much as without the remark. If R2 is the exception that its author meant, R1 lacks an "unless" |
 | "Gap (depends on the reading of R4): Unclear PIN lock trigger" | proven with the first reading of R4, which is ambiguous; gone with its other reading (GUIDE.md 3.1) | answer the question about R4 first |
 | "Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention" | optional: the spec was translated K times, each time with other symbols, and k of them found it | the higher k, the better. A low k does not mean wrong |
-| "Conflict (found in 18 of 24 parts, R479 is a special case of R477)" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown. Here: two contracts of one function, in a change to a real project, checked against its 24 spec files of 261 scenarios (experiments.md, section 8) | the higher k, the better |
+| "Conflict (found in 17 of 24 parts, R486 is a special case of R484)" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown. Here: two contracts of one function, in a change to a real project, checked against its 24 spec files of 261 scenarios (experiments.md, section 8) | the higher k, the better |
 | "Gap (opened by removing X1): Missing rule for unauthorized check-in" | only when a change is checked: a rule that the change removes used to cover this situation (GUIDE.md, part 5) | certain: the change left this case open |
 | "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our two latest sets of test changes, 240 runs: of 145 runs on a change with a planted demand, 126 report it; of 95 runs on a change that should have none, 4 have such a finding |
 | "Gap (no event happens): ..." | nothing happens, and no rule applies | certain, but rarely something to fix. Almost every spec has this gap, so it is shown once, after the other gaps |
@@ -387,7 +387,7 @@ what to look for in each of its files.
 | `experiments/two_models.py` | puts two saved results on the same set into one table: two models, or the code before a step and with it |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
 | `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, the script that puts its reports into one table, and the script that reads the names and connections of its catalog off the code (`catalog.py`) |
-| `experiments/TestingAgents/` | the newest check of the four changes of that project: for each change its rules in one text, the documents it was checked in, the model's answers and the report. Its README says where the rules come from and how the documents hang together |
+| `experiments/TestingAgents/` | the newest check of the four changes of that project: for each change its rules in one text, the documents it was checked in, the model's answers, what the check against the code asked, and the report; and the catalog of the application's code that the check used. Its README says where the rules come from, how the documents hang together, and which finding is which of the authors' reasons |
 | `docs/handover/` | three notes for whoever takes the work over: where it stands, what is open, the working rules |
 | `experiments/stability.py`, `fact_threshold.py` | the earlier experiments |
 | `experiments/examples/` | saved runs referred to above and in research_log.md |
@@ -399,4 +399,5 @@ speccheck is under the MIT licence ([LICENSE](LICENSE)). Two folders hold
 texts of other projects, which stay under their own terms:
 `experiments/sets/real1` to `real5` are changes from the OpenSpec repository
 (`LICENSE-OpenSpec` in each folder), and `experiments/TestingAgents/` holds
-the specs of TestingTheAgents.
+the specs of TestingTheAgents and a catalog of its code, which quotes the
+code's comments.

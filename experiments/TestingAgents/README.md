@@ -110,8 +110,8 @@ together.
    own names for the facts that the rules speak of. Two documents can
    therefore not be compared formula by formula, only by label.
 4. **The findings are put together by label** (`change.combine_parts`). A
-   contradiction between R477 and R479 that 18 documents find is one
-   finding, "found in 18 of 24 parts". A contradiction with an existing
+   contradiction between R484 and R486 that 17 documents find is one
+   finding, "found in 17 of 24 parts". A contradiction with an existing
    rule can be found in the one document of that rule only.
 5. **From a label back to the project.** The last section of `report.md`,
    "The rules, by label", gives for every label its spec file, its
