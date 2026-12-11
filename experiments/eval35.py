@@ -6,6 +6,7 @@
     python -m experiments.eval35 --set eval37 ... --name before --keep out/before
     python -m experiments.eval35 --set eval37 ... --name after --formal-from out/before
     python -m experiments.eval35 --set eval38 ... (the same two rounds)
+    python -m experiments.eval35 --set eval39 ... --keep DIR, then experiments/eval39.py
 
 A set of this kind (`experiments/sets/eval35/` to `eval38/`) has two or three
 projects, each with the catalog of its code and changes of several kinds (its
@@ -30,7 +31,8 @@ from its answer in expected.json:
 
 The catalog only adds findings: what a run finds without it is what the run
 has when the findings against the code are left out. So no second run
-without the catalog is made.
+without the catalog is made. A set without a catalog (eval39) is checked on
+its specs alone, and experiments/eval39.py counts it.
 
 A change of ContentOps is checked against the specs of the fetched project
 (--contentops), in a copy: the folder of the project is not written to.
@@ -64,8 +66,10 @@ EXAMPLES = {"contentops": "^use: scenario$", "herbarium": "^Example:", "lock": "
 def one_run(job: tuple) -> dict:
     """Check one change once, in a process of its own. Returns what it found, or {"error": ...}."""
     base_url, project, change, against, catalog, out, keep, saved = job
-    command = [sys.executable, "-m", "speccheck", "--change", str(change), "--catalog", str(catalog),
+    command = [sys.executable, "-m", "speccheck", "--change", str(change),
                "--base-url", base_url, "--whole-run", "--examples", EXAMPLES[project], "--out", str(out)]
+    if catalog.exists():  # a set without a catalog (eval39) checks the specs alone
+        command += ["--catalog", str(catalog)]
     if against:
         command += ["--against", against]
     if saved:  # the translation of an earlier round (--formal-from)
@@ -80,8 +84,9 @@ def one_run(job: tuple) -> dict:
         keep.mkdir(parents=True, exist_ok=True)
         for formal in [*out.glob("formal*.json"), *(out / "parts").glob("formal_*.json")]:
             shutil.copyfile(formal, keep / formal.name)
+    code_rules = out / "code_rules.json"
     return {"findings": json.loads((out / "findings.json").read_text(encoding="utf-8")),
-            "code_rules": json.loads((out / "code_rules.json").read_text(encoding="utf-8"))}
+            "code_rules": json.loads(code_rules.read_text(encoding="utf-8")) if code_rules.exists() else []}
 
 
 def labels(change: Path, against: str | None) -> dict[str, str]:
@@ -157,7 +162,7 @@ def main() -> None:
     parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
     parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
-    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default), eval36, eval37 or eval38")
+    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) to eval39")
     parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
     parser.add_argument("--changes", nargs="*", help="only these changes of the set (to finish a round that was cut)")
     parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")

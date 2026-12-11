@@ -54,6 +54,13 @@ and counting below is done by this file:
                 whole numbers: is one count a part of the other? If so,
                 that is an assumed fact (asked before the questions about
                 two rules).
+                Then a rule that is still rejected because its translations
+                split is translated N times more, and the new answers are
+                judged alone, as in step 3. It takes them if they agree and
+                can be obeyed, and steps 5 and 6 are made for it then
+                (_second_draw). Whether such a rule is left out is a matter
+                of the draw: the same rule is kept in one run and left out
+                in the next.
     7. second   optional: a second model, of another family, translates every
                 rule N times as in step 2. For each answer Z3 is asked whether
                 it means the same as the translation; if no more than half
@@ -70,8 +77,11 @@ so that a change does not cost a run over all the specs.
 The prompts below are generic: nothing in this file is about any one spec.
 """
 
+import copy
+import json
 import math
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import z3
@@ -443,13 +453,8 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     # uses is translated once more, with the outcomes of the other rules
     # instead (see _symbols_to_hide and _links). With a base, the other rules
     # include those of the base, and only the new rules are translated again.
-    hidden = _symbols_to_hide(vocab, old_rules + formal_rules)
-    to_restate = [rule for rule in formal_rules if rule["id"] in hidden]
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only, again
-        restatements = list(pool.map(
-            lambda rule: _translate(llm, _symbol_list(symbols, hidden[rule["id"]]), rule,
-                                    samples, temperature, FORMALIZE_SYSTEM + RESTATE_NOTE),
-            to_restate))
+    hidden, to_restate, restatements = _restate(llm, symbols, vocab, old_rules + formal_rules, formal_rules,
+                                                samples, temperature)
     background += _links(vocab, to_restate, hidden, restatements, samples, background)
 
     formal = {
@@ -468,28 +473,10 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     }
     # With a base, steps 6 and 7 are about the new rules only.
     new = {rule["id"] for rule in formal_rules} if base else None
-    # Step 6 (probe.py) adds "probes" to the rules, and a "check" to the links
-    # and to the facts it tests.
-    question(llm, formal, vocab, shown, temperature, keep_samples, only=new)
-    # Its ninth check, asked before those about two rules, adds assumed facts
-    # that say which count is a part of which ("about": "parts").
-    parts(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
-    # Its fourth check adds assumed facts about pairs of outcomes ("between").
-    outcomes(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
-    # Its fifth check adds assumed facts about the conditions of two rules that
-    # clash ("between", with "about": "conditions").
-    conditions(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
-    # Its sixth check adds assumed facts that say where what one rule demands
-    # makes another rule apply ("between", with "about": "applies").
-    applies(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
-    # Its seventh check asks, in a spec about runs, whether two rules that clash
-    # and have each a condition of its own speak of the same thing
-    # ("thing_pairs"). No fact comes of it; checks.py marks the conflict.
-    things(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
-    # Its eighth check asks, about each conflict of two rules that the checks
-    # find in the model as it is now, whether the two clash as they are
-    # written ("word_pairs"). No fact comes of it; checks.py marks the conflict.
-    words(llm, formal, temperature, keep_samples, only=new, first=first)
+    _questions(llm, formal, vocab, shown, temperature, keep_samples, new, first)
+    # A rule left out because its translations split gets a second draw.
+    drawn = _second_draw(llm, formal, vocab, symbols, rules, formal_rules, answers_per_rule,
+                         samples, temperature, keep_samples, first)
     # Step 7 (optional) adds "second" to the rules.
     if second is not None and not base:
         second_reading(second, formal, samples, temperature, keep_samples)
@@ -502,12 +489,176 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
         # second round may use a symbol that did not stay.
         for index, answers in other_answers.items():
             formal_rules[index]["first_samples" if formal_rules[index].get("reread") else "reread_samples"] = answers
+        # The same for the second draw: of a rule that took it, the first
+        # eight; of one that did not, the eight of the draw.
+        for index, answers in drawn.items():
+            formal_rules[index]["first_draw_samples" if "second_draw" in formal_rules[index]
+                                else "second_draw_samples"] = answers
         for rule, answers in zip(to_restate, restatements):
             rule["restated_samples"] = answers
         # The answers of a second facts question are kept apart: the vote of
         # the base can then still be redone from "fact_samples" alone.
         formal["added_fact_samples" if base else "fact_samples"] = fact_answers
     return formal
+
+
+def _restate(llm: LLM, symbols: list[dict], vocab: Vocabulary, all_rules: list[dict], rules: list[dict],
+             samples: int, temperature: float) -> tuple[dict, list[dict], list[list[dict]]]:
+    """Step 5, what the LLM is asked: of `rules`, each one whose outcome is written
+    with symbols that no other rule of `all_rules` uses is translated again,
+    with the outcomes of the other rules instead (see _symbols_to_hide).
+    Returns the symbols hidden from each, the rules translated again and their
+    answers, for _links."""
+    hidden = _symbols_to_hide(vocab, all_rules)
+    to_restate = [rule for rule in rules if rule["id"] in hidden]
+    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
+        restatements = list(pool.map(
+            lambda rule: _translate(llm, _symbol_list(symbols, hidden[rule["id"]]), rule,
+                                    samples, temperature, FORMALIZE_SYSTEM + RESTATE_NOTE),
+            to_restate))
+    return hidden, to_restate, restatements
+
+
+def _questions(llm: LLM, formal: dict, vocab: Vocabulary, shown: str, temperature: float,
+               keep_samples: bool, only: set | None, first: set | None) -> None:
+    """Step 6 (probe.py), about the rules `only`, or all of them (None)."""
+    # It adds "probes" to the rules, and a "check" to the links and to the
+    # facts it tests.
+    question(llm, formal, vocab, shown, temperature, keep_samples, only=only)
+    # Its ninth check, asked before those about two rules, adds assumed facts
+    # that say which count is a part of which ("about": "parts").
+    parts(llm, formal, vocab, temperature, keep_samples, only=only, first=first)
+    # Its fourth check adds assumed facts about pairs of outcomes ("between").
+    outcomes(llm, formal, vocab, temperature, keep_samples, only=only, first=first)
+    # Its fifth check adds assumed facts about the conditions of two rules that
+    # clash ("between", with "about": "conditions").
+    conditions(llm, formal, vocab, temperature, keep_samples, only=only, first=first)
+    # Its sixth check adds assumed facts that say where what one rule demands
+    # makes another rule apply ("between", with "about": "applies").
+    applies(llm, formal, vocab, temperature, keep_samples, only=only, first=first)
+    # Its seventh check asks, in a spec about runs, whether two rules that clash
+    # and have each a condition of its own speak of the same thing
+    # ("thing_pairs"). No fact comes of it; checks.py marks the conflict.
+    things(llm, formal, vocab, temperature, keep_samples, only=only, first=first)
+    # Its eighth check asks, about each conflict of two rules that the checks
+    # find in the model as it is now, whether the two clash as they are
+    # written ("word_pairs"). No fact comes of it; checks.py marks the conflict.
+    words(llm, formal, temperature, keep_samples, only=only, first=first)
+
+
+def _second_draw(llm: LLM, formal: dict, vocab: Vocabulary, symbols: list[dict], read: list[dict],
+                 formal_rules: list[dict], answers_per_rule: list[list[dict]], samples: int,
+                 temperature: float, keep_samples: bool, first: set | None) -> dict[int, list[dict]]:
+    """A rule left out because its translations split is translated `samples` times more.
+
+    The new answers are judged alone, as the first were (_judge). The rule
+    takes them only if they agree ("accepted") and its translation can be
+    obeyed, as a rule that is read again does. Steps 5 and 6 are then made
+    for the rules that took a translation, as for the new rules of a change.
+    The other rules keep what they have: the model differs from the one
+    without the draw only in these rules and in what was added for them.
+
+        R57 "WHEN a call of publish_page, schedule_publish or unpublish_page
+        succeeds in a run with a plan THEN an earlier request_approval in the
+        run was approved"
+            the first eight     groups of 3, 3 and 2: rejected
+            eight more          groups of 6 and 2, which differ only in
+                                the names they use: accepted by the vote
+                                (6 of 8), with "second_draw": [3, 3, 2]
+
+    read          the rules as step 1 read them, in the order of formal_rules
+    formal_rules  the rules of the document, as judged. A rule that takes the
+                  new translation is replaced there and in formal["rules"],
+                  and its answers in answers_per_rule.
+    Returns {index in formal_rules: the answers that the rule's translation
+    does not come from} (for keep_samples).
+
+    formal["second_draw"] says which rules were asked about, with the groups
+    of their new translations ("asked": {"R57": [6, 2]}), how long the draw
+    took ("seconds") and, if any rule took the new translation, what the
+    model was before the draw:
+    "taken", those rules as they were, and "before", the length of every list
+    of the model, the old value of every other entry that changed, and the
+    old check of every fact that step 6 asked about again. undo_second_draw
+    rebuilds that model, so that the experiments can compare the two on the
+    same translations. (With a base, the record is of this document's draw;
+    that of the base is dropped, and its rules keep their "second_draw".)
+    """
+    formal.pop("second_draw", None)
+    split = [index for index, rule in enumerate(formal_rules)
+             if rule["status"] == "rejected" and not rule.get("empty") and len(rule["clusters"]) > 1]
+    if not split:
+        return {}
+    start = time.monotonic()
+    shown = _symbol_list(symbols)
+    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
+        drawn = list(pool.map(lambda index: _translate(llm, shown, read[index], samples, temperature), split))
+    judged = {index: _judge(vocab, answers) for index, answers in zip(split, drawn)}
+    formal["second_draw"] = {"asked": {formal_rules[index]["id"]: judged[index]["clusters"] for index in split}}
+    taken = [index for index in split
+             if judged[index]["status"] == "accepted" and not judged[index].get("never_obeyed")]
+    other = {index: answers for index, answers in zip(split, drawn) if index not in taken}
+    if not taken:
+        formal["second_draw"]["seconds"] = round(time.monotonic() - start)
+        return other
+
+    # What the model is before the draw, so that it can be rebuilt.
+    lengths = {key: len(value) for key, value in formal.items() if isinstance(value, list)}
+    values = {key: json.dumps(value, sort_keys=True) for key, value in formal.items() if not isinstance(value, list)}
+    checks = [json.dumps(fact.get("check"), sort_keys=True) for fact in formal["background"]]
+    was = {}
+    where = {rule["id"]: position for position, rule in enumerate(formal["rules"])}
+    for index in taken:
+        old = formal_rules[index]
+        was[old["id"]] = copy.deepcopy(old)
+        new = {**read[index], **judged[index], "second_draw": old["clusters"]}
+        formal_rules[index] = formal["rules"][where[old["id"]]] = new
+        other[index], answers_per_rule[index] = answers_per_rule[index], drawn[split.index(index)]
+
+    rules = [formal_rules[index] for index in taken]
+    hidden, to_restate, restatements = _restate(llm, symbols, vocab, formal["rules"], rules, samples, temperature)
+    formal["background"] += _links(vocab, to_restate, hidden, restatements, samples, formal["background"])
+    if keep_samples:
+        for rule, answers in zip(to_restate, restatements):
+            rule["restated_samples"] = answers
+    _questions(llm, formal, vocab, shown, temperature, keep_samples, {rule["id"] for rule in rules}, first)
+
+    changed = {key: json.loads(values[key]) if key in values else None for key, value in formal.items()
+               if key != "second_draw" and not isinstance(value, list)
+               and json.dumps(value, sort_keys=True) != values.get(key)}
+    old_checks = {fact["id"]: json.loads(check) for fact, check in zip(formal["background"], checks)
+                  if json.dumps(fact.get("check"), sort_keys=True) != check}
+    formal["second_draw"].update({"taken": was, "before": {"lengths": lengths, "values": changed,
+                                                           "checks": old_checks},
+                                  "seconds": round(time.monotonic() - start)})
+    return other
+
+
+def undo_second_draw(formal: dict) -> dict:
+    """The formal model as it was before the second draw (see _second_draw), as a new dict."""
+    record = formal.get("second_draw", {})
+    model = copy.deepcopy({key: value for key, value in formal.items() if key != "second_draw"})
+    if not record.get("taken"):
+        return model
+    before = record["before"]
+    for key in [key for key, value in model.items() if isinstance(value, list)]:
+        if key in before["lengths"]:
+            model[key] = model[key][:before["lengths"][key]]
+        else:
+            del model[key]
+    for key, value in before["values"].items():
+        if value is None:
+            model.pop(key, None)
+        else:
+            model[key] = value
+    model["rules"] = [copy.deepcopy(record["taken"].get(rule["id"], rule)) for rule in model["rules"]]
+    for fact in model["background"]:
+        if fact["id"] in before["checks"]:
+            if before["checks"][fact["id"]] is None:
+                fact.pop("check", None)
+            else:
+                fact["check"] = before["checks"][fact["id"]]
+    return model
 
 
 def formalize_sets(llm: LLM, spec_text: str, sets: int, samples: int = 8,
