@@ -1571,6 +1571,50 @@ cannot be built, for four reasons.
   gains against 10 losses) and was taken out.
 - **Still open.** Two runs still give two reports.
 
+### 63. Four more repairs of the check against the code: three stay
+
+- **The problem.** After entry 60 four things were still wrong in the
+  check against the code. (1) A change to the herbarium says that the care
+  assistant hands a sheet to the catalogue assistant, and nothing about
+  the code; in the code only the front assistant hands work over. The
+  model was shown "hands work over to catalogue: only front" and still
+  answered that the change brings the hand-over, or that the code does
+  not check it. (2) Words of a change were taken for the part of the code
+  that it edits: "the insights agent now audits the section of the page in
+  the same turn". (3) A raised limit was sometimes counted without its new
+  number. (4) "WHEN the keeper is asked to close the lock for the night
+  [...] THEN the chamber is drained" was held against the keeper, who has
+  no pump; the pumps drain it.
+- **What we did.** A new test set first, 28 changes with the rule that
+  decides; then one small repair for each:
+  1. The question about the code also lists who passes no work on: "care
+     hands work over to: none".
+  2. A part of the code must look like code: a file, a word that the
+     change writes as code, a definition, a list of tools, a table, a
+     setting or a mark.
+  3. "30 moves instead of 24" is read as 30, where only "30" alone was
+     read.
+  4. What a rule demands is its text after THEN; a name in its condition
+     is the one who is asked.
+- **The result.** (1) and (2): a forbidden hand-over is reported in 50
+  runs of 50 where 36, and no run is lost; 13 of the 14 runs gained come
+  from the "none" line. (3): nothing gained, as the answers had written
+  the number alone in every run; it was taken out. (4): the new set did
+  not show the fault (no wrong finding there before), so it was decided on
+  the change where it was seen: a wrong finding in 2 checks of 15 before,
+  none after.
+- **What it means.** A list that says who may do a thing, "only front",
+  was read by the model as saying nothing about the others; written out
+  for the others, "none", it was read. The model takes what is written,
+  not what follows from it. And a repair is worth trying only on what was
+  measured as the cause: on the new set the number of a raised limit was
+  read right; the limit chosen was wrong.
+- **Still open.** A scenario that goes over a limit next to a raised one
+  is found in 9 runs of 30. Asked which limits "4 boats go up in one
+  locking, and the ledger makes 4 calls of each of three tools" uses up,
+  the model counts the 4 boats against the raised limit of 4 boats, and
+  never the ledger's 12 calls against its 6 moves.
+
 ---
 
 ## I. Not solved

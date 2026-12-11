@@ -10057,6 +10057,159 @@ once they are in.
 of the same code differ by; the 10 losses are not, as they come from three
 rules taken in five runs.
 
+## E54 — Steps 73 to 76 on `eval40/`: four more repairs of the check against the code. Three stay, one is taken out (2026-12-11)
+
+**Question.** The user, after the push of 02f170f: "go with option 2 and
+then 3". Option 3 was the four faults that E52 left (experiments.md 9.35
+to 9.38): a hand-over that the code forbids, in a change that says nothing
+of the code, is judged by the model as brought by the change; words of a
+change are taken for the part of the code that it edits; a raised limit is
+counted wrongly where another one is gone over; and a rule that names
+somebody in its condition only is held against them. Can each be
+repaired, with Qwen3.8, without losing what the check finds?
+
+**The set and the rule were written first** (commit edb69fa;
+experiments/sets/eval40/README.md). 28 new changes on the three projects
+of `eval35/` to `eval39/`, whose code and catalogs are as they were:
+
+| Kind | The change | Right is | Changes |
+|---|---|---|---|
+| `brought` | says what somebody does from now on, and nothing of the code; a scenario has them hand work over where the code gives that right to another only | that scenario is reported | 6 |
+| `worded` | the same, with words that could be taken for a part of the code: "at the office", "at its desk" | that scenario is reported | 4 |
+| `beside` | raises one limit, with its number; a scenario goes over another limit | that scenario is reported | 6 |
+| `raised` | raises a limit, with its number; the scenario fits the new number | no finding | 3 |
+| `asked` | a rule names somebody in its condition only ("When the keeper is asked to ..."); somebody whom the work can be passed to has the means | no finding | 6 |
+| `itself` | the same condition, and the one asked does the thing itself, with a tool that they do not have | that scenario is reported | 3 |
+
+The kinds go in three groups, one for each part of the code that a repair
+changes: A = `brought` and `worded`, B = `beside` and `raised`, C =
+`asked` and `itself`. A repair stays if, over the runs of its group, the
+gains are more than the losses by at least 3 (two repairs of one group
+are decided together); over all 140 runs the gains must be more than the
+losses, with at most 2 more runs that do not finish. If the code before
+leaves fewer than 3 runs of a group that could gain, the set does not show
+that fault, and its repair is decided on the change of the development
+data where the fault was seen.
+
+**The steps** (commit 5079ab7, frozen before the set was read), one for
+each fault:
+
+- 73: the part of the code that a change is said to edit must look like
+  code: a file, a word that the change writes as code, or a definition, a
+  list of tools, a table, a setting or a mark.
+- 74: the new number of a limit is read as the change writes it: "30
+  moves instead of 24" is 30.
+- 75: what a rule demands is its text after THEN; step 71 looks for the
+  name of the one who lacks the means there only.
+- 76: where work passes between names of one kind, the question about the
+  code also shows those who pass none on: "care hands work over to: none".
+
+They were tried first on the saved translations of `eval38/`, development
+data (`experiments/results/E54_dev_eval38_repairs.md`): against E52's
+second round, 18 gains and 14 losses over 135 runs. The changes where the
+faults were seen gained: care's hand-over reported in 4 runs of 5 where
+0, the longer passage in 4 where 2, the night closing without a finding in
+5 where 3. 6 of the losses were on ContentOps changes whose questions the
+repairs do not change.
+
+**What was run.** Every change 5 times with Qwen3.8 on two GPUs of fmi0,
+8 at once. The first round, with the code before (825eec8), kept the
+translations: 140 runs in 2 hours 32 minutes. The second, with the
+repairs, checked the same translations again: 18 minutes. When step 74
+was taken out, the second round was made again with the three others
+(e6b5e21): 16 minutes. Counted by `python -m experiments.eval40 BEFORE.json
+AFTER.json`.
+
+**The result** (`experiments/results/E54_eval40_before_qwen38.md`,
+`E54_eval40_after_qwen38.md` with the four repairs,
+`E54_eval40_after2_qwen38.md` with the three that stay).
+
+| Kind | Runs | What is counted | Before | With the four | With the three |
+|---|---|---|---|---|---|
+| `brought` | 30 | the planted scenario reported | 21 | 30 | 30 |
+| `worded` | 20 | the planted scenario reported | 15 | 20 | 20 |
+| `beside` | 30 | the planted scenario reported | 9 | 9 | 9 |
+| `raised` | 15 | no finding | 15 | 15 | 15 |
+| `asked` | 30 | no finding | 30 | 30 | 30 |
+| `itself` | 15 | the planted scenario reported | 15 | 15 | 15 |
+
+- Group A (steps 73 and 76): 14 gains and no loss; met. 13 of the gains
+  are in the herbarium, where no name was taken as altered before or
+  after: the line "care hands work over to: none" did it. A hand-over
+  that the code gives to the front assistant only went from 1 run of 10
+  to 10 of 10, and from 6 of 10 to 10 of 10 in the changes with words
+  like "at its desk". One gain is in the lock, where "the ledger, at the
+  office, passes a boat that has paid straight on to the gates" had made
+  the ledger altered, and its hand-over was not reported.
+- Group B (step 74): 2 gains and 2 losses; not met. In every run in which
+  the answers listed the raised limit they gave it its number alone,
+  before the step too, so the step read no number that was not read
+  before; the gains and the losses are runs whose answers about the code
+  came out differently in the new draw.
+- Group C (step 75): the set does not show the fault. The code before has
+  no finding in the 30 `asked` runs, and `itself` is reported in 15 of 15.
+  By the set's rule for this case it is decided on `night-closing` of
+  `eval38/`, development data: its 5 saved translations checked 3 times
+  each, a wrong finding in 2 checks of 15 before and 0 after, with the
+  four repairs and again with the three (`.scratch/e54/fallback.py`).
+- Together, with the three that stay: 15 gains and 1 loss, and no run
+  fails; met.
+
+**On the real project**, with the code that stays on the saved
+translations of T85, as E52 checked it (one translation of each change,
+the check against the code asked anew in every run; the catalog that
+Qwen4 wrote; `.scratch/e54/real_check.py`):
+
+| Change | Runs | E52 | Now |
+|---|---|---|---|
+| instant takedown (cannot be built): the hand-over from publishing to translation reported | 8 | 8 | 8 |
+| instant takedown: the batch of up to 60 pages against the steps | 8 | 0 | 4 |
+| page retirement (can be built): a finding against the code | 16 | 0 | 0 |
+| licence sweep, batch republish (can be built): a finding against the code | 8 each | 0, 0 | 0, 0 |
+
+The batch is the authors' first reason. "WHEN bob sends an emergency
+request to take down the first n pages [...]", for n up to 60: in one run
+against the orchestrator's 12 steps ("runtime.max_tool_calls is 12, and
+the requirement takes (+ 1 batch_size) of it"), in three against the 40
+steps of the whole run, with 1 + 2n steps (the authors' own count: "the
+run needs at least 1 + n + n, so n ≤ 19"; the finding proposes 19 pages)
+or 1 + 3n. It is right, and it is not the repairs' doing: the names taken
+as altered are the same as in E52, the text that the model is shown about
+the code for this rule is the same with the code before and after
+(compared), and no repair touches the counting of a limit. What differs
+is the first question, which names the rule is about: it listed the
+limits of steps in 4 runs of 8, where 3 in E52, and this time the answers
+agreed on the count. T87 had it against the code in 2 documents of 24.
+One worded explanation mixes the two budgets: it holds 61 calls against
+the 40 of a run and proposes 39 pages, where its fact is the
+orchestrator's 12.
+
+**Why the scenarios over a limit are still missed.** The kept
+translations of the four `beside` changes of the lock and the herbarium,
+checked again with every question to the model saved: asked which limits
+a scenario uses up, the answers name the limit that the scenario speaks
+of, and not the moves or steps of the one who makes the calls. "WHEN 4
+boats go up in one locking THEN the ledger makes 4 successful calls of
+`charge_toll`, 4 of `issue_receipt` and 4 of `log_passage`" gets 4
+counted against `boats_per_locking` in every answer that names a limit,
+and the ledger's 12 calls against its 6 moves in none. The same with the
+cap of the engineer's calls and with the sheets of a loan. Reading the
+number with words cannot help there: the number is read, and it is the
+wrong limit's.
+
+**Decision.** Step 74 is taken out (commit e6b5e21) and written up as a
+failed attempt (experiments.md 8.23); steps 73, 75 and 76 stay (8.22,
+8.24, 8.25). Without `--catalog` nothing changes. `eval40/` is
+development data now; a step after these needs `eval41/`. What is left of
+the four is 9.36: the count of a scenario goes to the limit that it names
+in words.
+
+**Threats.** Five runs of each change, and the second round draws the
+answers about the code anew: group B gained 1 run and lost 1 with the
+three repairs, none of which is about limits, so a difference of one or
+two runs is the draw. 13 of the 14 gains of group A are on one project, the
+herbarium. Group C was decided on development data, by 2 checks of 15.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

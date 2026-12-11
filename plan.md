@@ -258,7 +258,15 @@ Each document has one job, and a fact is told in one of them:
       contradictions, all wrong, against 3 planted ones gained. It missed
       its rule and was taken out (experiments.md 2.15). Option 3, the four
       faults 9.35 to 9.38, one repair each (steps 73 to 76, set `eval40/`,
-      E54).
+      E54): three stay. A hand-over that the code forbids, in a change
+      that says nothing of the code, is reported in 50 runs of 50 where
+      36, mostly because the question now says also who passes no work
+      on ("care hands work over to: none"); a rule that names somebody in
+      its condition only is no longer held against them (decided on
+      development data: the set did not show it). Reading the new number
+      of a limit written with words gained nothing and was taken out
+      (experiments.md 8.23). Left: 9.36, the count of a scenario goes to
+      the limit that it names in words (9 runs of 30).
 
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time

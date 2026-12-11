@@ -1616,7 +1616,7 @@ numbers are from two commits of the real project, six days apart.
 4. **The check does not use a struck fact.** It stays in the file, so that
    it is not proposed again.
 
-Five more things happen in steps 1, 3 and 4 of the check. Each repairs
+Six more things happen in steps 1, 3 and 4 of the check. Each repairs
 something that the check got wrong.
 
 **A name that the change only talks about.** A change to the desk of a
@@ -1636,7 +1636,11 @@ reported. Step 1 therefore has a second half.
    it says that the name *stays as it is*.
 2. The answers also say which part of the code the change edits, in the
    change's own words ("`agents/seo.yaml`", "its list of tools"), what the
-   name gets, and a new number if it is a limit.
+   name gets, and a new number if it is a limit. A part of the code is a
+   file, a word that the change writes as code, or a definition, a list
+   of tools, a table, a setting or a mark. "The insights agent now audits
+   the section of the page in the same turn" names none: those words say
+   who does what.
 3. The name stays on the list if more than half of the 8 answers say that
    its code changes, and at least half of those say what the change does
    to it: a part of the code, a thing that it gets, or a number. Here 0 to
@@ -1683,7 +1687,23 @@ of three agents. An answer of step 3 said "publishing cannot rewrite the
 links". The rule does not say that publishing rewrites them, and in the
 code the authoring agent can. Such a lack is left out: somebody who has no
 means for a thing is not held against a rule that does not name them,
-where another one in the catalog's connections has the means.
+where another one in the catalog's connections has the means. What a rule
+demands is its text after THEN; a name in its condition says who is asked,
+or what came before. "WHEN the keeper is asked to close the lock for the
+night [...] THEN the chamber is drained": the keeper has no means to drain
+the chamber, the pumps have, and the keeper passes them the work. The
+keeper is not held against the rule.
+
+**One who passes no work on.** A change to the herbarium says that the
+care assistant gives a sheet whose label cannot be read to the catalogue
+assistant, and nothing about the code. In the code only the front
+assistant hands work over. The question about the code showed "hands work
+over to catalogue: only front", and still the model said, in 4 to 7
+answers of 8, that the code allows the care assistant to hand the sheet
+over, or that the change brings it. Where work passes between names of one
+kind, as from one assistant to another, the question now also shows those
+who pass none on: "care hands work over to: none". The hand-over is then
+reported in 4 runs of 5, where it was in none.
 
 **A name that is new with the change.** Another change says, in passing:
 "The tool `archive_page`, a write tool of the publishing agent, and the
@@ -1739,10 +1759,10 @@ Two things to keep in mind when you read such a finding:
   an answer of its own for each of the two, it uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
-right is in experiments.md, rows 8.7 to 8.20, and what it does not see in
+right is in experiments.md, rows 8.7 to 8.25, and what it does not see in
 rows 9.26 to 9.38: a count that is a sum over two agents, for one, and a
-hand-over that the model takes as brought by a change that says nothing
-of the code.
+count that goes to a limit that the change raises, where another limit is
+gone over.
 
 ---
 
