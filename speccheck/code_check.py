@@ -463,24 +463,6 @@ def _written_as_code(text: str, says: str, specs: set[str]) -> bool:
     return bool(_named(text, written))
 
 
-def _new_value(written: str, before: int) -> int | None:
-    """The whole number that an answer gives as the new value of a limit whose value is `before`, or None.
-
-        "30", "`30`", "30 moves", "30 instead of 24", "from 24 to 30": 30,
-        where the limit had 24
-        "more", "30 or 40": None
-
-    The answer gives the value as the change writes it, so it can come with
-    words. The whole numbers in it, without the old value, have to be one.
-    Before, only a number alone was read, and in 2 runs of 5 of a change
-    that says "30 moves instead of 24" too few answers wrote "30" alone for
-    the limit to get a number (experiments.md 9.36).
-    """
-    numbers = {int(number) for number in re.findall(r"(?<![\d.])-?\d+(?![\d.])", written.replace("`", ""))}
-    numbers.discard(before)
-    return numbers.pop() if len(numbers) == 1 else None
-
-
 def _names_a_part(words: str, name: str, says: str, specs: set[str], quoted: str = "") -> bool:
     """Do `words`, which an answer gives as the part of the code that is edited for `name`, name such a part?
 
@@ -536,7 +518,7 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
     them give as its new value.
     """
     names = {entry["name"] for entry in catalog["names"]} | set(new)
-    limits = {entry["name"]: entry["value"] for entry in catalog["names"]
+    limits = {entry["name"] for entry in catalog["names"]
               if isinstance(entry.get("value"), int) and not isinstance(entry.get("value"), bool)}
 
     def ask(entry: dict) -> list[dict]:
@@ -552,7 +534,8 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
         name = entry["name"]
         yes = [answer for answer in answers if answer["says"] == "the code changes"]
         got = [[one for one in _named(" ".join(answer["gets"]), names - {name})] for answer in yes]
-        numbers = [_new_value(answer.get("value", ""), limits[name]) if name in limits else None for answer in yes]
+        numbers = [re.fullmatch(r"`?(-?\d+)`?", answer.get("value", "").strip()) for answer in yes]
+        numbers = [int(number.group(1)) if number and name in limits else None for number in numbers]
         said_how = sum(bool(gets) or number is not None
                        or _names_a_part(answer.get("edited", ""), name, says, set(specs), answer.get("words", ""))
                        for answer, gets, number in zip(yes, got, numbers))

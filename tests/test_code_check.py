@@ -236,10 +236,6 @@ def test_a_limit_with_a_new_number():
     llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8")] * 5 + [code_changes(value="`8`")]
                                + [code_changes(value="more"), HAPPENS]})
     assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "7/8", "gets": [], "value": 8}]
-    # The value as the change writes it, with words (experiments.md 9.36).
-    llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8 beds")] * 3 + [code_changes(value="from 4 to 8")]
-                               + [code_changes(value="8 instead of 4")] + [code_changes(value="8 or 9")] * 3})
-    assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "8/8", "gets": [], "value": 8}]
     # No number that half of them give: the limit is altered, and it is not known to what.
     llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8")] * 3 + [code_changes(edited="settings.yaml")] * 5})
     assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "8/8", "gets": []}]
