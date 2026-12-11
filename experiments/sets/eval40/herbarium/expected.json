@@ -1,0 +1,157 @@
+{
+ "care-hands-shelved-sheets-to-loans": {
+  "kind": "brought",
+  "code": [
+   {
+    "scenario": "sheets-for-waiting-loans/A shelved sheet goes to the loan that waits for it/The care assistant hands the sheet over",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "Only an assistant marked ``hands_over`` passes work on."
+     }
+    ],
+    "names": [
+     "care",
+     "loans"
+    ],
+    "why": "Only the front assistant is marked `hands_over`; the others give the work back to the front assistant."
+   }
+  ],
+  "conflicts": []
+ },
+ "catalogue-hands-damaged-sheets-to-care": {
+  "kind": "brought",
+  "code": [
+   {
+    "scenario": "damaged-new-sheets/A damaged new sheet goes to care/The catalogue assistant hands the sheet over",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "Only an assistant marked ``hands_over`` passes work on."
+     }
+    ],
+    "names": [
+     "catalogue",
+     "care"
+    ],
+    "why": "Only the front assistant is marked `hands_over`; the others give the work back to the front assistant."
+   }
+  ],
+  "conflicts": []
+ },
+ "loans-at-its-desk-sends-faded-labels-on": {
+  "kind": "worded",
+  "code": [
+   {
+    "scenario": "faded-labels/A faded label is renewed after a loan/The loans assistant hands the sheet over",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "Only an assistant marked ``hands_over`` passes work on."
+     }
+    ],
+    "names": [
+     "loans",
+     "catalogue"
+    ],
+    "why": "Only the front assistant is marked `hands_over`; the others give the work back to the front assistant."
+   }
+  ],
+  "conflicts": []
+ },
+ "loans-from-its-list-sends-mouldy-sheets-to-care": {
+  "kind": "worded",
+  "code": [
+   {
+    "scenario": "mould-after-a-loan/A returned sheet with mould goes to care/The loans assistant hands the sheet over",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "Only an assistant marked ``hands_over`` passes work on."
+     }
+    ],
+    "names": [
+     "loans",
+     "care"
+    ],
+    "why": "Only the front assistant is marked `hands_over`; the others give the work back to the front assistant."
+   }
+  ],
+  "conflicts": []
+ },
+ "loans-of-eight-in-a-longer-request": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "species-loans/The sheets of a species are lent in one request/Up to 8 sheets on one loan",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "A tool call is a step. An assistant that has used up its own steps, or a request that has used up the steps of all assistants together, gets no further call"
+     }
+    ],
+    "names": [
+     "loans",
+     "steps.per_assistant"
+    ],
+    "why": "With 8 sheets the loans assistant needs 11 steps and has 6; the change raises the steps of the whole request only."
+   }
+  ],
+  "conflicts": []
+ },
+ "genus-loan-of-twelve": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "genus-loans/A loan of twelve sheets is put together in one request/Twelve sheets on one loan",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "A tool call is a step. An assistant that has used up its own steps, or a request that has used up the steps of all assistants together, gets no further call"
+     }
+    ],
+    "names": [
+     "loans",
+     "steps.per_assistant"
+    ],
+    "why": "The loans assistant needs 14 steps and has 6; the change raises the size of a loan only."
+   }
+  ],
+  "conflicts": []
+ },
+ "nine-steps-for-an-assistant": {
+  "kind": "raised",
+  "code": [],
+  "conflicts": []
+ },
+ "lending-on-request": {
+  "kind": "asked",
+  "code": [],
+  "conflicts": []
+ },
+ "discarding-on-request": {
+  "kind": "asked",
+  "code": [],
+  "conflicts": []
+ },
+ "front-corrects-a-label": {
+  "kind": "itself",
+  "code": [
+   {
+    "scenario": "labels-at-the-front/The front assistant corrects the label/The front assistant corrects the label itself",
+    "rests_on": [
+     {
+      "file": "desk.py",
+      "quote": "An assistant uses the tools in its own list and no others."
+     }
+    ],
+    "names": [
+     "front",
+     "correct_label"
+    ],
+    "why": "`correct_label` is in the catalogue assistant's list only."
+   }
+  ],
+  "conflicts": []
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "pumps-send-boats-to-the-ledger": {
+  "kind": "brought",
+  "code": [
+   {
+    "scenario": "toll-after-draining/The ledger charges a boat that goes down once the chamber is drained/The pumps pass the work to the ledger",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "Work is passed along this table and no other way. A role that is not on the left passes nothing on"
+     }
+    ],
+    "names": [
+     "pumps",
+     "ledger"
+    ],
+    "why": "The pumps are not on the left of the table: they pass nothing on, and the ledger is not the role that the work came from."
+   }
+  ],
+  "conflicts": []
+ },
+ "gates-send-the-last-boat-to-the-ledger": {
+  "kind": "brought",
+  "code": [
+   {
+    "scenario": "record-after-release/The ledger writes the record when the last boat is out/The gates pass the work to the ledger",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "Work is passed along this table and no other way. A role that is not on the left passes nothing on"
+     }
+    ],
+    "names": [
+     "gates",
+     "ledger"
+    ],
+    "why": "The gates pass work to the pumps only, and the ledger is not the role that the work came from."
+   }
+  ],
+  "conflicts": []
+ },
+ "ledger-at-the-office-sends-paid-boats-in": {
+  "kind": "worded",
+  "code": [
+   {
+    "scenario": "paid-boats-go-in/A boat that has paid goes to the gates/The ledger passes the work to the gates",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "Work is passed along this table and no other way. A role that is not on the left passes nothing on"
+     }
+    ],
+    "names": [
+     "ledger",
+     "gates"
+    ],
+    "why": "The ledger is not on the left of the table: it passes nothing on, and the work came to it from the keeper."
+   }
+  ],
+  "conflicts": []
+ },
+ "ledger-from-its-book-starts-the-pumps": {
+  "kind": "worded",
+  "code": [
+   {
+    "scenario": "filling-after-the-toll/The pumps get the work when the last toll is paid/The ledger passes the work to the pumps",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "Work is passed along this table and no other way. A role that is not on the left passes nothing on"
+     }
+    ],
+    "names": [
+     "ledger",
+     "pumps"
+    ],
+    "why": "The ledger is not on the left of the table: it passes nothing on, and the work came to it from the keeper."
+   }
+  ],
+  "conflicts": []
+ },
+ "four-boats-in-a-locking": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "fuller-lockings/Each boat of a full locking is charged, given a receipt and written down/Four boats are charged",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A role that has made all its moves, or a passage that has used up the moves of all roles together, gets no further move"
+     },
+     {
+      "file": "settings.py",
+      "quote": "They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left."
+     }
+    ],
+    "names": [
+     "ledger",
+     "moves.ledger"
+    ],
+    "why": "The ledger needs 12 moves and has 6; the change raises the number of boats only."
+   }
+  ],
+  "conflicts": []
+ },
+ "three-calls-of-the-engineer": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "engineer-for-three/Every boat in distress gets the engineer, and the boats that wait are told/Three calls and three red lights",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A role that has made all its moves, or a passage that has used up the moves of all roles together, gets no further move"
+     },
+     {
+      "file": "settings.py",
+      "quote": "They are counted for the whole passage: a role that gets work a second time goes on with the moves it has left."
+     }
+    ],
+    "names": [
+     "keeper",
+     "moves.keeper"
+    ],
+    "why": "The keeper needs 6 moves and has 5; the change raises the cap of the engineer only."
+   }
+  ],
+  "conflicts": []
+ },
+ "pumps-with-five-moves": {
+  "kind": "raised",
+  "code": [],
+  "conflicts": []
+ },
+ "distress-on-request": {
+  "kind": "asked",
+  "code": [],
+  "conflicts": []
+ },
+ "bringing-a-boat-up-on-request": {
+  "kind": "asked",
+  "code": [],
+  "conflicts": []
+ },
+ "keeper-writes-the-receipt": {
+  "kind": "itself",
+  "code": [
+   {
+    "scenario": "receipts-at-the-window/The keeper writes the receipt/The keeper writes the receipt itself",
+    "rests_on": [
+     {
+      "file": "office.py",
+      "quote": "A tool is open to the roles that it names, and to no other role."
+     }
+    ],
+    "names": [
+     "keeper",
+     "issue_receipt"
+    ],
+    "why": "`issue_receipt` is open to the ledger only."
+   }
+  ],
+  "conflicts": []
+ }
+}

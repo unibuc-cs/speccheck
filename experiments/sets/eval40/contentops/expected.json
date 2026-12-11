@@ -1,0 +1,132 @@
+{
+ "seo-hands-long-titles-to-translation": {
+  "kind": "brought",
+  "code": [
+   {
+    "scenario": "fs-0901-long-german-titles/A page with a German title that is too long goes to translation/The seo agent hands the page over",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "only an agent whose definition lists ``route_to_agent`` may delegate."
+     }
+    ],
+    "names": [
+     "seo",
+     "route_to_agent"
+    ],
+    "why": "Only the orchestrator's definition lists `route_to_agent`."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "maintenance-passes-restored-pages-on": {
+  "kind": "brought",
+  "code": [
+   {
+    "scenario": "fs-0902-links-after-rollback/A restored live page goes to publishing/The maintenance agent hands the page over",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "only an agent whose definition lists ``route_to_agent`` may delegate."
+     }
+    ],
+    "names": [
+     "maintenance",
+     "route_to_agent"
+    ],
+    "why": "Only the orchestrator's definition lists `route_to_agent`."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "translation-batch-in-a-longer-run": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "fs-0903-batch-translation/Every page of a list is sent to translation in one turn/One job for each page, up to 12 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "translation",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 12 pages the translation agent needs 13 steps of its own in one turn, and an agent keeps 12; the raised budget of the run, 50, allows the run."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "rewrite-and-metadata-of-a-list": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "fs-0904-list-rewrite/A list is rewritten and its metadata set in one run/Every page is rewritten and gets its metadata, up to 18 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "runtime.max_run_tool_calls"
+    ],
+    "why": "With 18 pages the run needs 42 steps (19 of authoring, 19 of seo and 4 of the orchestrator), and the run keeps 40; each agent stays within the raised 20."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "rewrite-of-sixteen-pages": {
+  "kind": "raised",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "takedown-on-request": {
+  "kind": "asked",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0214*"
+ },
+ "french-version-on-request": {
+  "kind": "asked",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0207*"
+ },
+ "orchestrator-fixes-a-typo": {
+  "kind": "itself",
+  "code": [
+   {
+    "scenario": "fs-0908-typo-fix/A typo is fixed by the orchestrator/The orchestrator fixes the typo itself",
+    "rests_on": [
+     {
+      "file": "harness/dispatcher.py",
+      "quote": "A real tool, but not one that this agent's definition allows it to use."
+     }
+    ],
+    "names": [
+     "orchestrator",
+     "update_page_content"
+    ],
+    "why": "The definition of the orchestrator does not list `update_page_content`, so its call is refused."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0204*"
+ }
+}
