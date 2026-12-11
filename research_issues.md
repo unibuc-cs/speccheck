@@ -1544,6 +1544,33 @@ cannot be built, for four reasons.
 - **Still open.** Two runs give two reports: a rule whose translations do
   not agree drops out of a run, and what rests on it with it.
 
+### 62. Eight more translations for a rule that drops out: more found, and more wrong
+
+- **The problem.** Entry 61: in the second run, the rule "nothing goes live
+  or down in a plan without an approval" got 8 translations that split 3,
+  3 and 2. A rule with no majority is left out, and the takedown without
+  an approval went with it. Counted over nine saved runs of the real
+  project, 287 rules were left out that way.
+- **What we did.** A second draw: such a rule is translated 8 times more,
+  and the 8 new translations are judged alone. If they agree, and the
+  rule can be obeyed as they read it, the rule is checked with them. A new
+  test set was written first, with the rule that decides: 30 changes, 22
+  of them contradicting a scenario that earlier runs had often left out.
+- **The result.** The rules left out for a split went from 84 to 61, and
+  the planted contradiction was found in 66 runs of 110 where 63. But the
+  rules that came back brought 10 new contradictions, and all 10 are
+  wrong. The lock's rule "when a gate is opened, the other gate is closed"
+  came back and met the rules for filling and draining the chamber (both
+  gates closed) and for letting a boat in (that gate open): in the tool's
+  logic a whole passage is one moment, so all of it happens at once. On
+  the real project the approval reason was found in 8 runs of 8, where 7.
+- **What it means.** Translations that split are often a sign that the
+  words leave room, as "the other gate" does. Leaving such a rule out
+  loses what rests on it, and taking it in on a second try lets it clash
+  with rules that it never meets in time. The step missed its rule (3
+  gains against 10 losses) and was taken out.
+- **Still open.** Two runs still give two reports.
+
 ---
 
 ## I. Not solved

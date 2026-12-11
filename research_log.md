@@ -9924,6 +9924,139 @@ change as it is written, alone on the two GPUs: 54 minutes.
 - Of the three wrong findings of the first run, the one against the code
   comes back (R481, in 3 of 24 documents); the two contradictions do not.
 
+## T88 — Rules that a run leaves out because their translations split: how many, and a second draw on saved data (2026-12-11)
+
+**Question.** In T87 two runs of the same command gave two reports: the
+rule R57, "nothing goes live or down in a plan without an approval", was
+kept in the first run (its eight translations made groups of 4, 2, 1 and
+1, and the vote on the names took it) and left out of the second (3, 3
+and 2), and with it went the takedown without an approval. How often
+does a rule drop out of a run that way, and would eight more translations
+bring it back?
+
+**What was done.** On development data only: the nine saved runs of the
+real project's four changes (T75 and the two runs of T87), and the kept
+translations of eval33 and eval38.
+
+1. Every rule of every document was counted by what became of it.
+2. For each rule that was left out because its translations split, 16
+   new translations were drawn from Qwen3.8 with the same prompt, as in a
+   run. The first 8 were judged alone, as a second draw would be; all 16
+   together, as a larger first draw would be (`.scratch/o2/trial_more.py`,
+   7 minutes on two GPUs).
+3. The register was read for the idea: a lower temperature (2.2) changed
+   nothing; most of three formal models (7.6) and the second read for
+   names not in the list (2.14) were dropped. Nobody had tried a second
+   draw.
+
+**The result.**
+
+- Of 5,365 rules in the documents of the nine runs, 366 were left out:
+  287 because their translations split (207 with groups that use other
+  names, 80 with the same names), 64 that demand nothing, 15 with no
+  usable translation. Of the 261 existing rules that every run of a
+  change reads, 14 to 32 were kept in one run and left out in another.
+- The small sets drop few: eval33 none of 800 rules, eval38 4.4% of the
+  rules of ContentOps, 6.6% of the lock's, 0.3% of the herbarium's.
+- The 8 new translations, judged alone, are accepted for 114 of the 287
+  rules (88 of them by the vote on names), ambiguous for 38, rejected for
+  135. All 16 together are accepted for 80 only: the first draw's split
+  is a fact about the words, and more of the same answers do not settle
+  it, while a fresh draw often agrees with itself.
+- R57 in the second run of T87: the new eight made groups of 6 and 2 that
+  differ only in their names, and the vote took the rule with 6 of 8.
+
+**What follows.** Step 72 (the second draw): a rule left out because its
+translations split is translated eight times more, the eight are judged
+alone, and the rule takes them only if they are accepted and can be
+obeyed, as a rule that is read again does. Measured on eval39, written
+before the build (E53).
+
+**Threats.** The trial did not check whether the accepted translations can
+be obeyed, so 114 is at most what the draw takes. A rule that a fresh draw
+accepts may still be read wrongly; only the checks of eval39 show whether
+the findings get better or worse.
+
+## E53 — Step 72 on `eval39/`: the second draw. The rule is not met, and the step is taken out (2026-12-11)
+
+**Question.** Does a second draw of eight translations, for a rule that a
+run leaves out because its first eight split (T88), bring such rules back
+without new false findings?
+
+**The set and the rule were written first** (commit 21e674d;
+experiments/sets/eval39/README.md). The three projects of `eval35/` to
+`eval38/` with 30 new changes, checked on their specs alone: 22 contradict,
+as written, one existing scenario each, chosen among those that earlier
+runs left out (12 of the 22 were left out at least once in the development
+data), and 8 contradict nothing. The rule: (1) the rules left out for a
+split are at least a quarter fewer; (2) the runs that gain the planted pair
+are more than the losses, which are the runs that lose it and every new
+contradiction that is not doubtful and not the planted pair, also one that
+a reader would call right. Before and after are compared on the same
+translations: the formal model records what the draw changed, and the
+model before it is rebuilt from that.
+
+**The step** (commit 6aed073, frozen before the set was read). A rule
+rejected because its translations split is translated eight times more;
+the eight are judged alone, as the first were. The rule takes them only if
+they agree and its translation can be obeyed, as a rule read again does;
+steps 5 and 6 are then made for it, and the other rules keep what they
+have.
+
+**What was run.** Every change 5 times with Qwen3.8 on two GPUs of fmi0,
+keeping the formal models: 150 runs in 2 hours 47 minutes, 8 at once
+(from 18:17 the server was shared with two other jobs). Then
+`python -m experiments.eval39` checked every kept model again, as it is
+and as it was before the draw, without the model.
+
+**The result** (`experiments/results/E53_eval39_qwen38_draw.md`).
+
+| | Before the draw | After |
+|---|---|---|
+| Rules left out because their translations split | 84 | 61 |
+| Runs of a `pair` change in which the planted pair is found | 63 of 110 | 66 of 110 |
+
+- The draw was asked about 84 rules in 73 runs and took 23. It added
+  3,743 seconds over the 150 runs, 51 seconds a run where it was asked.
+- Part 1 is met: 27% fewer.
+- Part 2 is not: 3 gains, and 10 losses. No run loses the planted pair,
+  and 10 contradictions are new and not doubtful, all of them wrong:
+  - In the lock (8, in 3 runs) the draw took R3, "WHEN a call of
+    `open_gate` succeeds THEN the other gate is closed". It meets the rules
+    that fill and drain the chamber (both gates closed) and the two that
+    let a boat in from below and from above (that gate open): the events
+    of one passage are put into one moment (experiments.md 9.23).
+  - In ContentOps (2, in 2 runs) the draw took R4, "GIVEN page p11, whose
+    approval is 45 days old WHEN bob asks to publish it THEN the page stays
+    a draft [...]". With it, the solver sets a successful publish of a page
+    45 days old against R1 (the window is 30 days) and R3 (a publish needs
+    an approval at most that old). No rule makes that publish happen.
+- The real project's takedown change, checked 8 times against `fs-0201*`
+  (the check that the README names for the case that the set cannot
+  decide; here the set decides): the approval reason, R57 with R478, in 8
+  runs where 7 without the draw. One run takes R474, the batch of up to 60
+  pages, and has two new contradictions: R474 with the budget of a request
+  (R475, R477), the authors' third reason, which is right; and R474 with
+  R55, "a run without a plan" against "the plan is written once", the
+  wrong one of T87.
+
+**What follows.** Step 72 is taken out (commit 825eec8):
+`speccheck/formalize.py` is as it was before 6aed073, and
+`experiments/eval39.py` keeps its own copy of `undo_second_draw`, so that it
+still counts the kept models (with the same counts). Written up as a failed
+attempt (experiments.md 2.15).
+
+**Why it fails.** A rule whose eight translations split is often one whose
+words leave room: "the other gate". A fresh draw that agrees with itself
+makes it a rule of the checks, and it then meets the rules that its
+rejection had kept it away from, in a logic that has one moment for a
+whole passage. T88 counted how many rules the draw takes, not what they do
+once they are in.
+
+**Threats.** Five runs of each change. The 3 gains are about what two runs
+of the same code differ by; the 10 losses are not, as they come from three
+rules taken in five runs.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

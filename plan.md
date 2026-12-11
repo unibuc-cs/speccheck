@@ -249,8 +249,16 @@ Each document has one job, and a fact is told in one of them:
       that the change does not give, also where the change names no tool
       ("(the hand-over)"), in 18 of 20 where 8. Changes that should have
       no finding have one in 3 of 55 runs where 1. On the real project the hand-over of the change that cannot be built is reported in 8 runs of 8, on the right fact, and the three changes that can be built have no finding in 32 runs. What is
-      left is experiments.md 9.35 to 9.38. A step after these needs a new
-      set, `eval39/`.
+      left is experiments.md 9.35 to 9.38.
+
+      **Then two more, in this order** (the user, 2026-12-11: "go with
+      option 2 and then 3"). Option 2, eight more translations for a rule
+      whose first eight split (step 72, set `eval39/`, E53): the rules left
+      out went from 84 to 61, but the rules that came back brought 10 new
+      contradictions, all wrong, against 3 planted ones gained. It missed
+      its rule and was taken out (experiments.md 2.15). Option 3, the four
+      faults 9.35 to 9.38, one repair each (steps 73 to 76, set `eval40/`,
+      E54).
 
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time
@@ -313,7 +321,7 @@ Every attempt gets a row there, also one that fails.
 How a step is made:
 
 1. A new test set is written and committed first (the next one is
-   `eval39/`), with the rule that decides whether the step stays. No
+   `eval41/`), with the rule that decides whether the step stays. No
    example of a test set goes into a prompt.
 2. The design is tried on saved runs, then frozen.
 3. The frozen design is run on the new set. A step that misses its rule is
