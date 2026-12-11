@@ -5,10 +5,11 @@
 
 The first command checks every change of experiments/sets/eval39 five times with the code of the
 draw, on the specs alone (the set has no catalog), and keeps the formal model of every run under DIR.
-This script takes each kept model as it is, after the draw, and as it was before it
-(formalize.undo_second_draw: the same translations, without what the draw took and added). It checks
-both again without the LLM (the tool's own command, with --formal and no --base-url) and counts, by
-the rule of the set's README:
+The draw (step 72) missed the rule of the set and was taken out of speccheck/formalize.py (E53); its
+code is in commit 6aed073, and the first command needs that commit. This script takes each kept model
+as it is, after the draw, and as it was before it (undo_second_draw below: the same translations,
+without what the draw took and added). It checks both again without the LLM (the tool's own command,
+with --formal and no --base-url) and counts, by the rule of the set's README:
 
     left out  the rules of all documents that are rejected because their translations split
     gains     runs in which the planted pair is found after the draw and not before
@@ -21,6 +22,7 @@ It writes what it counted for every run to experiments/results/<name>_draw.json,
 """
 
 import argparse
+import copy
 import json
 import shutil
 import subprocess
@@ -31,9 +33,40 @@ from pathlib import Path
 
 from experiments.eval35 import EXAMPLES, SETS, labels
 from speccheck.checks import is_doubtful
-from speccheck.formalize import undo_second_draw
 
 SET = SETS / "eval39"
+
+
+def undo_second_draw(formal: dict) -> dict:
+    """A kept formal model as it was before the second draw, as a new dict.
+
+    The draw wrote into the model which rules took a new translation, as they were ("taken"), and of
+    the rest of the model what it was before ("before"): the length of every list, the old value of
+    every other entry that changed, and the old check of every fact that it asked about again.
+    """
+    record = formal.get("second_draw", {})
+    model = copy.deepcopy({key: value for key, value in formal.items() if key != "second_draw"})
+    if not record.get("taken"):
+        return model
+    before = record["before"]
+    for key in [key for key, value in model.items() if isinstance(value, list)]:
+        if key in before["lengths"]:
+            model[key] = model[key][:before["lengths"][key]]
+        else:
+            del model[key]
+    for key, value in before["values"].items():
+        if value is None:
+            model.pop(key, None)
+        else:
+            model[key] = value
+    model["rules"] = [copy.deepcopy(record["taken"].get(rule["id"], rule)) for rule in model["rules"]]
+    for fact in model["background"]:
+        if fact["id"] in before["checks"]:
+            if before["checks"][fact["id"]] is None:
+                fact.pop("check", None)
+            else:
+                fact["check"] = before["checks"][fact["id"]]
+    return model
 
 
 def left_out(model: dict) -> list[str]:
