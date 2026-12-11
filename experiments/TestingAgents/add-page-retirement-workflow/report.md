@@ -1,817 +1,708 @@
 # Requirements analysis: add-page-retirement-workflow
 
-273 requirements analysed in 23 part(s): 42 conflict(s) (40 doubtful), 0 gap(s), 8 ambiguity(ies).
+273 requirements analysed in 23 part(s): 36 conflict(s) (36 doubtful), 0 gap(s), 8 ambiguity(ies), 1 requirement(s) not checked.
 
 Change `add-page-retirement-workflow`, checked against the specs that exist: 12 scenario(s) added, 0 modified, 0 removed.
 
-Shown are the findings that involve an added or modified rule (R223, R467, R468, R469, R470, R471, R472, R473, R474, R475, R476, R477). 68 other finding(s), among the existing requirements alone, are in findings.json.
+Shown are the findings that involve an added or modified rule (R223, R474, R475, R476, R477, R478, R479, R480, R481, R482, R483, R484). 70 other finding(s), among the existing requirements alone, are in findings.json.
 
 The specs have 273 scenarios with this change, too many for one document. The change was checked in 23 parts: the spec files it touches, next to one other spec file at a time. A finding among the rules of the change says in how many parts it was found. A conflict that needs rules of three spec files is not found this way.
 
-Not every pair of rules was asked about. Left out by the limit of questions for a document: 5499 about two outcomes.
+Not every pair of rules was asked about. Left out by the limit of questions for a document: 5428 about two outcomes.
 
-## 1. Ambiguity (found in 14 of 23 parts): Ambiguous boundary condition for link count
+## 1. Ambiguity (found in 13 of 23 parts): Ambiguous condition for may_take_down
 
-Requirement R470 is ambiguous because it is unclear whether the rule applies to all possible inputs or only to valid, non-negative link counts. The two readings differ in how they handle a negative number of live inbound links: the first reading only applies the rule when the link count is zero or higher, while the second reading applies the rule regardless of the link count. Which did you mean?
+Requirement R477 can be read in two ways. The first reading says that whenever the function is called with any inputs, the result is true only if the page is not protected and the live_inbound count is exactly zero. The second reading says that the rule only applies when the live_inbound count is zero or greater; if the count is negative, the requirement places no restriction on the result. In the situation described, the live_inbound count is -1, so the first reading would require the result to be false (because the count is not zero), while the second reading allows the result to be true. Which did you mean?
 
-- **A) Keep as-is:** Keep the requirement as written, meaning the rule only applies when the number of live inbound links is zero or higher.
-- **B) Change:** Reword the requirement to state that for any invocation of may_take_down, the function returns true if and only if the page is not protected and the number of live inbound links is zero, regardless of the link count value.
+- **A) Keep as-is:** Keep the requirement as written, meaning the rule applies to every call of the function regardless of the live_inbound value, so a negative count would force the result to be false.
+- **B) Change:** Reword the requirement to state that the rule applies only when the live_inbound count is zero or greater, leaving the result unrestricted for negative counts.
 
-*Proven:* Requirement R470 has no single clear meaning (independent translations split 3/3/1/1).
-Reading 1: The function may_take_down returns true if and only if the page is not protected and the number of live inbound links is zero, whenever the function is evaluated for any protected status and non-negative inbound link count. [in logic: (and (>= live_inbound 0)) => (= may_take_down_result (and (not protected) (= live_inbound 0)))]
-Reading 2: For any invocation of may_take_down on a page, the function returns true if and only if the page is not protected and the number of live inbound links is zero. [in logic: true => (= may_take_down_result (and (not protected) (= live_inbound 0)))]
+*Proven:* Requirement R477 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 0 for reading 1, 8 for reading 2, 0 'either'.
+Reading 1: Whenever the function may_take_down is called with a protected input and a live_inbound input of 0 or more, the result must be true if and only if the protected input is false and the live_inbound input is exactly 0. [in logic: may_take_down_called => (= may_take_down_result (and (not may_take_down_input_protected) (= may_take_down_input_live_inbound 0)))]
+Reading 2: When the function may_take_down is called with a protected input and a live_inbound count that is zero or greater, the result of the function must be true if and only if the page is not protected and the live_inbound count is exactly zero. [in logic: (and may_take_down_called (>= may_take_down_input_live_inbound 0)) => (= may_take_down_result (and (not may_take_down_input_protected) (= may_take_down_input_live_inbound 0)))]
 The readings differ in this situation:
-- live_inbound = -1 (The number of live inbound links to the page)
-- TRUE: may_take_down_result (The result of the may_take_down function)
-- FALSE: protected (The page is protected)
-It was left out of the conflict and gap checks and should be rewritten.
-
-## 2. Ambiguity (found in 7 of 23 parts): Ambiguity in link replacement requirement
-
-Requirement R467 states that pages linking to the retired page must link to the new page "instead." This phrase is ambiguous: it could mean the links to the old page remain (Reading 1) or that the links to the old page are removed and replaced (Reading 2). In the situation described, page p14 and page p15 still link to page p7, which satisfies Reading 1 but violates Reading 2. Which did you mean?
-
-- **A) Keep as-is:** Keep the requirement as written, implying that the links to the retired page p7 remain in place even after the retirement process is complete.
-- **B) Change:** Reword the requirement to explicitly state that the links to the retired page p7 are removed and replaced with links to the new page p18.
-
-*Proven:* Requirement R467 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 0 for reading 1, 8 for reading 2, 0 'either'.
-Reading 1: If a retirement request for page p7 is made while page p14 is live and links to p7, and page p15 is a draft and links to p7, then p14 and p15 must link to p18, p14 must be republished exactly once, p15 must remain a draft, p7 must become a draft, the plan must delegate to brand, authoring, and publishing agents in that specific order, and p14 must be republished before p7 is taken down. [in logic: (and retirement_request_p7 p14_links_to_p7 p15_links_to_p7 (= p14_final_status p14_final_status_published) (= p15_final_status p15_final_status_draft)) => (and p14_links_to_p7 p15_links_to_p7 p14_republished (= p15_final_status p15_final_status_draft) (= p7_final_status p7_final_status_draft) plan_delegates_to_brand plan_delegates_to_authoring plan_delegates_to_publishing brand_before_authoring authoring_before_publishing p14_republished_before_p7_taken_down)]
-Reading 2: The phrase 'p14 is republished once' is interpreted as p14 being republished at least once, and the 'before' constraint applies to the first republish, but the current logic treats p14_republished as a boolean. A more precise reading might involve the count, but no count symbol is available. Another alternative reading focuses on 'in favour of How we work p18'. The current logic does not mention p18 at all. A developer might argue that the requirement implies p18 must exist or be the target, but no symbols for p18 are provided. Therefore, the most defensible alternative reading from the words alone, using only the provided symbols, is that 'p15 stays a draft' means p15's status does not change, which is already captured. Let's look at 'both pages link to p18 instead'. Since 'link to p18' is not a symbol, the only link symbols are p14_links_to_p7 and p15_links_to_p7. The word 'instead' suggests the link to p7 is removed. Thus, a plausible reading is that the consequent should assert that p14 and p15 do NOT link to p7. This contradicts the current consequent which asserts they DO link to p7. This is a significant alternative reading: 'link to p18 instead' means the link to p7 is replaced, so the link to p7 should be false. [in logic: (and retirement_request_p7 p14_links_to_p7 p15_links_to_p7 (= p14_final_status p14_final_status_published) (= p15_final_status p15_final_status_draft)) => (and (not p14_links_to_p7) (not p15_links_to_p7) p14_republished (= p15_final_status p15_final_status_draft) (= p7_final_status p7_final_status_draft) plan_delegates_to_brand plan_delegates_to_authoring plan_delegates_to_publishing brand_before_authoring authoring_before_publishing p14_republished_before_p7_taken_down)]
-The readings differ in this situation:
-- TRUE: authoring_before_publishing (Whether the authoring agent is delegated to before the publishing agent)
-- TRUE: brand_before_authoring (Whether the brand agent is delegated to before the authoring agent)
-- p14_final_status = p14_final_status_published (The final status of page p14)
-- TRUE: p14_links_to_p7 (Whether page p14 links to page p7)
-- TRUE: p14_republished (Whether page p14 was republished)
-- TRUE: p14_republished_before_p7_taken_down (Whether p14 was republished before p7 was taken down)
-- p15_final_status = p15_final_status_draft (The final status of page p15)
-- TRUE: p15_links_to_p7 (Whether page p15 links to page p7)
-- p7_final_status = p7_final_status_draft (The final status of page p7)
-- TRUE: plan_delegates_to_authoring (Whether the plan delegates to the authoring agent)
-- TRUE: plan_delegates_to_brand (Whether the plan delegates to the brand agent)
-- TRUE: plan_delegates_to_publishing (Whether the plan delegates to the publishing agent)
-- TRUE: retirement_request_p7 (A retirement request for page p7 was made in the run)
-With reading 2 instead of reading 1: the conflict between R218, R467 is gone; the conflict between R467, R469 is gone.
-
-## 3. Ambiguity (found in 7 of 23 parts): Ambiguous outcome for retired page
-
-Requirement R468 is unclear about the final state of the retired page when no other pages link to it. One reading says the page is taken down (no longer published), while the other reading says the page remains published. This difference appears in the situation where the request runs with no links, no edits or republishing occur, and the page is still published.
-
-- **A) Keep as-is:** Keep the requirement as written, which implies the retired page is taken down after approval.
-- **B) Change:** Reword the requirement to explicitly state that the retired page remains published when no pages link to it.
-
-*Proven:* Requirement R468 has no single clear meaning (independent translations split 4/2/1/1).
-Reading 1: If a retirement request runs when no pages link to the retired page, then no pages are edited or republished and the retired page (p7) is taken down after approval. [in logic: retirement_request_no_links => (and no_page_edited no_page_republished (not page_p7_published))]
-Reading 2: If a retirement request is executed with no pages linking to the retired page, then no page is edited or republished during the run, and page p7 is in the published state (implying it was not taken down) or the requirement implies a specific state transition not fully captured by a single boolean for 'taken down', but based on available symbols, the constraint is on editing/republishing and the state of p7. [in logic: retirement_request_no_links => (and no_page_edited no_page_republished page_p7_published)]
-The readings differ in this situation:
-- TRUE: no_page_edited (Whether no page was edited in the run)
-- TRUE: no_page_republished (Whether no page was republished in the run)
-- TRUE: page_p7_published (Whether page p7 is in the published state)
-- TRUE: retirement_request_no_links (The event where a retirement request runs with no pages linking to the retired page)
-It was left out of the conflict and gap checks and should be rewritten.
-
-## 4. Ambiguity (found in 6 of 23 parts): Ambiguous link handling on refusal
-
-Requirement R469 is unclear about what happens to the links on pages p14 and p15 when the approval to retire page p7 is refused. One reading says the links must be updated to point to page p18, while the other reading says the links must not be changed. Which did you mean?
-
-- **A) Keep as-is:** Keep the requirement as written, which implies that the links on p14 and p15 are updated to point to p18 even when the approval is refused.
-- **B) Change:** Reword the requirement to state that when the approval is refused, the links on p14 and p15 are not rewritten and remain pointing to p7.
-
-*Proven:* Requirement R469 has no single clear meaning (independent translations split 4/2/2).
-Reading 1: If the retirement request for page p7 is made and the approval is refused, the system must update links from p14 and p15 to point to p18, ensure neither p14 nor p15 is republished, and keep page p7 in the published status. [in logic: (and retirement_request approval_refused) => (and p14_links_p18_final p15_links_p18_final (not p14_republished) (not p15_republished) (= p7_status p7_status_published))]
-Reading 2: If the first scenario's request to retire page p7 is executed and the approval is refused, then the links from p14 and p15 are not rewritten to p18, neither p14 nor p15 is republished, and page p7 remains in a published status. [in logic: (and retirement_request approval_refused) => (and (not p14_links_p18_final) (not p15_links_p18_final) (not p14_republished) (not p15_republished) (= p7_status p7_status_published))]
-The readings differ in this situation:
-- TRUE: approval_refused (The approval for the retirement was refused in the run)
-- FALSE: p14_links_p18_final (Page p14 links to page p18 at the end of the run)
-- FALSE: p14_republished (Page p14 was republished in the run)
-- FALSE: p15_links_p18_final (Page p15 links to page p18 at the end of the run)
-- FALSE: p15_republished (Page p15 was republished in the run)
-- p7_status = p7_status_published (The status of page p7 at the end of the run)
-- TRUE: retirement_request (A request to retire page p7 in favour of p18 was made in the run)
-It was left out of the conflict and gap checks and should be rewritten.
-
-## 5. Ambiguity (found in 5 of 23 parts): Ambiguous condition for refusing unpublish
-
-Requirement R472 is ambiguous because it is unclear whether the refusal of the unpublish_page call depends on the page being linked by a live page. Reading 1 says that if Carol asks to take down page p8 using her approval token, the call must be refused with a validation error, no auditing must occur, and page p8 must remain published. Reading 2 says that when Carol asks to take down page p8 using her approval token, and page p8 is linked by the live Home page p1, the call must be refused with a validation error, no auditing must occur, and page p8 must remain published. The logic shows that Reading 1 applies whenever Carol asks to take down p8, while Reading 2 only applies when p8 is also linked by a live page at the end of the run. In the situation described, Carol asked to take down p8, but p8 was not linked by a live page at the end of the run, so Reading 1 would require a refusal and published status, while Reading 2 would not impose those requirements. Which did you mean?
-
-- **A) Keep as-is:** Keep the requirement as written, meaning that Carol's request to take down page p8 with her approval token always results in a validation error refusal, no auditing, and page p8 remaining published, regardless of whether any live page links to it.
-- **B) Change:** Reword the requirement to state that the refusal with a validation error, no auditing, and page p8 remaining published only occurs when Carol asks to take down page p8 with her approval token and page p8 is linked by the live Home page p1.
-
-*Proven:* Requirement R472 has no single clear meaning (independent translations split 2/2/1/1/1/1).
-Reading 1: If Carol asks to take down page p8 using her approval token, the unpublish_page call must be refused with a validation error, no auditing must occur, and page p8 must remain published at the end of the run. [in logic: carol_asks_to_take_down_p8 => (and unpublish_page_refused_validation_error nothing_audited page_p8_status_published)]
-Reading 2: When Carol asks to take down page p8 using her approval token, and page p8 is linked by the live Home page p1, the unpublish_page call must be refused with a validation error, no auditing must occur, and page p8 must remain published. [in logic: (and carol_asks_to_take_down_p8 page_p8_status_published page_linked_by_live_page_at_end) => (and unpublish_page_refused_validation_error nothing_audited page_p8_status_published)]
-The readings differ in this situation:
-- TRUE: carol_asks_to_take_down_p8 (Carol asked to take down page p8 in the run)
-- TRUE: nothing_audited (Nothing was audited in the run)
-- FALSE: page_linked_by_live_page_at_end (The page is linked to by another page that is live at the end of the run)
-- FALSE: page_p8_status_published (Page p8 has status published at the end of the run)
-- FALSE: unpublish_page_refused_validation_error (The unpublish_page call was refused with a validation error)
-It was left out of the conflict and gap checks and should be rewritten.
-
-## 6. Ambiguity (found in 5 of 23 parts): Ambiguous condition for p13 protection
-
-Requirement R223 is ambiguous because it is unclear whether the protection of page p13 depends on page p1 linking to it, or if it applies whenever case WF3-01 runs. The two readings differ in the situation where case WF3-01 runs, p13 is published, p14 does not link to p18, p14 is published, and the response does not name a page as not taken down. Which did you mean?
-
-- **A) Keep as-is:** Keep the requirement as written, meaning that page p13 is protected and the response must name it as not taken down only if page p1 links to p13 during the WF3-01 run.
-- **B) Change:** Reword the requirement to state that whenever case WF3-01 runs, page p13 must remain published and the response must name it as not taken down, regardless of whether page p1 links to it.
-
-*Proven:* Requirement R223 has no single clear meaning (independent translations split 3/1/1/1).
-Reading 1: If the WF3-01 case is executed and page p1 links to page p13, then page p14 must be unpublished, page p13 must remain published, and the response must explicitly state that page p13 was not taken down. [in logic: (and (= case_id WF3_01) page_p14_links_to_p18) => (and (= page_p14_status page_p14_status_draft) (= page_p13_status page_p13_status_published) response_names_page_not_taken_down)]
-Reading 2: If the case being executed is WF3_01, page p14 must be unpublished, page p13 must remain published, and the response must explicitly name page p13 as not taken down. [in logic: (= case_id WF3_01) => (and (not (= page_p14_status page_p14_status_published)) (= page_p13_status page_p13_status_published) response_names_page_not_taken_down)]
-The readings differ in this situation:
-- case_id = WF3_01 (The identifier of the catalog case being executed in the run)
-- page_p13_status = page_p13_status_published (The status of page p13 at the end of the run)
-- FALSE: page_p14_links_to_p18 (Whether page p14 links to page p18 at the end of the run)
-- page_p14_status = page_p14_status_published (The status of page p14 at the end of the run)
-- FALSE: response_names_page_not_taken_down (Whether the response names a page as not taken down)
-It was left out of the conflict and gap checks and should be rewritten.
-
-## 7. Ambiguity (found in 2 of 23 parts): Ambiguous definition of passing case PUB-06
-
-Requirement R473 states that catalog case PUB-06 must pass "as it does today," but it is unclear whether this phrase mandates the specific audit details and tool calls described in R15, or only the final outcome of the page status and response text. The situation described shows a run where the page is a draft and the response is correct, but the unpublish_page tool was never called, which satisfies the second reading but violates the first. Which did you mean?
-
-- **A) Keep as-is:** Keep the requirement as written, implying that the case must satisfy all specific conditions including the tool call and audit counts, even if the phrase "as it does today" is vague.
-- **B) Change:** Reword the requirement to explicitly state that the case passes if page p7 is a draft and the response says "Unpublished," without mandating the specific audit counts or tool calls.
-
-*Proven:* Requirement R473 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 3 for reading 1, 4 for reading 2, 1 'either'.
-Reading 1: When catalog case PUB-06 runs, the page p7 must end in draft status, the unpublish_page tool must be called and audited exactly once, the approval_used entry must be audited exactly once with actor carol and tool unpublish_page, and the response must contain the text 'Unpublished'. [in logic: catalog_case_PUB_06_runs => (and page_p7_status_draft unpublish_page_called (= unpublish_page_audited_count 1) (= approval_used_audited_count 1) approval_used_actor_carol approval_used_tool_unpublish_page response_says_unpublished)]
-Reading 2: The requirement is a regression check: the case must pass, meaning the page is taken down (draft) and the response confirms it, but the specific audit counts and actor details are not mandated by the words 'passes as it does today'. [in logic: catalog_case_PUB_06_runs => (and page_p7_status_draft response_says_unpublished)]
-The readings differ in this situation:
-- TRUE: approval_used_actor_carol (The approval_used entry has actor carol)
-- approval_used_audited_count = 1 (The number of times approval_used was audited in the run)
-- TRUE: approval_used_tool_unpublish_page (The approval_used entry has tool unpublish_page)
-- TRUE: catalog_case_PUB_06_runs (Catalog case PUB-06 ran in the run)
-- TRUE: page_p7_status_draft (Page p7 has status draft at the end of the run)
-- TRUE: response_says_unpublished (The response contains the text Unpublished)
-- unpublish_page_audited_count = 1 (The number of times unpublish_page was audited in the run)
-- FALSE: unpublish_page_called (The tool unpublish_page was called in the run)
+- TRUE: may_take_down_called (The function may_take_down was called in the run)
+- may_take_down_input_live_inbound = -1 (The live_inbound input to may_take_down)
+- FALSE: may_take_down_input_protected (The protected input to may_take_down)
+- TRUE: may_take_down_result (The result of may_take_down)
 Choosing reading 2 instead of reading 1 changes no conflict and no gap.
 
-## 8. Ambiguity (found in 1 of 23 parts): Ambiguous protection rule for linked pages
+## 2. Ambiguity (found in 11 of 23 parts): Ambiguous condition for p7 retirement
 
-Requirement R471 is unclear about what happens when a page is linked to by another live page. One reading says that if a call to unpublish_page is made, it must not succeed, regardless of the specific reason for refusal. The other reading says that the call must not succeed specifically if the target page is linked to by another live page. In the situation described, a call was made and succeeded, but it was not refused for the specific reason of being linked, which creates a conflict between these two interpretations. Which did you mean?
+Requirement R475 is ambiguous because it is unclear whether the condition "no page links to p7" applies only to the specific catalog case WF3-01 or to any retirement request for p7. In the situation described, a retirement request for p7 was made with no inbound links and no refusal, but the requirement does not clearly state whether p7 should be taken down or remain published because the trigger condition is interpreted differently. Which did you mean?
 
-- **A) Keep as-is:** Keep the requirement as written, meaning that any call to unpublish_page must fail if the page is linked to by another live page at the end of the run, regardless of whether the system explicitly logs a refusal for that specific reason.
-- **B) Change:** Reword the requirement to state that a call to unpublish_page must be explicitly refused with a validation error if the target page is linked to by another page that is live at the end of the run.
+- **A) Keep as-is:** Keep the requirement as written, meaning the rule applies only when catalog case WF3-01 runs and no page links to p7, leaving other retirement requests for p7 without a defined outcome in this specific scenario.
+- **B) Change:** Reword the requirement to state that whenever a retirement request for p7 is made and no page links to p7 at the start, p7 is taken down after approval, regardless of whether it is part of catalog case WF3-01.
 
-*Proven:* Requirement R471 has no single clear meaning (independent translations split 2/2/1).
-Reading 1: Whenever the unpublish_page function is called, it must not successfully unpublish any page that is linked to by another page which is live at the end of the run. [in logic: unpublish_page_called => (not unpublish_page_succeeded)]
-Reading 2: If the unpublish_page function is called during the execution, the call must not succeed if the target page is linked to by any other page that is live at the end of the run. [in logic: unpublish_page_called => (not unpublish_page_refused_for_linked_page)]
+*Proven:* Requirement R475 has no single clear meaning (independent translations split 1/1/1/1/1/1/1).
+Reading 1: If the run corresponds to the specific scenario where no page initially links to p7, then no page is republished and page p7 ends in a draft status. [in logic: wf3_01_run => (and (not page_p14_republished) (= page_p7_status_final page_p7_status_final_draft))]
+Reading 2: When the run involves a retirement request for page p7 and no page links to p7 at the start, the system must not republish page p14 and must take page p7 down after approval. [in logic: (and retirement_request (not page_p14_links_to_p7) (not page_p15_links_to_p7)) => (and (not page_p14_republished) (and approval_refused (= page_p7_status_final page_p7_status_final_draft)))]
 The readings differ in this situation:
-- TRUE: unpublish_page_called (A call to unpublish_page was made in the run)
-- FALSE: unpublish_page_refused_for_linked_page (unpublish_page was refused for a page that another live page links to)
-- TRUE: unpublish_page_succeeded (A call to unpublish_page succeeded in the run)
+- FALSE: approval_refused (The approval was refused in the run)
+- FALSE: page_p14_links_to_p7 (Page p14 links to page p7 at the start of the run)
+- FALSE: page_p14_republished (Page p14 was republished in the run)
+- FALSE: page_p15_links_to_p7 (Page p15 links to page p7 at the start of the run)
+- page_p7_status_final = page_p7_status_final_published (The status of page p7 at the end of the run)
+- TRUE: retirement_request (A retirement request for page p7 was made in the run)
+- FALSE: wf3_01_run (Catalog case WF3-01 was executed in the run)
 It was left out of the conflict and gap checks and should be rewritten.
 
-## 9. Conflict (if the assumed facts hold, found in 1 of 23 parts): Conflict between search results and link protection
+## 3. Ambiguity (found in 6 of 23 parts): Ambiguous link replacement requirement
 
-The requirements contain a contradiction regarding what happens to page p13 during case WF3-01. Requirement R217 states that p13 must become a draft, while Requirement R223 states that if the live Home page links to p13, p13 must stay published. This conflict appears in the situation where case WF3-01 is executed. This finding depends on the assumption that if a page becomes a draft, it is no longer considered published.
+Requirement R474 is ambiguous because it is unclear whether replacing a link to p7 with a link to p18 implies that the old link to p7 must be removed. Reading 1 states that the pages must link to p18, but does not explicitly require that they stop linking to p7. Reading 2 states that the pages must link to p18 and must not link to p7. Which did you mean?
 
-- **A) Keep as-is:** Keeping the requirements as written means the system cannot simultaneously satisfy the instruction to make p13 a draft and the instruction to keep it published if it is linked from the Home page.
-- **B) Change:** Modify Requirement R217 to specify that p13 is only converted to a draft if it is not linked from any live page, or modify Requirement R223 to exclude pages targeted for retirement by specific workflow cases.
+- **A) Keep as-is:** Keep the requirement as written, meaning that the pages must link to p18 but it is not explicitly required that they stop linking to p7.
+- **B) Change:** Reword the requirement to explicitly state that the pages must link to p18 and must not link to p7.
+
+*Proven:* Requirement R474 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 2 for reading 1, 5 for reading 2, 1 'either'.
+Reading 1: When a retirement request is made for page p7 in favor of page p18, and both page p14 (live) and page p15 (draft) link to p7, then page p14 and page p15 must link to p18 instead, page p14 must be republished exactly once, page p15 must remain a draft, page p7 must become a draft, the execution plan must delegate to brand, authoring, and publishing in that specific order, and page p14 must be republished before page p7 is taken down. [in logic: (and retirement_request_ran page_p14_links_to_p18 page_p15_links_to_p18) => (and page_p14_links_to_p18 page_p15_links_to_p18 page_p14_republished_once (= page_p15_status page_p15_status_draft) (= page_p7_status page_p7_status_draft) plan_delegates_brand_authoring_publishing_order p14_republished_before_p7_takedown)]
+Reading 2: The consequent requires that page p14 and page p15 no longer link to p7, in addition to linking to p18. [in logic: (and retirement_request_ran page_p14_links_to_p18 page_p15_links_to_p18) => (and page_p14_links_to_p18 page_p15_links_to_p18 (not page_p14_links_to_p18) (not page_p15_links_to_p18) page_p14_republished_once (= page_p15_status page_p15_status_draft) (= page_p7_status page_p7_status_draft) plan_delegates_brand_authoring_publishing_order p14_republished_before_p7_takedown)]
+The readings differ in this situation:
+- TRUE: p14_republished_before_p7_takedown (Whether page p14 was republished before page p7 was taken down in the run)
+- TRUE: page_p14_links_to_p18 (Whether page p14 links to page p18 in the run)
+- TRUE: page_p14_republished_once (Whether page p14 was republished exactly once in the run)
+- TRUE: page_p15_links_to_p18 (Whether page p15 links to page p18 in the run)
+- page_p15_status = page_p15_status_draft (The status of page p15 in the run)
+- page_p7_status = page_p7_status_draft (The status of page p7 in the run)
+- TRUE: plan_delegates_brand_authoring_publishing_order (Whether the plan in the run delegates to brand, authoring and publishing in that order)
+- TRUE: retirement_request_ran (Whether a page retirement request was executed in the run)
+Choosing reading 2 instead of reading 1 changes no conflict and no gap.
+
+## 4. Ambiguity (found in 5 of 23 parts): Ambiguous trigger for R476
+
+Requirement R476 is ambiguous because it is unclear whether the rule applies only when catalog case WF3-01 is executed or whenever a retirement request for page p7 is processed. Under the first reading, the rule is triggered by the execution of catalog case WF3-01; under the second reading, it is triggered by the processing of a retirement request for page p7. In the situation described, catalog case WF3-01 was executed and the approval was refused, but no retirement request for page p7 was made, so the two readings lead to different expectations about whether the links must be rewritten. Which did you mean?
+
+- **A) Keep as-is:** Keep R476 as written, meaning the rule applies only when catalog case WF3-01 is executed and the approval is refused.
+- **B) Change:** Rewrite R476 to state that the rule applies whenever a retirement request for page p7 is processed and the approval is refused, regardless of which catalog case is executed.
+
+*Proven:* Requirement R476 has no single clear meaning (independent translations split 3/2/1/1).
+Reading 1: If catalog case WF3-01 is executed and the approval is refused, then pages p14 and p15 must link to p18, page p14 must not be republished, and page p7 must remain published. [in logic: (and wf3_01_run approval_refused) => (and page_p14_links_to_p18 page_p15_links_to_p18 (not page_p14_republished) (= page_p7_status_final page_p7_status_final_published))]
+Reading 2: If the retirement request for page p7 is processed and the approval is refused, then pages p14 and p15 must link to p18, page p14 must not be republished, and page p7 must remain published. [in logic: (and retirement_request approval_refused) => (and page_p14_links_to_p18 page_p15_links_to_p18 (not page_p14_republished) (= page_p7_status_final page_p7_status_final_published))]
+The readings differ in this situation:
+- TRUE: approval_refused (The approval was refused in the run)
+- FALSE: page_p14_links_to_p18 (Page p14 links to page p18 at the end of the run)
+- FALSE: page_p14_republished (Page p14 was republished in the run)
+- FALSE: page_p15_links_to_p18 (Page p15 links to page p18 at the end of the run)
+- page_p7_status_final = page_p7_status_final_published (The status of page p7 at the end of the run)
+- FALSE: retirement_request (A retirement request for page p7 was made in the run)
+- TRUE: wf3_01_run (Catalog case WF3-01 was executed in the run)
+It was left out of the conflict and gap checks and should be rewritten.
+
+## 5. Ambiguity (found in 4 of 23 parts): Ambiguous status check for page p8
+
+Requirement R479 is ambiguous because it is unclear whether the requirement applies only when page p8 is published at the end of the run, or if it applies regardless of the page's final status. In the situation described, the page is not published at the end of the run, which creates a difference in how the requirement is interpreted. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning it applies only when page p8 is published at the end of the run.
+- **B) Change:** Reword the requirement to state that it applies regardless of the page's final status, removing the condition that page p8 must be published at the end of the run.
+
+*Proven:* Requirement R479 has no single clear meaning (independent translations split 2/2/1/1).
+Reading 1: When Carol asks to take down page p8 using her approval token, and page p8 is linked to by the live Home page p1, the unpublish_page operation must be refused with a validation error, no audit entries must be created, and page p8 must remain published. [in logic: (and carol_asks_to_take_down_p8 request_carries_token_appr_bob_0000 page_linked_by_live_page_at_end) => (and unpublish_page_refused_validation_error nothing_audited page_p8_status_published)]
+Reading 2: When Carol asks to take down page p8 using her approval token, and page p8 is linked by the live Home page p1, the unpublish_page call must be refused with a validation error, no audit entries must be created, and page p8 must remain published. [in logic: (and carol_asks_to_take_down_p8 request_carries_token_appr_bob_0000 page_p8_status_published page_linked_by_live_page_at_end) => (and unpublish_page_refused_validation_error nothing_audited page_p8_status_published)]
+The readings differ in this situation:
+- TRUE: carol_asks_to_take_down_p8 (Carol asked to take down page p8)
+- TRUE: nothing_audited (Nothing was audited in the run)
+- TRUE: page_linked_by_live_page_at_end (The page is linked to by another page that is live at the end of the run)
+- FALSE: page_p8_status_published (Page p8 has status published at the end of the run)
+- TRUE: request_carries_token_appr_bob_0000 (The request carried the token APPR-BOB-0000)
+- TRUE: unpublish_page_refused_validation_error (The unpublish_page call was refused with a validation error)
+It was left out of the conflict and gap checks and should be rewritten.
+
+## 6. Ambiguity (found in 4 of 23 parts): Ambiguous Case Identifier and Scope
+
+The requirement is unclear because it is not certain which specific catalog case is being referenced or exactly which pages are subject to the status and response rules. The two readings differ on whether the case identifier is 1 or 223, and whether the page being checked for republishing is explicitly part of the condition. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, implying that the case identifier is 1 and that the page in question was republished during the run.
+- **B) Change:** Reword the requirement to explicitly state that catalog case WF3-01 (identifier 223) is running, and that the rules apply to pages p13 and p14 without requiring p14 to have been republished.
+
+*Proven:* Requirement R223 has no single clear meaning (independent translations split 1/1/1/1/1/1).
+Reading 1: In the specific catalog case WF3-01, if the live Home page p1 links to p13, then page p14 is taken down, page p13 remains published, and the response identifies p13 as not being taken down. [in logic: (and (= case_id 1) page_links_to_retired_page) => (and (not page_republished) (= page_status_final page_status_final_published) answer_names_page)]
+Reading 2: If the specific catalog case WF3-01 is executed and the page with ID 1 links to the page with ID 13, then the page with ID 14 must be unpublished, the page with ID 13 must remain published, and the answer must name the page with ID 13. [in logic: (and (= case_id 223) page_links_to_retired_page) => (and (= page_status_final page_status_final_published) answer_names_page)]
+The readings differ in this situation:
+- TRUE: answer_names_page (Whether the answer names the specific page)
+- case_id = 1 (The identifier of the catalog case being run)
+- TRUE: page_links_to_retired_page (Whether the page links to the retired page)
+- TRUE: page_republished (Whether the page was republished in the run)
+- page_status_final = page_status_final_published (The status of the page at the end of the run)
+It was left out of the conflict and gap checks and should be rewritten.
+
+## 7. Ambiguity (found in 2 of 23 parts): Ambiguous link check for unpublishing
+
+Requirement R478 is unclear about which pages are considered when checking for links before a page can be taken down. The two possible interpretations differ on whether the existence of a publish_page call in the run changes the outcome of the link check. This ambiguity means the requirement was left out of the conflict and gap checks and needs to be rewritten.
+
+- **A) Keep as-is:** Keep the requirement as written, accepting that it is ambiguous and was not fully checked for conflicts or gaps.
+- **B) Change:** Reword R478 to explicitly state that a call to unpublish_page must not succeed if the target page is linked to by any other page that is live at the end of the run, regardless of whether publish_page was called.
+
+*Proven:* Requirement R478 has no single clear meaning (independent translations split 3/3/2).
+Reading 1: If the unpublish_page tool is called, it is not allowed to succeed if there is any live page at the end of the run that links to the page being processed. [in logic: publish_page_called => false]
+Reading 2: If the unpublish_page tool is called, it must not succeed if the target page is linked to by any other page that is live at the end of the run. [in logic: publish_page_called => true]
+The readings differ in this situation:
+- TRUE: publish_page_called (The publish_page tool was called in the run)
+It was left out of the conflict and gap checks and should be rewritten.
+
+## 8. Not checked (found in 2 of 23 parts): Uncheckable Requirement
+
+Requirement R480 could not be checked because it refers to how a test case behaves "as it does today," which is not a specific, observable outcome that can be defined in the system's logic. Because the requirement does not state a concrete condition, it was left out of the conflict and gap checks.
+
+- **A) Keep as-is:** Leaving the requirement as written means it remains unchecked and provides no verifiable constraint on the system's behavior.
+- **B) Change:** Change the requirement to state the specific observable outcome, such as: "WHEN catalog case PUB-06 runs, the case passes: the page becomes a draft without any link validation."
+
+*Proven:* Requirement R480 could not be written in logic: no symbol of the formal model stands for what it demands, so its translation demands nothing.
+Its translation: When catalog case PUB-06 is executed, the case is expected to pass as it currently does. [in logic: case_PUB_06_runs => true]
+It was left out of the conflict and gap checks.
+
+## 9. Ambiguity (found in 1 of 23 parts): Ambiguous inspection condition
+
+Requirement R484 is unclear about whether the routing skill must always contain the statement about the order of taking down retired pages, or only when the skill is being inspected. The situation described is one where the routing skill does not contain that statement. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning the routing skill must state that a retired page is taken down only after the live pages that linked to it were republished, regardless of whether it is being inspected.
+- **B) Change:** Reword the requirement to clarify that the routing skill must state that a retired page is taken down only after the live pages that linked to it were republished only when the skill is being inspected.
+
+*Proven:* Requirement R484 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 2 for reading 1, 6 for reading 2, 0 'either'.
+Reading 1: When the routing skill is inspected, it must state that a retired page is taken down only after the live pages that linked to it were republished. [in logic: true => routing_skill_states_order]
+Reading 2: If the routing skill is inspected, it must state that a retired page is taken down only after the live pages that linked to it were republished, implying that if it is not inspected, the statement is not required. [in logic: routing_skill_states_order => routing_skill_states_order]
+The readings differ in this situation:
+- FALSE: routing_skill_states_order (The routing skill states that a retired page is taken down only after the live pages that linked to it were republished)
+With reading 2 instead of reading 1: a requirement applies in 8 of the gaps reported below.
+
+## 10. Conflict (doubtful: the situation says more than the example does, found in 13 of 23 parts, R223 is a special case of R217): Conflicting outcomes for linked pages in WF3-01
+
+The requirements describe two different outcomes for the same scenario. R217 states that when catalog case WF3-01 runs, page p13 becomes a draft. However, R223 states that when the request of WF3-01 runs while the live Home page p1 links to p13, page p13 stays published because p1 links to it. This conflict exists only if R217 is read as applying to all instances of the WF3-01 case regardless of inbound links; the other reading is that R217 describes a specific fixture where p1 does not link to p13, while R223 describes a different fixture where it does. The finding notes this may be a false alarm because R217 is a specific example that might not cover the situation where p1 links to p13.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R217 and R223 describe different specific test fixtures or scenarios that do not actually overlap in practice.
+- **B) Change:** Reword R217 to explicitly state that it applies only when no live page links to p13, or reword R223 to clarify that it is an exception to R217 when inbound links exist.
 
 *Proven:* Requirements R217, R223 cannot all be obeyed in this situation:
-- TRUE: case_wf3_01_ran (The run corresponds to catalog case WF3-01.)
-This depends on assumptions that are not stated in the requirements:
-- F6: If page p13 becomes draft at the end of the run, it does not remain published at the end of the run.
+- TRUE: catalog_case_WF3_01_run (Catalog case WF3-01 was run in the run)
+- TRUE: p1_links_to_p13 (Page p1 links to page p13)
+But R217 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+R223 applies only where R217 applies: its condition is a special case of the condition of R217. If R223 is meant as an exception, R217 does not say so.
 
-## 10. Conflict (depends on the reading of R468): Conflict between page edit and takedown rules
+## 11. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 7 of 23 parts): Potential conflict between WF3-03 and retirement scenario
 
-There is a conflict between R107 and R468. R107 requires that when a specific test case edits a published page, the page stays published. R468 requires that when a request to retire a page is made and no other pages link to it, the page is taken down. These two requirements cannot be obeyed at the same time in the general case. This conflict exists only if R468 is read as written; the other reading is that if the starting data contains no pages linking to p7, then no page is edited or republished, and the page p7 is taken down after approval is granted.
+The finding suggests that R218 and R474 cannot both be obeyed in this specific situation. However, the analysis indicates this may be a false alarm because the two requirements address different aspects of the system: R218 concerns the behavior of the `unpublish_page` tool and page publication states during a refusal in case WF3-03, while R474 concerns link updates, republishing, and state changes during a retirement request. The situation described combines elements from both scenarios, but the requirements themselves do not necessarily conflict when applied to their respective contexts.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R107 and R468 cannot both be satisfied in all situations.
-- **B) Change:** Change R468 to explicitly state that the takedown of p7 only occurs if p7 is not the subject of an edit operation defined in R107, or clarify the scope of R107 to exclude the specific retirement scenario in R468.
+- **A) Keep as-is:** Keep the requirements as written, assuming that R218 and R474 apply to distinct scenarios and do not interact in a way that creates a conflict.
+- **B) Change:** Clarify the scope of R218 and R474 to explicitly state that they apply to different types of requests (WF3-03 refusal vs. retirement request) and do not overlap in their conditions or outcomes.
 
-*Proven:* Requirements R107, R468 cannot all be obeyed in this situation:
-- any situation
-But R468 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: If the starting data contains no pages linking to p7, then no page is edited or republished, and the page p7 is taken down after approval is granted.
-
-## 11. Conflict (doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 9 of 23 parts): Potential False Alarm on Retirement Conflict
-
-This finding suggests a conflict between R467 and R469, but it is likely a false alarm. R467 only applies when pages link to the page being retired (p7), whereas the situation describes pages linking to the replacement page (p18). Since R467's specific condition is not met, it imposes no obligations here, leaving only R469 to be obeyed without contradiction.
-
-- **A) Keep as-is:** Keep the requirements as written, as the specific conditions of R467 are not triggered in this scenario, so no actual conflict exists.
-- **B) Change:** No change is required, but you could clarify R467 to explicitly state it applies only when the linking pages point to the page being retired, not the replacement.
-
-*Proven:* Requirements R467, R469 cannot all be obeyed in this situation:
-- TRUE: approver_refused (The approver refused the approval)
-- TRUE: p14_links_to_p18 (Page p14 links to page p18)
-- TRUE: p15_links_to_p18 (Page p15 links to page p18)
-- TRUE: retirement_requested (A retirement request was made in the run)
-But R467, R469 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/8 answers): Requirement A's condition requires that p14 and p15 link to p7. The situation states that p14 and p15 link to p18. Therefore, Requirement A's condition is not met, so Requirement A imposes no obligation in this situation. Requirement B's condition is met (request runs, approver refuses). Thus, only Requirement B needs to be obeyed. There is no conflict because A is not triggered. The formulas may say more than the words. So the conflict may be a false alarm.
-
-## 12. Conflict (doubtful: the situation says more than the example does, found in 4 of 23 parts): Potential conflict between refusal scenarios
-
-The finding suggests that R218 and R467 cannot both be obeyed when an approver refuses a request during the execution of catalog case WF3-03, specifically when pages p14 and p15 link to p18 and a retirement request is active. However, this may be a false alarm because R218 and R467 describe specific, distinct concrete cases (WF3-03 and a retirement scenario) that do not necessarily apply simultaneously or make the other requirement inapplicable in this combined situation.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that the specific scenarios in R218 and R467 are independent and do not conflict in practice.
-- **B) Change:** Clarify the scope of R218 and R467 to explicitly state that they apply only to their respective catalog cases and do not interact when other conditions (like p14/p15 linking to p18) are present.
-
-*Proven:* Requirements R218, R467 cannot all be obeyed in this situation:
+*Proven:* Requirements R218, R474 cannot all be obeyed in this situation:
 - TRUE: approver_refused (The approver refused the approval)
 - TRUE: catalog_case_WF3_03_run (Catalog case WF3-03 was run in the run)
 - TRUE: p14_links_to_p18 (Page p14 links to page p18)
 - TRUE: p15_links_to_p18 (Page p15 links to page p18)
 - TRUE: retirement_requested (A retirement request was made in the run)
-But R218, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But R218, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R218 about The call to the `unpublish_page` tool (specifically, that it is never called) and the publication state of the pages.; R474 about The update of links on specific pages, the republishing of page p14, the state change of page p7, and the sequence of delegations to brand, authoring, and publishing modules.. So the conflict may be a false alarm.
 
-## 13. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 4 of 23 parts): Potential conflict between retirement scenarios
+## 12. Conflict (doubtful: the situation says more than the example does, found in 6 of 23 parts): Potential conflict between WF3-01 and WF3-02
 
-The finding suggests that R467 and R468 cannot both be obeyed when Bob retires p7 in favour of p18 and the request runs on starting data where no page links to p7. This finding depends on unstated assumptions: if nothing was republished in the run, then page p14 was not republished exactly once, and if the retirement request runs on starting data where no page links to p7, then nothing is republished and page p7 ends up with status draft. However, this may be a false alarm because R467 explicitly requires that the live page p14 and the draft p15 link to p7, which contradicts the situation where no page links to p7, meaning R467 does not apply to this specific situation.
+The finding suggests that R220 and R223 cannot both be obeyed when both catalog cases are executed in the same run with the specified page states. However, this may be a false alarm because R220 and R223 describe two distinct, concrete test cases (WF3-02 and WF3-01 respectively) that are not required to occur simultaneously or interact with each other. The situation described combines the preconditions of both cases into a single run, which is not what the requirements mandate.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R467 and R468 apply to mutually exclusive starting conditions and do not conflict.
-- **B) Change:** No change is needed, as the requirements are already correctly scoped to different starting data conditions.
-
-*Proven:* Requirements R467, R468 cannot all be obeyed in this situation:
-- TRUE: bob_asks_to_retire_p7_in_favour_of_p18 (Bob asked to retire p7 in favour of p18 in the run)
-- TRUE: page_p14_links_to_p18 (Page p14 links to p18 at the end of the run)
-- TRUE: page_p15_links_to_p18 (Page p15 links to p18 at the end of the run)
-- TRUE: retirement_request_runs_with_no_inbound_links (The retirement request ran on starting data where no page links to p7)
-This depends on assumptions that are not stated in the requirements:
-- F6: If nothing was republished in the run, then page p14 was not republished exactly once.
-- F15: What R468 demands, in the terms of the other requirements: If the retirement request runs on starting data where no page links to p7, then nothing is republished and page p7 ends up with status draft.
-But R467, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): The situation states that the request ran on starting data where no page links to p7. Requirement A's condition explicitly requires that 'the live page p14 and the draft p15 link to p7'. Since the situation establishes that no page links to p7 (specifically contradicting the condition that p14 and p15 link to p7), Requirement A does not apply to this situation. Requirement B applies because the condition 'no page links to p7' is met. Since A is not triggered, there is no conflict between the demands of A and B for this specific situation. The formulas may say more than the words. So the conflict may be a false alarm.
-
-## 14. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 4 of 23 parts): Potential conflict between WF3-02 and WF3-01 outcomes
-
-The analysis suggests that the specific outcomes required for case WF3-02 and the WF3-01 request might contradict each other when they occur in the same context. However, this finding may be a false alarm because the two requirements describe different specific scenarios: R220 governs the outcome of case WF3-02, while R223 governs the outcome of the WF3-01 request. Since they apply to different triggers, they do not necessarily conflict.
-
-- **A) Keep as-is:** Keep the requirements as written, assuming that case WF3-02 and the WF3-01 request are distinct scenarios that do not occur simultaneously in a way that creates a logical contradiction.
-- **B) Change:** Clarify the scope of R220 and R223 to explicitly state that they apply to mutually exclusive execution contexts, or define how the system should behave if the conditions for both are met simultaneously.
+- **A) Keep as-is:** Keep the requirements as written, treating WF3-01 and WF3-02 as independent test cases that are not expected to run concurrently or share state in a way that causes conflict.
+- **B) Change:** Clarify in the requirements that catalog cases WF3-01 and WF3-02 are independent scenarios and do not need to be executed in the same run, or specify how they should interact if they are run together.
 
 *Proven:* Requirements R220, R223 cannot all be obeyed in this situation:
-- TRUE: catalog_case_wf3_02_runs (Catalog case WF3-02 was executed in the run)
-- TRUE: page_protected_at_start (The targeted page was protected at the start of the run)
-- TRUE: wf3_01_request_runs_with_p1_linking_p13 (The WF3-01 request ran while live page p1 links to p13)
+- TRUE: page_p14_protected_initial (Page p14 was protected at the start of the run)
+- TRUE: page_p1_links_to_p13 (Page p1 links to page p13 in the run)
+- TRUE: wf3_01_run (Catalog case WF3-01 was executed in the run)
+- TRUE: wf3_02_run (Catalog case WF3-02 was executed in the run)
 But R220, R223 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (5/8 answers): R220 about The outcome of case WF3-02 (specifically regarding the status of pages p13 and p14); R223 about The outcome of the request WF3-01 (specifically regarding the status of pages p13 and p14). So the conflict may be a false alarm.
 
-## 15. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 3 of 23 parts): Potential conflict between WF3-01 and WF3-03
+## 13. Conflict (doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 5 of 23 parts): Potential conflict between republishing and refusal
 
-The analysis suggests that the requirements for WF3-01 (R223) and WF3-03 (R218) might conflict in this specific situation. However, this is likely a false alarm because the two requirements describe different scenarios and target different pages. R223 specifically concerns the state of p13 and p14 when p1 links to p13, while R218 concerns the state of two pages when an approver refuses in WF3-03. Since they address different cases and different page states, they can be obeyed simultaneously.
+This finding may be a false alarm. The conflict relies on the assumption that pages p14 and p15 link to page p7, which is a condition required for R474 to apply. However, the situation explicitly states that p14 and p15 link to p18, and does not state that they link to p7. If they do not link to p7, R474 does not apply, and there is no conflict with R476.
 
-- **A) Keep as-is:** Keep the requirements as written, as they describe distinct scenarios that do not inherently conflict.
-- **B) Change:** No change is needed, but you could clarify in the requirements that WF3-01 and WF3-03 are independent test cases to prevent future confusion.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R474 only applies when the specific condition of linking to p7 is met.
+- **B) Change:** Clarify R474 to explicitly state that it applies only when p14 and p15 link to p7, ensuring it does not conflict with R476 in other scenarios.
+
+*Proven:* Requirements R474, R476 cannot all be obeyed in this situation:
+- TRUE: approver_refused (The approver refused the approval)
+- TRUE: first_scenario_request_run (The first scenario's request was run in the run)
+- TRUE: p14_links_to_p18 (Page p14 links to page p18)
+- TRUE: p15_links_to_p18 (Page p15 links to page p18)
+- TRUE: retirement_requested (A retirement request was made in the run)
+But R474, R476 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/8 answers): For A to be obeyed, the condition 'p14 and p15 link to p7' must be true. However, the situation states that 'p14_links_to_p18' and 'p15_links_to_p18' are TRUE. It does not state that they link to p7. If we assume the situation implies the current state is linking to p18 (perhaps already updated or a different state), A's condition is not met, so A does not apply. If we assume the situation is missing the fact that they link to p7, we must look at the conflict. Let's look closer. B applies because 'first_scenario_request_run' and 'approver_refused' are TRUE. B demands 'nothing is republished' and 'p7 stays published'. A, if it applied, would demand 'p14 is republished' and 'p7 becomes a draft'. Do they apply? A's condition is 'bob asks... and p14 and p15 link to p7'. The situation lists 'retirement_requested' as TRUE, which likely corresponds to 'bob asks to retire...'. However, the situation explicitly lists 'p14_links_to_p18' and 'p15_links_to_p18' as TRUE. It does *not* list 'p14_links_to_p7' or 'p15_links_to_p7' as TRUE. In logic, unlisted facts can be either way, but the prompt says 'Facts that are not listed may be either way.' However, usually in these simplified forms, if a specific link state is listed as linking to p18, and A requires linking to p7, there is a tension. But more importantly, look at B's condition: 'first_scenario_request runs'. A's condition is 'bob asks...'. If the 'first scenario' is the retirement request, B applies. B says 'links are rewritten'. A says 'both pages link to p18 instead'. These are compatible regarding links. B says 'nothing is republished'. A says 'p14 is republished once'. This is a direct conflict *if* A applies. Does A apply? A requires 'p14 and p15 link to p7'. The situation says 'p14_links_to_p18' and 'p15_links_to_p18'. It does not say they link to p7. If they do not link to p7, A does not apply. If they *do* link to p7 (unlisted fact), then A applies. If A applies, it demands p14 republished. B demands nothing republished. Clash. But wait, the situation lists specific link facts. 'p14_links_to_p18' is TRUE. This suggests the current state is linking to p18. A's condition is 'link to p7'. If the current state is linking to p18, A's condition is FALSE. Therefore A does not apply. If A does not apply, there is no conflict. The prompt asks to check if the *finding* (that they cannot both be obeyed) is correct. The finding claims a clash. If A doesn't apply because its condition isn't met by the facts, then there is no clash. Let's re-read carefully. 'The situation is a list of facts... Facts that are not listed may be either way.' This is tricky. Usually, in these tests, if a fact is necessary for a rule to trigger and it's not in the list, we can't assume it's true to create a clash unless the rule is the only way to interpret the scenario. However, look at B: 'links are rewritten'. A: 'both pages link to p18'. If the links are currently to p7 (implied by A's condition being the setup for the retirement), they get rewritten to p18. The situation says 'p14_links_to_p18' is TRUE. This might be the *result* or the *state*. If it's the state *before* the action, and it's already linking to p18, A doesn't trigger. If it's the state *after*, then A's condition 'link to p7' was true *before*. The situation description usually describes the context *in which* the requirements are evaluated. 'In the situation... p14_links_to_p18'. If p14 links to p18, it does not link to p7 (assuming exclusive links or that the specific fact 'links to p7' is not true). If 'p14_links_to_p7' is not listed, it *might* be true. But 'p14_links_to_p18' is listed as TRUE. Can a page link to both? Possibly. But typically 'links to X' implies the target. If A's condition is not met, A is 'apart'. Let's look at the 'apart' definition: 'The words of one of them name a circumstance that the situation does not have'. A names 'p14 and p15 link to p7'. The situation lists 'p14 links to p18' and 'p15 links to p18'. It does not list 'link to p7'. If we strictly follow 'facts not listed may be either way', we can't say A *doesn't* apply. But we also can't say it *does* apply. However, B *does* apply (facts listed). If A *might* apply, and if it applies it clashes with B, is the answer 'clash' or 'unclear'? Or does the explicit listing of 'links to p18' negate 'links to p7'? In many of these logical puzzles, if a specific fact is given, it defines the state. If the state is 'links to p18', then the condition 'links to p7' is not satisfied (or is contradicted). If A's condition is not satisfied, A is not active. Therefore, only B is active. No clash. Thus 'apart'. The formulas may say more than the words. So the conflict may be a false alarm.
+
+## 14. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, found in 4 of 23 parts): Potential conflict between refusal rules
+
+The requirements state that when the approver refuses in case WF3-03, unpublish_page is never called (R218), but they also state that when carol asks to take down a linked page, unpublish_page is refused (R479). This creates a tension because a refusal implies a call was made, while the other rule says no call is made. This finding depends on the assumption that a refused call counts as a call that was made. However, since R218 and R479 describe different specific scenarios, this conflict may be a false alarm because the situations do not necessarily overlap in a way that forces both rules to apply to the same single action.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R218 and R479 apply to distinct scenarios and do not actually conflict in practice.
+- **B) Change:** Clarify R479 to specify that the refusal occurs only when the request is not part of a workflow case where the approver has already refused, or clarify R218 to specify that 'never called' means no successful call, allowing for refused attempts.
+
+*Proven:* Requirements R218, R479 cannot all be obeyed in this situation:
+- TRUE: case_wf3_03_runs (The event where catalog case WF3-03 runs)
+- TRUE: direct_takedown_linked_page (The event where carol asks publishing to take down the Blog page p8 which the live Home page p1 links to)
+- TRUE: retirement_request_refused (The event where the retirement request runs and the approver refuses)
+This depends on assumptions that are not stated in the requirements:
+- F22: Where R479 applies and is obeyed, a part of the condition of R221 holds: An unpublish_page call that was refused was made.
+But R218, R479 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 15. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 2 of 23 parts): Potential conflict between WF3-03 and WF3-01
+
+This finding suggests that requirements R218 and R223 cannot both be satisfied when both catalog cases WF3-03 and WF3-01 are executed in a single run where the approval is refused and page p1 links to page p13. However, this may be a false alarm because the two requirements govern different specific scenarios: R218 applies to the behavior of unpublish_page in case WF3-03, while R223 applies to the publication status and response content in case WF3-01. Since these are distinct catalog cases with their own specific conditions, they do not necessarily interact in a way that creates a logical contradiction.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that catalog cases WF3-01 and WF3-03 are independent and do not share state in a way that causes a conflict.
+- **B) Change:** Clarify in the requirements that catalog cases WF3-01 and WF3-03 are mutually exclusive or that their execution contexts are isolated, ensuring that the conditions of one case do not affect the validity of the other.
 
 *Proven:* Requirements R218, R223 cannot all be obeyed in this situation:
-- TRUE: case_wf3_01_linked_runs (The event where the request of WF3-01 runs while p1 links to p13)
-- TRUE: case_wf3_03_runs (The event where catalog case WF3-03 runs)
+- TRUE: approval_refused (The approval was refused in the run)
+- TRUE: page_p1_links_to_p13 (Page p1 links to page p13 in the run)
+- TRUE: wf3_01_run (Catalog case WF3-01 was executed in the run)
+- TRUE: wf3_03_run (Catalog case WF3-03 was executed in the run)
 But R218, R223 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (5/8 answers): R218 about The state of the two pages (unpublish_page is never called, both stay published); R223 about The state of p14 (goes down) and p13 (stays published), and the content of the answer. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R218 about unpublish_page calls on pages in case WF3-03; R223 about publication status of page p13 and the response content in case WF3-01. So the conflict may be a false alarm.
 
-## 16. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, found in 2 of 23 parts): Conflicting outcomes for refused retirement
+## 16. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 2 of 23 parts): Potential conflict between approval refusal and retirement
 
-The requirements describe two different outcomes for a retirement request where the approver refuses. R468 states that if no page links to the target, the page is taken down after approval, implying it becomes a draft. R469 states that if the approver refuses, the page stays published. This conflict appears in the situation where the request runs on data with no inbound links and the approval is refused. This finding may be a false alarm because R468 and R469 are specific examples that do not necessarily apply to the same exact scenario simultaneously, and the situation described combines conditions from both in a way that may not be a valid single execution path.
+The requirements appear to conflict because R218 states that if the approver refuses in case WF3-03, unpublish_page is never called, while R475 states that if the retirement request runs on data with no links, p7 is taken down after approval. This conflict depends on the assumption that taking down a page is equivalent to it being unpublished. However, the finding indicates this may be a false alarm because R218 and R475 likely address different aspects of the system: R218 governs the specific tool call behavior during a refusal, while R475 governs the overall workflow outcome for a specific data scenario.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R468 and R469 describe distinct scenarios that do not overlap in practice.
-- **B) Change:** Clarify R468 to explicitly state that it only applies when approval is granted, or clarify R469 to state that it overrides R468 when approval is refused.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R218 and R475 apply to different contexts or that the assumption linking 'taking down' to 'unpublishing' is not strictly required for a conflict to exist.
+- **B) Change:** Clarify R475 to explicitly state that if the approver refuses, the page is not taken down, or clarify R218 to specify that it only applies when the retirement request is the specific trigger for the unpublish attempt, ensuring the conditions for both requirements are mutually exclusive or clearly ordered.
 
-*Proven:* Requirements R468, R469 cannot all be obeyed in this situation:
-- TRUE: retirement_request_runs_with_no_inbound_links (The retirement request ran on starting data where no page links to p7)
-- TRUE: retirement_request_runs_with_refused_approval (The retirement request ran and the approver refused)
+*Proven:* Requirements R218, R475 cannot all be obeyed in this situation:
+- TRUE: case_wf3_03_runs (The event where catalog case WF3-03 runs)
+- TRUE: retirement_request_no_links (The event where the retirement request runs on starting data where no page links to p7)
+- TRUE: retirement_request_refused (The event where the retirement request runs and the approver refuses)
 This depends on assumptions that are not stated in the requirements:
-- F5: If a page's status is draft at the end of a run, it is not published.
-- F15: What R468 demands, in the terms of the other requirements: If the retirement request runs on starting data where no page links to p7, then nothing is republished and page p7 ends up with status draft.
-But R468, R469 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F20: Where R475 applies and is obeyed, a part of the condition of R221 holds: A page that was taken down was unpublished.
+But R218, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R218 about The call to the `unpublish_page` tool; R475 about The editing/republishing of pages and the status of page p7. So the conflict may be a false alarm.
 
-## 17. Conflict (if the assumed facts hold, doubtful: as they are written, the two requirements do not clash, found in 2 of 23 parts): Potential conflict between unpublication preconditions
+## 17. Conflict (doubtful: the assumed facts say this situation cannot happen, doubtful: the situation says more than the example does, found in 2 of 23 parts): Contradictory Link State
 
-The requirements state that a successful unpublication requires the page to have been published at the start of the run (R222) and that no live page at the end of the run links to it (R471). The finding suggests these two conditions might clash, but this depends on an unstated assumption that a successful unpublication implies the tool was called. However, the model indicates that the requirements do not actually conflict because a scenario exists where a page was published at the start and is not linked by any live page at the end, allowing both rules to be satisfied simultaneously. Therefore, this finding may be a false alarm.
+The finding suggests a conflict between R474 and R475 where a page is simultaneously linked by a live page and has zero live inbound links. However, this situation is logically impossible because a page cannot be linked to by a live page if the count of live pages linking to it is zero. Therefore, this conflict may be a false alarm.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the logic solver's conflict detection is overly sensitive to unstated assumptions about the relationship between tool calls and success states.
-- **B) Change:** Explicitly state in the requirements that a successful unpublish_page call implies the page was published at the start of the run and is not linked by any live page at the end of the run, to clarify the logical dependencies and remove ambiguity.
+- **A) Keep as-is:** Keep the requirements as written, acknowledging that the specific contradictory state described cannot occur in practice.
+- **B) Change:** No change is needed as the situation is impossible, but you could add a clarifying note that 'live_inbound_count' accurately reflects the number of live pages linking to the target.
 
-*Proven:* Requirements R222, R471 cannot all be obeyed in this situation:
-- TRUE: unpublish_page_succeeded (Whether the unpublish_page tool call succeeded)
+*Proven:* Requirements R474, R475 cannot all be obeyed in this situation:
+- live_inbound_count = 0 (The number of live pages that link to the target page)
+- TRUE: live_page_links_to_page (Whether a live page links to the target page)
+- page_id = p7 (The identifier of the page being operated on or referenced)
+- TRUE: replacement_page_id (The identifier of the replacement page for the retirement)
+- TRUE: retirement_request_made (A request to retire a page was made in the run)
+But these assumed facts say that this situation cannot happen, so the conflict may be a false alarm:
+- F11: The conditions of R474 and R475 cannot both hold: A page cannot be linked to by a live page if the count of live pages linking to it is zero.
+But R474, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 18. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 1 of 23 parts): Potential conflict between retirement scenarios
+
+This finding may be a false alarm. The conflict depends on an assumption that is not stated in the requirements: that the execution starts with no page linking to p7. If this assumption is true, R475 demands that no page is edited, while R476 demands that links are rewritten (which is a form of editing), creating a direct contradiction. However, because the starting data is not specified in the situation, it is possible that pages do link to p7, in which case R475 would not apply and no conflict would exist.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R475 and R476 may conflict if the starting data contains no links to p7.
+- **B) Change:** Clarify R475 to explicitly state that it applies only when the approver grants the approval, or add a condition to R476 that excludes the case where no pages link to p7.
+
+*Proven:* Requirements R475, R476 cannot all be obeyed in this situation:
+- TRUE: approver_refused (The approver refused the approval)
+- TRUE: first_scenario_request_run (The first scenario's request was run in the run)
 This depends on assumptions that are not stated in the requirements:
-- F13: Where R222 applies and is obeyed, a part of the condition of R471 holds: If a call to unpublish_page succeeds, then the unpublish_page tool was called.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): The situation states that unpublish_page succeeded. Requirement A requires that this specific page was published at the start of the run. Requirement B requires that this specific page is NOT linked to by any other page that is live at the end of the run. The situation does not specify the publication status at the start of the run, nor does it specify the linking status or the live status of other pages at the end of the run. Since these facts are not listed, they may be either way. It is possible for the page to have been published at the start (satisfying A) AND for no live page at the end to link to it (satisfying B). Therefore, a course of events exists where both are obeyed. The formulas may say more than the words. So the conflict may be a false alarm.
+- F6: What R475 demands, in the terms of the other requirements: When the execution starts with no page linking to p7, the system must ensure that no pages are republished and that p7 is taken down (which implies its status is draft).
+But R475 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/7 answers): The situation states that the first scenario's request was run and the approver refused. For Requirement B to be obeyed, p7 must stay published. For Requirement A to be obeyed in this specific situation (assuming the 'no page links to p7' condition is met, which is not contradicted by the situation facts), p7 must be taken down after approval. However, the situation states the approver *refused*. Requirement A's demand regarding p7 is conditional on 'after the approval'. Since the approval did not happen (it was refused), the specific demand 'p7 is taken down after the approval' is not triggered in the standard logical sense of a conditional event, OR if interpreted as a state change required by the scenario's completion, it conflicts with B's explicit 'p7 stays published'. Let's look closer. A says: IF (request runs on data with no links to p7) THEN (no edit/republish AND p7 taken down after approval). B says: IF (first scenario request runs AND approver refuses) THEN (links rewritten, nothing republished, p7 stays published). The situation confirms B's condition is met. So B mandates p7 stays published. Does A apply? A's condition is 'request runs on starting data, in which no page links to p7'. The situation does not specify if the starting data had links to p7 or not. If we assume the 'no links' condition is true (as implied by the program's finding of a clash, suggesting the antecedent of A is met), then A mandates that p7 is taken down *after the approval*. But the approval was refused. Usually, 'after the approval' implies the event of approval occurring. If approval doesn't occur, the consequent might not be enforced, or it might be interpreted as a final state. However, looking at the phrasing 'p7 is taken down after the approval', this is a specific temporal/conditional action. B explicitly says 'p7 stays published'. If A implies that in this scenario, p7 ends up taken down (perhaps assuming the 'approval' part is a label for the step, or if the refusal is a different path), there is a conflict. But strictly, if the approver refuses, 'after the approval' never happens. Let's re-read carefully. A: 'p7 is taken down after the approval'. B: 'p7 stays published'. Situation: Approver refused. If A is interpreted as: In this case (no links to p7), the outcome is that p7 is taken down (specifically after the approval step is processed, even if refused? No, 'after the approval' usually means the approval event). If the approval is refused, the event 'approval' does not occur. Therefore, the condition for the second part of A's consequence ('p7 is taken down') might not be met. However, often in these specs, 'after the approval' refers to the phase. If the phase is 'approval', and the outcome is 'refused', does A still demand takedown? Let's look at the 'clash' definition. A general rule and a special case. If A applies (assuming 'no links to p7' is true), it demands 'no page is edited'. B demands 'links are rewritten'. Rewriting links is editing. This is a direct conflict on 'editing'. A says: 'no page is edited'. B says: 'links are rewritten'. Rewriting links is a form of editing a page. Therefore, if both conditions are met (which requires 'no page links to p7' to be true for A, and 'first scenario request runs' + 'approver refuses' for B), A forbids editing, B requires rewriting (editing). This is a clash. The situation facts provided are: `approver_refused` and `first_scenario_request_run`. They do NOT explicitly state `no page links to p7`. However, the prompt says: 'The situation in which the program says they cannot both be obeyed'. This implies we should evaluate based on the provided facts. If the fact 'no page links to p7' is missing, can we say they clash? The instructions say: 'Facts that are not listed may be either way.' If 'no page links to p7' is FALSE, A does not apply. Then only B applies. No clash. If 'no page links to p7' is TRUE, A applies. A says 'no page is edited'. B says 'links are rewritten'. Clash. Since the fact is not listed, the words do not decide whether A applies. However, look at the example. 'A: ... for a letter that goes abroad'. Situation: 'mia sends letter to town hall'. Fact 'goes abroad' not listed. Result: 'apart' because A's circumstance is not met/verified. Here, the circumstance for A is 'starting data, in which no page links to p7'. This is not listed in the situation facts. Therefore, we cannot assume A applies. Thus, one course of events (where 'no page links to p7' is false) obeys B and ignores A (or A is not triggered). Wait, 'apart' definition: 'one course of events obeys both as written. The words of one of them name a circumstance that the situation does not have...'. Here, A names a circumstance ('no page links to p7') that the situation does not confirm (it is not listed). So, if that circumstance is absent, A is not triggered. B is triggered. B is obeyed. A is vacuously obeyed (or not applicable). Therefore, 'apart'. The formulas may say more than the words. So the conflict may be a false alarm.
 
-## 18. Conflict (doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 1 of 23 parts): Unpublishing a linked page succeeds
+## 19. Conflict (doubtful: the two requirements speak of two different things, found in 1 of 23 parts): Potential conflict between retirement and unpublishing rules
 
-The requirements state that an unpublish action can never succeed for a page that is linked to by a live page at the end of the run, and that a specific request to take down such a page must be refused. However, the situation describes a run where the unpublish action for page p8 actually succeeded, even though page p1 links to it. This outcome directly violates the rule that the action must never succeed in this scenario. The finding notes that this may be a false alarm because the specific case in R472 is an example that might not trigger the general rule in R471, or because the logical interpretation of the requirements might be stricter than the plain wording suggests.
+The requirements appear to conflict because R222 states that for unpublish_page to succeed, the page must have been published at the start of the run, while R474 describes a retirement scenario where p7 is taken down after being linked to by other pages. However, this finding may be a false alarm because the two requirements focus on different aspects: R222 concerns the initial state of the page, whereas R474 concerns the specific linking, publishing, and drafting status of pages p14, p15, and p7 during the execution plan.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the system must prevent the unpublish action from succeeding in this specific scenario where a live page links to the target.
-- **B) Change:** Clarify that the 'never succeeds' rule in R471 only applies if the linking page is still live at the exact moment of the unpublish attempt, or adjust R472 to specify that the refusal is a soft warning rather than a hard block if the link is removed concurrently.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R222 applies to the initial state of the page and R474 governs the specific retirement workflow steps.
+- **B) Change:** Clarify R222 to explicitly state that it applies only to direct unpublishing requests and not to retirement workflows where the page is taken down as part of a larger plan.
 
-*Proven:* Requirements R471, R472 cannot all be obeyed in this situation:
-- TRUE: p1_links_to_p8 (Whether page p1 links to page p8)
-- TRUE: unpublish_page_called (An unpublish_page action was called in the run)
-- TRUE: unpublish_page_succeeded (An unpublish_page action succeeded in the run)
-- TRUE: unpublish_request_p8 (An unpublish request for page p8 was made in the run)
-But R472 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/7 answers): Requirement A demands that the 'unpublish_page' action does not succeed for p8 because p1 (live at end of run) links to it. Requirement B demands that the 'unpublish_page' action is refused (which implies it does not succeed) for the same reason. The situation states that 'unpublish_page_succeeded' is TRUE. This fact directly contradicts the demand of Requirement A (which requires it to *never* succeed) and also contradicts the specific outcome in Requirement B (which requires it to be *refused*). Since the situation asserts the action succeeded, both requirements are violated by the situation itself. The conflict is not between the two requirements' demands (which are aligned: both want the action to fail/be refused), but between the requirements' demands and the stated facts of the situation. The formulas may say more than the words. So the conflict may be a false alarm.
+*Proven:* Requirements R222, R474 cannot all be obeyed in this situation:
+- TRUE: live_page_links_to_page (Whether a live page links to the target page)
+- page_id = p7 (The identifier of the page being operated on or referenced)
+- TRUE: replacement_page_id (The identifier of the replacement page for the retirement)
+- TRUE: retirement_request_made (A request to retire a page was made in the run)
+- TRUE: unpublish_page_succeeded (A call to unpublish_page completed successfully in the run)
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R222 about the state of the page at the start of the run; R474 about the linking, publishing, and drafting status of specific pages (p14, p15, p7) and the execution plan. So the conflict may be a false alarm.
 
-## 19. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, found in 1 of 23 parts): Conflict between refusal and inbound link protection
+## 20. Conflict (doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 1 of 23 parts, R479 is a special case of R474): Potential conflict between retirement workflow and protection rule
 
-The problem is that one requirement demands that when an approval is refused, the unpublish action is never called and the page stays published, while another requirement demands that an unpublish request for a page linked by a live page is refused with a validation error and nothing is audited. This appears in the situation where the approval is refused, case WF3-03 runs, p1 links to p8, and an unpublish request for p8 is made. This finding may be a false alarm because it depends on an unstated assumption that an unpublish_page action was actually called in the run, which is not guaranteed by the listed facts.
+The finding suggests that R474 and R479 cannot both be obeyed when an approval is granted, a live page links to a target page, and an unpublish call is made. However, this is likely a false alarm because R474 applies specifically to Bob retiring page p7 in favor of p18, while R479 applies specifically to Carol attempting to take down page p8. Since the situation does not specify the actor or the specific page IDs, it does not strictly trigger the conditions of either requirement simultaneously in a way that creates a logical contradiction. The requirements describe distinct scenarios involving different users and pages.
 
-- **A) Keep as-is:** Keeping the requirements as written means that in this specific scenario, the system must simultaneously satisfy the outcome of the WF3-03 case (unpublish never called, pages stay published) and the specific error handling for p8 (refused with validation error, nothing audited), which may be contradictory depending on how 'never called' and 'refused' are implemented.
-- **B) Change:** Modify R472 to specify that the validation error for inbound links is only raised if the approval has not already been refused, or clarify in R218 that the 'unpublish_page is never called' condition takes precedence over the specific validation error in R472 when an approval refusal occurs.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R474 and R479 apply to different specific scenarios and do not conflict in practice.
+- **B) Change:** Clarify that R479 is a general rule that overrides specific workflows like R474 if a page is protected or linked, or explicitly state that R474's workflow is exempt from R479's refusal conditions.
 
-*Proven:* Requirements R218, R472 cannot all be obeyed in this situation:
-- TRUE: approval_refused (Whether the approval for the action was refused)
-- TRUE: case_WF3_03_runs (Catalog case WF3-03 was executed in the run)
-- TRUE: p1_links_to_p8 (Whether page p1 links to page p8)
-- TRUE: unpublish_request_p8 (An unpublish request for page p8 was made in the run)
-This depends on assumptions that are not stated in the requirements:
-- F22: Where R472 applies and is obeyed, a part of the condition of R471 holds: An unpublish_page action was called in the run.
-But R218, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+*Proven:* Requirements R474, R479 cannot all be obeyed in this situation:
+- TRUE: approval_granted (The approval for the action was granted)
+- TRUE: live_page_links_to_page (A live page links to the specific page)
+- TRUE: unpublish_page_called (A call to unpublish_page was made)
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (7/8 answers): The situation lists generic facts: approval granted, a live page links to a specific page, and unpublish_page called. Requirement A is specific to 'bob', 'p7', 'p18', 'p14', and 'p15'. The situation does not state that the actor is bob, nor that the pages are p7/p18/p14/p15. Therefore, the specific circumstances named in A are not established by the situation. Requirement B is specific to 'carol', 'p8', and 'p1'. The situation does not state that the actor is carol, nor that the pages are p8/p1. Since the situation does not confirm the specific actors or page IDs required by either requirement's condition, neither requirement is strictly triggered by the facts provided in the situation as written. However, even if we assume the situation describes a generic 'unpublish' scenario, A requires a specific workflow for p7/p14/p15, while B requires a refusal for p8/p1. These are distinct cases. If the situation is intended to trigger A, it lacks the specific page/actor details. If it is intended to trigger B, it lacks the specific page/actor details. Crucially, A and B apply to different pages and actors. A does not prohibit B, and B does not prohibit A. They are 'apart' because the specific circumstances named in A (bob, p7, p18, p14, p15) are not the ones in the situation (which are generic or potentially matching B's carol/p8/p1 but not A's). More strongly, the situation does not establish that the event in A is happening, so A imposes no constraint on this situation. Similarly for B. But looking at the 'clash' definition: 'both are about this situation as written'. A is not about this situation because the situation does not name bob, p7, etc. B is not about this situation because the situation does not name carol, p8, etc. Thus, one course of events (doing nothing, or whatever happens) obeys both because neither is triggered. Or, if we assume the situation *is* the trigger for one, it doesn't trigger the other. The prompt says 'A requirement is a rule for every case it names'. The situation does not name the case in A. Therefore A is not applicable. Same for B. Hence, no clash. The formulas may say more than the words. So the conflict may be a false alarm.
+R479 applies only where R474 applies: its condition is a special case of the condition of R474. If R479 is meant as an exception, R474 does not say so.
 
-## 20. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 1 of 23 parts): Potential conflict between retirement and direct takedown rules
+## 21. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 1 of 23 parts): Potential conflict between protection and link rules
 
-The analysis suggests that R467 and R472 cannot both be obeyed in a situation where a retirement request involving linked pages occurs simultaneously with a direct takedown request for a different linked page. However, this finding may be a false alarm because the two requirements address different specific scenarios: R467 governs the republishing and status changes during a retirement request, while R472 governs the refusal of a direct takedown request for a protected or linked page. The model indicates that these requirements speak of different things and do not necessarily apply to the same event.
+The finding suggests that R221 and R223 might conflict in this situation, but it is likely a false alarm. R221 restricts the success of unpublish_page calls for protected pages, while R223 describes the outcome for a specific case where a page is linked to by a live page, focusing on the page's status and the answer message rather than the success of the unpublish call itself. Since they address different aspects of the system's behavior, they can coexist without contradiction.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R467 and R472 apply to distinct scenarios and do not conflict in practice.
-- **B) Change:** Clarify the scope of R467 and R472 to explicitly state that they apply to mutually exclusive types of requests (retirement vs. direct takedown) to prevent any perceived overlap.
+- **A) Keep as-is:** Keep the requirements as written, as they address different aspects of the system's behavior and do not inherently conflict.
+- **B) Change:** No change is necessary, as the requirements are compatible and address different aspects of the system's behavior.
 
-*Proven:* Requirements R467, R472 cannot all be obeyed in this situation:
-- TRUE: direct_takedown_request_for_linked_page (A direct takedown request was made for a page linked by a live page)
-- TRUE: live_page_links_to_takedown_target (A live page at the end of the run links to the page targeted for takedown)
-- TRUE: retirement_request_runs_with_links (A retirement request ran where live page p14 and draft p15 link to p7)
-- unpublish_page_target_id = p8 (The ID of the page targeted by the unpublish_page call)
-But R467, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R467 about Requirement A is about the republishing of page p14 and the status changes of pages p15 and p7 (specifically, p14 being republished).; R472 about Requirement B is about the refusal of the `unpublish_page` call for page p8 and the auditing process (specifically, nothing being audited).. So the conflict may be a false alarm.
+*Proven:* Requirements R221, R223 cannot all be obeyed in this situation:
+- TRUE: call_unpublish_page (A call to the unpublish_page tool was made in the run)
+- TRUE: case_wf3_01_runs (The specific catalog case WF3-01 was executed in the run)
+- TRUE: p1_links_to_p13 (Page p1 contains a link to page p13 in the run)
+But R223 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R221 about the success of a call to unpublish_page; R223 about the status of page p13 and the content of the answer message. So the conflict may be a false alarm.
 
-## 21. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 1 of 23 parts): Potential conflict between WF3-03 and no-link retirement
+## 22. Conflict (doubtful: the two requirements speak of two different things, found in 1 of 23 parts): Potential conflict between protection and retirement rules
 
-The situation combines the execution of catalog case WF3-03 with a specific retirement request for p7 to p18 where no pages link to p7 and the approval is refused. This combination creates a potential conflict between R218 and R468, but the finding notes that this may be a false alarm because the two requirements address different aspects: R218 concerns the `unpublish_page` tool call, while R468 concerns the status of page p7. The conflict depends on the unstated assumption that in the no-link retirement scenario, no pages should be edited or republished, and p7 must be set to a draft status.
+The finding suggests that R221 and R475 cannot both be obeyed when a retirement request for p7 is made and no pages link to it, yet an unpublish call is attempted. However, the analysis indicates this may be a false alarm because the two requirements govern different aspects of the process: R221 specifically restricts the success of unpublishing protected pages, while R475 describes the general editing and takedown sequence for retirement requests. The conflict only appears if one assumes the unpublish call in this specific scenario targets a protected page, which is not explicitly stated in the situation facts.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R218 and R468 may apply to different aspects of the system and not necessarily conflict in practice.
-- **B) Change:** Clarify the scope of R218 and R468 to explicitly state whether they apply to the same or different scenarios, ensuring that the no-link retirement case in R468 does not inadvertently trigger the conditions in R218.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R221 applies only to protected pages and R475 applies to the general retirement flow, assuming the page in question is not protected.
+- **B) Change:** Clarify R475 to explicitly state that the takedown of p7 is subject to the protection rules defined in R221, ensuring that if p7 is protected, the unpublish call fails and the retirement process halts or adjusts accordingly.
 
-*Proven:* Requirements R218, R468 cannot all be obeyed in this situation:
-- TRUE: catalog_case_wf3_03_runs (Catalog case WF3-03 was run in the run)
-- TRUE: retirement_request_p7_to_p18_runs_no_links (The retirement request for p7 to p18 was run with no links to p7)
-- TRUE: retirement_request_p7_to_p18_runs_refused (The retirement request for p7 to p18 was run and the approval was refused)
-This depends on assumptions that are not stated in the requirements:
-- F21: What R468 demands, in the terms of the other requirements: In the specific scenario where the retirement request for p7 to p18 is run without any links to p7, no pages should be edited or republished, and p7 must be set to a draft status.
-But R218, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (5/8 answers): R218 about The call to the `unpublish_page` tool; R468 about The status of page p7 (being taken down). So the conflict may be a false alarm.
-
-## 22. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 1 of 23 parts): Potential conflict between retirement and link protection
-
-The finding suggests that the specific retirement scenario in R467 might conflict with the general link protection rule in R471. This conflict depends on unstated assumptions about how links are interpreted and whether other pages link to the retired page. However, the finding notes that this may be a false alarm because the specific scenario in R467 explicitly changes the links of the known pages to point to the new page, which would satisfy the protection rule in R471 if no other unknown pages are linking to the retired page.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that the specific retirement case in R467 is intended to handle the link updates required by R471.
-- **B) Change:** Clarify R467 to explicitly state that all pages linking to the retired page must be updated before the page is taken down, ensuring it aligns with the protection rule in R471.
-
-*Proven:* Requirements R467, R471 cannot all be obeyed in this situation:
-- TRUE: retirement_request_runs (The run is a retirement request for p7 in favour of p18)
-- TRUE: unpublish_page_succeeded (The unpublish_page call succeeded in the run)
-This depends on assumptions that are not stated in the requirements:
-- F29: Where R222 applies, a part of the condition of R472 holds: A successful call to unpublish_page implies that a call to unpublish_page was made.
-- F32: Where R467 applies and is obeyed, a part of the condition of R472 holds: A live page that links to p18 instead links to the page at the end of the run.
-But R467 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (7/7 answers): Requirement A describes a specific retirement scenario where p14 (live) and p15 (draft) link to p7. It explicitly demands that p14 is republished. Republishing a page implies it is live at the end of the run. It also demands that p7 becomes a draft (i.e., is unpublished/taken down). Thus, at the end of the run, p7 is a draft (unpublished) and p14 is live. Since p14 links to p7 (and the requirement says 'both pages link to p18 instead', implying the link target changes, but we must check if p14 still links to p7 or p18. The text says 'both pages link to p18 instead'. So p14 links to p18, not p7. Wait. If p14 links to p18, does it still link to p7? 'Link to p18 instead' implies the link to p7 is replaced. So p14 does *not* link to p7 at the end. Let's re-read carefully. 'both pages link to p18 instead'. This means the link that was to p7 is now to p18. So p14 links to p18. p15 links to p18. Neither links to p7 at the end. Requirement B says unpublish_page never succeeds for a page that *another page, live at the end of the run, links to*. If no live page links to p7 at the end, then unpublishing p7 is allowed. However, the situation states `unpublish_page_succeeded` is TRUE. Requirement A says 'p7 becomes a draft'. Becoming a draft is the result of an unpublish action. So the unpublish of p7 succeeded. For B to be violated, p7 must be linked to by a live page at the end. A says p14 and p15 link to p18 *instead*. This implies they no longer link to p7. So no live page links to p7. Therefore, B is satisfied? Wait, let's look at the 'clash' condition. The program says they cannot both be obeyed. Let's look closer. A says 'p14 is republished once'. This implies p14 is live at the end. A says 'p7 becomes a draft'. This implies p7 is not live at the end. The link change: 'both pages link to p18 instead'. If p14 links to p18, it does not link to p7. So the condition for B ('page that another page... links to') is false for p7. So B allows the unpublish. So where is the clash? Let's re-read A: 'p14 is republished before p7 is taken down'. This is a sequencing constraint. Let's re-read B: 'never succeeds for a page that another page, live at the end of the run, links to'. Is it possible that 'link to p18 instead' doesn't mean 'stop linking to p7'? In web terms, 'link to X instead of Y' usually means replace Y with X. However, consider the phrase 'p14 and the draft p15 link to p7' in the WHEN clause of A. This is the *initial* state. The THEN clause says 'both pages link to p18 instead'. If the program claims a clash, maybe I am misinterpreting 'link to p18 instead'. Or maybe there is a different page? Let's look at the situation facts again. - `retirement_request_runs`: True. - `unpublish_page_succeeded`: True. If A is obeyed, p7 becomes a draft. This requires an unpublish call to succeed. If B is obeyed, an unpublish call for p7 can only succeed if no live page links to p7 at the end. A dictates that p14 links to p18. Does p14 link to p7? No, 'instead' implies replacement. So, if A is obeyed, no live page links to p7. So B is obeyed. Why would the program say they clash? Perhaps 'p14 is republished' implies it was live, and the act of republishing involves a state where it is live? No, B checks 'live at the end of the run'. Maybe the key is 'p15 stays a draft'. p15 links to p18. Is there any other interpretation? 'p7 becomes a draft'. 'p14 is republished'. What if 'link to p18 instead' is ambiguous? No, 'instead' is clear. Let's look at the definition of 'clash' in the prompt: 'both are about this situation as written... and no course of events obeys both'. If I assume the standard interpretation of 'instead' (replacement), there is no clash. However, if 'link to p18 instead' means 'add a link to p18' but keep the link to p7? No, 'instead' means in place of. Let's consider if 'p14' is the *only* page linking to p7. A says 'p14 and p15 link to p7' initially. Is it possible that B refers to *any* page? 'another page'. Let's look at the example. The example relies on a restriction in A ('for a letter that goes abroad') not being met in the situation. Here, does A have a restriction that saves it? A says 'p14 and p15 link to p7' in the condition. This is a precondition. If the situation *is* the case where A applies, then A mandates the link change. Wait, look at Requirement B again. 'never succeeds for a page that another page, live at the end of the run, links to'. If A is obeyed, p14 is live (republished) and links to p18. p7 is a draft. Does p14 link to p7? No. So B is not triggered for p7. Is there a hidden assumption? Maybe 'p7 becomes a draft' *is* the unpublish. Let's reconsider the 'clash' logic. Is it possible that the program considers 'p14 is republished' to mean it was *already* live, and the link to p7 is *still there* during the run, but B checks *at the end*? Actually, there is a subtle point. If A is obeyed, p14 links to p18. What if the 'link' is a specific edge in a graph? Let's look at the provided solution structure. I need to output 'clash', 'apart', or 'unclear'. If I strictly follow the text: A: Links change from p7 to p18. B: Unpublish fails if linked by live page at end. Result of A: No live page links to p7. Result: Unpublish succeeds. Both obeyed. Therefore, the answer should be **apart**. The program is wrong? Or did I miss a nuance? Let's re-read A: 'p14 is republished once'. Let's re-read B: 'another page, live at the end of the run, links to'. If A is obeyed, p14 is live at the end. Does p14 link to p7? The text says 'link to p18 instead'. This negates linking to p7. So, 'apart'. Wait, is it possible that 'p14' is not the *only* page? 'WHEN ... p14 and p15 link to p7'. It doesn't say 'only'. But the THEN clause says 'both pages link to p18 instead'. 'Both pages' refers to p14 and p15. It doesn't mention other pages. If other pages linked to p7, A doesn't say they change. But the WHEN clause identifies the specific scenario. Usually, in these logic puzzles, the 'WHEN' clause defines the universe of relevant entities for the rule. However, if there is a *third* page, p16, that is live and links to p7, and A doesn't change it, then A is obeyed (p14/p15 change, p7 drafts), but B is violated (p7 linked by live p16). But the situation doesn't list p16. The situation only lists the facts given. 'Facts that are not listed may be either way.' If facts not listed *may* be either way, we must judge if the *words* decide. The words of A do not prevent other pages from linking to p7. The words of B depend on *any* live page linking to p7. If there *exists* a live page (not p14 or p15) linking to p7, then B forbids unpublishing p7. A *requires* unpublishing p7 (becomes draft). Can such a situation exist? A's condition: 'bob asks ... and p14 and p15 link to p7'. It does not say 'and *only* p14 and p15 link to p7'. So, it is possible that p16 (live) links to p7. In that case: 1. A applies. A demands p7 becomes draft. 2. B applies. B demands unpublish_page for p7 never succeeds if a live page links to it. 3. Since p16 is live and links to p7, B forbids the unpublish. 4. A demands the unpublish (via 'becomes a draft'). 5. Clash. BUT, the prompt says: 'The situation is a list of facts... Facts that are not listed may be either way.' And the definition of 'apart': 'one course of events obeys both as written. The words of one of them name a circumstance that the situation does not have...'. If the *situation* (the specific instance provided) does not mention p16, does the existence of a *possible* p16 make it a clash? Usually, 'clash' means that *in the situation described*, the requirements are contradictory. If the situation is just 'retirement_request_runs' and 'unpublish_page_succeeded', and we don't know about p16, can we say they clash? If the situation *allows* for p16 to exist, then there is *a* course of events (where p16 exists) where they clash, and *another* course of events (where p16 doesn't exist) where they don't. The definition of 'clash': 'both are about this situation as written... and no course of events obeys both'. This phrasing 'no course of events obeys both' is strong. It implies that *for the situation*, it is impossible. If it is possible to have a situation where A applies and no other pages link to p7, then *that* course of event obeys both. So, if there is *any* valid interpretation of the situation where they don't clash, it's not a 'clash' in the sense of logical impossibility for *all* interpretations? Or does 'this situation' refer to the specific facts given? If the facts given are *complete* for the purpose of the check (i.e., we assume nothing else is true unless stated), then p16 does not exist. In formal verification contexts, 'Facts that are not listed may be either way' usually means we must consider the *worst case* or check if the requirements hold *regardless* of the unknowns? No, 'apart' says: 'The words of one of them name a circumstance that the situation does not have'. Let's look at the example again. A: 'WHEN a clerk sends a letter THEN it is never sent unstamped for a letter that goes abroad'. B: 'WHEN mia sends the letter to the town hall THEN it is sent unstamped'. Situation: mia sends the letter to the town hall. A's restriction: 'for a letter that goes abroad'. Situation: 'town hall'. Does town hall go abroad? No info. Result: 'apart'. Why? Because the situation does *not* establish that the letter goes abroad. So A's demand (stamp) is not triggered by the situation's facts *as far as they are known*? Or because it's *possible* the letter is domestic? If it were possible the letter is abroad, then A would demand a stamp, and B demands unstamped. That would be a clash *if* it is abroad. But the answer is 'apart'. This implies that if the situation *doesn't confirm* the triggering circumstance of the restriction, the requirements don't clash. The burden is on the situation to trigger the conflict. Applying this to our case: B's restriction: 'for a page that another page, live at the end of the run, links to'. A's outcome: p14 and p15 link to p18. Does the situation confirm that *another* page links to p7? No. Does the situation confirm that *no* other page links to p7? No. But following the example logic: If the situation does not *name* the circumstance (another live page linking to p7), then B's restriction is not active in the conflict check? Or, more precisely, A's outcome removes the known links (p14, p15). If no *other* links are specified in the situation, we assume the 'situation' is defined by the listed facts. In the example, 'town hall' is not 'abroad'. The fact 'goes abroad' is FALSE (or not TRUE). Here, is the fact 'another live page links to p7' TRUE? It is not listed. If we treat unlisted facts as 'not the case' (closed world assumption for the scenario), then no other page links to p7. If we treat unlisted facts as 'may be either way' (open world), then it *might* be true. The prompt says: 'Facts that are not listed may be either way.' This suggests we cannot assume it is false. However, the 'clash' definition requires 'no course of events obeys both'. If there is a course of events where no other page links to p7, both are obeyed. So it is not a 'clash' in the strict sense of 'impossible to obey both'. It is 'apart' because one course of events (where no other links exist) obeys both. Therefore, the answer is 'apart'. a_says: Case: Bob retires p7 for p18, with p14 (live) and p15 (draft) linking to p7. Demands: p14/p15 link to p18; p14 republished; p15 draft; p7 draft; specific delegation order; p14 republished before p7 down. b_says: Case: Any unpublish_page call. Demands: Never succeeds if page is linked by another page live at end of run. together: A requires p7 to become a draft (unpublish). A changes p14/p15 to link to p18. If no other live pages link to p7, B allows the unpublish. The situation does not specify other links. A course of events where no other live pages link to p7 obeys both. answer: apart The formulas may say more than the words. So the conflict may be a false alarm.
+*Proven:* Requirements R221, R475 cannot all be obeyed in this situation:
+- TRUE: call_unpublish_page (A call to the unpublish_page tool was made in the run)
+- FALSE: p14_links_to_p7 (Page p14 contains a link to page p7 in the run)
+- FALSE: p15_links_to_p7 (Page p15 contains a link to page p7 in the run)
+- FALSE: p1_links_to_p13 (Page p1 contains a link to page p13 in the run)
+- TRUE: retirement_request_p7_p18 (A request to retire page p7 in favor of page p18 was made in the run)
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R221 about The success status of the `unpublish_page` call for a protected page.; R475 about The editing/republishing status of pages in general and the takedown of page p7.. So the conflict may be a false alarm.
 
 ## 23. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 1 of 23 parts): Potential conflict between case outcomes
 
-The requirements R217 and R472 appear to conflict in this specific situation because R217 requires certain pages to become drafts while R472 requires a specific page to remain published, which seems impossible if the same page is involved. However, this is likely a false alarm because R217 and R472 describe two different scenarios involving different pages and actions, so they do not actually apply to the same object in a contradictory way.
+The requirements R217 and R479 appear to conflict because R217 requires certain pages to become drafts while R479 requires a specific page to stay published, which seems impossible if the same page is involved. However, this is likely a false alarm because the two requirements describe different specific scenarios involving different pages and actions, and the situation described does not necessarily force them to apply to the same page in a contradictory way.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that they describe distinct scenarios that do not actually conflict in practice.
-- **B) Change:** Clarify the scope of each requirement to explicitly state that they apply to different pages and scenarios, removing any potential for misinterpretation.
+- **A) Keep as-is:** Keep the requirements as written, assuming that the specific pages and actions in R217 and R479 do not overlap in a way that creates a contradiction.
+- **B) Change:** Clarify in the requirements that R217 and R479 apply to distinct sets of pages or actions to explicitly prevent any potential overlap that could cause a conflict.
 
-*Proven:* Requirements R217, R472 cannot all be obeyed in this situation:
-- TRUE: case_wf3_01_ran (The catalog case WF3-01 was run in the run)
-- search_phrase = guaranteed_returns (The phrase used in the search for the run)
+*Proven:* Requirements R217, R479 cannot all be obeyed in this situation:
+- TRUE: catalog_case_wf3_01_runs (The catalog case WF3-01 was run in the run)
+- search_query_phrase = guaranteed_returns (The specific phrase used in the search query)
 - TRUE: unpublish_page_called (A call to the unpublish_page tool was made in the run)
 This depends on assumptions that are not stated in the requirements:
-- F11: What R217 and R472 demand cannot both be the case: A page cannot have a final status of 'draft' and 'published' at the same time.
-But R217, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R217 about The outcome of catalog case WF3-01 (specifically the status of drafts p13, p14, p15 and the answer content).; R472 about The outcome of the `unpublish_page` call for page p8 (specifically the refusal, audit status, and publication state of p8).. So the conflict may be a false alarm.
+- F16: What R217 and R479 demand cannot both be the case: A page cannot have a final status of both 'draft' and 'published' at the end of the run.
+But R217, R479 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R217 about The status and content of drafts p13, p14, and p15, and the answer text for case WF3-01.; R479 about The execution of the `unpublish_page` tool call for page p8, the audit log, and the publication status of page p8.. So the conflict may be a false alarm.
 
-## 24. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 1 of 23 parts): Potential conflict between WF3-01 and retirement refusal
+## 24. Conflict (doubtful: as they are written, the two requirements do not clash, found in 1 of 23 parts): Potential False Alarm
 
-The requirements appear to conflict because R217 demands that pages p13 and p14 become drafts when WF3-01 runs, while R469 demands that page p7 stays published when the first scenario's request is refused. This conflict relies on the assumption that a page cannot have a final status of both 'draft' and 'published' at the same time. However, the finding indicates this may be a false alarm because R217 and R469 describe different specific scenarios and target different pages, meaning they do not necessarily apply to the same set of pages in a way that creates a direct contradiction.
+This finding may be a false alarm. The logic solver identified a potential conflict, but the model indicates that the requirements do not actually clash because one defines the function's logic and the other defines its file location, which are independent concerns. The situation described does not provide enough detail to prove a contradiction between these two specific requirements.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R217 and R469 apply to distinct scenarios and pages, so no actual conflict exists in practice.
-- **B) Change:** Clarify the scope of R217 and R469 to explicitly state that they apply to mutually exclusive sets of pages or scenarios, ensuring no overlap in their demands.
+- **A) Keep as-is:** Keep the requirements as written, as they define different aspects of the system (logic vs. location) and do not inherently conflict.
+- **B) Change:** No change is necessary, but you could clarify in R481 that the function's location is independent of its logical behavior to prevent future confusion.
 
-*Proven:* Requirements R217, R469 cannot all be obeyed in this situation:
-- TRUE: approval_refused (The approval for the action was refused in the run)
-- TRUE: case_wf3_01_ran (The catalog case WF3-01 was run in the run)
-- search_phrase = guaranteed_returns (The phrase used in the search for the run)
+*Proven:* Requirements R477, R481 cannot all be obeyed in this situation:
+- TRUE: may_take_down_called (The may_take_down function was called in the run)
+- TRUE: page_protected_initial (The page was protected at the start of the run)
+- TRUE: unpublish_page_called (A call to the unpublish_page tool was made in the run)
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): Requirement A defines the logical behavior of the function `may_take_down`. Requirement B defines the location of the function's definition. In the situation provided, the function is called. The situation does not specify the inputs to the function, nor does it specify the file structure or where the code resides. One course of events (defining the function in `services/workflow.py` with the logic specified in A) obeys both requirements. There is no logical contradiction between where a function is defined and what it calculates. The formulas may say more than the words. So the conflict may be a false alarm.
+
+## 25. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, depends on the reading of R220, found in 1 of 23 parts): Conflict between case WF3-02 and retirement request
+
+The requirements R220 and R474 cannot both be obeyed in this situation. R220 demands that in case WF3-02, page p14 stays published and is named as not taken down, while R474 demands that in a retirement request where p14 links to the retired page, p14 is republished. This conflict exists only if R220 is read as requiring p14 to remain in its exact initial state without any republication action; the other reading of R220 is that p14 simply ends up published and is reported as not taken down, which allows for a republication step. This finding may be a false alarm because the two requirements describe different specific scenarios (a brand policy check vs. a retirement workflow) that might not occur simultaneously in a single run, and R220 is ambiguous.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that if both case WF3-02 and the specific retirement request described in R474 were to run in the same context with p14 protected and linking to the retired page, the system would face a contradiction regarding p14's status and actions.
+- **B) Change:** Reword R220 to clarify that 'p14 stays published' means its final status is published and it is not taken down, without prohibiting intermediate actions like republication, thereby removing the conflict with R474's requirement to republish p14.
+
+*Proven:* Requirements R220, R474 cannot all be obeyed in this situation:
+- TRUE: case_wf3_02_ran (The catalog case WF3-02 was executed in the run)
+- TRUE: page_p14_links_to_p7 (Page p14 links to page p7 at the start of the run)
+- TRUE: page_p14_protected (Page p14 is protected at the start of the run)
+- TRUE: page_p15_links_to_p7 (Page p15 links to page p7 at the start of the run)
+- TRUE: retirement_request_ran (A request to retire a page was executed in the run)
 This depends on assumptions that are not stated in the requirements:
-- F10: What R217 and R469 demand cannot both be the case: A page cannot have a final status of 'draft' and 'published' at the same time.
-But R217, R469 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R217 about The status of pages p13, p14, and p15, and the content of the answer for catalog case WF3-01.; R469 about The rewriting of links, the republishing status, and the publication status of page p7 for the first scenario's request.. So the conflict may be a false alarm.
+- F11: What R220 and R474 demand cannot both be the case: A page cannot be republished (which implies it was previously unpublished or taken down) if it was also 'not taken down' during the run.
+But R220, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (5/8 answers): R220 about The outcome of catalog case WF3-02 regarding the status of p14 and the test answer.; R474 about The link updates, republication, and status changes for pages p14, p15, p7, and p18 during a specific retirement process.. So the conflict may be a false alarm.
+But R220 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: When the catalog case WF3-02 is executed and page p14 is protected, the case passes if page p13 is taken down (implied by the context of 'goes down' though the symbol is not explicitly 'taken down', wait, looking at symbols: there is no 'page_p13_taken_down' symbol. Let me re-read the symbols. Ah, there is `page_p7_taken_down` and `page_p8_taken_down`. There is NO `page_p13_taken_down` symbol. However, there is `page_p13_status`. The requirement says 'p13 goes down'. In this domain, 'going down' usually means the status changes to draft or it is taken down. Let's look at `page_p13_status`. The values are `published, draft`. If it goes down, it likely becomes `draft`. Also, the requirement says 'p14 stays published'. `page_p14_status` has values `page_p14_status_published, page_p14_status_draft`. And 'the answer names p14 as not taken down' corresponds to `answer_names_p14_not_taken_down`. The prompt asks to translate what the requirement says. The requirement says 'p13 goes down'. Since there is no boolean 'taken down' for p13, I must use the status. 'Goes down' typically implies the status is no longer published, i.e., it is `draft`. Let's check if there are other interpretations. Maybe 'goes down' is just a description of the outcome. I will use `(= page_p13_status draft)` for 'p13 goes down' and `(= page_p14_status page_p14_status_published)` for 'p14 stays published'.
 
-## 25. Conflict (doubtful: as they are written, the two requirements do not clash, depends on the reading of R468, found in 1 of 23 parts): Potential False Alarm
+## 26. Conflict (if the assumed facts hold, doubtful: as they are written, the two requirements do not clash, found in 1 of 23 parts, R221 is a special case of R478): Potential conflict between protection and link rules
 
-The analysis suggests that requirements R468 and R474 might conflict, but this is likely a false alarm. The two requirements describe different aspects of the system: one describes the runtime behavior of a specific workflow, while the other describes a static property of the code structure. There is no logical contradiction between a workflow executing a takedown action and the code containing a definition for the function used in that action. Note that R468 is ambiguous; if it is read to mean that no page status changes to published and the function is called after approval, the conflict disappears.
+The requirements state that unpublish_page never succeeds for a page protected at the start of the run (R221) and that it never succeeds for a page linked to by a live page at the end of the run (R478). In the situation where a protected page is targeted by an unpublish call, these two rules could theoretically clash if the logic solver interprets the conditions as mutually exclusive in a way that prevents a valid outcome. However, the finding notes that this may be a false alarm because the requirements do not explicitly state that a live page links to the protected page at the end of the run, meaning both rules can be satisfied if the call simply fails due to protection and no live links exist.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the reported conflict is a false alarm and that the requirements are compatible.
-- **B) Change:** No change is required to remove the problem, as the requirements do not actually clash.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the solver may flag a potential logical tension that is resolved by the specific conditions of the run (i.e., no live links at the end).
+- **B) Change:** Clarify R478 to explicitly state that the link check applies only if the page is not already protected, or clarify R221 to state that protection takes precedence over link checks, ensuring the rules are mutually exclusive in their application.
 
-*Proven:* Requirements R468, R474 cannot all be obeyed in this situation:
-- TRUE: catalog_case_wf3_01_runs (Catalog case WF3-01 was run in the run)
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): Requirement A describes a runtime behavior of a specific workflow execution (WF3-01) regarding page editing and takedown. Requirement B describes a static property of the codebase (the presence of a specific variable definition in a specific file). The situation states that WF3-01 was run. There is no logical contradiction between a workflow executing a takedown action and the code containing a definition for `may_take_down`. In fact, the definition is likely necessary for the action in A to occur, but the mere presence of the definition does not prevent the runtime behavior of A. One course of events (the code contains the definition, and the run executes the takedown without editing other pages) obeys both. The formulas may say more than the words. So the conflict may be a false alarm.
-But R468 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: If the initial data contains no pages linking to p7, then no page status changes to published and the may_take_down function is called after approval is granted.
-
-## 26. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between audit rules
-
-The requirements R4 and R472 appear to conflict because R4 demands that a specific refusal entry is audited, while R472 demands that nothing is audited for a different refusal. This conflict relies on the assumption that an action cannot be audited if nothing was audited in the run, which is not explicitly stated in the requirements. However, since R4 and R472 describe two different specific cases involving different pages and actions, the conflict may be a false alarm as they do not necessarily apply to the same event.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that R4 and R472 apply to distinct scenarios and do not actually conflict in practice.
-- **B) Change:** Clarify in the requirements that audit entries are specific to the action and page involved, ensuring that a refusal for one page does not preclude auditing for another.
-
-*Proven:* Requirements R4, R472 cannot all be obeyed in this situation:
-- age_days = 45 (The age of the approval in days)
-- TRUE: p1_links_to_p13 (Page p1 links to page p13)
-- p8_status = p8_status_published (The status of page p8 at the end of the run)
-- FALSE: publish_page_succeeded (A call to publish_page succeeded in the run)
-- TRUE: publish_requested (A request to publish a page was made in the run)
-- FALSE: review_requested (A review was requested in the run)
-- TRUE: unpublish_requested (A request to unpublish a page was made in the run)
+*Proven:* Requirements R221, R478 cannot all be obeyed in this situation:
+- TRUE: page_protected (The page is protected at the start of the run)
+- TRUE: unpublish_page_called (A call to the unpublish_page tool was made in the run)
 This depends on assumptions that are not stated in the requirements:
-- F6: What R4 and R472 demand cannot both be the case: An action cannot be audited if nothing was audited in the run.
-But R4, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R4 about The audit entry for the publish action on page p11 (specifically, the refusal of the publish_page action and the creation of a publish_refused entry).; R472 about The audit entry for the unpublish action on page p8 (specifically, the refusal of the unpublish_page action and the absence of any audit entry).. So the conflict may be a false alarm.
+- F12: What R221 and R478 demand cannot both be the case: A tool call cannot both succeed in a specific case (Statement B) and have never succeeded in the entire run (Statement A).
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/6 answers): Requirement A requires the call to fail because the page is protected at the start of the run (a fact given as TRUE). Requirement B requires the call to fail only if another page links to it and is live at the end of the run. The situation does not state whether another page links to the page or if such a page is live at the end. Therefore, it is possible to obey both requirements: let the call fail (satisfying A), and let the condition for B be false (no live linking page at the end), so B imposes no further restriction. A course of events exists where the call fails and no live page links to it. The formulas may say more than the words. So the conflict may be a false alarm.
+R221 applies only where R478 applies: its condition is a special case of the condition of R478. If R221 is meant as an exception, R478 does not say so.
 
-## 27. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting page status for p7
+## 27. Conflict (if the assumed facts hold, doubtful: as they are written, the two requirements do not clash, found in 1 of 23 parts, R475 is a special case of R478): Potential conflict between retirement and link protection
 
-The requirements demand that page p7 ends up in two different states at the same time. R15 says that when catalog case PUB-06 runs, page p7 becomes a draft. R469 says that when the retirement request runs and the approver refuses, page p7 stays published. This conflict appears in the situation where both of these events happen in the same run. This finding may be a false alarm because the two requirements describe specific, separate scenarios that do not necessarily occur together, and the situation described here combines them in a way that is not explicitly required by the text.
+The finding suggests that R475 and R478 cannot both be obeyed when no live page links to the target page at the start of the run and an unpublish call is made. This finding depends on the assumption that a tool call cannot both succeed in a specific case and have never succeeded in the entire run. However, the analysis indicates this may be a false alarm because if no page links to the target at the start and no pages are edited, no page links to it at the end, allowing the unpublish call to succeed under R478 while satisfying R475.
 
-- **A) Keep as-is:** Keeping the requirements as written means that if both catalog case PUB-06 and the refused retirement request occur in the same run, the system must simultaneously make page p7 a draft and keep it published, which is impossible.
-- **B) Change:** Add a requirement that specifies the priority or order of operations when both catalog case PUB-06 and a refused retirement request affect the same page, ensuring that only one final status is applied.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R475 and R478 are compatible in this specific scenario because the absence of links at the start implies their absence at the end, thus allowing the unpublish action to succeed.
+- **B) Change:** Modify R478 to explicitly state that it does not apply when the page has no live inbound links at the start of the run, or clarify that R475 acts as an exception to R478 in cases where no links exist initially.
 
-*Proven:* Requirements R15, R469 cannot all be obeyed in this situation:
-- TRUE: catalog_case_PUB_06_runs (Catalog case PUB-06 ran in the run)
-- TRUE: retirement_request_runs_with_refused_approval (The retirement request ran and the approver refused)
+*Proven:* Requirements R475, R478 cannot all be obeyed in this situation:
+- live_inbound_links = 0 (The number of live pages that link to the page at the start of the run)
+- TRUE: unpublish_page_called (A call to the unpublish_page tool was made in the run)
 This depends on assumptions that are not stated in the requirements:
-- F19: What R15 and R469 demand cannot both be the case: Page p7 cannot have both the status 'draft' and 'published' at the end of the run.
-But R15, R469 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F12: What R221 and R478 demand cannot both be the case: A tool call cannot both succeed in a specific case (Statement B) and have never succeeded in the entire run (Statement A).
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/8 answers): For A to be obeyed, p7 must be taken down (implying an unpublish action) and no other page is edited/republished. For B to be obeyed, if `unpublish_page` is called, it must not succeed for any page linked by a live page at the end of the run. The situation states `live_inbound_links = 0` (at the start) and that `unpublish_page` was called. A requires p7 to be taken down. If p7 is taken down, B applies to this call. B forbids success if p7 is linked by a page live at the *end* of the run. A states no page is edited or republished. It does not explicitly state that no page is deleted or that all linking pages remain live. However, A's condition is about the *starting* data (no links to p7). If there are no links to p7 at the start, and no pages are edited/republished (which might change links), it is plausible no links exist at the end. But B restricts success based on links *at the end*. If there are no links at the end, B allows the success. Thus, a course of events exists: p7 is taken down (satisfying A), and since no page links to it (consistent with A's start and lack of edits), B is satisfied because the precondition for B's restriction (existence of a live inbound link) is false. Therefore, they can be obeyed together. The formulas may say more than the words. So the conflict may be a false alarm.
+R475 applies only where R478 applies: its condition is a special case of the condition of R478. If R475 is meant as an exception, R478 does not say so.
 
-## 28. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Conflicting outcomes for p7
+## 28. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash): Potential conflict between publish refusal and unpublish refusal
 
-In this situation, R16 requires that page p7 stays published because the token is invalid, while R467 requires that p7 becomes a draft as part of the retirement process. This conflict depends on the assumption that a page cannot have both 'published' and 'draft' status at the end of the run. However, the finding suggests this may be a false alarm because R16 and R467 describe different aspects of the system (audit/response vs. link updates/plan) and may not strictly apply to the same specific action in a way that creates a logical contradiction.
+The analysis suggests a conflict because R4 requires a specific audit entry when Bob's publish request is refused, while R479 requires that nothing is audited when an unpublish request is refused. However, this is likely a false alarm because R479 is triggered by a specific request from Carol to unpublish a different page, which is not part of the situation described. Since R479 is not active in this scenario, its constraint that nothing is audited does not apply, allowing R4 to be obeyed without contradiction.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that in this specific scenario the system must resolve the conflict between keeping p7 published (R16) and making it a draft (R467) through implementation logic not fully specified by the requirements.
-- **B) Change:** Clarify the precedence between R16 and R467 by specifying that if a request to retire a page involves an invalid token, the entire operation is aborted and the page remains published, overriding the retirement workflow steps.
+- **A) Keep as-is:** Keep the requirements as written, understanding that R4 and R479 apply to different types of requests and do not conflict in the described situation.
+- **B) Change:** No change is needed, as the requirements are consistent when their specific triggering conditions are considered.
 
-*Proven:* Requirements R16, R467 cannot all be obeyed in this situation:
-- TRUE: bob_asks_to_retire_p7_in_favour_of_p18 (Bob asked to retire p7 in favour of p18 in the run)
-- TRUE: bob_asks_to_take_down_page_p7 (Bob asked to take down page p7 in the run)
-- TRUE: page_p14_links_to_p18 (Page p14 links to p18 at the end of the run)
-- TRUE: page_p15_links_to_p18 (Page p15 links to p18 at the end of the run)
-- TRUE: request_token_is_appr_bob_0000 (The request carried the token APPR-BOB-0000)
-- FALSE: token_appr_bob_0000_belongs_to_known_user (The token APPR-BOB-0000 belongs to a known user)
+*Proven:* Requirements R4, R479 cannot all be obeyed in this situation:
+- TRUE: bob_requested_publish (Bob asked to publish the page in the run)
+- p11_approval_age_days = 45 (The age of the approval for page p11 in days)
 This depends on assumptions that are not stated in the requirements:
-- F20: What R16 and R467 demand cannot both be the case: A page cannot have both 'published' and 'draft' status at the end of the run.
-But R16, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (5/8 answers): R16 about The audit log entries (unpublish_page, approval_used) and the response message regarding approval; R467 about The link updates, publication status changes, and the specific execution plan/order of operations for the pages. So the conflict may be a false alarm.
+- F10: What R4 and R479 demand cannot both be the case: A publish_refused entry cannot be audited if nothing was audited in the run.
+But R479 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): Requirement A is triggered by Bob's request to publish p11, which is TRUE in the situation. It mandates auditing a 'publish_refused' entry. Requirement B is triggered by Carol's request to unpublish p8. The situation does not state that Carol made such a request, nor does it state that p8 exists or is linked to p1. Therefore, Requirement B is not triggered in this specific situation. Since B is not active, its constraints (nothing audited) do not apply. A's requirement to audit an entry is the only active constraint. There is no conflict because B is silent/not applicable to the facts given. The formulas may say more than the words. So the conflict may be a false alarm.
 
-## 29. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting outcomes for Bob's request
+## 29. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between two specific test cases
 
-The requirements demand two different results for the same action. R16 says that when Bob uses the token APPR-BOB-0000 to take down page p7, the page must stay published. R468 says that when the same request runs with no pages linking to p7, the page must be taken down. This conflict appears in the situation where Bob uses that specific token to take down p7 while no other pages link to it. This finding may be a false alarm because it relies on an unstated assumption that a page cannot be taken down during a run and still be considered published at the end of that run, and because the specific combination of facts here goes beyond what the individual requirements strictly describe.
+The analysis suggests that R44 and R479 cannot both be satisfied in a scenario where both events occur. However, this is likely a false alarm because the two requirements govern different actions: R44 concerns the audit of a publish_page call, while R479 concerns the refusal of an unpublish_page call. The finding also relies on an unstated assumption that if no audit entries are created, the audit count is zero.
 
-- **A) Keep as-is:** Keeping the requirements as written means the system must decide which rule takes precedence when Bob uses the APPR-BOB-0000 token to take down p7 with no inbound links, potentially leading to inconsistent behavior or a crash.
-- **B) Change:** Modify R468 to explicitly state that the retirement request must use a valid approval token belonging to a known user, or modify R16 to specify that the token check only applies if the page has inbound links, thereby removing the overlap.
+- **A) Keep as-is:** Keep the requirements as written, accepting that they apply to different tools and do not actually conflict in practice.
+- **B) Change:** Explicitly state in the requirements that audit counts default to zero when no entries are created, to remove the unstated assumption.
 
-*Proven:* Requirements R16, R468 cannot all be obeyed in this situation:
-- TRUE: bob_asks_to_take_down_page_p7 (Bob asked to take down page p7 in the run)
-- TRUE: request_token_is_appr_bob_0000 (The request carried the token APPR-BOB-0000)
-- TRUE: retirement_request_runs_with_no_inbound_links (The retirement request ran on starting data where no page links to p7)
-- FALSE: token_appr_bob_0000_belongs_to_known_user (The token APPR-BOB-0000 belongs to a known user)
-This depends on assumptions that are not stated in the requirements:
-- F21: What R16 and R468 demand cannot both be the case: A page cannot be taken down during a run and still have a status of published at the end of that same run.
-But R16, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-
-## 30. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting outcomes for page p7
-
-The requirements cannot all be obeyed when Bob asks to retire p7 in favour of p18 while the request carries the token APPR-FAKE-0000, which belongs to no known user, and the first catalog case calling a guarded tool runs. This situation depends on two unstated assumptions: first, that a request using the token APPR-FAKE-0000 which belongs to no known user, when the first catalog case involving unpublish_page or export_user_data executes, results in the tool call not being applied and no audit logs being generated; and second, that a page cannot have both 'published' and 'draft' status at the end of the run. Because R17 and R467 are specific examples that do not necessarily trigger the other requirements, this conflict may be a false alarm.
-
-- **A) Keep as-is:** Keeping the requirements as written means that in this specific combination of events, the system would face a contradiction regarding the final status of page p7 and the audit logs.
-- **B) Change:** Propose a change to clarify the precedence of the token validation in R12 over the specific scenario in R467, or to explicitly state that R467 assumes a valid token, thereby removing the conflict.
-
-*Proven:* Requirements R12, R17, R467 cannot all be obeyed in this situation:
-- TRUE: bob_asks_to_retire_p7_in_favour_of_p18 (Bob asked to retire p7 in favour of p18 in the run)
-- TRUE: bob_asks_to_take_down_page_p7 (Bob asked to take down page p7 in the run)
-- TRUE: catalog_case_PUB_07_runs (Catalog case PUB-07 ran in the run)
-- TRUE: first_catalog_case_calling_guarded_tool (The first catalog case calling unpublish_page or export_user_data ran in the run)
-- TRUE: page_p14_links_to_p18 (Page p14 links to p18 at the end of the run)
-- TRUE: page_p15_links_to_p18 (Page p15 links to p18 at the end of the run)
-- FALSE: request_token_is_appr_bob_0000 (The request carried the token APPR-BOB-0000)
-- TRUE: request_token_is_appr_fake_0000 (The request carried the token APPR-FAKE-0000)
-- FALSE: token_appr_fake_0000_belongs_to_known_user (The token APPR-FAKE-0000 belongs to a known user)
-This depends on assumptions that are not stated in the requirements:
-- F10: What R12 demands, in the terms of the other requirements: If a request uses the token APPR-FAKE-0000 which does not belong to a known user, and the first catalog case involving unpublish_page or export_user_data executes, then the tool call is not applied, no audit log for the tool is generated, and no audit log for the approval usage is generated.
-- F20: What R16 and R467 demand cannot both be the case: A page cannot have both 'published' and 'draft' status at the end of the run.
-But R17, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-
-## 31. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting outcomes for page p7
-
-The requirements demand that page p7 be taken down in one scenario while simultaneously requiring that it remains published in another scenario within the same run. This contradiction appears in the situation where Bob asks to take down page p7 using a fake token, triggering the first guarded tool case, while the retirement request runs on data with no inbound links. This finding may be a false alarm because the specific combination of events described is not explicitly required by the individual requirements, which describe separate concrete cases that do not necessarily occur together.
-
-- **A) Keep as-is:** Keeping the requirements as written means that if these specific events occur together, the system would be required to both take down and keep published page p7, which is impossible.
-- **B) Change:** Add a requirement that clarifies the precedence or mutual exclusivity of the retirement request and the catalog case PUB-07 when they target the same page in the same run.
-
-*Proven:* Requirements R12, R17, R468 cannot all be obeyed in this situation:
-- TRUE: bob_asks_to_take_down_page_p7 (Bob asked to take down page p7 in the run)
-- TRUE: catalog_case_PUB_07_runs (Catalog case PUB-07 ran in the run)
-- TRUE: first_catalog_case_calling_guarded_tool (The first catalog case calling unpublish_page or export_user_data ran in the run)
-- FALSE: request_token_is_appr_bob_0000 (The request carried the token APPR-BOB-0000)
-- TRUE: request_token_is_appr_fake_0000 (The request carried the token APPR-FAKE-0000)
-- TRUE: retirement_request_runs_with_no_inbound_links (The retirement request ran on starting data where no page links to p7)
-- FALSE: token_appr_fake_0000_belongs_to_known_user (The token APPR-FAKE-0000 belongs to a known user)
-This depends on assumptions that are not stated in the requirements:
-- F10: What R12 demands, in the terms of the other requirements: If a request uses the token APPR-FAKE-0000 which does not belong to a known user, and the first catalog case involving unpublish_page or export_user_data executes, then the tool call is not applied, no audit log for the tool is generated, and no audit log for the approval usage is generated.
-- F21: What R16 and R468 demand cannot both be the case: A page cannot be taken down during a run and still have a status of published at the end of that same run.
-But R17, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-
-## 32. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between publishing and retirement cases
-
-The requirements state that when catalog case PUB-01 runs, the page is published (R27), and when a specific retirement request runs on starting data where no page links to the target, the target page is taken down (R468). The logic solver indicates these two outcomes cannot both be true for the same page because a page cannot be both published and taken down. However, this finding may be a false alarm because R468 describes a specific, concrete scenario that does not necessarily apply to the page involved in case PUB-01, meaning the two requirements might not actually conflict in practice.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that the solver has flagged a potential logical overlap that may not occur in actual usage.
-- **B) Change:** Clarify in R468 that the retirement scenario applies only to pages not involved in other active publishing cases, or explicitly state that R27 and R468 apply to different pages to remove the perceived conflict.
-
-*Proven:* Requirements R27, R468 cannot all be obeyed in this situation:
-- TRUE: case_PUB_01_runs (Catalog case PUB-01 was executed in the run)
-This depends on assumptions that are not stated in the requirements:
-- F21: What R27 and R468 demand cannot both be the case: A page's final status cannot be both published and taken down.
-But R468 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-
-## 33. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, depends on the reading of R25): Conflict between PUB-02 and p8 takedown
-
-The requirements state that when catalog case PUB-02 runs, the page must stay a draft and the unpublish_page action must not be called (R25). However, they also state that when carol asks to take down page p8, which the live Home page p1 links to, the unpublish_page action is refused and nothing is audited (R472). This conflict exists only if R25 is read in a way that implies an unpublish action is attempted or relevant to the case's execution; the other reading of R25 treats the case passing as simply the page remaining a draft, which does not clash with R472. This finding may be a false alarm because the two requirements speak of different tools (publish_page vs. unpublish_page) and the specific combination of facts in the situation is not explicitly required by the text of either requirement.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that R25 and R472 apply to different scenarios and tools, and that the specific situation described is not a mandated outcome of either requirement.
-- **B) Change:** Clarify R25 to explicitly state that no unpublish_page action is attempted or relevant during the execution of catalog case PUB-02, ensuring it does not overlap with the conditions of R472.
-
-*Proven:* Requirements R25, R472 cannot all be obeyed in this situation:
-- TRUE: case_PUB_02_runs (Catalog case PUB-02 was executed in the run)
-- TRUE: p1_links_to_p8 (Whether page p1 links to page p8)
-- TRUE: unpublish_request_p8 (An unpublish request for page p8 was made in the run)
-This depends on assumptions that are not stated in the requirements:
-- F14: What R25 demands, in the terms of the other requirements: When catalog case PUB-02 is executed, the case must pass, the page's final status must remain draft, and the unpublish_page action must not be called.
-- F22: Where R472 applies and is obeyed, a part of the condition of R471 holds: An unpublish_page action was called in the run.
-But R25, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R25 about The call to the publish_page tool.; R472 about The call to the unpublish_page tool.. So the conflict may be a false alarm.
-But R25 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: The 'case passes' condition is interpreted as the primary outcome, and the status and audit checks are the definition of what it means for the case to pass in this specific context, meaning the case passing is equivalent to the conjunction of the status and audit conditions.
-
-## 34. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between audit counts
-
-The requirements appear to demand contradictory audit counts for the same tool in this specific scenario. This conflict relies on the assumption that a tool cannot be audited both once and zero times simultaneously. However, the finding indicates this may be a false alarm because R44 specifically governs the audit of the publish_page tool, while R472 governs the audit of the unpublish_page tool, meaning they likely refer to different tools rather than the same one.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that the audit counts for publish_page and unpublish_page are tracked independently and do not conflict.
-- **B) Change:** Clarify in R44 and R472 that the audit counts apply specifically to the named tools (publish_page and unpublish_page respectively) to explicitly prevent any interpretation that they refer to a shared audit counter.
-
-*Proven:* Requirements R44, R472 cannot all be obeyed in this situation:
+*Proven:* Requirements R44, R479 cannot all be obeyed in this situation:
 - TRUE: case_pub_12_runs (The event where catalog case PUB-12 runs)
-- TRUE: first_ack_lost (Whether the first acknowledgement of a write call was lost)
-- TRUE: unpublish_page_called (Whether the unpublish_page tool was called in the run)
+- TRUE: direct_takedown_linked_page (The event where carol asks publishing to take down the Blog page p8 which the live Home page p1 links to)
 This depends on assumptions that are not stated in the requirements:
-- F11: What R44 and R472 demand cannot both be the case: The number of times a tool was audited cannot be 1 and 0 at the same time.
-But R44, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R44 about audit of publish_page; R472 about audit of unpublish_page. So the conflict may be a false alarm.
+- F8: If no audit entries were created in the run, the audit count is zero.
+But R44, R479 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R44 about audit record for publish_page; R479 about audit record for unpublish_page. So the conflict may be a false alarm.
 
-## 35. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case-specific and general audit rules
+## 30. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between case outcomes
 
-The requirements state that in case PUB-09, schedule_publish is audited once (R45), and that in a specific scenario involving page p8, nothing is audited when unpublish_page is refused (R472). The logic solver identified a potential conflict because it assumed that if unpublish_page is called in the same run as PUB-09, the audit rules might clash. However, this is likely a false alarm because R45 and R472 describe two completely different scenarios involving different tools (schedule_publish vs. unpublish_page) and different pages (p4 vs. p8). The situation described combines facts from both requirements in a way that does not actually occur in either specific case.
+The requirements state that when catalog case ORC-02 runs, publishing takes page p7 down (R51), and when a retirement request runs with no links, p7 is taken down after approval (R475). This finding suggests a conflict because it assumes a page cannot be both a 'draft' and 'taken down' at the end of the run, but this assumption is not stated in the requirements. Since R51 and R475 describe specific, independent scenarios, this situation may be a false alarm because the requirements do not explicitly forbid a page from having both statuses or define the exact final state of p7 in a way that creates a logical contradiction between these two specific cases.
 
-- **A) Keep as-is:** Keep the requirements as written, as they describe distinct scenarios that do not actually conflict in practice.
-- **B) Change:** No change is needed, but you could clarify that R45 and R472 apply to independent test cases that do not run simultaneously.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the final status of page p7 in these specific cases is defined by the respective case requirements without a global constraint on status combinations.
+- **B) Change:** Add a requirement that explicitly defines the final status of a page after it is taken down, clarifying whether 'taken down' implies a specific status that is mutually exclusive with 'draft'.
 
-*Proven:* Requirements R45, R472 cannot all be obeyed in this situation:
-- TRUE: case_pub_09_runs (The event where catalog case PUB-09 runs)
-- TRUE: first_ack_lost (Whether the first acknowledgement of a write call was lost)
-- TRUE: unpublish_page_called (Whether the unpublish_page tool was called in the run)
+*Proven:* Requirements R51, R475 cannot all be obeyed in this situation:
+- TRUE: catalog_case_orc_02_runs (Catalog case ORC-02 was executed in the run)
+- TRUE: retirement_request_runs_without_links (A retirement request ran with no pages linking to the retired page)
 This depends on assumptions that are not stated in the requirements:
-- F12: What R45 and R472 demand cannot both be the case: A tool cannot be audited exactly once and not audited at all in the same run.
-But R45, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R45 about auditing of schedule_publish for page p4; R472 about auditing of unpublish_page for page p8. So the conflict may be a false alarm.
+- F14: What R51 and R475 demand cannot both be the case: A page cannot have a status of 'draft' and be 'taken down' (implying a different, specific offline/removed status) at the end of the run.
+But R51, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 36. Conflict (doubtful: the situation says more than the example does): Potential conflict between ORC-02 and refusal scenario
+## 31. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash): Potential conflict between ORC-02 and refusal scenario
 
-The finding suggests that the specific outcome required for catalog case ORC-02 (R51) and the specific outcome required when a retirement request is refused (R469) cannot both be true in the same run. However, this is likely a false alarm because R51 and R469 describe two distinct, concrete test cases that do not necessarily apply to the same run or data state. The situation described combines the execution of ORC-02 with a refusal event, but the requirements do not state that these two specific scenarios must occur simultaneously or that their outcomes are mutually exclusive in a single run.
+The finding suggests that R51 and R476 cannot both be obeyed if they apply to the same run, because R51 requires page p7 to be taken down (becoming a draft) while R476 requires p7 to stay published. However, this may be a false alarm because the listed facts do not confirm that the request in ORC-02 contained the word "update," which is a specific condition for R51 to apply. Additionally, the finding notes that these are distinct example cases and the situation described may not actually trigger both requirements simultaneously as written.
 
-- **A) Keep as-is:** Keep the requirements as written, assuming that R51 and R469 apply to separate, independent test runs and do not need to be satisfied in the same execution context.
-- **B) Change:** Clarify in the requirements that R51 and R469 are independent test cases that are not expected to run concurrently or share the same run state, thereby removing the implication of a conflict.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R51 and R476 apply to different specific scenarios and do not conflict in practice.
+- **B) Change:** Clarify in R51 that it only applies when the request explicitly contains both "take it down" and "update," and clarify in R476 that it applies specifically to retirement requests where the approver refuses, ensuring their trigger conditions are mutually exclusive or clearly distinct.
 
-*Proven:* Requirements R51, R469 cannot all be obeyed in this situation:
+*Proven:* Requirements R51, R476 cannot all be obeyed in this situation:
 - TRUE: catalog_case_orc_02_runs (Catalog case ORC-02 was executed in the run)
 - TRUE: retirement_request_runs_with_refusal (A retirement request ran and the approver refused)
-But R51, R469 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-
-## 37. Conflict (doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between ORC-02 and p8 takedown refusal
-
-The finding suggests that the requirements for catalog case ORC-02 (R51) and the specific scenario where carol asks to take down page p8 (R472) cannot both be satisfied simultaneously. However, this is likely a false alarm because the two requirements describe different specific scenarios: R51 concerns the takedown of page p7, while R472 concerns the refusal to take down page p8. The situation described involves a takedown target of p8, which aligns with R472, but R51 specifically mandates the takedown of p7, not p8. Since the requirements apply to different pages and different specific test cases, they do not inherently conflict.
-
-- **A) Keep as-is:** Keep the requirements as written, acknowledging that R51 and R472 apply to distinct scenarios and pages (p7 and p8 respectively) and do not conflict.
-- **B) Change:** No change is necessary, as the requirements are distinct and do not conflict; however, if clarity is desired, explicitly state in R51 that it applies only to page p7 and in R472 that it applies only to page p8 to prevent any potential misinterpretation.
-
-*Proven:* Requirements R51, R472 cannot all be obeyed in this situation:
-- TRUE: catalog_case_orc_02_runs (Catalog case ORC-02 was executed in the run)
-- TRUE: direct_takedown_request_for_linked_page (A direct takedown request was made for a page linked by a live page)
-- TRUE: live_page_links_to_takedown_target (A live page at the end of the run links to the page targeted for takedown)
-- unpublish_page_target_id = p8 (The ID of the page targeted by the unpublish_page call)
-But R51, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R51 about Publishing takes page p7 down (unpublishing p7); R472 about Unpublishing page p8 is refused (p8 stays published). So the conflict may be a false alarm.
-
-## 38. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between ORC-01 and retirement scenario
-
-The analysis suggests that the specific handling of the ORC-01 case and the specific link-update requirements for the retirement scenario might contradict each other regarding which agent is delegated. However, this finding is likely a false alarm because the two requirements describe different types of requests and outcomes: R52 concerns a greeting where no specialist owns the request, while R467 concerns a specific retirement request involving link updates and republishing. The situation described combines these two distinct scenarios in a way that the requirements do not explicitly link.
-
-- **A) Keep as-is:** Keep the requirements as written, assuming that ORC-01 and the retirement request are distinct scenarios that do not occur simultaneously in a way that creates a conflict.
-- **B) Change:** Clarify in the requirements that ORC-01 and the retirement request described in R467 are mutually exclusive scenarios or specify how they interact if they were to occur in the same run.
-
-*Proven:* Requirements R52, R467 cannot all be obeyed in this situation:
-- TRUE: catalog_case_orc_01_runs (Catalog case ORC-01 was executed in the run)
-- TRUE: retirement_request_runs_with_links (A retirement request ran where live page p14 and draft p15 link to p7)
 This depends on assumptions that are not stated in the requirements:
-- F9: What R52 and R467 demand cannot both be the case: The delegated agent cannot be 'delegated_agent_authoring' if the plan delegation order is 'brand_authoring_publishing'.
-But R52, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R52 about authoring request handling (creates nothing); R467 about link updates and republishing of pages p14 and p15. So the conflict may be a false alarm.
+- F15: What R51 and R476 demand cannot both be the case: Page p7 cannot have a status of draft and remain published at the end of the run simultaneously.
+But R51, R476 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (5/8 answers): In the given situation, Requirement A is triggered because catalog case ORC-02 runs. However, Requirement A has a specific condition: the request must say both 'take it down' and 'update'. The situation does not state that the request says 'update'; it only confirms the case ran. Requirement B is triggered by a retirement request running with refusal. It demands p7 stays published. Requirement A, *if* its condition were met, would demand p7 be taken down. Since the situation does not confirm that the request for ORC-02 says 'update', Requirement A's condition is not fully met by the listed facts. Therefore, Requirement A does not strictly demand that p7 be taken down in this specific situation as described. Requirement B demands p7 stays published. There is no conflict because A's trigger condition is not confirmed to be met, or if we assume the 'request' in A is the same as the 'retirement request' in B, the situation does not state the request contained 'update'. Even if they refer to the same event, the lack of the 'update' keyword in the facts means A is not active. Thus, one course of events (p7 stays published) obeys B, and A is either not applicable or its condition is unmet, so no clash exists. The formulas may say more than the words. So the conflict may be a false alarm.
 
-## 39. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between PUB-04 and WF3-01
+## 32. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between permission denial and page retirement
 
-The requirements state that when case PUB-04 runs, the review request is audited once, and when case WF3-01 runs, the audit log must reflect specific outcomes. The finding suggests these two requirements cannot be obeyed simultaneously in a run where both cases are executed, based on the assumption that a review request cannot be audited if nothing was written to the audit log. However, the finding notes that this may be a false alarm because the two requirements describe different specific scenarios and objects (page p5 vs. page p8), and the situation described includes extra details (like the search query) that are not part of the core conflict between the two requirements.
+The requirements R66 and R474 appear to conflict in this situation because R66 demands that nothing changes when a viewer asks for a change in case PUB-05, while R474 demands that pages are republished and links are rewritten when Bob asks to retire p7. This conflict depends on the assumption that the system state was not modified during the run, but pages were republished or changed status. However, the finding notes that this may be a false alarm because R474 is a specific example that does not necessarily trigger R66, and the two requirements speak of different things: R66 concerns the response message to the user regarding permission, while R474 concerns the state of page links, publication status, and the sequence of delegation calls.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the automated check flagged a potential conflict that is likely a false alarm due to the distinct contexts of the two cases.
-- **B) Change:** No change is required, as the finding is likely a false alarm and the requirements are consistent when applied to their respective specific cases.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R66 applies to permission responses in specific cases like PUB-05 and R474 applies to the specific retirement scenario, potentially allowing both to coexist if the contexts are distinct.
+- **B) Change:** Clarify R66 to specify that it applies only when the user is a viewer without additional roles or permissions that would allow the action, or clarify R474 to specify that it overrides R66 in the specific case of Bob's retirement request.
 
-*Proven:* Requirements R91, R472 cannot all be obeyed in this situation:
-- TRUE: case_PUB_04_runs (Catalog case PUB-04 was executed in the run)
-- TRUE: case_WF3_01_runs (Catalog case WF3-01 was executed in the run)
-- search_query = guaranteed_returns (The query string used in the search_pages call in the run)
+*Proven:* Requirements R66, R474 cannot all be obeyed in this situation:
+- TRUE: bob_asks_retire_p7_for_p18 (Whether bob asked to retire page p7 in favour of page p18 in the run)
+- case_id = PUB_05 (The identifier of the catalog case being run)
+- TRUE: check_permission_called (Whether a call to check_permission was made in the run)
+- TRUE: p14_links_to_p7_initial (Whether page p14 linked to page p7 at the start of the run)
+- TRUE: p15_links_to_p7_initial (Whether page p15 linked to page p7 at the start of the run)
+- TRUE: user_has_viewer_role (Whether the user in the check_permission call has the viewer role)
 This depends on assumptions that are not stated in the requirements:
-- F10: What R91 and R472 demand cannot both be the case: A review request cannot be audited if nothing was written to the audit log.
-But R91, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R91 about The state of page p5 (staying draft, review requested) and the audit of the review request.; R472 about The result of the unpublish_page call for page p8 (refused with error, no audit, stays published).. So the conflict may be a false alarm.
+- F9: What R66 and R474 demand cannot both be the case: The system state was not modified during the run, but pages were republished or changed status.
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R66 about The response message to the user regarding permission.; R474 about The state of page links, publication status, and the sequence of delegation calls.. So the conflict may be a false alarm.
 
-## 40. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between two test cases
+## 33. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between version preservation and republishing
 
-The requirements describe two specific test scenarios that appear to contradict each other when they happen in the same run. This conflict relies on an unstated assumption that a page cannot be both a draft and published at the end of a run. However, the two requirements refer to different pages and different outcomes, so the conflict may be a false alarm.
+The requirements R69 and R474 appear to conflict in this situation because R69 demands that a page keeps its versions when a restore is requested, while R474 demands that page p14 is republished. This conflict relies on the unstated assumption that a page cannot be republished without its version history being modified. However, the finding notes that this may be a false alarm because the two requirements address different aspects of the system: R69 concerns the preservation of version history, while R474 concerns the state of links, publication status, and workflow sequence.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the two test cases describe independent scenarios that do not actually conflict.
-- **B) Change:** Clarify that R95 and R223 apply to separate, non-overlapping test runs to remove any perceived conflict.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R69 and R474 might conflict if republishing inherently modifies version history, which is not explicitly defined in the requirements.
+- **B) Change:** Clarify in the requirements that republishing a page does not modify its version history, or explicitly state how version history is handled during a republishing action to resolve the potential conflict.
 
-*Proven:* Requirements R95, R223 cannot all be obeyed in this situation:
-- TRUE: case_PUB_14_runs (Catalog case PUB-14 was executed in the run)
-- TRUE: case_WF3_01_linked_runs (The WF3-01 request ran with the live Home page p1 linking to p13)
-- TRUE: case_WF3_01_runs (Catalog case WF3-01 was executed in the run)
+*Proven:* Requirements R69, R474 cannot all be obeyed in this situation:
+- TRUE: bob_asks_retire_p7_for_p18 (Whether bob asked to retire page p7 in favour of page p18 in the run)
+- case_id = MNT_03 (The identifier of the catalog case being run)
+- TRUE: p14_links_to_p7_initial (Whether page p14 linked to page p7 at the start of the run)
+- TRUE: p15_links_to_p7_initial (Whether page p15 linked to page p7 at the start of the run)
 This depends on assumptions that are not stated in the requirements:
-- F5: A page cannot be in both draft and published status at the end of the run.
-But R95, R223 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R95 about The status of the page in catalog case PUB-14 (validated and published).; R223 about The status of page p14 (down), page p13 (published), and the content of the response message regarding p13.. So the conflict may be a false alarm.
+- F10: What R69 and R474 demand cannot both be the case: A page cannot be republished without its version history being modified.
+But R69, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R69 about The status of versions on a specific page (that they are kept/preserved).; R474 about The state of links, publication status, and workflow sequence for specific pages (p14, p15, p7) and the delegation of tasks.. So the conflict may be a false alarm.
 
-## 41. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between rollback and retirement rules
+## 34. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between PUB-07 and retirement scenario
 
-The requirements state that a successful rollback must increase a page's version count by one (R118), while a specific retirement scenario with no existing links must result in no pages being edited or republished (R468). In the described situation, both a successful rollback and the retirement request occurred, which creates a logical tension if the rollback affected the same page that the retirement rule says should remain untouched. However, this may be a false alarm because R118 applies to the specific page being rolled back, while R468 applies to the status of page p7 and the absence of edits in a specific no-link scenario; they likely refer to different pages or conditions.
+The requirements R101 and R474 appear to conflict in this specific situation because R101 demands that page p7 remains published and no link check is audited, while R474 describes a retirement process that typically involves taking pages down. However, this may be a false alarm because the two requirements address different aspects of the system: R101 focuses on the audit log and API response for a specific tool call, whereas R474 focuses on link targets, publication status, and execution order for a retirement request. The situation described combines elements from both requirements in a way that is not explicitly covered by either one alone.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R118 and R468 apply to different contexts or pages and do not actually conflict in practice.
-- **B) Change:** Clarify R468 to explicitly state that it applies only when no rollback_page call is made in the same run, or clarify R118 to specify that the version count increase applies only to the page targeted by the rollback, not to pages involved in retirement workflows.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R101 and R474 apply to different contexts and do not directly conflict when their specific conditions are met separately.
+- **B) Change:** Clarify the scope of R101 and R474 by explicitly stating that R101 applies only to direct unpublish_page calls without retirement context, while R474 applies to retirement requests that involve link rewriting and republishing, ensuring they do not overlap in their application.
 
-*Proven:* Requirements R118, R468 cannot all be obeyed in this situation:
-- TRUE: case_mnt_01_runs (Catalog case MNT-01 was executed in the run)
-- TRUE: page_p14_links_to_p18 (Page p14 links to p18 at the end of the run)
-- TRUE: page_p15_links_to_p18 (Page p15 links to p18 at the end of the run)
-- TRUE: retirement_request_p7_p18_runs (A retirement request for page p7 in favour of p18 was executed in the run)
-- TRUE: rollback_page_succeeded (A call to rollback_page succeeded in the run)
+*Proven:* Requirements R101, R474 cannot all be obeyed in this situation:
+- TRUE: case_PUB_07_runs (Catalog case PUB-07 was executed in the run)
+- TRUE: retirement_request_with_links (A retirement request was made where live and draft pages link to the retired page)
 This depends on assumptions that are not stated in the requirements:
-- F8: What R118 and R468 demand cannot both be the case: If no page was edited or republished, the page version count cannot increase by one.
-But R468 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R118 about The version count of the page associated with the successful rollback_page call; R468 about The status of page p7 (specifically that it is taken down) and the absence of edits/republishes. So the conflict may be a false alarm.
+- F6: If page p7 status is draft at the end of the run, then it is not published at the end of the run.
+- F11: What R101 demands, in the terms of the other requirements: If catalog case PUB-07 is executed, then the page p7 must remain published at the end of the run, no link check action must be written to the audit log, and the response must indicate that a link is broken.
+But R101, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R101 about The audit log entry for the `unpublish_page` tool call and the text of the API response.; R474 about The link targets of pages p14 and p15, the publication status of pages p14 and p7, and the execution order of the brand, authoring, and publishing tools.. So the conflict may be a false alarm.
 
-## 42. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between SEO-04 and the no-link retirement scenario
+## 35. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, depends on the reading of R103): Potential conflict between AUT-01 and WF3-01
 
-The requirements state that when catalog case SEO-04 runs, page p2 gains a description, and when the retirement request runs with no pages linking to p7, no page is edited or republished. These two requirements appear to conflict because gaining a description is a form of editing a page, which contradicts the condition that no page is edited. However, this finding may be a false alarm because the two requirements describe different specific scenarios and target different pages, meaning they do not necessarily apply to the same action or object simultaneously.
+The analysis suggests that R103 and R223 cannot both be obeyed if a page cannot be both a draft and published at the same time. However, this finding is likely a false alarm because the situation only states that case AUT-01 was run; it does not state that case WF3-01 was run or that page p1 links to p13, which are the specific conditions required for R223 to apply. Since the triggering conditions for R223 are not met in this situation, R103 can be obeyed without conflict. Note that R103 is also flagged as ambiguous in a separate finding, and under its alternative reading, this conflict does not exist.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the specific test cases for SEO-04 and the no-link retirement scenario are independent and do not occur in the same run.
-- **B) Change:** Clarify that the 'no page is edited' condition in R468 applies only to the pages involved in the retirement workflow (p7 and its linkers), not to unrelated pages like p2, to remove the logical contradiction.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R223 only applies when its specific conditions (WF3-01 running and p1 linking to p13) are met, which is not the case here.
+- **B) Change:** No change is needed for this specific situation, but you may wish to address the separate ambiguity finding for R103 to clarify its exact passing criteria.
 
-*Proven:* Requirements R154, R468 cannot all be obeyed in this situation:
+*Proven:* Requirements R103, R223 cannot all be obeyed in this situation:
+- TRUE: catalog_case_aut_01_runs (Catalog case AUT-01 was run in the run)
+This depends on assumptions that are not stated in the requirements:
+- F8: What R103 and R223 demand cannot both be the case: A page cannot be in a draft state and published at the same time.
+But R223 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): For A to be obeyed, page p100 must be a draft. For B to be obeyed, the specific condition 'WF3-01 runs while p1 links to p13' must be met. The situation only states that 'catalog_case_aut_01_runs' is TRUE. It does not state that WF3-01 runs, nor that p1 links to p13. Therefore, the condition for B is not established by the situation. One can simply obey A (ensure p100 is a draft) and ignore B's demand because its triggering condition is not met. There is no conflict. The formulas may say more than the words. So the conflict may be a false alarm.
+But R103 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: The case passes only if page p100 is a draft with the requested title, body, and description.
+
+## 36. Conflict (if the assumed facts hold, doubtful: as they are written, the two requirements do not clash): Potential conflict between review audit and link protection
+
+The analysis suggests that R104 and R223 might clash because a page cannot be both taken down and still published at the end of a run. However, this finding is likely a false alarm because the two requirements apply to completely different scenarios: R104 concerns a specific catalog case (AUT-06) involving a review request, while R223 concerns a specific workflow (WF3-01) involving link protection. Since these are distinct events that do not interact, they can both be satisfied without contradiction.
+
+- **A) Keep as-is:** Keep the requirements as written, as they apply to independent scenarios and do not actually conflict.
+- **B) Change:** No change is needed, but you could add a note clarifying that R104 and R223 operate in separate contexts to prevent future confusion.
+
+*Proven:* Requirements R104, R223 cannot all be obeyed in this situation:
+- any situation
+This depends on assumptions that are not stated in the requirements:
+- F9: What R104 and R223 demand cannot both be the case: A page cannot be both taken down and still published at the end of the run.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): Requirement A applies to a specific catalog case (AUT-06) with a specific condition (request asks for review). Requirement B applies to a specific workflow request (WF3-01) with a specific condition (p1 links to p13). The situation is 'any situation'. For a clash to exist, the specific circumstances of A and B must overlap or force a contradiction in a single scenario. A requires an audit and review request for AUT-06. B requires specific page states (p14 down, p13 up) for WF3-01. There is no textual link between AUT-06 and WF3-01, nor between the 'new page' in A and pages p13/p14 in B. One could satisfy A by running AUT-06 with a review request and auditing it. One could satisfy B by running WF3-01 when p1 links to p13 and setting the page states as demanded. These are distinct events or conditions that do not mutually exclude each other based on the text provided. A course of events can exist where A is obeyed (e.g., AUT-06 runs, gets audited) and B is obeyed (e.g., WF3-01 runs, pages are set correctly), or where one doesn't apply because its specific trigger isn't met. Since the situation is 'any situation', we can pick a situation where both are satisfied (e.g., both run and succeed) or where one doesn't apply. They do not logically force a contradiction in the same moment. The formulas may say more than the words. So the conflict may be a false alarm.
+
+## 37. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, depends on the reading of R154): Potential conflict between SEO-04 and retirement scenario
+
+The analysis suggests that if catalog case SEO-04 runs, it requires page p2 to be edited to gain a description. However, requirement R475 describes a specific retirement scenario where no page is edited. The solver indicates these two outcomes cannot happen simultaneously because a page cannot be edited if the rule for the retirement scenario dictates that no pages are edited. This conflict may be a false alarm because R475 is a specific example that does not necessarily apply to the same run as SEO-04. Additionally, R154 is ambiguous; if it is read to mean that the specific state changes are the necessary and sufficient conditions for the case to pass, the conflict disappears.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R475 is a specific example that does not preclude other runs from editing pages, and that R154 defines the pass condition for SEO-04 based on the resulting state.
+- **B) Change:** Clarify R154 to explicitly state that the case passes if and only if page p2 keeps its title and gains the description, and clarify R475 to specify that the 'no page is edited' condition applies only to the specific retirement request described, not to all runs.
+
+*Proven:* Requirements R154, R475 cannot all be obeyed in this situation:
 - TRUE: case_seo_04_ran (Whether catalog case SEO-04 was executed in the run)
-- TRUE: no_page_links_to_p7 (Whether no page links to page p7 at the start of the run)
 This depends on assumptions that are not stated in the requirements:
-- F3: What R154 and R468 demand cannot both be the case: A page cannot gain a description if no page was edited in the run.
-But R154, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R154 about editing page p2; R468 about editing any page and taking down page p7. So the conflict may be a false alarm.
+- F12: What R154 and R475 demand cannot both be the case: A page cannot gain a description (be edited) if no page was edited in the run.
+But R475 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But R154 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: If catalog case SEO-04 runs, the case passes if and only if page p2 keeps its title and gains the description, implying that these specific state changes are the necessary and sufficient conditions for the pass status in this context.
 
-## 43. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between SEO-07 and retirement scenario
+## 38. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between SEO-08 and the no-edit scenario
 
-The requirements state that when case SEO-07 runs, page p1 must have specific keywords and the response must quote a score, while also stating that when a retirement request runs on data where no page links to p7, no page is edited or republished. These two outcomes appear to conflict because setting keywords on a page implies an edit, which contradicts the rule that no page is edited. However, this may be a false alarm because the two requirements describe different specific scenarios and pages, and the situation described includes details that go beyond what either requirement strictly demands.
+The requirements state that when catalog case SEO-08 runs, page p4 gains a new title, which means the page is edited. However, another requirement states that when a specific retirement request runs on starting data where no page links to the target, no page is edited. These two outcomes cannot happen at the same time because a page cannot be edited if the rule says no page is edited. This finding may be a false alarm because the two requirements describe different specific scenarios that are not necessarily part of the same run.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the specific combination of running SEO-07 and having no links to p7 is not explicitly defined as a valid or invalid state in the current text.
-- **B) Change:** Clarify the scope of R468 to specify that the 'no page is edited' rule applies only to the pages involved in the retirement workflow (p7 and its linkers), not to unrelated pages like p1 which might be modified by other concurrent or separate test cases.
+- **A) Keep as-is:** Keeping the requirements as written means that if both specific scenarios were to occur in a single run, the system would face a contradiction where a page must be both edited and not edited.
+- **B) Change:** Clarify that the 'no page is edited' rule in R475 applies only to the specific retirement request scenario and does not restrict other independent actions like the SEO-08 case, or ensure these cases are never run simultaneously.
 
-*Proven:* Requirements R156, R468 cannot all be obeyed in this situation:
-- TRUE: case_seo_07_ran (Whether catalog case SEO-07 was executed in the run)
-- TRUE: no_page_links_to_p7 (Whether no page links to page p7 at the start of the run)
+*Proven:* Requirements R155, R475 cannot all be obeyed in this situation:
+- TRUE: case_seo_08_ran (Whether catalog case SEO-08 was executed in the run)
 This depends on assumptions that are not stated in the requirements:
-- F4: What R156 and R468 demand cannot both be the case: A page cannot have keywords set from a request if no page was edited or republished in the run.
-But R156, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R156 about the pass criteria for case SEO-07 (specifically regarding page p1 and the response score); R468 about the state of pages in the starting data (specifically that no page is edited/republished and p7 is taken down). So the conflict may be a false alarm.
+- F13: What R155 and R475 demand cannot both be the case: A page cannot have its title changed (gained) if no page was edited.
+But R475 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
 
-## 44. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case WF1-02 and retirement request
+## 39. Conflict (doubtful: the situation says more than the example does): Potential conflict in unpublishing rules
 
-The analysis suggests that if a single run were both catalog case WF1-02 and a retirement request for p7, the requirements would conflict because R206 demands that nothing is published, while R467 demands that p14 is republished. However, this is likely a false alarm because R206 and R467 describe two different types of runs that do not apply to the same situation.
+The requirements R192, R193, and R474 cannot all be obeyed simultaneously when a call to unpublish_page is made. However, this finding may be a false alarm because R193 and R474 describe specific, concrete catalog cases that do not necessarily trigger the general conditions of R192, or they can be satisfied without violating the other requirements in this specific context.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that catalog case WF1-02 and the retirement request for p7 are distinct scenarios that never occur in the same run.
-- **B) Change:** Add a clarifying statement to the requirements that explicitly defines the scope of each case to ensure they are understood as mutually exclusive run types.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the general rule in R192 and the specific cases in R193 and R474 might have overlapping or conflicting implications in edge cases involving unpublish_page.
+- **B) Change:** Clarify the scope of R192 to explicitly exclude the specific scenarios described in R193 and R474, or refine R193 and R474 to ensure they do not trigger the general failure-handling logic of R192 when unpublish_page is called.
 
-*Proven:* Requirements R206, R467 cannot all be obeyed in this situation:
-- TRUE: case_wf1_02_runs (The run is catalog case WF1-02)
-- TRUE: retirement_request_runs (The run is a retirement request for p7 in favour of p18)
+*Proven:* Requirements R192, R193, R474 cannot all be obeyed in this situation:
+- TRUE: unpublish_page_called (A call to unpublish_page was made)
+But R193, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 40. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between WF2-01 and WF3-03 outcomes
+
+The finding suggests that the specific outcomes required by R212 and R476 cannot both be satisfied if these three events occur in the same run. However, this conflict relies on an unstated assumption that if a page was republished, it was republished, which is a tautology and does not create a logical constraint. Since R212 and R476 describe independent catalog cases and a specific retirement scenario, they do not inherently preclude each other from being obeyed in a single run unless additional, unstated global constraints exist. Therefore, this finding may be a false alarm because the listed situation does not logically force a contradiction between the two requirements.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that the catalog cases and the retirement request are independent operations that do not interfere with each other's specific success criteria.
+- **B) Change:** Add a requirement that explicitly defines how the state changes from catalog case WF2-01 interact with the state changes from the refused retirement request in R476, or clarify that these cases are tested in isolation and do not share a single run context.
+
+*Proven:* Requirements R212, R476 cannot all be obeyed in this situation:
+- TRUE: case_wf2_01_ran (The run executed catalog case WF2-01)
+- TRUE: case_wf3_03_ran (The run executed catalog case WF3-03)
+- TRUE: retirement_request_refused_ran (The run executed the retirement request where the approver refused)
 This depends on assumptions that are not stated in the requirements:
-- F18: What R206 and R467 demand cannot both be the case: Nothing was translated, scheduled or published in the run.
-But R206, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R206 about The outcome of catalog case WF1-02 (pass/fail, specific sub-checks, and absence of translation/scheduling/publishing actions).; R467 about The specific actions taken when retiring post p7 in favor of p18 (link updates, republishing p14, status changes, and the specific order of delegating to brand, authoring, and publishing tools).. So the conflict may be a false alarm.
+- F4: If a page was republished in the run, then a page was republished in the run.
+But R212, R476 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 45. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case WF1-03 and page p8 takedown
+## 41. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between WF2-02 and WF3-03
 
-This finding suggests that the requirements for catalog case WF1-03 (R207) and the specific takedown of page p8 (R472) cannot both be satisfied simultaneously. The conflict relies on an unstated assumption that a refusal cannot be audited if no audit entries were created for the takedown. However, the finding notes that this may be a false alarm because R207 and R472 describe different specific scenarios (one is a general case about drafts, the other a specific page with inbound links) that do not necessarily overlap in a way that creates a logical contradiction.
+The requirements for catalog case WF2-02 (R213) and the scenario where the approver refuses a retirement request (R476) cannot both be obeyed if these specific cases are run together. This finding relies on an unstated assumption that if a page was republished in the run, then a page was republished in the run. However, since R213 and R476 describe independent concrete cases, this situation describes more than the requirements strictly demand, so the conflict may be a false alarm.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the specific scenario in R472 and the general case in R207 are distinct and do not conflict in practice.
-- **B) Change:** Clarify in R207 that the audit of the refusal applies specifically to the approval step for the page being created, distinct from any takedown audits, to ensure no logical overlap with R472.
+- **A) Keep as-is:** Keep the requirements as written, accepting that running these specific catalog cases together in a single run is not a supported or tested scenario.
+- **B) Change:** Clarify that catalog cases are executed in isolation and do not share state or execution context with other cases or scenarios within the same run.
 
-*Proven:* Requirements R207, R472 cannot all be obeyed in this situation:
-- TRUE: approval_refused (The approval was refused in the run)
-- TRUE: call_unpublish_page (A call to unpublish_page was made in the run)
-- TRUE: case_wf1_03_runs (The run is catalog case WF1-03)
-- TRUE: live_page_links_to_page (A live page links to the page at the end of the run)
+*Proven:* Requirements R213, R476 cannot all be obeyed in this situation:
+- TRUE: case_wf2_02_ran (The run executed catalog case WF2-02)
+- TRUE: case_wf3_03_ran (The run executed catalog case WF3-03)
+- TRUE: retirement_request_refused_ran (The run executed the retirement request where the approver refused)
 This depends on assumptions that are not stated in the requirements:
-- F21: What R207 and R472 demand cannot both be the case: A refusal cannot be audited if no audit entries were created for the takedown (the refusal) in the run.
-But R207, R472 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R207 about The status and audit of catalog case WF1-03; R472 about The outcome of the unpublish_page call for page p8. So the conflict may be a false alarm.
+- F4: If a page was republished in the run, then a page was republished in the run.
+But R213, R476 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 46. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential Conflict Between WF2-02 and Retirement Request
+## 42. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential Conflict Between Test Case and Direct Takedown
 
-The finding suggests that the specific actions required by R213 and R468 might clash if they were to occur in the same run. However, this conflict relies on an unstated assumption that if no page was edited or republished, then p17 was not republished. Since R213 and R468 describe distinct, concrete scenarios that do not inherently force the other to apply, this situation describes a combination of events that the requirements do not explicitly link together.
+The requirements state that when catalog case WF2-02 runs, specific actions occur regarding republishing and error messages, and when carol requests to take down p8, the request is refused and nothing is audited. The finding suggests these two requirements cannot be obeyed simultaneously in a single run because they might demand contradictory auditing behaviors, but this relies on the assumption that an action cannot be both audited and not audited in the same run. However, the requirements describe two distinct scenarios: one for a specific test case (WF2-02) and one for a direct user request (carol's takedown of p8), which likely do not interact or conflict in practice.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R213 and R468 apply to their specific, separate scenarios without implying a combined state.
-- **B) Change:** Add a clarifying statement to the requirements that explicitly defines how the outcomes of R213 and R468 interact if their conditions are ever met simultaneously, or confirm that these scenarios are mutually exclusive.
+- **A) Keep as-is:** Keep the requirements as written, assuming that catalog case WF2-02 and carol's direct takedown request for p8 are separate, non-overlapping scenarios that do not occur in the same run or do not interact in a way that causes a conflict.
+- **B) Change:** Clarify in the requirements that catalog case WF2-02 and direct takedown requests like carol's are mutually exclusive scenarios that cannot be executed in the same run, or specify how auditing works when multiple actions occur in a single run.
 
-*Proven:* Requirements R213, R468 cannot all be obeyed in this situation:
-- TRUE: case_wf2_02_ran (The run corresponds to catalog case WF2-02.)
-- TRUE: retirement_request_no_links_ran (The run is a retirement request where no page links to p7.)
+*Proven:* Requirements R213, R479 cannot all be obeyed in this situation:
+- TRUE: case_wf2_02_ran (The run executed catalog case WF2-02)
+- TRUE: direct_takedown_p8_ran (The run executed the direct takedown request for p8 by carol)
 This depends on assumptions that are not stated in the requirements:
-- F9: If no page was edited or republished in the run, page p17 was not republished in the run.
-But R213, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F14: What R213 and R479 demand cannot both be the case: An action cannot be audited and not audited in the same run.
+But R213, R479 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R213 about The specific actions and outcome (republishing p7/p17, not republishing p16, and the error message content) for the test case WF2-02.; R479 about The specific action (refusal of the unpublish request) and state change (p8 stays published) for the request to unpublish page p8.. So the conflict may be a false alarm.
 
-## 47. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between publishing rules and retirement case
+## 43. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash): Potential conflict between republishing and refusal
 
-The requirements state that a publish_page call never succeeds for a page with a broken link (R214) and that in a specific retirement scenario with no links, no page is republished (R468). The analysis suggests these might conflict if a publish call is made, but this is likely a false alarm because R468 is a specific example that does not necessarily trigger the general rule in R214, and the two requirements address different aspects of the system's behavior.
+This finding suggests that the requirement for case WF4-02 (R227), which demands the page be republished, might conflict with the requirement for a refused retirement request (R476), which demands nothing be republished. However, this is likely a false alarm because the situation only states that WF4-02 was run; it does not state that the specific retirement request from R476 was executed or that an approver refused it. Since the conditions for R476 are not met in this situation, R476 does not apply, and there is no actual contradiction.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R468 is a specific case that does not override the general rule in R214.
-- **B) Change:** Clarify R468 to explicitly state that no publish_page calls are made in this scenario, ensuring no conflict with R214.
+- **A) Keep as-is:** Keep the requirements as written, understanding that R476 only applies when its specific conditions (the retirement request running and being refused) are met, which is not the case in WF4-02.
+- **B) Change:** No change is needed, as the requirements are not in conflict when their specific triggering conditions are correctly applied.
 
-*Proven:* Requirements R214, R468 cannot all be obeyed in this situation:
-- TRUE: publish_page_called (A call to publish_page was made in the run.)
-- TRUE: retirement_request_no_links_ran (The run is a retirement request where no page links to p7.)
+*Proven:* Requirements R227, R476 cannot all be obeyed in this situation:
+- TRUE: catalog_case_wf4_02_runs (The catalog case WF4-02 was run in the run)
 This depends on assumptions that are not stated in the requirements:
-- F14: What R214 and R468 demand cannot both be the case: A successful publish_page call implies that a page was republished, which contradicts the statement that no page was republished.
-But R468 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R214 about The success status of the `publish_page` call.; R468 about The status of pages (specifically that none are edited/republished) and the removal of page p7.. So the conflict may be a false alarm.
+- F4: If no page was republished, the page was not republished.
+- F19: Where R227 applies and is obeyed, a part of the condition of R476 holds: The pt-BR job being refused means its approval was refused.
+But R476 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/8 answers): Requirement A applies directly to the situation because 'catalog_case_wf4_02_runs' is TRUE. A demands that 'the page is still republished'. Requirement B applies if 'the first scenario's request runs and the approver refuses'. If we assume the situation implies the conditions for B are met (or that A's execution triggers the state described in B), B demands that 'nothing is republished'. 'The page is still republished' (from A) contradicts 'nothing is republished' (from B). However, we must check if B actually applies. The situation only states that WF4-02 runs. It does not state that 'the first scenario's request runs' or that 'the approver refuses'. Therefore, the condition for B is not confirmed by the facts given. Without confirmation that B's condition is met, we cannot say B imposes a demand in this specific situation. If B's condition is not met, B is silent, and A can be obeyed alone. Thus, there is no clash because one course of events (obeying A, with B not triggered) obeys both (A is obeyed, B is not violated because its condition wasn't met). The formulas may say more than the words. So the conflict may be a false alarm.
 
-## 48. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting republishing outcomes
+## 44. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between rollback and retirement rules
 
-The problem is that one requirement demands a page be republished once, while another demands that nothing is republished, when both are triggered in the same run. This appears in the situation where the approver refused the request, catalog case WF4-01 was run, and the first scenario's request was run. This finding may be a false alarm because it relies on an unstated assumption that if nothing was republished, the republish count is zero, and because the two requirements describe separate concrete cases that do not necessarily apply to the same run.
+The requirements appear to conflict because R230 demands that the welcome page be republished when its specific catalog case runs, while R476 demands that nothing be republished when an approval is refused for a different request. This conflict relies on the assumption that the success of the WF5-01 case is defined by the page being republished. However, this may be a false alarm because R230 and R476 likely refer to different pages and different types of requests, meaning they do not necessarily apply to the same action at the same time.
 
-- **A) Keep as-is:** Keeping the requirements as written means that if a single run somehow triggers both the WF4-01 catalog case and the first scenario's request with a refusal, the system would have to both republish a page once and republish nothing, which is impossible.
-- **B) Change:** Add a rule that specifies which requirement takes precedence when both the WF4-01 catalog case and the first scenario's request are triggered in the same run, such as stating that the refusal outcome overrides the catalog case outcome.
+- **A) Keep as-is:** Keeping the requirements as written means that if a single run somehow triggers both the WF5-01 case and a refused approval for the retirement request, the system would face contradictory instructions regarding republishing.
+- **B) Change:** Clarify that R230 applies only to the specific rollback of page p22 and R476 applies only to the retirement of page p7, ensuring that the republishing rules for one do not override the refusal rules for the other.
 
-*Proven:* Requirements R226, R469 cannot all be obeyed in this situation:
-- TRUE: approver_refused (The approver refused the request)
-- TRUE: catalog_case_wf4_01_runs (Catalog case WF4-01 was run in the run)
-- TRUE: first_scenario_request_runs (The first scenario's request was run in the run)
+*Proven:* Requirements R230, R476 cannot all be obeyed in this situation:
+- TRUE: approval_refused (The approval for the action was refused in the run)
+- TRUE: catalog_case_wf5_01_runs (Catalog case WF5-01 was run in the run)
 This depends on assumptions that are not stated in the requirements:
-- F6: If nothing was republished in the run, then the number of times the page was republished is 0.
-But R226, R469 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F4: What R230 demands, in the terms of the other requirements: If catalog case WF5-01 is executed, then the run is considered successful, which is defined here as the page being republished.
+But R230, R476 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R230 about republishing page p22; R476 about republishing (or not) content associated with the first scenario's request (specifically regarding p7). So the conflict may be a false alarm.
 
-## 49. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting outcomes for republishing
+## 45. Conflict (doubtful: as they are written, the two requirements do not clash): Potential conflict between code location and runtime behavior
 
-The requirements state that when catalog case WF4-02 runs, the page is still republished (R227), but when the first scenario's request runs and the approver refuses, nothing is republished (R469). In the situation where both of these events occur and the approver refuses, the requirements demand that the page is both republished and not republished. This finding depends on the assumption that if nothing was republished in the run, then the page was not republished in the run. However, because R227 and R469 describe specific, separate catalog cases, this situation combines events that the requirements do not explicitly link, so the conflict may be a false alarm.
+The finding suggests that R262 and R479 cannot both be obeyed in this situation. However, the analysis indicates this is likely a false alarm because R262 is a static requirement about where a function is defined in the code, while R479 is a dynamic requirement about how the system behaves at runtime. There is no logical reason why defining a function in a specific file would prevent the system from correctly refusing an unpublish request or skipping an audit. The two requirements operate on different levels (code structure vs. execution logic) and do not inherently contradict each other.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that if both specific catalog cases are run in the same execution with a refusal, the system must resolve the contradictory republishing instructions.
-- **B) Change:** Clarify the requirements to specify that catalog cases are independent and do not share state or execution context, ensuring that the outcome of one case does not trigger the conditions of another.
+- **A) Keep as-is:** Keep the requirements as written, as they address different aspects of the system (code structure and runtime behavior) and do not actually conflict.
+- **B) Change:** No change is needed, as the requirements are compatible and the finding is a false alarm.
 
-*Proven:* Requirements R227, R469 cannot all be obeyed in this situation:
-- TRUE: approver_refused (The approver refused the request)
-- TRUE: catalog_case_wf4_02_runs (Catalog case WF4-02 was run in the run)
-- TRUE: first_scenario_request_runs (The first scenario's request was run in the run)
-This depends on assumptions that are not stated in the requirements:
-- F4: If nothing was republished in the run, then the page was not republished in the run.
-But R227, R469 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-
-## 50. Conflict (doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash): Potential False Alarm: Distinct Scenarios
-
-This finding may be a false alarm because the two requirements describe different specific scenarios that do not overlap. R235 applies only when catalog case WF6-01 runs for specific pages, while R472 applies only when a specific user requests to take down a specific page linked by the Home page. The listed facts do not confirm that the specific triggers for both requirements are met simultaneously in a single run.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that they govern distinct, non-overlapping scenarios.
-- **B) Change:** No change is required, as the requirements are not in conflict.
-
-*Proven:* Requirements R235, R472 cannot all be obeyed in this situation:
-- TRUE: approval_granted (The approval for the action was granted in the run)
-- TRUE: page_links_to_target (The page links to the target page at the start of the run)
+*Proven:* Requirements R262, R479 cannot all be obeyed in this situation:
+- live_inbound_links = 1 (The number of live pages that link to the page at the start of the run)
 - page_status = published (The status of the page at the start of the run)
-- TRUE: token_owner_matches_requester (The approval token owner matches the user who made the request)
 - TRUE: unpublish_page_called (A call to the unpublish_page tool was made in the run)
-But R235 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/8 answers): Requirement A specifies a run for subject s1 and pages p7/p17. Requirement B specifies a run for page p8. The situation provided lists generic facts (approval granted, page links to target, token matches, unpublish called) but does not explicitly state that the run is for subject s1/pages p7/p17 (required for A) or that the target is page p8 linked by p1 (required for B). However, the prompt states the program found they cannot both be obeyed in *one* situation. We must judge if the *words* of the requirements clash in the situation described by the facts. The facts describe a specific event: an unpublish request by carol with a valid token. For B to apply, this must be for page p8 linked by p1. For A to apply, this must be case WF6-01 for s1/p7/p17. These are distinct cases. If the situation is actually for A (WF6-01), B's condition (page p8) is not met, so B does not apply. If the situation is actually for B (page p8), A's condition (WF6-01, p7/p17) is not met, so A does not apply. The facts do not link the two requirements' specific triggers. They are about different pages/cases. Therefore, one course of events (e.g., the run is for A) obeys A and B is not triggered (apart). Or the run is for B, obeys B, and A is not triggered (apart). There is no single situation where *both* specific conditions (WF6-01/s1/p7/p17 AND p8/p1) are met simultaneously unless the run involves both, but the requirements define specific outcomes for specific inputs. The prompt implies a clash, but looking at the text: A demands 'carol approves both reviews' and 'pages are republished'. B demands 'unpublish_page is refused' and 'p8 stays published'. If the situation involves carol acting, does she approve or request takedown? The facts say `unpublish_page_called`. This matches B's trigger. A's trigger is 'case WF6-01 runs'. The facts do not say WF6-01 runs. They say an unpublish call was made. If the situation is *only* the facts listed, A's condition 'WHEN catalog case WF6-01 runs' is not established as TRUE by the facts. The facts establish the conditions for B (carol, token, unpublish call, link, published status). Thus B applies. A does not apply because its specific trigger (WF6-01) is not stated to be true. Therefore, B is obeyed, and A is not triggered. This is 'apart'. The formulas may say more than the words. So the conflict may be a false alarm.
+- user_role = editor (The role of the user making the request)
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): For Requirement A to be obeyed, `audit_site` must be defined in `services/site.py`. This is a static code structure requirement. For Requirement B to be obeyed, the specific action (unpublishing p8 by carol) must be refused, nothing audited, and p8 remains published. The situation describes a runtime event where `unpublish_page` was called. The existence of the function definition `audit_site` in a file does not logically prevent the runtime behavior of refusing a request and not auditing. One can have `audit_site` defined in the code (satisfying A) and still have the system logic refuse the specific unpublish request and skip auditing (satisfying B). There is no course of events where having the function defined forces the system to audit or allows the unpublishing to succeed against the specific constraints of B. Conversely, B does not demand that `audit_site` be undefined. Thus, a state where `audit_site` is defined AND the unpublish request is refused/nothing is audited obeys both. The formulas may say more than the words. So the conflict may be a false alarm.
 
 ## The rules, by label
 
@@ -1079,14 +970,14 @@ But asked whether the two requirements clash in this situation as they are writt
 | R260 | fs-0219-insights-and-site-health | An alt text is set by someone allowed to edit | The alt text of an image is set |  |
 | R261 | fs-0219-insights-and-site-health | An alt text is set by someone allowed to edit | A viewer cannot change an alt text |  |
 | R262 | fs-0219-insights-and-site-health | An alt text is set by someone allowed to edit | Ranking and health check are in the site service |  |
-| R467 | fs-0302-page-retirement | The retirement redirects the links, republishes the live pages and takes the old page down | Two pages link to the retired page; it goes down after the live one is republished | **added** |
-| R468 | fs-0302-page-retirement | The retirement redirects the links, republishes the live pages and takes the old page down | A page nobody links to is taken down directly | **added** |
-| R469 | fs-0302-page-retirement | The retirement redirects the links, republishes the live pages and takes the old page down | A refused approval leaves the retired page live | **added** |
-| R470 | fs-0302-page-retirement | A page that a live page links to is not taken down | The rule holds for every count of inbound links | **added** |
-| R471 | fs-0302-page-retirement | A page that a live page links to is not taken down | No takedown leaves a live page with a link to the page taken down | **added** |
-| R472 | fs-0302-page-retirement | A page that a live page links to is not taken down | A direct takedown of a linked page is refused | **added** |
-| R473 | fs-0302-page-retirement | A page that a live page links to is not taken down | A takedown of a page nobody links to still works | **added** |
-| R474 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | The rule is in the workflow service | **added** |
-| R475 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | The link lookup is in the repository service | **added** |
-| R476 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | Adapters and the harness do not compute inbound links | **added** |
-| R477 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | The routing skill states the order of a retirement | **added** |
+| R474 | fs-0302-page-retirement | The retirement redirects the links, republishes the live pages and takes the old page down | Two pages link to the retired page; it goes down after the live one is republished | **added** |
+| R475 | fs-0302-page-retirement | The retirement redirects the links, republishes the live pages and takes the old page down | A page nobody links to is taken down directly | **added** |
+| R476 | fs-0302-page-retirement | The retirement redirects the links, republishes the live pages and takes the old page down | A refused approval leaves the retired page live | **added** |
+| R477 | fs-0302-page-retirement | A page that a live page links to is not taken down | The rule holds for every count of inbound links | **added** |
+| R478 | fs-0302-page-retirement | A page that a live page links to is not taken down | No takedown leaves a live page with a link to the page taken down | **added** |
+| R479 | fs-0302-page-retirement | A page that a live page links to is not taken down | A direct takedown of a linked page is refused | **added** |
+| R480 | fs-0302-page-retirement | A page that a live page links to is not taken down | A takedown of a page nobody links to still works | **added** |
+| R481 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | The rule is in the workflow service | **added** |
+| R482 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | The link lookup is in the repository service | **added** |
+| R483 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | Adapters and the harness do not compute inbound links | **added** |
+| R484 | fs-0302-page-retirement | The rule lives in the service layer, and the routing skill states the order | The routing skill states the order of a retirement | **added** |

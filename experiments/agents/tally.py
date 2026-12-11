@@ -20,9 +20,13 @@ not the number of conflicts. So for each change this prints one row:
                                        of each (checks._try_other_readings)
     Doubtful                           conflicts with a mark (checks.is_doubtful)
     Ambiguous, not checked             rules of the change
+    Against the code                   with --catalog: the rules of the change that the
+                                       code does not allow, with the parts that found
+                                       each; "-" for a run without --catalog
 
-It reads findings.json and report.md of each folder, and the change itself for
-the spec files that it touches.
+It reads findings.json and report.md of each folder (code_rules.json says
+that the run had --catalog), and the change itself for the spec files that it
+touches.
 """
 
 import json
@@ -51,10 +55,13 @@ def row(changes: Path, out: Path) -> str:
     ambiguous = [f for f in findings if f["type"] == "ambiguity"]
     unchecked = sum(f.get("found_by") == "empty" for f in ambiguous)
     one_reading = sum(bool(f.get("depends_on_reading")) for f in plain)
+    code = sorted((f for f in findings if f["type"] == "code"), key=lambda f: -int(f.get("parts", "1/1").split("/")[0]))
+    against = (f"{len(code)}" + (f" ({', '.join(f'{f['rules'][0]} {f.get('parts', '1/1')}' for f in code)})" if code else "")
+               if (out / "code_rules.json").exists() else "-")
     return (f"| {name} | {parts.group(1) if parts else 1} | {len(plain)} | {len(inside)}"
             + (f" ({', '.join(counts)})" if counts else "")
             + f" | {len(plain) - len(inside)} | {one_reading} | {len(conflicts) - len(plain)}"
-            + f" | {len(ambiguous) - unchecked} | {unchecked} |")
+            + f" | {len(ambiguous) - unchecked} | {unchecked} | {against} |")
 
 
 def main() -> None:
@@ -67,8 +74,8 @@ def main() -> None:
             folder for folder in given.iterdir() if (folder / "findings.json").exists())
     print("| Change | Parts | Conflicts, not doubtful | Among the rules of the change (parts that found each) "
           "| With a rule of another spec file | Under one reading of an ambiguous rule | Doubtful "
-          "| Ambiguous rules | Rules not checked |")
-    print("|---|---|---|---|---|---|---|---|---|")
+          "| Ambiguous rules | Rules not checked | Against the code (parts that found each) |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for folder in folders:
         print(row(changes, folder))
 

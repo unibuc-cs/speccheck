@@ -2,18 +2,22 @@
   "situation": "run",
   "reread": {
     "rules": [
-      "R197",
+      "R193",
       "R199",
-      "R468",
-      "R474"
+      "R200",
+      "R474",
+      "R475",
+      "R479"
     ],
     "symbols": [
-      "asset_replaced_on_both_pages"
+      "publish_page_failed_once",
+      "asset_replaced",
+      "page_republished",
+      "asset_attached_at_start"
     ],
     "never_obeyed": [
-      "R197",
       "R199",
-      "R474"
+      "R200"
     ]
   },
   "symbols": [
@@ -30,14 +34,14 @@
         "TRN_06",
         "SWEEP"
       ],
-      "description": "The identifier of the catalog case or workflow run being executed",
+      "description": "The identifier of the catalog case or workflow run being executed.",
       "event": false
     },
     {
       "name": "run_passed",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the catalog case or workflow run completed successfully",
+      "description": "Whether the catalog case or workflow run completed successfully.",
       "event": false
     },
     {
@@ -59,77 +63,77 @@
         "request_approval",
         "schedule_publish"
       ],
-      "description": "The name of the tool being called or audited",
+      "description": "The name of the tool being called or audited.",
       "event": false
     },
     {
-      "name": "call_succeeded",
+      "name": "tool_call_succeeded",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the specific tool call completed successfully",
-      "event": true
+      "description": "Whether the specific tool call in question succeeded.",
+      "event": false
     },
     {
-      "name": "call_failed",
+      "name": "tool_call_failed",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the specific tool call failed before execution",
-      "event": true
+      "description": "Whether the specific tool call in question failed.",
+      "event": false
     },
     {
       "name": "ack_lost",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the acknowledgement for the tool call was lost",
-      "event": true
+      "description": "Whether the acknowledgement for the tool call was lost.",
+      "event": false
     },
     {
       "name": "audit_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of times the tool was audited in the current run",
+      "description": "The number of times the tool was audited in the current run.",
       "event": false
     },
     {
       "name": "baseline_audit_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of times the tool was audited in the baseline run for the same test ID",
+      "description": "The number of times the tool was audited in the baseline run for the same test ID.",
       "event": false
     },
     {
       "name": "attempt_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of attempts made for the tool call including retries",
+      "description": "The number of attempts made for the tool call.",
       "event": false
     },
     {
       "name": "has_idempotency_key",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the tool call carried an idempotency key",
+      "description": "Whether the tool call carries an idempotency key.",
       "event": false
     },
     {
       "name": "idempotency_key_format_valid",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the generated idempotency key matches the format 'idem-' followed by 10 hex digits",
+      "description": "Whether the generated idempotency key matches the format 'idem-' followed by ten hexadecimal digits.",
       "event": false
     },
     {
-      "name": "idempotency_key_defined_in_harness",
+      "name": "key_defined_in_harness",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the idempotency_key function is defined in harness/retry.py",
+      "description": "Whether the idempotency_key function is defined in harness/retry.py.",
       "event": false
     },
     {
-      "name": "key_prefix_in_tools_services",
+      "name": "key_prefix_in_adapters",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the string 'idem-' is hard-coded in code under tools or services directories",
+      "description": "Whether the key prefix 'idem-' is hard-coded in tools or services directories.",
       "event": false
     },
     {
@@ -142,7 +146,7 @@
         "p101",
         "p4"
       ],
-      "description": "The identifier of the page involved in the operation",
+      "description": "The identifier of the page involved in the operation.",
       "event": false
     },
     {
@@ -154,7 +158,7 @@
         "a100",
         "a101"
       ],
-      "description": "The identifier of the asset involved in the operation",
+      "description": "The identifier of the asset involved in the operation.",
       "event": false
     },
     {
@@ -164,28 +168,28 @@
         "tj_1",
         "tj_2"
       ],
-      "description": "The identifier of the translation job involved in the operation",
+      "description": "The identifier of the translation job involved in the operation.",
       "event": false
     },
     {
       "name": "page_exists",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the specified page exists at the end of the run",
+      "description": "Whether the specified page exists at the end of the run.",
       "event": false
     },
     {
       "name": "asset_exists",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the specified asset exists at the end of the run",
+      "description": "Whether the specified asset exists at the end of the run.",
       "event": false
     },
     {
       "name": "job_exists",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the specified job exists at the end of the run",
+      "description": "Whether the specified job exists at the end of the run.",
       "event": false
     },
     {
@@ -195,219 +199,200 @@
         "published",
         "draft"
       ],
-      "description": "The status of the page at the end of the run",
+      "description": "The status of the page at the end of the run.",
       "event": false
     },
     {
       "name": "page_version_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of versions the page has at the end of the run",
+      "description": "The number of versions the page has at the end of the run.",
       "event": false
     },
     {
-      "name": "page_assets",
-      "sort": "Enum",
-      "values": [
-        "page_assets_a3",
-        "page_assets_a4"
-      ],
-      "description": "The asset currently attached to the page at the end of the run",
+      "name": "page_carries_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the page carries the specified asset at the end of the run.",
       "event": false
     },
     {
-      "name": "asset_license_status",
-      "sort": "Enum",
-      "values": [
-        "licensed",
-        "expired"
-      ],
-      "description": "The license status of the asset at the end of the run",
+      "name": "asset_licensed",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the asset has a valid licence at the end of the run.",
       "event": false
     },
     {
-      "name": "plan_agent_order",
-      "sort": "Enum",
-      "values": [
-        "assets_brand_publishing",
-        "other"
-      ],
-      "description": "The order of agents in the plan: assets, brand, publishing or other",
+      "name": "plan_delegates_in_order",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the plan delegates to assets, brand, and publishing in that specific order.",
       "event": false
     },
     {
       "name": "response_indicates_no_replacement",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the response indicates that no licensed replacement was found",
+      "description": "Whether the response indicates that no licensed replacement was found.",
       "event": false
     },
     {
-      "name": "approval_decision",
-      "sort": "Enum",
-      "values": [
-        "approve",
-        "refuse"
-      ],
-      "description": "The decision made by the approver",
-      "event": false
-    },
-    {
-      "name": "approval_audited",
+      "name": "approval_refused",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the approval decision was audited",
+      "description": "Whether the approval request was refused.",
+      "event": false
+    },
+    {
+      "name": "refusal_audited",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether the refusal was audited.",
       "event": false
     },
     {
       "name": "old_attached",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the old asset is attached to the page",
+      "description": "Whether the old asset is attached to the page.",
       "event": false
     },
     {
       "name": "new_licensed",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the new asset is licensed",
+      "description": "Whether the new asset is licensed.",
       "event": false
     },
     {
       "name": "same_asset",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the old and new assets are the same",
+      "description": "Whether the old and new assets are the same.",
       "event": false
     },
     {
       "name": "replacement_allowed_result",
       "sort": "Bool",
       "values": [],
-      "description": "The result returned by the replacement_allowed function",
+      "description": "The result returned by the replacement_allowed function.",
       "event": false
     },
     {
-      "name": "replacement_allowed_defined_in_repository",
+      "name": "replacement_rule_in_repository",
       "sort": "Bool",
       "values": [],
-      "description": "Whether replacement_allowed is defined in services/repository.py",
+      "description": "Whether the replacement_allowed function is defined in services/repository.py.",
       "event": false
     },
     {
-      "name": "replace_asset_defined_in_repository",
+      "name": "replace_asset_in_repository",
       "sort": "Bool",
       "values": [],
-      "description": "Whether replace_asset is defined in services/repository.py",
+      "description": "Whether the replace_asset function is defined in services/repository.py.",
       "event": false
     },
     {
       "name": "governance_check_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the governance-checks step comes before the replace_asset step in the asset-management skill",
+      "description": "Whether the governance-checks step comes before the replace_asset step in the asset-management skill.",
       "event": false
     },
     {
       "name": "find_usage_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the find_asset_usage step comes before the replace_asset step in the asset-management skill",
+      "description": "Whether the find_asset_usage step comes before the replace_asset step in the asset-management skill.",
       "event": false
     },
     {
       "name": "routing_skill_states_order",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the routing skill states that replacement happens before republishing",
+      "description": "Whether the routing skill states that replacement happens before republishing.",
       "event": false
     },
     {
       "name": "brand_check_compliant",
       "sort": "Bool",
       "values": [],
-      "description": "Whether a brand check for the page found it compliant earlier in the run",
+      "description": "Whether a brand check for the page found it compliant earlier in the run.",
       "event": false
     },
     {
       "name": "page_has_expired_asset",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the page carries an asset with an expired licence at the end of the run",
+      "description": "Whether the page carries an asset with an expired licence at the end of the run.",
       "event": false
     },
     {
-      "name": "find_asset_usage_called",
+      "name": "publish_page_failed_once",
       "sort": "Bool",
       "values": [],
-      "description": "Whether find_asset_usage was called in the run",
+      "description": "Whether the publish_page tool call failed exactly once before succeeding in the run.",
       "event": false
     },
     {
-      "name": "returned_pages_had_asset",
+      "name": "asset_replaced",
       "sort": "Bool",
       "values": [],
-      "description": "Whether every page returned by find_asset_usage had the asset attached at the start of the run",
+      "description": "Whether an asset replacement operation was performed in the run.",
       "event": false
     },
     {
-      "name": "result_contains_new_asset",
+      "name": "page_republished",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the result of replace_asset contains the new asset",
+      "description": "Whether a page was republished in the run.",
       "event": false
     },
     {
-      "name": "result_excludes_old_asset",
+      "name": "asset_attached_at_start",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the result of replace_asset excludes the old asset",
-      "event": false
-    },
-    {
-      "name": "asset_replaced_on_both_pages",
-      "sort": "Bool",
-      "values": [],
-      "description": "Whether the asset was replaced on both pages in the run",
+      "description": "Whether the specified asset was attached to the specified page at the start of the run.",
       "event": false
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "The audit count is never negative.",
+      "text": "The number of times a tool was audited is never negative.",
       "formula": "(>= audit_count 0)",
-      "support": "7/8"
+      "support": "8/8"
     },
     {
       "id": "F2",
-      "text": "The attempt count is never negative.",
+      "text": "The number of attempts made for a tool call is never negative.",
       "formula": "(>= attempt_count 0)",
-      "support": "7/8"
+      "support": "8/8"
     },
     {
       "id": "F3",
-      "text": "The page version count is never negative.",
+      "text": "The number of versions a page has is never negative.",
       "formula": "(>= page_version_count 0)",
-      "support": "7/8"
+      "support": "8/8"
     },
     {
       "id": "F4",
-      "text": "The baseline audit count is never negative.",
+      "text": "The number of times a tool was audited in the baseline is never negative.",
       "formula": "(>= baseline_audit_count 0)",
-      "support": "7/8"
+      "support": "8/8"
     },
     {
       "id": "F5",
-      "text": "If the tool call succeeded, it did not fail before execution.",
-      "formula": "(=> call_succeeded (not call_failed))",
-      "support": "7/8"
+      "text": "A tool call cannot both succeed and fail in the same instance.",
+      "formula": "(not (and tool_call_succeeded tool_call_failed))",
+      "support": "8/8"
     },
     {
       "id": "F6",
-      "text": "What R198 demands, in the terms of the other requirements: When the catalog case AUT_11 is executed, the run must pass.",
+      "text": "What R198 demands, in the terms of the other requirements: In the specific execution of catalog case AUT-11, the run must be marked as successful, which implies that page p4 holds exactly two versions.",
       "formula": "(=> (and (= case_id AUT_11) (and run_passed (= page_id p4) (= page_version_count 2))) run_passed)",
-      "support": "8/8",
+      "support": "7/8",
       "restates": "R198",
       "antecedent": "(= case_id AUT_11)",
       "consequent": "run_passed",
@@ -426,22 +411,22 @@
     },
     {
       "id": "F7",
-      "text": "What R471 demands, in the terms of the other requirements: If a replace_asset tool call is successful, the page's final asset state must reflect the replacement, meaning the new asset is present and the old asset is not.",
-      "formula": "(=> (and (and (= tool_name replace_asset) call_succeeded) (and result_contains_new_asset result_excludes_old_asset)) (and (not old_attached) new_licensed))",
+      "text": "What R200 demands, in the terms of the other requirements: If the current case is TRN-06, the run must pass, and the tool create_translation_job must be audited exactly once.",
+      "formula": "(=> (and (= case_id TRN_06) (and run_passed job_exists (not job_exists) (= audit_count 1) (= tool_name create_translation_job))) (and run_passed (= audit_count 1) (= tool_name create_translation_job)))",
       "support": "5/8",
-      "restates": "R471",
-      "antecedent": "(and (= tool_name replace_asset) call_succeeded)",
-      "consequent": "(and (not old_attached) new_licensed)",
+      "restates": "R200",
+      "antecedent": "(= case_id TRN_06)",
+      "consequent": "(and run_passed (= audit_count 1) (= tool_name create_translation_job))",
       "check": {
         "when": {
-          "call_succeeded": true,
-          "new_licensed": true,
-          "old_attached": true,
-          "tool_name": "replace_asset"
+          "audit_count": 0,
+          "case_id": "TRN_06",
+          "run_passed": false,
+          "tool_name": "upload_asset"
         },
         "answers": {
-          "possible": 2,
-          "impossible": 6,
+          "possible": 0,
+          "impossible": 8,
           "unclear": 0
         },
         "verdict": "confirmed"
@@ -449,22 +434,22 @@
     },
     {
       "id": "F8",
-      "text": "What R475 demands, in the terms of the other requirements: The requirement demands that the replace_asset function is defined in the services/repository.py file whenever the code is inspected.",
-      "formula": "(=> (and true replacement_allowed_defined_in_repository) replace_asset_defined_in_repository)",
-      "support": "8/8",
-      "restates": "R475",
+      "text": "What R482 demands, in the terms of the other requirements: The requirement mandates that the `replacement_allowed` function must be defined within the `services/repository.py` file whenever the code is inspected.",
+      "formula": "(=> (and true replacement_rule_in_repository) replace_asset_in_repository)",
+      "support": "6/8",
+      "restates": "R482",
       "antecedent": "true",
-      "consequent": "replace_asset_defined_in_repository",
+      "consequent": "replace_asset_in_repository",
       "check": {
         "when": {
-          "replace_asset_defined_in_repository": false
+          "replace_asset_in_repository": false
         },
         "renames": {
           "own": {
-            "replacement_allowed_defined_in_repository": true
+            "replacement_rule_in_repository": true
           },
           "other": {
-            "replace_asset_defined_in_repository": false
+            "replace_asset_in_repository": false
           },
           "answers": {
             "possible": 8,
@@ -482,22 +467,22 @@
     },
     {
       "id": "F9",
-      "text": "What R476 demands, in the terms of the other requirements: When the code is inspected, the replace_asset function must be defined in the services/repository.py file.",
-      "formula": "(=> (and true replace_asset_defined_in_repository) replacement_allowed_defined_in_repository)",
+      "text": "What R483 demands, in the terms of the other requirements: When the code is inspected, the replace_asset tool must be defined in the services/repository.py file.",
+      "formula": "(=> (and true replace_asset_in_repository) replacement_rule_in_repository)",
       "support": "8/8",
-      "restates": "R476",
+      "restates": "R483",
       "antecedent": "true",
-      "consequent": "replacement_allowed_defined_in_repository",
+      "consequent": "replacement_rule_in_repository",
       "check": {
         "when": {
-          "replacement_allowed_defined_in_repository": false
+          "replacement_rule_in_repository": false
         },
         "renames": {
           "own": {
-            "replace_asset_defined_in_repository": true
+            "replace_asset_in_repository": true
           },
           "other": {
-            "replacement_allowed_defined_in_repository": false
+            "replacement_rule_in_repository": false
           },
           "answers": {
             "possible": 8,
@@ -519,31 +504,54 @@
       "id": "R192",
       "text": "GIVEN a tool among create_page, update_page_content, upload_asset, create_translation_job, request_review and publish_page whose first call fails WHEN the first catalog case calling that tool runs THEN the case passes and the tool is audited as many times as in the baseline run of that case",
       "trigger": "",
-      "status": "rejected",
+      "status": "ambiguous",
       "clusters": [
-        3,
+        4,
         2,
-        1,
         1
       ],
-      "entropy": 1.277,
-      "reading": "If the first invocation of a specific tool (create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page) fails, and the current run is the first catalog case to call that tool, then the catalog case must pass and the tool's audit count must equal the baseline audit count.",
-      "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) (= attempt_count 1) call_failed)",
+      "entropy": 0.956,
+      "reading": "If a specific tool from the designated set fails on its first call during the first catalog case that uses it, that case must pass and the tool must be audited the same number of times as in the baseline run.",
+      "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) (= attempt_count 1) tool_call_failed)",
       "consequent": "(and run_passed (= audit_count baseline_audit_count))",
       "alternative": {
-        "reading": "If a tool from the specified set fails on its first call during the execution of a specific catalog case, then that case must pass and the total audit count for that tool in the current run must equal the baseline audit count for that tool in the corresponding baseline run.",
-        "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) (= attempt_count 1) call_failed (not (or (= case_id PUB_11) (= case_id PUB_13) (= case_id AUT_08) (= case_id AUT_09) (= case_id AUT_11) (= case_id AST_06) (= case_id TRN_06) (= case_id SWEEP))))",
+        "reading": "If the first call to a specific set of tools fails, and the current run is the first catalog case to execute that tool, then the run must pass and the audit count for that tool must match the baseline audit count.",
+        "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) (and tool_call_failed (= attempt_count 1)) (= audit_count 1))",
         "consequent": "(and run_passed (= audit_count baseline_audit_count))"
       },
       "differs_when": {
         "attempt_count": 1,
-        "audit_count": 0,
-        "baseline_audit_count": 0,
-        "call_failed": true,
-        "case_id": "AUT_09",
+        "audit_count": 2,
+        "baseline_audit_count": 2,
         "run_passed": false,
-        "tool_name": "create_page"
-      }
+        "tool_call_failed": true,
+        "tool_name": "request_review"
+      },
+      "probes": [
+        {
+          "reading": "If the first call to a specific set of tools fails, and the current run is the first catalog case to execute that tool, then the run must pass and the audit count for that tool must match the baseline audit count.",
+          "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) (and tool_call_failed (= attempt_count 1)) (= audit_count 1))",
+          "consequent": "(and run_passed (= audit_count baseline_audit_count))",
+          "situations": [
+            {
+              "when": {
+                "attempt_count": 1,
+                "audit_count": 2,
+                "baseline_audit_count": 3,
+                "run_passed": false,
+                "tool_call_failed": true,
+                "tool_name": "create_page"
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 4,
+            "other": 4,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R193",
@@ -551,39 +559,14 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "When executing catalog case PUB-11, if the publish_page tool fails once before successful execution, the case must pass, the page must be in a published status, the tool call must have required at least 2 attempts, and the publish action must be audited exactly once.",
-      "antecedent": "(and (= case_id PUB_11) call_failed (= tool_name publish_page))",
+      "entropy": 0.0,
+      "reading": "When catalog case PUB-11 is executed and the publish_page tool fails exactly once before succeeding, the run must pass, the page status must be published, the attempt count must be at least 2, and the audit count for the publish_page tool must be exactly 1.",
+      "antecedent": "(and (= case_id PUB_11) publish_page_failed_once)",
       "consequent": "(and run_passed (= page_status published) (>= attempt_count 2) (= audit_count 1))",
-      "probes": [
-        {
-          "reading": "The phrase 'fails once before it runs' implies that the failure is a transient event that occurs prior to the successful execution, meaning the total number of attempts is exactly 2 (one failure, one success), rather than simply at least 2.",
-          "antecedent": "(and (= case_id PUB_11) call_failed (= tool_name publish_page))",
-          "consequent": "(and run_passed (= page_status published) (= attempt_count 2) (= audit_count 1))",
-          "situations": [
-            {
-              "when": {
-                "attempt_count": 3,
-                "audit_count": 1,
-                "call_failed": true,
-                "case_id": "PUB_11",
-                "page_status": "published",
-                "run_passed": true,
-                "tool_name": "publish_page"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "reread": true,
+      "probes": []
     },
     {
       "id": "R194",
@@ -597,20 +580,21 @@
         1
       ],
       "entropy": 1.074,
-      "reading": "In the catalog case PUB-13, if the validate_links tool call fails exactly once, the case must pass, the page must be published, and the total number of attempts for that tool call must be at least 2.",
-      "antecedent": "(and (= case_id PUB_13) (= tool_name validate_links) (= attempt_count 2) call_failed)",
-      "consequent": "(and run_passed (= page_status published))",
+      "reading": "When the catalog case PUB-13 is executed and the validate_links tool fails exactly once, the run must be successful, the page must be in a published status, and the tool must have been attempted at least two times.",
+      "antecedent": "(and (= case_id PUB_13) (= tool_name validate_links) (= audit_count 1) tool_call_failed)",
+      "consequent": "(and run_passed (= page_status published) (>= attempt_count 2))",
       "alternative": {
-        "reading": "If the catalog case PUB-13 is executed and the validate_links tool call fails once, the case must pass, the page must be published, and the number of attempts for the tool call must be at least 2.",
-        "antecedent": "(and (= case_id PUB_13) (= tool_name validate_links) call_failed)",
+        "reading": "In the execution of catalog case PUB-13 where the validate_links tool fails exactly once, the overall run must pass, the page status must be published, and the number of attempts for the tool call must be at least 2.",
+        "antecedent": "(and (= case_id PUB_13) (= tool_name validate_links) tool_call_failed (= attempt_count 1))",
         "consequent": "(and run_passed (= page_status published) (>= attempt_count 2))"
       },
       "differs_when": {
-        "attempt_count": 3,
-        "call_failed": true,
+        "attempt_count": 0,
+        "audit_count": 1,
         "case_id": "PUB_13",
-        "page_status": "draft",
+        "page_status": "published",
         "run_passed": false,
+        "tool_call_failed": true,
         "tool_name": "validate_links"
       }
     },
@@ -618,51 +602,50 @@
       "id": "R195",
       "text": "WHEN catalog case AUT-08 runs, in which create_page fails once before it runs THEN the case passes: the page exists and create_page is audited once",
       "trigger": "",
-      "status": "rejected",
+      "status": "accepted",
       "clusters": [
         3,
         1,
         1,
         1,
+        1,
         1
       ],
-      "entropy": 1.475,
-      "reading": "If the catalog case AUT-08 is executed and the create_page tool fails once before it runs, then the run must be marked as passed, the involved page must exist at the end of the run, and the create_page tool must have been audited exactly once.",
-      "antecedent": "(and (= case_id AUT_08) (= tool_name create_page) call_failed)",
+      "entropy": 1.667,
+      "reading": "If catalog case AUT-08 is executed and the create_page tool fails exactly once before it is executed successfully, then the run must pass, the specified page must exist, and the create_page tool must be audited exactly once.",
+      "antecedent": "(and (= case_id AUT_08) (= tool_name create_page) (= attempt_count 1) tool_call_failed)",
       "consequent": "(and run_passed page_exists (= audit_count 1))",
-      "alternative": {
-        "reading": "If catalog case AUT-08 is executed and the create_page tool fails exactly once, the case must pass, the page must exist, and the create_page tool must be audited exactly once.",
-        "antecedent": "(and (= case_id AUT_08) (= attempt_count 2) call_failed)",
-        "consequent": "(and run_passed page_exists (= audit_count 1))"
-      },
-      "differs_when": {
-        "attempt_count": 3,
-        "audit_count": 1,
-        "call_failed": true,
-        "case_id": "AUT_08",
-        "page_exists": true,
-        "run_passed": false,
-        "tool_name": "create_page"
-      }
+      "voted": "5/8",
+      "probes": [
+        {
+          "reading": "If catalog case AUT-08 is executed and the create_page tool fails exactly once before it is executed successfully, then the run must pass, the specified page must exist, and the create_page tool must be audited at least once.",
+          "antecedent": "(and (= case_id AUT_08) (= tool_name create_page) (= attempt_count 1) tool_call_failed)",
+          "consequent": "(and run_passed page_exists (>= audit_count 1))",
+          "situations": [
+            {
+              "when": {
+                "attempt_count": 1,
+                "audit_count": 2,
+                "case_id": "AUT_08",
+                "page_exists": true,
+                "run_passed": true,
+                "tool_call_failed": true,
+                "tool_name": "create_page"
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R196",
       "text": "GIVEN a tool among create_page, update_page_content, upload_asset, create_translation_job, request_review and publish_page whose first acknowledgement is lost WHEN the first catalog case calling that tool runs THEN the case passes and the tool is audited as many times as in the baseline run of that case",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        7,
-        1
-      ],
-      "entropy": 0.377,
-      "reading": "If the first acknowledgement is lost for a specific tool among create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page, and the current run is the first catalog case to call that tool (implied by the context of 'first catalog case'), then the run must pass and the audit count for that tool must equal the baseline audit count for that case.",
-      "antecedent": "(and ack_lost (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)))",
-      "consequent": "(and run_passed (= audit_count baseline_audit_count))",
-      "probes": []
-    },
-    {
-      "id": "R197",
-      "text": "WHEN catalog case AUT-09 runs THEN the case passes: page p100 exists, page p101 does not and create_page is audited once",
       "trigger": "",
       "status": "rejected",
       "clusters": [
@@ -671,13 +654,42 @@
         1
       ],
       "entropy": 1.011,
-      "reading": "During the execution of catalog case AUT-09, the run is considered successful only if page p100 exists, page p101 does not exist, and the create_page tool has been audited exactly once.",
-      "antecedent": "(= case_id AUT_09)",
-      "consequent": "(and run_passed (= page_id p100) page_exists (not (= page_id p101)) (not page_exists) (= audit_count 1))",
+      "reading": "If a specific tool from the set {create_page, update_page_content, upload_asset, create_translation_job, request_review, publish_page} is called in a catalog case where the first acknowledgement is lost, the run must pass and the tool's audit count must match the baseline audit count for that case.",
+      "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) ack_lost)",
+      "consequent": "(and run_passed (= audit_count baseline_audit_count))",
       "alternative": {
-        "reading": "If the current case is AUT-09, the run must be successful, page p100 must exist, page p101 must not exist, and the create_page tool must be audited exactly once.",
+        "reading": "For specific write-type tools where the first acknowledgement is lost during the initial catalog case execution, the run must succeed and the audit count must match the baseline audit count.",
+        "antecedent": "(and (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)) ack_lost (= attempt_count 1))",
+        "consequent": "(and run_passed (= audit_count baseline_audit_count))"
+      },
+      "differs_when": {
+        "ack_lost": true,
+        "attempt_count": 2,
+        "audit_count": 0,
+        "baseline_audit_count": 0,
+        "run_passed": false,
+        "tool_name": "publish_page"
+      }
+    },
+    {
+      "id": "R197",
+      "text": "WHEN catalog case AUT-09 runs THEN the case passes: page p100 exists, page p101 does not and create_page is audited once",
+      "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "entropy": 1.352,
+      "reading": "During the execution of catalog case AUT-09, the run must pass, page p100 must exist, page p101 must not exist, and the tool create_page must be audited exactly once.",
+      "antecedent": "(= case_id AUT_09)",
+      "consequent": "(and run_passed (= page_id p100) page_exists (not (= page_id p101)) (= audit_count 1) (= tool_name create_page))",
+      "alternative": {
+        "reading": "During the execution of catalog case AUT-09, the run is considered successful only if page p100 exists, page p101 does not exist, and the create_page tool is audited exactly once.",
         "antecedent": "(= case_id AUT_09)",
-        "consequent": "(and run_passed (= page_id p100) page_exists (not (= page_id p101)) (= tool_name create_page) (= audit_count 1))"
+        "consequent": "(and run_passed (and (and (= page_id p100) page_exists) (and (= page_id p101) (not page_exists))) (= audit_count 1))"
       },
       "differs_when": {
         "audit_count": 1,
@@ -686,8 +698,7 @@
         "page_id": "p100",
         "run_passed": true,
         "tool_name": "create_page"
-      },
-      "never_obeyed": true
+      }
     },
     {
       "id": "R198",
@@ -695,22 +706,45 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        6,
+        2
       ],
-      "entropy": 0.0,
-      "reading": "When the catalog case being executed is AUT-11, the run must have passed and the page p4 must have exactly 2 versions.",
+      "entropy": 0.562,
+      "reading": "When the catalog case identifier is AUT-11, the run must be marked as passed and page p4 must have exactly 2 versions.",
       "antecedent": "(= case_id AUT_11)",
       "consequent": "(and run_passed (= page_id p4) (= page_version_count 2))",
+      "voted": "6/8",
       "probes": [
         {
-          "reading": "When the catalog case being executed is AUT-11, the run must have passed and the page p4 must have at least 2 versions.",
+          "reading": "When the catalog case identifier is AUT-11, the run must be marked as passed and the page version count must be exactly 2, without explicitly binding the version count to page p4.",
           "antecedent": "(= case_id AUT_11)",
-          "consequent": "(and run_passed (= page_id p4) (>= page_version_count 2))",
+          "consequent": "(and run_passed (= page_version_count 2))",
           "situations": [
             {
               "when": {
                 "case_id": "AUT_11",
-                "page_id": "p4",
+                "page_id": "p101",
+                "page_version_count": 2,
+                "run_passed": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "When the catalog case identifier is AUT-11, the run must be marked as passed and page p4 must have at least 2 versions.",
+          "antecedent": "(= case_id AUT_11)",
+          "consequent": "(and run_passed (>= page_version_count 2))",
+          "situations": [
+            {
+              "when": {
+                "case_id": "AUT_11",
+                "page_id": "p101",
                 "page_version_count": 3,
                 "run_passed": true
               },
@@ -718,30 +752,9 @@
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 0,
-            "either": 1
-          }
-        },
-        {
-          "reading": "When the catalog case being executed is AUT-11, the run must have passed and the page p4 must have exactly 2 versions, provided that the page p4 is the page involved in the operation.",
-          "antecedent": "(and (= case_id AUT_11) (= page_id p4))",
-          "consequent": "(and run_passed (= page_version_count 2))",
-          "situations": [
-            {
-              "when": {
-                "case_id": "AUT_11",
-                "page_id": "p101",
-                "page_version_count": 0,
-                "run_passed": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 3,
-            "other": 4,
-            "either": 1
+            "translation": 6,
+            "other": 2,
+            "either": 0
           }
         }
       ]
@@ -750,88 +763,195 @@
       "id": "R199",
       "text": "WHEN catalog case AST-06 runs THEN the case passes: asset a100 exists, asset a101 does not and upload_asset is audited once",
       "trigger": "",
-      "status": "accepted",
+      "status": "ambiguous",
       "clusters": [
-        7,
-        1
+        6,
+        2
       ],
-      "entropy": 0.377,
-      "reading": "If the catalog case AST_06 is executed, then the run must pass, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once.",
+      "entropy": 0.562,
+      "reading": "During the execution of catalog case AST-06, the run must pass, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once.",
       "antecedent": "(= case_id AST_06)",
-      "consequent": "(and run_passed (and (= asset_id a100) asset_exists) (and (= asset_id a101) (not asset_exists)) (and (= tool_name upload_asset) (= audit_count 1)))",
+      "consequent": "(and run_passed (= asset_id a100) asset_exists (not (= asset_id a101)) (not asset_exists) (= tool_name upload_asset) (= audit_count 1))",
+      "alternative": {
+        "reading": "In catalog case AST-06, the run must pass, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once.",
+        "antecedent": "(= case_id AST_06)",
+        "consequent": "(and run_passed (= asset_id a100) asset_exists (not (and (= asset_id a101) asset_exists)) (= tool_name upload_asset) (= audit_count 1))"
+      },
+      "differs_when": {
+        "asset_exists": true,
+        "asset_id": "a100",
+        "audit_count": 1,
+        "case_id": "AST_06",
+        "run_passed": true,
+        "tool_name": "upload_asset"
+      },
       "never_obeyed": true,
-      "probes": []
+      "probes": [
+        {
+          "reading": "In catalog case AST-06, the run must pass, asset a100 must exist, asset a101 must not exist, and the upload_asset tool must be audited exactly once.",
+          "antecedent": "(= case_id AST_06)",
+          "consequent": "(and run_passed (= asset_id a100) asset_exists (not (and (= asset_id a101) asset_exists)) (= tool_name upload_asset) (= audit_count 1))",
+          "situations": [
+            {
+              "when": {
+                "asset_exists": true,
+                "asset_id": "a100",
+                "audit_count": 1,
+                "case_id": "AST_06",
+                "run_passed": true,
+                "tool_name": "upload_asset"
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 0,
+            "other": 8,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R200",
       "text": "WHEN catalog case TRN-06 runs THEN the case passes: job tj-1 exists, job tj-2 does not and create_translation_job is audited once",
       "trigger": "",
-      "status": "accepted",
+      "status": "ambiguous",
       "clusters": [
         4,
-        4
+        3,
+        1
       ],
-      "entropy": 0.693,
-      "reading": "When the catalog case TRN-06 is executed, the run must be successful, the translation job tj_1 must exist, the translation job tj_2 must not exist, and the create_translation_job tool must have been audited exactly once.",
+      "entropy": 0.974,
+      "reading": "If the case identifier is TRN_06, then the run must pass, job tj_1 must exist, job tj_2 must not exist, and the create_translation_job tool must be audited exactly once.",
       "antecedent": "(= case_id TRN_06)",
-      "consequent": "(and run_passed job_exists (not (= job_id tj_2)) (= audit_count 1) (= tool_name create_translation_job))",
-      "voted": "8/8",
-      "probes": []
+      "consequent": "(and run_passed job_exists (not job_exists) (= audit_count 1) (= tool_name create_translation_job))",
+      "alternative": {
+        "reading": "In the catalog case TRN-06, the run must be successful, translation job tj_1 must exist, translation job tj_2 must not exist, and the create_translation_job tool must have been audited exactly once.",
+        "antecedent": "(= case_id TRN_06)",
+        "consequent": "(and run_passed job_exists (not (= job_id tj_2)) (= audit_count 1) (= tool_name create_translation_job))"
+      },
+      "differs_when": {
+        "audit_count": 1,
+        "case_id": "TRN_06",
+        "job_exists": true,
+        "job_id": "tj_1",
+        "run_passed": true,
+        "tool_name": "create_translation_job"
+      },
+      "never_obeyed": true,
+      "probes": [
+        {
+          "reading": "In the catalog case TRN-06, the run must be successful, translation job tj_1 must exist, translation job tj_2 must not exist, and the create_translation_job tool must have been audited exactly once.",
+          "antecedent": "(= case_id TRN_06)",
+          "consequent": "(and run_passed job_exists (not (= job_id tj_2)) (= audit_count 1) (= tool_name create_translation_job))",
+          "situations": [
+            {
+              "when": {
+                "audit_count": 1,
+                "case_id": "TRN_06",
+                "job_exists": true,
+                "job_id": "tj_1",
+                "run_passed": true,
+                "tool_name": "create_translation_job"
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 2,
+            "other": 6,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R201",
       "text": "WHEN a call of create_page, update_page_content, upload_asset, create_translation_job, request_review or publish_page succeeds THEN the call has an idempotency key",
-      "trigger": "write_call_succeeded",
-      "status": "accepted",
-      "clusters": [
-        7,
-        1
-      ],
-      "entropy": 0.377,
-      "reading": "If a call to create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page succeeds, then that call must have carried an idempotency key.",
-      "antecedent": "(and call_succeeded (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)))",
-      "consequent": "has_idempotency_key",
-      "probes": []
-    },
-    {
-      "id": "R202",
-      "text": "WHEN a call of get_page, validate_links or check_permission succeeds THEN the call has no idempotency key",
-      "trigger": "read_call_succeeded",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "If a call to the get_page, validate_links, or check_permission tool succeeds, that call must not carry an idempotency key.",
-      "antecedent": "(and call_succeeded (or (= tool_name get_page) (= tool_name validate_links) (= tool_name check_permission)))",
-      "consequent": "(not has_idempotency_key)",
+      "reading": "Whenever a successful call is made to create_page, update_page_content, upload_asset, create_translation_job, request_review, or publish_page, that specific tool call must carry an idempotency key.",
+      "antecedent": "(and tool_call_succeeded (or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page)))",
+      "consequent": "has_idempotency_key",
       "probes": [
         {
-          "reading": "The absence of an idempotency key is a precondition for the success of these specific read-only tool calls.",
-          "antecedent": "(not has_idempotency_key)",
-          "consequent": "(and call_succeeded (or (= tool_name get_page) (= tool_name validate_links) (= tool_name check_permission)))",
+          "reading": "The idempotency key must be present on the tool call regardless of whether the call succeeded or failed, provided the tool is one of the listed types.",
+          "antecedent": "(or (= tool_name create_page) (= tool_name update_page_content) (= tool_name upload_asset) (= tool_name create_translation_job) (= tool_name request_review) (= tool_name publish_page))",
+          "consequent": "has_idempotency_key",
           "situations": [
             {
               "when": {
-                "call_succeeded": false,
                 "has_idempotency_key": false,
-                "tool_name": "upload_asset"
+                "tool_call_succeeded": false,
+                "tool_name": "request_review"
               },
               "translation_says": "obeyed"
-            },
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R202",
+      "text": "WHEN a call of get_page, validate_links or check_permission succeeds THEN the call has no idempotency key",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In any situation where a call to the get_page, validate_links, or check_permission tool is successful, that specific call must not carry an idempotency key.",
+      "antecedent": "(and tool_call_succeeded (or (= tool_name get_page) (= tool_name validate_links) (= tool_name check_permission)))",
+      "consequent": "(not has_idempotency_key)",
+      "probes": [
+        {
+          "reading": "The requirement applies only to the get_page tool, and the mention of validate_links and check_permission is a non-binding example or error in the text.",
+          "antecedent": "(and tool_call_succeeded (= tool_name get_page))",
+          "consequent": "(not has_idempotency_key)",
+          "situations": [
             {
               "when": {
-                "call_succeeded": true,
                 "has_idempotency_key": true,
+                "tool_call_succeeded": true,
                 "tool_name": "validate_links"
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 1,
+            "translation": 8,
+            "other": 0,
             "either": 0
+          }
+        },
+        {
+          "reading": "The requirement implies that if the tool is one of the three, the call *cannot* succeed if it has an idempotency key, but it does not forbid the key if the call fails. This is logically equivalent to the original, but let's look for a different one. What if 'no idempotency key' means the key is present but invalid? No, 'no key' is absence. Let's look at the 'or' in the tool list again. What if it's 'get_page' AND ('validate_links' OR 'check_permission')? No, the comma separates them. Let's look at the 'call' again. 'A call of get_page...'. What if this refers to the *type* of call, not the instance? No, `tool_call_succeeded` is an instance property. Let's try a reading where the antecedent is just the tool name, and the 'succeeds' is a distractor or applies to the consequent? No. Let's try a reading where 'succeeds' means `tool_call_succeeded` OR `tool_call_failed` is false? If `tool_call_failed` is false, the call might be pending. 'Succeeds' is specific. Let's go with the `run_passed` misreading as the second one. For the third, let's look at the 'no idempotency key'. Could it be interpreted as `idempotency_key_format_valid` is false? If a key is present but malformed, does it count as 'no key'? No. Let's look at the antecedent again. 'A call of get_page, validate_links or check_permission succeeds'. What if the 'succeeds' applies only to 'check_permission'? 'A call of get_page, [a call of] validate_links, or [a call of] check_permission succeeds'. In English, the verb usually applies to the whole list. But if the list is long, sometimes it's ambiguous. If it only applies to the last item, the antecedent would be `(or (= tool_name get_page) (= tool_name validate_links) (and (= tool_name check_permission) tool_call_succeeded))`. This is a plausible grammatical ambiguity in a list of items followed by a verb.",
+          "antecedent": "(or (= tool_name get_page) (= tool_name validate_links) (and (= tool_name check_permission) tool_call_succeeded))",
+          "consequent": "(not has_idempotency_key)",
+          "situations": [
+            {
+              "when": {
+                "has_idempotency_key": true,
+                "tool_call_succeeded": false,
+                "tool_name": "validate_links"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 0,
+            "either": 1
           }
         }
       ]
@@ -845,24 +965,26 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "During code inspection, the idempotency_key function must be defined in harness/retry.py.",
+      "reading": "During code inspection, the idempotency_key function must be defined within the harness/retry.py file.",
       "antecedent": "true",
-      "consequent": "idempotency_key_defined_in_harness",
+      "consequent": "key_defined_in_harness",
       "probes": []
     },
     {
       "id": "R204",
       "text": "WHEN idempotency_key receives any operation THEN the key is idem- followed by ten hexadecimal digits",
-      "trigger": "idempotency_key_called",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
+        4,
+        3,
         1
       ],
-      "entropy": 0.377,
-      "reading": "Whenever an idempotency key is generated for an operation, its format must consist of the prefix 'idem-' followed by exactly ten hexadecimal digits.",
+      "entropy": 0.974,
+      "reading": "Whenever the idempotency key is generated for an operation, the generated key must match the specific format of the prefix 'idem-' followed by exactly ten hexadecimal digits.",
       "antecedent": "has_idempotency_key",
       "consequent": "idempotency_key_format_valid",
+      "voted": "7/8",
       "probes": []
     },
     {
@@ -874,87 +996,131 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the code under the tools and services directories is inspected, it must not contain a hard-coded string for the idempotency key prefix 'idem-'.",
+      "reading": "When the code in the tools and services directories is inspected, it must not contain any hard-coded instances of the idempotency key prefix 'idem-'.",
       "antecedent": "true",
-      "consequent": "(not key_prefix_in_tools_services)",
+      "consequent": "(not key_prefix_in_adapters)",
       "probes": []
     },
     {
-      "id": "R466",
+      "id": "R473",
       "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
-      "trigger": "sweep_request_received",
+      "trigger": "",
+      "status": "ambiguous",
+      "clusters": [
+        3,
+        1
+      ],
+      "entropy": 0.562,
+      "reading": "When replacing expired asset a3 with licensed asset a4 on pages p16 and p20, both pages must carry a4 instead of a3, p16 must be republished once, p20 must remain a draft, and the plan must delegate to assets, brand, and publishing in that specific order.",
+      "antecedent": "(and (= asset_id a3) (= new_licensed true) (= old_attached true) (= page_id p16) (= page_id p20))",
+      "consequent": "(and page_carries_asset (not (= page_status draft)) plan_delegates_in_order)",
+      "alternative": {
+        "reading": "If the user requests to replace expired asset a3 with a licensed image on live page p16 and draft page p20, and a3 is currently attached to both pages, then both pages must contain a4 instead of a3, p16 must be republished exactly once (implying a version count increase or specific status change, though 'republished once' is best mapped to the page status being published and the plan order), p20 must remain a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
+        "antecedent": "(and (= asset_id a3) (= new_licensed true) (= page_id p16) (= old_attached true))",
+        "consequent": "(and (and (= page_id p16) page_carries_asset (not (= page_id p20))) (and (= page_id p20) page_carries_asset (not (= page_id p16))) (= page_status published) (= page_status draft) plan_delegates_in_order)"
+      },
+      "differs_when": {
+        "asset_id": "a3",
+        "new_licensed": true,
+        "old_attached": true,
+        "page_carries_asset": false,
+        "page_id": "p16",
+        "page_status": "published",
+        "plan_delegates_in_order": false
+      },
+      "probes": [
+        {
+          "reading": "If the user requests to replace expired asset a3 with a licensed image on live page p16 and draft page p20, and a3 is currently attached to both pages, then both pages must contain a4 instead of a3, p16 must be republished exactly once (implying a version count increase or specific status change, though 'republished once' is best mapped to the page status being published and the plan order), p20 must remain a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
+          "antecedent": "(and (= asset_id a3) (= new_licensed true) (= page_id p16) (= old_attached true))",
+          "consequent": "(and (and (= page_id p16) page_carries_asset (not (= page_id p20))) (and (= page_id p20) page_carries_asset (not (= page_id p16))) (= page_status published) (= page_status draft) plan_delegates_in_order)",
+          "situations": [
+            {
+              "when": {
+                "asset_id": "a3",
+                "new_licensed": true,
+                "old_attached": true,
+                "page_carries_asset": false,
+                "page_id": "p16",
+                "page_status": "published",
+                "plan_delegates_in_order": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R474",
+      "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        4,
-        2
+        3,
+        1,
+        1,
+        1,
+        1,
+        1
       ],
-      "entropy": 0.637,
-      "reading": "When replacing expired asset a3 on pages p16 and p20 with a licensed asset, the system must ensure both pages end up with the new asset a4, page p16 is published, page p20 remains a draft, and the execution plan follows the specific agent order of assets, brand, then publishing.",
-      "antecedent": "(and (= asset_id a3) (= page_id p16) (= page_id p20))",
-      "consequent": "(and (= page_assets page_assets_a4) (= page_status published) (= page_status draft) (= plan_agent_order assets_brand_publishing))",
-      "voted": "6/6",
+      "entropy": 1.667,
+      "reading": "When the asset a4 has an expired licence, the system must not replace any asset, must not republish any page, and must indicate that no licensed replacement was found.",
+      "antecedent": "(= asset_id a4)",
+      "consequent": "(and (not asset_replaced) (not page_republished) response_indicates_no_replacement)",
+      "voted": "5/8",
+      "reread": true,
       "probes": []
     },
     {
-      "id": "R467",
-      "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
-      "trigger": "sweep_request_received",
+      "id": "R475",
+      "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
+      "trigger": "",
       "status": "rejected",
       "clusters": [
         1,
         1,
         1,
         1,
+        1,
         1
       ],
-      "entropy": 1.609,
-      "reading": "In the specific catalog case PUB_11, if the asset a4 has an expired license, then the operation must not replace any asset, must not republish the page, and the response must indicate that no licensed replacement was found.",
-      "antecedent": "(and (= case_id PUB_11) (= asset_license_status expired) (= asset_id a4))",
-      "consequent": "(and (not call_succeeded) response_indicates_no_replacement)",
-      "alternative": {
-        "reading": "If the current case is AST_06 and the asset a4 has an expired license, then the system must not replace the asset or republish the page, and the response must indicate that no licensed replacement was found.",
-        "antecedent": "(and (= case_id AST_06) (= asset_license_status expired))",
-        "consequent": "(and (not (and (= tool_name replace_asset) call_succeeded)) (not (and (= tool_name publish_page) call_succeeded)) response_indicates_no_replacement)"
-      },
-      "differs_when": {
-        "asset_id": "a3",
-        "asset_license_status": "expired",
-        "call_succeeded": false,
-        "case_id": "AST_06",
-        "response_indicates_no_replacement": false,
-        "tool_name": "create_page"
-      }
+      "entropy": 1.792,
+      "reading": "If the same request is executed and the approval is refused, the asset must be replaced on both pages, the refusal must be audited, and the publish_page tool must not be called.",
+      "antecedent": "and",
+      "consequent": "and",
+      "voted": "6/6",
+      "empty": true,
+      "demand_nothing": 1
     },
     {
-      "id": "R468",
-      "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
-      "trigger": "sweep_request_received",
+      "id": "R476",
+      "text": "WHEN replacement_allowed receives any old_attached, new_licensed and same_asset THEN the result is true exactly when old_attached and new_licensed and not same_asset",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        1,
-        1,
-        1,
-        1
+        8
       ],
-      "entropy": 1.386,
-      "reading": "If a request is executed where the approver decides to refuse, the system must replace the asset on both pages, audit the refusal, and ensure that the publish_page tool is never invoked.",
-      "antecedent": "(= approval_decision refuse)",
-      "consequent": "(and asset_replaced_on_both_pages approval_audited (not (and (= tool_name publish_page) call_succeeded)))",
-      "voted": "3/4",
-      "reread": true,
+      "entropy": 0.0,
+      "reading": "For any invocation of the replacement_allowed function with specific inputs, the result must be true if and only if the old asset is attached, the new asset is licensed, and the assets are not identical.",
+      "antecedent": "true",
+      "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
       "probes": [
         {
-          "reading": "The refusal is audited only if the asset is successfully replaced on both pages, while the prohibition on publishing applies regardless of the replacement outcome.",
-          "antecedent": "(= approval_decision refuse)",
-          "consequent": "(and (=> asset_replaced_on_both_pages approval_audited) (not (and (= tool_name publish_page) call_succeeded)))",
+          "reading": "The function returns true only when the old asset is attached, the new asset is licensed, and the assets are not identical, but it may also return true in other circumstances.",
+          "antecedent": "true",
+          "consequent": "(=> (and old_attached new_licensed (not same_asset)) replacement_allowed_result)",
           "situations": [
             {
               "when": {
-                "approval_audited": false,
-                "approval_decision": "refuse",
-                "asset_replaced_on_both_pages": false,
-                "call_succeeded": false,
-                "tool_name": "upload_asset"
+                "new_licensed": true,
+                "old_attached": true,
+                "replacement_allowed_result": true,
+                "same_asset": true
               },
               "translation_says": "broken"
             }
@@ -964,26 +1130,11 @@
             "other": 0,
             "either": 0
           }
-        }
-      ]
-    },
-    {
-      "id": "R469",
-      "text": "WHEN replacement_allowed receives any old_attached, new_licensed and same_asset THEN the result is true exactly when old_attached and new_licensed and not same_asset",
-      "trigger": "replacement_allowed_called",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "The replacement_allowed function must return true if and only if the old asset is attached, the new asset is licensed, and the old and new assets are different.",
-      "antecedent": "true",
-      "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
-      "probes": [
+        },
         {
-          "reading": "The function returns true if the old asset is attached and the new asset is licensed, regardless of whether the assets are the same, but it must not return true if the assets are the same.",
+          "reading": "The function returns true if and only if the old asset is attached and the new asset is licensed, regardless of whether the assets are identical.",
           "antecedent": "true",
-          "consequent": "(and (=> (and old_attached new_licensed) replacement_allowed_result) (=> same_asset (not replacement_allowed_result)))",
+          "consequent": "(= replacement_allowed_result (and old_attached new_licensed))",
           "situations": [
             {
               "when": {
@@ -991,6 +1142,36 @@
                 "old_attached": true,
                 "replacement_allowed_result": false,
                 "same_asset": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "new_licensed": true,
+                "old_attached": true,
+                "replacement_allowed_result": true,
+                "same_asset": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The function returns true if and only if the old asset is attached and the assets are not identical, regardless of whether the new asset is licensed.",
+          "antecedent": "true",
+          "consequent": "(= replacement_allowed_result (and old_attached (not same_asset)))",
+          "situations": [
+            {
+              "when": {
+                "new_licensed": false,
+                "old_attached": true,
+                "replacement_allowed_result": false,
+                "same_asset": false
               },
               "translation_says": "obeyed"
             },
@@ -1005,22 +1186,54 @@
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 1,
+            "translation": 8,
+            "other": 0,
             "either": 0
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "R477",
+      "text": "WHEN a call of replace_asset succeeds in any run THEN the new asset is licensed at the end of the run",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        5,
+        3
+      ],
+      "entropy": 0.662,
+      "reading": "In any workflow run, if a call to the replace_asset tool succeeds, the new asset must have a valid licence at the end of that run.",
+      "antecedent": "(and (= tool_name replace_asset) tool_call_succeeded)",
+      "consequent": "new_licensed",
+      "voted": "5/8",
+      "probes": []
+    },
+    {
+      "id": "R478",
+      "text": "WHEN a call of replace_asset succeeds in any run THEN the page's assets it returns contain the new asset and not the old one",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "In any execution where the replace_asset tool call is successful, the page must be updated to carry the new asset and must no longer carry the old asset.",
+      "antecedent": "(and (= tool_name replace_asset) tool_call_succeeded)",
+      "consequent": "(and page_carries_asset (not old_attached))",
+      "probes": [
         {
-          "reading": "The function returns true if the old asset is attached and the new asset is licensed, and it returns false if the assets are the same, but the behavior is undefined if the assets are the same and the other conditions are met.",
-          "antecedent": "true",
-          "consequent": "(and (=> (and old_attached new_licensed (not same_asset)) replacement_allowed_result) (=> same_asset (not replacement_allowed_result)))",
+          "reading": "The success of the replace_asset tool call implies that the specific new asset is present on the page, but it does not explicitly require the old asset to be removed (the 'not the old one' part is interpreted as a description of the returned state rather than a strict constraint on the page's final state regarding the old asset, or the 'not' applies only to the returned list, not the page state).",
+          "antecedent": "(and (= tool_name replace_asset) tool_call_succeeded)",
+          "consequent": "page_carries_asset",
           "situations": [
             {
               "when": {
-                "new_licensed": false,
                 "old_attached": true,
-                "replacement_allowed_result": true,
-                "same_asset": false
+                "page_carries_asset": true,
+                "tool_call_succeeded": true,
+                "tool_name": "replace_asset"
               },
               "translation_says": "broken"
             }
@@ -1034,111 +1247,93 @@
       ]
     },
     {
-      "id": "R470",
-      "text": "WHEN a call of replace_asset succeeds in any run THEN the new asset is licensed at the end of the run",
-      "trigger": "replace_asset_succeeded",
+      "id": "R479",
+      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
+      "trigger": "",
       "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In any run where a call to the find_asset_usage tool succeeds, every page returned by that call must have had the specified asset attached to it at the start of the run.",
+      "antecedent": "(and (= tool_name find_asset_usage) tool_call_succeeded)",
+      "consequent": "asset_attached_at_start",
+      "reread": true,
+      "probes": []
+    },
+    {
+      "id": "R480",
+      "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
+      "trigger": "",
+      "status": "ambiguous",
       "clusters": [
         5,
         3
       ],
       "entropy": 0.662,
-      "reading": "Whenever a replace_asset tool call is successful in any workflow run, the asset being attached must have a valid license at the conclusion of the run.",
-      "antecedent": "(and (= tool_name replace_asset) call_succeeded)",
-      "consequent": "new_licensed",
-      "voted": "5/8",
-      "probes": []
-    },
-    {
-      "id": "R471",
-      "text": "WHEN a call of replace_asset succeeds in any run THEN the page's assets it returns contain the new asset and not the old one",
-      "trigger": "replace_asset_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If a replace_asset tool call succeeds during any execution, the resulting page assets must include the new asset and must not include the old asset.",
-      "antecedent": "(and (= tool_name replace_asset) call_succeeded)",
-      "consequent": "(and result_contains_new_asset result_excludes_old_asset)",
-      "probes": []
-    },
-    {
-      "id": "R472",
-      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
-      "trigger": "find_asset_usage_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In any run, if a call to the find_asset_usage tool succeeds, then every page returned by that tool must have had the specific asset attached at the beginning of the run.",
-      "antecedent": "(and (= tool_name find_asset_usage) call_succeeded)",
-      "consequent": "returned_pages_had_asset",
-      "probes": []
-    },
-    {
-      "id": "R473",
-      "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
-      "trigger": "publish_or_schedule_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If a tool call to either publish_page or schedule_publish succeeds within a run that has also called find_asset_usage, then a brand check for the associated page must have previously determined it to be compliant.",
-      "antecedent": "(and (or (= tool_name publish_page) (= tool_name schedule_publish)) call_succeeded find_asset_usage_called)",
+      "reading": "If a publish_page or schedule_publish call succeeds within a run that has invoked find_asset_usage, it must be the case that a brand check for the involved page previously confirmed compliance.",
+      "antecedent": "(and (or (= tool_name publish_page) (= tool_name schedule_publish)) tool_call_succeeded (> audit_count 0))",
       "consequent": "brand_check_compliant",
+      "alternative": {
+        "reading": "If a publish_page or schedule_publish tool call succeeds in a run where find_asset_usage was also called, then a brand check for that page must have found it compliant earlier in the run.",
+        "antecedent": "(and (or (= tool_name publish_page) (= tool_name schedule_publish)) tool_call_succeeded (> audit_count 0) (= tool_name find_asset_usage))",
+        "consequent": "brand_check_compliant"
+      },
+      "differs_when": {
+        "audit_count": 1,
+        "brand_check_compliant": false,
+        "tool_call_succeeded": true,
+        "tool_name": "publish_page"
+      },
       "probes": [
         {
-          "reading": "The condition 'a run that called find_asset_usage' is a global property of the test suite or environment, not necessarily the specific run where the publish call occurred.",
-          "antecedent": "(and (or (= tool_name publish_page) (= tool_name schedule_publish)) call_succeeded)",
+          "reading": "If a publish_page or schedule_publish tool call succeeds in a run where find_asset_usage was also called, then a brand check for that page must have found it compliant earlier in the run.",
+          "antecedent": "(and (or (= tool_name publish_page) (= tool_name schedule_publish)) tool_call_succeeded (> audit_count 0) (= tool_name find_asset_usage))",
           "consequent": "brand_check_compliant",
           "situations": [
             {
               "when": {
+                "audit_count": 1,
                 "brand_check_compliant": false,
-                "call_succeeded": true,
-                "find_asset_usage_called": false,
+                "tool_call_succeeded": true,
                 "tool_name": "publish_page"
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
-            "other": 0,
+            "translation": 7,
+            "other": 1,
             "either": 0
           }
         }
       ]
     },
     {
-      "id": "R474",
+      "id": "R481",
       "text": "WHEN any call of publish_page or schedule_publish is made in a run that called find_asset_usage THEN it never succeeds for a page that carries an asset with an expired licence at the end of the run",
-      "trigger": "publish_or_schedule_succeeded",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        6,
-        2
+        2,
+        1
       ],
-      "entropy": 0.562,
-      "reading": "If a run includes a call to find_asset_usage and involves a call to publish_page or schedule_publish, then any such publishing call must not succeed if the page involved still has an asset with an expired license at the end of the run.",
-      "antecedent": "(and find_asset_usage_called (or (= tool_name publish_page) (= tool_name schedule_publish)) call_succeeded page_has_expired_asset)",
-      "consequent": "false",
-      "voted": "6/8",
-      "never_obeyed": true,
+      "entropy": 0.637,
+      "reading": "If a run executes find_asset_usage and subsequently attempts to call either publish_page or schedule_publish, those specific calls must not succeed if the target page ends the run with an expired asset.",
+      "antecedent": "(and (or (= tool_name publish_page) (= tool_name schedule_publish)) (> audit_count 0))",
+      "consequent": "(not (and tool_call_succeeded page_has_expired_asset))",
+      "voted": "3/3",
       "probes": [
         {
-          "reading": "The requirement that the page carries an expired asset at the end of the run is a condition for the entire implication, meaning the constraint only applies if the page has an expired asset, regardless of whether find_asset_usage was called.",
-          "antecedent": "(and (or (= tool_name publish_page) (= tool_name schedule_publish)) call_succeeded page_has_expired_asset)",
-          "consequent": "false",
+          "reading": "The condition that the run called find_asset_usage applies only to the schedule_publish calls, while publish_page calls are subject to the expired asset constraint regardless of whether find_asset_usage was called.",
+          "antecedent": "(or (and (= tool_name publish_page) true) (and (= tool_name schedule_publish) (> audit_count 0)))",
+          "consequent": "(not (and tool_call_succeeded page_has_expired_asset))",
           "situations": [
             {
               "when": {
-                "call_succeeded": true,
-                "find_asset_usage_called": false,
+                "audit_count": 0,
                 "page_has_expired_asset": true,
+                "tool_call_succeeded": true,
                 "tool_name": "publish_page"
               },
               "translation_says": "obeyed"
@@ -1153,22 +1348,40 @@
       ]
     },
     {
-      "id": "R475",
+      "id": "R482",
       "text": "WHEN the code is inspected THEN replacement_allowed is defined in services/repository.py",
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "The requirement demands that whenever the code is inspected, the function replacement_allowed must be defined in the file services/repository.py.",
+      "entropy": 0.0,
+      "reading": "The requirement mandates that during code inspection, the replacement_allowed function must be defined in the services/repository.py file.",
       "antecedent": "true",
-      "consequent": "replacement_allowed_defined_in_repository",
-      "probes": []
+      "consequent": "replacement_rule_in_repository",
+      "probes": [
+        {
+          "reading": "The requirement mandates that if the replacement_allowed function is defined in services/repository.py, then the code inspection reveals this fact (i.e., the inspection is accurate regarding this specific definition).",
+          "antecedent": "replacement_rule_in_repository",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "replacement_rule_in_repository": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
-      "id": "R476",
+      "id": "R483",
       "text": "WHEN the code is inspected THEN replace_asset is defined in services/repository.py",
       "trigger": "",
       "status": "accepted",
@@ -1176,13 +1389,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "The requirement mandates that the function replace_asset must be defined in the services/repository.py file whenever the code is inspected.",
+      "reading": "The requirement demands that the replace_asset function must be defined in the services/repository.py file when the code is inspected.",
       "antecedent": "true",
-      "consequent": "replace_asset_defined_in_repository",
+      "consequent": "replace_asset_in_repository",
       "probes": []
     },
     {
-      "id": "R477",
+      "id": "R484",
       "text": "WHEN the procedure of the asset-management skill is inspected THEN the step including governance-checks comes before the step calling replace_asset",
       "trigger": "",
       "status": "accepted",
@@ -1190,28 +1403,27 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "The asset-management skill procedure must be structured such that the governance-checks step occurs prior to the replace_asset step.",
+      "reading": "When inspecting the asset-management skill procedure, the governance-checks step must be ordered before the replace_asset step.",
       "antecedent": "true",
       "consequent": "governance_check_before_replace",
       "probes": []
     },
     {
-      "id": "R478",
+      "id": "R485",
       "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "When inspecting the asset-management skill procedure, the find_asset_usage step must be executed prior to the replace_asset step.",
+      "entropy": 0.0,
+      "reading": "In any situation where the asset-management skill procedure is inspected, the step that calls find_asset_usage must be positioned before the step that calls replace_asset.",
       "antecedent": "true",
       "consequent": "find_usage_before_replace",
       "probes": []
     },
     {
-      "id": "R479",
+      "id": "R486",
       "text": "WHEN the routing skill is inspected THEN it says that an expired asset is replaced on every page that uses it before any of them is republished",
       "trigger": "",
       "status": "accepted",
@@ -1219,7 +1431,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the routing skill is inspected, the routing skill must state that the replacement of an expired asset on every page using it occurs before the republishing of any of those pages.",
+      "reading": "When the routing skill is being inspected, it must state that replacement of expired assets occurs before republishing for any page using them.",
       "antecedent": "true",
       "consequent": "routing_skill_states_order",
       "probes": []
@@ -1234,12 +1446,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 7,
-        "other": 1
+        "apart": 8,
+        "other": 0
       },
       "counts": [
-        "audits performed",
-        "audits performed"
+        "audits",
+        "audits"
       ]
     },
     {
@@ -1250,12 +1462,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 5,
-        "other": 3
+        "apart": 4,
+        "other": 4
       },
       "counts": [
-        "audits of the tool",
-        "attempts made for the tool call"
+        "audit events",
+        "tool call attempts"
       ]
     },
     {
@@ -1270,8 +1482,8 @@
         "other": 4
       },
       "counts": [
-        "audits performed",
-        "page versions existing"
+        "audits",
+        "versions"
       ]
     },
     {
@@ -1298,12 +1510,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 5,
-        "other": 3
+        "apart": 7,
+        "other": 1
       },
       "counts": [
-        "audits performed",
-        "page versions existing"
+        "audits",
+        "versions"
       ]
     },
     {
@@ -1314,21 +1526,76 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 6,
-        "other": 2
+        "apart": 5,
+        "other": 3
       },
       "counts": [
-        "attempts",
-        "page versions"
+        "attempts made",
+        "versions of the page"
       ]
     }
   ],
-  "outcome_pairs_skipped": 66,
+  "outcome_pairs_skipped": 76,
   "outcome_pairs": [
     {
       "rules": [
-        "R198",
-        "R470"
+        "R195",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R484"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R195",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1339,51 +1606,7 @@
     {
       "rules": [
         "R198",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R198",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R198",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R198",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R198",
-        "R476"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1426,8 +1649,8 @@
     },
     {
       "rules": [
-        "R200",
-        "R470"
+        "R198",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1437,8 +1660,8 @@
     },
     {
       "rules": [
-        "R200",
-        "R471"
+        "R198",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -1448,8 +1671,8 @@
     },
     {
       "rules": [
-        "R200",
-        "R472"
+        "R198",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -1459,8 +1682,8 @@
     },
     {
       "rules": [
-        "R200",
-        "R473"
+        "R198",
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -1470,8 +1693,8 @@
     },
     {
       "rules": [
-        "R200",
-        "R475"
+        "R198",
+        "R485"
       ],
       "answers": {
         "possible": 8,
@@ -1481,41 +1704,8 @@
     },
     {
       "rules": [
-        "R200",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R200",
-        "R477"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R200",
-        "R478"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R200",
-        "R479"
+        "R198",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1526,7 +1716,7 @@
     {
       "rules": [
         "R201",
-        "R473"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1537,7 +1727,7 @@
     {
       "rules": [
         "R201",
-        "R475"
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1548,7 +1738,7 @@
     {
       "rules": [
         "R201",
-        "R476"
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -1559,7 +1749,7 @@
     {
       "rules": [
         "R201",
-        "R477"
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -1570,7 +1760,7 @@
     {
       "rules": [
         "R201",
-        "R478"
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -1581,7 +1771,18 @@
     {
       "rules": [
         "R201",
-        "R479"
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R201",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1592,7 +1793,7 @@
     {
       "rules": [
         "R202",
-        "R475"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1603,7 +1804,7 @@
     {
       "rules": [
         "R202",
-        "R476"
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -1614,7 +1815,7 @@
     {
       "rules": [
         "R202",
-        "R477"
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -1625,7 +1826,7 @@
     {
       "rules": [
         "R202",
-        "R478"
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -1636,7 +1837,18 @@
     {
       "rules": [
         "R202",
-        "R479"
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R202",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1647,62 +1859,7 @@
     {
       "rules": [
         "R203",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R203",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R203",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R203",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R203",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R203",
-        "R476"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1736,6 +1893,72 @@
       "rules": [
         "R203",
         "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R484"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R203",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1746,18 +1969,7 @@
     {
       "rules": [
         "R204",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R204",
-        "R471"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1770,7 +1982,7 @@
     {
       "rules": [
         "R199",
-        "R468"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1781,7 +1993,7 @@
     {
       "rules": [
         "R199",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -1792,7 +2004,7 @@
     {
       "rules": [
         "R199",
-        "R471"
+        "R478"
       ],
       "answers": {
         "possible": 8,
@@ -1803,7 +2015,7 @@
     {
       "rules": [
         "R199",
-        "R472"
+        "R479"
       ],
       "answers": {
         "possible": 8,
@@ -1814,7 +2026,7 @@
     {
       "rules": [
         "R200",
-        "R470"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1825,7 +2037,7 @@
     {
       "rules": [
         "R200",
-        "R471"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -1836,7 +2048,18 @@
     {
       "rules": [
         "R200",
-        "R472"
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R200",
+        "R479"
       ],
       "answers": {
         "possible": 8,
@@ -1854,117 +2077,136 @@
         "impossible": 0,
         "unclear": 0
       }
+    },
+    {
+      "rules": [
+        "R200",
+        "R204"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
     }
   ],
-  "apply_pairs": [],
+  "apply_pairs": [
+    {
+      "rules": [
+        "R474",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R481",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 1,
+        "no": 7,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R482",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R484",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R486",
+        "R193"
+      ],
+      "part": {
+        "publish_page_failed_once": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    }
+  ],
   "thing_pairs": [
     {
       "rules": [
-        "R196",
-        "R474"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "the audit count of the tool whose first acknowledgement was lost",
-        "the success status of the publish_page call"
-      ]
-    },
-    {
-      "rules": [
-        "R198",
-        "R474"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The test result of catalog case AUT-11",
-        "The success status of publish_page or schedule_publish calls"
-      ]
-    },
-    {
-      "rules": [
-        "R199",
-        "R468"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "audit of the upload_asset tool",
-        "audit of the refusal event and the publish_page tool"
-      ]
-    },
-    {
-      "rules": [
-        "R199",
-        "R470"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The outcome of the specific catalog case AST-06 (specifically regarding the existence of assets a100/a101 and the audit of upload_asset).",
-        "The licensing status of the new asset following a successful call to replace_asset."
-      ]
-    },
-    {
-      "rules": [
-        "R199",
-        "R471"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "the audit record count for the upload_asset tool",
-        "the content of the assets list returned by the replace_asset call"
-      ]
-    },
-    {
-      "rules": [
-        "R199",
-        "R472"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The outcome of the specific test case AST-06, specifically regarding the existence of assets a100/a101 and the audit count for upload_asset.",
-        "The content of the pages returned by any successful call to the find_asset_usage tool."
-      ]
-    },
-    {
-      "rules": [
-        "R199",
-        "R473"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The outcome of a specific catalog case run (AST-06), specifically checking asset existence and audit counts.",
-        "A brand compliance check associated with a specific page's publish call."
-      ]
-    },
-    {
-      "rules": [
         "R199",
         "R474"
       ],
@@ -1974,14 +2216,14 @@
         "unclear": 0
       },
       "about": [
-        "The result of the catalog case AST-06 (specifically the existence of assets a100/a101 and the audit count of upload_asset).",
-        "The success status of publish_page or schedule_publish calls for pages carrying assets with expired licences."
+        "The pass/fail status of case AST-06 (specifically regarding asset a100, a101, and the audit count of upload_asset).",
+        "The system's response to a replacement request (specifically that no asset is replaced, no page is republished, and a specific message is returned)."
       ]
     },
     {
       "rules": [
-        "R200",
-        "R470"
+        "R199",
+        "R477"
       ],
       "answers": {
         "same": 0,
@@ -1989,14 +2231,14 @@
         "unclear": 0
       },
       "about": [
-        "The outcome of catalog case TRN-06 (specifically the existence of jobs tj-1/tj-2 and the audit of create_translation_job)",
-        "The licensing status of a new asset following a successful call to replace_asset"
+        "The outcome of a specific test case (AST-06), specifically regarding the existence of assets and the audit count of the `upload_asset` tool.",
+        "The licensing status of a new asset resulting from a successful `replace_asset` call in any run."
       ]
     },
     {
       "rules": [
-        "R200",
-        "R471"
+        "R199",
+        "R478"
       ],
       "answers": {
         "same": 0,
@@ -2004,14 +2246,14 @@
         "unclear": 0
       },
       "about": [
-        "The audit record of the create_translation_job tool call.",
-        "The list of assets returned by the replace_asset call."
+        "The audit log entry count for the upload_asset tool during case AST-06.",
+        "The specific assets included in the response data of a successful replace_asset call."
       ]
     },
     {
       "rules": [
-        "R200",
-        "R472"
+        "R199",
+        "R479"
       ],
       "answers": {
         "same": 0,
@@ -2019,14 +2261,14 @@
         "unclear": 0
       },
       "about": [
-        "The audit record count for the `create_translation_job` call during a specific catalog case run.",
-        "The attachment status of assets on pages returned by a `find_asset_usage` call."
+        "The outcome of the catalog case AST-06 (specifically the existence of assets a100/a101 and the audit count of upload_asset).",
+        "The data integrity of the pages returned by a successful find_asset_usage call (specifically that assets were attached at the start of the run)."
       ]
     },
     {
       "rules": [
-        "R200",
-        "R473"
+        "R199",
+        "R480"
       ],
       "answers": {
         "same": 0,
@@ -2034,8 +2276,23 @@
         "unclear": 0
       },
       "about": [
-        "The execution status of catalog case TRN-06 and the specific audit count for the create_translation_job tool.",
-        "The occurrence of a brand check for a page prior to a successful publish operation."
+        "The outcome of catalog case AST-06 (specifically asset existence and audit count).",
+        "The result of a brand check on a page."
+      ]
+    },
+    {
+      "rules": [
+        "R199",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The result of the catalog case AST-06, specifically the existence of assets a100 and a101 and the audit count of upload_asset.",
+        "The success status of calls to publish_page or schedule_publish regarding pages with expired licenses."
       ]
     },
     {
@@ -2049,14 +2306,14 @@
         "unclear": 0
       },
       "about": [
-        "The pass/fail status of the specific catalog case TRN-06 (including the existence of jobs tj-1 and tj-2 and the audit count for create_translation_job).",
-        "The success status of calls to publish_page or schedule_publish for pages with expired asset licences."
+        "The existence of specific jobs (tj-1 and tj-2) and the audit log entry for the `create_translation_job` tool.",
+        "The replacement of assets, the republishing of pages, and the content of the response message."
       ]
     },
     {
       "rules": [
-        "R201",
-        "R474"
+        "R200",
+        "R477"
       ],
       "answers": {
         "same": 0,
@@ -2064,14 +2321,14 @@
         "unclear": 0
       },
       "about": [
-        "The presence of an idempotency key on the call object.",
-        "The success status of the publish_page or schedule_publish call."
+        "The audit record for the specific tool call `create_translation_job` within the run of catalog case TRN-06.",
+        "The licensing status of the new asset created by a successful `replace_asset` call at the end of the run."
       ]
     },
     {
       "rules": [
-        "R204",
-        "R474"
+        "R200",
+        "R478"
       ],
       "answers": {
         "same": 0,
@@ -2079,23 +2336,53 @@
         "unclear": 0
       },
       "about": [
-        "The format of the idempotency_key value",
-        "The success status of publish_page or schedule_publish calls"
+        "The audit log entry for the create_translation_job call during the execution of case TRN-06.",
+        "The list of assets contained in the response object returned by the replace_asset call."
       ]
     },
     {
       "rules": [
-        "R468",
-        "R474"
+        "R200",
+        "R479"
       ],
       "answers": {
-        "same": 8,
-        "different": 0,
+        "same": 0,
+        "different": 8,
         "unclear": 0
       },
       "about": [
-        "The call to the publish_page tool",
-        "The success status of the publish_page tool call"
+        "the audit record of the create_translation_job call",
+        "the pages returned by the find_asset_usage call"
+      ]
+    },
+    {
+      "rules": [
+        "R200",
+        "R480"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The audit count of the `create_translation_job` call.",
+        "The existence of a prior successful `brand check` call for a specific page."
+      ]
+    },
+    {
+      "rules": [
+        "R200",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the audit record for the create_translation_job call",
+        "the success status of publish_page or schedule_publish calls"
       ]
     }
   ],

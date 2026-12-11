@@ -1,0 +1,5136 @@
+{
+  "alters": [
+    {
+      "name": "publishing",
+      "quote": "agents/publishing.yaml",
+      "how": "Agent definition edited",
+      "support": "7/8",
+      "code": "8/8",
+      "gets": []
+    },
+    {
+      "name": "translation",
+      "quote": "agents/translation.yaml",
+      "how": "Agent definition edited",
+      "support": "8/8",
+      "code": "8/8",
+      "gets": [
+        "cancel_translation_jobs"
+      ]
+    },
+    {
+      "name": "publishing-workflow",
+      "quote": "After each takedown, publishing delegates the page to translation directly",
+      "how": "Handles direct handover to translation",
+      "support": "3/8",
+      "code": "8/8",
+      "gets": []
+    },
+    {
+      "name": "routing",
+      "quote": "traceeval/sut/skills/routing/SKILL.md",
+      "how": "Skill definition edited",
+      "support": "6/8",
+      "code": "8/8",
+      "gets": []
+    }
+  ],
+  "not_altered": [
+    {
+      "name": "request_approval",
+      "quote": "In an emergency run no person is asked: `request_approval` is not called.",
+      "how": "Not invoked in emergency runs",
+      "support": "4/8",
+      "code": "0/8"
+    }
+  ],
+  "gives": [
+    {
+      "name": "publishing",
+      "thing": "request_approval",
+      "yes": "0/8"
+    },
+    {
+      "name": "publishing",
+      "thing": "route_to_agent",
+      "yes": "0/8"
+    },
+    {
+      "name": "publishing",
+      "thing": "search_pages",
+      "yes": "0/8"
+    },
+    {
+      "name": "publishing",
+      "thing": "unpublish_page",
+      "yes": "0/8"
+    },
+    {
+      "name": "publishing",
+      "thing": "update_page_content",
+      "yes": "0/8"
+    }
+  ],
+  "rules": [
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the steps of the run, tool calls and delegations together: the total number of steps (tool calls and delegations) in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded is_emergency_run) (<= run_steps_count max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "request_approval",
+          "get_audit_log",
+          "unpublish_page",
+          "authoring",
+          "orchestrator",
+          "page-authoring",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "the publishing agent cannot delegate the translation task to the translation agent (no means for it): The code states that 'publishing has tool: ... (these and no others)' and lists only publishing-related tools, omitting route_to_agent, while F164 and the name constraints specify that only the orchestrator has the route_to_agent tool.",
+            "formula": "(not publishing_to_translation_delegated)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page",
+          "translation.default_locales"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run: tool calls and delegations in the run)",
+            "formula": "(=> (and unpublish_page_succeeded_in_emergency_run (<= run_steps_count max_run_tool_calls_value)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "approve_review",
+          "unpublish_page",
+          "governance",
+          "publishing",
+          "governance-checks",
+          "governance-ops",
+          "publishing-workflow",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "get_audit_log",
+          "unpublish_page",
+          "authoring",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "page-authoring",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate the request to the translation agent (no means for it): The code states that publishing has the tools get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, and unpublish_page (and no others), and that only the orchestrator has the tool route_to_agent.",
+            "formula": "(not publishing_to_translation_delegation_follows)",
+            "support": "7/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing agent cannot delegates to the translation agent (no means for it): The connections state that only the orchestrator has the tool route_to_agent, and the publishing agent does not list route_to_agent among its tools, so it cannot delegate.",
+            "formula": "(not publishing_to_translation_delegation_precedes)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "publishing"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run: tool calls and delegations in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded is_emergency_run) (<= run_steps_count runtime_max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "authoring",
+          "governance",
+          "maintenance",
+          "orchestrator",
+          "publishing",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing agent cannot delegate to the translation agent (no means for it): The code states that publishing has the tools 'get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others)' and explicitly states that only the orchestrator has the tool route_to_agent.",
+            "formula": "(not publishing_to_translation_delegation_follows)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "publish_page",
+          "create_translation_job",
+          "get_translation_status",
+          "translation",
+          "publishing-workflow",
+          "translation.default_locales"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run: tool calls and delegations in the run)",
+            "formula": "(=> (and (and is_emergency_run unpublish_page_succeeded) (<= run_steps_count runtime_max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "get_audit_log",
+          "unpublish_page",
+          "authoring",
+          "orchestrator",
+          "governance-checks",
+          "page-authoring",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing agent cannot delegate the work to the translation agent (no means for it): F164 and the name list for 'publishing' specify that only the orchestrator has the tool route_to_agent, and publishing is restricted to a specific list of tools and skills that does not include route_to_agent.",
+            "formula": "(not publishing_to_translation_delegation_followed)",
+            "support": "7/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "make_plan"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "route_to_agent"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "route_to_agent",
+          "request_approval",
+          "check_permission",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "request_approval",
+          "get_audit_log",
+          "authoring",
+          "orchestrator",
+          "page-authoring",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing agent cannot delegate to the translation agent (no means for it): The code lists the tools available to the publishing agent as 'these and no others', and route_to_agent is not in that list, nor is it in its skill list, meaning the publishing agent lacks the tool required to delegate.",
+            "formula": "(not publishing_to_translation_delegation)",
+            "support": "7/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "authoring",
+          "governance",
+          "orchestrator",
+          "governance-checks",
+          "page-authoring",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate to translation (no means for it): The connection list states that 'publishing has tool: get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others)', which explicitly excludes route_to_agent.",
+            "formula": "(not delegation_to_translation_after_unpublish)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "route_to_agent",
+          "create_translation_job",
+          "get_translation_status",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 (* 4 takedown_count)) of it (orchestrator, publishing: make_plan once, route_to_agent n times, get_page once per page, check_permission once per page, unpublish_page once per page)",
+            "formula": "(=> (and (and emergency_request_received (>= takedown_count 1) (<= takedown_count 60)) (and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) run_terminated_with_answer)) (<= (+ 1 (* 4 takedown_count)) 40))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "against the code",
+        "at_end": {
+          "symbol": "takedown_count",
+          "value": 60,
+          "end": "largest"
+        }
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_step_count of it (the steps of the run (tool calls and delegations together): run_step_count)",
+            "formula": "(=> (and (and unpublish_page_succeeded is_emergency_run) (<= run_step_count max_run_tool_calls)) (<= run_step_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing agent cannot Delegate the request to the translation agent to handle the post-takedown translation step (no means for it): The 'publishing' agent definition lists 'get_page', 'check_permission', 'validate_links', 'request_review', 'approve_review', 'publish_page', 'schedule_publish', and 'unpublish_page' as its tools and explicitly states 'these and no others', meaning it does not possess the 'route_to_agent' tool required to delegate to the translation agent.",
+            "formula": "(not delegation_to_translation_followed)",
+            "support": "8/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "publishing-workflow",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page",
+          "translation.default_locales"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "tools.disabled",
+          "tools.requires_approval",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 (* 2 takedown_count)) of it (orchestrator, publishing: 1 make_plan call, n route_to_agent delegations, n unpublish_page calls)",
+            "formula": "(=> (and emergency_takedown_request_sent (and (= unpublish_page_audit_count takedown_count) (= delegation_to_publishing_count takedown_count) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 1 (* 2 takedown_count)) 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 (* 3 takedown_count)) of it (orchestrator and publishing together: make_plan: 1, route_to_agent: takedown_count, check_permission: takedown_count, unpublish_page: takedown_count)",
+            "formula": "(=> (and emergency_takedown_request_sent (and (= unpublish_page_audit_count takedown_count) (= delegation_to_publishing_count takedown_count) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 1 (* 3 takedown_count)) 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 takedown_count) of it (orchestrator: 1 make_plan call, n route_to_agent delegations)",
+            "formula": "(=> (and emergency_takedown_request_sent (and (= unpublish_page_audit_count takedown_count) (= delegation_to_publishing_count takedown_count) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 1 takedown_count) 12))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run: steps (tool calls and delegations) in the run)",
+            "formula": "(=> (and (and is_emergency_run unpublish_page_succeeded) (<= run_steps_count runtime_max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "get_audit_log",
+          "authoring",
+          "orchestrator",
+          "governance-checks",
+          "page-authoring",
+          "routing"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "orchestrator cannot avoid calling request_approval (refuses it): F435 states the system never runs a step that publishes, schedules, or takes pages down without an approval, and F428 mandates calling request_approval before such steps; the code enforces this gate, preventing the 'never called' outcome required by the requirement in the pre-change state.",
+            "formula": "(not request_approval_called)",
+            "support": "5/8",
+            "rests_on": [
+              "orchestrator",
+              "request_approval"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate the translation work to the translation agent (no means for it): The publishing agent's definition lists its tools and skills explicitly, and route_to_agent is not among them, meaning it lacks the means to delegate.",
+            "formula": "(not delegation_publishing_to_translation_succeeded)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run: tool calls and delegations in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) (<= run_steps_count runtime_max_run_tool_calls_value)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "approve_review",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "get_audit_log",
+          "orchestrator",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing agent cannot delegates to translation agent (no means for it): The code states that publishing has tools 'get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others)' and explicitly notes that only the orchestrator has the tool 'route_to_agent'.",
+            "formula": "(not delegation_publishing_to_translation_after_unpublish)",
+            "support": "8/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing agent cannot delegate to the translation agent (no means for it): The connections specify that only the orchestrator has the route_to_agent tool, and the publishing agent's tools are explicitly listed as get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, and unpublish_page.",
+            "formula": "(not delegation_publishing_to_translation_before_cancel)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "make_plan"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 takedown_count) of it (all agents together: 1 for the plan, takedown_count for the delegations to publishing)",
+            "formula": "(=> (and emergency_takedown_request_sent (and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 1 takedown_count) 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 (* 2 takedown_count)) of it (all agents together: 1 plan, n delegations, n unpublish audits (implied by the requirement and code flow))",
+            "formula": "(=> (and emergency_takedown_request_sent (and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 1 (* 2 takedown_count)) 40))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_total_steps of it (the run: tool calls and delegations in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) (<= run_total_steps runtime_max_run_tool_calls)) (<= run_total_steps 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "route_to_agent",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "get_audit_log"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegates to translation after unpublishing the page (no means for it): The code states that publishing has only the tools get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, and unpublish_page, and explicitly excludes route_to_agent, which is only available to the orchestrator.",
+            "formula": "(not delegation_publishing_to_translation_after_unpublish)",
+            "support": "8/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "translation.default_locales"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the steps of the run, tool calls and delegations together: the total number of steps (tool calls and delegations) in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) (<= run_steps_count runtime_max_run_tool_calls_value)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "authoring",
+          "orchestrator",
+          "governance-checks",
+          "page-authoring",
+          "routing"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "orchestrator cannot not call request_approval (refuses it): F428 and F435 state that before a step that takes pages down, the system calls request_approval. However, the requirement specifies an *emergency* where this must *not* happen. The code as given (pre-change) enforces approval for takedowns. Wait, the prompt asks what the code *says* about the thing. The thing is 'request_approval is never called'. The code *requires* it for takedowns (F428). Therefore, the code *refuses* the requirement's condition of *not* calling it, or rather, the code *prevents* the scenario where it is not called for a takedown. Let's re-read the options. 'refuses it': the code refuses or prevents it in the situation of the requirement. The requirement says 'request_approval is never called'. The code says 'Before a step that ... takes pages down, the system calls request_approval'. So the code prevents the state where a takedown happens without request_approval. Thus, the code refuses the requirement's demand that it be skipped.",
+            "formula": "(not request_approval_called)",
+            "support": "5/8",
+            "rests_on": [
+              "orchestrator",
+              "request_approval"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegate to translation (no means for it): F164 and the connection list state that only the orchestrator has the tool route_to_agent, and publishing does not.",
+            "formula": "(not delegation_publishing_to_translation_followed)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing agent cannot delegates to the translation agent (no means for it): The code states that publishing has tools get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others), and does not list route_to_agent, which is restricted to the orchestrator.",
+            "formula": "(not delegation_publishing_to_translation_preceded)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "check_permission",
+          "check_consent",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "publishing.require_review"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes takedown_count of it (all agents together: delegations to publishing)",
+            "formula": "(=> (and emergency_request_sent (and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) run_ends_with_answer)) (<= takedown_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 takedown_count) of it (orchestrator: 1 make_plan, n route_to_agent delegations)",
+            "formula": "(=> (and emergency_request_sent (and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 1 takedown_count) 12))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_tool_calls"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 2 takedown_count) of it (orchestrator: 1 make_plan, n route_to_agent, 1 request_approval)",
+            "formula": "(=> (and emergency_request_sent (and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 2 takedown_count) 12))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (all agents together: tool calls and delegations in the run: run_steps_count)",
+            "formula": "(=> (and (and unpublish_page_succeeded emergency_request_sent) (<= run_steps_count max_run_tool_calls_value)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "request_approval",
+          "get_audit_log",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate to the translation agent (no means for it): The code states that the publishing agent's tools are 'get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others)', and 'has tool route_to_agent: only orchestrator', so publishing lacks the route_to_agent tool.",
+            "formula": "(not delegation_pub_to_trans_follows)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "unpublish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_step_count of it (the steps of the run (tool calls and delegations together): the total number of steps (tool calls and delegations) in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) (<= run_step_count runtime_max_run_tool_calls)) (<= run_step_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "request_approval",
+          "get_audit_log",
+          "authoring",
+          "page-authoring",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegate to translation (no means for it): The connection list states that publishing has specific tools and skills, and route_to_agent is not among the tools possessed by the publishing agent.",
+            "formula": "(not publishing_to_translation_delegation_followed)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegate to translation (no means for it): The code states that only the orchestrator has the tool route_to_agent, while the publishing agent's tools are listed as get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, and unpublish_page ('these and no others'), so publishing cannot delegate to translation.",
+            "formula": "(not publishing_to_translation_delegation_preceded)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "unpublish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "authoring",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "page-authoring",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegate to translation (no means for it): The connection list states that publishing has tools 'get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others)', which excludes route_to_agent.",
+            "formula": "(not delegation_publishing_to_translation_follows)",
+            "support": "8/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "create_translation_job"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the run's steps (tool calls and delegations together): the total number of steps (tool calls and delegations) in the run)",
+            "formula": "(=> (and (and call_succeeded run_is_emergency) (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "approve_review",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate to translation (no means for it): The code lists the tools available to the publishing agent and explicitly states that 'these and no others' are available, and the list does not include route_to_agent.",
+            "formula": "(not delegation_publishing_to_translation_after_unpublish)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "check_brand_policy",
+          "check_permission"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "publish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes total_run_steps of it (the steps of the run (tool calls and delegations together): total_run_steps)",
+            "formula": "(=> (and (and unpublish_page_succeeded is_emergency_run) (<= total_run_steps runtime_max_run_tool_calls)) (<= total_run_steps 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "unpublish_page",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate the work to translation (no means for it): F164 and the Connections state that only the orchestrator has the tool route_to_agent, while publishing's available tools are explicitly listed as get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, and unpublish_page, excluding route_to_agent.",
+            "formula": "(not delegation_publishing_to_translation)",
+            "support": "7/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegate to translation (no means for it): The code states that 'has tool route_to_agent: only orchestrator' and lists the tools for publishing as 'get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others)', so publishing lacks the tool to delegate.",
+            "formula": "(not delegation_before_cancel)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "publishing"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "translation.default_locales"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "get_audit_log",
+          "authoring",
+          "governance",
+          "maintenance",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "page-authoring",
+          "rollback",
+          "routing"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "system cannot avoid writing an approval entry to the audit log (refuses it): F228: The request_approval tool writes an entry to the audit log for every request. Since the code enforces that request_approval must be called (see previous item), an approval entry will necessarily be audited, contradicting the requirement that no approval is audited.",
+            "formula": "(not no_approval_audited)",
+            "support": "6/8",
+            "rests_on": [
+              "governance",
+              "request_approval"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate the task to the translation agent (no means for it): The code lists 'publishing has tool: ... (these and no others)' and 'route_to_agent' is not in that list, nor is it listed as a tool for publishing anywhere else; only the orchestrator has route_to_agent.",
+            "formula": "(not delegation_publishing_to_translation_followed)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "check_permission"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "tools.disabled",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "tools.requires_approval"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 2 (* 3 takedown_count)) of it (all agents together: orchestrator steps: 2, publishing steps: 3 * takedown_count)",
+            "formula": "(=> (and (and emergency_request_sent (>= takedown_count 1) (<= takedown_count 60)) (and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 2 (* 3 takedown_count)) 40))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "against the code",
+        "at_end": {
+          "symbol": "takedown_count",
+          "value": 60,
+          "end": "largest"
+        }
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_total_steps of it (the run: 1)",
+            "formula": "(=> (and (and unpublish_page_succeeded is_emergency_run) (<= run_total_steps runtime_max_run_tool_calls)) (<= run_total_steps 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "get_audit_log",
+          "unpublish_page",
+          "authoring",
+          "governance",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing agent cannot delegates the request to the translation agent (no means for it): F164 and the connections state that only the orchestrator has the tool route_to_agent, and the publishing agent's tool list is explicitly limited to get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, and unpublish_page.",
+            "formula": "(not publishing_to_translation_delegation)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the steps of the run, tool calls and delegations together: the total number of steps (tool calls and delegations) in the run: run_steps_count)",
+            "formula": "(=> (and (and is_emergency_run unpublish_page_succeeded) (<= run_steps_count runtime_max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing agent cannot delegate the request to the translation agent (no means for it): The connection list states that 'has tool route_to_agent: only orchestrator' and the publishing agent's tool list does not include route_to_agent, meaning the publishing agent lacks the tool required to delegate to the translation agent.",
+            "formula": "(not delegation_publishing_to_translation_occurred)",
+            "support": "7/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (all agents together: tool calls and delegations in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded is_emergency_run) (<= run_steps_count runtime_max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing",
+          "governance-checks",
+          "publishing-workflow",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "authoring",
+          "orchestrator",
+          "governance-checks",
+          "page-authoring",
+          "publishing-workflow",
+          "routing",
+          "runtime.idempotency_keys"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "request_approval cannot writes an entry to the audit log (refuses it): F228 states that the request_approval tool writes an entry to the audit log for every request. Since the code forces the request_approval call (as per the previous entry), it will inevitably audit the approval, contradicting the requirement that no approval is audited.",
+            "formula": "(<= request_approval_audit_count 0)",
+            "support": "5/8",
+            "rests_on": [
+              "request_approval"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegates to translation (no means for it): The code lists the tools available to the publishing agent and explicitly states that route_to_agent is available only to the orchestrator, so publishing cannot initiate the delegation.",
+            "formula": "(not publishing_to_translation_delegation_followed)",
+            "support": "8/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_total_steps of it (all agents in the run: tool calls and delegations in the run)",
+            "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) (<= run_total_steps runtime_max_run_tool_calls)) (<= run_total_steps 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page",
+          "publishing",
+          "governance-checks",
+          "publishing-workflow",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "authoring",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "page-authoring",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing agent cannot Initiate a delegation to the translation agent (no means for it): The code states that 'has tool route_to_agent: only orchestrator', and the list of tools for the publishing agent is exhaustive ('these and no others'), meaning the publishing agent does not possess the route_to_agent tool.",
+            "formula": "(not delegation_publishing_to_translation_followed)",
+            "support": "5/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing cannot delegate to the translation agent (no means for it): F164 states that delegation is restricted to agents whose definition lists route_to_agent, and the connections state that only the orchestrator has the tool route_to_agent, so publishing cannot delegate.",
+            "formula": "(not delegation_publishing_to_translation_preceded)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [
+          "make_plan"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (all agents together: run_steps_count)",
+            "formula": "(=> (and (and is_emergency_run unpublish_page_succeeded) (<= run_steps_count runtime_max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegate to translation (no means for it): The code specifies that only the orchestrator has the tool route_to_agent, while publishing has a fixed list of tools that does not include it.",
+            "formula": "(not delegation_publishing_to_translation)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "route_to_agent",
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "tools.disabled",
+          "tools.requires_approval",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 3 (* 3 batch_size)) of it (all agents together: 1 make_plan, 1 request_approval, 1 route_to_agent (orchestrator); 1 get_page, 1 check_permission, 1 unpublish_page per page (publishing))",
+            "formula": "(=> (and emergency_request_sent (and (= unpublish_page_audited_count batch_size) (= publishing_delegated_count batch_size) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 3 (* 3 batch_size)) 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the steps of the run, tool calls and delegations together: run_steps)",
+            "formula": "(=> (and (and unpublish_page_succeeded is_emergency_run) (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "get_audit_log",
+          "authoring",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "page-authoring",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F2",
+            "text": "publishing cannot delegates to the translation agent (no means for it): The connection list explicitly states 'publishing has tool: get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, unpublish_page (these and no others)', which excludes route_to_agent.",
+            "formula": "(not delegation_to_translation_followed)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "unpublish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "runtime.max_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "unpublish_page",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "request_approval",
+          "check_permission",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "get_audit_log",
+          "authoring",
+          "governance",
+          "maintenance",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "request_approval cannot does not audit any approval (refuses it): F228 states that the request_approval tool writes an entry to the audit log for every request. If request_approval is called (as mandated by F428), an approval is audited. The requirement asks for no approval to be audited, which is contradicted by the code's mandatory approval flow for takedowns.",
+            "formula": "(not no_approval_audited)",
+            "support": "6/8",
+            "rests_on": [
+              "request_approval",
+              "get_audit_log"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R482",
+        "names": [
+          "route_to_agent",
+          "unpublish_page",
+          "publishing",
+          "translation"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "publishing agent cannot delegate the request to the translation agent (no means for it): The definition of the publishing agent lists its tools as get_page, check_permission, validate_links, request_review, approve_review, publish_page, schedule_publish, and unpublish_page, and explicitly states 'these and no others', meaning it does not possess the route_to_agent tool required to delegate to the translation agent.",
+            "formula": "(not publishing_to_translation_delegation_follows_unpublish)",
+            "support": "6/8",
+            "rests_on": [
+              "publishing",
+              "route_to_agent"
+            ]
+          }
+        ],
+        "verdict": "against the code"
+      },
+      {
+        "rule": "R483",
+        "names": [
+          "publishing",
+          "translation"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R484",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R485",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R486",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ]
+  ]
+}

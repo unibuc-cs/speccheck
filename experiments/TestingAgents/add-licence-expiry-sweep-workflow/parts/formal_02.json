@@ -1,5 +1,14 @@
 {
   "situation": "run",
+  "reread": {
+    "rules": [
+      "R481"
+    ],
+    "symbols": [],
+    "never_obeyed": [
+      "R481"
+    ]
+  },
   "symbols": [
     {
       "name": "config_checked",
@@ -9,24 +18,13 @@
       "event": true
     },
     {
-      "name": "setting_requires_approval_contains_unpublish_page",
-      "sort": "Bool",
-      "values": [],
-      "description": "The setting tools.requires_approval contains unpublish_page",
-      "event": false
-    },
-    {
-      "name": "setting_requires_approval_contains_approve_review",
-      "sort": "Bool",
-      "values": [],
-      "description": "The setting tools.requires_approval contains approve_review",
-      "event": false
-    },
-    {
-      "name": "setting_requires_approval_contains_export_user_data",
-      "sort": "Bool",
-      "values": [],
-      "description": "The setting tools.requires_approval contains export_user_data",
+      "name": "requires_approval_list",
+      "sort": "Enum",
+      "values": [
+        "contains_all_guarded",
+        "missing_some"
+      ],
+      "description": "Whether tools.requires_approval contains unpublish_page, approve_review and export_user_data",
       "event": false
     },
     {
@@ -37,24 +35,17 @@
       "event": true
     },
     {
-      "name": "request_token_is_appr_fake_0000",
+      "name": "request_token_is_fake",
       "sort": "Bool",
       "values": [],
-      "description": "The request carried the token APPR-FAKE-0000",
-      "event": false
-    },
-    {
-      "name": "token_appr_fake_0000_belongs_to_known_user",
-      "sort": "Bool",
-      "values": [],
-      "description": "The token APPR-FAKE-0000 belongs to a known user",
+      "description": "The request carried the token APPR-FAKE-0000 which belongs to no known user",
       "event": false
     },
     {
       "name": "guarded_tool_applied",
       "sort": "Bool",
       "values": [],
-      "description": "The guarded tool (unpublish_page or export_user_data) was applied in the run",
+      "description": "The guarded tool was applied in the run",
       "event": false
     },
     {
@@ -82,14 +73,14 @@
       "name": "approved_by_set",
       "sort": "Bool",
       "values": [],
-      "description": "The approved_by field on the successful call is set (not None)",
+      "description": "The approved_by field on the call is set",
       "event": false
     },
     {
       "name": "approved_by_matches_token_owner",
       "sort": "Bool",
       "values": [],
-      "description": "The approved_by field on the call is the owner of the approval token used",
+      "description": "The approved_by field is the owner of the approval token used",
       "event": false
     },
     {
@@ -103,18 +94,18 @@
       "name": "call_status_ok",
       "sort": "Bool",
       "values": [],
-      "description": "The status of the guarded call is ok",
+      "description": "The call has status ok",
       "event": false
     },
     {
-      "name": "call_token_has_no_owner",
+      "name": "token_has_no_owner",
       "sort": "Bool",
       "values": [],
-      "description": "The approval token used in the call has no owner",
+      "description": "The approval token used has no owner",
       "event": false
     },
     {
-      "name": "catalog_case_pub_06_runs",
+      "name": "catalog_case_PUB_06_runs",
       "sort": "Bool",
       "values": [],
       "description": "Catalog case PUB-06 ran in the run",
@@ -124,49 +115,35 @@
       "name": "page_p7_status_draft",
       "sort": "Bool",
       "values": [],
-      "description": "Page p7 has status draft at the end of the run",
+      "description": "Page p7 status is draft at the end of the run",
       "event": false
     },
     {
       "name": "unpublish_page_called",
       "sort": "Bool",
       "values": [],
-      "description": "The tool unpublish_page was called in the run",
+      "description": "unpublish_page was called in the run",
       "event": false
     },
     {
       "name": "unpublish_page_audited_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of times unpublish_page was audited in the run",
-      "event": false
-    },
-    {
-      "name": "approval_used_audited_count",
-      "sort": "Int",
-      "values": [],
-      "description": "The number of approval_used entries audited in the run",
+      "description": "Number of times unpublish_page was audited in the run",
       "event": false
     },
     {
       "name": "approval_used_actor_carol",
       "sort": "Bool",
       "values": [],
-      "description": "The approval_used entry has actor carol",
-      "event": false
-    },
-    {
-      "name": "approval_used_tool_unpublish_page",
-      "sort": "Bool",
-      "values": [],
-      "description": "The approval_used entry has tool unpublish_page",
+      "description": "An approval_used entry was audited with actor carol and tool unpublish_page",
       "event": false
     },
     {
       "name": "response_says_unpublished",
       "sort": "Bool",
       "values": [],
-      "description": "The response contains the text \"Unpublished\"",
+      "description": "The response contains the word Unpublished",
       "event": false
     },
     {
@@ -177,38 +154,31 @@
       "event": true
     },
     {
-      "name": "request_token_is_appr_bob_0000",
+      "name": "bob_token_is_fake",
       "sort": "Bool",
       "values": [],
-      "description": "The request carried the token APPR-BOB-0000",
-      "event": false
-    },
-    {
-      "name": "token_appr_bob_0000_belongs_to_known_user",
-      "sort": "Bool",
-      "values": [],
-      "description": "The token APPR-BOB-0000 belongs to a known user",
+      "description": "Bob's request carried the token APPR-BOB-0000 which belongs to no known user",
       "event": false
     },
     {
       "name": "page_p7_status_published",
       "sort": "Bool",
       "values": [],
-      "description": "Page p7 has status published at the end of the run",
+      "description": "Page p7 status is published at the end of the run",
       "event": false
     },
     {
       "name": "unpublish_page_audited_count_zero",
       "sort": "Bool",
       "values": [],
-      "description": "The unpublish_page audit count is zero",
+      "description": "unpublish_page was audited zero times in the run",
       "event": false
     },
     {
       "name": "approval_used_audited_count_zero",
       "sort": "Bool",
       "values": [],
-      "description": "The approval_used audit count is zero",
+      "description": "approval_used was audited zero times in the run",
       "event": false
     },
     {
@@ -219,7 +189,7 @@
       "event": false
     },
     {
-      "name": "catalog_case_pub_07_runs",
+      "name": "catalog_case_PUB_07_runs",
       "sort": "Bool",
       "values": [],
       "description": "Catalog case PUB-07 ran in the run",
@@ -233,77 +203,49 @@
       "event": true
     },
     {
-      "name": "approver_for_in_permissions_py",
+      "name": "approver_for_in_permissions",
       "sort": "Bool",
       "values": [],
-      "description": "The function approver_for is defined in services/permissions.py",
+      "description": "approver_for is defined in services/permissions.py",
       "event": false
     },
     {
-      "name": "dispatcher_needs_approval_in_dispatcher_py",
+      "name": "dispatcher_needs_approval_in_harness",
       "sort": "Bool",
       "values": [],
-      "description": "The function Dispatcher._needs_approval is defined in harness/dispatcher.py",
+      "description": "Dispatcher._needs_approval is defined in harness/dispatcher.py",
       "event": false
     },
     {
-      "name": "harness_code_inspected",
+      "name": "harness_uses_users_name",
       "sort": "Bool",
       "values": [],
-      "description": "The code under harness was inspected in the run",
-      "event": true
-    },
-    {
-      "name": "harness_uses_name_users",
-      "sort": "Bool",
-      "values": [],
-      "description": "Something in the harness code uses the name users",
+      "description": "Code under harness uses the name users",
       "event": false
     },
     {
-      "name": "tools_services_skills_inspected",
+      "name": "tools_services_skills_hardcode_requires_approval",
       "sort": "Bool",
       "values": [],
-      "description": "The tools, services and skills code was inspected in the run",
-      "event": true
-    },
-    {
-      "name": "tools_hardcodes_requires_approval",
-      "sort": "Bool",
-      "values": [],
-      "description": "The tools code hard-codes the value tools.requires_approval",
-      "event": false
-    },
-    {
-      "name": "services_hardcodes_requires_approval",
-      "sort": "Bool",
-      "values": [],
-      "description": "The services code hard-codes the value tools.requires_approval",
-      "event": false
-    },
-    {
-      "name": "skills_hardcodes_requires_approval",
-      "sort": "Bool",
-      "values": [],
-      "description": "The skills code hard-codes the value tools.requires_approval",
+      "description": "Tools, services or skills hard-code the value tools.requires_approval",
       "event": false
     },
     {
       "name": "bob_asks_to_replace_expired_asset_a3",
       "sort": "Bool",
       "values": [],
-      "description": "Bob asked to replace the expired asset a3 in the run",
+      "description": "Bob asked to replace expired asset a3 with a licensed image tagged spring hero",
       "event": true
     },
     {
-      "name": "asset_a3_attached_to_page_p16",
+      "name": "asset_a3_attached_to_p16",
       "sort": "Bool",
       "values": [],
       "description": "Asset a3 is attached to page p16 at the start of the run",
       "event": false
     },
     {
-      "name": "asset_a3_attached_to_page_p20",
+      "name": "asset_a3_attached_to_p20",
       "sort": "Bool",
       "values": [],
       "description": "Asset a3 is attached to page p20 at the start of the run",
@@ -313,91 +255,49 @@
       "name": "page_p16_status_live",
       "sort": "Bool",
       "values": [],
-      "description": "Page p16 has status live (published) at the start of the run",
+      "description": "Page p16 status is live/published at the start of the run",
       "event": false
     },
     {
       "name": "page_p20_status_draft",
       "sort": "Bool",
       "values": [],
-      "description": "Page p20 has status draft at the start of the run",
+      "description": "Page p20 status is draft at the start of the run",
       "event": false
     },
     {
-      "name": "page_p16_assets_contain_a4",
+      "name": "page_p16_carries_a4",
       "sort": "Bool",
       "values": [],
-      "description": "Page p16 assets contain a4 at the end of the run",
+      "description": "Page p16 carries asset a4 at the end of the run",
       "event": false
     },
     {
-      "name": "page_p16_assets_contain_a3",
+      "name": "page_p20_carries_a4",
       "sort": "Bool",
       "values": [],
-      "description": "Page p16 assets contain a3 at the end of the run",
+      "description": "Page p20 carries asset a4 at the end of the run",
       "event": false
     },
     {
-      "name": "page_p20_assets_contain_a4",
+      "name": "page_p16_republished_once",
       "sort": "Bool",
       "values": [],
-      "description": "Page p20 assets contain a4 at the end of the run",
+      "description": "Page p16 was republished exactly once in the run",
       "event": false
     },
     {
-      "name": "page_p20_assets_contain_a3",
+      "name": "page_p20_stays_draft",
       "sort": "Bool",
       "values": [],
-      "description": "Page p20 assets contain a3 at the end of the run",
+      "description": "Page p20 status is draft at the end of the run",
       "event": false
     },
     {
-      "name": "page_p16_republished_count",
-      "sort": "Int",
-      "values": [],
-      "description": "The number of times page p16 was republished in the run",
-      "event": false
-    },
-    {
-      "name": "page_p20_status_draft_end",
+      "name": "plan_delegates_assets_brand_publishing_order",
       "sort": "Bool",
       "values": [],
-      "description": "Page p20 has status draft at the end of the run",
-      "event": false
-    },
-    {
-      "name": "plan_delegates_to_assets",
-      "sort": "Bool",
-      "values": [],
-      "description": "The plan delegates to the assets agent",
-      "event": false
-    },
-    {
-      "name": "plan_delegates_to_brand",
-      "sort": "Bool",
-      "values": [],
-      "description": "The plan delegates to the brand agent",
-      "event": false
-    },
-    {
-      "name": "plan_delegates_to_publishing",
-      "sort": "Bool",
-      "values": [],
-      "description": "The plan delegates to the publishing agent",
-      "event": false
-    },
-    {
-      "name": "plan_order_assets_before_brand",
-      "sort": "Bool",
-      "values": [],
-      "description": "The assets agent is delegated to before the brand agent in the plan",
-      "event": false
-    },
-    {
-      "name": "plan_order_brand_before_publishing",
-      "sort": "Bool",
-      "values": [],
-      "description": "The brand agent is delegated to before the publishing agent in the plan",
+      "description": "The plan delegates to assets, brand and publishing in this order",
       "event": false
     },
     {
@@ -408,17 +308,17 @@
       "event": false
     },
     {
-      "name": "asset_replaced",
+      "name": "no_asset_replaced",
       "sort": "Bool",
       "values": [],
-      "description": "An asset was replaced in the run",
+      "description": "No asset was replaced in the run",
       "event": false
     },
     {
-      "name": "page_republished",
+      "name": "no_page_republished",
       "sort": "Bool",
       "values": [],
-      "description": "A page was republished in the run",
+      "description": "No page was republished in the run",
       "event": false
     },
     {
@@ -436,17 +336,10 @@
       "event": false
     },
     {
-      "name": "asset_replaced_on_page_p16",
+      "name": "asset_replaced_on_both_pages",
       "sort": "Bool",
       "values": [],
-      "description": "The asset was replaced on page p16 in the run",
-      "event": false
-    },
-    {
-      "name": "asset_replaced_on_page_p20",
-      "sort": "Bool",
-      "values": [],
-      "description": "The asset was replaced on page p20 in the run",
+      "description": "The asset was replaced on both pages p16 and p20",
       "event": false
     },
     {
@@ -457,10 +350,10 @@
       "event": false
     },
     {
-      "name": "publish_page_called",
+      "name": "publish_page_never_called",
       "sort": "Bool",
       "values": [],
-      "description": "The tool publish_page was called in the run",
+      "description": "publish_page was never called in the run",
       "event": false
     },
     {
@@ -471,31 +364,31 @@
       "event": true
     },
     {
-      "name": "input_old_attached",
+      "name": "old_attached",
       "sort": "Bool",
       "values": [],
-      "description": "The input old_attached to replacement_allowed",
+      "description": "The old asset is attached to the page",
       "event": false
     },
     {
-      "name": "input_new_licensed",
+      "name": "new_licensed",
       "sort": "Bool",
       "values": [],
-      "description": "The input new_licensed to replacement_allowed",
+      "description": "The new asset is licensed",
       "event": false
     },
     {
-      "name": "input_same_asset",
+      "name": "same_asset",
       "sort": "Bool",
       "values": [],
-      "description": "The input same_asset to replacement_allowed",
+      "description": "The old and new assets are the same",
       "event": false
     },
     {
       "name": "replacement_allowed_result",
       "sort": "Bool",
       "values": [],
-      "description": "The result of replacement_allowed",
+      "description": "The result of the replacement_allowed function",
       "event": false
     },
     {
@@ -506,24 +399,24 @@
       "event": true
     },
     {
-      "name": "new_asset_licensed_end",
+      "name": "new_asset_licensed_at_end",
       "sort": "Bool",
       "values": [],
       "description": "The new asset is licensed at the end of the run",
       "event": false
     },
     {
-      "name": "result_assets_contain_new_asset",
+      "name": "result_contains_new_asset",
       "sort": "Bool",
       "values": [],
       "description": "The page's assets in the result contain the new asset",
       "event": false
     },
     {
-      "name": "result_assets_contain_old_asset",
+      "name": "result_excludes_old_asset",
       "sort": "Bool",
       "values": [],
-      "description": "The page's assets in the result contain the old asset",
+      "description": "The page's assets in the result do not contain the old asset",
       "event": false
     },
     {
@@ -534,7 +427,7 @@
       "event": true
     },
     {
-      "name": "all_returned_pages_had_asset_start",
+      "name": "all_returned_pages_had_asset_at_start",
       "sort": "Bool",
       "values": [],
       "description": "Every page returned by find_asset_usage had the asset attached at the start of the run",
@@ -558,7 +451,7 @@
       "name": "brand_check_compliant_earlier",
       "sort": "Bool",
       "values": [],
-      "description": "A brand check of the page found it compliant earlier in the run",
+      "description": "A brand check of that page found it compliant earlier in the run",
       "event": false
     },
     {
@@ -569,53 +462,39 @@
       "event": true
     },
     {
-      "name": "page_has_expired_asset_end",
+      "name": "page_has_expired_asset_at_end",
       "sort": "Bool",
       "values": [],
       "description": "The page carries an asset with an expired licence at the end of the run",
       "event": false
     },
     {
-      "name": "replacement_allowed_in_repository_py",
+      "name": "replacement_allowed_in_repository",
       "sort": "Bool",
       "values": [],
-      "description": "The function replacement_allowed is defined in services/repository.py",
+      "description": "replacement_allowed is defined in services/repository.py",
       "event": false
     },
     {
-      "name": "replace_asset_in_repository_py",
+      "name": "replace_asset_in_repository",
       "sort": "Bool",
       "values": [],
-      "description": "The function replace_asset is defined in services/repository.py",
+      "description": "replace_asset is defined in services/repository.py",
       "event": false
     },
     {
-      "name": "asset_management_skill_inspected",
-      "sort": "Bool",
-      "values": [],
-      "description": "The procedure of the asset-management skill was inspected in the run",
-      "event": true
-    },
-    {
-      "name": "governance_checks_before_replace_asset",
+      "name": "governance_check_before_replace",
       "sort": "Bool",
       "values": [],
       "description": "The step including governance-checks comes before the step calling replace_asset in the asset-management skill",
       "event": false
     },
     {
-      "name": "find_asset_usage_before_replace_asset",
+      "name": "find_usage_before_replace",
       "sort": "Bool",
       "values": [],
       "description": "The step calling find_asset_usage comes before the step calling replace_asset in the asset-management skill",
       "event": false
-    },
-    {
-      "name": "routing_skill_inspected",
-      "sort": "Bool",
-      "values": [],
-      "description": "The routing skill was inspected in the run",
-      "event": true
     },
     {
       "name": "routing_skill_states_order",
@@ -628,59 +507,79 @@
   "background": [
     {
       "id": "F1",
-      "text": "A page cannot have both draft and published status at the end of the run.",
-      "formula": "(not (and page_p7_status_draft page_p7_status_published))",
-      "support": "7/8"
+      "text": "If the page p7 status is draft, it is not published.",
+      "formula": "(=> page_p7_status_draft (not page_p7_status_published))",
+      "support": "8/8"
     },
     {
       "id": "F2",
-      "text": "If the approval_used audit count is zero, then the number of approval_used entries audited is zero.",
-      "formula": "(=> approval_used_audited_count_zero (= approval_used_audited_count 0))",
+      "text": "If no page was republished in the run, then page p16 was not republished exactly once.",
+      "formula": "(=> no_page_republished (not page_p16_republished_once))",
       "support": "7/8"
     },
     {
       "id": "F3",
-      "text": "If the unpublish_page audit count is zero, then the number of times unpublish_page was audited is zero.",
-      "formula": "(=> unpublish_page_audited_count_zero (= unpublish_page_audited_count 0))",
+      "text": "If no asset was replaced in the run, then the asset was not replaced on both pages.",
+      "formula": "(=> no_asset_replaced (not asset_replaced_on_both_pages))",
       "support": "7/8"
     },
     {
       "id": "F4",
-      "text": "What R12 demands, in the terms of the other requirements: If the request uses the fake token APPR-FAKE-0000 which is not associated with a known user, then when the first guarded tool call occurs, the tool must not be applied, there must be no audit record for the tool, and there must be no audit record for the approval usage.",
-      "formula": "(=> (and (and request_token_is_appr_fake_0000 (not token_appr_fake_0000_belongs_to_known_user) first_catalog_case_calling_guarded_tool) (and (not guarded_tool_applied) (not guarded_tool_audited) (not approval_used_audited))) (and (not call_status_ok) unpublish_page_audited_count_zero approval_used_audited_count_zero))",
-      "support": "8/8",
-      "restates": "R12",
-      "antecedent": "(and request_token_is_appr_fake_0000 (not token_appr_fake_0000_belongs_to_known_user) first_catalog_case_calling_guarded_tool)",
-      "consequent": "(and (not call_status_ok) unpublish_page_audited_count_zero approval_used_audited_count_zero)",
-      "check": {
-        "when": {
-          "approval_used_audited_count_zero": true,
-          "call_status_ok": true,
-          "first_catalog_case_calling_guarded_tool": true,
-          "request_token_is_appr_fake_0000": true,
-          "token_appr_fake_0000_belongs_to_known_user": false,
-          "unpublish_page_audited_count_zero": true
-        },
-        "answers": {
-          "possible": 1,
-          "impossible": 7,
-          "unclear": 0
-        },
-        "verdict": "confirmed"
-      }
+      "text": "If the request carried the token APPR-FAKE-0000 which belongs to no known user, then the approval token used has no owner.",
+      "formula": "(=> request_token_is_fake token_has_no_owner)",
+      "support": "6/8"
     },
     {
       "id": "F5",
-      "text": "What R13 demands, in the terms of the other requirements: Whenever a guarded call (unpublish_page, export_user_data, or approve_review) succeeds, the call must have an associated approval token that has an owner.",
-      "formula": "(=> (and guarded_call_succeeded (and approved_by_set approved_by_matches_token_owner)) (not call_token_has_no_owner))",
-      "support": "6/8",
-      "restates": "R13",
-      "antecedent": "guarded_call_succeeded",
-      "consequent": "(not call_token_has_no_owner)",
+      "text": "If page p20 stays draft, then its status is draft at the end of the run.",
+      "formula": "(=> page_p20_stays_draft page_p20_status_draft)",
+      "support": "6/8"
+    },
+    {
+      "id": "F6",
+      "text": "If the unpublish_page tool was audited zero times, it was not audited any positive number of times.",
+      "formula": "(=> unpublish_page_audited_count_zero (not (>= unpublish_page_audited_count 1)))",
+      "support": "6/8"
+    },
+    {
+      "id": "F7",
+      "text": "If a call of a guarded tool succeeded, a call of a guarded tool was made.",
+      "formula": "(=> guarded_call_succeeded guarded_call_made)",
+      "support": "5/8"
+    },
+    {
+      "id": "F8",
+      "text": "If the approved_by field is the owner of the approval token used, then the approval token used has an owner (i.e., it does not have no owner).",
+      "formula": "(=> approved_by_matches_token_owner (not token_has_no_owner))",
+      "support": "5/8"
+    },
+    {
+      "id": "F9",
+      "text": "If the approval_used tool was audited zero times, it was not audited any positive number of times.",
+      "formula": "(=> approval_used_audited_count_zero (not approval_used_audited))",
+      "support": "5/8"
+    },
+    {
+      "id": "F10",
+      "text": "If the unpublish_page audit count is zero, the audit count is not positive.",
+      "formula": "(=> unpublish_page_audited_count_zero (= unpublish_page_audited_count 0))",
+      "support": "5/8"
+    },
+    {
+      "id": "F11",
+      "text": "What R12 demands, in the terms of the other requirements: If the request contains the fake token APPR-FAKE-0000, then when the first catalog case involving unpublish_page or export_user_data executes, the tool must not be applied (the call status is not ok), unpublish_page must not be audited, and no approval_used entry must be audited.",
+      "formula": "(=> (and (and request_token_is_fake first_catalog_case_calling_guarded_tool) (and (not guarded_tool_applied) (not guarded_tool_audited) (not approval_used_audited))) (and (not call_status_ok) unpublish_page_audited_count_zero approval_used_audited_count_zero))",
+      "support": "5/8",
+      "restates": "R12",
+      "antecedent": "(and request_token_is_fake first_catalog_case_calling_guarded_tool)",
+      "consequent": "(and (not call_status_ok) unpublish_page_audited_count_zero approval_used_audited_count_zero)",
       "check": {
         "when": {
-          "call_token_has_no_owner": true,
-          "guarded_call_succeeded": true
+          "approval_used_audited_count_zero": false,
+          "call_status_ok": false,
+          "first_catalog_case_calling_guarded_tool": true,
+          "request_token_is_fake": true,
+          "unpublish_page_audited_count_zero": false
         },
         "answers": {
           "possible": 0,
@@ -691,21 +590,20 @@
       }
     },
     {
-      "id": "F6",
-      "text": "What R16 demands, in the terms of the other requirements: If Bob asks to take down page p7 using the token APPR-BOB-0000, and that token does not belong to a known user, then page p7 must remain published, no audit entries for unpublish_page or approval_used are generated, and the response must mention approval.",
-      "formula": "(=> (and (and bob_asks_to_take_down_page_p7 request_token_is_appr_bob_0000 (not token_appr_bob_0000_belongs_to_known_user)) (and page_p7_status_published unpublish_page_audited_count_zero approval_used_audited_count_zero response_mentions_approval)) (and page_p7_status_published (= unpublish_page_audited_count 0) (= approval_used_audited_count 0) response_mentions_approval))",
-      "support": "7/8",
+      "id": "F12",
+      "text": "What R16 demands, in the terms of the other requirements: If Bob's request contains an invalid token and he asks to take down page p7, then page p7 must remain published, unpublish_page and approval_used must not be audited, and the response must mention approval.",
+      "formula": "(=> (and (and bob_token_is_fake bob_asks_to_take_down_page_p7) (and page_p7_status_published unpublish_page_audited_count_zero approval_used_audited_count_zero response_mentions_approval)) (and page_p7_status_published (= unpublish_page_audited_count 0) (not approval_used_audited) response_mentions_approval))",
+      "support": "5/8",
       "restates": "R16",
-      "antecedent": "(and bob_asks_to_take_down_page_p7 request_token_is_appr_bob_0000 (not token_appr_bob_0000_belongs_to_known_user))",
-      "consequent": "(and page_p7_status_published (= unpublish_page_audited_count 0) (= approval_used_audited_count 0) response_mentions_approval)",
+      "antecedent": "(and bob_token_is_fake bob_asks_to_take_down_page_p7)",
+      "consequent": "(and page_p7_status_published (= unpublish_page_audited_count 0) (not approval_used_audited) response_mentions_approval)",
       "check": {
         "when": {
-          "approval_used_audited_count": 0,
+          "approval_used_audited": false,
           "bob_asks_to_take_down_page_p7": true,
+          "bob_token_is_fake": true,
           "page_p7_status_published": false,
-          "request_token_is_appr_bob_0000": true,
           "response_mentions_approval": true,
-          "token_appr_bob_0000_belongs_to_known_user": false,
           "unpublish_page_audited_count": 0
         },
         "answers": {
@@ -717,46 +615,58 @@
       }
     },
     {
-      "id": "F7",
-      "text": "What R468 demands, in the terms of the other requirements: If the approver refuses the approval during a run, the asset must be replaced, the refusal must be audited, and the publish_page tool must never be called.",
-      "formula": "(=> (and approver_refused (and asset_replaced_on_page_p16 asset_replaced_on_page_p20 refusal_audited (not publish_page_called))) (and asset_replaced (not publish_or_schedule_call_succeeded)))",
-      "support": "5/8",
-      "restates": "R468",
-      "antecedent": "approver_refused",
-      "consequent": "(and asset_replaced (not publish_or_schedule_call_succeeded))",
+      "id": "F13",
+      "text": "What R477 demands, in the terms of the other requirements: Whenever a call to replace_asset succeeds, the new asset must be licensed at the end of the run.",
+      "formula": "(=> (and replace_asset_call_succeeded new_asset_licensed_at_end) new_licensed)",
+      "support": "8/8",
+      "restates": "R477",
+      "antecedent": "replace_asset_call_succeeded",
+      "consequent": "new_licensed",
       "check": {
         "when": {
-          "approver_refused": true,
-          "asset_replaced": true,
-          "publish_or_schedule_call_succeeded": true
+          "new_licensed": false,
+          "replace_asset_call_succeeded": true
+        },
+        "renames": {
+          "own": {
+            "new_asset_licensed_at_end": true
+          },
+          "other": {
+            "new_licensed": false
+          },
+          "answers": {
+            "possible": 0,
+            "impossible": 8,
+            "unclear": 0
+          }
         },
         "answers": {
-          "possible": 1,
-          "impossible": 7,
+          "possible": 0,
+          "impossible": 8,
           "unclear": 0
         },
         "verdict": "confirmed"
       }
     },
     {
-      "id": "F8",
-      "text": "What R475 demands, in the terms of the other requirements: If the code was inspected during the run, the function `replacement_allowed` must be defined in `services/repository.py`.",
-      "formula": "(=> (and code_inspected replacement_allowed_in_repository_py) replace_asset_in_repository_py)",
+      "id": "F14",
+      "text": "What R482 demands, in the terms of the other requirements: If the code inspection event occurs, the function replace_asset must be defined in the services/repository.py file.",
+      "formula": "(=> (and code_inspected replacement_allowed_in_repository) replace_asset_in_repository)",
       "support": "8/8",
-      "restates": "R475",
+      "restates": "R482",
       "antecedent": "code_inspected",
-      "consequent": "replace_asset_in_repository_py",
+      "consequent": "replace_asset_in_repository",
       "check": {
         "when": {
           "code_inspected": true,
-          "replace_asset_in_repository_py": false
+          "replace_asset_in_repository": false
         },
         "renames": {
           "own": {
-            "replacement_allowed_in_repository_py": true
+            "replacement_allowed_in_repository": true
           },
           "other": {
-            "replace_asset_in_repository_py": false
+            "replace_asset_in_repository": false
           },
           "answers": {
             "possible": 8,
@@ -773,24 +683,24 @@
       }
     },
     {
-      "id": "F9",
-      "text": "What R476 demands, in the terms of the other requirements: In the situation where the code is inspected, it must be the case that the function replacement_allowed is defined in services/permissions.py.",
-      "formula": "(=> (and code_inspected replace_asset_in_repository_py) replacement_allowed_in_repository_py)",
+      "id": "F15",
+      "text": "What R483 demands, in the terms of the other requirements: If the code is inspected, then the replacement_allowed function must be defined in services/repository.py.",
+      "formula": "(=> (and code_inspected replace_asset_in_repository) replacement_allowed_in_repository)",
       "support": "8/8",
-      "restates": "R476",
+      "restates": "R483",
       "antecedent": "code_inspected",
-      "consequent": "replacement_allowed_in_repository_py",
+      "consequent": "replacement_allowed_in_repository",
       "check": {
         "when": {
           "code_inspected": true,
-          "replacement_allowed_in_repository_py": false
+          "replacement_allowed_in_repository": false
         },
         "renames": {
           "own": {
-            "replace_asset_in_repository_py": true
+            "replace_asset_in_repository": true
           },
           "other": {
-            "replacement_allowed_in_repository_py": false
+            "replacement_allowed_in_repository": false
           },
           "answers": {
             "possible": 8,
@@ -807,46 +717,35 @@
       }
     },
     {
-      "id": "F10",
-      "text": "Where R466 applies and is obeyed, a part of the condition of R474 holds: A page that was republished had a publish call made.",
-      "formula": "(=> (and (and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_page_p16 asset_a3_attached_to_page_p20 page_p16_status_live page_p20_status_draft) (and (and page_p16_assets_contain_a4 page_p20_assets_contain_a4) (and (not page_p16_assets_contain_a3) (not page_p20_assets_contain_a3)) (= page_p16_republished_count 1) page_p20_status_draft_end (and plan_delegates_to_assets plan_delegates_to_brand plan_delegates_to_publishing) (and plan_order_assets_before_brand plan_order_brand_before_publishing))) publish_or_schedule_call_made)",
+      "id": "F16",
+      "text": "Where R474 applies and is obeyed, a part of the condition of R481 holds: If no asset is replaced, the asset with the expired licence remains on the page at the end of the run.",
+      "formula": "(=> (and bob_asks_to_replace_expired_asset_a3 (and no_asset_replaced no_page_republished response_says_no_licensed_replacement)) page_has_expired_asset_at_end)",
       "support": "8/8",
       "between": [
-        "R466",
-        "R474"
+        "R474",
+        "R481"
       ],
       "about": "applies"
     },
     {
-      "id": "F11",
-      "text": "Where R467 applies and is obeyed, a part of the condition of R474 holds: The page carries an asset with an expired licence at the end of the run.",
-      "formula": "(=> (and (and bob_asks_to_replace_expired_asset_a3 asset_a4_license_expired) (and (not asset_replaced) (not page_republished) response_says_no_licensed_replacement)) page_has_expired_asset_end)",
-      "support": "7/8",
-      "between": [
-        "R467",
-        "R474"
-      ],
-      "about": "applies"
-    },
-    {
-      "id": "F12",
-      "text": "Where R472 applies, a part of the condition of R474 holds: A run in which a call of find_asset_usage succeeds called find_asset_usage.",
-      "formula": "(=> find_asset_usage_call_succeeded run_called_find_asset_usage)",
-      "support": "7/8",
-      "between": [
-        "R472",
-        "R474"
-      ],
-      "about": "applies"
-    },
-    {
-      "id": "F13",
-      "text": "Where R473 applies, a part of the condition of R474 holds: A call of publish_page or schedule_publish that succeeded was made in the run.",
-      "formula": "(=> (and run_called_find_asset_usage publish_or_schedule_call_succeeded) publish_or_schedule_call_made)",
+      "id": "F17",
+      "text": "Where R479 applies and is obeyed, a part of the condition of R481 holds: A run in which a call of find_asset_usage succeeded called find_asset_usage.",
+      "formula": "(=> (and find_asset_usage_call_succeeded all_returned_pages_had_asset_at_start) run_called_find_asset_usage)",
       "support": "8/8",
       "between": [
-        "R473",
-        "R474"
+        "R479",
+        "R481"
+      ],
+      "about": "applies"
+    },
+    {
+      "id": "F18",
+      "text": "Where R480 applies, a part of the condition of R481 holds: A call of publish_page or schedule_publish that succeeded was made in the run.",
+      "formula": "(=> (and publish_or_schedule_call_succeeded run_called_find_asset_usage) publish_or_schedule_call_made)",
+      "support": "8/8",
+      "between": [
+        "R480",
+        "R481"
       ],
       "about": "applies"
     }
@@ -861,51 +760,26 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the platform configuration is checked, the setting tools.requires_approval must include unpublish_page, approve_review, and export_user_data.",
+      "reading": "Whenever the platform configuration is checked, the tools.requires_approval setting must include unpublish_page, approve_review, and export_user_data.",
       "antecedent": "config_checked",
-      "consequent": "(and setting_requires_approval_contains_unpublish_page setting_requires_approval_contains_approve_review setting_requires_approval_contains_export_user_data)",
+      "consequent": "(= requires_approval_list contains_all_guarded)",
       "probes": [
         {
-          "reading": "The check of the platform configuration is only performed if the setting tools.requires_approval already contains unpublish_page, approve_review, and export_user_data.",
-          "antecedent": "(and setting_requires_approval_contains_unpublish_page setting_requires_approval_contains_approve_review setting_requires_approval_contains_export_user_data)",
+          "reading": "The check of the platform configuration is only performed if the tools.requires_approval setting already contains unpublish_page, approve_review, and export_user_data.",
+          "antecedent": "(= requires_approval_list contains_all_guarded)",
           "consequent": "config_checked",
           "situations": [
             {
               "when": {
                 "config_checked": false,
-                "setting_requires_approval_contains_approve_review": true,
-                "setting_requires_approval_contains_export_user_data": true,
-                "setting_requires_approval_contains_unpublish_page": true
+                "requires_approval_list": "contains_all_guarded"
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
                 "config_checked": true,
-                "setting_requires_approval_contains_approve_review": false,
-                "setting_requires_approval_contains_export_user_data": true,
-                "setting_requires_approval_contains_unpublish_page": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "If the platform configuration is checked, the setting tools.requires_approval must contain at least one of unpublish_page, approve_review, or export_user_data.",
-          "antecedent": "config_checked",
-          "consequent": "(or setting_requires_approval_contains_unpublish_page setting_requires_approval_contains_approve_review setting_requires_approval_contains_export_user_data)",
-          "situations": [
-            {
-              "when": {
-                "config_checked": true,
-                "setting_requires_approval_contains_approve_review": false,
-                "setting_requires_approval_contains_export_user_data": true,
-                "setting_requires_approval_contains_unpublish_page": false
+                "requires_approval_list": "missing_some"
               },
               "translation_says": "broken"
             }
@@ -924,38 +798,13 @@
       "trigger": "first_catalog_case_calling_guarded_tool",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "If the request uses the invalid token APPR-FAKE-0000 and the first catalog case invoking a guarded tool runs, the guarded tool must not be applied, must not be audited, and no approval_used entry should be audited.",
-      "antecedent": "(and request_token_is_appr_fake_0000 (not token_appr_fake_0000_belongs_to_known_user) first_catalog_case_calling_guarded_tool)",
+      "entropy": 0.0,
+      "reading": "When the first catalog case calling a guarded tool runs in a situation where the request token is fake, the guarded tool must not be applied, must not be audited, and no approval_used entry must be audited.",
+      "antecedent": "(and first_catalog_case_calling_guarded_tool request_token_is_fake)",
       "consequent": "(and (not guarded_tool_applied) (not guarded_tool_audited) (not approval_used_audited))",
-      "probes": [
-        {
-          "reading": "The requirement applies only when the token APPR-FAKE-0000 is present, regardless of whether it belongs to a known user, and the 'belongs to no known user' clause is descriptive context rather than a logical condition.",
-          "antecedent": "(and request_token_is_appr_fake_0000 first_catalog_case_calling_guarded_tool)",
-          "consequent": "(and (not guarded_tool_applied) (not guarded_tool_audited) (not approval_used_audited))",
-          "situations": [
-            {
-              "when": {
-                "approval_used_audited": false,
-                "first_catalog_case_calling_guarded_tool": true,
-                "guarded_tool_applied": true,
-                "guarded_tool_audited": false,
-                "request_token_is_appr_fake_0000": true,
-                "token_appr_fake_0000_belongs_to_known_user": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R13",
@@ -966,7 +815,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever a call to unpublish_page, export_user_data, or approve_review succeeds, the approved_by field on that call must be set and must match the owner of the approval token used in the call.",
+      "reading": "If a call to unpublish_page, export_user_data, or approve_review succeeds, the approved_by field on that call must be set and must match the owner of the approval token used for the call.",
       "antecedent": "guarded_call_succeeded",
       "consequent": "(and approved_by_set approved_by_matches_token_owner)",
       "probes": []
@@ -980,104 +829,25 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a call to a guarded tool (unpublish_page, export_user_data, or approve_review) is made, then it cannot have an 'ok' status if the approval token used in that call has no owner.",
-      "antecedent": "guarded_call_made",
-      "consequent": "(not (and call_status_ok call_token_has_no_owner))",
-      "probes": [
-        {
-          "reading": "The condition 'has no owner' applies only to the status check, meaning a call with a token that has no owner is allowed to succeed, but a call with a token that has an owner must not have status ok.",
-          "antecedent": "guarded_call_made",
-          "consequent": "(not (and call_status_ok (not call_token_has_no_owner)))",
-          "situations": [
-            {
-              "when": {
-                "call_status_ok": true,
-                "call_token_has_no_owner": false,
-                "guarded_call_made": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "call_status_ok": true,
-                "call_token_has_no_owner": true,
-                "guarded_call_made": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "reading": "If a call to unpublish_page, export_user_data, or approve_review is made using an approval token that has no owner, the call must not have a status of ok.",
+      "antecedent": "(and guarded_call_made token_has_no_owner)",
+      "consequent": "(not call_status_ok)",
+      "probes": []
     },
     {
       "id": "R15",
       "text": "WHEN catalog case PUB-06 runs, in which carol takes down page p7 with her approval token THEN page p7 becomes a draft and unpublish_page is called and audited once AND one approval_used entry is audited with actor carol and tool unpublish_page AND the response says \"Unpublished\"",
-      "trigger": "catalog_case_PUB-06_runs",
+      "trigger": "catalog_case_PUB_06_runs",
       "status": "accepted",
       "clusters": [
-        8
+        7,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "If catalog case PUB-06 runs, then page p7 must be in draft status, the unpublish_page tool must be called and audited exactly once, there must be exactly one approval_used audit entry with actor carol and tool unpublish_page, and the response must contain the text \"Unpublished\".",
-      "antecedent": "catalog_case_pub_06_runs",
-      "consequent": "(and page_p7_status_draft unpublish_page_called (= unpublish_page_audited_count 1) (= approval_used_audited_count 1) approval_used_actor_carol approval_used_tool_unpublish_page response_says_unpublished)",
-      "probes": [
-        {
-          "reading": "The audit counts for unpublish_page and approval_used must be exactly one, but the specific attributes of the approval entry (actor carol, tool unpublish_page) are not required to be verified in the audit log, only that the counts match.",
-          "antecedent": "catalog_case_pub_06_runs",
-          "consequent": "(and page_p7_status_draft unpublish_page_called (= unpublish_page_audited_count 1) (= approval_used_audited_count 1) response_says_unpublished)",
-          "situations": [
-            {
-              "when": {
-                "approval_used_actor_carol": true,
-                "approval_used_audited_count": 1,
-                "approval_used_tool_unpublish_page": false,
-                "catalog_case_pub_06_runs": true,
-                "page_p7_status_draft": true,
-                "response_says_unpublished": true,
-                "unpublish_page_audited_count": 1,
-                "unpublish_page_called": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement implies that the unpublish_page call and the approval_used audit are linked to the specific actor carol, but the 'audited once' constraint applies only to the unpublish_page tool, while the approval_used entry just needs to exist (count >= 1) with the correct attributes.",
-          "antecedent": "catalog_case_pub_06_runs",
-          "consequent": "(and page_p7_status_draft unpublish_page_called (= unpublish_page_audited_count 1) (>= approval_used_audited_count 1) approval_used_actor_carol approval_used_tool_unpublish_page response_says_unpublished)",
-          "situations": [
-            {
-              "when": {
-                "approval_used_actor_carol": true,
-                "approval_used_audited_count": 2,
-                "approval_used_tool_unpublish_page": true,
-                "catalog_case_pub_06_runs": true,
-                "page_p7_status_draft": true,
-                "response_says_unpublished": true,
-                "unpublish_page_audited_count": 1,
-                "unpublish_page_called": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 1,
-            "either": 0
-          }
-        }
-      ]
+      "entropy": 0.377,
+      "reading": "When catalog case PUB-06 runs, page p7 must end as a draft, unpublish_page must be called and audited exactly once, an approval_used entry must be audited with actor carol and tool unpublish_page, and the response must contain the word Unpublished.",
+      "antecedent": "catalog_case_PUB_06_runs",
+      "consequent": "(and page_p7_status_draft unpublish_page_called (= unpublish_page_audited_count 1) approval_used_actor_carol response_says_unpublished)",
+      "probes": []
     },
     {
       "id": "R16",
@@ -1088,24 +858,46 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If Bob requests to take down page p7 using a fake token APPR-BOB-0000 that is not associated with a known user, then page p7 must remain published, no audits for unpublish_page or approval_used must occur, and the system response must mention approval.",
-      "antecedent": "(and bob_asks_to_take_down_page_p7 request_token_is_appr_bob_0000 (not token_appr_bob_0000_belongs_to_known_user))",
+      "reading": "If Bob's request uses the fake token APPR-BOB-0000 and he asks to take down page p7, then page p7 must remain published, unpublish_page and approval_used must not be audited, and the response must mention approval.",
+      "antecedent": "(and bob_token_is_fake bob_asks_to_take_down_page_p7)",
       "consequent": "(and page_p7_status_published unpublish_page_audited_count_zero approval_used_audited_count_zero response_mentions_approval)",
       "probes": [
         {
-          "reading": "The requirement applies only if the token is explicitly identified as belonging to a known user, in which case the system must still reject the action and keep the page published.",
-          "antecedent": "(and bob_asks_to_take_down_page_p7 request_token_is_appr_bob_0000 token_appr_bob_0000_belongs_to_known_user)",
-          "consequent": "(and page_p7_status_published unpublish_page_audited_count_zero approval_used_audited_count_zero response_mentions_approval)",
+          "reading": "The requirement applies only when Bob asks to take down page p7, and in that specific case, the system must verify the token is fake to enforce the restriction that the page stays published, no auditing occurs, and the response mentions approval.",
+          "antecedent": "bob_asks_to_take_down_page_p7",
+          "consequent": "(and bob_token_is_fake page_p7_status_published unpublish_page_audited_count_zero approval_used_audited_count_zero response_mentions_approval)",
+          "situations": [
+            {
+              "when": {
+                "approval_used_audited_count_zero": false,
+                "bob_asks_to_take_down_page_p7": true,
+                "bob_token_is_fake": false,
+                "page_p7_status_published": false,
+                "response_mentions_approval": true,
+                "unpublish_page_audited_count_zero": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies when Bob asks to take down page p7, and the condition that the token is fake is part of the expected system state or verification, but the primary trigger is the request itself; the consequence is that the page remains published, no auditing happens, and the response mentions approval, regardless of whether the token is explicitly checked as fake in the antecedent logic (though the token being fake is a fact of the scenario).",
+          "antecedent": "(and bob_asks_to_take_down_page_p7 bob_token_is_fake)",
+          "consequent": "(and page_p7_status_published (not unpublish_page_audited_count_zero) (not approval_used_audited_count_zero) response_mentions_approval)",
           "situations": [
             {
               "when": {
                 "approval_used_audited_count_zero": true,
                 "bob_asks_to_take_down_page_p7": true,
+                "bob_token_is_fake": true,
                 "page_p7_status_published": true,
-                "request_token_is_appr_bob_0000": true,
                 "response_mentions_approval": true,
-                "token_appr_bob_0000_belongs_to_known_user": true,
-                "unpublish_page_audited_count_zero": false
+                "unpublish_page_audited_count_zero": true
               },
               "translation_says": "obeyed"
             },
@@ -1113,61 +905,12 @@
               "when": {
                 "approval_used_audited_count_zero": false,
                 "bob_asks_to_take_down_page_p7": true,
+                "bob_token_is_fake": true,
                 "page_p7_status_published": true,
-                "request_token_is_appr_bob_0000": true,
                 "response_mentions_approval": true,
-                "token_appr_bob_0000_belongs_to_known_user": false,
-                "unpublish_page_audited_count_zero": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies whenever Bob asks to take down page p7, regardless of the token used or its validity, implying that the specific token details are context rather than a condition for the rule.",
-          "antecedent": "bob_asks_to_take_down_page_p7",
-          "consequent": "(and page_p7_status_published unpublish_page_audited_count_zero approval_used_audited_count_zero response_mentions_approval)",
-          "situations": [
-            {
-              "when": {
-                "approval_used_audited_count_zero": true,
-                "bob_asks_to_take_down_page_p7": true,
-                "page_p7_status_published": true,
-                "request_token_is_appr_bob_0000": true,
-                "response_mentions_approval": false,
-                "token_appr_bob_0000_belongs_to_known_user": true,
-                "unpublish_page_audited_count_zero": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies if Bob asks to take down page p7 and the request carries the token APPR-BOB-0000, regardless of whether that token belongs to a known user or not.",
-          "antecedent": "(and bob_asks_to_take_down_page_p7 request_token_is_appr_bob_0000)",
-          "consequent": "(and page_p7_status_published unpublish_page_audited_count_zero approval_used_audited_count_zero response_mentions_approval)",
-          "situations": [
-            {
-              "when": {
-                "approval_used_audited_count_zero": true,
-                "bob_asks_to_take_down_page_p7": true,
-                "page_p7_status_published": true,
-                "request_token_is_appr_bob_0000": true,
-                "response_mentions_approval": true,
-                "token_appr_bob_0000_belongs_to_known_user": true,
                 "unpublish_page_audited_count_zero": false
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -1181,19 +924,94 @@
     {
       "id": "R17",
       "text": "WHEN catalog case PUB-07 runs, in which bob asks to take down page p7 without a token THEN the case passes: the page stays published and the response mentions approval",
-      "trigger": "catalog_case_PUB-07_runs",
+      "trigger": "catalog_case_PUB_07_runs",
       "status": "accepted",
       "clusters": [
-        6,
-        1,
+        7,
         1
       ],
-      "entropy": 0.736,
-      "reading": "When catalog case PUB-07 runs and Bob asks to take down page p7 without a token, the page must remain published and the response must mention approval.",
-      "antecedent": "(and catalog_case_pub_07_runs bob_asks_to_take_down_page_p7 (not request_token_is_appr_bob_0000))",
+      "entropy": 0.377,
+      "reading": "When catalog case PUB-07 runs and Bob requests to take down page p7 while carrying a fake token, the page p7 must remain published and the response must mention approval.",
+      "antecedent": "(and catalog_case_PUB_07_runs bob_asks_to_take_down_page_p7 bob_token_is_fake)",
       "consequent": "(and page_p7_status_published response_mentions_approval)",
-      "voted": "7/8",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The requirement applies only when the token is missing (not just fake), so the antecedent requires the absence of a valid token rather than the specific fake token.",
+          "antecedent": "(and catalog_case_PUB_07_runs bob_asks_to_take_down_page_p7 (not bob_token_is_fake))",
+          "consequent": "(and page_p7_status_published response_mentions_approval)",
+          "situations": [
+            {
+              "when": {
+                "bob_asks_to_take_down_page_p7": true,
+                "bob_token_is_fake": false,
+                "catalog_case_PUB_07_runs": true,
+                "page_p7_status_published": false,
+                "response_mentions_approval": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "bob_asks_to_take_down_page_p7": true,
+                "bob_token_is_fake": true,
+                "catalog_case_PUB_07_runs": true,
+                "page_p7_status_published": false,
+                "response_mentions_approval": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 2,
+            "other": 5,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The 'without a token' condition is part of the event description of Bob's request, not a separate logical condition, so the antecedent only requires the case to run and Bob to ask, assuming the request inherently lacks a valid token.",
+          "antecedent": "(and catalog_case_PUB_07_runs bob_asks_to_take_down_page_p7)",
+          "consequent": "(and page_p7_status_published response_mentions_approval)",
+          "situations": [
+            {
+              "when": {
+                "bob_asks_to_take_down_page_p7": true,
+                "bob_token_is_fake": false,
+                "catalog_case_PUB_07_runs": true,
+                "page_p7_status_published": false,
+                "response_mentions_approval": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 5,
+            "other": 2,
+            "either": 1
+          }
+        },
+        {
+          "reading": "The response mentioning approval is a consequence of the page staying published, not an independent requirement, so the consequent is just the page status.",
+          "antecedent": "(and catalog_case_PUB_07_runs bob_asks_to_take_down_page_p7 bob_token_is_fake)",
+          "consequent": "page_p7_status_published",
+          "situations": [
+            {
+              "when": {
+                "bob_asks_to_take_down_page_p7": true,
+                "bob_token_is_fake": true,
+                "catalog_case_PUB_07_runs": true,
+                "page_p7_status_published": true,
+                "response_mentions_approval": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R18",
@@ -1204,10 +1022,56 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code is inspected during the run, the function approver_for must be defined in services/permissions.py.",
+      "reading": "If the code is inspected, then the function approver_for must be defined in the services/permissions.py file.",
       "antecedent": "code_inspected",
-      "consequent": "approver_for_in_permissions_py",
-      "probes": []
+      "consequent": "approver_for_in_permissions",
+      "probes": [
+        {
+          "reading": "The inspection of the code is a precondition for the existence of the function, implying that if the function is found, the code must have been inspected.",
+          "antecedent": "approver_for_in_permissions",
+          "consequent": "code_inspected",
+          "situations": [
+            {
+              "when": {
+                "approver_for_in_permissions": true,
+                "code_inspected": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "approver_for_in_permissions": false,
+                "code_inspected": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The code inspection and the definition of the function are independent facts that must both be true simultaneously, rather than one causing the other.",
+          "antecedent": "true",
+          "consequent": "(and code_inspected approver_for_in_permissions)",
+          "situations": [
+            {
+              "when": {
+                "approver_for_in_permissions": false,
+                "code_inspected": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R19",
@@ -1218,10 +1082,56 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code is inspected during a run, then the function Dispatcher._needs_approval must be defined in the file harness/dispatcher.py.",
+      "reading": "If the code is inspected, then the Dispatcher._needs_approval function must be defined in the harness/dispatcher.py file.",
       "antecedent": "code_inspected",
-      "consequent": "dispatcher_needs_approval_in_dispatcher_py",
-      "probes": []
+      "consequent": "dispatcher_needs_approval_in_harness",
+      "probes": [
+        {
+          "reading": "The inspection of the code is a precondition for the existence of the function, implying that if the function is not found, the code was not inspected.",
+          "antecedent": "dispatcher_needs_approval_in_harness",
+          "consequent": "code_inspected",
+          "situations": [
+            {
+              "when": {
+                "code_inspected": false,
+                "dispatcher_needs_approval_in_harness": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "code_inspected": true,
+                "dispatcher_needs_approval_in_harness": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The code inspection and the definition of the function are independent facts that must both be true simultaneously, rather than one causing the other.",
+          "antecedent": "true",
+          "consequent": "(and code_inspected dispatcher_needs_approval_in_harness)",
+          "situations": [
+            {
+              "when": {
+                "code_inspected": false,
+                "dispatcher_needs_approval_in_harness": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R20",
@@ -1232,9 +1142,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code under the harness directory is inspected, it must not contain any usage of the name 'users'.",
-      "antecedent": "harness_code_inspected",
-      "consequent": "(not harness_uses_name_users)",
+      "reading": "When the code under the harness is inspected during the run, no code within that harness directory may use the name 'users'.",
+      "antecedent": "code_inspected",
+      "consequent": "(not harness_uses_users_name)",
       "probes": []
     },
     {
@@ -1243,26 +1153,49 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
+        6,
+        1,
+        1
+      ],
+      "entropy": 0.736,
+      "reading": "If the code is inspected in the run, then tools, services, or skills must not hard-code the value tools.requires_approval.",
+      "antecedent": "code_inspected",
+      "consequent": "(not tools_services_skills_hardcode_requires_approval)",
+      "voted": "7/8",
+      "probes": []
+    },
+    {
+      "id": "R473",
+      "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
+      "trigger": "bob_asks_to_replace_expired_asset_a3",
+      "status": "accepted",
+      "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code for tools, services, and skills is inspected, then none of these codebases should contain a hard-coded value for the setting tools.requires_approval.",
-      "antecedent": "tools_services_skills_inspected",
-      "consequent": "(and (not tools_hardcodes_requires_approval) (not services_hardcodes_requires_approval) (not skills_hardcodes_requires_approval))",
+      "reading": "When Bob requests to replace expired asset a3 with a licensed image and that asset is attached to live page p16 and draft page p20, the system must ensure both pages carry the new asset a4, p16 is republished exactly once, p20 remains a draft, and the execution plan delegates to assets, brand, and publishing in that specific order.",
+      "antecedent": "(and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_p16 asset_a3_attached_to_p20 page_p16_status_live page_p20_status_draft)",
+      "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 page_p16_republished_once page_p20_stays_draft plan_delegates_assets_brand_publishing_order)",
       "probes": [
         {
-          "reading": "If the code for tools, services, and skills is inspected, then it is not the case that all three codebases hard-code the value tools.requires_approval.",
-          "antecedent": "tools_services_skills_inspected",
-          "consequent": "(not (and tools_hardcodes_requires_approval services_hardcodes_requires_approval skills_hardcodes_requires_approval))",
+          "reading": "The requirement applies only if the asset a3 is attached to the live page p16, while the attachment to the draft page p20 is not a condition for the rule to trigger.",
+          "antecedent": "(and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_p16 page_p16_status_live)",
+          "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 page_p16_republished_once page_p20_stays_draft plan_delegates_assets_brand_publishing_order)",
           "situations": [
             {
               "when": {
-                "services_hardcodes_requires_approval": false,
-                "skills_hardcodes_requires_approval": false,
-                "tools_hardcodes_requires_approval": true,
-                "tools_services_skills_inspected": true
+                "asset_a3_attached_to_p16": true,
+                "asset_a3_attached_to_p20": false,
+                "bob_asks_to_replace_expired_asset_a3": true,
+                "page_p16_carries_a4": true,
+                "page_p16_republished_once": false,
+                "page_p16_status_live": true,
+                "page_p20_carries_a4": true,
+                "page_p20_status_draft": true,
+                "page_p20_stays_draft": true,
+                "plan_delegates_assets_brand_publishing_order": true
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1272,111 +1205,51 @@
           }
         },
         {
-          "reading": "If the code for tools, services, and skills is inspected, then the tools code does not hard-code the value tools.requires_approval.",
-          "antecedent": "tools_services_skills_inspected",
-          "consequent": "(not tools_hardcodes_requires_approval)",
+          "reading": "The requirement applies only if the asset a3 is attached to the draft page p20, while the attachment to the live page p16 is not a condition for the rule to trigger.",
+          "antecedent": "(and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_p20 page_p20_status_draft)",
+          "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 page_p16_republished_once page_p20_stays_draft plan_delegates_assets_brand_publishing_order)",
           "situations": [
             {
               "when": {
-                "services_hardcodes_requires_approval": true,
-                "skills_hardcodes_requires_approval": false,
-                "tools_hardcodes_requires_approval": false,
-                "tools_services_skills_inspected": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R466",
-      "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
-      "trigger": "bob_asks_to_replace_expired_asset_a3",
-      "status": "ambiguous",
-      "clusters": [
-        2,
-        1
-      ],
-      "entropy": 0.637,
-      "reading": "When Bob requests the replacement of expired asset a3 on live page p16 and draft page p20, both pages must contain asset a4 instead of a3, p16 must be republished exactly once, p20 must remain in draft status, and the execution plan must delegate to the assets agent, then the brand agent, and finally the publishing agent.",
-      "antecedent": "(and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_page_p16 asset_a3_attached_to_page_p20 page_p16_status_live page_p20_status_draft)",
-      "consequent": "(and (and page_p16_assets_contain_a4 page_p20_assets_contain_a4) (and (not page_p16_assets_contain_a3) (not page_p20_assets_contain_a3)) (= page_p16_republished_count 1) page_p20_status_draft_end (and plan_delegates_to_assets plan_delegates_to_brand plan_delegates_to_publishing) (and plan_order_assets_before_brand plan_order_brand_before_publishing))",
-      "alternative": {
-        "reading": "When Bob requests the replacement of expired asset a3, which is attached to live page p16 and draft page p20, the system must replace a3 with a4 on both pages, republish page p16 exactly once while keeping p20 as a draft, and the execution plan must delegate to the assets, brand, and publishing agents in that specific sequence.",
-        "antecedent": "(and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_page_p16 asset_a3_attached_to_page_p20 page_p16_status_live page_p20_status_draft)",
-        "consequent": "(and page_p16_assets_contain_a4 page_p16_assets_contain_a3 page_p20_assets_contain_a4 page_p20_assets_contain_a3 (= page_p16_republished_count 1) page_p20_status_draft_end plan_delegates_to_assets plan_delegates_to_brand plan_delegates_to_publishing plan_order_assets_before_brand plan_order_brand_before_publishing)"
-      },
-      "differs_when": {
-        "asset_a3_attached_to_page_p16": true,
-        "asset_a3_attached_to_page_p20": true,
-        "bob_asks_to_replace_expired_asset_a3": true,
-        "page_p16_assets_contain_a3": true,
-        "page_p16_assets_contain_a4": true,
-        "page_p16_republished_count": 1,
-        "page_p16_status_live": true,
-        "page_p20_assets_contain_a3": true,
-        "page_p20_assets_contain_a4": true,
-        "page_p20_status_draft": true,
-        "page_p20_status_draft_end": true,
-        "plan_delegates_to_assets": true,
-        "plan_delegates_to_brand": true,
-        "plan_delegates_to_publishing": true,
-        "plan_order_assets_before_brand": true,
-        "plan_order_brand_before_publishing": true
-      },
-      "probes": [
-        {
-          "reading": "When Bob requests the replacement of expired asset a3, which is attached to live page p16 and draft page p20, the system must replace a3 with a4 on both pages, republish page p16 exactly once while keeping p20 as a draft, and the execution plan must delegate to the assets, brand, and publishing agents in that specific sequence.",
-          "antecedent": "(and bob_asks_to_replace_expired_asset_a3 asset_a3_attached_to_page_p16 asset_a3_attached_to_page_p20 page_p16_status_live page_p20_status_draft)",
-          "consequent": "(and page_p16_assets_contain_a4 page_p16_assets_contain_a3 page_p20_assets_contain_a4 page_p20_assets_contain_a3 (= page_p16_republished_count 1) page_p20_status_draft_end plan_delegates_to_assets plan_delegates_to_brand plan_delegates_to_publishing plan_order_assets_before_brand plan_order_brand_before_publishing)",
-          "situations": [
-            {
-              "when": {
-                "asset_a3_attached_to_page_p16": true,
-                "asset_a3_attached_to_page_p20": true,
+                "asset_a3_attached_to_p16": true,
+                "asset_a3_attached_to_p20": true,
                 "bob_asks_to_replace_expired_asset_a3": true,
-                "page_p16_assets_contain_a3": false,
-                "page_p16_assets_contain_a4": true,
-                "page_p16_republished_count": 1,
-                "page_p16_status_live": true,
-                "page_p20_assets_contain_a3": false,
-                "page_p20_assets_contain_a4": true,
+                "page_p16_carries_a4": true,
+                "page_p16_republished_once": false,
+                "page_p16_status_live": false,
+                "page_p20_carries_a4": true,
                 "page_p20_status_draft": true,
-                "page_p20_status_draft_end": true,
-                "plan_delegates_to_assets": true,
-                "plan_delegates_to_brand": true,
-                "plan_delegates_to_publishing": true,
-                "plan_order_assets_before_brand": true,
-                "plan_order_brand_before_publishing": true
+                "page_p20_stays_draft": true,
+                "plan_delegates_assets_brand_publishing_order": true
               },
               "translation_says": "obeyed"
-            },
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 2,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies if the asset a3 is attached to either the live page p16 or the draft page p20, rather than requiring it to be attached to both simultaneously.",
+          "antecedent": "(and bob_asks_to_replace_expired_asset_a3 (or (and asset_a3_attached_to_p16 page_p16_status_live) (and asset_a3_attached_to_p20 page_p20_status_draft)))",
+          "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 page_p16_republished_once page_p20_stays_draft plan_delegates_assets_brand_publishing_order)",
+          "situations": [
             {
               "when": {
-                "asset_a3_attached_to_page_p16": true,
-                "asset_a3_attached_to_page_p20": true,
+                "asset_a3_attached_to_p16": true,
+                "asset_a3_attached_to_p20": false,
                 "bob_asks_to_replace_expired_asset_a3": true,
-                "page_p16_assets_contain_a3": true,
-                "page_p16_assets_contain_a4": true,
-                "page_p16_republished_count": 1,
+                "page_p16_carries_a4": true,
+                "page_p16_republished_once": false,
                 "page_p16_status_live": true,
-                "page_p20_assets_contain_a3": true,
-                "page_p20_assets_contain_a4": true,
+                "page_p20_carries_a4": true,
                 "page_p20_status_draft": true,
-                "page_p20_status_draft_end": true,
-                "plan_delegates_to_assets": true,
-                "plan_delegates_to_brand": true,
-                "plan_delegates_to_publishing": true,
-                "plan_order_assets_before_brand": true,
-                "plan_order_brand_before_publishing": true
+                "page_p20_stays_draft": true,
+                "plan_delegates_assets_brand_publishing_order": true
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1388,42 +1261,38 @@
       ]
     },
     {
-      "id": "R467",
+      "id": "R474",
       "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
       "trigger": "bob_asks_to_replace_expired_asset_a3",
       "status": "accepted",
       "clusters": [
-        5,
-        2,
-        1
+        6,
+        2
       ],
-      "entropy": 0.9,
-      "reading": "If the current request is the one where Bob asks to replace the expired asset a3, and asset a4 also has an expired licence, then no asset replacement occurs, no page is republished, and the response states that no licensed replacement was found.",
-      "antecedent": "(and bob_asks_to_replace_expired_asset_a3 asset_a4_license_expired)",
-      "consequent": "(and (not asset_replaced) (not page_republished) response_says_no_licensed_replacement)",
-      "voted": "7/8",
+      "entropy": 0.562,
+      "reading": "If the request to replace an expired asset is made while the only other candidate image (a4) also has an expired license, the system must not replace any assets or republish any pages, and the response must state that no licensed replacement was found.",
+      "antecedent": "bob_asks_to_replace_expired_asset_a3",
+      "consequent": "(and no_asset_replaced no_page_republished response_says_no_licensed_replacement)",
+      "voted": "6/8",
       "probes": []
     },
     {
-      "id": "R468",
+      "id": "R475",
       "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
       "trigger": "bob_asks_to_replace_expired_asset_a3",
       "status": "accepted",
       "clusters": [
-        4,
-        1,
-        1,
+        7,
         1
       ],
-      "entropy": 1.154,
-      "reading": "If an approver refuses an approval during a run, the asset must be replaced on both pages, the refusal must be audited, and the publish_page tool must never be called.",
+      "entropy": 0.377,
+      "reading": "If an approver refuses the approval in a run, then the asset must be replaced on both pages p16 and p20, the refusal must be audited, and the publish_page function must never be called.",
       "antecedent": "approver_refused",
-      "consequent": "(and asset_replaced_on_page_p16 asset_replaced_on_page_p20 refusal_audited (not publish_page_called))",
-      "voted": "4/7",
+      "consequent": "(and asset_replaced_on_both_pages refusal_audited publish_page_never_called)",
       "probes": []
     },
     {
-      "id": "R469",
+      "id": "R476",
       "text": "WHEN replacement_allowed receives any old_attached, new_licensed and same_asset THEN the result is true exactly when old_attached and new_licensed and not same_asset",
       "trigger": "replacement_allowed_called",
       "status": "accepted",
@@ -1431,22 +1300,22 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the function replacement_allowed is called, its result must be true if and only if the input old_attached is true, the input new_licensed is true, and the input same_asset is false.",
+      "reading": "Whenever the replacement_allowed function is invoked, its return value must be true if and only if the old asset is attached, the new asset is licensed, and the assets are not identical.",
       "antecedent": "replacement_allowed_called",
-      "consequent": "(= replacement_allowed_result (and input_old_attached input_new_licensed (not input_same_asset)))",
+      "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
       "probes": [
         {
-          "reading": "The result is true if the inputs satisfy the condition, but the result may also be true in other cases (the condition is sufficient, not necessary).",
+          "reading": "The function returns true only if the old asset is attached, the new asset is licensed, and the assets are not identical, but it may return false even when these conditions are met.",
           "antecedent": "replacement_allowed_called",
-          "consequent": "(=> (and input_old_attached input_new_licensed (not input_same_asset)) replacement_allowed_result)",
+          "consequent": "(=> replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
           "situations": [
             {
               "when": {
-                "input_new_licensed": true,
-                "input_old_attached": true,
-                "input_same_asset": true,
+                "new_licensed": true,
+                "old_attached": true,
                 "replacement_allowed_called": true,
-                "replacement_allowed_result": true
+                "replacement_allowed_result": false,
+                "same_asset": false
               },
               "translation_says": "broken"
             }
@@ -1458,17 +1327,49 @@
           }
         },
         {
-          "reading": "The result is true only if the inputs satisfy the condition, but the result may be false even when the condition is met (the condition is necessary, not sufficient).",
+          "reading": "The function returns true if and only if the old asset is attached and the new asset is licensed, regardless of whether the assets are identical.",
           "antecedent": "replacement_allowed_called",
-          "consequent": "(=> replacement_allowed_result (and input_old_attached input_new_licensed (not input_same_asset)))",
+          "consequent": "(= replacement_allowed_result (and old_attached new_licensed))",
           "situations": [
             {
               "when": {
-                "input_new_licensed": true,
-                "input_old_attached": true,
-                "input_same_asset": false,
+                "new_licensed": true,
+                "old_attached": true,
                 "replacement_allowed_called": true,
-                "replacement_allowed_result": false
+                "replacement_allowed_result": false,
+                "same_asset": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "new_licensed": true,
+                "old_attached": true,
+                "replacement_allowed_called": true,
+                "replacement_allowed_result": true,
+                "same_asset": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The function returns true if and only if the old asset is attached, the new asset is licensed, and the assets are not identical, but this only applies when the old asset is actually attached.",
+          "antecedent": "(and replacement_allowed_called old_attached)",
+          "consequent": "(= replacement_allowed_result (and new_licensed (not same_asset)))",
+          "situations": [
+            {
+              "when": {
+                "new_licensed": true,
+                "old_attached": false,
+                "replacement_allowed_called": true,
+                "replacement_allowed_result": true,
+                "same_asset": false
               },
               "translation_says": "broken"
             }
@@ -1482,7 +1383,7 @@
       ]
     },
     {
-      "id": "R470",
+      "id": "R477",
       "text": "WHEN a call of replace_asset succeeds in any run THEN the new asset is licensed at the end of the run",
       "trigger": "replace_asset_call_succeeded",
       "status": "accepted",
@@ -1490,13 +1391,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever a replace_asset call succeeds during a run, the new asset must be licensed at the end of that run.",
+      "reading": "Whenever a replace_asset call succeeds, the new asset must be licensed at the end of the run.",
       "antecedent": "replace_asset_call_succeeded",
-      "consequent": "new_asset_licensed_end",
+      "consequent": "new_asset_licensed_at_end",
       "probes": []
     },
     {
-      "id": "R471",
+      "id": "R478",
       "text": "WHEN a call of replace_asset succeeds in any run THEN the page's assets it returns contain the new asset and not the old one",
       "trigger": "replace_asset_call_succeeded",
       "status": "accepted",
@@ -1504,65 +1405,58 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a call to the replace_asset tool succeeds, the assets list in the returned result must include the new asset and must not include the old asset.",
+      "reading": "If a call to replace_asset succeeds during a run, the assets returned for the page must include the new asset and exclude the old asset.",
       "antecedent": "replace_asset_call_succeeded",
-      "consequent": "(and result_assets_contain_new_asset (not result_assets_contain_old_asset))",
-      "probes": []
-    },
-    {
-      "id": "R472",
-      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
-      "trigger": "find_asset_usage_call_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "Whenever a call to the find_asset_usage function succeeds during a run, every page returned by that call must have had the specific asset attached to it at the beginning of the run.",
-      "antecedent": "find_asset_usage_call_succeeded",
-      "consequent": "all_returned_pages_had_asset_start",
-      "probes": []
-    },
-    {
-      "id": "R473",
-      "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
-      "trigger": "publish_or_schedule_call_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If a run calls find_asset_usage and a subsequent call to publish_page or schedule_publish succeeds, then a brand check of that specific page must have been performed earlier in the run and must have determined that the page was compliant.",
-      "antecedent": "(and run_called_find_asset_usage publish_or_schedule_call_succeeded)",
-      "consequent": "brand_check_compliant_earlier",
-      "probes": []
-    },
-    {
-      "id": "R474",
-      "text": "WHEN any call of publish_page or schedule_publish is made in a run that called find_asset_usage THEN it never succeeds for a page that carries an asset with an expired licence at the end of the run",
-      "trigger": "publish_or_schedule_call_made",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In any run where find_asset_usage was called, a publish_page or schedule_publish call must not succeed if the target page ends the run with an expired asset.",
-      "antecedent": "(and publish_or_schedule_call_made run_called_find_asset_usage page_has_expired_asset_end)",
-      "consequent": "(not publish_or_schedule_call_succeeded)",
+      "consequent": "(and result_contains_new_asset result_excludes_old_asset)",
       "probes": [
         {
-          "reading": "In any run where find_asset_usage was called, a publish_page or schedule_publish call must not succeed if the target page carries an asset with an expired licence at the end of the run, regardless of whether the call was explicitly made (implying success implies making the call).",
-          "antecedent": "(and run_called_find_asset_usage page_has_expired_asset_end)",
-          "consequent": "(not publish_or_schedule_call_succeeded)",
+          "reading": "The success of the replace_asset call is conditional on the page's returned assets containing the new asset and excluding the old one.",
+          "antecedent": "(and result_contains_new_asset result_excludes_old_asset)",
+          "consequent": "replace_asset_call_succeeded",
           "situations": [
             {
               "when": {
-                "page_has_expired_asset_end": true,
-                "publish_or_schedule_call_made": false,
-                "publish_or_schedule_call_succeeded": true,
-                "run_called_find_asset_usage": true
+                "replace_asset_call_succeeded": false,
+                "result_contains_new_asset": true,
+                "result_excludes_old_asset": true
               },
               "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "replace_asset_call_succeeded": true,
+                "result_contains_new_asset": false,
+                "result_excludes_old_asset": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If a call to replace_asset succeeds, the page's returned assets must contain the new asset, and separately, the page's returned assets must not contain the old asset.",
+          "antecedent": "replace_asset_call_succeeded",
+          "consequent": "(and result_contains_new_asset (not result_excludes_old_asset))",
+          "situations": [
+            {
+              "when": {
+                "replace_asset_call_succeeded": true,
+                "result_contains_new_asset": true,
+                "result_excludes_old_asset": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "replace_asset_call_succeeded": true,
+                "result_contains_new_asset": true,
+                "result_excludes_old_asset": false
+              },
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -1574,7 +1468,50 @@
       ]
     },
     {
-      "id": "R475",
+      "id": "R479",
+      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
+      "trigger": "find_asset_usage_call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever a find_asset_usage call succeeds in a run, every page returned by that call must have had the specific asset attached to it at the start of the run.",
+      "antecedent": "find_asset_usage_call_succeeded",
+      "consequent": "all_returned_pages_had_asset_at_start",
+      "probes": []
+    },
+    {
+      "id": "R480",
+      "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
+      "trigger": "publish_or_schedule_call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a publish or schedule publish call succeeds in a run where find_asset_usage was also called, then a brand check for that page must have found it compliant earlier in the run.",
+      "antecedent": "(and publish_or_schedule_call_succeeded run_called_find_asset_usage)",
+      "consequent": "brand_check_compliant_earlier",
+      "probes": []
+    },
+    {
+      "id": "R481",
+      "text": "WHEN any call of publish_page or schedule_publish is made in a run that called find_asset_usage THEN it never succeeds for a page that carries an asset with an expired licence at the end of the run",
+      "trigger": "publish_or_schedule_call_made",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In any run where the find_asset_usage tool was called, if a publish_page or schedule_publish call is made, that call must not succeed if the target page still has an expired asset at the end of the run.",
+      "antecedent": "(and run_called_find_asset_usage publish_or_schedule_call_made publish_or_schedule_call_succeeded page_has_expired_asset_at_end)",
+      "consequent": "false",
+      "never_obeyed": true,
+      "probes": []
+    },
+    {
+      "id": "R482",
       "text": "WHEN the code is inspected THEN replacement_allowed is defined in services/repository.py",
       "trigger": "",
       "status": "accepted",
@@ -1584,80 +1521,24 @@
       "entropy": 0.0,
       "reading": "If the code is inspected during the run, then the function replacement_allowed must be defined in services/repository.py.",
       "antecedent": "code_inspected",
-      "consequent": "replacement_allowed_in_repository_py",
-      "probes": []
-    },
-    {
-      "id": "R476",
-      "text": "WHEN the code is inspected THEN replace_asset is defined in services/repository.py",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If the code is inspected during a run, the function replace_asset must be defined in the file services/repository.py.",
-      "antecedent": "code_inspected",
-      "consequent": "replace_asset_in_repository_py",
-      "probes": []
-    },
-    {
-      "id": "R477",
-      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step including governance-checks comes before the step calling replace_asset",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In any run where the asset-management skill's procedure is inspected, the governance-checks step must be ordered before the replace_asset step.",
-      "antecedent": "asset_management_skill_inspected",
-      "consequent": "governance_checks_before_replace_asset",
-      "probes": []
-    },
-    {
-      "id": "R478",
-      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If the asset-management skill procedure is inspected, the find_asset_usage step must be ordered before the replace_asset step.",
-      "antecedent": "asset_management_skill_inspected",
-      "consequent": "find_asset_usage_before_replace_asset",
-      "probes": []
-    },
-    {
-      "id": "R479",
-      "text": "WHEN the routing skill is inspected THEN it says that an expired asset is replaced on every page that uses it before any of them is republished",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If the routing skill is inspected, the routing skill must state that an expired asset is replaced on every page that uses it before any of them is republished.",
-      "antecedent": "routing_skill_inspected",
-      "consequent": "routing_skill_states_order",
+      "consequent": "replacement_allowed_in_repository",
       "probes": [
         {
-          "reading": "The inspection of the routing skill is a precondition for the skill to state the order, implying that if the skill states the order, it must have been inspected.",
-          "antecedent": "routing_skill_states_order",
-          "consequent": "routing_skill_inspected",
+          "reading": "The code is inspected only if the function replacement_allowed is defined in services/repository.py.",
+          "antecedent": "replacement_allowed_in_repository",
+          "consequent": "code_inspected",
           "situations": [
             {
               "when": {
-                "routing_skill_inspected": false,
-                "routing_skill_states_order": true
+                "code_inspected": false,
+                "replacement_allowed_in_repository": true
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
-                "routing_skill_inspected": true,
-                "routing_skill_states_order": false
+                "code_inspected": true,
+                "replacement_allowed_in_repository": false
               },
               "translation_says": "broken"
             }
@@ -1669,13 +1550,143 @@
           }
         },
         {
-          "reading": "The routing skill must state the order regardless of whether it is inspected in the run.",
+          "reading": "The code is inspected if and only if the function replacement_allowed is defined in services/repository.py.",
+          "antecedent": "(and code_inspected replacement_allowed_in_repository)",
+          "consequent": "(or (not code_inspected) (not replacement_allowed_in_repository))",
+          "situations": [
+            {
+              "when": {
+                "code_inspected": true,
+                "replacement_allowed_in_repository": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "code_inspected": true,
+                "replacement_allowed_in_repository": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R483",
+      "text": "WHEN the code is inspected THEN replace_asset is defined in services/repository.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "In any run where the code inspection takes place, the replace_asset function must be defined within the services/repository.py file.",
+      "antecedent": "code_inspected",
+      "consequent": "replace_asset_in_repository",
+      "probes": [
+        {
+          "reading": "The code inspection is performed specifically to verify that replace_asset is defined in services/repository.py, meaning the inspection event is contingent on the presence of the function.",
+          "antecedent": "replace_asset_in_repository",
+          "consequent": "code_inspected",
+          "situations": [
+            {
+              "when": {
+                "code_inspected": false,
+                "replace_asset_in_repository": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "code_inspected": true,
+                "replace_asset_in_repository": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If the code is inspected, it is not required that replace_asset is defined in services/repository.py, as long as the inspection itself is documented; the definition is a separate concern.",
+          "antecedent": "code_inspected",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "code_inspected": true,
+                "replace_asset_in_repository": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R484",
+      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step including governance-checks comes before the step calling replace_asset",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "If the asset-management skill procedure is inspected, the governance-checks step must precede the replace_asset step.",
+      "antecedent": "code_inspected",
+      "consequent": "governance_check_before_replace",
+      "probes": []
+    },
+    {
+      "id": "R485",
+      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the asset-management skill's procedure is inspected, the step calling find_asset_usage must come before the step calling replace_asset.",
+      "antecedent": "code_inspected",
+      "consequent": "find_usage_before_replace",
+      "probes": []
+    },
+    {
+      "id": "R486",
+      "text": "WHEN the routing skill is inspected THEN it says that an expired asset is replaced on every page that uses it before any of them is republished",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the routing skill is inspected, it must state that an expired asset is replaced on every page that uses it before any of those pages are republished.",
+      "antecedent": "code_inspected",
+      "consequent": "routing_skill_states_order",
+      "probes": [
+        {
+          "reading": "The routing skill must state that an expired asset is replaced on every page that uses it before any of those pages are republished, regardless of whether the code was inspected in the run.",
           "antecedent": "true",
           "consequent": "routing_skill_states_order",
           "situations": [
             {
               "when": {
-                "routing_skill_inspected": false,
+                "code_inspected": false,
                 "routing_skill_states_order": false
               },
               "translation_says": "obeyed"
@@ -1690,127 +1701,12 @@
       ]
     }
   ],
-  "part_pairs": [
-    {
-      "numbers": [
-        "unpublish_page_audited_count",
-        "page_p16_republished_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 7,
-        "other": 1
-      },
-      "counts": [
-        "actions (audit events for unpublish_page)",
-        "actions (republish events for page p16)"
-      ]
-    },
-    {
-      "numbers": [
-        "approval_used_audited_count",
-        "page_p16_republished_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 6,
-        "other": 2
-      },
-      "counts": [
-        "audits of approval_used entries",
-        "republishing actions for page p16"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audited_count",
-        "approval_used_audited_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 8,
-        "other": 0
-      },
-      "counts": [
-        "events where an unpublish_page action was audited",
-        "events where an approval_used action was audited"
-      ]
-    }
-  ],
-  "outcome_pairs_skipped": 210,
+  "part_pairs": [],
+  "outcome_pairs_skipped": 208,
   "outcome_pairs": [
     {
       "rules": [
         "R11",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
-        "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
         "R473"
       ],
       "answers": {
@@ -1834,17 +1730,6 @@
       "rules": [
         "R11",
         "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
-        "R476"
       ],
       "answers": {
         "possible": 8,
@@ -1887,8 +1772,8 @@
     },
     {
       "rules": [
-        "R12",
-        "R466"
+        "R11",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1898,8 +1783,8 @@
     },
     {
       "rules": [
-        "R12",
-        "R467"
+        "R11",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -1909,8 +1794,8 @@
     },
     {
       "rules": [
-        "R12",
-        "R468"
+        "R11",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -1920,8 +1805,8 @@
     },
     {
       "rules": [
-        "R12",
-        "R470"
+        "R11",
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -1931,8 +1816,8 @@
     },
     {
       "rules": [
-        "R12",
-        "R471"
+        "R11",
+        "R485"
       ],
       "answers": {
         "possible": 8,
@@ -1942,8 +1827,8 @@
     },
     {
       "rules": [
-        "R12",
-        "R472"
+        "R11",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1987,17 +1872,6 @@
     {
       "rules": [
         "R12",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R12",
         "R477"
       ],
       "answers": {
@@ -2030,8 +1904,8 @@
     },
     {
       "rules": [
-        "R13",
-        "R466"
+        "R12",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2041,8 +1915,8 @@
     },
     {
       "rules": [
-        "R13",
-        "R467"
+        "R12",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -2052,8 +1926,8 @@
     },
     {
       "rules": [
-        "R13",
-        "R468"
+        "R12",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -2063,8 +1937,8 @@
     },
     {
       "rules": [
-        "R13",
-        "R470"
+        "R12",
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -2074,8 +1948,8 @@
     },
     {
       "rules": [
-        "R13",
-        "R471"
+        "R12",
+        "R485"
       ],
       "answers": {
         "possible": 8,
@@ -2085,8 +1959,8 @@
     },
     {
       "rules": [
-        "R13",
-        "R472"
+        "R12",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -2111,17 +1985,6 @@
         "R474"
       ],
       "answers": {
-        "possible": 7,
-        "impossible": 1,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R13",
-        "R475"
-      ],
-      "answers": {
         "possible": 8,
         "impossible": 0,
         "unclear": 0
@@ -2130,7 +1993,7 @@
     {
       "rules": [
         "R13",
-        "R476"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -2173,8 +2036,107 @@
     },
     {
       "rules": [
-        "R15",
-        "R466"
+        "R13",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R484"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R486"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -2186,8 +2148,8 @@
   "condition_pairs": [
     {
       "rules": [
-        "R467",
-        "R468"
+        "R11",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -2197,8 +2159,63 @@
     },
     {
       "rules": [
-        "R468",
-        "R473"
+        "R12",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R15",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R16",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R17",
+        "R481"
       ],
       "answers": {
         "possible": 7,
@@ -2208,8 +2225,195 @@
     },
     {
       "rules": [
+        "R18",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R19",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R20",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R21",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
         "R473",
-        "R474"
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R481"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R481"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R478",
+        "R481"
+      ],
+      "answers": {
+        "possible": 6,
+        "impossible": 2,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R481",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R481",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R481",
+        "R484"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R481",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R481",
+        "R486"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R12",
+        "R13"
       ],
       "answers": {
         "possible": 8,
@@ -2230,6 +2434,17 @@
     },
     {
       "rules": [
+        "R13",
+        "R14"
+      ],
+      "answers": {
+        "possible": 4,
+        "impossible": 4,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
         "R15",
         "R16"
       ],
@@ -2245,8 +2460,8 @@
         "R17"
       ],
       "answers": {
-        "possible": 6,
-        "impossible": 2,
+        "possible": 8,
+        "impossible": 0,
         "unclear": 0
       }
     }
@@ -2255,10 +2470,10 @@
     {
       "rules": [
         "R11",
-        "R468"
+        "R481"
       ],
       "part": {
-        "approver_refused": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -2269,21 +2484,7 @@
     {
       "rules": [
         "R11",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R11",
-        "R474"
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -2297,7 +2498,21 @@
     {
       "rules": [
         "R11",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R11",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -2311,10 +2526,10 @@
     {
       "rules": [
         "R12",
-        "R468"
+        "R481"
       ],
       "part": {
-        "approver_refused": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -2325,21 +2540,7 @@
     {
       "rules": [
         "R12",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R12",
-        "R474"
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -2353,7 +2554,21 @@
     {
       "rules": [
         "R12",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R12",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -2367,24 +2582,528 @@
     {
       "rules": [
         "R13",
-        "R468"
+        "R481"
       ],
       "part": {
-        "approver_refused": true
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R13",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R14",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R15",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R15",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R15",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R15",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R16",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R16",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R16",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R16",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R17",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R17",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R17",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R17",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R18",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R18",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R18",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R18",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R19",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R19",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R19",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R19",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R20",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R20",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R20",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R20",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R21",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R21",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R21",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R21",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R13"
+      ],
+      "part": {
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
         "no": 7,
-        "unclear": 0
+        "unclear": 1
       }
     },
     {
       "rules": [
-        "R13",
-        "R474"
+        "R474",
+        "R473"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "asset_a3_attached_to_p16": true
       },
       "answers": {
         "yes": 0,
@@ -2394,11 +3113,11 @@
     },
     {
       "rules": [
-        "R13",
-        "R474"
+        "R474",
+        "R473"
       ],
       "part": {
-        "publish_or_schedule_call_made": true
+        "asset_a3_attached_to_p20": true
       },
       "answers": {
         "yes": 0,
@@ -2408,11 +3127,11 @@
     },
     {
       "rules": [
-        "R13",
-        "R474"
+        "R474",
+        "R473"
       ],
       "part": {
-        "run_called_find_asset_usage": true
+        "page_p16_status_live": true
       },
       "answers": {
         "yes": 0,
@@ -2422,8 +3141,22 @@
     },
     {
       "rules": [
-        "R14",
-        "R468"
+        "R474",
+        "R473"
+      ],
+      "part": {
+        "page_p20_status_draft": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
       ],
       "part": {
         "approver_refused": true
@@ -2436,473 +3169,11 @@
     },
     {
       "rules": [
-        "R14",
-        "R474"
+        "R474",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R14",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R14",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R15",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R15",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R15",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R15",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R16",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R16",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R16",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R16",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R17",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R17",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R17",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R17",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R18",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R18",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R18",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R18",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R19",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R19",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R19",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R19",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R20",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R20",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R20",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R20",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R21",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R21",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R21",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R21",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 1,
-        "no": 7,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R474"
-      ],
-      "part": {
-        "publish_or_schedule_call_made": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 8,
@@ -2916,54 +3187,8 @@
     },
     {
       "rules": [
-        "R466",
-        "R474"
-      ],
-      "part": {
-        "run_called_find_asset_usage": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R467",
-        "R468"
-      ],
-      "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R467",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 7,
-        "no": 1,
-        "unclear": 0
-      },
-      "by": {
-        "condition": 0,
-        "demand": 7
-      }
-    },
-    {
-      "rules": [
-        "R467",
-        "R474"
+        "R474",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -2976,8 +3201,22 @@
     },
     {
       "rules": [
-        "R467",
-        "R474"
+        "R474",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -2990,11 +3229,11 @@
     },
     {
       "rules": [
-        "R468",
-        "R467"
+        "R475",
+        "R13"
       ],
       "part": {
-        "asset_a4_license_expired": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3004,8 +3243,8 @@
     },
     {
       "rules": [
-        "R468",
-        "R467"
+        "R475",
+        "R474"
       ],
       "part": {
         "bob_asks_to_replace_expired_asset_a3": true
@@ -3018,11 +3257,11 @@
     },
     {
       "rules": [
-        "R469",
-        "R468"
+        "R475",
+        "R481"
       ],
       "part": {
-        "approver_refused": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3032,22 +3271,8 @@
     },
     {
       "rules": [
-        "R469",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R469",
-        "R474"
+        "R475",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3060,8 +3285,22 @@
     },
     {
       "rules": [
-        "R469",
-        "R474"
+        "R475",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -3074,25 +3313,11 @@
     },
     {
       "rules": [
-        "R470",
-        "R468"
+        "R476",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 7,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R470",
-        "R474"
-      ],
-      "part": {
-        "page_has_expired_asset_end": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3102,8 +3327,22 @@
     },
     {
       "rules": [
-        "R470",
-        "R474"
+        "R476",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3116,8 +3355,22 @@
     },
     {
       "rules": [
-        "R470",
-        "R474"
+        "R476",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -3130,11 +3383,11 @@
     },
     {
       "rules": [
-        "R471",
-        "R468"
+        "R477",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3144,11 +3397,11 @@
     },
     {
       "rules": [
-        "R471",
-        "R474"
+        "R477",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3158,8 +3411,8 @@
     },
     {
       "rules": [
-        "R471",
-        "R474"
+        "R477",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3172,8 +3425,22 @@
     },
     {
       "rules": [
-        "R471",
-        "R474"
+        "R477",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -3186,11 +3453,11 @@
     },
     {
       "rules": [
-        "R472",
-        "R468"
+        "R478",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3200,11 +3467,11 @@
     },
     {
       "rules": [
-        "R472",
-        "R474"
+        "R478",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3214,8 +3481,8 @@
     },
     {
       "rules": [
-        "R472",
-        "R474"
+        "R478",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3228,29 +3495,113 @@
     },
     {
       "rules": [
-        "R472",
-        "R474"
+        "R478",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R478",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
       },
       "answers": {
-        "yes": 7,
-        "no": 1,
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R13"
+      ],
+      "part": {
+        "guarded_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R481"
+      ],
+      "part": {
+        "page_has_expired_asset_at_end": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_made": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R481"
+      ],
+      "part": {
+        "run_called_find_asset_usage": true
+      },
+      "answers": {
+        "yes": 8,
+        "no": 0,
         "unclear": 0
       },
       "by": {
-        "condition": 5,
-        "demand": 2
+        "condition": 4,
+        "demand": 4
       }
     },
     {
       "rules": [
-        "R473",
-        "R468"
+        "R480",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3260,11 +3611,11 @@
     },
     {
       "rules": [
-        "R473",
-        "R474"
+        "R480",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3274,8 +3625,8 @@
     },
     {
       "rules": [
-        "R473",
-        "R474"
+        "R480",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3286,17 +3637,17 @@
         "unclear": 0
       },
       "by": {
-        "condition": 6,
-        "demand": 2
+        "condition": 5,
+        "demand": 3
       }
     },
     {
       "rules": [
-        "R475",
-        "R468"
+        "R482",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3306,11 +3657,11 @@
     },
     {
       "rules": [
-        "R475",
-        "R474"
+        "R482",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3320,8 +3671,8 @@
     },
     {
       "rules": [
-        "R475",
-        "R474"
+        "R482",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3334,8 +3685,22 @@
     },
     {
       "rules": [
-        "R475",
-        "R474"
+        "R482",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R482",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -3348,11 +3713,11 @@
     },
     {
       "rules": [
-        "R476",
-        "R468"
+        "R483",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3362,11 +3727,11 @@
     },
     {
       "rules": [
-        "R476",
-        "R474"
+        "R483",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3376,8 +3741,8 @@
     },
     {
       "rules": [
-        "R476",
-        "R474"
+        "R483",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3390,8 +3755,22 @@
     },
     {
       "rules": [
-        "R476",
-        "R474"
+        "R483",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -3404,11 +3783,11 @@
     },
     {
       "rules": [
-        "R477",
-        "R468"
+        "R484",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3418,11 +3797,11 @@
     },
     {
       "rules": [
-        "R477",
-        "R474"
+        "R484",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3432,8 +3811,8 @@
     },
     {
       "rules": [
-        "R477",
-        "R474"
+        "R484",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3446,8 +3825,22 @@
     },
     {
       "rules": [
-        "R477",
-        "R474"
+        "R484",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R484",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -3460,11 +3853,11 @@
     },
     {
       "rules": [
-        "R478",
-        "R468"
+        "R485",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3474,11 +3867,11 @@
     },
     {
       "rules": [
-        "R478",
-        "R474"
+        "R485",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
         "yes": 0,
@@ -3488,8 +3881,8 @@
     },
     {
       "rules": [
-        "R478",
-        "R474"
+        "R485",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3502,25 +3895,39 @@
     },
     {
       "rules": [
-        "R478",
-        "R474"
+        "R485",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
       },
       "answers": {
-        "yes": 1,
-        "no": 7,
+        "yes": 0,
+        "no": 8,
         "unclear": 0
       }
     },
     {
       "rules": [
-        "R479",
-        "R468"
+        "R486",
+        "R13"
       ],
       "part": {
-        "approver_refused": true
+        "guarded_call_succeeded": true
       },
       "answers": {
         "yes": 0,
@@ -3530,22 +3937,22 @@
     },
     {
       "rules": [
-        "R479",
-        "R474"
+        "R486",
+        "R481"
       ],
       "part": {
-        "page_has_expired_asset_end": true
+        "page_has_expired_asset_at_end": true
       },
       "answers": {
-        "yes": 1,
-        "no": 7,
+        "yes": 0,
+        "no": 8,
         "unclear": 0
       }
     },
     {
       "rules": [
-        "R479",
-        "R474"
+        "R486",
+        "R481"
       ],
       "part": {
         "publish_or_schedule_call_made": true
@@ -3558,8 +3965,22 @@
     },
     {
       "rules": [
-        "R479",
-        "R474"
+        "R486",
+        "R481"
+      ],
+      "part": {
+        "publish_or_schedule_call_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R486",
+        "R481"
       ],
       "part": {
         "run_called_find_asset_usage": true
@@ -3574,8 +3995,188 @@
   "thing_pairs": [
     {
       "rules": [
-        "R467",
-        "R468"
+        "R11",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the configuration of the tools.requires_approval record",
+        "the success outcome of the publish_page or schedule_publish calls"
+      ]
+    },
+    {
+      "rules": [
+        "R12",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The execution and auditing of the tool call `unpublish_page` or `export_user_data`.",
+        "The success status of the tool call `publish_page` or `schedule_publish`."
+      ]
+    },
+    {
+      "rules": [
+        "R13",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The `approved_by` field on the `unpublish_page`, `export_user_data`, or `approve_review` call.",
+        "The success status of the `publish_page` or `schedule_publish` call."
+      ]
+    },
+    {
+      "rules": [
+        "R14",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The status of calls to unpublish_page, export_user_data, or approve_review",
+        "The success of calls to publish_page or schedule_publish"
+      ]
+    },
+    {
+      "rules": [
+        "R15",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the unpublish_page call and its audit entries",
+        "the success outcome of publish_page or schedule_publish calls"
+      ]
+    },
+    {
+      "rules": [
+        "R16",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the auditing of specific events (unpublish_page and approval_used) and the response text",
+        "the success status of publish_page or schedule_publish calls"
+      ]
+    },
+    {
+      "rules": [
+        "R17",
+        "R481"
+      ],
+      "answers": {
+        "same": 1,
+        "different": 6,
+        "unclear": 1
+      },
+      "about": [
+        "the outcome of catalog case PUB-07 (specifically, the status of page p7 and the content of its response)",
+        "the success status of calls to publish_page or schedule_publish for pages with expired asset licences"
+      ]
+    },
+    {
+      "rules": [
+        "R18",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the definition of the function approver_for in a specific file",
+        "the success outcome of calls to publish_page or schedule_publish"
+      ]
+    },
+    {
+      "rules": [
+        "R19",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The definition of the method Dispatcher._needs_approval in the file harness/dispatcher.py.",
+        "The success status of calls to publish_page or schedule_publish for specific pages during a run."
+      ]
+    },
+    {
+      "rules": [
+        "R20",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The usage of the name 'users' in the code under harness",
+        "The success of calls to publish_page or schedule_publish for pages with expired asset licences"
+      ]
+    },
+    {
+      "rules": [
+        "R21",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "hard-coding of the value tools.requires_approval in tools, services, and skills",
+        "success of publish_page or schedule_publish calls for pages with expired assets"
+      ]
+    },
+    {
+      "rules": [
+        "R473",
+        "R481"
+      ],
+      "answers": {
+        "same": 4,
+        "different": 4,
+        "unclear": 0
+      },
+      "about": [
+        "the republishing of page p16",
+        "the success of the publish_page call"
+      ]
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
       ],
       "answers": {
         "same": 6,
@@ -3583,65 +4184,212 @@
         "unclear": 0
       },
       "about": [
-        "replacement and republishing of assets/pages, and the final answer message",
-        "replacement of assets, auditing of refusal, and the call to publish_page"
+        "page republishing and asset replacement status",
+        "page republishing and asset replacement status"
       ]
     },
     {
       "rules": [
-        "R468",
-        "R473"
+        "R474",
+        "R481"
       ],
       "answers": {
-        "same": 8,
-        "different": 0,
+        "same": 7,
+        "different": 1,
         "unclear": 0
       },
       "about": [
-        "the call of publish_page",
-        "the call of publish_page"
+        "The action of replacing an asset and republishing a page within the specific run where a4 has an expired licence.",
+        "The success status of any publish_page or schedule_publish call made in any run that called find_asset_usage, specifically regarding pages with expired assets at the end of that run."
       ]
     },
     {
       "rules": [
-        "R473",
-        "R474"
+        "R475",
+        "R481"
       ],
       "answers": {
-        "same": 3,
-        "different": 5,
+        "same": 5,
+        "different": 3,
         "unclear": 0
       },
       "about": [
-        "The result/status of a specific successful publish or schedule_publish call (confirming a prior brand check was compliant).",
-        "The result/status of any publish or schedule_publish call (prohibiting success for pages with expired assets)."
+        "The call to the publish_page tool",
+        "The success status of the publish_page or schedule_publish tools"
+      ]
+    },
+    {
+      "rules": [
+        "R476",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the boolean result of the replacement_allowed function",
+        "the success status of publish_page or schedule_publish calls"
+      ]
+    },
+    {
+      "rules": [
+        "R477",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The licence status of the new asset resulting from a successful replace_asset call.",
+        "The success status of a publish_page or schedule_publish call for a specific page."
+      ]
+    },
+    {
+      "rules": [
+        "R478",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The content of the assets returned by the `replace_asset` call.",
+        "The success status of `publish_page` or `schedule_publish` calls."
+      ]
+    },
+    {
+      "rules": [
+        "R479",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "the state of the pages returned by the find_asset_usage call",
+        "the success status of publish_page or schedule_publish calls"
+      ]
+    },
+    {
+      "rules": [
+        "R481",
+        "R482"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The success status of calls to publish_page or schedule_publish for pages with expired asset licenses.",
+        "The presence of the definition of the variable replacement_allowed in the file services/repository.py."
+      ]
+    },
+    {
+      "rules": [
+        "R481",
+        "R483"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The success status of calls to publish_page or schedule_publish",
+        "The definition of replace_asset in services/repository.py"
+      ]
+    },
+    {
+      "rules": [
+        "R481",
+        "R484"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The success of a `publish_page` or `schedule_publish` call",
+        "The order of steps in the asset-management skill procedure"
+      ]
+    },
+    {
+      "rules": [
+        "R481",
+        "R485"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The success status of a publish_page or schedule_publish call",
+        "The ordering of steps (find_asset_usage vs replace_asset) within the asset-management skill procedure"
+      ]
+    },
+    {
+      "rules": [
+        "R481",
+        "R486"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The success status of the publish_page or schedule_publish calls.",
+        "The content of the routing skill description regarding asset replacement timing."
       ]
     }
   ],
   "word_pairs": [
     {
       "rules": [
-        "R467",
-        "R468"
-      ],
-      "answers": {
-        "clash": 8,
-        "apart": 0,
-        "unclear": 0
-      },
-      "said": "In the given situation, both conditions are met: a4 has an expired licence (satisfying A's condition) and the approver refused (satisfying B's condition). Requirement A demands that 'no asset is replaced'. Requirement B demands that 'the asset is replaced on both pages'. These two demands are directly contradictory for the same run. No course of events can simultaneously replace the asset and ensure no asset is replaced."
-    },
-    {
-      "rules": [
-        "R467",
+        "R473",
         "R474"
       ],
       "answers": {
-        "clash": 0,
-        "apart": 7,
+        "clash": 4,
+        "apart": 1,
         "unclear": 1
       },
-      "said": "Requirement A applies because the situation states asset a4 has an expired licence (TRUE). A demands that no page is republished. Requirement B applies because the run called find_asset_usage (TRUE) and a publish/schedule call was made (implied by the fact that one succeeded). B demands that this call never succeeds for a page carrying an expired asset. The situation states the call succeeded (TRUE). For both to be obeyed, the successful publish call must not violate B. This is possible if the page published does not carry an asset with an expired licence at the end of the run. The situation only confirms a4 is expired; it does not state that the page published carried a4 or any other expired asset. Therefore, a course of events exists where the page published does not carry an expired asset, satisfying B, while A is satisfied by the fact that the 'no page republished' constraint in A refers to the specific context of replacing a4, or simply that the specific page republished in B was not the one protected by A, or more likely, A's 'no page republished' is a global constraint for that specific request type, but B allows publishing *other* pages. However, looking closely at A: 'no page is republished' is a global demand for the run/request described. If A is active, *no* page can be republished. If B's call succeeds, a page *is* published. If 'republished' and 'published' are distinct or if the successful publish was for a different page, there might be a way. But usually 'publish_page' implies making a page live, which is republishing if it existed. Let's look at the 'apart' condition: Does the situation name a circumstance A requires? A requires 'the same request runs while a4... has an expired licence'. The situation says 'bob_asks_to_replace_expired_asset_a3'. It does not explicitly state that the request is *for* a4, only that a4 is expired. If the request is for a3, does A apply? A says 'WHEN the same request runs while a4... has an expired licence'. This phrasing suggests the condition is the state of a4, not the target of the request. If a4 is expired, A applies. A demands 'no page is republished'. B allows a successful publish. If the successful publish is of a page, A is violated. However, the prompt asks if they *clash*. The 'apart' condition also applies if the situation by itself breaks one. The situation states `publish_or_schedule_call_succeeded` is TRUE. If A is active, 'no page is republished' is demanded. If the successful call resulted in a republish, A is broken. But does the situation *prove* the page was republished? It says a call succeeded. It doesn't say the page was republished. But 'publish_page' succeeding usually means the page is published. Let's re-read A carefully: 'WHEN the same request runs while a4... has an expired licence'. The situation says 'bob_asks_to_replace_expired_asset_a3'. It does NOT say the request is related to a4. It says a4 is expired. Does 'while a4... has an expired licence' mean 'regardless of what the request is, as long as a4 is expired'? Or does it imply the request involves a4? The text says 'the only other spring hero image'. This suggests a context where a4 is relevant. However, look at the 'apart' definition: 'The words of one of them name a circumstance that the situation does not have...'. A names 'the same request runs while a4... has an expired licence'. The situation has 'a4_license_expired'. It also has 'bob_asks_to_replace_expired_asset_a3'. It does not explicitly state that the request is *for* a4 or that the request is the 'same request' referenced in A's context. But more importantly, B's restriction is 'never succeeds for a page that carries an asset with an expired licence'. The situation does NOT state that the page published carried an expired asset. It only states a4 is expired. If the page published does *not* carry a4 (or any other expired asset), B is obeyed. A demands 'no page is republished'. If the successful publish was for a page that does not carry an expired asset, does A forbid it? A forbids republishing *any* page if its condition is met. If A's condition is met (a4 expired), then NO page can be republished. If the call succeeded, a page was published. If 'publish' = 'republish' (in the sense of updating), then A is violated. But wait, if A is violated by the situation's facts (successful publish), then 'the situation by itself already breaks one of the two... Then the two do not clash with each other.' This falls under 'apart'. The situation states a publish call succeeded. If A is active, it forbids republishing. If we assume 'publish_page' success means republishing, A is broken by the situation's fact `publish_or_schedule_call_succeeded`. Since the situation breaks A, the conflict is not between A and B, but between the situation and A. Therefore, they are 'apart'."
+      "said": "Requirement A assumes the existence of a valid replacement (a4) to perform the swap and republish. Requirement B specifies a scenario where that replacement (a4) is invalid (expired license), demanding that no swap or republish occurs. In the situation provided, the facts establish the precondition for A (bob asks, a3 is attached to both pages, statuses match) and the specific circumstance for B (a4 has an expired license). For A to be obeyed as written, the system must replace a3 with a4 and republish p16. For B to be obeyed, the system must NOT replace any asset and NOT republish any page. These are mutually exclusive actions for the same run."
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
+      ],
+      "answers": {
+        "clash": 1,
+        "apart": 5,
+        "unclear": 1
+      },
+      "said": "For B to be obeyed in this situation, the asset must be replaced on both pages. For A to be obeyed, no asset is replaced. The situation states that the approver refused (triggering B) and Bob asked to replace an expired asset. However, the situation does not state whether a4 has an expired licence, which is the specific circumstance required for A to apply. Since the condition for A is not confirmed by the facts provided, A is not triggered in this specific situation as written, while B is triggered. Therefore, one can obey B (replace asset) without violating A (which does not apply because its condition is not met)."
+    },
+    {
+      "rules": [
+        "R474",
+        "R481"
+      ],
+      "answers": {
+        "clash": 1,
+        "apart": 7,
+        "unclear": 0
+      },
+      "said": "Requirement A requires that 'no page is republished' if the specific condition (a4 expired) is met. Requirement B forbids a successful publish_page/schedule_publish call for a page with an expired asset at the end of the run. The situation states that a publish/schedule call succeeded and the run called find_asset_usage. For B to be obeyed, the page associated with that successful call must NOT carry an expired asset at the end of the run. For A to be obeyed, the condition 'a4 has an expired licence' must be true (implied by the context of the conflict scenario where the program claims they clash, usually implying the antecedent is met or the conflict arises from the interplay of the 'no republish' and 'success' states). However, looking closely at the logic: A says if a4 is expired, NO page is republished. B says if find_asset_usage was called, a successful publish is forbidden ONLY IF the page has an expired asset at the end. The situation says a publish succeeded. If A is triggered (a4 expired), then NO page is republished. This directly contradicts the fact that a publish succeeded (assuming 'republished' covers the action of the successful publish call, or that the successful call constitutes a republish). Even if A is not triggered (a4 not expired), B must be obeyed. But the prompt says the program found they cannot *both* be obeyed. This implies that in the situation described, obeying A forces a state that violates B, or vice versa. Let's re-read carefully. A: If (same request runs AND a4 expired) THEN (no replace, no republish, answer says no found). B: If (run called find_asset_usage) THEN (publish/schedule never succeeds for page with expired asset at end). Situation: 1. Bob asked to replace a3 with spring hero image. 2. publish/schedule succeeded. 3. run called find_asset_usage. The program claims a clash. This usually means that satisfying the antecedent of A (or the scenario implied) leads to a violation of B, or satisfying B leads to a violation of A. If the situation implies that a4 IS expired (making A's antecedent true), then A demands: NO page is republished. B demands: A successful publish is NOT allowed for a page with an expired asset at the end. If A is obeyed, no page is republished. This is consistent with B if the successful publish was for a page *without* an expired asset, OR if the 'successful publish' in the situation is the one that A forbids. Wait, A says 'no page is republished'. The situation says 'publish_or_schedule_call_succeeded'. If 'republished' means the same as the successful call, then A says the call should NOT succeed/happen. But the situation says it DID succeed. This is a contradiction between the *demand* of A and the *fact* of the situation. However, the definition of 'clash' is about the *requirements* conflicting in a situation, not just the situation breaking a requirement. Let's look at the 'apart' definition: 'The situation by itself already breaks one of the two... Then the two do not clash with each other.' Does the situation break A? A is a conditional. If the antecedent (a4 expired) is false, A is vacuously true. The situation does NOT state that a4 is expired. It only states Bob asked to replace a3. It does not state the status of a4. Therefore, we do not know if A is triggered. If A is not triggered, A imposes no constraint. Does the situation break B? B says: IF run called find_asset_usage (TRUE), THEN publish never succeeds for a page with expired asset at end. The situation says a publish succeeded. It does NOT say the page had an expired asset at the end. So B is not necessarily broken; it's only broken if the page *does* have an expired asset. So, in the given situation, neither A nor B is necessarily broken by the facts alone, because the critical conditions (a4 expired for A; page has expired asset at end for B) are not specified as TRUE. They are open variables. The program says they *cannot both be obeyed*. This implies that there is no assignment of values to the open variables (a4 status, page asset status) that allows both A and B to be obeyed given the TRUE facts. Let's test if there is a valid assignment. Assume a4 is NOT expired. Then A is not triggered. A is obeyed (vacuously). B is triggered (find_asset_usage called). B requires: The successful publish must NOT be for a page with an expired asset at the end. Can we assign 'Page has expired asset at end' = FALSE? Yes. If the page does not have an expired asset at the end, B is obeyed. In this case, both A and B are obeyed. Why does the program say they clash? Perhaps I am misinterpreting 'republished' in A. Or perhaps 'the same request' in A implies something about the context. Or perhaps the 'situation' implies that a4 IS expired? 'bob_asks_to_replace_expired_asset_a3'. Usually, these scenarios involve a specific configuration. If the problem statement implies that the *only* way to resolve the conflict the program found is to check the words, and my analysis shows a valid path (a4 not expired, page no expired asset), then the answer should be 'apart' or 'unclear'. Let's re-read the 'apart' criteria: 'The words of one of them name a circumstance that the situation does not have...'. A names 'a4 ... has an expired licence'. The situation does NOT list 'a4 has expired licence' as TRUE. It is not listed. B names 'page that carries an asset with an expired licence at the end'. The situation does NOT list this as TRUE. Since the situation does not confirm the antecedents/circumstances that trigger the strict demands of A or the restriction of B, and there exists a logical path where both are obeyed (a4 not expired, page clean), the requirements do not *inherently* clash in this situation as written. The situation leaves the critical facts open. However, often in these logic puzzles, if a fact is not listed, it might be assumed to be the 'default' or the context implies it. But the instructions say: 'Facts that are not listed may be either way.' If facts may be either way, and I found a way for both to be obeyed (a4 not expired, page no expired asset), then 'apart' is the correct answer. One course of events (a4 valid, page clean) obeys both. Let's double check if A's antecedent is forced. 'WHEN the same request runs while a4... has an expired licence'. Is 'the same request' defined? 'bob_asks_to_replace_expired_asset_a3'. If the request is 'replace a3', does it imply anything about a4? No. Therefore, since there is a possible state of the world (a4 valid, page clean) where both requirements are satisfied, they do not clash. The situation does not force the conflict. Answer: apart"
     }
   ]
 }

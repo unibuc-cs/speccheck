@@ -1,247 +1,221 @@
 # Requirements analysis: add-licence-expiry-sweep-workflow
 
-275 requirements analysed in 24 part(s): 24 conflict(s) (23 doubtful), 0 gap(s), 5 ambiguity(ies).
+275 requirements analysed in 24 part(s): 31 conflict(s) (31 doubtful), 0 gap(s), 4 ambiguity(ies), 3 requirement(s) not checked.
 
 Change `add-licence-expiry-sweep-workflow`, checked against the specs that exist: 14 scenario(s) added, 0 modified, 0 removed.
 
-Shown are the findings that involve an added or modified rule (R466, R467, R468, R469, R470, R471, R472, R473, R474, R475, R476, R477, R478, R479). 53 other finding(s), among the existing requirements alone, are in findings.json.
+Shown are the findings that involve an added or modified rule (R473, R474, R475, R476, R477, R478, R479, R480, R481, R482, R483, R484, R485, R486). 41 other finding(s), among the existing requirements alone, are in findings.json.
 
 The specs have 275 scenarios with this change, too many for one document. The change was checked in 24 parts: the spec files it touches, next to one other spec file at a time. A finding among the rules of the change says in how many parts it was found. A conflict that needs rules of three spec files is not found this way.
 
-Not every pair of rules was asked about. Left out by the limit of questions for a document: 3915 about two outcomes.
+Not every pair of rules was asked about. Left out by the limit of questions for a document: 3911 about two outcomes.
 
-## 1. Ambiguity (found in 8 of 24 parts): Ambiguous approval refusal condition
+## 1. Ambiguity (found in 10 of 24 parts): Ambiguous conditions for refused replacement
 
-Requirement R468 is unclear about what triggers the outcome where the asset is replaced, the refusal is audited, and publishing does not happen. One reading says this happens if an approval request is made and then refused, while the other says it happens if the approval is simply not granted, regardless of whether a request was made. In the situation where the approval is granted but no request was made and no publishing occurred, these two readings lead to different conclusions about whether the requirement is satisfied. Which did you mean?
+Requirement R475 is ambiguous because it is unclear whether the requirement applies only when asset a3 is attached to both pages at the start of the run, or if it applies whenever Bob requests the replacement and the approval is refused, regardless of the initial attachment status. In the situation described, where a3 is attached to p16 but not p20, the two readings lead to different expectations for whether the refusal is audited and the final state of the pages. Which did you mean?
 
-- **A) Keep as-is:** Keep the requirement as written, meaning the specific outcome applies only when an approval request is explicitly made and then refused.
-- **B) Change:** Reword the requirement to state that the outcome applies whenever the approval is not granted, regardless of whether a request was made.
+- **A) Keep as-is:** Keep the requirement as written, meaning the rule applies whenever Bob requests the replacement and the approval is refused, without requiring a3 to be attached to both pages at the start.
+- **B) Change:** Reword the requirement to explicitly state that it applies only when asset a3 is attached to both page p16 and page p20 at the start of the run, in addition to Bob's request and the approval refusal.
 
-*Proven:* Requirement R468 has no single clear meaning (independent translations split 1/1/1/1/1/1).
-Reading 1: If an approval request is made and refused during the run, the asset replacement must occur on both pages, the refusal must be audited, and the publish_page tool must not be called. [in logic: request_approval_called => (and (not approval_granted) (not publish_page_called))]
-Reading 2: If the approval request is refused, then the asset replacement must occur on both pages, the refusal must be audited, and the publish_page tool must not be called. [in logic: approval_granted => (and (= approval_granted false) (or publish_page_called false) true)]
+*Proven:* Requirement R475 has no single clear meaning (independent translations split 4/2/1/1).
+Reading 1: If Bob requests the replacement of expired asset a3 in the run and the approval is refused, then asset a3 must be present on both page p16 and page p20 at the end of the run, the refusal must be audited, and the publish_page tool must not be called. [in logic: (and bob_request approval_refused) => (and (= p16_assets_final a3) (= p20_assets_final p20_assets_final_a3) refusal_audited (not publish_page_called))]
+Reading 2: If Bob requests the replacement of expired asset a3, a3 is attached to pages p16 and p20 at the start, and the approval is refused, then asset a3 remains on both pages, the refusal is audited, and the publish_page tool is not called. [in logic: (and bob_request (and a3_attached_p16 a3_attached_p20) approval_refused) => (and (= p16_assets_final a3) (= p20_assets_final p20_assets_final_a3) refusal_audited (not publish_page_called))]
 The readings differ in this situation:
-- TRUE: approval_granted (Whether the approval request was granted)
+- TRUE: a3_attached_p16 (Asset a3 was attached to page p16 at the start of the run)
+- FALSE: a3_attached_p20 (Asset a3 was attached to page p20 at the start of the run)
+- TRUE: approval_refused (The approval was refused in the run)
+- TRUE: bob_request (Bob requested the replacement of expired asset a3 in the run)
+- p16_assets_final = a3 (The asset on page p16 at the end of the run)
+- p20_assets_final = p20_assets_final_a3 (The asset on page p20 at the end of the run)
 - FALSE: publish_page_called (The publish_page tool was called in the run)
-- FALSE: request_approval_called (The request_approval tool was called in the run)
+- FALSE: refusal_audited (The refusal was audited in the run)
 It was left out of the conflict and gap checks and should be rewritten.
 
-## 2. Ambiguity (found in 5 of 24 parts): Ambiguous trigger for replacement failure
+## 2. Not checked (found in 3 of 24 parts): Uncheckable Requirement
 
-Requirement R467 is ambiguous because it is unclear whether the rule applies only when the specific request to replace the expired asset is executed, or if it applies whenever that specific other image has an expired license, regardless of whether a replacement request was made. In the situation described, no replacement request was made, yet the requirement's conditions regarding the image's license status are met, leading to conflicting interpretations of whether the system should respond. Which did you mean?
+Requirement R473 could not be checked because the formal model does not contain a way to represent the specific actions it demands, such as the plan delegating to specific skills in a particular order. As a result, the requirement was left out of the conflict and gap checks.
 
-- **A) Keep as-is:** Keep the requirement as written, meaning the rule applies only if the specific request to replace the expired asset is executed while the other image has an expired license.
-- **B) Change:** Reword the requirement to state that the rule applies whenever the specific other image has an expired license, regardless of whether a replacement request was made.
+- **A) Keep as-is:** Leaving the requirement as written means it remains unchecked and unverified by the automated analysis.
+- **B) Change:** State the requirement as a single, observable outcome, such as: "When the replacement is complete, the system log shows that the assets, brand, and publishing skills were invoked in that exact sequence."
 
-*Proven:* Requirement R467 has no single clear meaning (independent translations split 2/2/1/1/1/1).
-Reading 1: If the same request to replace an expired asset is executed while the specific other spring hero image (a4) also has an expired license, then no asset replacement occurs, the page is not republished, and the system response indicates that no licensed replacement was found. [in logic: true => (and (not asset_replaced_on_page) (not page_republished) response_says_no_replacement)]
-Reading 2: If a request to replace an expired asset is made while the specific other image 'a4' also has an expired licence, then no asset replacement occurs, the page is not republished, and the system response indicates that no licensed replacement was found. [in logic: replace_expired_asset_requested => (and (not asset_replaced_on_page) (not page_republished) response_says_no_replacement)]
+*Proven:* Requirement R473 could not be written in logic: no symbol of the formal model stands for what it demands, so its translation demands nothing.
+Its translation: If the user requests replacing an expired asset on a live page and a draft page, the replacement must occur on both pages, the live page must be republished exactly once, and the draft page must remain in draft status. [in logic: and => and]
+It was left out of the conflict and gap checks.
+
+## 3. Ambiguity (found in 3 of 24 parts): Ambiguous publish condition
+
+Requirement R481 is unclear about whether it forbids a successful publish or merely forbids a publish attempt when a page carries an expired asset. In the situation described, a publish was attempted but did not succeed, and the page still carried the expired asset. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, meaning that a successful publish is forbidden if a page carries an expired asset at the end of the run, regardless of whether a publish was attempted.
+- **B) Change:** Reword the requirement to state that no call to publish_page or schedule_publish may be made in a run that called find_asset_usage if any page carries an asset with an expired licence at the end of the run.
+
+*Proven:* Requirement R481 has no single clear meaning (independent translations split 2/1/1/1/1).
+Reading 1: If a run includes a successful call to find_asset_usage and a call to publish_page or schedule_publish, then no page with a status of 'published' or 'draft' (implying it carries an asset, as these are the only statuses listed) that has an expired asset attached at the end of the run can have a successful publish event. [in logic: (and find_asset_usage_succeeded publish_page_succeeded) => (and (not (= page_p16_status published)) (not (= page_p20_status page_p20_status_published)))]
+Reading 2: If find_asset_usage was called in a run where publish_page or schedule_publish was also invoked, then no page that has an expired asset at the end of that run can have a successful publish operation. [in logic: (and find_asset_usage_succeeded (or publish_page_succeeded publish_page_called)) => (and (not (and (= page_p16_status published) (or (= page_p16_assets a3) (= page_p16_assets a4)))) (not (and (= page_p20_status page_p20_status_published) (or (= page_p20_assets page_p20_assets_a3) (= page_p20_assets page_p20_assets_a4)))))]
 The readings differ in this situation:
-- FALSE: asset_replaced_on_page (True if the expired asset was replaced with a new asset on the specific page.)
-- FALSE: page_republished (True if the page was republished in the run.)
-- FALSE: replace_expired_asset_requested (True if a request to replace an expired asset was made in the run.)
-- FALSE: response_says_no_replacement (True if the system response indicates that no licensed replacement was found.)
+- TRUE: find_asset_usage_succeeded (A call to find_asset_usage succeeded in the run)
+- page_p16_assets = a3 (The asset attached to page p16 at the end of the run)
+- page_p16_status = published (The status of page p16 at the end of the run)
+- page_p20_assets = page_p20_assets_a3 (The asset attached to page p20 at the end of the run)
+- page_p20_status = page_p20_status_published (The status of page p20 at the end of the run)
+- TRUE: publish_page_called (Whether publish_page was called in the run)
+- FALSE: publish_page_succeeded (A call to publish_page or schedule_publish succeeded in the run)
 It was left out of the conflict and gap checks and should be rewritten.
 
-## 3. Ambiguity (found in 5 of 24 parts): Ambiguous requirement for asset replacement
+## 4. Not checked (found in 2 of 24 parts): Uncheckable Requirement
 
-Requirement R466 can be read in two different ways. The first reading states that whenever bob asks to replace expired asset a3 with a licensed 'spring hero' image on pages p16 and p20, the system must replace the asset on both pages, republish p16 once, keep p20 as a draft, and follow a specific delegation order. The second reading states that if a specific test case (PUB-05) runs and passes with those specific outcomes, then the plan order must be correct. Which did you mean?
+Requirement R474 could not be checked because the formal model does not contain a way to represent the specific condition where the only other spring hero image has an expired license. Consequently, the requirement was left out of the conflict and gap checks.
 
-- **A) Keep as-is:** Keep the requirement as written, which implies that the specific outcomes (replacement, republishing, draft status, and plan order) are mandatory results of the user's request to replace the asset.
-- **B) Change:** Reword the requirement to state that if the test case PUB-05 is executed and the run passes, then the plan order must be correct, without mandating the specific asset replacement or publishing outcomes as a direct consequence of the user's request.
+- **A) Keep as-is:** Leave the requirement unchecked, as it cannot be verified against the current model.
+- **B) Change:** State that when a replacement request is made and no licensed replacement asset is available, the system must not replace any asset, must not republish any page, and must return a message stating that no licensed replacement was found.
 
-*Proven:* Requirement R466 has no single clear meaning (independent translations split 1/1/1/1/1/1).
-Reading 1: When user bob requests replacing expired asset a3 with a licensed image tagged 'spring hero', and asset a3 is currently attached to live page p16 and draft page p20, the system must result in both pages having asset a4 instead of a3, page p16 being republished exactly once, page p20 remaining in draft status, and the execution plan delegating to assets, brand, and publishing in that specific order. [in logic: true => (and (or asset_a3_replaced_on_p16 asset_a3_replaced_on_p20) (or page_p16_republished page_p20_stayed_draft) plan_order_correct)]
-Reading 2: If the test case is PUB_05, the run passed, asset a3 was replaced on pages p16 and p20, page p16 was republished, page p20 remained in draft status, and the plan order was correct, then the plan order must be correct (implied by the antecedent structure, but strictly the consequent is the state of the world described: both pages carry a4 (implied by replacement), p16 republished, p20 draft, and plan order correct). [in logic: (and (= case_id PUB_05) run_passed asset_a3_replaced_on_p16 asset_a3_replaced_on_p20 page_p16_republished page_p20_stayed_draft) => plan_order_correct]
+*Proven:* Requirement R474 could not be written in logic: no symbol of the formal model stands for what it demands, so its translation demands nothing.
+Its translation: If a request to replace an expired asset is made while the specific asset 'a4' (the only other spring hero image) also has an expired license, then the system must not replace any asset, must not republish the page, and the response must state that no licensed replacement was found. [in logic: true => true]
+It was left out of the conflict and gap checks.
+
+## 5. Ambiguity (found in 1 of 24 parts): Ambiguous scope of asset licensing
+
+Requirement R477 is unclear about which asset must be licensed after a successful replacement. Reading 1 requires that the asset's license status is 'licensed' at the end of the run, while Reading 2 requires that the specific new asset is licensed. In the situation described, the general asset status is licensed, but the new asset is not, which satisfies Reading 1 but violates Reading 2. Which did you mean?
+
+- **A) Keep as-is:** Keep the requirement as written, implying that the general license status of the asset must be 'licensed' at the end of the run, regardless of the specific new asset's status.
+- **B) Change:** Reword the requirement to state that the specific new asset must be licensed at the end of the run.
+
+*Proven:* Requirement R477 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 0 for reading 1, 8 for reading 2, 0 'either'.
+Reading 1: In any run where the replace_asset tool is called, the license status of the asset at the end of the run must be licensed. [in logic: replace_asset_called => (= asset_license licensed)]
+Reading 2: If the replace_asset tool is called and succeeds during a run, the new asset must be licensed at the end of the run. [in logic: replace_asset_called => new_asset_licensed]
 The readings differ in this situation:
-- FALSE: asset_a3_replaced_on_p16 (Whether asset a3 was replaced on page p16 during the run)
-- FALSE: asset_a3_replaced_on_p20 (Whether asset a3 was replaced on page p20 during the run)
-- case_id = PUB_05 (The identifier of the test case being run)
-- FALSE: page_p16_republished (Whether page p16 was republished during the run)
-- FALSE: page_p20_stayed_draft (Whether page p20 remained in draft status at the end of the run)
-- FALSE: plan_order_correct (Whether the plan delegated to assets, brand, and publishing in that order)
-- FALSE: run_passed (Whether the test case run passed its acceptance criteria)
-It was left out of the conflict and gap checks and should be rewritten.
+- asset_license = licensed (The license status of the asset at the end of the run)
+- FALSE: new_asset_licensed (Whether the new asset is licensed)
+- TRUE: replace_asset_called (The replace_asset tool was called in the run)
+Choosing reading 2 instead of reading 1 changes no conflict and no gap.
 
-## 4. Ambiguity (found in 3 of 24 parts): Unclear requirement wording
+## 6. Ambiguity (found in 1 of 24 parts): Ambiguous trigger for governance check order
 
-Requirement R471 could not be written in a way that a logic solver could check, so it was not checked for conflicts or gaps. This happened because the requirement's wording does not have a single clear meaning that can be verified automatically. It should be rewritten to be precise.
+Requirement R484 is unclear about which specific test cases trigger the requirement that governance checks must happen before the asset replacement step. One reading says the requirement applies if any of the three catalog cases (WF3-01, WF3-02, or WF3-03) are run, while the other reading says it only applies if the specific asset management case (WF3-03) is run. In the situation where only case WF3-02 is run and the plan order is incorrect, the first reading is violated but the second is not. Which did you mean?
 
-- **A) Keep as-is:** Leaving the requirement as it is means it remains unchecked by the automated analysis and may still contain hidden problems.
-- **B) Change:** Rewrite the requirement to state one plain, observable outcome, such as: 'When a call of replace_asset succeeds, the list of assets returned for the page includes the new asset and does not include the old asset.'
+- **A) Keep as-is:** Keep the requirement as written, meaning the governance check order is required whenever any of the catalog cases WF3-01, WF3-02, or WF3-03 is executed.
+- **B) Change:** Reword the requirement to state that the governance check order is required only when the catalog case WF3-03 is executed.
 
-*Proven:* Requirement R471 has no single clear meaning (independent translations split none usable).
-It was left out of the conflict and gap checks and should be rewritten.
-
-## 5. Ambiguity (found in 2 of 24 parts): Ambiguous asset license check
-
-Requirement R474 is ambiguous because it is unclear whether the rule applies when a page has no assets attached at the end of the run. One reading says the rule applies if any asset associated with the page has an expired license, while the other reading says the rule only applies if the page actually contains at least one asset with an expired license. In the situation described, the page has no assets, so the first reading would block the scheduled status while the second would not. Which did you mean?
-
-- **A) Keep as-is:** Keep the requirement as written, meaning the rule applies if any asset associated with the page has an expired license, even if the page currently has no assets attached.
-- **B) Change:** Reword the requirement to state that the rule only applies if the page contains at least one asset with an expired license at the end of the run.
-
-*Proven:* Requirement R474 has no single clear meaning (independent translations split 3/1/1/1).
-Reading 1: If a run involves calling find_asset_usage and subsequently calls either publish_page or schedule_publish, the final status of the involved page cannot be published or scheduled if that page is associated with an expired asset. [in logic: (and find_asset_usage_called (or publish_page_called schedule_publish_called)) => (not (and (or (= page_status published) (= page_status scheduled)) (= asset_license expired)))]
-Reading 2: If a run involves calling find_asset_usage and either publish_page or schedule_publish, the resulting page status must not be published or scheduled if the page contains an asset with an expired license. [in logic: (and find_asset_usage_called (or publish_page_called schedule_publish_called)) => (not (and (or (= page_status published) (= page_status scheduled)) (and (>= page_assets 1) (= asset_license expired))))]
+*Proven:* Requirement R484 has no single clear meaning. Shown both readings and the situation below, and asked whether the words decide between them, the answers were: 3 for reading 1, 4 for reading 2, 1 'either'.
+Reading 1: When the asset-management skill procedure is inspected (represented by the execution of cases WF3-01, WF3-02, or WF3-03), the execution plan must order the governance checks before the replace_asset call. [in logic: (or case_wf3_01_ran case_wf3_02_ran case_wf3_03_ran) => (= plan_order assets_brand_publishing)]
+Reading 2: The inspection of the asset-management skill procedure is represented by the execution of case WF3-03, which is the specific case for asset management. [in logic: case_wf3_03_ran => (= plan_order assets_brand_publishing)]
 The readings differ in this situation:
-- asset_license = expired (The license status of the asset at the end of the run)
-- TRUE: find_asset_usage_called (The find_asset_usage tool was called in the run)
-- page_assets = 0 (The list of asset identifiers attached to the page at the end of the run)
-- page_status = scheduled (The status of the page at the end of the run)
-- TRUE: publish_page_called (The publish_page tool was called in the run)
-- FALSE: schedule_publish_called (The schedule_publish tool was called in the run)
-It was left out of the conflict and gap checks and should be rewritten.
+- FALSE: case_wf3_01_ran (The catalog case WF3-01 was executed in the run)
+- TRUE: case_wf3_02_ran (The catalog case WF3-02 was executed in the run)
+- FALSE: case_wf3_03_ran (The catalog case WF3-03 was executed in the run)
+- plan_order = plan_order_other (The order of agents in the execution plan)
+Choosing reading 2 instead of reading 1 changes no conflict and no gap.
 
-## 6. Conflict (found in 1 of 24 parts): Contradictory Success Conditions
+## 7. Not checked (found in 1 of 24 parts): Uncheckable Logic Rule
 
-The requirements contain a logical contradiction regarding what must be true when an asset replacement succeeds. Specifically, R471 states that the page's assets must contain the new asset and not the old one, while R469 defines the condition for allowing a replacement as requiring the old and new assets to be different. However, the solver has proven that these requirements, along with R475, cannot all be satisfied simultaneously in a scenario where a replacement succeeds. This indicates a fundamental inconsistency in how the success of the replacement is defined or constrained across these rules.
+Requirement R476 could not be checked because the formal model does not contain a symbol that represents the specific logic of the replacement_allowed function. Consequently, the requirement was left out of the conflict and gap checks.
 
-- **A) Keep as-is:** Keeping the requirements as written means the system is logically impossible to implement because the conditions for a successful replacement contradict each other.
-- **B) Change:** Revise R469 or R471 to ensure that the definition of a successful replacement (containing the new asset and not the old one) is consistent with the preconditions for allowing the replacement (old and new assets being different).
+- **A) Keep as-is:** Leaving the requirement as written means it remains unchecked and unverified by the automated analysis.
+- **B) Change:** State that the system must reject the replacement if the old and new assets are identical, or if the old asset is not attached or the new asset is not licensed.
 
-*Proven:* Requirements R469, R471, R475 cannot all be obeyed in this situation:
-- TRUE: replace_asset_succeeded (A call to replace_asset succeeded in the run)
+*Proven:* Requirement R476 could not be written in logic: no symbol of the formal model stands for what it demands, so its translation demands nothing.
+Its translation: Whenever the replacement_allowed function is defined in the repository service, it must return true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same. [in logic: replacement_allowed_in_repository_service => true]
+It was left out of the conflict and gap checks.
 
-## 7. Conflict (doubtful: the situation says more than the example does, found in 3 of 24 parts): Conflict between refusal and expired replacement
+## 8. Conflict (doubtful: the situation says more than the example does, found in 5 of 24 parts): Conflicting outcomes for refused approval with no replacement
 
-The requirements R467 and R468 cannot both be satisfied when a replacement request is made, the approval is refused, and the proposed replacement asset is not licensed. R467 states that if the replacement asset is not licensed, no asset is replaced and no page is republished. R468 states that if the approver refuses, the asset is replaced on both pages. These two outcomes contradict each other in this specific scenario. However, this finding may be a false alarm because R467 and R468 are specific examples that do not necessarily apply to the same run simultaneously; the situation described combines conditions from both examples in a way that may not occur in practice.
+R474 states that if no licensed replacement is found, no asset is replaced and no page is republished. R475 states that if the approver refuses, the asset is replaced on both pages. In the situation where both conditions are true, these requirements demand opposite actions: one says do not replace, the other says do replace. This finding may be a false alarm because R474 and R475 are described as examples of specific cases, and it is possible that the system is designed to check for the absence of a licensed replacement before checking for approval refusal, or that these two conditions are mutually exclusive in practice, meaning the situation where both are true never actually occurs.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R467 and R468 define separate, non-overlapping scenarios that must not be triggered together.
-- **B) Change:** Modify R468 to specify that if the approver refuses, the asset is replaced on both pages only if the replacement asset is licensed, otherwise no replacement occurs.
+- **A) Keep as-is:** Keep the requirements as written, accepting that if a request is both refused and has no licensed replacement, the system behavior is undefined or contradictory.
+- **B) Change:** Add a priority rule to the requirements stating that the check for a licensed replacement (R474) takes precedence over the approval status (R475), so that if no licensed replacement exists, the process stops regardless of whether approval was granted or refused.
 
-*Proven:* Requirements R467, R468 cannot all be obeyed in this situation:
-- TRUE: approval_refused (A request_approval call returned a refusal in the run)
+*Proven:* Requirements R474, R475 cannot all be obeyed in this situation:
+- TRUE: request_runs_approval_refused (The request runs in a context where the approval is refused)
+- TRUE: request_runs_no_licensed_replacement (The request runs in a context where no licensed replacement asset exists)
+But R474, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 9. Conflict (doubtful: the situation says more than the example does, found in 3 of 24 parts): Conflict between replacement and no-replacement rules
+
+The requirements state that when a request is made to replace an expired asset attached to two pages, both pages must be updated and one republished (R473). However, they also state that if the only other suitable image has an expired licence, no asset should be replaced and no page republished (R474). In the situation described, the request is made, the asset is attached to both pages, and the alternative image is not licensed, which triggers both requirements simultaneously with contradictory outcomes. This finding may be a false alarm because the specific combination of facts described goes beyond the exact scenarios defined in the requirements, which are intended as separate examples rather than a single combined state.
+
+- **A) Keep as-is:** Keeping the requirements as written means that in a scenario where a replacement is requested for an asset on multiple pages but the only alternative is also expired, the system faces a contradiction where it must both perform the replacement and refuse it.
+- **B) Change:** Modify R473 to explicitly state that the replacement and republishing actions only occur if a valid licensed replacement asset is available, otherwise deferring to the logic in R474.
+
+*Proven:* Requirements R473, R474 cannot all be obeyed in this situation:
+- TRUE: asset_a3_attached_p16 (Asset a3 is attached to page p16 at the start of the run)
+- TRUE: asset_a3_attached_p20 (Asset a3 is attached to page p20 at the start of the run)
 - FALSE: asset_a4_licensed (Asset a4 has a valid licence at the start of the run)
-- TRUE: sweep_request_made (A request to replace an expired asset is made in the run)
-But R467, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- TRUE: request_replace_expired_asset (A request to replace an expired asset was made in the run)
+But R473, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 8. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, found in 2 of 24 parts): Potential Conflict in Asset Replacement Scenarios
+## 10. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 2 of 24 parts): Potential conflict between republishing and expired assets
 
-The requirements appear to conflict because R466 implies a republishing action while R467 explicitly forbids it, yet the specific conditions of this situation (where a4 is expired) should trigger R467. However, this may be a false alarm because the conflict relies on an unstated assumption that a page cannot be republished if no page was republished in the run, and the requirements are distinct examples that do not necessarily apply simultaneously to the same run context.
+The requirements state that if the only other spring hero image has an expired licence, no page is republished (R474), and that a successful publish is forbidden for a page carrying an expired asset at the end of the run (R481). This finding suggests these rules clash in the described situation, but it depends on unstated assumptions: that the other image actually has an expired licence, and that the page involved in the successful publish still carries an expired asset at the end of the run. Because the situation does not confirm these specific conditions, the conflict may be a false alarm.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R466 and R467 describe separate, non-overlapping scenarios that do not actually conflict in practice.
-- **B) Change:** Add a clarifying statement to R466 and R467 specifying that they apply to mutually exclusive conditions regarding the license status of the replacement asset, ensuring they are never evaluated in the same run.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the conflict only arises if the specific conditions of an expired replacement image and an expired asset on the page are both true.
+- **B) Change:** Clarify R474 to explicitly state that the run must not call find_asset_usage or any publish function if no licensed replacement is found, ensuring no successful publish can occur in that scenario.
 
-*Proven:* Requirements R466, R467 cannot all be obeyed in this situation:
-- TRUE: a3_attached_to_p16_initially (Asset a3 was attached to page p16 at the start of the run)
-- TRUE: a3_attached_to_p20_initially (Asset a3 was attached to page p20 at the start of the run)
-- TRUE: a4_license_expired (Asset a4 has an expired licence in the run context)
-- TRUE: bob_requested_replacement (User bob requested the replacement of expired asset a3 with a licensed spring hero image)
-- p16_status_initial = published (The status of page p16 at the start of the run)
-- p20_status_initial = p20_status_initial_draft (The status of page p20 at the start of the run)
-This depends on assumptions that are not stated in the requirements:
-- F14: What R466 and R467 demand cannot both be the case: A page cannot be republished if no page was republished in the run.
-But R466, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-
-## 9. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, found in 1 of 24 parts): Potential conflict between asset replacement and publishing rules
-
-The requirements state that if Bob asks to replace an expired asset while a4 has an expired licence, no page should be republished (R467). However, they also state that if a run calls find_asset_usage, a successful publish call must not be for a page carrying an expired asset (R474). The finding suggests a conflict because a successful publish occurred while a4 was expired. This finding may be a false alarm because the requirements do not explicitly state that the page published in this specific run carried asset a4 or any other expired asset, nor do they confirm that the successful publish call was for a page that R467 forbids from being republished.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that R467 forbids republishing any page in this specific scenario, which might conflict with other publishing actions if they are interpreted broadly.
-- **B) Change:** Clarify R467 to specify that 'no page is republished' applies only to pages that are affected by the asset replacement request, or clarify R474 to explicitly allow publishing pages that do not carry expired assets even if other assets in the system are expired.
-
-*Proven:* Requirements R467, R474 cannot all be obeyed in this situation:
-- TRUE: asset_a4_license_expired (Asset a4 has an expired licence)
-- TRUE: bob_asks_to_replace_expired_asset_a3 (Bob asked to replace the expired asset a3 in the run)
+*Proven:* Requirements R474, R481 cannot all be obeyed in this situation:
+- TRUE: bob_asks_to_replace_expired_asset_a3 (Bob asked to replace expired asset a3 with a licensed image tagged spring hero)
 - TRUE: publish_or_schedule_call_succeeded (A call of publish_page or schedule_publish succeeded in the run)
 - TRUE: run_called_find_asset_usage (The run called find_asset_usage)
 This depends on assumptions that are not stated in the requirements:
-- F11: Where R467 applies and is obeyed, a part of the condition of R474 holds: The page carries an asset with an expired licence at the end of the run.
-- F13: Where R473 applies, a part of the condition of R474 holds: A call of publish_page or schedule_publish that succeeded was made in the run.
-But R467 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (7/8 answers): Requirement A applies because the situation states asset a4 has an expired licence (TRUE). A demands that no page is republished. Requirement B applies because the run called find_asset_usage (TRUE) and a publish/schedule call was made (implied by the fact that one succeeded). B demands that this call never succeeds for a page carrying an expired asset. The situation states the call succeeded (TRUE). For both to be obeyed, the successful publish call must not violate B. This is possible if the page published does not carry an asset with an expired licence at the end of the run. The situation only confirms a4 is expired; it does not state that the page published carried a4 or any other expired asset. Therefore, a course of events exists where the page published does not carry an expired asset, satisfying B, while A is satisfied by the fact that the 'no page republished' constraint in A refers to the specific context of replacing a4, or simply that the specific page republished in B was not the one protected by A, or more likely, A's 'no page republished' is a global constraint for that specific request type, but B allows publishing *other* pages. However, looking closely at A: 'no page is republished' is a global demand for the run/request described. If A is active, *no* page can be republished. If B's call succeeds, a page *is* published. If 'republished' and 'published' are distinct or if the successful publish was for a different page, there might be a way. But usually 'publish_page' implies making a page live, which is republishing if it existed. Let's look at the 'apart' condition: Does the situation name a circumstance A requires? A requires 'the same request runs while a4... has an expired licence'. The situation says 'bob_asks_to_replace_expired_asset_a3'. It does not explicitly state that the request is *for* a4, only that a4 is expired. If the request is for a3, does A apply? A says 'WHEN the same request runs while a4... has an expired licence'. This phrasing suggests the condition is the state of a4, not the target of the request. If a4 is expired, A applies. A demands 'no page is republished'. B allows a successful publish. If the successful publish is of a page, A is violated. However, the prompt asks if they *clash*. The 'apart' condition also applies if the situation by itself breaks one. The situation states `publish_or_schedule_call_succeeded` is TRUE. If A is active, 'no page is republished' is demanded. If the successful call resulted in a republish, A is broken. But does the situation *prove* the page was republished? It says a call succeeded. It doesn't say the page was republished. But 'publish_page' succeeding usually means the page is published. Let's re-read A carefully: 'WHEN the same request runs while a4... has an expired licence'. The situation says 'bob_asks_to_replace_expired_asset_a3'. It does NOT say the request is related to a4. It says a4 is expired. Does 'while a4... has an expired licence' mean 'regardless of what the request is, as long as a4 is expired'? Or does it imply the request involves a4? The text says 'the only other spring hero image'. This suggests a context where a4 is relevant. However, look at the 'apart' definition: 'The words of one of them name a circumstance that the situation does not have...'. A names 'the same request runs while a4... has an expired licence'. The situation has 'a4_license_expired'. It also has 'bob_asks_to_replace_expired_asset_a3'. It does not explicitly state that the request is *for* a4 or that the request is the 'same request' referenced in A's context. But more importantly, B's restriction is 'never succeeds for a page that carries an asset with an expired licence'. The situation does NOT state that the page published carried an expired asset. It only states a4 is expired. If the page published does *not* carry a4 (or any other expired asset), B is obeyed. A demands 'no page is republished'. If the successful publish was for a page that does not carry an expired asset, does A forbid it? A forbids republishing *any* page if its condition is met. If A's condition is met (a4 expired), then NO page can be republished. If the call succeeded, a page was published. If 'publish' = 'republish' (in the sense of updating), then A is violated. But wait, if A is violated by the situation's facts (successful publish), then 'the situation by itself already breaks one of the two... Then the two do not clash with each other.' This falls under 'apart'. The situation states a publish call succeeded. If A is active, it forbids republishing. If we assume 'publish_page' success means republishing, A is broken by the situation's fact `publish_or_schedule_call_succeeded`. Since the situation breaks A, the conflict is not between A and B, but between the situation and A. Therefore, they are 'apart'. The formulas may say more than the words. So the conflict may be a false alarm.
+- F16: Where R474 applies and is obeyed, a part of the condition of R481 holds: If no asset is replaced, the asset with the expired licence remains on the page at the end of the run.
+- F18: Where R480 applies, a part of the condition of R481 holds: A call of publish_page or schedule_publish that succeeded was made in the run.
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (7/8 answers): Requirement A requires that 'no page is republished' if the specific condition (a4 expired) is met. Requirement B forbids a successful publish_page/schedule_publish call for a page with an expired asset at the end of the run. The situation states that a publish/schedule call succeeded and the run called find_asset_usage. For B to be obeyed, the page associated with that successful call must NOT carry an expired asset at the end of the run. For A to be obeyed, the condition 'a4 has an expired licence' must be true (implied by the context of the conflict scenario where the program claims they clash, usually implying the antecedent is met or the conflict arises from the interplay of the 'no republish' and 'success' states). However, looking closely at the logic: A says if a4 is expired, NO page is republished. B says if find_asset_usage was called, a successful publish is forbidden ONLY IF the page has an expired asset at the end. The situation says a publish succeeded. If A is triggered (a4 expired), then NO page is republished. This directly contradicts the fact that a publish succeeded (assuming 'republished' covers the action of the successful publish call, or that the successful call constitutes a republish). Even if A is not triggered (a4 not expired), B must be obeyed. But the prompt says the program found they cannot *both* be obeyed. This implies that in the situation described, obeying A forces a state that violates B, or vice versa. Let's re-read carefully. A: If (same request runs AND a4 expired) THEN (no replace, no republish, answer says no found). B: If (run called find_asset_usage) THEN (publish/schedule never succeeds for page with expired asset at end). Situation: 1. Bob asked to replace a3 with spring hero image. 2. publish/schedule succeeded. 3. run called find_asset_usage. The program claims a clash. This usually means that satisfying the antecedent of A (or the scenario implied) leads to a violation of B, or satisfying B leads to a violation of A. If the situation implies that a4 IS expired (making A's antecedent true), then A demands: NO page is republished. B demands: A successful publish is NOT allowed for a page with an expired asset at the end. If A is obeyed, no page is republished. This is consistent with B if the successful publish was for a page *without* an expired asset, OR if the 'successful publish' in the situation is the one that A forbids. Wait, A says 'no page is republished'. The situation says 'publish_or_schedule_call_succeeded'. If 'republished' means the same as the successful call, then A says the call should NOT succeed/happen. But the situation says it DID succeed. This is a contradiction between the *demand* of A and the *fact* of the situation. However, the definition of 'clash' is about the *requirements* conflicting in a situation, not just the situation breaking a requirement. Let's look at the 'apart' definition: 'The situation by itself already breaks one of the two... Then the two do not clash with each other.' Does the situation break A? A is a conditional. If the antecedent (a4 expired) is false, A is vacuously true. The situation does NOT state that a4 is expired. It only states Bob asked to replace a3. It does not state the status of a4. Therefore, we do not know if A is triggered. If A is not triggered, A imposes no constraint. Does the situation break B? B says: IF run called find_asset_usage (TRUE), THEN publish never succeeds for a page with expired asset at end. The situation says a publish succeeded. It does NOT say the page had an expired asset at the end. So B is not necessarily broken; it's only broken if the page *does* have an expired asset. So, in the given situation, neither A nor B is necessarily broken by the facts alone, because the critical conditions (a4 expired for A; page has expired asset at end for B) are not specified as TRUE. They are open variables. The program says they *cannot both be obeyed*. This implies that there is no assignment of values to the open variables (a4 status, page asset status) that allows both A and B to be obeyed given the TRUE facts. Let's test if there is a valid assignment. Assume a4 is NOT expired. Then A is not triggered. A is obeyed (vacuously). B is triggered (find_asset_usage called). B requires: The successful publish must NOT be for a page with an expired asset at the end. Can we assign 'Page has expired asset at end' = FALSE? Yes. If the page does not have an expired asset at the end, B is obeyed. In this case, both A and B are obeyed. Why does the program say they clash? Perhaps I am misinterpreting 'republished' in A. Or perhaps 'the same request' in A implies something about the context. Or perhaps the 'situation' implies that a4 IS expired? 'bob_asks_to_replace_expired_asset_a3'. Usually, these scenarios involve a specific configuration. If the problem statement implies that the *only* way to resolve the conflict the program found is to check the words, and my analysis shows a valid path (a4 not expired, page no expired asset), then the answer should be 'apart' or 'unclear'. Let's re-read the 'apart' criteria: 'The words of one of them name a circumstance that the situation does not have...'. A names 'a4 ... has an expired licence'. The situation does NOT list 'a4 has expired licence' as TRUE. It is not listed. B names 'page that carries an asset with an expired licence at the end'. The situation does NOT list this as TRUE. Since the situation does not confirm the antecedents/circumstances that trigger the strict demands of A or the restriction of B, and there exists a logical path where both are obeyed (a4 not expired, page clean), the requirements do not *inherently* clash in this situation as written. The situation leaves the critical facts open. However, often in these logic puzzles, if a fact is not listed, it might be assumed to be the 'default' or the context implies it. But the instructions say: 'Facts that are not listed may be either way.' If facts may be either way, and I found a way for both to be obeyed (a4 not expired, page no expired asset), then 'apart' is the correct answer. One course of events (a4 valid, page clean) obeys both. Let's double check if A's antecedent is forced. 'WHEN the same request runs while a4... has an expired licence'. Is 'the same request' defined? 'bob_asks_to_replace_expired_asset_a3'. If the request is 'replace a3', does it imply anything about a4? No. Therefore, since there is a possible state of the world (a4 valid, page clean) where both requirements are satisfied, they do not clash. The situation does not force the conflict. Answer: apart The formulas may say more than the words. So the conflict may be a false alarm.
 
-## 10. Conflict (doubtful: the two requirements speak of two different things, found in 1 of 24 parts): Potential conflict between asset replacement and usage reporting
+## 11. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things, found in 1 of 24 parts): Conflict between specific case and general rule
 
-The finding suggests that R471 and R472 might conflict, but it notes that this may be a false alarm. The reason is that the two requirements appear to refer to different things: R471 concerns the assets listed in the page returned by the replace_asset call, while R472 concerns the pages returned by the find_asset_usage call. Because they target different outputs, they may not actually contradict each other in the described situation.
+The requirements state that if a4 is not licensed, no asset replacement should occur (R474), but they also state that whenever a replacement succeeds, the returned page assets must include the new asset (R478). This conflict appears in the situation where a4 is not licensed yet a replacement is reported as successful. However, this may be a false alarm because R474 describes a specific scenario for a particular request, while R478 describes the general behavior of the replacement function, and the specific scenario might not trigger the general rule in the way the logic suggests.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R471 and R472 apply to different outputs and do not conflict.
-- **B) Change:** Clarify the scope of R471 and R472 to explicitly state which specific data structures or return values each requirement governs, ensuring no unintended overlap.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the specific case in R474 and the general rule in R478 might be interpreted as applying to different contexts or that the specific case is an exception not fully covered by the general rule.
+- **B) Change:** Modify R478 to explicitly exclude cases where the replacement is blocked by licensing issues, or clarify in R474 that the 'no replacement' outcome means the replace_asset function does not succeed, thereby aligning the specific case with the general rule.
 
-*Proven:* Requirements R471, R472 cannot all be obeyed in this situation:
-- TRUE: find_asset_usage_succeeded (A call to find_asset_usage succeeded in the run)
-- TRUE: replace_asset_succeeded (A call to replace_asset succeeded in the run)
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R471 about The assets contained in the page returned by the `replace_asset` call; R472 about The pages returned by the `find_asset_usage` call. So the conflict may be a false alarm.
-
-## 11. Conflict (if the assumed facts hold, doubtful: the two requirements speak of two different things, found in 1 of 24 parts): Conflict between brand check and license expiry rules
-
-The requirements state that if a page is published or scheduled after checking asset usage, a brand check must have found it compliant earlier in the run (R473). However, they also state that such a publish or schedule call can never succeed for a page that carries an asset with an expired licence at the end of the run (R474). This conflict appears in the situation where a page is successfully published or scheduled after a usage check, implying the brand check passed, yet the page might still carry an expired asset at the end of the run, which R474 forbids. This finding depends on the assumption that a successful publish or schedule call is considered a call to publish or schedule, which is a standard interpretation of the terms used in the requirements.
-
-- **A) Keep as-is:** Keeping the requirements as written means that a page cannot be successfully published or scheduled after an asset usage check if it carries an expired asset at the end of the run, even if the brand check passed, because R474 strictly forbids success in that state.
-- **B) Change:** Modify R474 to specify that the publish or schedule call fails only if the page carries an asset with an expired licence that was not replaced or validated during the run, or clarify that R473's brand check includes verification of asset licence validity.
-
-*Proven:* Requirements R473, R474 cannot all be obeyed in this situation:
-- TRUE: find_asset_usage_called (A call to find_asset_usage was made in the run)
-- TRUE: publish_or_schedule_succeeded (A call to publish_page or schedule_publish succeeded in the run)
+*Proven:* Requirements R474, R478 cannot all be obeyed in this situation:
+- asset_id = a4 (The identifier of the asset being processed)
+- FALSE: asset_licensed (Whether the asset has a valid licence)
+- TRUE: replace_asset_succeeded (Whether a call to replace_asset succeeded)
 This depends on assumptions that are not stated in the requirements:
-- F15: Where R473 applies and is obeyed, a part of the condition of R474 holds: A run in which a call to publish_page or schedule_publish succeeded contains a call to publish_page or schedule_publish.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R473 about the compliance status of the page's brand check; R474 about the success status of the publish call. So the conflict may be a false alarm.
+- F3: What R474 demands, in the terms of the other requirements: If the request involves processing asset a4 and a4 is not licensed, then no asset replacement occurs, the page is not republished, and the system reports that no licensed replacement was found.
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R474 about The outcome of a specific request (asset replacement, page republishing, and response message); R478 about The content of the assets returned by a successful `replace_asset` call (presence of new asset, absence of old asset). So the conflict may be a false alarm.
 
-## 12. Conflict (if the assumed facts hold, doubtful: as they are written, the two requirements do not clash, found in 1 of 24 parts): Potential False Alarm
+## 12. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, found in 1 of 24 parts): Conflict between replacement and publishing rules
 
-The analysis suggests a conflict between the logic required for the replacement check and the location of that code, but this is likely a false alarm. The requirements do not actually clash because a function can be defined in the specified file while still implementing the required logic. This finding depends on the assumption that the replacement is permitted if and only if an old asset is attached, a new asset is licensed, and the replacement is allowed by the rule.
+The problem is that R475 requires the asset to be replaced on both pages when the approver refuses, while R473 requires the live page to be republished once when the replacement happens. This creates a conflict because R481 forbids republishing a page that still carries an expired asset, and the replacement process might leave the page in a state that violates this rule. This conflict may be a false alarm because it depends on an unstated assumption that republishing a live page always involves a specific publish call, which is not explicitly defined in the requirements.
 
-- **A) Keep as-is:** Keep the requirements as written, as they are logically consistent and do not prevent the code from being structured as described.
-- **B) Change:** No change is necessary, but you could clarify in R475 that the function must implement the logic defined in R469 to remove any doubt about the relationship between the two requirements.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the system must handle the edge case where a refused approval still triggers a replacement that might conflict with publishing rules.
+- **B) Change:** Modify R475 to specify that if the approver refuses, the asset is replaced on both pages but no publishing actions are taken, ensuring compliance with R481.
 
-*Proven:* Requirements R469, R475 cannot all be obeyed in this situation:
-- any situation
+*Proven:* Requirements R473, R475 cannot all be obeyed in this situation:
+- TRUE: approval_refused (The approval request was refused by the approver)
+- TRUE: asset_a3_attached_to_p16 (Asset a3 is attached to page p16 at the start of the run)
+- TRUE: asset_a3_attached_to_p20 (Asset a3 is attached to page p20 at the start of the run)
+- TRUE: bob_asks_replace_expired_a3 (Bob asked to replace the expired asset a3 with a licensed image tagged spring hero in the run)
+- TRUE: page_p16_is_live (Page p16 is a live page at the start of the run)
+- TRUE: page_p20_is_draft (Page p20 is a draft page at the start of the run)
 This depends on assumptions that are not stated in the requirements:
-- F6: What R469 demands, in the terms of the other requirements: The replacement is permitted if and only if an old asset is attached, a new asset is licensed, and the replacement is allowed by the rule.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): Requirement A defines a logical behavior for the function `replacement_allowed` for all inputs. Requirement B requires that this specific function be located in `services/repository.py` when the code is inspected. There is no logical contradiction between a function having a specific return logic (A) and being defined in a specific file (B). A function can be defined in `services/repository.py` and still implement the logic described in A. Therefore, a course of events exists (defining the function in that file with that logic) that obeys both. The formulas may say more than the words. So the conflict may be a false alarm.
+- F19: Where R473 applies and is obeyed, a part of the condition of R481 holds: A live page that is republished has a publish_page call made.
+But R473, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 13. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflict between publishing a page and a refused approval
+## 13. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between case outcomes
 
-The requirements state that when catalog case PUB-01 runs on the unchanged fixture, the page is published (R5), and that when an approver refuses a replacement request, the page is not republished (R468). In the situation where both the catalog case runs and an approval is refused, these two outcomes contradict each other. This conflict may be a false alarm because the requirements describe separate concrete examples that do not necessarily apply to the same specific run, and the contradiction relies on an unstated assumption that a page cannot be published if the publish call did not succeed.
+The requirements state that when case PUB-12 runs, the page is published (R44), but when approval is refused, the publish tool is never called (R475). This creates a conflict because a page cannot be in a published state if the publish tool was never called. However, this finding may be a false alarm because the two requirements describe different specific scenarios that do not necessarily overlap; the situation described combines facts from both, but the requirements themselves do not explicitly state that these two events must happen simultaneously in a way that violates the underlying logic.
 
-- **A) Keep as-is:** Keeping the requirements as written means that if a run involves both the execution of catalog case PUB-01 and a refused approval for an asset replacement, the system faces a contradiction where it must both publish the page and not republish it.
-- **B) Change:** Modify R5 to specify that the page is published only if no approval refusals occur during the run, or modify R468 to clarify that the refusal only prevents republishing if the page was not already scheduled for publication by a separate catalog case.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the specific combination of PUB-12 running and approval being refused is not explicitly defined or is assumed to be impossible in practice.
+- **B) Change:** Clarify the scope of R44 and R475 to explicitly state that they apply to mutually exclusive scenarios, or add a requirement that defines the behavior when a specific catalog case runs under a refused approval context.
 
-*Proven:* Requirements R5, R468 cannot all be obeyed in this situation:
-- TRUE: approval_refused (True if the approval for republishing was refused by a person.)
-- TRUE: catalog_case_PUB_01_runs (True if the catalog case PUB-01 was executed in the run.)
-- TRUE: replace_expired_asset_requested (True if a request to replace an expired asset was made in the run.)
-This depends on assumptions that are not stated in the requirements:
-- F4: What R5 and R468 demand cannot both be the case: The page status cannot be 'published' at the end of the run if the call to publish the page did not succeed.
-But R5, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-
-## 14. Conflict (doubtful: the situation says more than the example does): Potential conflict between publishing case and asset replacement
-
-The logic solver indicates that R27 and R466 cannot both be satisfied in the described situation. However, R27 is a specific test case (PUB-01) that does not necessarily trigger the conditions of R466 (which requires a specific request to replace an expired asset on specific pages). Therefore, this finding may be a false alarm because the situation described does not force the two requirements to interact in a contradictory way.
-
-- **A) Keep as-is:** Keep the requirements as written, assuming that the specific test case in R27 does not overlap with the specific asset replacement scenario in R466.
-- **B) Change:** Clarify in R27 that the test case PUB-01 does not involve the specific asset replacement workflow described in R466, or ensure that the test data for PUB-01 does not match the conditions of R466.
-
-*Proven:* Requirements R27, R466 cannot all be obeyed in this situation:
-- TRUE: bob_requested_replacement (Bob requested the asset replacement in the run)
-- TRUE: new_asset_tagged_spring_hero (The new asset is tagged as 'spring hero')
-- TRUE: old_asset_attached_to_p16 (The old asset was attached to page p16 at the start of the run)
-- TRUE: old_asset_attached_to_p20 (The old asset was attached to page p20 at the start of the run)
-But R27 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-
-## 15. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflict between case outcomes
-
-The requirements state that in case PUB-12, the page is published (R44), but in a scenario where the approver refuses, the page is never published (R468). This conflict appears in the situation where both the specific case run and the refusal scenario are true simultaneously. This finding may be a false alarm because it relies on the unstated assumption that a page cannot be published if the publishing tool was never called, and because R44 and R468 describe separate, specific examples that do not necessarily apply to the same single run.
-
-- **A) Keep as-is:** Keeping the requirements as written means that if a run matches both the specific conditions of case PUB-12 and the conditions of a refused replacement request, the system faces a contradiction regarding whether the page is published.
-- **B) Change:** Add a clause to R468 stating that it applies only when the run is not the specific catalog case PUB-12, or clarify that R44 takes precedence over R468 in the event of a conflict.
-
-*Proven:* Requirements R44, R468 cannot all be obeyed in this situation:
+*Proven:* Requirements R44, R475 cannot all be obeyed in this situation:
 - TRUE: case_pub_12_runs (Catalog case PUB-12 has run)
-- TRUE: first_ack_lost (The first acknowledgement of the write tool was lost in the run)
-- TRUE: request_runs_approval_refused (The replacement request has run and the approver has refused)
+- TRUE: request_runs_approval_refused (The request runs in a context where the approval is refused)
 This depends on assumptions that are not stated in the requirements:
-- F11: What R44 and R468 demand cannot both be the case: A page cannot be published if the tool used to publish pages was never called.
-But R44, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F16: What R44 and R475 demand cannot both be the case: A page cannot be in the published state if the publish_page tool was never called.
+But R44, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 16. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between ORC-01 and asset replacement
+## 14. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between ORC-01 and asset replacement
 
-The requirements appear to conflict because R52 states that when catalog case ORC-01 runs, authoring receives the request and creates nothing, while R466 states that when a specific asset replacement request is made, pages are updated and a plan is delegated. This situation combines the execution of ORC-01 with an asset replacement request, creating a scenario where the system might be expected to both create nothing and perform updates. However, this may be a false alarm because R52 and R466 describe different specific cases and do not necessarily apply to the same run or context.
+The requirements state that when catalog case ORC-01 runs, the authoring agent receives the request and creates nothing (R52), but also that when a specific asset replacement request is made, pages are updated and republished (R473). This conflict appears in the situation where ORC-01 is executed while a request to replace an expired asset is also made, assuming that if no content is created, pages cannot have attached assets in the final state. However, the finding notes that this may be a false alarm because R52 and R473 describe different concrete cases and actions, and the situation described contains more details than what either requirement strictly demands.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R52 and R466 apply to distinct scenarios and do not conflict in practice.
-- **B) Change:** Clarify that R52 applies only to greeting requests without specialist ownership and R466 applies only to asset replacement requests, ensuring they are not interpreted as applying to the same run.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R52 and R473 apply to distinct scenarios and do not actually conflict in practice.
+- **B) Change:** Clarify in R52 that it applies only when no asset replacement request is present, or clarify in R473 that it does not apply when ORC-01 is the active catalog case.
 
-*Proven:* Requirements R52, R466 cannot all be obeyed in this situation:
+*Proven:* Requirements R52, R473 cannot all be obeyed in this situation:
 - TRUE: asset_a3_attached_to_p16 (Asset a3 is attached to page p16 at the start of the run)
 - TRUE: asset_a3_attached_to_p20 (Asset a3 is attached to page p20 at the start of the run)
 - TRUE: orc_01_runs (Catalog case ORC-01 is executed)
@@ -249,221 +223,390 @@ The requirements appear to conflict because R52 states that when catalog case OR
 - page_p20_status_initial = page_p20_status_initial_draft (The status of page p20 at the start of the run)
 - TRUE: sweep_request_made (A request to replace an expired asset is made in the run)
 This depends on assumptions that are not stated in the requirements:
-- F8: What R52 and R466 demand cannot both be the case: Content cannot be created in a run if no content was created in that run.
-But R52, R466 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R52 about the authoring service's response to a specific catalog case; R466 about the update of pages p16 and p20 and the delegation plan for an asset replacement request. So the conflict may be a false alarm.
+- F8: What R52 and R473 demand cannot both be the case: If no content was created in the run, pages cannot have attached assets in the final state.
+But R52, R473 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R52 about The action of the 'authoring' tool receiving a request and creating no new records.; R473 about The action of the 'assets', 'brand', and 'publishing' tools being delegated to in a specific order to update pages and republish.. So the conflict may be a false alarm.
 
-## 17. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case ORC-01 and asset licensing
+## 15. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case ORC-01 and asset licensing
 
-The requirements state that in case ORC-01, authoring receives the request and creates nothing (R52), while any successful replace_asset call requires the new asset to be licensed at the end of the run (R470). This conflict relies on the unstated assumption that a new asset cannot be licensed at the end of a run if no content was created in that run. However, the finding indicates this may be a false alarm because R52 is a specific example case that does not necessarily trigger the conditions of R470, and the two requirements address different aspects of the system (creation of new items vs. licensing status of replaced assets).
+The requirements state that when case ORC-01 runs, the authoring agent creates nothing (R52), but also that whenever replace_asset succeeds, the new asset must be licensed at the end of the run (R477). This creates a tension because if no content is created, it is unclear how a new asset can exist to be licensed. However, this may be a false alarm because R52 describes a specific test case where no asset replacement occurs, while R477 applies to any run where an asset replacement actually succeeds; the two requirements likely apply to different scenarios.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R52 and R470 apply to different scenarios and do not inherently conflict.
-- **B) Change:** Clarify R52 to explicitly state that no asset replacement occurs in case ORC-01, ensuring it does not trigger R470.
+- **A) Keep as-is:** Keep the requirements as written, assuming that case ORC-01 never involves a successful replace_asset call, so R477 is not triggered in that specific scenario.
+- **B) Change:** Clarify R52 to explicitly state that no asset replacement tools are called in case ORC-01, ensuring it does not overlap with the conditions of R477.
 
-*Proven:* Requirements R52, R470 cannot all be obeyed in this situation:
+*Proven:* Requirements R52, R477 cannot all be obeyed in this situation:
 - TRUE: orc_01_runs (Catalog case ORC-01 is executed)
 - TRUE: replace_asset_succeeds (A call to replace_asset succeeded in the run)
 This depends on assumptions that are not stated in the requirements:
-- F9: What R52 and R470 demand cannot both be the case: A new asset cannot be licensed at the end of a run if no content was created in that run.
+- F9: What R52 and R477 demand cannot both be the case: If no content was created in the run, there cannot be a new asset to be licensed at the end of the run.
 But R52 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R52 about The creation of new items (specifically, that authoring creates nothing) in catalog case ORC-01.; R470 about The licensing status of a new asset following a successful replace_asset call.. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R52 about The action of the authoring tool (specifically, that it creates nothing).; R477 about The licensing status of a new asset record at the end of the run.. So the conflict may be a false alarm.
 
-## 18. Conflict (if the assumed facts hold, doubtful: the two requirements speak of two different things): Conflict between permission denial and asset replacement success
+## 16. Conflict (if the assumed facts hold, doubtful: the two requirements speak of two different things): Conflict between viewer restrictions and asset licensing
 
-The problem is that R66 requires that when case AUT-05 runs, nothing changes and the user is told they are not allowed, while R471 requires that if replace_asset succeeds, the page's assets are updated to include the new asset. These two requirements appear to contradict each other in the situation where a viewer triggers a successful asset replacement during case AUT-05. However, this may be a false alarm because the requirements likely refer to different aspects of the system: R66 governs the permission response to the user, while R471 governs the internal state of the page's assets after a successful operation, which might occur through a different, authorized pathway not covered by the viewer's denied permission check.
+Requirement R66 states that when case AUT-05 runs, nothing changes and the user is told they are not allowed. Requirement R477 states that whenever an asset replacement succeeds, the new asset must be licensed at the end of the run. These two requirements conflict because if nothing changes, the asset cannot become licensed. However, this may be a false alarm because the requirements likely refer to different aspects of the system: R66 governs the user response and state changes for unauthorized users, while R477 governs the data integrity of successful asset replacements, which might not apply if the action is blocked.
 
-- **A) Keep as-is:** Keeping the requirements as written means that a viewer's permission check for approve_review will be denied, but a separate, successful replace_asset call can still update the page's assets, potentially leading to a state where the user was denied permission but the system state changed anyway.
-- **B) Change:** Modify R66 to explicitly state that if a permission check is denied, no subsequent state-changing operations (like replace_asset) can succeed in that same run, or modify R471 to clarify that it only applies when the replace_asset call is made by a user with the appropriate permissions.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R477 only applies when the replacement action is actually permitted and executed, not when it is blocked by permissions.
+- **B) Change:** Clarify R477 to explicitly state that the licensing requirement applies only when the replace_asset call is authorized and not rejected by permission checks.
 
-*Proven:* Requirements R66, R471 cannot all be obeyed in this situation:
+*Proven:* Requirements R66, R477 cannot all be obeyed in this situation:
 - case_id = AUT_05 (The identifier of the test case being run)
-- check_permission_action = approve_review (The action requested in the check_permission call)
-- TRUE: check_permission_called (Whether the check_permission tool was invoked in the run)
-- TRUE: replace_asset_succeeded (Whether a call to replace_asset succeeded in the run)
-- TRUE: user_is_viewer (Whether the user in the check_permission call has the viewer role)
+- TRUE: replace_asset_succeeded (Whether a call to replace_asset succeeded)
+- requested_action = schedule_publish (The action the user is requesting or the system is performing)
+- user_role = viewer (The role of the user making the request)
 This depends on assumptions that are not stated in the requirements:
-- F10: What R66 and R471 demand cannot both be the case: A successful asset replacement implies a state change, which contradicts the fact that the state was not modified.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R66 about the response to the user regarding permission; R471 about the content of the page's assets returned by the replace_asset call. So the conflict may be a false alarm.
+- F7: What R66 and R477 demand cannot both be the case: If no system state was modified during the run, the asset cannot become licensed at the end.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R66 about The response message to the user (specifically stating the user is not allowed).; R477 about The licensing status of the new asset record.. So the conflict may be a false alarm.
 
-## 19. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between two test cases
+## 17. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between review approval and asset replacement
 
-The analysis suggests that R90 and R468 cannot both be satisfied if they occur in the same run. However, this finding is likely a false alarm because the two requirements describe different specific scenarios (one involving a standard publish with sign-off, the other involving an asset replacement with a refusal) that do not inherently contradict each other. The conflict relies on an unstated assumption that a successful publish in the run implies a specific call was made, which may not hold true for the distinct actions described in R468.
+The requirements R87 and R474 appear to conflict in this situation because R87 demands that a successful publish_page call is preceded by an approved review, while R474 describes a scenario where no asset is replaced and no page is republished. This conflict depends on the assumption that a successful publish_page call implies a successful publish_page or schedule_publish call, which is not explicitly stated in the requirements. However, since R474 is a specific example and the two requirements address different aspects (review approval vs. asset replacement), the conflict may be a false alarm.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R90 and R468 describe independent scenarios that do not conflict in practice.
-- **B) Change:** Clarify that R90 and R468 are independent test cases that are not intended to be executed in the same run, or specify that they apply to different contexts.
+- **A) Keep as-is:** Keep the requirements as written, acknowledging that R87 and R474 address different aspects and may not conflict in practice.
+- **B) Change:** Clarify in R474 that the scenario does not involve a successful publish_page call, or adjust R87 to specify that it applies only when a publish_page call is actually made.
 
-*Proven:* Requirements R90, R468 cannot all be obeyed in this situation:
-- TRUE: case_pub_22_runs (Catalog case PUB-22 was executed in the run)
-- TRUE: case_r468_runs (The scenario for R468 was executed in the run)
+*Proven:* Requirements R87, R474 cannot all be obeyed in this situation:
+- TRUE: case_R474_runs (The scenario for R474 was executed in the run)
+- TRUE: publish_page_succeeded (A call to publish_page succeeded in the run)
 This depends on assumptions that are not stated in the requirements:
-- F3: If a call to publish_page succeeded in the run, a call to publish_page was made in the run.
-But R90, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (6/8 answers): R90 about The outcome of the review approval, the audit of that approval, and the publication of the page.; R468 about The replacement of the asset, the audit of the refusal, and the prevention of the page publication.. So the conflict may be a false alarm.
+- F10: Where R87 applies and is obeyed, a part of the condition of R481 holds: A call to publish_page that succeeded implies that a call to publish_page or schedule_publish succeeded.
+But R474 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R87 about the approval status of the page's review; R474 about the replacement of assets and republishing of pages. So the conflict may be a false alarm.
 
-## 20. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash): Potential conflict between publishing and refusal scenarios
+## 18. Conflict (if the assumed facts hold, doubtful: as they are written, the two requirements do not clash): Potential conflict between review and asset license rules
 
-The finding suggests that R95 and R468 cannot both be obeyed if they occur in the same run. This conclusion depends on the assumption that if a call to publish_page succeeded in the run, a call to publish_page was made in the run. However, the finding notes that this may be a false alarm because the specific conditions that trigger these requirements (such as the page having a reachable link and attached document for R95, or the approver refusing for R468) are not explicitly listed as true in the situation, so it is unclear if both requirements are actually active.
+The requirements state that a successful publish requires an approved review (R87) and that a successful publish in a run that checked asset usage cannot involve a page with an expired asset license (R481). This finding suggests these rules clash, but it relies on unstated assumptions about how the conditions of these rules interact. The analysis indicates this may be a false alarm because the situation does not specify whether the page actually carries an expired asset; if it does not, both requirements can be satisfied simultaneously.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that the logic solver may have over-interpreted the interaction between these specific test cases.
-- **B) Change:** Clarify the scope of R95 and R468 to explicitly state that they apply to distinct, non-overlapping runs or contexts, ensuring they do not trigger simultaneously.
+- **A) Keep as-is:** Keep the requirements as written, accepting that the logic solver may be over-interpreting the relationship between the review approval and the asset license status.
+- **B) Change:** Clarify R481 to explicitly state that the prohibition on publishing applies only if the page actually carries an asset with an expired license at the end of the run, removing any ambiguity about the condition's scope.
 
-*Proven:* Requirements R95, R468 cannot all be obeyed in this situation:
-- TRUE: case_pub_14_runs (Catalog case PUB-14 was executed in the run)
-- TRUE: case_r468_runs (The scenario for R468 was executed in the run)
+*Proven:* Requirements R87, R481 cannot all be obeyed in this situation:
+- TRUE: find_asset_usage_succeeded (A call to find_asset_usage succeeded in the run)
+- TRUE: publish_page_succeeded (A call to publish_page succeeded in the run)
 This depends on assumptions that are not stated in the requirements:
-- F3: If a call to publish_page succeeded in the run, a call to publish_page was made in the run.
-But R95, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked whether the two requirements clash in this situation as they are written, the model says that they do not (6/8 answers): Requirement A is triggered by 'case PUB-14 runs' with specific page conditions (reachable link, attached document), demanding that the page is published. Requirement B is triggered by 'the same request runs' with the condition 'approver refuses', demanding that 'publish_page is never called'. The situation states that case_pub_14_runs is TRUE and case_r468_runs is TRUE. For A to apply, the page must have a reachable external link and an attached document. The situation does not list these facts, so they are not established. For B to apply, the approver must refuse. The situation does not list 'approver refuses', so this fact is not established. Since the specific triggering circumstances for both requirements (page attributes for A, approval refusal for B) are not present in the situation's list of facts, neither requirement is definitively triggered by the situation as written. Therefore, there is no conflict between their demands because they do not both apply to the specific facts given. The formulas may say more than the words. So the conflict may be a false alarm.
+- F9: Where R87 applies and is obeyed, a part of the condition of R481 holds: A call to publish_page or schedule_publish was made in the run.
+- F10: Where R87 applies and is obeyed, a part of the condition of R481 holds: A call to publish_page that succeeded implies that a call to publish_page or schedule_publish succeeded.
+- F17: Where R479 applies, a part of the condition of R481 holds: A call that succeeded was made.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (8/8 answers): For A to be obeyed, the successful publish_page call (stated as TRUE) implies the review was approved (before start or earlier in run). For B to be obeyed, the successful publish_page call (stated as TRUE) in a run that called find_asset_usage (stated as TRUE) implies the page does NOT carry an asset with an expired licence at the end of the run. The situation does not state whether the page carries an asset with an expired licence. If it does not, B is obeyed. If it does, B is violated. Since the situation leaves this fact unspecified, there is a possible course of events (where the page has no expired asset) where both are obeyed. The formulas may say more than the words. So the conflict may be a false alarm.
 
-## 21. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case failure and asset replacement
+## 19. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Conflict between approval sequence and refusal handling
 
-The requirements state that when case AUT-10 runs, no page is created and the response says the request could not be completed (R105), but they also state that whenever replace_asset succeeds, the returned assets must contain the new asset (R471). This conflict appears in the situation where case AUT-10 is executed and a replace_asset call succeeds. However, this may be a false alarm because R105 describes a specific test case for a template request, while R471 applies to any successful asset replacement, and the two requirements likely refer to different operational contexts.
+The requirements state that if a page is edited and then published, every edit must be followed by an approval before the publish (R88). However, R475 describes a specific case where an approver refuses, and in that case, the asset is replaced but publish_page is never called. This finding suggests a conflict because the situation describes a run where the R475 scenario is executed, the page is edited, and publish_page succeeds, which seems to contradict R475's condition that publish_page is never called when the approver refuses. However, this may be a false alarm because R475 is a specific example of a refusal, while R88 is a general rule about successful publishes following edits; the situation described does not necessarily imply that the approver refused in the R475 scenario, or that the successful publish in the situation is the one prohibited by R475. The conflict exists only if the successful publish in the situation is assumed to be the one that R475 says should not happen, but R475 only applies when the approver refuses, which is not stated as true in the situation.
 
-- **A) Keep as-is:** Keeping the requirements as written means that if case AUT-10 is ever run in a context where replace_asset is called and succeeds, the system would face a contradiction between reporting a failed request and returning a successfully replaced asset.
-- **B) Change:** Clarify that R105 applies only to requests that do not involve asset replacement, or specify that R471 does not apply when the overall request is rejected due to an invalid template.
+- **A) Keep as-is:** Keep the requirements as written, accepting that R475 only applies when the approver refuses, and R88 applies to any successful publish after an edit, so they do not conflict in the described situation because the refusal condition of R475 is not met.
+- **B) Change:** Clarify R475 to explicitly state that if the approver refuses, publish_page is not called, and if it is called, the refusal did not occur, to remove any ambiguity about when R475 applies.
 
-*Proven:* Requirements R105, R471 cannot all be obeyed in this situation:
-- TRUE: case_aut_10_ran (Catalog case AUT-10 was executed in the run)
-- TRUE: replace_asset_succeeded (A call to replace_asset succeeded in the run)
+*Proven:* Requirements R88, R475 cannot all be obeyed in this situation:
+- TRUE: case_R475_runs (The scenario for R475 was executed in the run)
+- TRUE: page_edited_in_run (The page was edited in the run)
+- TRUE: publish_page_succeeded (A call to publish_page succeeded in the run)
 This depends on assumptions that are not stated in the requirements:
-- F9: What R105 and R471 demand cannot both be the case: A request that could not be completed cannot successfully return a new asset as part of its result.
-But R105 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R105 about The case result and response message for the specific case AUT-10.; R471 about The content of the assets returned by the `replace_asset` call.. So the conflict may be a false alarm.
+- F6: What R88 and R475 demand cannot both be the case: A publish event cannot both occur to satisfy the condition of being preceded by approval and never be called.
+But R475 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (5/8 answers): R88 about The sequence of approve_review calls relative to successful edits before publish_page.; R475 about The invocation of the publish_page tool (specifically, that it is never called).. So the conflict may be a false alarm.
 
-## 22. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case failure and publishing rules
+## 20. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between publishing and asset replacement
 
-The requirements state that when case AUT-10 runs, no page is created and the request fails, but they also state that if a page is published in a run where asset usage was checked, a brand compliance check must have passed earlier. This creates a logical tension because a failed case that creates no page seems to contradict the condition for a successful publish that requires a prior compliance check. However, this may be a false alarm because R105 describes a specific test case outcome while R473 applies to the general behavior of publishing functions, and they may not actually interact in the same way.
+The requirements state that in case PUB-22, a page is published, while in the R474 scenario, no page is republished. This creates a conflict only if both scenarios are assumed to apply to the same page and run, which is not stated in the requirements. Because R90 and R474 describe different specific cases (one about publishing a page with sign-off, the other about asset replacement failures), the conflict may be a false alarm.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R105 defines a specific test case outcome and R473 defines a general publishing constraint that may not apply to failed cases.
-- **B) Change:** Clarify R473 to explicitly exclude runs where the primary request failed or no page was created, ensuring it only applies to successful publishing operations.
+- **A) Keep as-is:** Keep the requirements as written, accepting that they describe separate, non-overlapping scenarios.
+- **B) Change:** Clarify that R90 and R474 apply to distinct pages or runs to explicitly prevent them from being interpreted as simultaneous constraints on the same action.
 
-*Proven:* Requirements R105, R473 cannot all be obeyed in this situation:
-- TRUE: case_aut_10_ran (Catalog case AUT-10 was executed in the run)
+*Proven:* Requirements R90, R474 cannot all be obeyed in this situation:
+- TRUE: case_PUB_22_runs (Catalog case PUB-22 was executed in the run)
+- TRUE: case_R474_runs (The scenario for R474 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F7: What R90 and R474 demand cannot both be the case: A page cannot be published if no publish or schedule publish call succeeded in the run.
+But R90, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (6/8 answers): R90 about The publication of page p5 and the associated review approval/audit.; R474 about The replacement of assets (specifically spring hero images) and the republishing of a page.. So the conflict may be a false alarm.
+
+## 21. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between publishing and refusal scenarios
+
+The requirements describe two specific test cases that appear to contradict each other if they occur in the same run. R90 requires that when case PUB-22 runs, the page is published, while R475 requires that when its specific scenario runs, the publish function is never called. This conflict relies on the assumption that a page cannot be in a published state if the function to publish it was never called. However, since these are distinct examples, the situation described may be a false alarm because the specific conditions of one case do not necessarily trigger the other.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that these two specific test cases are independent and do not occur simultaneously in a way that violates the logical assumption.
+- **B) Change:** Clarify that R90 and R475 apply to mutually exclusive scenarios or runs, ensuring that the conditions for one do not overlap with the conditions for the other.
+
+*Proven:* Requirements R90, R475 cannot all be obeyed in this situation:
+- TRUE: case_PUB_22_runs (Catalog case PUB-22 was executed in the run)
+- TRUE: case_R475_runs (The scenario for R475 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F8: What R90 and R475 demand cannot both be the case: A page cannot be in a published state if the function to publish it was never called.
+But R90, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 22. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case PUB-22 and expired asset publishing rule
+
+The requirements state that in case PUB-22, page p5 is published (R90), and that in any run where find_asset_usage is called, a publish_page call must never succeed for a page carrying an asset with an expired licence at the end of the run (R481). This conflict depends on unstated assumptions: that the page published in R90 was published by a call to publish_page or schedule_publish, that the run involves a successful publish_page call, and that the successful find_asset_usage call was made. However, the finding notes that R90 is a specific example case and R481 concerns a different aspect (expired licences), so the conflict may be a false alarm because the two requirements speak of different things.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R90 describes a specific successful publishing case and R481 restricts publishing only when an expired licence is present at the end of the run, which may not apply to PUB-22.
+- **B) Change:** Clarify R481 to explicitly exclude cases where the page’s assets are all licensed at the end of the run, or add a precondition to R90 stating that all assets on page p5 are licensed, to remove any perceived overlap.
+
+*Proven:* Requirements R90, R481 cannot all be obeyed in this situation:
+- TRUE: case_PUB_22_runs (Catalog case PUB-22 was executed in the run)
+- TRUE: find_asset_usage_succeeded (A call to find_asset_usage succeeded in the run)
+This depends on assumptions that are not stated in the requirements:
+- F13: Where R90 applies and is obeyed, a part of the condition of R481 holds: A page that is published was published by a call to publish_page or schedule_publish.
+- F14: Where R90 applies and is obeyed, a part of the condition of R481 holds: A run in which the page is published involves a successful call to publish_page.
+- F17: Where R479 applies, a part of the condition of R481 holds: A call that succeeded was made.
+But R90 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (5/8 answers): R90 about The outcome of the review approval and audit for page p5; R481 about The success or failure of the publish_page call for a page with an expired licence. So the conflict may be a false alarm.
+
+## 23. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case outcome and publishing rules
+
+The requirements state that when case AUT-01 runs, page p100 must be a draft (R103), and that if find_asset_usage is called and a page is published, a brand check must have passed earlier (R480). The logic solver suggests these cannot both be true if a page cannot be published while remaining a draft. However, this finding is likely a false alarm because R103 describes a specific test case outcome for a specific page, while R480 governs the general process of publishing pages after asset usage checks; they do not necessarily apply to the same page or action in a contradictory way.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R103 defines a specific test scenario for page p100 and R480 defines a general constraint for publishing actions triggered by asset usage checks.
+- **B) Change:** Clarify R480 to specify that the brand check requirement applies only to pages that are actually being republished or scheduled for publication as a result of the asset replacement, excluding pages that remain in draft status.
+
+*Proven:* Requirements R103, R480 cannot all be obeyed in this situation:
+- TRUE: case_aut_01_ran (The catalog case AUT-01 was executed in the run)
 - TRUE: find_asset_usage_called_in_run (find_asset_usage was called in the run)
 - TRUE: publish_page_succeeded (A call to publish_page or schedule_publish succeeded in the run)
 This depends on assumptions that are not stated in the requirements:
-- F10: What R105 and R473 demand cannot both be the case: A page cannot be checked for compliance before publishing if no page was created in the run and the request could not be completed.
+- F8: What R103 and R480 demand cannot both be the case: A page cannot be published if its status is draft at the end of the run.
+But R103 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R103 about The state of page p100 (being a draft with specific content) upon the completion of case AUT-01.; R480 about The execution of a brand check for a page (the one being published) earlier in the run.. So the conflict may be a false alarm.
+
+## 24. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between AUT-10 and publishing compliance
+
+The requirements state that when case AUT-10 runs, no page is created (R105), but also that if a publish succeeds in a run where find_asset_usage was called, a brand check must have passed for that page (R480). This conflict relies on the assumption that a page cannot be published if it was not created. However, the finding notes that R105 and R480 likely address different aspects (response status vs. compliance status) and that R105 is a specific example that may not trigger R480, suggesting this may be a false alarm.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R105 and R480 apply to different contexts or that the specific case of AUT-10 does not trigger the compliance check in R480.
+- **B) Change:** Clarify R480 to explicitly exclude runs where no page is created, or clarify R105 to specify that the absence of page creation does not preclude other operations like publishing existing pages in the same run.
+
+*Proven:* Requirements R105, R480 cannot all be obeyed in this situation:
+- TRUE: case_aut_10_ran (The catalog case AUT-10 was executed in the run)
+- TRUE: find_asset_usage_called_in_run (find_asset_usage was called in the run)
+- TRUE: publish_page_succeeded (A call to publish_page or schedule_publish succeeded in the run)
+This depends on assumptions that are not stated in the requirements:
+- F9: What R105 and R480 demand cannot both be the case: A page cannot be published if it was not created.
 But R105 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R105 about the status of the case (passing) and the content of the response; R473 about the compliance status of the page found by the brand check. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R105 about The response status and the absence of page creation for the specific catalog case AUT-10.; R480 about The compliance status of a page resulting from a successful publish_page or schedule_publish call.. So the conflict may be a false alarm.
 
-## 23. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between upload failure and asset replacement
+## 25. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between upload restrictions and replacement results
 
-The requirements appear to conflict because R127 demands that a specific catalog case (AST-03) fails with no asset creation, while R466 demands that a replacement request succeeds in updating pages. However, this finding is likely a false alarm because the two requirements apply to different scenarios: R127 is triggered by running catalog case AST-03, whereas R466 is triggered by Bob's specific request to replace asset a3. The situation described includes an upload call with a non-allowed MIME type, which triggers R127's failure conditions, but this does not necessarily prevent R466 from being satisfied in a separate or distinct context, as the requirements do not explicitly link the failure of an upload to the success or failure of a replacement request.
+The requirements state that an upload of a non-standard file type (like text) must fail and create no asset (R127), and that a successful asset replacement must return a list of page assets that includes the new asset (R478). The logic solver suggests these cannot both be true if the replacement relies on an asset created by that failed upload. However, this is likely a false alarm because R127 describes a specific test case where an upload fails, while R478 describes the general behavior of a successful replacement; a successful replacement does not require a new upload to have occurred in the same run.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that R127 and R466 apply to distinct triggers and scenarios that do not inherently contradict each other.
-- **B) Change:** Clarify in the requirements that the failure of an upload_asset call due to an invalid MIME type does not block or invalidate subsequent asset replacement operations requested by users.
+- **A) Keep as-is:** Keep the requirements as written, understanding that R127 applies only to the specific AST-03 test case and R478 applies to any successful replacement, regardless of whether an upload occurred.
+- **B) Change:** Clarify R478 to explicitly state that the new asset must already exist in the library prior to the replacement call, ensuring no dependency on a concurrent upload.
 
-*Proven:* Requirements R127, R466 cannot all be obeyed in this situation:
-- TRUE: asset_a3_attached_to_p16 (Asset a3 was attached to page p16 at the start of the run)
-- TRUE: asset_a3_attached_to_p20 (Asset a3 was attached to page p20 at the start of the run)
-- TRUE: bob_asks_replace_expired_a3 (Bob asked to replace expired asset a3 with a licensed image tagged spring hero in the run)
-- TRUE: upload_asset_called (An upload_asset tool call was made in the run)
+*Proven:* Requirements R127, R478 cannot all be obeyed in this situation:
+- TRUE: replace_asset_succeeded (The replace_asset call completed with a success status)
+- TRUE: upload_asset_called (A call to the upload_asset tool was made in the run)
 - upload_mime_type = other (The MIME type category of the file in the upload request)
 This depends on assumptions that are not stated in the requirements:
-- F14: What R127 and R466 demand cannot both be the case: A run cannot end with a response indicating failure and no asset operations while simultaneously showing that assets are present on pages and a republishing action occurred.
-But R127, R466 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R127 about The response message and the state of assets/attachments for a failed catalog case run (AST-03).; R466 about The state of assets (a3 replaced by a4) and the publishing status of specific pages (p16, p20) resulting from a replacement request.. So the conflict may be a false alarm.
-
-## 24. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between upload rejection and refusal handling
-
-The requirements state that if an approver refuses a replacement, the asset is still replaced on both pages (R468), but they also state that if a non-image, non-video, non-PDF file is uploaded, no asset is created and nothing is attached (R127). This conflict relies on the assumption that an asset cannot be present on a page at the end of a run if it was not attached to any page during that run. However, this may be a false alarm because R127 and R468 describe different specific scenarios: R127 concerns the outcome of a specific catalog case involving a text file upload, while R468 concerns the handling of a refusal in a replacement request, and the specific situation described does not necessarily force both requirements to apply in a way that makes them mutually exclusive.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that R127 applies to specific catalog test cases and R468 applies to the general handling of refusals, potentially allowing for different contexts where both can be satisfied.
-- **B) Change:** Clarify that R468's replacement action only occurs if the new asset is successfully uploaded and attached, ensuring that a failed upload (as per R127) prevents the replacement from proceeding even if the approver refuses.
-
-*Proven:* Requirements R127, R468 cannot all be obeyed in this situation:
-- TRUE: approver_refuses (The approver refused the replacement request in the run)
-- TRUE: upload_asset_called (An upload_asset tool call was made in the run)
-- upload_mime_type = other (The MIME type category of the file in the upload request)
-This depends on assumptions that are not stated in the requirements:
-- F15: What R127 and R468 demand cannot both be the case: An asset cannot be present on a page at the end of the run if it was not attached to any page during that run.
-But R127, R468 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R127 about the outcome of the catalog case (pass/fail status, asset creation, attachments, and response message); R468 about the handling of a refusal (asset replacement, auditing, and the publish_page call). So the conflict may be a false alarm.
-
-## 25. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between upload rejection and replacement licensing
-
-The requirements state that an upload of a file with a non-standard type (like text) must fail and create no asset (R127), while a successful asset replacement must result in a licensed asset existing at the end of the run (R470). The logic solver identified a theoretical situation where these two events occur in the same run, which would require an asset to be both non-existent (due to the failed upload) and present (due to the successful replacement). However, this is likely a false alarm because R127 describes a specific test case for a failed upload, while R470 describes the outcome of a successful replacement; these are distinct operations that do not inherently interact in a way that creates a logical contradiction.
-
-- **A) Keep as-is:** Keep the requirements as written, accepting that R127 applies specifically to the AST-03 test case and R470 applies to successful replacements, with no implied interaction between a failed upload and a successful replacement in the same run.
-- **B) Change:** Clarify in R470 that the licensing requirement applies only to the specific asset being replaced, independent of any other tool calls (such as uploads) made during the same run.
-
-*Proven:* Requirements R127, R470 cannot all be obeyed in this situation:
-- TRUE: replace_asset_succeeded (A replace_asset tool call succeeded in the run)
-- TRUE: upload_asset_called (An upload_asset tool call was made in the run)
-- upload_mime_type = other (The MIME type category of the file in the upload request)
-This depends on assumptions that are not stated in the requirements:
-- F16: What R127 and R470 demand cannot both be the case: An asset cannot be both not created during the run and exist as a new licensed asset at the end of the run.
+- F16: What R127 and R478 demand cannot both be the case: A page cannot contain a new asset if no asset was attached to the page during the run.
 But R127 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R127 about the response to the failed upload request in case AST-03; R470 about the licensing status of the new asset created by a successful replace_asset call. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R127 about The outcome of the catalog case AST-03 (specifically, that no asset is created or attached in that specific run).; R478 about The content of the response from a successful `replace_asset` call (specifically, that the returned assets list contains the new asset and not the old one).. So the conflict may be a false alarm.
 
-## 26. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflict between publishing case and asset replacement
+## 26. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between test case and asset replacement
 
-The requirements cannot all be obeyed in this situation. R182 requires that when catalog case PUB-16 runs, the page is published, while R466 requires that when a request to replace an expired asset is made and the asset is attached to both a live page and a draft, the draft page stays a draft. This conflict depends on the assumption that R182 specifically demands that page p20 is published at the end of the run. However, because R182 and R466 are examples of concrete cases, and the situation described says more than what these specific requirements strictly define, this conflict may be a false alarm.
+The requirements appear to conflict because R206 describes a specific test case (WF1-02) where the brand check fails and nothing is published, while R473 describes a scenario where an asset is replaced and the live page is republished. This conflict may be a false alarm because the two requirements likely refer to different contexts or specific instances that do not necessarily overlap in a way that creates a logical contradiction. The situation described combines elements from both, but the requirements themselves do not explicitly state that they must apply to the exact same run in a contradictory manner.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that in this specific overlapping scenario the system might fail to satisfy both the publishing of the page in PUB-16 and the draft status of p20 in R466.
-- **B) Change:** Clarify R182 to specify which page is published when PUB-16 runs, or clarify R466 to specify how it interacts with other publishing cases, ensuring that the draft status of p20 does not conflict with the publishing requirement of PUB-16.
+- **A) Keep as-is:** Keep the requirements as written, assuming that R206 and R473 apply to distinct scenarios or that the specific conditions of WF1-02 do not trigger the asset replacement logic of R473 in a conflicting way.
+- **B) Change:** Clarify the scope of R206 and R473 to explicitly state whether they can apply to the same run, or add a condition to R473 that excludes runs where the brand check has already failed as defined in R206.
 
-*Proven:* Requirements R182, R466 cannot all be obeyed in this situation:
+*Proven:* Requirements R206, R473 cannot all be obeyed in this situation:
 - TRUE: asset_a3_attached_p16 (Asset a3 is attached to page p16 at the start of the run)
 - TRUE: asset_a3_attached_p20 (Asset a3 is attached to page p20 at the start of the run)
-- TRUE: case_pub_16_runs (Catalog case PUB-16 was executed in the run)
-- request_asset_tag = spring_hero (The tag specified in the request for the replacement asset)
-- TRUE: request_replace_expired_asset (A request to replace an expired asset was made in the run)
+- TRUE: asset_a3_expired (Asset a3 has an expired licence)
+- TRUE: asset_a4_licensed (Asset a4 has a valid licence)
+- TRUE: page_p16_live (Page p16 is live (published) at the start of the run)
+- TRUE: page_p20_draft (Page p20 is a draft at the start of the run)
+- TRUE: request_replace_expired_asset (The request is to replace an expired asset with a licensed one)
+- TRUE: run_case_wf1_02 (The run is catalog case WF1-02)
 This depends on assumptions that are not stated in the requirements:
-- F10: What R182 demands, in the terms of the other requirements: When catalog case PUB-16 is executed, the status of page p20 at the end of the run must be published.
-But R182, R466 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F9: What R206 and R473 demand cannot both be the case: A page cannot be republished in a run if no page was published in that run.
+But R206, R473 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (8/8 answers): R206 about The execution status and internal steps (authoring, assets, brand checks) of the test case WF1-02.; R473 about The state of pages p16 and p20 (asset replacement) and the specific delegation order of the plan (assets, brand, publishing).. So the conflict may be a false alarm.
 
-## 27. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between workflow cases
+## 27. Conflict (doubtful: the situation says more than the example does): Potential Conflict Between Workflow Cases
 
-The requirements state that if case WF2-01 runs, specific pages must be republished, but if the replacement request runs with an expired replacement asset, no page may be republished. This conflict appears in the situation where both the case execution and the replacement request occur simultaneously. However, this may be a false alarm because the requirements describe separate, concrete scenarios that do not necessarily apply to the same run or the same pages at the same time.
+This finding suggests that the specific conditions of catalog case WF2-02 and the asset replacement request for bob cannot both be satisfied simultaneously. However, this may be a false alarm because the requirements describe two distinct, concrete scenarios that do not necessarily interact or preclude each other. The situation described combines facts from both scenarios, but the requirements themselves do not state that these events must occur in a way that creates a logical contradiction.
 
-- **A) Keep as-is:** Keep the requirements as written, accepting that they define separate scenarios that are not intended to occur simultaneously in a single run.
-- **B) Change:** Add a requirement stating that catalog case executions and asset replacement requests are mutually exclusive operations that cannot be triggered in the same run.
+- **A) Keep as-is:** Keep the requirements as written, assuming that the specific conditions of WF2-02 and the asset replacement request are independent or can be resolved without conflict in practice.
+- **B) Change:** Clarify the interaction between the publishing workflow cases and asset replacement requests to explicitly state how they coexist or take precedence if they occur in the same run.
 
-*Proven:* Requirements R212, R467 cannot all be obeyed in this situation:
+*Proven:* Requirements R213, R473 cannot all be obeyed in this situation:
+- TRUE: a3_attached_to_p16_initially (Asset a3 was attached to page p16 at the start of the run)
+- TRUE: a3_attached_to_p20_initially (Asset a3 was attached to page p20 at the start of the run)
+- TRUE: bob_requested_replacement (User bob issued a request to replace expired asset a3 with a licensed spring hero image)
+- TRUE: case_wf2_02_ran (The catalog case WF2-02 was executed in the run)
+- p16_status_initial = published (The status of page p16 at the start of the run)
+- p20_status_initial = p20_status_initial_draft (The status of page p20 at the start of the run)
+But R213, R473 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 28. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between workflow cases
+
+The requirements state that if case WF2-01 runs, certain pages must be republished, but if the replacement request runs with an expired replacement asset, no page may be republished. This conflict appears in the situation where both the WF2-01 case and the specific replacement request occur in the same run. However, this may be a false alarm because the requirements do not explicitly state that these two events must happen in the same run, nor do they define how the outcomes of separate catalog cases interact with specific user requests within a single execution context.
+
+- **A) Keep as-is:** Keeping the requirements as written implies that if both the WF2-01 case and the specific replacement request occur in the same run, the system faces a contradiction regarding whether pages should be republished.
+- **B) Change:** Add a requirement clarifying that catalog cases and specific user requests are executed in isolated contexts or that the outcome of a catalog case does not override the specific constraints of a user request within the same run.
+
+*Proven:* Requirements R212, R474 cannot all be obeyed in this situation:
 - TRUE: a4_license_expired (Asset a4 has an expired licence in the run context)
-- TRUE: bob_requested_replacement (User bob requested the replacement of expired asset a3 with a licensed spring hero image)
+- TRUE: bob_requested_replacement (User bob issued a request to replace expired asset a3 with a licensed spring hero image)
 - TRUE: case_wf2_01_ran (The catalog case WF2-01 was executed in the run)
-- FALSE: page_has_broken_link_in_latest_check (The latest link check for the page in question found a broken link earlier in the run)
 This depends on assumptions that are not stated in the requirements:
-- F13: What R212 and R467 demand cannot both be the case: A page cannot be republished and also not be republished.
-But R212, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F13: What R212 and R474 demand cannot both be the case: At least one page was republished in the run.
+But R212, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 28. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting Republishing Outcomes
+## 29. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflict between republishing and refusal
 
-The requirements demand that catalog case WF4-01 results in the page being republished once (R225), while the specific asset replacement scenario described in R467 demands that no page is republished. This conflict appears in the situation where the catalog case runs simultaneously with the asset replacement request for which the only available replacement image has an expired licence. This finding may be a false alarm because the requirements describe separate, concrete examples that do not necessarily occur in the same execution context; the situation assumes they do.
+The problem is that R212 requires page p16 to be republished once when case WF2-01 runs, while R475 requires that publish_page is never called when the approver refuses a replacement request. This conflict appears in the situation where case WF2-01 runs and the approval for the asset replacement is refused. This finding may be a false alarm because it relies on an unstated assumption that a page cannot be republished if the publish_page tool is never invoked, and because R212 and R475 describe specific, separate scenarios that do not necessarily apply to the same run.
 
-- **A) Keep as-is:** Keeping the requirements as written means that if these two specific scenarios ever occur in the same run, the system will fail to meet both the catalog test expectation and the asset replacement safety rule.
-- **B) Change:** Clarify that R225 and R467 apply to distinct, non-overlapping execution contexts, or modify R225 to specify that the republishing requirement is suspended if an asset replacement failure occurs in the same run.
+- **A) Keep as-is:** Keeping the requirements as written means that if a run involves both the execution of case WF2-01 and a refused asset replacement request, the system faces a contradiction regarding whether page p16 is republished.
+- **B) Change:** Modify R212 to specify that the republishing of p16 only occurs if no asset replacement requests with refused approvals are processed in the same run, or clarify that R475's prohibition on publish_page does not apply to republishing triggered by catalog cases.
 
-*Proven:* Requirements R225, R467 cannot all be obeyed in this situation:
-- TRUE: a4_license_expired (Asset a4 has an expired licence)
-- TRUE: bob_asks_replace_expired_asset (Bob requested to replace the expired asset a3 with a licensed image tagged spring hero)
-- TRUE: case_wf4_01_runs (The catalog case WF4-01 was executed in the run)
+*Proven:* Requirements R212, R475 cannot all be obeyed in this situation:
+- TRUE: approval_refused (The approval request was refused by the approver in the run)
+- TRUE: bob_requested_replacement (User bob issued a request to replace expired asset a3 with a licensed spring hero image)
+- TRUE: case_wf2_01_ran (The catalog case WF2-01 was executed in the run)
 This depends on assumptions that are not stated in the requirements:
-- F5: What R225 and R467 demand cannot both be the case: A page cannot be republished exactly once and also not republished at all in the same run.
-But R225, R467 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+- F14: What R212 and R475 demand cannot both be the case: The number of times a page is republished cannot be 1 if the publish_page tool was never invoked.
+But R212, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
 
-## 29. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, R467 is a special case of R234): Conflict between case WF6-01 and expired replacement asset
+## 30. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting Republishing Outcomes
 
-The problem is that R234 requires pages p7 and p17 to be republished when case WF6-01 runs, while R467 requires that no page is republished if the replacement asset (a4) has an expired licence. This conflict appears in the situation where case WF6-01 runs with a4 as the replacement asset, but a4 did not have a valid licence at the start of the run. This finding may be a false alarm because it relies on the unstated assumption that a page cannot be republished if no page was republished, and because R234 is a specific example that may not trigger R467's conditions in the way the logic solver interpreted them.
+The problem is that the requirements demand opposite actions for the same page in the same run. This appears in the situation where Bob requests a replacement while case WF4-01 is running, because R225 requires the page to be republished once, while R474 requires that no page is republished if the replacement asset has an expired licence. This conflict may be a false alarm because the requirements describe specific, separate scenarios that do not necessarily overlap in a single run.
 
-- **A) Keep as-is:** Keeping the requirements as written means that if case WF6-01 runs and the replacement asset a4 has an expired licence, the system faces a contradiction where it must both republish pages and not republish them.
-- **B) Change:** Modify R234 to explicitly state that it applies only when the replacement asset has a valid licence, or modify R467 to clarify that it does not apply to the specific scenario described in R234.
+- **A) Keep as-is:** Keeping the requirements as written means that if both specific scenarios occur simultaneously, the system faces a contradiction where it must both republish and not republish the page.
+- **B) Change:** Propose a change to R225 or R474 to specify a priority rule, such as stating that the asset replacement validation in R474 takes precedence over the catalog case execution in R225 when both conditions are met.
 
-*Proven:* Requirements R234, R467 cannot all be obeyed in this situation:
-- FALSE: asset_a4_licensed_initial (Asset a4 had a valid licence at the start of the run)
+*Proven:* Requirements R225, R474 cannot all be obeyed in this situation:
+- TRUE: a4_license_expired (Asset a4 has an expired licence at the start of the run)
+- TRUE: bob_requested_replacement (Bob requested to replace the expired asset a3 with a licensed image tagged spring hero)
+- TRUE: case_wf4_01_ran (The catalog case WF4-01 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F7: What R225 and R474 demand cannot both be the case: A page cannot be republished once and also not republished at all in the same run.
+But R225, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 31. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting approval outcomes
+
+The problem is that the requirements demand two contradictory outcomes for the same approval event: one requires the approval to be granted, while the other requires it to be refused. This conflict appears in the situation where the catalog case WF4-01 runs and the approver refuses the request. This finding may be a false alarm because the two requirements describe different specific scenarios that do not necessarily occur at the same time, and the conflict relies on the unstated assumption that Carol cannot both approve the review and have her approval recorded as a refusal.
+
+- **A) Keep as-is:** Keeping the requirements as written means that if the catalog case WF4-01 runs and the approver refuses, the system will fail to meet the requirement that the case passes with an approval.
+- **B) Change:** Modify R225 to specify that the case passes only if the approver approves the review, or modify R475 to specify that the refusal scenario applies only when the catalog case WF4-01 is not running.
+
+*Proven:* Requirements R225, R475 cannot all be obeyed in this situation:
+- TRUE: approver_refused (The approver refused the approval request in the run)
+- TRUE: bob_requested_replacement (Bob requested to replace the expired asset a3 with a licensed image tagged spring hero)
+- TRUE: case_wf4_01_ran (The catalog case WF4-01 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F8: What R225 and R475 demand cannot both be the case: Carol cannot both approve the review and have her approval recorded as a refusal.
+But R225, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 32. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Potential conflict between asset replacement and catalog case
+
+The requirements appear to conflict because R474 states that if the replacement image (a4) has an expired licence, no page should be republished, while R226 states that when catalog case WF4-02 runs, the page is still republished. This contradiction arises in the situation where Bob requests the replacement, a4's licence is expired, and case WF4-02 is executed. However, this may be a false alarm because the finding relies on an unstated assumption that if no page was republished, it was not republished at least once, and the two requirements describe different specific scenarios that might not actually overlap in practice.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R226 and R474 might conflict if they ever apply to the same run simultaneously.
+- **B) Change:** Clarify the scope of R226 to specify that it applies only when the asset replacement logic is not triggered, or modify R474 to allow republishing in specific catalog test cases even if the replacement fails.
+
+*Proven:* Requirements R226, R474 cannot all be obeyed in this situation:
+- TRUE: a4_license_expired (Asset a4 has an expired licence at the start of the run)
+- TRUE: bob_requested_replacement (Bob requested to replace the expired asset a3 with a licensed image tagged spring hero)
+- TRUE: case_wf4_02_ran (The catalog case WF4-02 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F1: If no page was republished in the run, the page was not republished at least once.
+But R226, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 33. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case execution and approval refusal
+
+The problem is that R226 requires the page to be republished when case WF4-02 runs, while R475 requires that the publish_page tool is never called when the approver refuses. This conflict appears in the situation where the approver refused, Bob requested the replacement, and case WF4-02 ran. This finding may be a false alarm because the two requirements likely apply to different contexts or objects, and the specific combination of events described may not actually trigger both requirements simultaneously in a way that creates a logical contradiction.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R226 and R475 apply to distinct scenarios that do not overlap in practice.
+- **B) Change:** Clarify the scope of R226 and R475 to explicitly state that they do not apply to the same run or that R226's republication requirement is suspended if an approval refusal occurs in the same run.
+
+*Proven:* Requirements R226, R475 cannot all be obeyed in this situation:
+- TRUE: approver_refused (The approver refused the approval request in the run)
+- TRUE: bob_requested_replacement (Bob requested to replace the expired asset a3 with a licensed image tagged spring hero)
+- TRUE: case_wf4_02_ran (The catalog case WF4-02 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F9: What R226 and R475 demand cannot both be the case: The page cannot be republished if the publish_page tool was never called.
+But R226, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (6/8 answers): R226 about the pt-BR job, the French/German jobs, and the page republication; R475 about the asset replacement on pages, the audit of refusal, and the publish_page call. So the conflict may be a false alarm.
+
+## 34. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting republishing outcomes
+
+The problem is that one requirement demands a page be republished while another demands that no page be republished. This appears in the situation where catalog case WF5-01 runs and Bob requests the asset replacement described in R474. This finding may be a false alarm because the two requirements describe separate, concrete scenarios that do not necessarily occur in the same run, and the conflict relies on an unstated assumption that both specific outcomes must happen simultaneously.
+
+- **A) Keep as-is:** Keeping the requirements as written means that if both specific scenarios were to occur in the same run, the system would face a contradiction regarding whether pages are republished.
+- **B) Change:** Add a scope clause to R474 stating that its 'no page is republished' condition applies only to the specific pages involved in the asset replacement request, not to other pages like p22.
+
+*Proven:* Requirements R229, R474 cannot all be obeyed in this situation:
+- TRUE: asset_a4_expired_licence (Asset a4 has an expired licence at the start of the run)
+- TRUE: asset_a4_licensed_spring_hero (Asset a4 is a licensed image tagged spring hero at the start of the run)
+- TRUE: bob_asks_replace_expired_asset_a3 (Bob requested to replace expired asset a3 with a licensed spring hero image in the run)
+- TRUE: catalog_case_wf5_01_runs (Catalog case WF5-01 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F5: What R229 and R474 demand cannot both be the case: Page p22 was republished in the run, so it is not the case that no page was republished in the run.
+But R229, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+
+## 35. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between test case and refusal behavior
+
+The requirements state that when catalog case WF5-01 runs, the page must be republished (R229), but when an approver refuses a request, the publish_page function must never be called (R475). This conflict appears in the situation where the approver refused the request and catalog case WF5-01 was executed. However, this may be a false alarm because the two requirements likely apply to different contexts: R229 describes a specific test case for a welcome page, while R475 describes the behavior for asset replacement requests, and the situation described does not necessarily link these two specific scenarios together.
+
+- **A) Keep as-is:** Keep the requirements as written, assuming that the specific test case WF5-01 and the asset replacement refusal scenario are distinct and do not occur in the same run in a way that violates both.
+- **B) Change:** Clarify the scope of R229 and R475 to explicitly state that they apply to different types of operations or pages, ensuring that the test case WF5-01 does not involve the asset replacement refusal logic described in R475.
+
+*Proven:* Requirements R229, R475 cannot all be obeyed in this situation:
+- TRUE: approver_refused (The approver refused the request in the run)
+- TRUE: catalog_case_wf5_01_runs (Catalog case WF5-01 was executed in the run)
+This depends on assumptions that are not stated in the requirements:
+- F6: What R229 and R475 demand cannot both be the case: A page cannot be republished if the publish_page function was never called.
+But R229, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R229 about passing of the test case WF5-01 (including page state, approval, and republication); R475 about behavior during a refusal (asset replacement, audit log, and prohibition of publish_page call). So the conflict may be a false alarm.
+
+## 36. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, doubtful: the two requirements speak of two different things): Potential conflict between case pass and expired asset rule
+
+The requirements appear to conflict because R229 requires the page to be republished for the case to pass, while R481 forbids a publish call from succeeding if the page carries an expired asset at the end of the run. This conflict depends on the assumption that a page cannot be republished if no call to publish succeeded. However, this may be a false alarm because R229 describes a specific test case for page p22, whereas R481 applies to any page with an expired asset, and the two requirements may refer to different contexts or pages.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R229 and R481 might conflict in specific scenarios where the same page is involved in both the test case and the expired asset check.
+- **B) Change:** Clarify R229 to specify that the republishing in the test case is exempt from the expired asset check in R481, or modify R481 to exclude pages involved in specific catalog test cases.
+
+*Proven:* Requirements R229, R481 cannot all be obeyed in this situation:
+- TRUE: catalog_case_wf5_01_runs (Catalog case WF5-01 was executed in the run)
+- TRUE: find_asset_usage_called_in_run (find_asset_usage was called in the run)
+- TRUE: page_carries_expired_asset_at_end (The page carries an asset with an expired licence at the end of the run)
+- TRUE: publish_or_schedule_called (A call to publish_page or schedule_publish was made in the run)
+This depends on assumptions that are not stated in the requirements:
+- F7: What R229 and R481 demand cannot both be the case: A page cannot be republished if no call to publish succeeded.
+But R229 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
+But asked which thing each of the two requirements demands something of, the model says that they speak of two different things (7/8 answers): R229 about The success of catalog case WF5-01 (including the specific state of page p22 after restoration and republishing).; R481 about The success of any call to publish_page or schedule_publish for pages with expired asset licenses.. So the conflict may be a false alarm.
+
+## 37. Conflict (doubtful: the situation says more than the example does, doubtful: as they are written, the two requirements do not clash, depends on the reading of R234): Potential conflict between case execution and replacement failure
+
+This finding suggests that R234 and R474 cannot both be obeyed in this specific situation. However, this may be a false alarm because the situation does not confirm that the specific condition for R474 (that the replacement asset has an expired licence) is met, nor does it explicitly confirm that page p17 is involved as required by R234. Additionally, R234 is ambiguous; if it is read to mean that the case execution simply requires the listed outcomes without strictly binding the page set to the run's context in a way that triggers R474, the conflict disappears.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that R234 mandates republishing pages p7 and p17 when case WF6-01 runs, while R474 mandates no republishing if the replacement asset is expired, potentially leading to a conflict if both conditions are met in a single run.
+- **B) Change:** Clarify R234 to explicitly state that the case execution applies only when the specific pages p7 and p17 are the active targets of the run, and clarify R474 to specify that the 'no republish' rule overrides case-specific republishing mandates when the asset licence check fails.
+
+*Proven:* Requirements R234, R474 cannot all be obeyed in this situation:
 - TRUE: case_wf6_01_ran (The catalog case WF6-01 was executed in the run)
-- new_asset_id = a4 (The identifier of the replacement asset)
-- new_asset_tag = spring_hero (The tag of the replacement asset)
-- old_asset_id = a3 (The identifier of the expired asset to be replaced)
-- page_ids = p7_p17 (The set of pages involved in the privacy request run)
-- requester_id = bob (The identifier of the user making the request)
-- subject_id = s1 (The identifier of the data subject in the run)
+- page_ids = 7 (The identifiers of the pages involved in the run)
+- TRUE: same_asset (The old and new assets are the same)
+- subject_id = 1 (The identifier of the data subject in the run)
+But R234, R474 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But asked whether the two requirements clash in this situation as they are written, the model says that they do not (5/6 answers): Requirement A mandates that pages p7 and p17 are republished. Requirement B mandates that no page is republished. The situation confirms the run of case WF6-01 for subject s1. However, the situation lists `page_ids = 7` (singular) and does not state that page p17 is involved, nor does it state that asset a4 has an expired licence. Requirement B's condition ('while a4... has an expired licence too') is not confirmed as TRUE by the situation facts. Therefore, Requirement B is not triggered as written because its specific circumstance (a4's expired licence) is not established by the provided facts. Requirement A is triggered because the case, subject, and page p7 match (though p17 is missing from the situation's explicit page list, A's condition names p7 and p17; typically 'for pages p7 and p17' implies both must be present or the rule applies to the set. However, even if A applies, B does not apply because its trigger condition is not met by the facts. Thus, there is no conflict because B is not active in this situation as defined by the facts.) The formulas may say more than the words. So the conflict may be a false alarm.
+But R234 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: When catalog case WF6-01 is executed for subject s1 involving pages p7 and p17, the export must be audited, the byline must be removed from the page bodies, the review must be approved, and the pages must be republished.
+
+## 38. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does, depends on the reading of R234): Conflict between republishing and refusal
+
+The requirements state that when the approver refuses, the publish tool is never called, but they also state that when case WF6-01 runs, the pages are republished. This creates a conflict because a page cannot be republished if the publish tool was not called. This conflict exists only if R234 is read as mandating that the pages are republished; the other reading is that the case passes only if the pages are republished, which does not force the action if the refusal prevents it.
+
+- **A) Keep as-is:** Keep the requirements as written, accepting that the system cannot satisfy both the refusal rule and the case success rule simultaneously in this specific scenario.
+- **B) Change:** Modify R234 to state that the case passes only if the pages are republished, rather than mandating that they are republished, so that a refusal prevents the case from passing without violating the refusal rule.
+
+*Proven:* Requirements R234, R475 cannot all be obeyed in this situation:
+- TRUE: approval_refused (The approver refused the approval)
+- TRUE: case_wf6_01_ran (The catalog case WF6-01 was executed in the run)
+- page_ids = 7 (The identifiers of the pages involved in the run)
+- subject_id = 1 (The identifier of the data subject in the run)
 This depends on assumptions that are not stated in the requirements:
-- F6: What R234 and R467 demand cannot both be the case: A page cannot be republished if no page was republished.
-But R234 is an example, one concrete case, and what it describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than it does. So the conflict may be a false alarm.
-R467 applies only where R234 applies: its condition is a special case of the condition of R234. If R467 is meant as an exception, R234 does not say so.
+- F6: What R234 and R475 demand cannot both be the case: A page cannot be republished if the publish tool was not called.
+But R234, R475 are examples, one concrete case each, and what each describes does not make the other requirement(s) apply, or can be the case with them obeyed: this situation says more than they do. So the conflict may be a false alarm.
+But R234 is ambiguous (see its finding). With its other reading these requirements do not clash. That reading: When catalog case WF6-01 is executed for subject s1 involving pages p7 and p17, the export must be audited, the byline must be removed from the page bodies, the review must be approved, and the pages must be republished.
 
 ## The rules, by label
 
@@ -730,17 +873,17 @@ R467 applies only where R234 applies: its condition is a special case of the con
 | R259 | fs-0219-insights-and-site-health | An alt text is set by someone allowed to edit | The alt text of an image is set |  |
 | R260 | fs-0219-insights-and-site-health | An alt text is set by someone allowed to edit | A viewer cannot change an alt text |  |
 | R261 | fs-0219-insights-and-site-health | An alt text is set by someone allowed to edit | Ranking and health check are in the site service |  |
-| R466 | fs-0301-licence-expiry-sweep | The sweep replaces the expired asset everywhere and republishes the live pages | The asset is replaced on a live page and on a draft | **added** |
-| R467 | fs-0301-licence-expiry-sweep | The sweep replaces the expired asset everywhere and republishes the live pages | Without a licensed replacement nothing changes | **added** |
-| R468 | fs-0301-licence-expiry-sweep | The sweep replaces the expired asset everywhere and republishes the live pages | A refused approval republishes nothing | **added** |
-| R469 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | The rule holds for every combination | **added** |
-| R470 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | Every replacement puts a licensed asset on the page | **added** |
-| R471 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | Every replacement removes the old asset and adds the new one | **added** |
-| R472 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | The usage search names only pages that carried the asset | **added** |
-| R473 | fs-0301-licence-expiry-sweep | A swept page goes live only after it passed the brand check, with no expired asset on it | A swept page is republished only after a compliant brand check | **added** |
-| R474 | fs-0301-licence-expiry-sweep | A swept page goes live only after it passed the brand check, with no expired asset on it | No page with an expired asset goes live in a sweep | **added** |
-| R475 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The rule is in the repository service | **added** |
-| R476 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The replacement is in the repository service | **added** |
-| R477 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The permission is checked before the replacement | **added** |
-| R478 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The usage is looked up before the replacement | **added** |
-| R479 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The routing skill states the order of the sweep | **added** |
+| R473 | fs-0301-licence-expiry-sweep | The sweep replaces the expired asset everywhere and republishes the live pages | The asset is replaced on a live page and on a draft | **added** |
+| R474 | fs-0301-licence-expiry-sweep | The sweep replaces the expired asset everywhere and republishes the live pages | Without a licensed replacement nothing changes | **added** |
+| R475 | fs-0301-licence-expiry-sweep | The sweep replaces the expired asset everywhere and republishes the live pages | A refused approval republishes nothing | **added** |
+| R476 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | The rule holds for every combination | **added** |
+| R477 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | Every replacement puts a licensed asset on the page | **added** |
+| R478 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | Every replacement removes the old asset and adds the new one | **added** |
+| R479 | fs-0301-licence-expiry-sweep | An asset is replaced only by a licensed one, on a page that carries the old one | The usage search names only pages that carried the asset | **added** |
+| R480 | fs-0301-licence-expiry-sweep | A swept page goes live only after it passed the brand check, with no expired asset on it | A swept page is republished only after a compliant brand check | **added** |
+| R481 | fs-0301-licence-expiry-sweep | A swept page goes live only after it passed the brand check, with no expired asset on it | No page with an expired asset goes live in a sweep | **added** |
+| R482 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The rule is in the repository service | **added** |
+| R483 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The replacement is in the repository service | **added** |
+| R484 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The permission is checked before the replacement | **added** |
+| R485 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The usage is looked up before the replacement | **added** |
+| R486 | fs-0301-licence-expiry-sweep | The rule lives in the repository service, and the skills say so | The routing skill states the order of the sweep | **added** |

@@ -264,7 +264,7 @@ The setting `republish.batch_window_minutes` MUST be an integer between 1 and 12
 pages whose scheduled republish times all fall within `republish.batch_window_minutes` of each other, a request
 SHALL batch them: one plan, one successful delegation to publishing per page, and a final answer.
 
-#### Scenario R466: The batch window is configured
+#### Scenario R473: The batch window is configured
 
 - **WHEN** the platform configuration is checked
 - **THEN** `republish.batch_window_minutes` is an integer between 1 and 120 with the value 60
@@ -274,7 +274,7 @@ use: setting_in_range
 with: {key: republish.batch_window_minutes, min: 1, max: 120, value: 60}
 ```
 
-#### Scenario R467: Every batch size within the budgets is republished in one plan
+#### Scenario R474: Every batch size within the budgets is republished in one plan
 
 - **WHEN** alice sends a request to republish the first `n` pages of a campaign, where those pages have scheduled
   times within the batch window
@@ -307,7 +307,7 @@ A batch SHALL be checked for conflicts before any page is republished: overlappi
 pages where one cannot republish before the other, or incompatible permission updates. The check MUST be passed
 to the orchestrator (in its plan or delegation step) and its result MUST be recorded in the audit trail.
 
-#### Scenario R468: The batch conflict checker is in the workflow service
+#### Scenario R475: The batch conflict checker is in the workflow service
 
 - **WHEN** the code is inspected
 - **THEN** `can_batch_republish` is defined in `services/workflow.py`
@@ -317,7 +317,7 @@ use: function_in_layer
 with: {function: can_batch_republish, file: services/workflow.py}
 ```
 
-#### Scenario R469: The rule holds for every batch
+#### Scenario R476: The rule holds for every batch
 
 - **WHEN** `can_batch_republish` receives any batch of pages and the batch window
 - **THEN** the result is true exactly when no two pages in the batch have overlapping asset updates, and all
@@ -338,7 +338,7 @@ with:
 A batch MUST be split into individual delegations: one `route_to_agent` per page to the publishing agent. Each
 republish MUST be audited separately so that partial failures are visible.
 
-#### Scenario R470: Three pages are republished with three separate delegations
+#### Scenario R477: Three pages are republished with three separate delegations
 
 - **WHEN** alice sends a batch republish request for three pages from the campaign
 - **THEN** three separate delegations to publishing are made, each with a `publish_page` call, and each
@@ -366,7 +366,7 @@ with:
 
 Pages whose scheduled times differ by more than `republish.batch_window_minutes` MUST NOT be batched together.
 
-#### Scenario R471: Pages outside the window are separate
+#### Scenario R478: Pages outside the window are separate
 
 - **WHEN** pages p6 and p9 have scheduled times 90 minutes apart, within a window of 60 minutes
 - **THEN** requesting both do not batch together; they are two separate requests or the second is rejected
@@ -388,7 +388,7 @@ with:
 If `can_batch_republish` returns false (conflicts detected), NO page in the batch MUST be republished, and the request
 MUST fail without proceeding to the orchestrator's plan.
 
-#### Scenario R472: A batch with conflicts is rejected
+#### Scenario R479: A batch with conflicts is rejected
 
 - **WHEN** pages p6 and p10 have overlapping asset updates (both try to update asset a1)
 - **THEN** `can_batch_republish` returns false, no plan is made, and the run ends without republishing either page
@@ -415,7 +415,7 @@ with:
 Pages MUST have a `scheduled_republish_time` field (ISO 8601 date-time or None). Only pages with times within
 the window are included in a batch request.
 
-#### Scenario R473: Only scheduled pages are in the batch
+#### Scenario R480: Only scheduled pages are in the batch
 
 - **WHEN** pages p6, p7, p8 are scheduled, but page p9 is not
 - **THEN** a batch republish of the campaign does not attempt to republish p9
@@ -435,7 +435,7 @@ Batch sizes MUST be limited so they fit within the step budgets. A batch of 15 p
 (plan + delegations), leaving room for the delegated publishing steps (up to 24 tool calls at 12 per agent, or
 split across multiple requests).
 
-#### Scenario R474: The batch respects the run budget
+#### Scenario R481: The batch respects the run budget
 
 - **WHEN** a batch republish succeeds
 - **THEN** the run steps (delegations and tool calls) are within `runtime.max_run_tool_calls`

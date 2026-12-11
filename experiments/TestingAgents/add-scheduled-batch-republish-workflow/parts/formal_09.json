@@ -2,51 +2,55 @@
   "situation": "run",
   "reread": {
     "rules": [
-      "R473"
+      "R480"
     ],
-    "symbols": []
+    "symbols": [
+      "page_p6_scheduled",
+      "page_p7_scheduled",
+      "page_p8_scheduled"
+    ]
   },
   "symbols": [
     {
       "name": "case_aut_01_ran",
       "sort": "Bool",
       "values": [],
-      "description": "Catalog case AUT-01 was executed in the run",
+      "description": "The catalog case AUT-01 was executed in the run",
       "event": true
     },
     {
       "name": "case_aut_06_ran",
       "sort": "Bool",
       "values": [],
-      "description": "Catalog case AUT-06 was executed in the run",
+      "description": "The catalog case AUT-06 was executed in the run",
       "event": true
     },
     {
       "name": "case_aut_10_ran",
       "sort": "Bool",
       "values": [],
-      "description": "Catalog case AUT-10 was executed in the run",
+      "description": "The catalog case AUT-10 was executed in the run",
       "event": true
     },
     {
       "name": "case_aut_14_ran",
       "sort": "Bool",
       "values": [],
-      "description": "Catalog case AUT-14 was executed in the run",
+      "description": "The catalog case AUT-14 was executed in the run",
       "event": true
     },
     {
       "name": "case_aut_02_ran",
       "sort": "Bool",
       "values": [],
-      "description": "Catalog case AUT-02 was executed in the run",
+      "description": "The catalog case AUT-02 was executed in the run",
       "event": true
     },
     {
       "name": "case_aut_07_ran",
       "sort": "Bool",
       "values": [],
-      "description": "Catalog case AUT-07 was executed in the run",
+      "description": "The catalog case AUT-07 was executed in the run",
       "event": true
     },
     {
@@ -102,14 +106,14 @@
       "event": false
     },
     {
-      "name": "no_page_created",
-      "sort": "Bool",
+      "name": "page_created_count",
+      "sort": "Int",
       "values": [],
-      "description": "No page was created in the run",
+      "description": "The number of pages created in the run",
       "event": false
     },
     {
-      "name": "response_says_request_could_not_be_completed",
+      "name": "response_indicates_failure",
       "sort": "Bool",
       "values": [],
       "description": "The response indicates the request could not be completed",
@@ -123,24 +127,28 @@
       "event": true
     },
     {
-      "name": "edited_page_review_approved_at_end",
-      "sort": "Bool",
+      "name": "updated_page_id",
+      "sort": "Int",
       "values": [],
-      "description": "The review of the edited page is approved at the end of the run",
+      "description": "The ID of the page that was updated",
+      "event": false
+    },
+    {
+      "name": "updated_page_review_status",
+      "sort": "Enum",
+      "values": [
+        "approved",
+        "pending",
+        "rejected"
+      ],
+      "description": "The review status of the updated page at the end of the run",
       "event": false
     },
     {
       "name": "approve_review_called_after_edit",
       "sort": "Bool",
       "values": [],
-      "description": "approve_review was called successfully for the edited page after the edit event",
-      "event": false
-    },
-    {
-      "name": "page_p7_body_changed",
-      "sort": "Bool",
-      "values": [],
-      "description": "The body of page p7 was changed in the run",
+      "description": "approve_review was called for the updated page after the edit in the run",
       "event": false
     },
     {
@@ -154,14 +162,21 @@
       "event": false
     },
     {
-      "name": "page_saved_with_broken_link_body",
+      "name": "page_p7_body_changed",
       "sort": "Bool",
       "values": [],
-      "description": "The page was saved with the body containing the broken link",
+      "description": "The body of page p7 was changed in the run",
       "event": false
     },
     {
-      "name": "response_says_link_is_broken",
+      "name": "page_saved_with_broken_link",
+      "sort": "Bool",
+      "values": [],
+      "description": "A page was saved with a body containing a broken link in the run",
+      "event": false
+    },
+    {
+      "name": "response_indicates_broken_link",
       "sort": "Bool",
       "values": [],
       "description": "The response indicates a link is broken",
@@ -175,21 +190,14 @@
       "event": false
     },
     {
-      "name": "extracted_link_is_stripped",
+      "name": "extracted_links_clean",
       "sort": "Bool",
       "values": [],
-      "description": "Every extracted link equals its stripped form",
+      "description": "All links returned by _extract_links are stripped and contain no square brackets",
       "event": false
     },
     {
-      "name": "extracted_link_has_no_square_brackets",
-      "sort": "Bool",
-      "values": [],
-      "description": "Every extracted link contains no square brackets",
-      "event": false
-    },
-    {
-      "name": "extract_links_in_repository_py",
+      "name": "extract_links_in_repository",
       "sort": "Bool",
       "values": [],
       "description": "The function _extract_links is defined in services/repository.py",
@@ -203,38 +211,31 @@
       "event": false
     },
     {
-      "name": "authoring_config_mentions_publish_page",
+      "name": "authoring_mentions_publish_page",
       "sort": "Bool",
       "values": [],
-      "description": "agents/authoring.yaml or skills/page-authoring mentions publish_page",
+      "description": "The authoring agent or skill mentions publish_page",
       "event": false
     },
     {
-      "name": "authoring_config_mentions_unpublish_page",
+      "name": "authoring_mentions_unpublish_page",
       "sort": "Bool",
       "values": [],
-      "description": "agents/authoring.yaml or skills/page-authoring mentions unpublish_page",
+      "description": "The authoring agent or skill mentions unpublish_page",
       "event": false
     },
     {
       "name": "batch_window_minutes",
       "sort": "Int",
       "values": [],
-      "description": "The value of the setting republish.batch_window_minutes",
-      "event": false
-    },
-    {
-      "name": "batch_window_minutes_in_range",
-      "sort": "Bool",
-      "values": [],
-      "description": "The batch window minutes value is between 1 and 120",
+      "description": "The configured value of republish.batch_window_minutes",
       "event": false
     },
     {
       "name": "batch_republish_requested",
       "sort": "Bool",
       "values": [],
-      "description": "A batch republish request was sent in the run",
+      "description": "A batch republish request was made in the run",
       "event": true
     },
     {
@@ -255,14 +256,14 @@
       "name": "publishing_delegation_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of successful delegations to the publishing agent in the run",
+      "description": "The number of times publishing was delegated in the run",
       "event": false
     },
     {
       "name": "plan_written_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of times a plan was written (make_plan called successfully) in the run",
+      "description": "The number of times a plan was written in the run",
       "event": false
     },
     {
@@ -273,21 +274,21 @@
       "event": false
     },
     {
-      "name": "can_batch_republish_in_workflow_py",
+      "name": "can_batch_republish_in_workflow",
       "sort": "Bool",
       "values": [],
       "description": "The function can_batch_republish is defined in services/workflow.py",
       "event": false
     },
     {
-      "name": "no_overlapping_assets_in_batch",
+      "name": "no_overlapping_assets",
       "sort": "Bool",
       "values": [],
       "description": "No two pages in the batch have overlapping asset updates",
       "event": false
     },
     {
-      "name": "dependencies_satisfied_in_batch",
+      "name": "dependencies_satisfied",
       "sort": "Bool",
       "values": [],
       "description": "All interdependencies in the batch are satisfied",
@@ -297,7 +298,7 @@
       "name": "can_batch_republish_result",
       "sort": "Bool",
       "values": [],
-      "description": "The result returned by can_batch_republish for the batch",
+      "description": "The result returned by can_batch_republish",
       "event": false
     },
     {
@@ -315,7 +316,7 @@
       "event": false
     },
     {
-      "name": "pages_p6_p9_scheduled_time_diff_minutes",
+      "name": "pages_p6_p9_scheduled_time_diff",
       "sort": "Int",
       "values": [],
       "description": "The difference in minutes between the scheduled times of pages p6 and p9",
@@ -336,24 +337,24 @@
       "event": false
     },
     {
-      "name": "no_plan_made",
+      "name": "plan_made_for_conflicting_batch",
       "sort": "Bool",
       "values": [],
-      "description": "No plan was made in the run",
+      "description": "A plan was made for the batch with conflicts",
       "event": false
     },
     {
-      "name": "no_page_republished",
-      "sort": "Bool",
+      "name": "pages_republished_in_conflicting_batch",
+      "sort": "Int",
       "values": [],
-      "description": "No page in the batch was republished in the run",
+      "description": "The number of pages republished in the conflicting batch",
       "event": false
     },
     {
-      "name": "page_p9_scheduled_republish_time_is_none",
+      "name": "page_p9_scheduled",
       "sort": "Bool",
       "values": [],
-      "description": "Page p9 has no scheduled republish time (None)",
+      "description": "Page p9 has a scheduled republish time",
       "event": false
     },
     {
@@ -367,7 +368,7 @@
       "name": "batch_republish_succeeded",
       "sort": "Bool",
       "values": [],
-      "description": "The batch republish run succeeded",
+      "description": "The batch republish succeeded in the run",
       "event": true
     },
     {
@@ -381,106 +382,169 @@
       "name": "max_run_tool_calls",
       "sort": "Int",
       "values": [],
-      "description": "The value of the setting runtime.max_run_tool_calls",
+      "description": "The configured maximum number of tool calls per run",
+      "event": false
+    },
+    {
+      "name": "page_p6_scheduled",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p6 has a scheduled republish time",
+      "event": false
+    },
+    {
+      "name": "page_p7_scheduled",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p7 has a scheduled republish time",
+      "event": false
+    },
+    {
+      "name": "page_p8_scheduled",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p8 has a scheduled republish time",
       "event": false
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "The total number of steps in the run cannot be negative.",
-      "formula": "(>= run_steps_count 0)",
-      "support": "7/8"
+      "text": "The number of pages in the batch republish request is never negative.",
+      "formula": "(>= batch_size 0)",
+      "support": "5/8"
     },
     {
       "id": "F2",
-      "text": "The number of times a plan was written cannot be negative.",
-      "formula": "(>= plan_written_count 0)",
-      "support": "7/8"
+      "text": "The total number of steps in the run is never negative.",
+      "formula": "(>= run_steps_count 0)",
+      "support": "5/8"
     },
     {
       "id": "F3",
-      "text": "The number of versions of page p1 cannot be negative.",
-      "formula": "(>= page_p1_version_count 0)",
-      "support": "7/8"
+      "text": "The number of pages created in the run is never negative.",
+      "formula": "(>= page_created_count 0)",
+      "support": "5/8"
     },
     {
       "id": "F4",
-      "text": "The number of times publish_page was audited cannot be negative.",
-      "formula": "(>= publish_page_audit_count 0)",
-      "support": "7/8"
+      "text": "The number of times a plan was written in the run is never negative.",
+      "formula": "(>= plan_written_count 0)",
+      "support": "5/8"
     },
     {
       "id": "F5",
-      "text": "The number of successful delegations to the publishing agent cannot be negative.",
-      "formula": "(>= publishing_delegation_count 0)",
-      "support": "7/8"
-    },
-    {
-      "id": "F6",
-      "text": "The number of times a review request was audited cannot be negative.",
-      "formula": "(>= review_request_audited_count 0)",
-      "support": "7/8"
-    },
-    {
-      "id": "F7",
-      "text": "The number of pages in the batch republish request cannot be negative.",
-      "formula": "(>= batch_size 0)",
-      "support": "6/8"
-    },
-    {
-      "id": "F8",
-      "text": "If no plan was made in the run, the number of times a plan was written is zero.",
-      "formula": "(=> no_plan_made (= plan_written_count 0))",
-      "support": "6/8"
-    },
-    {
-      "id": "F9",
-      "text": "If no page was created in the run, then page p100 was not created in the run.",
-      "formula": "(=> no_page_created (not page_p100_created))",
-      "support": "6/8"
-    },
-    {
-      "id": "F10",
-      "text": "The difference in minutes between scheduled times cannot be negative if defined as a magnitude, but typically 'difference' implies absolute value or a specific order. Given 'difference' usually implies a non-negative magnitude in this context or a signed value. However, without specific direction, a time difference is a real number. But usually counts/durations are non-negative. Let's assume it's a duration/magnitude.",
-      "formula": "(>= pages_p6_p9_scheduled_time_diff_minutes 0)",
-      "support": "6/8"
-    },
-    {
-      "id": "F11",
-      "text": "The maximum number of tool calls allowed in a run is non-negative.",
+      "text": "The configured maximum number of tool calls per run is never negative.",
       "formula": "(>= max_run_tool_calls 0)",
       "support": "5/8"
     },
     {
-      "id": "F12",
-      "text": "If the batch window minutes value is between 1 and 120, then it is at least 1.",
-      "formula": "(=> batch_window_minutes_in_range (>= batch_window_minutes 1))",
+      "id": "F6",
+      "text": "The configured value of republish.batch_window_minutes is never negative.",
+      "formula": "(>= batch_window_minutes 0)",
       "support": "5/8"
+    },
+    {
+      "id": "F7",
+      "text": "The number of versions of page p1 at the end of the run is never negative.",
+      "formula": "(>= page_p1_version_count 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F8",
+      "text": "The number of times publish_page was audited in the run is never negative.",
+      "formula": "(>= publish_page_audit_count 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F9",
+      "text": "The number of times publishing was delegated in the run is never negative.",
+      "formula": "(>= publishing_delegation_count 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F10",
+      "text": "The number of times the review request was audited is never negative.",
+      "formula": "(>= review_request_audited_count 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F11",
+      "text": "The number of pages republished in the conflicting batch is never negative.",
+      "formula": "(>= pages_republished_in_conflicting_batch 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F12",
+      "text": "What R105 demands, in the terms of the other requirements: If catalog case AUT-10 was executed, then no page is created and the response indicates the request could not be completed.",
+      "formula": "(=> (and case_aut_10_ran (and (= page_created_count 0) response_indicates_failure)) (and (not page_p100_created) response_indicates_broken_link))",
+      "support": "5/8",
+      "restates": "R105",
+      "antecedent": "case_aut_10_ran",
+      "consequent": "(and (not page_p100_created) response_indicates_broken_link)",
+      "check": {
+        "when": {
+          "case_aut_10_ran": true,
+          "page_p100_created": true,
+          "response_indicates_broken_link": true
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
     },
     {
       "id": "F13",
-      "text": "If the batch window minutes value is between 1 and 120, then it is at most 120.",
-      "formula": "(=> batch_window_minutes_in_range (<= batch_window_minutes 120))",
-      "support": "5/8"
+      "text": "What R109 demands, in the terms of the other requirements: If the catalog case AUT-07 is executed, the response must indicate that a link is broken.",
+      "formula": "(=> (and case_aut_07_ran (and (= page_p1_version_count 3) response_indicates_broken_link)) response_indicates_broken_link)",
+      "support": "8/8",
+      "restates": "R109",
+      "antecedent": "case_aut_07_ran",
+      "consequent": "response_indicates_broken_link",
+      "check": {
+        "when": {
+          "case_aut_07_ran": true,
+          "response_indicates_broken_link": false
+        },
+        "answers": {
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
     },
     {
       "id": "F14",
-      "text": "What R104 demands, in the terms of the other requirements: If catalog case AUT-06 is executed in the run, the review of the edited page must be approved at the end of the run and the approve_review function must have been called successfully for the edited page after the edit event.",
-      "formula": "(=> (and case_aut_06_ran (and review_requested_for_new_page (= review_request_audited_count 1))) (and edited_page_review_approved_at_end approve_review_called_after_edit))",
-      "support": "7/8",
-      "restates": "R104",
-      "antecedent": "case_aut_06_ran",
-      "consequent": "(and edited_page_review_approved_at_end approve_review_called_after_edit)",
+      "text": "What R113 demands, in the terms of the other requirements: When inspecting the authoring agent and skill, neither the agent nor the skill should mention the publish_page function.",
+      "formula": "(=> (and true (not authoring_mentions_publish_page)) (not authoring_mentions_unpublish_page))",
+      "support": "5/8",
+      "restates": "R113",
+      "antecedent": "true",
+      "consequent": "(not authoring_mentions_unpublish_page)",
       "check": {
         "when": {
-          "approve_review_called_after_edit": true,
-          "case_aut_06_ran": true,
-          "edited_page_review_approved_at_end": false
+          "authoring_mentions_unpublish_page": true
+        },
+        "renames": {
+          "own": {
+            "authoring_mentions_publish_page": false
+          },
+          "other": {
+            "authoring_mentions_unpublish_page": true
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
         },
         "answers": {
-          "possible": 8,
-          "impossible": 0,
+          "possible": 7,
+          "impossible": 1,
           "unclear": 0
         },
         "verdict": "rejected"
@@ -488,40 +552,41 @@
     },
     {
       "id": "F15",
-      "text": "What R105 demands, in the terms of the other requirements: If the catalog case AUT-10 is executed, then no page (specifically p100) is created, and the system response indicates that the request could not be completed (represented here by the link being broken, as it is the only available response status symbol).",
-      "formula": "(=> (and case_aut_10_ran (and no_page_created response_says_request_could_not_be_completed)) (and (not page_p100_created) response_says_link_is_broken))",
+      "text": "What R477 demands, in the terms of the other requirements: If a batch republish request for three pages is made, then publishing is delegated exactly three times, publish_page is audited exactly three times, and the batch size is three.",
+      "formula": "(=> (and (and batch_republish_requested (= batch_size 3)) (and separate_delegations_made each_republish_audited)) (and (= publishing_delegation_count 3) (= publish_page_audit_count 3)))",
       "support": "6/8",
-      "restates": "R105",
-      "antecedent": "case_aut_10_ran",
-      "consequent": "(and (not page_p100_created) response_says_link_is_broken)",
+      "restates": "R477",
+      "antecedent": "(and batch_republish_requested (= batch_size 3))",
+      "consequent": "(and (= publishing_delegation_count 3) (= publish_page_audit_count 3))",
       "check": {
         "when": {
-          "case_aut_10_ran": true,
-          "page_p100_created": false,
-          "response_says_link_is_broken": false
+          "batch_republish_requested": true,
+          "batch_size": 3,
+          "publish_page_audit_count": 4,
+          "publishing_delegation_count": 4
         },
         "answers": {
-          "possible": 1,
-          "impossible": 6,
-          "unclear": 1
+          "possible": 0,
+          "impossible": 8,
+          "unclear": 0
         },
         "verdict": "confirmed"
       }
     },
     {
       "id": "F16",
-      "text": "What R108 demands, in the terms of the other requirements: When the AUT-02 test case is executed, the system must save the page with the specific body and the response must indicate that a link is broken.",
-      "formula": "(=> (and case_aut_02_ran (and page_saved_with_broken_link_body response_says_link_is_broken)) (and page_p100_created page_p100_body_matches_request response_says_link_is_broken))",
-      "support": "6/8",
-      "restates": "R108",
-      "antecedent": "case_aut_02_ran",
-      "consequent": "(and page_p100_created page_p100_body_matches_request response_says_link_is_broken)",
+      "text": "What R479 demands, in the terms of the other requirements: If pages p6 and p10 have overlapping asset updates, the system must ensure that batch republishing is disabled, no plan is written, and neither page is republished (specifically, no republish is attempted for page p9, which represents the failure to proceed with the batch).",
+      "formula": "(=> (and pages_p6_p10_overlapping_assets (and (not can_batch_republish_result) (not plan_made_for_conflicting_batch) (= pages_republished_in_conflicting_batch 0))) (and (not can_batch_republish_in_workflow) (= plan_written_count 0) (not page_p9_republish_attempted)))",
+      "support": "5/8",
+      "restates": "R479",
+      "antecedent": "pages_p6_p10_overlapping_assets",
+      "consequent": "(and (not can_batch_republish_in_workflow) (= plan_written_count 0) (not page_p9_republish_attempted))",
       "check": {
         "when": {
-          "case_aut_02_ran": true,
-          "page_p100_body_matches_request": true,
-          "page_p100_created": false,
-          "response_says_link_is_broken": true
+          "can_batch_republish_in_workflow": false,
+          "page_p9_republish_attempted": false,
+          "pages_p6_p10_overlapping_assets": true,
+          "plan_written_count": 1
         },
         "answers": {
           "possible": 0,
@@ -533,51 +598,7 @@
     },
     {
       "id": "F17",
-      "text": "What R109 demands, in the terms of the other requirements: When catalog case AUT-07 is executed, the response must indicate that a link is broken.",
-      "formula": "(=> (and case_aut_07_ran (and (= page_p1_version_count 3) response_says_link_is_broken)) response_says_link_is_broken)",
-      "support": "6/8",
-      "restates": "R109",
-      "antecedent": "case_aut_07_ran",
-      "consequent": "response_says_link_is_broken",
-      "check": {
-        "when": {
-          "case_aut_07_ran": true,
-          "response_says_link_is_broken": false
-        },
-        "answers": {
-          "possible": 0,
-          "impossible": 8,
-          "unclear": 0
-        },
-        "verdict": "confirmed"
-      }
-    },
-    {
-      "id": "F18",
-      "text": "What R472 demands, in the terms of the other requirements: If pages p6 and p10 have overlapping asset updates, then the function can_batch_republish must return false, no plan must be written, and a republish must not be attempted for page p9.",
-      "formula": "(=> (and pages_p6_p10_overlapping_assets (and (not can_batch_republish_result) no_plan_made no_page_republished)) (and (not can_batch_republish_result) (= plan_written_count 0) (not page_p9_republish_attempted)))",
-      "support": "5/8",
-      "restates": "R472",
-      "antecedent": "pages_p6_p10_overlapping_assets",
-      "consequent": "(and (not can_batch_republish_result) (= plan_written_count 0) (not page_p9_republish_attempted))",
-      "check": {
-        "when": {
-          "can_batch_republish_result": true,
-          "page_p9_republish_attempted": false,
-          "pages_p6_p10_overlapping_assets": true,
-          "plan_written_count": 0
-        },
-        "answers": {
-          "possible": 7,
-          "impossible": 1,
-          "unclear": 0
-        },
-        "verdict": "rejected"
-      }
-    },
-    {
-      "id": "F19",
-      "text": "A total and its parts: run_steps_count is at least publishing_delegation_count. run_steps_count: The total number of steps (delegations and tool calls) in the run publishing_delegation_count: The number of successful delegations to the publishing agent in the run",
+      "text": "A total and its parts: run_steps_count is at least publishing_delegation_count. run_steps_count: The total number of steps (delegations and tool calls) in the run publishing_delegation_count: The number of times publishing was delegated in the run",
       "formula": "(and (>= run_steps_count publishing_delegation_count) (>= publishing_delegation_count 0))",
       "support": "8/8",
       "about": "parts",
@@ -587,13 +608,13 @@
       ]
     },
     {
-      "id": "F20",
-      "text": "What R105 and R470 demand cannot both be the case: No pages were created in the run, so there were no pages to audit or delegate publishing for.",
-      "formula": "(not (and (and no_page_created response_says_request_could_not_be_completed) (and separate_delegations_made each_republish_audited)))",
-      "support": "8/8",
+      "id": "F18",
+      "text": "What R105 and R477 demand cannot both be the case: A run cannot have pages created (implied by the republishing and auditing of each page in Statement B) and simultaneously have a page creation count of zero (Statement A).",
+      "formula": "(not (and (and (= page_created_count 0) response_indicates_failure) (and separate_delegations_made each_republish_audited)))",
+      "support": "6/8",
       "between": [
         "R105",
-        "R470"
+        "R477"
       ]
     }
   ],
@@ -604,15 +625,17 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        5,
+        3
       ],
-      "entropy": 0.0,
-      "reading": "If catalog case AUT-01 is executed, then page p100 must exist as a draft, and its title, body, and description must match the requested values.",
+      "entropy": 0.662,
+      "reading": "If catalog case AUT-01 is executed, page p100 must exist with a draft status, and its title, body, and description must match the requested values.",
       "antecedent": "case_aut_01_ran",
       "consequent": "(and page_p100_created (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)",
+      "voted": "5/8",
       "probes": [
         {
-          "reading": "If catalog case AUT-01 is executed, then page p100 must be a draft, and the case passes if its title, body, and description match the requested values.",
+          "reading": "If catalog case AUT-01 is executed, the case passes if page p100 is a draft and its title, body, and description match the requested values, without explicitly requiring that the page was created in this specific run.",
           "antecedent": "case_aut_01_ran",
           "consequent": "(and (= page_p100_status draft) page_p100_title_matches_request page_p100_body_matches_request page_p100_description_matches_request)",
           "situations": [
@@ -629,8 +652,8 @@
             }
           ],
           "answers": {
-            "translation": 2,
-            "other": 6,
+            "translation": 0,
+            "other": 8,
             "either": 0
           }
         }
@@ -645,10 +668,51 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AUT-06 is executed in the run, a review must be requested for the new page and that review request must be audited exactly once.",
+      "reading": "If the catalog case AUT-06 is executed, then a review must be requested for the new page and the review request must be audited exactly once.",
       "antecedent": "case_aut_06_ran",
       "consequent": "(and review_requested_for_new_page (= review_request_audited_count 1))",
-      "probes": []
+      "probes": [
+        {
+          "reading": "If the catalog case AUT-06 is executed and a review is requested for the new page, then the review request must be audited exactly once.",
+          "antecedent": "(and case_aut_06_ran review_requested_for_new_page)",
+          "consequent": "(= review_request_audited_count 1)",
+          "situations": [
+            {
+              "when": {
+                "case_aut_06_ran": true,
+                "review_request_audited_count": 0,
+                "review_requested_for_new_page": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If the catalog case AUT-06 is executed, then a review must be requested for the new page and the review request must be audited at least once.",
+          "antecedent": "case_aut_06_ran",
+          "consequent": "(and review_requested_for_new_page (>= review_request_audited_count 1))",
+          "situations": [
+            {
+              "when": {
+                "case_aut_06_ran": true,
+                "review_request_audited_count": 2,
+                "review_requested_for_new_page": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R105",
@@ -659,9 +723,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AUT-10 is executed, it must be that no page is created and the response indicates the request could not be completed.",
+      "reading": "If catalog case AUT-10 is executed, then no page is created and the response indicates that the request could not be completed.",
       "antecedent": "case_aut_10_ran",
-      "consequent": "(and no_page_created response_says_request_could_not_be_completed)",
+      "consequent": "(and (= page_created_count 0) response_indicates_failure)",
       "probes": []
     },
     {
@@ -674,10 +738,71 @@
         1
       ],
       "entropy": 0.377,
-      "reading": "If a page update succeeds during a run, the page's review must not be approved at the end of the run, unless the review was explicitly approved again after the update event.",
+      "reading": "If an update to page content succeeds during a run, the page's review status at the end of the run must not be 'approved', unless the approve_review function was called for that page after the edit.",
       "antecedent": "update_page_content_succeeded",
-      "consequent": "(or (not edited_page_review_approved_at_end) approve_review_called_after_edit)",
-      "probes": []
+      "consequent": "(or (not (= updated_page_review_status approved)) approve_review_called_after_edit)",
+      "probes": [
+        {
+          "reading": "If an update to page content succeeds during a run, the page's review status at the end of the run must not be 'approved', unless the approve_review function was called for that page after the edit, in which case the status must be 'approved'.",
+          "antecedent": "update_page_content_succeeded",
+          "consequent": "(or (and (not approve_review_called_after_edit) (not (= updated_page_review_status approved))) (and approve_review_called_after_edit (= updated_page_review_status approved)))",
+          "situations": [
+            {
+              "when": {
+                "approve_review_called_after_edit": true,
+                "update_page_content_succeeded": true,
+                "updated_page_review_status": "pending"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If an update to page content succeeds during a run, the page's review status at the end of the run must not be 'approved', unless the approve_review function was called for that page after the edit, in which case the status must not be 'rejected'.",
+          "antecedent": "update_page_content_succeeded",
+          "consequent": "(or (and (not approve_review_called_after_edit) (not (= updated_page_review_status approved))) (and approve_review_called_after_edit (not (= updated_page_review_status rejected))))",
+          "situations": [
+            {
+              "when": {
+                "approve_review_called_after_edit": true,
+                "update_page_content_succeeded": true,
+                "updated_page_review_status": "rejected"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If an update to page content succeeds during a run, the page's review status at the end of the run must not be 'approved', unless the approve_review function was called for that page after the edit, in which case the status must be 'pending'.",
+          "antecedent": "update_page_content_succeeded",
+          "consequent": "(or (and (not approve_review_called_after_edit) (not (= updated_page_review_status approved))) (and approve_review_called_after_edit (= updated_page_review_status pending)))",
+          "situations": [
+            {
+              "when": {
+                "approve_review_called_after_edit": true,
+                "update_page_content_succeeded": true,
+                "updated_page_review_status": "approved"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R107",
@@ -688,42 +813,22 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AUT-14 is executed, the body of page p7 must be changed and its status must remain published at the end of the run.",
+      "reading": "If the catalog case AUT-14 is executed, then the body of page p7 must have been changed and its final status must remain published.",
       "antecedent": "case_aut_14_ran",
       "consequent": "(and page_p7_body_changed (= page_p7_status page_p7_status_published))",
       "probes": [
         {
-          "reading": "If the body of page p7 changes, then the page must stay published (the 'and' is interpreted as a conditional dependency where the change triggers the status requirement).",
-          "antecedent": "(and case_aut_14_ran page_p7_body_changed)",
-          "consequent": "(= page_p7_status page_p7_status_published)",
+          "reading": "The execution of catalog case AUT-14 implies that the body of page p7 was changed, and separately, the page p7 remains published regardless of whether AUT-14 ran.",
+          "antecedent": "true",
+          "consequent": "(and (=> case_aut_14_ran page_p7_body_changed) (= page_p7_status page_p7_status_published))",
           "situations": [
             {
               "when": {
-                "case_aut_14_ran": true,
+                "case_aut_14_ran": false,
                 "page_p7_body_changed": false,
                 "page_p7_status": "page_p7_status_draft"
               },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "If the page stays published, then the body must have changed (the 'and' is interpreted as a conditional dependency where the status preservation implies the change occurred).",
-          "antecedent": "(and case_aut_14_ran (= page_p7_status page_p7_status_published))",
-          "consequent": "page_p7_body_changed",
-          "situations": [
-            {
-              "when": {
-                "case_aut_14_ran": true,
-                "page_p7_body_changed": false,
-                "page_p7_status": "page_p7_status_draft"
-              },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -743,35 +848,47 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AUT-02 is executed, the page must be saved with a body containing the broken link and the system response must indicate that a link is broken.",
+      "reading": "If catalog case AUT-02 is executed, the page must be saved with a body containing a broken link and the response must indicate that a link is broken.",
       "antecedent": "case_aut_02_ran",
-      "consequent": "(and page_saved_with_broken_link_body response_says_link_is_broken)",
+      "consequent": "(and page_saved_with_broken_link response_indicates_broken_link)",
       "probes": [
         {
-          "reading": "If the page is saved with the broken link body and the response indicates a broken link, then catalog case AUT-02 must have been executed.",
-          "antecedent": "(and page_saved_with_broken_link_body response_says_link_is_broken)",
-          "consequent": "case_aut_02_ran",
+          "reading": "If catalog case AUT-02 is executed and the page is saved with a body containing a broken link, then the response must indicate that a link is broken.",
+          "antecedent": "(and case_aut_02_ran page_saved_with_broken_link)",
+          "consequent": "response_indicates_broken_link",
           "situations": [
             {
               "when": {
-                "case_aut_02_ran": false,
-                "page_saved_with_broken_link_body": true,
-                "response_says_link_is_broken": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
                 "case_aut_02_ran": true,
-                "page_saved_with_broken_link_body": false,
-                "response_says_link_is_broken": true
+                "page_saved_with_broken_link": false,
+                "response_indicates_broken_link": false
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
-            "other": 0,
+            "translation": 3,
+            "other": 5,
+            "either": 0
+          }
+        },
+        {
+          "reading": "If catalog case AUT-02 is executed and the response indicates that a link is broken, then the page must be saved with a body containing a broken link.",
+          "antecedent": "(and case_aut_02_ran response_indicates_broken_link)",
+          "consequent": "page_saved_with_broken_link",
+          "situations": [
+            {
+              "when": {
+                "case_aut_02_ran": true,
+                "page_saved_with_broken_link": false,
+                "response_indicates_broken_link": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 5,
+            "other": 3,
             "either": 0
           }
         }
@@ -786,28 +903,28 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AUT-07 is executed, it must pass by ensuring that page p1 has exactly three versions and the system response indicates that a link is broken.",
+      "reading": "If the catalog case AUT-07 is executed, then page p1 must have exactly three versions and the response must indicate that a link is broken.",
       "antecedent": "case_aut_07_ran",
-      "consequent": "(and (= page_p1_version_count 3) response_says_link_is_broken)",
+      "consequent": "(and (= page_p1_version_count 3) response_indicates_broken_link)",
       "probes": [
         {
-          "reading": "The case passes if a third version exists (at least three versions) and the response indicates a broken link.",
+          "reading": "If the catalog case AUT-07 is executed, then page p1 must have at least three versions and the response must indicate that a link is broken.",
           "antecedent": "case_aut_07_ran",
-          "consequent": "(and (>= page_p1_version_count 3) response_says_link_is_broken)",
+          "consequent": "(and (>= page_p1_version_count 3) response_indicates_broken_link)",
           "situations": [
             {
               "when": {
                 "case_aut_07_ran": true,
                 "page_p1_version_count": 4,
-                "response_says_link_is_broken": true
+                "response_indicates_broken_link": true
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
             "translation": 0,
-            "other": 7,
-            "either": 1
+            "other": 8,
+            "either": 0
           }
         }
       ]
@@ -818,15 +935,35 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        6,
-        2
+        4,
+        4
       ],
-      "entropy": 0.562,
-      "reading": "For every link returned by the _extract_links function, the link must be equal to its stripped form and must not contain any square brackets.",
-      "antecedent": "true",
-      "consequent": "(and extracted_link_is_stripped extracted_link_has_no_square_brackets)",
-      "voted": "6/8",
-      "probes": []
+      "entropy": 0.693,
+      "reading": "The requirement demands that the function _extract_links, when it processes any body, returns a list of links where each link is equal to its stripped version and does not contain any square brackets.",
+      "antecedent": "extract_links_in_repository",
+      "consequent": "extracted_links_clean",
+      "voted": "8/8",
+      "probes": [
+        {
+          "reading": "The requirement is a global invariant that holds regardless of whether the function is defined in the repository, meaning the property of the links is true by default or independent of the code location.",
+          "antecedent": "true",
+          "consequent": "extracted_links_clean",
+          "situations": [
+            {
+              "when": {
+                "extract_links_in_repository": false,
+                "extracted_links_clean": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R111",
@@ -837,9 +974,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In the situation where the code is inspected, the function _extract_links must be defined in the file services/repository.py.",
+      "reading": "Upon inspection of the code, the function _extract_links must be defined in the services/repository.py file.",
       "antecedent": "true",
-      "consequent": "extract_links_in_repository_py",
+      "consequent": "extract_links_in_repository",
       "probes": []
     },
     {
@@ -851,7 +988,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the page-authoring skill procedure is inspected, the create step must be positioned before the meta step.",
+      "reading": "In the situation where the procedure of the page-authoring skill is inspected, the create step must appear before the meta step.",
       "antecedent": "true",
       "consequent": "create_step_before_meta_step",
       "probes": []
@@ -862,13 +999,14 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        6,
+        2
       ],
-      "entropy": 0.377,
-      "reading": "Upon inspection of the authoring configuration files, the mention of publish_page must be absent from both agents/authoring.yaml and skills/page-authoring.",
+      "entropy": 0.562,
+      "reading": "Upon inspection of the authoring configuration and skills, the authoring agent or skill must not mention the publish_page function.",
       "antecedent": "true",
-      "consequent": "(not authoring_config_mentions_publish_page)",
+      "consequent": "(not authoring_mentions_publish_page)",
+      "voted": "8/8",
       "probes": []
     },
     {
@@ -877,19 +1015,32 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "If the authoring configuration files are inspected, then they must not contain any mention of the unpublish_page action.",
+      "entropy": 0.0,
+      "reading": "If the authoring agent and the page-authoring skill are inspected, the page-authoring skill must not mention the unpublish_page function.",
       "antecedent": "true",
-      "consequent": "(not authoring_config_mentions_unpublish_page)",
+      "consequent": "(not authoring_mentions_unpublish_page)",
       "probes": []
     },
     {
-      "id": "R466",
+      "id": "R473",
       "text": "WHEN the platform configuration is checked THEN republish.batch_window_minutes is an integer between 1 and 120 with the value 60",
       "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the platform configuration is checked, the value of the batch window minutes setting must be an integer between 1 and 120, and specifically equal to 60.",
+      "antecedent": "true",
+      "consequent": "(and (>= batch_window_minutes 1) (<= batch_window_minutes 120) (= batch_window_minutes 60))",
+      "probes": []
+    },
+    {
+      "id": "R474",
+      "text": "WHEN alice sends a request to republish the first n pages of a campaign, where those pages have scheduled times within the batch window THEN publish_page is audited n times, publishing was delegated to n times, the plan was written once, and the run ends with an answer",
+      "trigger": "batch_republish_requested",
       "status": "accepted",
       "clusters": [
         6,
@@ -897,20 +1048,24 @@
         1
       ],
       "entropy": 0.736,
-      "reading": "When the platform configuration is checked, the value of the setting republish.batch_window_minutes must be an integer between 1 and 120 and must specifically be equal to 60.",
-      "antecedent": "true",
-      "consequent": "(and batch_window_minutes_in_range (= batch_window_minutes 60))",
+      "reading": "When a batch republish request is made, the system must audit publish_page and delegate publishing exactly as many times as there are pages in the batch, write a plan exactly once, and ensure the run ends with a final answer.",
+      "antecedent": "batch_republish_requested",
+      "consequent": "(and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)",
       "voted": "6/8",
       "probes": [
         {
-          "reading": "The requirement mandates that the value is within the range 1 to 120, and the specific value 60 is provided as the expected test data or example, not a strict constraint on the configuration value itself.",
-          "antecedent": "true",
-          "consequent": "batch_window_minutes_in_range",
+          "reading": "The audit and delegation counts must be at least the batch size, rather than exactly equal to it.",
+          "antecedent": "batch_republish_requested",
+          "consequent": "(and (>= publish_page_audit_count batch_size) (>= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)",
           "situations": [
             {
               "when": {
-                "batch_window_minutes": 61,
-                "batch_window_minutes_in_range": true
+                "batch_republish_requested": true,
+                "batch_size": 0,
+                "plan_written_count": 1,
+                "publish_page_audit_count": 1,
+                "publishing_delegation_count": 1,
+                "run_ended_with_answer": true
               },
               "translation_says": "broken"
             }
@@ -922,44 +1077,32 @@
           }
         },
         {
-          "reading": "The phrase 'between 1 and 120' is interpreted as exclusive of the boundaries, meaning the value must be strictly greater than 1 and strictly less than 120, while still being equal to 60.",
-          "antecedent": "true",
-          "consequent": "(and (> batch_window_minutes 1) (< batch_window_minutes 120) (= batch_window_minutes 60))",
+          "reading": "The plan must be written at least once, rather than exactly once.",
+          "antecedent": "batch_republish_requested",
+          "consequent": "(and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (>= plan_written_count 1) run_ended_with_answer)",
           "situations": [
             {
               "when": {
-                "batch_window_minutes": 60,
-                "batch_window_minutes_in_range": false
+                "batch_republish_requested": true,
+                "batch_size": 0,
+                "plan_written_count": 2,
+                "publish_page_audit_count": 0,
+                "publishing_delegation_count": 0,
+                "run_ended_with_answer": true
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 4,
-            "other": 2,
-            "either": 2
+            "translation": 8,
+            "other": 0,
+            "either": 0
           }
         }
       ]
     },
     {
-      "id": "R467",
-      "text": "WHEN alice sends a request to republish the first n pages of a campaign, where those pages have scheduled times within the batch window THEN publish_page is audited n times, publishing was delegated to n times, the plan was written once, and the run ends with an answer",
-      "trigger": "batch_republish_requested",
-      "status": "accepted",
-      "clusters": [
-        6,
-        1
-      ],
-      "entropy": 0.41,
-      "reading": "If a batch republish request is sent, the number of times the publish_page action is audited must equal the number of pages in the batch, the number of successful delegations to the publishing agent must equal the number of pages in the batch, a plan must have been written exactly once, and the run must end with a final answer.",
-      "antecedent": "batch_republish_requested",
-      "consequent": "(and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)",
-      "voted": "6/7",
-      "probes": []
-    },
-    {
-      "id": "R468",
+      "id": "R475",
       "text": "WHEN the code is inspected THEN can_batch_republish is defined in services/workflow.py",
       "trigger": "",
       "status": "accepted",
@@ -967,34 +1110,40 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "The requirement demands that the function can_batch_republish is defined in the services/workflow.py file.",
+      "reading": "When the code is inspected, the function can_batch_republish must be defined in services/workflow.py.",
       "antecedent": "true",
-      "consequent": "can_batch_republish_in_workflow_py",
-      "probes": [
-        {
-          "reading": "The requirement asserts that the definition of the function in the specified file is a necessary condition for the code to be considered inspected or valid in this context.",
-          "antecedent": "can_batch_republish_in_workflow_py",
-          "consequent": "true",
-          "situations": [
-            {
-              "when": {
-                "can_batch_republish_in_workflow_py": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 6,
-            "other": 2,
-            "either": 0
-          }
-        }
-      ]
+      "consequent": "can_batch_republish_in_workflow",
+      "probes": []
     },
     {
-      "id": "R469",
+      "id": "R476",
       "text": "WHEN can_batch_republish receives any batch of pages and the batch window THEN the result is true exactly when no two pages in the batch have overlapping asset updates, and all interdependencies are satisfied",
       "trigger": "",
+      "status": "rejected",
+      "clusters": [
+        4,
+        2,
+        2
+      ],
+      "entropy": 1.04,
+      "reading": "When can_batch_republish is evaluated for a batch, the function returns true if and only if the pages in the batch do not have overlapping asset updates and all interdependencies are satisfied.",
+      "antecedent": "true",
+      "consequent": "(= can_batch_republish_result (and no_overlapping_assets dependencies_satisfied))",
+      "alternative": {
+        "reading": "The function can_batch_republish returns true for a specific batch if and only if there are no overlapping asset updates between any two pages in that batch and all interdependencies within the batch are satisfied.",
+        "antecedent": "can_batch_republish_result",
+        "consequent": "(and no_overlapping_assets dependencies_satisfied)"
+      },
+      "differs_when": {
+        "can_batch_republish_result": false,
+        "dependencies_satisfied": true,
+        "no_overlapping_assets": true
+      }
+    },
+    {
+      "id": "R477",
+      "text": "WHEN alice sends a batch republish request for three pages from the campaign THEN three separate delegations to publishing are made, each with a publish_page call, and each republish is audited",
+      "trigger": "batch_republish_requested",
       "status": "accepted",
       "clusters": [
         6,
@@ -1002,23 +1151,24 @@
         1
       ],
       "entropy": 0.736,
-      "reading": "For any batch of pages, the can_batch_republish function returns true if and only if there are no overlapping asset updates between any two pages in the batch and all interdependencies within the batch are satisfied.",
-      "antecedent": "true",
-      "consequent": "(= can_batch_republish_result (and no_overlapping_assets_in_batch dependencies_satisfied_in_batch))",
-      "voted": "6/8",
+      "reading": "If a batch republish request is made for exactly three pages, then separate delegations to publishing must be made for each page and each republish in the batch must be audited separately.",
+      "antecedent": "(and batch_republish_requested (= batch_size 3))",
+      "consequent": "(and separate_delegations_made each_republish_audited)",
+      "voted": "8/8",
       "probes": [
         {
-          "reading": "The function returns true if there are no overlapping assets and dependencies are satisfied, but it may also return true in other cases (the conditions are sufficient, not necessary).",
-          "antecedent": "true",
-          "consequent": "(=> (and no_overlapping_assets_in_batch dependencies_satisfied_in_batch) can_batch_republish_result)",
+          "reading": "If a batch republish request is made for at least three pages, then separate delegations to publishing must be made for each page and each republish in the batch must be audited separately.",
+          "antecedent": "(and batch_republish_requested (>= batch_size 3))",
+          "consequent": "(and separate_delegations_made each_republish_audited)",
           "situations": [
             {
               "when": {
-                "can_batch_republish_result": true,
-                "dependencies_satisfied_in_batch": true,
-                "no_overlapping_assets_in_batch": false
+                "batch_republish_requested": true,
+                "batch_size": 4,
+                "each_republish_audited": false,
+                "separate_delegations_made": true
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1026,19 +1176,36 @@
             "other": 0,
             "either": 0
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "R478",
+      "text": "WHEN pages p6 and p9 have scheduled times 90 minutes apart, within a window of 60 minutes THEN requesting both do not batch together; they are two separate requests or the second is rejected",
+      "trigger": "batch_republish_requested",
+      "status": "accepted",
+      "clusters": [
+        6,
+        1
+      ],
+      "entropy": 0.41,
+      "reading": "If the scheduled time difference between pages p6 and p9 is 90 minutes and the configured batch window is 60 minutes, then pages p6 and p9 must not be batched together.",
+      "antecedent": "(and (= pages_p6_p9_scheduled_time_diff 90) (= batch_window_minutes 60))",
+      "consequent": "(not pages_p6_p9_batched_together)",
+      "voted": "7/7",
+      "probes": [
         {
-          "reading": "The function returns true only if there are no overlapping assets and dependencies are satisfied, but it might return false even if these conditions are met (the conditions are necessary, not sufficient).",
-          "antecedent": "true",
-          "consequent": "(=> can_batch_republish_result (and no_overlapping_assets_in_batch dependencies_satisfied_in_batch))",
+          "reading": "If the scheduled time difference between pages p6 and p9 is 90 minutes, then pages p6 and p9 must not be batched together, regardless of the configured batch window value.",
+          "antecedent": "(= pages_p6_p9_scheduled_time_diff 90)",
+          "consequent": "(not pages_p6_p9_batched_together)",
           "situations": [
             {
               "when": {
-                "can_batch_republish_result": false,
-                "dependencies_satisfied_in_batch": true,
-                "no_overlapping_assets_in_batch": true
+                "batch_window_minutes": 0,
+                "pages_p6_p9_batched_together": true,
+                "pages_p6_p9_scheduled_time_diff": 90
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1046,19 +1213,51 @@
             "other": 1,
             "either": 0
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "R479",
+      "text": "WHEN pages p6 and p10 have overlapping asset updates (both try to update asset a1) THEN can_batch_republish returns false, no plan is made, and the run ends without republishing either page",
+      "trigger": "batch_republish_requested",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If pages p6 and p10 have overlapping asset updates, then the function can_batch_republish returns false, no plan is made for the conflicting batch, and zero pages are republished in that batch.",
+      "antecedent": "pages_p6_p10_overlapping_assets",
+      "consequent": "(and (not can_batch_republish_result) (not plan_made_for_conflicting_batch) (= pages_republished_in_conflicting_batch 0))",
+      "probes": []
+    },
+    {
+      "id": "R480",
+      "text": "WHEN pages p6, p7, p8 are scheduled, but page p9 is not THEN a batch republish of the campaign does not attempt to republish p9",
+      "trigger": "batch_republish_requested",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If pages p6, p7, and p8 are scheduled for republish while page p9 is not scheduled, then no republish attempt is made for page p9.",
+      "antecedent": "(and page_p6_scheduled page_p7_scheduled page_p8_scheduled (not page_p9_scheduled))",
+      "consequent": "(not page_p9_republish_attempted)",
+      "reread": true,
+      "probes": [
         {
-          "reading": "The function returns true if and only if there are no overlapping assets, provided that all interdependencies are satisfied (the dependency check is a precondition for the function to operate, not part of the boolean result logic).",
-          "antecedent": "dependencies_satisfied_in_batch",
-          "consequent": "(= can_batch_republish_result no_overlapping_assets_in_batch)",
+          "reading": "If pages p6, p7, and p8 are scheduled for republish, then a batch republish of the campaign does not attempt to republish page p9, regardless of whether page p9 is scheduled.",
+          "antecedent": "(and page_p6_scheduled page_p7_scheduled page_p8_scheduled)",
+          "consequent": "(not page_p9_republish_attempted)",
           "situations": [
             {
               "when": {
-                "can_batch_republish_result": true,
-                "dependencies_satisfied_in_batch": false,
-                "no_overlapping_assets_in_batch": false
+                "page_p6_scheduled": true,
+                "page_p7_scheduled": true,
+                "page_p8_scheduled": true,
+                "page_p9_republish_attempted": true,
+                "page_p9_scheduled": true
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1070,145 +1269,7 @@
       ]
     },
     {
-      "id": "R470",
-      "text": "WHEN alice sends a batch republish request for three pages from the campaign THEN three separate delegations to publishing are made, each with a publish_page call, and each republish is audited",
-      "trigger": "batch_republish_requested",
-      "status": "ambiguous",
-      "clusters": [
-        5,
-        2,
-        1
-      ],
-      "entropy": 0.9,
-      "reading": "If a batch republish request for three pages is sent, then three separate delegations to the publishing agent must be made and each republish action must be audited individually.",
-      "antecedent": "(and batch_republish_requested (= batch_size 3))",
-      "consequent": "(and separate_delegations_made each_republish_audited)",
-      "alternative": {
-        "reading": "If a batch republish request is sent for three pages, then three separate delegations to the publishing agent must be made, each republish must be audited separately, and the total count of publish_page audits must be three.",
-        "antecedent": "(and batch_republish_requested (= batch_size 3))",
-        "consequent": "(and separate_delegations_made each_republish_audited (= publish_page_audit_count 3))"
-      },
-      "differs_when": {
-        "batch_republish_requested": true,
-        "batch_size": 3,
-        "each_republish_audited": true,
-        "publish_page_audit_count": 4,
-        "separate_delegations_made": true
-      },
-      "probes": [
-        {
-          "reading": "If a batch republish request is sent for three pages, then three separate delegations to the publishing agent must be made, each republish must be audited separately, and the total count of publish_page audits must be three.",
-          "antecedent": "(and batch_republish_requested (= batch_size 3))",
-          "consequent": "(and separate_delegations_made each_republish_audited (= publish_page_audit_count 3))",
-          "situations": [
-            {
-              "when": {
-                "batch_republish_requested": true,
-                "batch_size": 3,
-                "each_republish_audited": true,
-                "publish_page_audit_count": 0,
-                "separate_delegations_made": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 3,
-            "other": 4,
-            "either": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "R471",
-      "text": "WHEN pages p6 and p9 have scheduled times 90 minutes apart, within a window of 60 minutes THEN requesting both do not batch together; they are two separate requests or the second is rejected",
-      "trigger": "batch_republish_requested",
-      "status": "rejected",
-      "clusters": [
-        3,
-        2,
-        1,
-        1,
-        1
-      ],
-      "entropy": 1.494,
-      "reading": "If pages p6 and p9 have scheduled times 90 minutes apart and the batch window is 60 minutes, then the pages must not be batched together in the run.",
-      "antecedent": "(and (= pages_p6_p9_scheduled_time_diff_minutes 90) (= batch_window_minutes 60))",
-      "consequent": "(not pages_p6_p9_batched_together)",
-      "alternative": {
-        "reading": "If the scheduled times of pages p6 and p9 are 90 minutes apart and the batch window is 60 minutes, then the pages must not be batched together, meaning either separate delegations were made or the second request was rejected (indicated by no page being republished or a failure response, though the provided symbols allow checking if they were batched together or if separate delegations occurred).",
-        "antecedent": "(and (= pages_p6_p9_scheduled_time_diff_minutes 90) (= batch_window_minutes 60))",
-        "consequent": "(or (not pages_p6_p9_batched_together) separate_delegations_made)"
-      },
-      "differs_when": {
-        "batch_window_minutes": 60,
-        "pages_p6_p9_batched_together": true,
-        "pages_p6_p9_scheduled_time_diff_minutes": 90,
-        "separate_delegations_made": true
-      }
-    },
-    {
-      "id": "R472",
-      "text": "WHEN pages p6 and p10 have overlapping asset updates (both try to update asset a1) THEN can_batch_republish returns false, no plan is made, and the run ends without republishing either page",
-      "trigger": "batch_republish_requested",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If pages p6 and p10 have overlapping asset updates, the function can_batch_republish must return false, no plan must be made during the run, and no page in the batch must be republished.",
-      "antecedent": "pages_p6_p10_overlapping_assets",
-      "consequent": "(and (not can_batch_republish_result) no_plan_made no_page_republished)",
-      "probes": []
-    },
-    {
-      "id": "R473",
-      "text": "WHEN pages p6, p7, p8 are scheduled, but page p9 is not THEN a batch republish of the campaign does not attempt to republish p9",
-      "trigger": "batch_republish_requested",
-      "status": "ambiguous",
-      "clusters": [
-        4,
-        4
-      ],
-      "entropy": 0.693,
-      "reading": "If pages p6, p7, and p8 are scheduled for republishing while page p9 is not scheduled, then the system must not attempt to republish page p9.",
-      "antecedent": "(and page_p9_scheduled_republish_time_is_none (not page_p9_scheduled_republish_time_is_none))",
-      "consequent": "(not page_p9_republish_attempted)",
-      "alternative": {
-        "reading": "If page p9 has no scheduled republish time (while p6, p7, and p8 are scheduled), then no republish attempt is made for page p9.",
-        "antecedent": "page_p9_scheduled_republish_time_is_none",
-        "consequent": "(not page_p9_republish_attempted)"
-      },
-      "differs_when": {
-        "page_p9_republish_attempted": true,
-        "page_p9_scheduled_republish_time_is_none": true
-      },
-      "demand_nothing": 1,
-      "probes": [
-        {
-          "reading": "If page p9 has no scheduled republish time (while p6, p7, and p8 are scheduled), then no republish attempt is made for page p9.",
-          "antecedent": "page_p9_scheduled_republish_time_is_none",
-          "consequent": "(not page_p9_republish_attempted)",
-          "situations": [
-            {
-              "when": {
-                "page_p9_republish_attempted": true,
-                "page_p9_scheduled_republish_time_is_none": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 2,
-            "other": 6,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R474",
+      "id": "R481",
       "text": "WHEN a batch republish succeeds THEN the run steps (delegations and tool calls) are within runtime.max_run_tool_calls",
       "trigger": "batch_republish_succeeded",
       "status": "accepted",
@@ -1216,12 +1277,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the batch republish run succeeds, the total number of steps in the run must not exceed the maximum allowed tool calls setting.",
+      "reading": "If the batch republish succeeds, the total number of steps in the run must be less than or equal to the configured maximum number of tool calls per run.",
       "antecedent": "batch_republish_succeeded",
       "consequent": "(<= run_steps_count max_run_tool_calls)",
       "probes": [
         {
-          "reading": "The total number of steps in the run must be strictly less than the maximum allowed tool calls setting.",
+          "reading": "If the batch republish succeeds, the total number of steps in the run must be strictly less than the configured maximum number of tool calls per run.",
           "antecedent": "batch_republish_succeeded",
           "consequent": "(< run_steps_count max_run_tool_calls)",
           "situations": [
@@ -1241,15 +1302,15 @@
           }
         },
         {
-          "reading": "The total number of steps in the run must be exactly equal to the maximum allowed tool calls setting.",
-          "antecedent": "batch_republish_succeeded",
-          "consequent": "(= run_steps_count max_run_tool_calls)",
+          "reading": "The total number of steps in the run must be less than or equal to the configured maximum number of tool calls per run, regardless of whether the batch republish succeeds.",
+          "antecedent": "true",
+          "consequent": "(<= run_steps_count max_run_tool_calls)",
           "situations": [
             {
               "when": {
-                "batch_republish_succeeded": true,
-                "max_run_tool_calls": 1,
-                "run_steps_count": 0
+                "batch_republish_succeeded": false,
+                "max_run_tool_calls": 0,
+                "run_steps_count": 1
               },
               "translation_says": "obeyed"
             }
@@ -1292,7 +1353,7 @@
         "other": 8
       },
       "counts": [
-        "audits performed on the review request",
+        "audits of review requests",
         "nothing"
       ]
     },
@@ -1304,12 +1365,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 8,
-        "other": 0
+        "apart": 7,
+        "other": 1
       },
       "counts": [
         "audits of review requests",
-        "audits of publish pages"
+        "audits of publish_page operations"
       ]
     },
     {
@@ -1320,12 +1381,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 7,
-        "other": 1
+        "apart": 8,
+        "other": 0
       },
       "counts": [
         "audits of review requests",
-        "successful delegations to the publishing agent"
+        "delegations of publishing"
       ]
     },
     {
@@ -1336,12 +1397,44 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 4,
-        "other": 4
+        "apart": 7,
+        "other": 1
       },
       "counts": [
-        "audits performed on review requests",
+        "audits performed on a review request",
         "plans written"
+      ]
+    },
+    {
+      "numbers": [
+        "review_request_audited_count",
+        "pages_p6_p9_scheduled_time_diff"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "audits of review requests",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "review_request_audited_count",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 7,
+        "other": 1
+      },
+      "counts": [
+        "audits of review requests",
+        "pages republished in a specific batch"
       ]
     },
     {
@@ -1350,14 +1443,14 @@
         "run_steps_count"
       ],
       "answers": {
-        "a_in_b": 1,
+        "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 2,
-        "other": 5
+        "apart": 4,
+        "other": 4
       },
       "counts": [
-        "audits performed",
-        "steps executed"
+        "audits of review requests",
+        "steps (delegations and tool calls)"
       ]
     },
     {
@@ -1372,7 +1465,151 @@
         "other": 8
       },
       "counts": [
-        "audits performed on the review request",
+        "audits",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "batch_window_minutes"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "pages that were created",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "batch_size"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "pages that were created",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "publish_page_audit_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "pages created",
+        "audits of publish_page actions"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "publishing_delegation_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "pages created",
+        "times publishing was delegated"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
+      },
+      "counts": [
+        "pages that were created",
+        "times a plan was written"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "pages_p6_p9_scheduled_time_diff"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "pages created",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "pages created",
+        "pages republished"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "run_steps_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "pages created",
+        "steps (delegations and tool calls)"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "things that exist",
         "nothing"
       ]
     },
@@ -1388,7 +1625,7 @@
         "other": 8
       },
       "counts": [
-        "versions that exist",
+        "existing records",
         "nothing"
       ]
     },
@@ -1404,7 +1641,7 @@
         "other": 8
       },
       "counts": [
-        "versions that exist",
+        "existing versions",
         "nothing"
       ]
     },
@@ -1416,12 +1653,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 4,
-        "other": 4
+        "apart": 5,
+        "other": 3
       },
       "counts": [
-        "versions of page p1 that exist at the end of the run",
-        "audit events for the publish_page action that occurred during the run"
+        "versions of page p1",
+        "audits of publish_page"
       ]
     },
     {
@@ -1432,12 +1669,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 4,
-        "other": 4
+        "apart": 5,
+        "other": 3
       },
       "counts": [
-        "versions of a specific page",
-        "delegations to the publishing agent"
+        "versions",
+        "delegations"
       ]
     },
     {
@@ -1448,12 +1685,44 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 6,
-        "other": 2
+        "apart": 2,
+        "other": 6
       },
       "counts": [
-        "versions of page p1",
-        "successful plan writes"
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "page_p1_version_count",
+        "pages_p6_p9_scheduled_time_diff"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "versions of page p1 that exist",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "page_p1_version_count",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 2,
+        "other": 6
+      },
+      "counts": [
+        "existing records",
+        "events"
       ]
     },
     {
@@ -1464,12 +1733,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 3,
-        "other": 5
+        "apart": 4,
+        "other": 4
       },
       "counts": [
-        "nothing",
-        "steps"
+        "existing records",
+        "actions/events"
       ]
     },
     {
@@ -1484,7 +1753,7 @@
         "other": 8
       },
       "counts": [
-        "versions of page p1",
+        "existing page versions",
         "nothing"
       ]
     },
@@ -1549,7 +1818,39 @@
       },
       "counts": [
         "nothing",
-        "calls that were made"
+        "writes"
+      ]
+    },
+    {
+      "numbers": [
+        "batch_window_minutes",
+        "pages_p6_p9_scheduled_time_diff"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "batch_window_minutes",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "pages that were republished"
       ]
     },
     {
@@ -1597,7 +1898,7 @@
       },
       "counts": [
         "nothing",
-        "audits of publish_page events"
+        "audits"
       ]
     },
     {
@@ -1629,7 +1930,39 @@
       },
       "counts": [
         "nothing",
-        "plan writes"
+        "writes"
+      ]
+    },
+    {
+      "numbers": [
+        "batch_size",
+        "pages_p6_p9_scheduled_time_diff"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "batch_size",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "pages republished"
       ]
     },
     {
@@ -1645,7 +1978,7 @@
       },
       "counts": [
         "nothing",
-        "steps (delegations and tool calls) in the run"
+        "steps (delegations and tool calls)"
       ]
     },
     {
@@ -1672,12 +2005,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 3,
-        "other": 5
+        "apart": 5,
+        "other": 3
       },
       "counts": [
-        "audits of publish_page",
-        "successful delegations to the publishing agent"
+        "audit events for the publish_page operation",
+        "delegation events for the publishing process"
       ]
     },
     {
@@ -1688,34 +2021,18 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 6,
-        "other": 2
+        "apart": 7,
+        "other": 1
       },
       "counts": [
-        "audits of page publishing",
-        "successful plan creations"
+        "audits of page publications",
+        "plans that were written"
       ]
     },
     {
       "numbers": [
         "publish_page_audit_count",
-        "run_steps_count"
-      ],
-      "answers": {
-        "a_in_b": 3,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 5
-      },
-      "counts": [
-        "audits",
-        "steps"
-      ]
-    },
-    {
-      "numbers": [
-        "publish_page_audit_count",
-        "max_run_tool_calls"
+        "pages_p6_p9_scheduled_time_diff"
       ],
       "answers": {
         "a_in_b": 0,
@@ -1730,40 +2047,72 @@
     },
     {
       "numbers": [
+        "publish_page_audit_count",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "audits of page publishes",
+        "pages republished"
+      ]
+    },
+    {
+      "numbers": [
+        "publish_page_audit_count",
+        "run_steps_count"
+      ],
+      "answers": {
+        "a_in_b": 3,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 5
+      },
+      "counts": [
+        "audits performed on publish_page",
+        "steps executed (delegations and tool calls)"
+      ]
+    },
+    {
+      "numbers": [
+        "publish_page_audit_count",
+        "max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "audits of page publishing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
         "publishing_delegation_count",
         "plan_written_count"
       ],
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 7,
-        "other": 1
+        "apart": 5,
+        "other": 3
       },
       "counts": [
-        "delegations",
-        "plan writings"
+        "delegation events",
+        "plan writing events"
       ]
     },
     {
       "numbers": [
         "publishing_delegation_count",
-        "run_steps_count"
-      ],
-      "answers": {
-        "a_in_b": 8,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 0
-      },
-      "counts": [
-        "delegations made",
-        "steps taken"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "max_run_tool_calls"
+        "pages_p6_p9_scheduled_time_diff"
       ],
       "answers": {
         "a_in_b": 0,
@@ -1778,18 +2127,98 @@
     },
     {
       "numbers": [
+        "publishing_delegation_count",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "delegations",
+        "pages"
+      ]
+    },
+    {
+      "numbers": [
+        "publishing_delegation_count",
+        "run_steps_count"
+      ],
+      "answers": {
+        "a_in_b": 8,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 0
+      },
+      "counts": [
+        "delegations",
+        "steps"
+      ]
+    },
+    {
+      "numbers": [
+        "publishing_delegation_count",
+        "max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "delegations of publishing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "plan_written_count",
+        "pages_p6_p9_scheduled_time_diff"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "calls that were made",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "plan_written_count",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 6,
+        "other": 2
+      },
+      "counts": [
+        "things that happen",
+        "things that happen"
+      ]
+    },
+    {
+      "numbers": [
         "plan_written_count",
         "run_steps_count"
       ],
       "answers": {
-        "a_in_b": 2,
+        "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 0,
-        "other": 6
+        "apart": 3,
+        "other": 5
       },
       "counts": [
-        "events (plan writes)",
-        "events (steps)"
+        "plans written",
+        "steps (delegations and tool calls)"
       ]
     },
     {
@@ -1804,7 +2233,87 @@
         "other": 8
       },
       "counts": [
-        "plan writing events",
+        "plan writes that were made",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "pages_p6_p9_scheduled_time_diff",
+        "pages_republished_in_conflicting_batch"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "pages republished"
+      ]
+    },
+    {
+      "numbers": [
+        "pages_p6_p9_scheduled_time_diff",
+        "run_steps_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "steps"
+      ]
+    },
+    {
+      "numbers": [
+        "pages_p6_p9_scheduled_time_diff",
+        "max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "pages_republished_in_conflicting_batch",
+        "run_steps_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "pages that were republished",
+        "steps (delegations and tool calls)"
+      ]
+    },
+    {
+      "numbers": [
+        "pages_republished_in_conflicting_batch",
+        "max_run_tool_calls"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "pages republished",
         "nothing"
       ]
     },
@@ -1820,8 +2329,24 @@
         "other": 8
       },
       "counts": [
-        "steps (delegations and tool calls) in the run",
+        "delegations and tool calls",
         "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "review_request_audited_count",
+        "page_created_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 7,
+        "other": 1
+      },
+      "counts": [
+        "audits of review requests",
+        "pages created"
       ]
     },
     {
@@ -1832,21 +2357,37 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 7,
-        "other": 1
+        "apart": 6,
+        "other": 2
       },
       "counts": [
-        "audits performed on a review request",
-        "versions of a specific page existing at the end"
+        "audits of a review request",
+        "versions of a specific page"
+      ]
+    },
+    {
+      "numbers": [
+        "page_created_count",
+        "page_p1_version_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "pages that were created",
+        "versions of a specific page that exist"
       ]
     }
   ],
-  "outcome_pairs_skipped": 63,
+  "outcome_pairs_skipped": 95,
   "outcome_pairs": [
     {
       "rules": [
         "R103",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -1857,7 +2398,7 @@
     {
       "rules": [
         "R103",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -1868,7 +2409,18 @@
     {
       "rules": [
         "R103",
-        "R470"
+        "R477"
+      ],
+      "answers": {
+        "possible": 7,
+        "impossible": 1,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R103",
+        "R478"
       ],
       "answers": {
         "possible": 8,
@@ -1879,7 +2431,18 @@
     {
       "rules": [
         "R103",
-        "R472"
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R103",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1890,7 +2453,7 @@
     {
       "rules": [
         "R104",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -1901,7 +2464,7 @@
     {
       "rules": [
         "R104",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -1912,7 +2475,7 @@
     {
       "rules": [
         "R104",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -1923,7 +2486,29 @@
     {
       "rules": [
         "R104",
-        "R472"
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R104",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R104",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1934,7 +2519,7 @@
     {
       "rules": [
         "R105",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -1945,7 +2530,7 @@
     {
       "rules": [
         "R105",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -1956,18 +2541,40 @@
     {
       "rules": [
         "R105",
-        "R470"
+        "R477"
       ],
       "answers": {
-        "possible": 0,
-        "impossible": 8,
+        "possible": 2,
+        "impossible": 6,
         "unclear": 0
       }
     },
     {
       "rules": [
         "R105",
-        "R472"
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R105",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R105",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1978,7 +2585,7 @@
     {
       "rules": [
         "R107",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -1989,7 +2596,7 @@
     {
       "rules": [
         "R107",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -2000,7 +2607,7 @@
     {
       "rules": [
         "R107",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -2011,7 +2618,29 @@
     {
       "rules": [
         "R107",
-        "R472"
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R107",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R107",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2022,7 +2651,7 @@
     {
       "rules": [
         "R108",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -2033,7 +2662,7 @@
     {
       "rules": [
         "R108",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -2044,7 +2673,7 @@
     {
       "rules": [
         "R108",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -2055,7 +2684,29 @@
     {
       "rules": [
         "R108",
-        "R472"
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R108",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R108",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2066,7 +2717,7 @@
     {
       "rules": [
         "R109",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -2077,7 +2728,7 @@
     {
       "rules": [
         "R109",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -2088,7 +2739,7 @@
     {
       "rules": [
         "R109",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -2099,7 +2750,29 @@
     {
       "rules": [
         "R109",
-        "R472"
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R109",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R109",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2110,7 +2783,7 @@
     {
       "rules": [
         "R110",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -2121,7 +2794,7 @@
     {
       "rules": [
         "R110",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -2132,7 +2805,7 @@
     {
       "rules": [
         "R110",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -2143,139 +2816,7 @@
     {
       "rules": [
         "R110",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R111",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R111",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R111",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R111",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R112",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R112",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R112",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R112",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R113",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R113",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R113",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R113",
-        "R472"
+        "R478"
       ],
       "answers": {
         "possible": 8,
@@ -2288,7 +2829,7 @@
     {
       "rules": [
         "R105",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -2298,8 +2839,8 @@
     },
     {
       "rules": [
-        "R467",
-        "R472"
+        "R474",
+        "R479"
       ],
       "answers": {
         "possible": 8,
@@ -2317,24 +2858,13 @@
         "impossible": 0,
         "unclear": 0
       }
-    },
-    {
-      "rules": [
-        "R105",
-        "R108"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
     }
   ],
   "apply_pairs": [
     {
       "rules": [
         "R105",
-        "R470"
+        "R477"
       ],
       "part": {
         "batch_republish_requested": true
@@ -2347,8 +2877,8 @@
     },
     {
       "rules": [
-        "R467",
-        "R472"
+        "R474",
+        "R479"
       ],
       "part": {
         "pages_p6_p10_overlapping_assets": true
@@ -2361,7 +2891,21 @@
     },
     {
       "rules": [
-        "R470",
+        "R475",
+        "R479"
+      ],
+      "part": {
+        "pages_p6_p10_overlapping_assets": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R477",
         "R105"
       ],
       "part": {
@@ -2372,27 +2916,13 @@
         "no": 8,
         "unclear": 0
       }
-    },
-    {
-      "rules": [
-        "R472",
-        "R467"
-      ],
-      "part": {
-        "batch_republish_requested": true
-      },
-      "answers": {
-        "yes": 1,
-        "no": 7,
-        "unclear": 0
-      }
     }
   ],
   "thing_pairs": [
     {
       "rules": [
         "R105",
-        "R470"
+        "R477"
       ],
       "answers": {
         "same": 0,
@@ -2400,25 +2930,38 @@
         "unclear": 0
       },
       "about": [
-        "A specific catalog case (AUT-10) response and page creation status",
-        "Three separate delegations to publishing (publish_page calls) and their audit records"
+        "The status and response of a specific catalog case (AUT-10), specifically that it fails without creating pages.",
+        "The execution of three separate delegations and audit records for a batch republish request."
       ]
     },
     {
       "rules": [
-        "R467",
-        "R472"
+        "R474",
+        "R479"
       ],
       "answers": {
-        "same": 1,
-        "different": 7,
+        "same": 0,
+        "different": 8,
         "unclear": 0
       },
       "about": [
-        "The audit, delegation, plan writing, and final answer of the republish run.",
-        "The return value of can_batch_republish, the creation of a plan, and the republishing of specific pages."
+        "The audit log entries and delegation calls for the publish_page operation, as well as the writing of the plan and the final answer.",
+        "The return value of the can_batch_republish function, the creation of the plan, and the execution of the republishing action."
       ]
     }
   ],
-  "word_pairs": []
+  "word_pairs": [
+    {
+      "rules": [
+        "R475",
+        "R479"
+      ],
+      "answers": {
+        "clash": 0,
+        "apart": 8,
+        "unclear": 0
+      },
+      "said": "Requirement A requires the existence/definition of the function can_batch_republish in a specific file. Requirement B requires that in a specific scenario (overlapping updates), this function returns false and causes the system to abort. The situation states that the overlapping asset updates are TRUE. There is no logical contradiction between defining a function and that function returning a specific value (false) in a specific case. A course of events where the function is defined in services/workflow.py AND returns false when p6 and p10 have overlapping updates obeys both requirements."
+    }
+  ]
 }

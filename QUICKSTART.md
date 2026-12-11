@@ -216,7 +216,7 @@ that takes down up to 60 pages at once, cannot be built as it is written,
 and the authors say why in the project (`changes/README.md`). So this is a
 check with a known answer.
 
-The command below checks that change. Its three options are set for this
+The command below checks that change. Its options are set for this
 project:
 
 - `--whole-run`, because the rules are about runs of the agents: "WHEN a
@@ -226,17 +226,25 @@ project:
   scenario that has the line `use: scenario` under it.
 - `--against "fs-*"`, because 24 of the specs describe the application and
   are named `fs-*`. The 9 others describe the test harness.
+- `--catalog experiments/TestingAgents/catalog.json`, to hold the change
+  against the code of the application as well. The catalog is one JSON
+  file: the agents, tools and settings that the code declares, how they
+  are connected, and what its comments say about how the system behaves.
+  A model wrote it from the project's code, and it is saved with our
+  result. How to make one is in commands.md, section 7.
 
 First fetch the project next to your clone, then check the change:
 
 ```
 git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
-uv run python -m speccheck --change ../TestingTheAgents/trace-eval/openspec/changes/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-*" --base-url http://localhost:18200/v1 --out out/bulk
+uv run python -m speccheck --change ../TestingTheAgents/trace-eval/openspec/changes/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-*" --catalog experiments/TestingAgents/catalog.json --base-url http://localhost:18200/v1 --out out/bulk
 ```
 
-What this command gave us is in `experiments/TestingAgents/`: 6
-contradictions, which are three of the authors' four reasons. Set your
-report next to ours.
+What this command gave us is in `experiments/TestingAgents/`: 5
+contradictions and 4 findings against the code. Together they hold all
+four of the authors' reasons; three of the nine are wrong, and each of
+those came up in only 1 or 2 of the 24 documents. Set your report next to
+ours.
 
 **How long it takes.** A spec of 5 rules: about a minute. A change to a
 small project about an agent, 9 rules: under five minutes. A spec of 100

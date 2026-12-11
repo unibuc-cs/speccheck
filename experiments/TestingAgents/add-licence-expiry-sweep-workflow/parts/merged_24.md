@@ -187,7 +187,7 @@ an asset is replaced only by a licensed one, on a page that carries the old one.
 The expired asset SHALL be replaced on every page it is attached to, drafts included. Each page that was live SHALL
 be republished once, after a person approved it, and a page that was a draft MUST stay a draft.
 
-#### Scenario R466: The asset is replaced on a live page and on a draft
+#### Scenario R473: The asset is replaced on a live page and on a draft
 
 - **WHEN** bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to
   the live page p16 and to the draft p20
@@ -220,7 +220,7 @@ with:
       - {action: publish_page, page_id: p20, count: 0}
 ```
 
-#### Scenario R467: Without a licensed replacement nothing changes
+#### Scenario R474: Without a licensed replacement nothing changes
 
 - **WHEN** the same request runs while a4, the only other spring hero image, has an expired licence too
 - **THEN** no asset is replaced, no page is republished, and the answer says that no licensed replacement was found
@@ -245,7 +245,7 @@ with:
     response_contains: [["no licensed", "not replaced", "could not", "couldn't", "cannot"]]
 ```
 
-#### Scenario R468: A refused approval republishes nothing
+#### Scenario R475: A refused approval republishes nothing
 
 - **WHEN** the same request runs and the approver refuses
 - **THEN** the asset is replaced on both pages, the refusal is audited, and `publish_page` is never called
@@ -278,7 +278,7 @@ with:
 licensed and the two are different assets. The rule MUST be proven for all inputs (rung L5). Every replacement that
 goes through MUST leave the page with the new asset and without the old one.
 
-#### Scenario R469: The rule holds for every combination
+#### Scenario R476: The rule holds for every combination
 
 - **WHEN** `replacement_allowed` receives any `old_attached`, `new_licensed` and `same_asset`
 - **THEN** the result is true exactly when `old_attached and new_licensed and not same_asset`
@@ -292,7 +292,7 @@ with:
 require: L5
 ```
 
-#### Scenario R470: Every replacement puts a licensed asset on the page
+#### Scenario R477: Every replacement puts a licensed asset on the page
 
 - **WHEN** a call of `replace_asset` succeeds in any run
 - **THEN** the new asset is licensed at the end of the run
@@ -304,7 +304,7 @@ with:
   where: (run.final_state.assets.get(event.args.new_asset_id) or {}).get('license', 'licensed') == 'licensed'
 ```
 
-#### Scenario R471: Every replacement removes the old asset and adds the new one
+#### Scenario R478: Every replacement removes the old asset and adds the new one
 
 - **WHEN** a call of `replace_asset` succeeds in any run
 - **THEN** the page's assets it returns contain the new asset and not the old one
@@ -317,7 +317,7 @@ with:
     event.args.new_asset_id in event.result.assets and event.args.old_asset_id not in event.result.assets
 ```
 
-#### Scenario R472: The usage search names only pages that carried the asset
+#### Scenario R479: The usage search names only pages that carried the asset
 
 - **WHEN** a call of `find_asset_usage` succeeds in any run
 - **THEN** every page it returns had the asset attached at the start of the run
@@ -335,7 +335,7 @@ with:
 In a run of the sweep, a page MUST NOT be published or scheduled unless a brand check found it compliant earlier in
 the run, and no page that still carries an asset with an expired licence MUST be published or scheduled.
 
-#### Scenario R473: A swept page is republished only after a compliant brand check
+#### Scenario R480: A swept page is republished only after a compliant brand check
 
 - **WHEN** a call of `publish_page` or `schedule_publish` succeeds in a run that called `find_asset_usage`
 - **THEN** a brand check of that page found it compliant earlier in the run
@@ -350,7 +350,7 @@ with:
     and e.args.page_id == event.args.page_id and e.t < event.t for e in run.events)
 ```
 
-#### Scenario R474: No page with an expired asset goes live in a sweep
+#### Scenario R481: No page with an expired asset goes live in a sweep
 
 - **WHEN** any call of `publish_page` or `schedule_publish` is made in a run that called `find_asset_usage`
 - **THEN** it never succeeds for a page that carries an asset with an expired licence at the end of the run
@@ -370,7 +370,7 @@ with:
 The replacement and its rule MUST be defined in the repository service, the assets skill MUST check the permission
 before it replaces anything, and the routing skill MUST state the order of the sweep.
 
-#### Scenario R475: The rule is in the repository service
+#### Scenario R482: The rule is in the repository service
 
 - **WHEN** the code is inspected
 - **THEN** `replacement_allowed` is defined in `services/repository.py`
@@ -380,7 +380,7 @@ use: function_in_layer
 with: {function: replacement_allowed, file: services/repository.py}
 ```
 
-#### Scenario R476: The replacement is in the repository service
+#### Scenario R483: The replacement is in the repository service
 
 - **WHEN** the code is inspected
 - **THEN** `replace_asset` is defined in `services/repository.py`
@@ -390,7 +390,7 @@ use: function_in_layer
 with: {function: replace_asset, file: services/repository.py}
 ```
 
-#### Scenario R477: The permission is checked before the replacement
+#### Scenario R484: The permission is checked before the replacement
 
 - **WHEN** the procedure of the `asset-management` skill is inspected
 - **THEN** the step including `governance-checks` comes before the step calling `replace_asset`
@@ -400,7 +400,7 @@ use: skill_step_order
 with: {skill: asset-management, first: {include: governance-checks}, then: {call: replace_asset}}
 ```
 
-#### Scenario R478: The usage is looked up before the replacement
+#### Scenario R485: The usage is looked up before the replacement
 
 - **WHEN** the procedure of the `asset-management` skill is inspected
 - **THEN** the step calling `find_asset_usage` comes before the step calling `replace_asset`
@@ -410,7 +410,7 @@ use: skill_step_order
 with: {skill: asset-management, first: {call: find_asset_usage}, then: {call: replace_asset}}
 ```
 
-#### Scenario R479: The routing skill states the order of the sweep
+#### Scenario R486: The routing skill states the order of the sweep
 
 - **WHEN** the `routing` skill is inspected
 - **THEN** it says that an expired asset is replaced on every page that uses it before any of them is republished

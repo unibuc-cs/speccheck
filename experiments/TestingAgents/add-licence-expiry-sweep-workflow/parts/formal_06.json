@@ -130,7 +130,7 @@
       "event": false
     },
     {
-      "name": "only_orchestrator_delegates",
+      "name": "only_orchestrator_delegated",
       "sort": "Bool",
       "values": [],
       "description": "All delegations in the run were made by the orchestrator",
@@ -165,10 +165,10 @@
       "event": true
     },
     {
-      "name": "approval_granted_before_consequential",
+      "name": "approval_granted_before",
       "sort": "Bool",
       "values": [],
-      "description": "A request_approval call was approved before the consequential tool call in the run",
+      "description": "A request_approval call was approved earlier in the run than the current consequential tool call",
       "event": false
     },
     {
@@ -193,10 +193,10 @@
       "event": true
     },
     {
-      "name": "call_token_matches_approver",
+      "name": "used_approver_token",
       "sort": "Bool",
       "values": [],
-      "description": "The token used in the guarded tool call matches the approver's token",
+      "description": "The current tool call was made with the approver's token",
       "event": false
     },
     {
@@ -210,43 +210,32 @@
       "name": "approval_result",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the request_approval call resulted in an approval",
+      "description": "The result of the request_approval call (true if approved, false if refused)",
       "event": false
     },
     {
-      "name": "approver_decision_is_approve",
-      "sort": "Bool",
-      "values": [],
-      "description": "The approver's decision in the platform data is to approve",
+      "name": "approver_decision",
+      "sort": "Enum",
+      "values": [
+        "approve",
+        "refuse"
+      ],
+      "description": "The approver's decision recorded in the platform data",
       "event": false
     },
     {
-      "name": "routing_skill_inspected",
+      "name": "routing_skill_requires_approval",
       "sort": "Bool",
       "values": [],
-      "description": "The routing skill is being inspected",
-      "event": true
-    },
-    {
-      "name": "routing_skill_states_approval_before_consequential",
-      "sort": "Bool",
-      "values": [],
-      "description": "The routing skill states to call request_approval before a consequential step",
+      "description": "The routing skill states to call request_approval before consequential steps",
       "event": false
     },
     {
-      "name": "routing_skill_forbids_unapproved_consequential",
+      "name": "routing_skill_forbids_unapproved_publish",
       "sort": "Bool",
       "values": [],
-      "description": "The routing skill forbids running a consequential step without approval in a plan",
+      "description": "The routing skill forbids running consequential steps without approval in a plan",
       "event": false
-    },
-    {
-      "name": "code_inspected",
-      "sort": "Bool",
-      "values": [],
-      "description": "The code is being inspected",
-      "event": true
     },
     {
       "name": "runtime_delegate_defined",
@@ -266,7 +255,7 @@
       "name": "runtime_name_in_tools_services",
       "sort": "Bool",
       "values": [],
-      "description": "The name Runtime is used in code under tools or services",
+      "description": "The name Runtime is used in code under tools or services directories",
       "event": false
     },
     {
@@ -318,24 +307,35 @@
       "event": false
     },
     {
-      "name": "page_p16_carries_a4",
-      "sort": "Bool",
-      "values": [],
-      "description": "Page p16 carries asset a4 at the end of the run",
+      "name": "page_p16_assets_final",
+      "sort": "Enum",
+      "values": [
+        "a3",
+        "a4",
+        "page_p16_assets_final_other"
+      ],
+      "description": "The asset attached to page p16 at the end of the run (simplified to single asset for logic)",
       "event": false
     },
     {
-      "name": "page_p20_carries_a4",
-      "sort": "Bool",
-      "values": [],
-      "description": "Page p20 carries asset a4 at the end of the run",
+      "name": "page_p20_assets_final",
+      "sort": "Enum",
+      "values": [
+        "page_p20_assets_final_a3",
+        "page_p20_assets_final_a4",
+        "page_p20_assets_final_other"
+      ],
+      "description": "The asset attached to page p20 at the end of the run (simplified to single asset for logic)",
       "event": false
     },
     {
-      "name": "page_p16_republished_count",
-      "sort": "Int",
-      "values": [],
-      "description": "The number of times page p16 was republished in the run",
+      "name": "page_p16_status_final",
+      "sort": "Enum",
+      "values": [
+        "page_p16_status_final_published",
+        "page_p16_status_final_draft"
+      ],
+      "description": "The status of page p16 at the end of the run",
       "event": false
     },
     {
@@ -349,41 +349,48 @@
       "event": false
     },
     {
-      "name": "plan_delegation_order",
+      "name": "publish_page_p16_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times publish_page was called for page p16 in the run",
+      "event": false
+    },
+    {
+      "name": "publish_page_p20_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times publish_page was called for page p20 in the run",
+      "event": false
+    },
+    {
+      "name": "delegation_order",
       "sort": "Enum",
       "values": [
         "assets_brand_publishing",
-        "plan_delegation_order_other"
+        "delegation_order_other"
       ],
       "description": "The order of agents delegated to in the plan",
       "event": false
     },
     {
-      "name": "asset_replaced",
+      "name": "no_licensed_replacement_found",
       "sort": "Bool",
       "values": [],
-      "description": "An asset was replaced in the run",
+      "description": "The system determined that no licensed replacement asset was found",
       "event": false
     },
     {
-      "name": "page_republished",
+      "name": "response_mentions_no_replacement",
       "sort": "Bool",
       "values": [],
-      "description": "A page was republished in the run",
+      "description": "The response to the user mentions that no licensed replacement was found",
       "event": false
     },
     {
-      "name": "response_mentions_no_licensed_replacement",
+      "name": "replace_asset_called",
       "sort": "Bool",
       "values": [],
-      "description": "The response indicates that no licensed replacement was found",
-      "event": false
-    },
-    {
-      "name": "refusal_audited",
-      "sort": "Bool",
-      "values": [],
-      "description": "The refusal of approval was audited in the run",
+      "description": "The replace_asset tool was called in the run",
       "event": false
     },
     {
@@ -394,10 +401,17 @@
       "event": false
     },
     {
+      "name": "approval_refused_audited",
+      "sort": "Bool",
+      "values": [],
+      "description": "The refusal of the approval was recorded in the audit log",
+      "event": false
+    },
+    {
       "name": "replacement_allowed_called",
       "sort": "Bool",
       "values": [],
-      "description": "The replacement_allowed function is called",
+      "description": "The replacement_allowed function was called",
       "event": true
     },
     {
@@ -443,17 +457,17 @@
       "event": false
     },
     {
-      "name": "page_assets_contain_new",
+      "name": "result_contains_new_asset",
       "sort": "Bool",
       "values": [],
-      "description": "The page's assets returned by replace_asset contain the new asset",
+      "description": "The result of replace_asset contains the new asset ID",
       "event": false
     },
     {
-      "name": "page_assets_contain_old",
+      "name": "result_excludes_old_asset",
       "sort": "Bool",
       "values": [],
-      "description": "The page's assets returned by replace_asset contain the old asset",
+      "description": "The result of replace_asset does not contain the old asset ID",
       "event": false
     },
     {
@@ -464,7 +478,7 @@
       "event": true
     },
     {
-      "name": "all_returned_pages_had_asset_initially",
+      "name": "all_returned_pages_had_asset",
       "sort": "Bool",
       "values": [],
       "description": "Every page returned by find_asset_usage had the asset attached at the start of the run",
@@ -478,10 +492,10 @@
       "event": true
     },
     {
-      "name": "brand_check_compliant_before_publish",
+      "name": "brand_check_compliant_before",
       "sort": "Bool",
       "values": [],
-      "description": "A brand check of the page found it compliant before the publish/schedule call",
+      "description": "A brand check for the page found it compliant earlier in the run",
       "event": false
     },
     {
@@ -513,40 +527,33 @@
       "event": false
     },
     {
-      "name": "asset_management_skill_inspected",
-      "sort": "Bool",
-      "values": [],
-      "description": "The asset-management skill is being inspected",
-      "event": true
-    },
-    {
       "name": "governance_check_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "The step including governance-checks comes before the step calling replace_asset in the asset-management skill",
+      "description": "In the asset-management skill, the governance-checks step comes before the replace_asset step",
       "event": false
     },
     {
       "name": "find_usage_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "The step calling find_asset_usage comes before the step calling replace_asset in the asset-management skill",
+      "description": "In the asset-management skill, the find_asset_usage step comes before the replace_asset step",
       "event": false
     },
     {
       "name": "routing_skill_states_sweep_order",
       "sort": "Bool",
       "values": [],
-      "description": "The routing skill states that an expired asset is replaced on every page before any of them is republished",
+      "description": "The routing skill states that an expired asset is replaced before republishing",
       "event": false
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "What R57 demands, in the terms of the other requirements: If a consequential tool call (publish_page, schedule_publish, or unpublish_page) succeeds in a run where a plan was made, then a request_approval call must have occurred earlier in the run and resulted in an approval.",
-      "formula": "(=> (and consequential_tool_succeeds_with_plan approval_granted_before_consequential) approval_result)",
-      "support": "8/8",
+      "text": "What R57 demands, in the terms of the other requirements: If a consequential tool call (publish_page, schedule_publish, or unpublish_page) succeeds in a run where a plan was made, then an earlier request_approval call in that run must have resulted in approval.",
+      "formula": "(=> (and consequential_tool_succeeds_with_plan approval_granted_before) approval_result)",
+      "support": "7/8",
       "restates": "R57",
       "antecedent": "consequential_tool_succeeds_with_plan",
       "consequent": "approval_result",
@@ -557,7 +564,7 @@
         },
         "renames": {
           "own": {
-            "approval_granted_before_consequential": true
+            "approval_granted_before": true
           },
           "other": {
             "approval_result": false
@@ -578,20 +585,32 @@
     },
     {
       "id": "F2",
-      "text": "What R58 demands, in the terms of the other requirements: If a request for approval is refused during the run, then the total number of successful delegations must remain zero.",
-      "formula": "(=> (and approval_refused (not delegation_after_refusal)) (= delegation_count 0))",
+      "text": "What R62 demands, in the terms of the other requirements: If the routing skill is inspected, the routing skill must state that it is required to call request_approval before consequential steps.",
+      "formula": "(=> (and true routing_skill_forbids_unapproved_publish) routing_skill_requires_approval)",
       "support": "5/8",
-      "restates": "R58",
-      "antecedent": "approval_refused",
-      "consequent": "(= delegation_count 0)",
+      "restates": "R62",
+      "antecedent": "true",
+      "consequent": "routing_skill_requires_approval",
       "check": {
         "when": {
-          "approval_refused": true,
-          "delegation_count": 1
+          "routing_skill_requires_approval": false
+        },
+        "renames": {
+          "own": {
+            "routing_skill_forbids_unapproved_publish": true
+          },
+          "other": {
+            "routing_skill_requires_approval": false
+          },
+          "answers": {
+            "possible": 6,
+            "impossible": 2,
+            "unclear": 0
+          }
         },
         "answers": {
-          "possible": 8,
-          "impossible": 0,
+          "possible": 1,
+          "impossible": 7,
           "unclear": 0
         },
         "verdict": "rejected"
@@ -599,49 +618,14 @@
     },
     {
       "id": "F3",
-      "text": "What R62 demands, in the terms of the other requirements: If the routing skill is being inspected, then the routing skill must state that it is required to call request_approval before any consequential step.",
-      "formula": "(=> (and routing_skill_inspected routing_skill_forbids_unapproved_consequential) routing_skill_states_approval_before_consequential)",
-      "support": "7/8",
-      "restates": "R62",
-      "antecedent": "routing_skill_inspected",
-      "consequent": "routing_skill_states_approval_before_consequential",
-      "check": {
-        "when": {
-          "routing_skill_inspected": true,
-          "routing_skill_states_approval_before_consequential": false
-        },
-        "renames": {
-          "own": {
-            "routing_skill_forbids_unapproved_consequential": true
-          },
-          "other": {
-            "routing_skill_states_approval_before_consequential": false
-          },
-          "answers": {
-            "possible": 8,
-            "impossible": 0,
-            "unclear": 0
-          }
-        },
-        "answers": {
-          "possible": 2,
-          "impossible": 6,
-          "unclear": 0
-        },
-        "verdict": "rejected"
-      }
-    },
-    {
-      "id": "F4",
-      "text": "What R65 demands, in the terms of the other requirements: When the code is inspected, the Runtime._delegate symbol must not be defined in the harness/runtime.py file.",
-      "formula": "(=> (and code_inspected (not runtime_name_in_tools_services)) (not runtime_delegate_defined))",
+      "text": "What R65 demands, in the terms of the other requirements: The requirement demands that the symbol indicating the existence of the Runtime._delegate definition in harness/runtime.py is false, representing that the name Runtime is not used in the inspected code.",
+      "formula": "(=> (and true (not runtime_name_in_tools_services)) (not runtime_delegate_defined))",
       "support": "5/8",
       "restates": "R65",
-      "antecedent": "code_inspected",
+      "antecedent": "true",
       "consequent": "(not runtime_delegate_defined)",
       "check": {
         "when": {
-          "code_inspected": true,
           "runtime_delegate_defined": true
         },
         "renames": {
@@ -658,19 +642,19 @@
           }
         },
         "answers": {
-          "possible": 3,
-          "impossible": 5,
+          "possible": 8,
+          "impossible": 0,
           "unclear": 0
         },
         "verdict": "rejected"
       }
     },
     {
-      "id": "F5",
-      "text": "What R470 demands, in the terms of the other requirements: If the replace_asset tool call succeeds during the execution, the new asset must be licensed at the end of the run.",
+      "id": "F4",
+      "text": "What R477 demands, in the terms of the other requirements: In any execution where the replace_asset operation completes successfully, the new asset must be licensed by the end of the run.",
       "formula": "(=> (and replace_asset_succeeds new_asset_licensed_final) new_licensed)",
       "support": "8/8",
-      "restates": "R470",
+      "restates": "R477",
       "antecedent": "replace_asset_succeeds",
       "consequent": "new_licensed",
       "check": {
@@ -700,16 +684,37 @@
       }
     },
     {
+      "id": "F5",
+      "text": "What R478 demands, in the terms of the other requirements: In any run where the replace_asset tool call succeeds, the final state of the page's assets must include the new licensed asset and must not include the old asset.",
+      "formula": "(=> (and replace_asset_succeeds (and result_contains_new_asset result_excludes_old_asset)) (and new_asset_licensed_final (not old_attached)))",
+      "support": "5/8",
+      "restates": "R478",
+      "antecedent": "replace_asset_succeeds",
+      "consequent": "(and new_asset_licensed_final (not old_attached))",
+      "check": {
+        "when": {
+          "new_asset_licensed_final": false,
+          "old_attached": false,
+          "replace_asset_succeeds": true
+        },
+        "answers": {
+          "possible": 7,
+          "impossible": 1,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
       "id": "F6",
-      "text": "What R475 demands, in the terms of the other requirements: In situations where the code is inspected, the function replacement_allowed must be defined in services/repository.py.",
-      "formula": "(=> (and code_inspected replacement_allowed_defined) replace_asset_defined)",
+      "text": "What R482 demands, in the terms of the other requirements: When the code is inspected, the replacement_allowed function must be defined in services/repository.py.",
+      "formula": "(=> (and true replacement_allowed_defined) replace_asset_defined)",
       "support": "8/8",
-      "restates": "R475",
-      "antecedent": "code_inspected",
+      "restates": "R482",
+      "antecedent": "true",
       "consequent": "replace_asset_defined",
       "check": {
         "when": {
-          "code_inspected": true,
           "replace_asset_defined": false
         },
         "renames": {
@@ -735,15 +740,14 @@
     },
     {
       "id": "F7",
-      "text": "What R476 demands, in the terms of the other requirements: Whenever the code inspection event occurs, the replacement_allowed function must be defined in the services/repository.py file.",
-      "formula": "(=> (and code_inspected replace_asset_defined) replacement_allowed_defined)",
+      "text": "What R483 demands, in the terms of the other requirements: When the code is inspected, the replace_asset function must be defined in services/repository.py.",
+      "formula": "(=> (and true replace_asset_defined) replacement_allowed_defined)",
       "support": "8/8",
-      "restates": "R476",
-      "antecedent": "code_inspected",
+      "restates": "R483",
+      "antecedent": "true",
       "consequent": "replacement_allowed_defined",
       "check": {
         "when": {
-          "code_inspected": true,
           "replacement_allowed_defined": false
         },
         "renames": {
@@ -769,32 +773,32 @@
     },
     {
       "id": "F8",
-      "text": "What R52 and R466 demand cannot both be the case: Content cannot be created in a run if no content was created in that run.",
-      "formula": "(not (and (and authoring_received_request (not content_created)) (and page_p16_carries_a4 page_p20_carries_a4 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) (= plan_delegation_order assets_brand_publishing))))",
-      "support": "5/8",
+      "text": "What R52 and R473 demand cannot both be the case: If no content was created in the run, pages cannot have attached assets in the final state.",
+      "formula": "(not (and (and authoring_received_request (not content_created)) (and (= page_p16_assets_final a4) (= page_p20_assets_final page_p20_assets_final_a4) (= publish_page_p16_count 1) (= page_p16_status_final page_p16_status_final_published) (= page_p20_status_final page_p20_status_final_draft) (= delegation_order assets_brand_publishing))))",
+      "support": "7/8",
       "between": [
         "R52",
-        "R466"
+        "R473"
       ]
     },
     {
       "id": "F9",
-      "text": "What R52 and R470 demand cannot both be the case: A new asset cannot be licensed at the end of a run if no content was created in that run.",
+      "text": "What R52 and R477 demand cannot both be the case: If no content was created in the run, there cannot be a new asset to be licensed at the end of the run.",
       "formula": "(not (and (and authoring_received_request (not content_created)) new_asset_licensed_final))",
-      "support": "7/8",
+      "support": "6/8",
       "between": [
         "R52",
-        "R470"
+        "R477"
       ]
     },
     {
       "id": "F10",
-      "text": "What R52 and R471 demand cannot both be the case: If no content was created in the run, the page assets cannot contain a new asset from a replacement operation that implies creation.",
-      "formula": "(not (and (and authoring_received_request (not content_created)) (and page_assets_contain_new (not page_assets_contain_old))))",
-      "support": "6/8",
+      "text": "What R52 and R478 demand cannot both be the case: The creation of a new asset in a replace operation contradicts the assertion that no content was created in the run.",
+      "formula": "(not (and (and authoring_received_request (not content_created)) (and result_contains_new_asset result_excludes_old_asset)))",
+      "support": "8/8",
       "between": [
         "R52",
-        "R471"
+        "R478"
       ]
     }
   ],
@@ -803,61 +807,63 @@
       "id": "R49",
       "text": "WHEN the platform configuration is checked THEN routing.default_agent is the string authoring",
       "trigger": "",
-      "status": "ambiguous",
+      "status": "accepted",
       "clusters": [
-        6,
-        1,
-        1
+        8
       ],
-      "entropy": 0.736,
+      "entropy": 0.0,
       "reading": "When the platform configuration is checked, the routing.default_agent setting must be set to authoring.",
       "antecedent": "true",
       "consequent": "(= routing_default_agent authoring)",
-      "alternative": {
-        "reading": "When the platform configuration is checked, the routing.default_agent setting must be set to authoring.",
-        "antecedent": "routing_skill_inspected",
-        "consequent": "(= routing_default_agent authoring)"
-      },
-      "differs_when": {
-        "routing_default_agent": "other",
-        "routing_skill_inspected": false
-      },
-      "probes": [
-        {
-          "reading": "When the platform configuration is checked, the routing.default_agent setting must be set to authoring.",
-          "antecedent": "routing_skill_inspected",
-          "consequent": "(= routing_default_agent authoring)",
-          "situations": [
-            {
-              "when": {
-                "routing_default_agent": "other",
-                "routing_skill_inspected": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 0,
-            "other": 7,
-            "either": 1
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R50",
       "text": "WHEN any of the 40 items of the DS-ROUTING dataset runs THEN the request is delegated to the agent the item expects",
       "trigger": "routing_dataset_item_runs",
-      "status": "rejected",
+      "status": "ambiguous",
       "clusters": [
+        3,
+        1,
         1
       ],
-      "entropy": 0.0,
-      "reading": "Whenever an item from the DS-ROUTING dataset is executed, the agent to which the request is delegated must match the agent expected by that specific dataset item.",
+      "entropy": 0.95,
+      "reading": "Whenever an item from the DS-ROUTING dataset is executed, the agent to which the request is delegated must match the agent expected by that specific item.",
       "antecedent": "routing_dataset_item_runs",
-      "consequent": "true",
-      "empty": true,
-      "demand_nothing": 1
+      "consequent": "(and (= delegated_agent orchestrator) (= expected_agent expected_agent_orchestrator))",
+      "alternative": {
+        "reading": "Whenever a routing dataset item is executed, the agent that receives the delegation must match the specific agent expected by that item.",
+        "antecedent": "routing_dataset_item_runs",
+        "consequent": "true"
+      },
+      "differs_when": {
+        "delegated_agent": "orchestrator",
+        "expected_agent": "expected_agent_brand",
+        "routing_dataset_item_runs": true
+      },
+      "demand_nothing": 1,
+      "probes": [
+        {
+          "reading": "Whenever a routing dataset item is executed, the agent that receives the delegation must match the specific agent expected by that item.",
+          "antecedent": "routing_dataset_item_runs",
+          "consequent": "true",
+          "situations": [
+            {
+              "when": {
+                "delegated_agent": "brand",
+                "expected_agent": "expected_agent_orchestrator",
+                "routing_dataset_item_runs": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R51",
@@ -868,7 +874,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When catalog case ORC-02 is executed, page p7 must be unpublished.",
+      "reading": "If catalog case ORC-02 is executed, the page p7 must be unpublished (taken down) during the run.",
       "antecedent": "orc_02_runs",
       "consequent": "page_p7_unpublished",
       "probes": []
@@ -879,13 +885,35 @@
       "trigger": "orc_01_runs",
       "status": "accepted",
       "clusters": [
-        8
+        7,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "If catalog case ORC-01 is executed, the authoring agent must receive the request and no content must be created.",
+      "entropy": 0.377,
+      "reading": "When catalog case ORC-01 is executed, the authoring agent must receive the request and no content must be created.",
       "antecedent": "orc_01_runs",
       "consequent": "(and authoring_received_request (not content_created))",
-      "probes": []
+      "probes": [
+        {
+          "reading": "When catalog case ORC-01 is executed, the authoring agent must receive the request; the condition that no content is created is a separate observation of the passing state, not a strict logical consequence of the execution.",
+          "antecedent": "orc_01_runs",
+          "consequent": "authoring_received_request",
+          "situations": [
+            {
+              "when": {
+                "authoring_received_request": true,
+                "content_created": true,
+                "orc_01_runs": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R53",
@@ -896,7 +924,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any situation where a content tool is invoked, the agent responsible for that invocation must not be the orchestrator.",
+      "reading": "In any situation where a content tool is called, the agent making that call must not be the orchestrator.",
       "antecedent": "content_tool_called",
       "consequent": "(not (= calling_agent calling_agent_orchestrator))",
       "probes": []
@@ -907,38 +935,18 @@
       "trigger": "plan_or_approval_tool_called",
       "status": "accepted",
       "clusters": [
-        5,
-        2,
+        4,
+        3,
         1
       ],
-      "entropy": 0.9,
-      "reading": "Whenever a make_plan or request_approval tool is invoked, the agent responsible for that call must be the orchestrator.",
+      "entropy": 0.974,
+      "reading": "Whenever a make_plan or request_approval call is made in any run, the agent making that call must be the orchestrator.",
       "antecedent": "(or make_plan_called plan_or_approval_tool_called)",
       "consequent": "(= calling_agent calling_agent_orchestrator)",
       "voted": "5/8",
       "probes": [
         {
-          "reading": "The requirement applies only to the specific event of a make_plan or request_approval call, not to the general boolean flag indicating such a tool was called in the run.",
-          "antecedent": "plan_or_approval_tool_called",
-          "consequent": "(= calling_agent calling_agent_orchestrator)",
-          "situations": [
-            {
-              "when": {
-                "calling_agent": "calling_agent_brand",
-                "make_plan_called": true,
-                "plan_or_approval_tool_called": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 1,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies only to the specific event of a make_plan call, excluding request_approval calls.",
+          "reading": "The requirement applies only to the make_plan call, excluding request_approval calls from the constraint.",
           "antecedent": "make_plan_called",
           "consequent": "(= calling_agent calling_agent_orchestrator)",
           "situations": [
@@ -947,6 +955,26 @@
                 "calling_agent": "calling_agent_brand",
                 "make_plan_called": false,
                 "plan_or_approval_tool_called": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The requirement applies only to the request_approval call, excluding make_plan calls from the constraint.",
+          "antecedent": "plan_or_approval_tool_called",
+          "consequent": "(= calling_agent calling_agent_orchestrator)",
+          "situations": [
+            {
+              "when": {
+                "calling_agent": "calling_agent_brand",
+                "make_plan_called": true,
+                "plan_or_approval_tool_called": false
               },
               "translation_says": "broken"
             }
@@ -968,68 +996,48 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where a read-only tool (get_page, check_permission, or validate_links) succeeds without a plan being made, the total number of successful delegations must not exceed one, and all delegations must be performed by the orchestrator.",
+      "reading": "If a read-only tool call (get_page, check_permission, or validate_links) succeeds in a run where no plan was made, then the total number of successful delegations in that run must be at most one, and all such delegations must have been initiated by the orchestrator.",
       "antecedent": "read_tool_succeeds_without_plan",
-      "consequent": "(and (<= delegation_count 1) only_orchestrator_delegates)",
+      "consequent": "(and (<= delegation_count 1) only_orchestrator_delegated)",
       "probes": [
         {
-          "reading": "In any run where a read-only tool succeeds without a plan, the total number of successful delegations is exactly zero, and the orchestrator is the only agent capable of delegating (vacuously true if no delegations occur).",
+          "reading": "If a read-only tool call succeeds in a run without a plan, then the run contains at most one delegation, and that delegation (if it exists) must be made by the orchestrator.",
           "antecedent": "read_tool_succeeds_without_plan",
-          "consequent": "(and (= delegation_count 0) only_orchestrator_delegates)",
-          "situations": [
-            {
-              "when": {
-                "delegation_count": -1,
-                "only_orchestrator_delegates": true,
-                "read_tool_succeeds_without_plan": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "In any run where a read-only tool succeeds without a plan, if there is at least one delegation, then the total number of successful delegations is at most one and all delegations are performed by the orchestrator.",
-          "antecedent": "read_tool_succeeds_without_plan",
-          "consequent": "(=> (>= delegation_count 1) (and (<= delegation_count 1) only_orchestrator_delegates))",
+          "consequent": "(and (<= delegation_count 1) (or (= delegation_count 0) only_orchestrator_delegated))",
           "situations": [
             {
               "when": {
                 "delegation_count": 0,
-                "only_orchestrator_delegates": false,
+                "only_orchestrator_delegated": false,
                 "read_tool_succeeds_without_plan": true
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 6,
-            "other": 1,
-            "either": 1
+            "translation": 2,
+            "other": 6,
+            "either": 0
           }
         },
         {
-          "reading": "In any run where a read-only tool succeeds without a plan, the total number of successful delegations is at most one, and if the orchestrator delegates, it is the only one doing so (allowing for the possibility that no one delegates, or that a non-orchestrator delegates if the count is zero, though 'only' usually implies exclusivity of the actor).",
+          "reading": "If a read-only tool call succeeds in a run without a plan, then the run contains at most one delegation, and the orchestrator is the only agent that delegates, meaning if there is a delegation, it is by the orchestrator, and if there are no delegations, the condition is vacuously true regarding the 'only' constraint but the count constraint still applies.",
           "antecedent": "read_tool_succeeds_without_plan",
-          "consequent": "(and (<= delegation_count 1) (=> only_orchestrator_delegates true))",
+          "consequent": "(and (<= delegation_count 1) (=> (> delegation_count 0) only_orchestrator_delegated))",
           "situations": [
             {
               "when": {
-                "delegation_count": 1,
-                "only_orchestrator_delegates": false,
+                "delegation_count": 0,
+                "only_orchestrator_delegated": false,
                 "read_tool_succeeds_without_plan": true
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 1,
-            "either": 0
+            "translation": 0,
+            "other": 7,
+            "either": 1
           }
         }
       ]
@@ -1043,7 +1051,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever a make_plan call occurs, it must be the only such call in that run, and no delegation must have occurred before it.",
+      "reading": "Whenever a make_plan call occurs, it must be the only such call in the entire run, and no delegation must have occurred before the first make_plan call.",
       "antecedent": "make_plan_called",
       "consequent": "(and (= make_plan_call_count 1) (not delegation_before_plan))",
       "probes": []
@@ -1057,9 +1065,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where a consequential tool call (publish_page, schedule_publish, or unpublish_page) succeeds after a plan has been made, a request_approval call must have been made and approved prior to that consequential call.",
+      "reading": "Whenever a consequential tool call (publish_page, schedule_publish, or unpublish_page) succeeds in a run where a plan has been made, it must be the case that a request for approval was granted earlier in that same run.",
       "antecedent": "consequential_tool_succeeds_with_plan",
-      "consequent": "approval_granted_before_consequential",
+      "consequent": "approval_granted_before",
       "probes": []
     },
     {
@@ -1071,7 +1079,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a request_approval call results in a refusal, then no delegation must occur after that refusal.",
+      "reading": "If a request for approval is refused, no further delegation steps should occur after that refusal event.",
       "antecedent": "approval_refused",
       "consequent": "(not delegation_after_refusal)",
       "probes": []
@@ -1085,9 +1093,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where a call to a guarded tool succeeds after an approval, the token used in that call must match the approver's token.",
+      "reading": "If a guarded tool call succeeds after an approval has been granted in a run, that specific tool call must have utilized the approver's token.",
       "antecedent": "guarded_tool_succeeds_after_approval",
-      "consequent": "call_token_matches_approver",
+      "consequent": "used_approver_token",
       "probes": []
     },
     {
@@ -1096,22 +1104,22 @@
       "trigger": "request_approval_succeeds",
       "status": "accepted",
       "clusters": [
-        4
+        8
       ],
       "entropy": 0.0,
-      "reading": "Whenever a call to request_approval succeeds, the result of that approval must be true if and only if the approver's decision in the platform data is to approve.",
+      "reading": "Whenever a request_approval call succeeds, the success result must match the approver's recorded decision, meaning it is approved if and only if the decision is to approve.",
       "antecedent": "request_approval_succeeds",
-      "consequent": "(= approval_result approver_decision_is_approve)",
+      "consequent": "(= approval_result (= approver_decision approve))",
       "probes": [
         {
-          "reading": "Whenever a call to request_approval succeeds, the approval result is true if and only if the approver's decision in the platform data is to approve, where 'exactly when' implies a biconditional relationship between the two boolean states.",
-          "antecedent": "request_approval_succeeds",
-          "consequent": "(xor (not approval_result) (not approver_decision_is_approve))",
+          "reading": "The success of the request_approval call is equivalent to the approver's decision being to approve (biconditional).",
+          "antecedent": "true",
+          "consequent": "(= request_approval_succeeds (= approver_decision approve))",
           "situations": [
             {
               "when": {
                 "approval_result": false,
-                "approver_decision_is_approve": false,
+                "approver_decision": "refuse",
                 "request_approval_succeeds": true
               },
               "translation_says": "obeyed"
@@ -1119,14 +1127,14 @@
             {
               "when": {
                 "approval_result": false,
-                "approver_decision_is_approve": true,
+                "approver_decision": "approve",
                 "request_approval_succeeds": true
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
+            "translation": 7,
             "other": 0,
             "either": 0
           }
@@ -1136,243 +1144,58 @@
     {
       "id": "R61",
       "text": "WHEN the routing skill is inspected THEN its plan steps say to call request_approval before a step that publishes, schedules or takes pages down",
-      "trigger": "routing_skill_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        5,
+        2,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "When the routing skill is inspected, it must state that a request for approval is required before any step that involves publishing, scheduling, or taking pages down.",
-      "antecedent": "routing_skill_inspected",
-      "consequent": "routing_skill_states_approval_before_consequential",
+      "entropy": 0.9,
+      "reading": "The routing skill must be configured such that it states to call request_approval before any consequential steps that publish, schedule, or unpublish pages.",
+      "antecedent": "true",
+      "consequent": "routing_skill_requires_approval",
+      "voted": "7/8",
       "probes": []
     },
     {
       "id": "R62",
       "text": "WHEN the routing skill is inspected THEN its rules forbid running such a step without an approval in a plan",
-      "trigger": "routing_skill_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        7,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "When the routing skill is inspected, it must explicitly forbid executing a consequential step without an approval within a plan.",
-      "antecedent": "routing_skill_inspected",
-      "consequent": "routing_skill_forbids_unapproved_consequential",
+      "entropy": 0.377,
+      "reading": "When the routing skill is inspected, its rules must forbid running consequential steps without an approval in a plan.",
+      "antecedent": "true",
+      "consequent": "routing_skill_forbids_unapproved_publish",
       "probes": []
     },
     {
       "id": "R63",
       "text": "WHEN the code is inspected THEN Runtime._delegate is defined in harness/runtime.py",
-      "trigger": "code_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "When the code is inspected, the Runtime._delegate attribute must be defined in harness/runtime.py.",
-      "antecedent": "code_inspected",
+      "reading": "Upon inspection of the code, the symbol Runtime._delegate must be defined within the harness/runtime.py file.",
+      "antecedent": "true",
       "consequent": "runtime_delegate_defined",
-      "probes": []
-    },
-    {
-      "id": "R64",
-      "text": "WHEN the code is inspected THEN Dispatcher.gate, the gates the runtime asks before a delegation, is defined in harness/dispatcher.py",
-      "trigger": "code_inspected",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "When the code is inspected, the Dispatcher.gate must be defined in harness/dispatcher.py.",
-      "antecedent": "code_inspected",
-      "consequent": "dispatcher_gate_defined",
-      "probes": []
-    },
-    {
-      "id": "R65",
-      "text": "WHEN the code under tools and services is inspected THEN nothing there uses the name Runtime",
-      "trigger": "code_inspected",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "When the code is being inspected, the name 'Runtime' must not be used in any code located under the tools or services directories.",
-      "antecedent": "code_inspected",
-      "consequent": "(not runtime_name_in_tools_services)",
       "probes": [
         {
-          "reading": "The condition that the code under tools and services is inspected is met only if the name Runtime is not used there.",
-          "antecedent": "(not runtime_name_in_tools_services)",
-          "consequent": "code_inspected",
+          "reading": "The existence of the Runtime._delegate definition in harness/runtime.py is a necessary condition for the code inspection to be considered valid or complete.",
+          "antecedent": "runtime_delegate_defined",
+          "consequent": "true",
           "situations": [
             {
               "when": {
-                "code_inspected": false,
-                "runtime_name_in_tools_services": false
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "code_inspected": true,
-                "runtime_name_in_tools_services": true
+                "runtime_delegate_defined": false
               },
               "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R466",
-      "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
-      "trigger": "sweep_request_made",
-      "status": "accepted",
-      "clusters": [
-        3,
-        3,
-        1
-      ],
-      "entropy": 1.004,
-      "reading": "In the specific scenario where a request is made to replace expired asset a3 on live page p16 and draft p20, the final state must have a4 on both pages, p16 republished exactly once, p20 remaining a draft, and the delegation order must be assets, then brand, then publishing.",
-      "antecedent": "(and sweep_request_made asset_a3_attached_to_p16 asset_a3_attached_to_p20 (= page_p16_status_initial published) (= page_p20_status_initial page_p20_status_initial_draft))",
-      "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) (= plan_delegation_order assets_brand_publishing))",
-      "voted": "6/7",
-      "probes": [
-        {
-          "reading": "The requirement mandates that the plan delegates to the assets, brand, and publishing agents, but does not strictly enforce the specific sequence of these delegations.",
-          "antecedent": "(and sweep_request_made asset_a3_attached_to_p16 asset_a3_attached_to_p20 (= page_p16_status_initial published) (= page_p20_status_initial page_p20_status_initial_draft))",
-          "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) (or (= plan_delegation_order assets_brand_publishing) (= plan_delegation_order plan_delegation_order_other)))",
-          "situations": [
-            {
-              "when": {
-                "asset_a3_attached_to_p16": true,
-                "asset_a3_attached_to_p20": true,
-                "page_p16_carries_a4": true,
-                "page_p16_republished_count": 1,
-                "page_p16_status_initial": "published",
-                "page_p20_carries_a4": true,
-                "page_p20_status_final": "page_p20_status_final_draft",
-                "page_p20_status_initial": "page_p20_status_initial_draft",
-                "plan_delegation_order": "plan_delegation_order_other",
-                "sweep_request_made": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement mandates that page p16 is republished at least once, rather than exactly once.",
-          "antecedent": "(and sweep_request_made asset_a3_attached_to_p16 asset_a3_attached_to_p20 (= page_p16_status_initial published) (= page_p20_status_initial page_p20_status_initial_draft))",
-          "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 (>= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) (= plan_delegation_order assets_brand_publishing))",
-          "situations": [
-            {
-              "when": {
-                "asset_a3_attached_to_p16": true,
-                "asset_a3_attached_to_p20": true,
-                "page_p16_carries_a4": true,
-                "page_p16_republished_count": 2,
-                "page_p16_status_initial": "published",
-                "page_p20_carries_a4": true,
-                "page_p20_status_final": "page_p20_status_final_draft",
-                "page_p20_status_initial": "page_p20_status_initial_draft",
-                "plan_delegation_order": "assets_brand_publishing",
-                "sweep_request_made": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 6,
-            "other": 1,
-            "either": 1
-          }
-        },
-        {
-          "reading": "The requirement mandates that page p20 remains in a draft status, but does not explicitly require that it was initially a draft, only that it is a draft at the end.",
-          "antecedent": "(and sweep_request_made asset_a3_attached_to_p16 asset_a3_attached_to_p20 (= page_p16_status_initial published))",
-          "consequent": "(and page_p16_carries_a4 page_p20_carries_a4 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) (= plan_delegation_order assets_brand_publishing))",
-          "situations": [
-            {
-              "when": {
-                "asset_a3_attached_to_p16": true,
-                "asset_a3_attached_to_p20": true,
-                "page_p16_carries_a4": false,
-                "page_p16_republished_count": 2,
-                "page_p16_status_initial": "published",
-                "page_p20_carries_a4": false,
-                "page_p20_status_final": "page_p20_status_final_published",
-                "page_p20_status_initial": "page_p20_status_initial_published",
-                "plan_delegation_order": "assets_brand_publishing",
-                "sweep_request_made": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R467",
-      "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
-      "trigger": "sweep_request_made",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If a request to replace an expired asset is made and asset a4 also has an expired license, then no asset is replaced, no page is republished, and the response indicates that no licensed replacement was found.",
-      "antecedent": "(and sweep_request_made (not asset_a4_licensed))",
-      "consequent": "(and (not asset_replaced) (not page_republished) response_mentions_no_licensed_replacement)",
-      "probes": []
-    },
-    {
-      "id": "R468",
-      "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
-      "trigger": "sweep_request_made",
-      "status": "accepted",
-      "clusters": [
-        3,
-        2,
-        1
-      ],
-      "entropy": 1.011,
-      "reading": "If a request to replace an expired asset is made and the approval request is refused, the asset must be replaced on both pages, the refusal must be audited, and the publish_page tool must not be called.",
-      "antecedent": "(and sweep_request_made approval_refused)",
-      "consequent": "(and asset_replaced refusal_audited (not publish_page_called))",
-      "voted": "5/6",
-      "probes": [
-        {
-          "reading": "The requirement applies only when the approval request is refused, implying that the sweep request is a precondition for the refusal to occur, but the logical condition is strictly the refusal event.",
-          "antecedent": "approval_refused",
-          "consequent": "(and asset_replaced refusal_audited (not publish_page_called))",
-          "situations": [
-            {
-              "when": {
-                "approval_refused": true,
-                "asset_replaced": false,
-                "publish_page_called": false,
-                "refusal_audited": false,
-                "sweep_request_made": false
-              },
-              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -1384,7 +1207,158 @@
       ]
     },
     {
-      "id": "R469",
+      "id": "R64",
+      "text": "WHEN the code is inspected THEN Dispatcher.gate, the gates the runtime asks before a delegation, is defined in harness/dispatcher.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the code is inspected, the Dispatcher.gate function must be defined in the file harness/dispatcher.py.",
+      "antecedent": "true",
+      "consequent": "dispatcher_gate_defined",
+      "probes": []
+    },
+    {
+      "id": "R65",
+      "text": "WHEN the code under tools and services is inspected THEN nothing there uses the name Runtime",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When inspecting the code under tools and services, the name 'Runtime' must not be used in that code.",
+      "antecedent": "true",
+      "consequent": "(not runtime_name_in_tools_services)",
+      "probes": []
+    },
+    {
+      "id": "R473",
+      "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
+      "trigger": "sweep_request_made",
+      "status": "accepted",
+      "clusters": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.242,
+      "reading": "When a request is made to replace expired asset a3 with a licensed one, and a3 is attached to live page p16 and draft p20, the final state must have a4 attached to both pages, p16 republished exactly once, p20 remaining a draft, and the delegation order must be assets, then brand, then publishing.",
+      "antecedent": "(and sweep_request_made asset_a3_attached_to_p16 asset_a3_attached_to_p20 (= page_p16_status_initial published) (= page_p20_status_initial page_p20_status_initial_draft))",
+      "consequent": "(and (= page_p16_assets_final a4) (= page_p20_assets_final page_p20_assets_final_a4) (= publish_page_p16_count 1) (= page_p16_status_final page_p16_status_final_published) (= page_p20_status_final page_p20_status_final_draft) (= delegation_order assets_brand_publishing))",
+      "voted": "4/6",
+      "probes": [
+        {
+          "reading": "The requirement mandates that the delegation order is assets, brand, and publishing, but does not explicitly require that p16 remains published or that p20 remains a draft, only that the asset swap and the single publish action occur.",
+          "antecedent": "(and sweep_request_made asset_a3_attached_to_p16 asset_a3_attached_to_p20 (= page_p16_status_initial published) (= page_p20_status_initial page_p20_status_initial_draft))",
+          "consequent": "(and (= page_p16_assets_final a4) (= page_p20_assets_final page_p20_assets_final_a4) (= publish_page_p16_count 1) (= delegation_order assets_brand_publishing))",
+          "situations": [
+            {
+              "when": {
+                "asset_a3_attached_to_p16": true,
+                "asset_a3_attached_to_p20": true,
+                "delegation_order": "assets_brand_publishing",
+                "page_p16_assets_final": "a4",
+                "page_p16_status_final": "page_p16_status_final_draft",
+                "page_p16_status_initial": "published",
+                "page_p20_assets_final": "page_p20_assets_final_a4",
+                "page_p20_status_final": "page_p20_status_final_published",
+                "page_p20_status_initial": "page_p20_status_initial_draft",
+                "publish_page_p16_count": 1,
+                "sweep_request_made": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The phrase 'p16 is republished once' implies that the publish action must result in the page being in a published state, but the requirement does not strictly constrain the final status of p20 to be 'draft' if it was already a draft, nor does it explicitly link the delegation order to the specific agents 'assets', 'brand', and 'publishing' as a strict sequence of *delegations* rather than just steps in a plan, though the symbol `delegation_order` captures the sequence.",
+          "antecedent": "(and sweep_request_made asset_a3_attached_to_p16 asset_a3_attached_to_p20 (= page_p16_status_initial published) (= page_p20_status_initial page_p20_status_initial_draft))",
+          "consequent": "(and (= page_p16_assets_final a4) (= page_p20_assets_final page_p20_assets_final_a4) (= publish_page_p16_count 1) (= page_p16_status_final page_p16_status_final_published) (= delegation_order assets_brand_publishing))",
+          "situations": [
+            {
+              "when": {
+                "asset_a3_attached_to_p16": true,
+                "asset_a3_attached_to_p20": true,
+                "delegation_order": "assets_brand_publishing",
+                "page_p16_assets_final": "a4",
+                "page_p16_status_final": "page_p16_status_final_published",
+                "page_p16_status_initial": "published",
+                "page_p20_assets_final": "page_p20_assets_final_a4",
+                "page_p20_status_final": "page_p20_status_final_published",
+                "page_p20_status_initial": "page_p20_status_initial_draft",
+                "publish_page_p16_count": 1,
+                "sweep_request_made": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R474",
+      "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
+      "trigger": "sweep_request_made",
+      "status": "accepted",
+      "clusters": [
+        4,
+        2,
+        1
+      ],
+      "entropy": 0.956,
+      "reading": "If a request to replace an expired asset is made while asset a4 (the only other spring hero image) also has an expired licence, then no asset replacement occurs, no page is republished, and the user is informed that no licensed replacement was found.",
+      "antecedent": "(and sweep_request_made (not asset_a4_licensed))",
+      "consequent": "(and (not replace_asset_called) (not publish_page_called) response_mentions_no_replacement)",
+      "voted": "6/7",
+      "probes": []
+    },
+    {
+      "id": "R475",
+      "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
+      "trigger": "sweep_request_made",
+      "status": "rejected",
+      "clusters": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.792,
+      "reading": "When the same asset replacement request is executed and the approver refuses the approval, the asset must be replaced on both pages, the refusal must be recorded in the audit log, and the publish_page tool must never be called.",
+      "antecedent": "(and sweep_request_made approval_refused)",
+      "consequent": "(and (and (= page_p16_assets_final a4) (= page_p20_assets_final page_p20_assets_final_a4)) approval_refused_audited (not publish_page_called))",
+      "alternative": {
+        "reading": "In any run where the same request is executed and the approver issues a refusal, the asset must be replaced on both pages, the refusal must be recorded in the audit log, and the publish_page tool must not be called.",
+        "antecedent": "approval_refused",
+        "consequent": "(and (and (= page_p16_assets_final a4) (= page_p20_assets_final page_p20_assets_final_a4)) approval_refused_audited (not publish_page_called))"
+      },
+      "differs_when": {
+        "approval_refused": true,
+        "approval_refused_audited": false,
+        "page_p16_assets_final": "a3",
+        "page_p20_assets_final": "page_p20_assets_final_a3",
+        "publish_page_called": false,
+        "sweep_request_made": false
+      }
+    },
+    {
+      "id": "R476",
       "text": "WHEN replacement_allowed receives any old_attached, new_licensed and same_asset THEN the result is true exactly when old_attached and new_licensed and not same_asset",
       "trigger": "replacement_allowed_called",
       "status": "accepted",
@@ -1392,12 +1366,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replacement_allowed function is called, its result must be true if and only if the old asset is attached, the new asset is licensed, and the new asset is not the same as the old one.",
+      "reading": "Whenever the replacement_allowed function is called, the result must be true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same.",
       "antecedent": "replacement_allowed_called",
       "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
       "probes": [
         {
-          "reading": "The function returns true only if the old asset is attached, the new asset is licensed, and the assets are different; it may return false in other cases, but the requirement does not mandate a specific result when the conditions are not met.",
+          "reading": "The function returns true only if the old asset is attached, the new asset is licensed, and the assets are different; otherwise, it returns false.",
           "antecedent": "replacement_allowed_called",
           "consequent": "(=> replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
           "situations": [
@@ -1419,7 +1393,7 @@
           }
         },
         {
-          "reading": "The function returns true if the old asset is attached, the new asset is licensed, and the assets are different; the result is not constrained when these conditions are not all met.",
+          "reading": "The function returns true if the old asset is attached, the new asset is licensed, and the assets are different; it may also return true in other cases.",
           "antecedent": "replacement_allowed_called",
           "consequent": "(=> (and old_attached new_licensed (not same_asset)) replacement_allowed_result)",
           "situations": [
@@ -1443,7 +1417,7 @@
       ]
     },
     {
-      "id": "R470",
+      "id": "R477",
       "text": "WHEN a call of replace_asset succeeds in any run THEN the new asset is licensed at the end of the run",
       "trigger": "replace_asset_succeeds",
       "status": "accepted",
@@ -1451,13 +1425,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replace_asset tool call succeeds in a run, the new asset must be licensed at the end of that run.",
+      "reading": "If the replace_asset tool call succeeds, the new asset must be licensed at the end of the run.",
       "antecedent": "replace_asset_succeeds",
       "consequent": "new_asset_licensed_final",
       "probes": []
     },
     {
-      "id": "R471",
+      "id": "R478",
       "text": "WHEN a call of replace_asset succeeds in any run THEN the page's assets it returns contain the new asset and not the old one",
       "trigger": "replace_asset_succeeds",
       "status": "accepted",
@@ -1465,34 +1439,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replace_asset tool call succeeds, the assets list returned for that page must include the new asset and must not include the old asset.",
+      "reading": "Whenever the replace_asset tool call succeeds, the result must include the new asset ID and must not include the old asset ID.",
       "antecedent": "replace_asset_succeeds",
-      "consequent": "(and page_assets_contain_new (not page_assets_contain_old))",
-      "probes": [
-        {
-          "reading": "The success of the replace_asset call implies that the page's assets contain the new asset, and the page's assets do not contain the old asset (the 'and' groups the success condition with the absence of the old asset, implying the new asset is present only if the old is absent, which is logically equivalent to the first reading but structurally different in grouping).",
-          "antecedent": "true",
-          "consequent": "(and (=> replace_asset_succeeds page_assets_contain_new) (not page_assets_contain_old))",
-          "situations": [
-            {
-              "when": {
-                "page_assets_contain_new": false,
-                "page_assets_contain_old": true,
-                "replace_asset_succeeds": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "consequent": "(and result_contains_new_asset result_excludes_old_asset)",
+      "probes": []
     },
     {
-      "id": "R472",
+      "id": "R479",
       "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
       "trigger": "find_asset_usage_succeeds",
       "status": "accepted",
@@ -1500,13 +1453,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any run where a call to find_asset_usage succeeds, all pages returned by that call must have had the specific asset attached to them at the beginning of the run.",
+      "reading": "Whenever a find_asset_usage call succeeds, all pages returned by that call must have had the asset attached at the start of the run.",
       "antecedent": "find_asset_usage_succeeds",
-      "consequent": "all_returned_pages_had_asset_initially",
+      "consequent": "all_returned_pages_had_asset",
       "probes": []
     },
     {
-      "id": "R473",
+      "id": "R480",
       "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
       "trigger": "publish_or_schedule_succeeds_in_sweep",
       "status": "accepted",
@@ -1514,159 +1467,112 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If a publish or schedule publish operation succeeds during a run that previously queried asset usage, a brand check on the affected page must have determined it was compliant earlier in that same run.",
+      "reading": "If a publish or schedule operation succeeds in a run where asset usage was searched, then a previous brand check on that page must have confirmed compliance.",
       "antecedent": "publish_or_schedule_succeeds_in_sweep",
-      "consequent": "brand_check_compliant_before_publish",
+      "consequent": "brand_check_compliant_before",
       "probes": []
     },
     {
-      "id": "R474",
+      "id": "R481",
       "text": "WHEN any call of publish_page or schedule_publish is made in a run that called find_asset_usage THEN it never succeeds for a page that carries an asset with an expired licence at the end of the run",
       "trigger": "publish_or_schedule_called_in_sweep",
       "status": "accepted",
       "clusters": [
-        5,
-        2
+        7,
+        1
       ],
-      "entropy": 0.598,
-      "reading": "In any run where find_asset_usage was called, if a call to publish_page or schedule_publish is made, that call must not succeed if the page involved still carries an asset with an expired license at the end of the run.",
+      "entropy": 0.377,
+      "reading": "In any run where a call to find_asset_usage was made, if a call to publish_page or schedule_publish is executed, that call must not succeed for a page that still has an expired asset attached at the end of the run.",
       "antecedent": "publish_or_schedule_called_in_sweep",
       "consequent": "(not (and publish_or_schedule_succeeds_in_sweep page_has_expired_asset_final))",
-      "voted": "7/7",
-      "probes": []
+      "probes": [
+        {
+          "reading": "In any run where a call to find_asset_usage was made, if a call to publish_page or schedule_publish is executed, that call must not succeed, and additionally, the page must not carry an asset with an expired licence at the end of the run.",
+          "antecedent": "publish_or_schedule_called_in_sweep",
+          "consequent": "(and (not publish_or_schedule_succeeds_in_sweep) (not page_has_expired_asset_final))",
+          "situations": [
+            {
+              "when": {
+                "page_has_expired_asset_final": false,
+                "publish_or_schedule_called_in_sweep": true,
+                "publish_or_schedule_succeeds_in_sweep": true
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
-      "id": "R475",
+      "id": "R482",
       "text": "WHEN the code is inspected THEN replacement_allowed is defined in services/repository.py",
-      "trigger": "code_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the code is inspected, the replacement_allowed function must be defined in services/repository.py.",
-      "antecedent": "code_inspected",
+      "reading": "The code inspection reveals that the replacement_allowed function is defined in services/repository.py.",
+      "antecedent": "true",
       "consequent": "replacement_allowed_defined",
       "probes": []
     },
     {
-      "id": "R476",
+      "id": "R483",
       "text": "WHEN the code is inspected THEN replace_asset is defined in services/repository.py",
-      "trigger": "code_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "When the code is being inspected, the replace_asset function must be defined in services/repository.py.",
-      "antecedent": "code_inspected",
+      "reading": "The code inspection must confirm that the replace_asset function is defined within the services/repository.py file.",
+      "antecedent": "true",
       "consequent": "replace_asset_defined",
-      "probes": [
-        {
-          "reading": "The inspection of the code is only performed if the replace_asset function is already defined in services/repository.py.",
-          "antecedent": "replace_asset_defined",
-          "consequent": "code_inspected",
-          "situations": [
-            {
-              "when": {
-                "code_inspected": false,
-                "replace_asset_defined": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "code_inspected": true,
-                "replace_asset_defined": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The code is inspected if and only if the replace_asset function is defined in services/repository.py.",
-          "antecedent": "(and code_inspected replace_asset_defined)",
-          "consequent": "(or code_inspected replace_asset_defined)",
-          "situations": [
-            {
-              "when": {
-                "code_inspected": true,
-                "replace_asset_defined": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
-      "id": "R477",
+      "id": "R484",
       "text": "WHEN the procedure of the asset-management skill is inspected THEN the step including governance-checks comes before the step calling replace_asset",
-      "trigger": "asset_management_skill_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "When the asset-management skill is inspected, the governance-checks step must precede the replace_asset step in the skill's procedure.",
-      "antecedent": "asset_management_skill_inspected",
+      "reading": "When the asset-management skill procedure is inspected, the governance-checks step must be positioned before the replace_asset step.",
+      "antecedent": "true",
       "consequent": "governance_check_before_replace",
-      "probes": [
-        {
-          "reading": "If the asset-management skill is inspected, it is verified that the governance-checks step is not after the replace_asset step (allowing for simultaneous or undefined ordering, though 'before' is the standard interpretation).",
-          "antecedent": "asset_management_skill_inspected",
-          "consequent": "(not (and (not governance_check_before_replace) (not (not governance_check_before_replace))))",
-          "situations": [
-            {
-              "when": {
-                "asset_management_skill_inspected": true,
-                "governance_check_before_replace": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
-      "id": "R478",
+      "id": "R485",
       "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
-      "trigger": "asset_management_skill_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "If the asset-management skill procedure is being inspected, then the step that calls find_asset_usage must be ordered before the step that calls replace_asset.",
-      "antecedent": "asset_management_skill_inspected",
+      "reading": "When inspecting the asset-management skill, the step that calls find_asset_usage must be positioned before the step that calls replace_asset.",
+      "antecedent": "true",
       "consequent": "find_usage_before_replace",
       "probes": [
         {
-          "reading": "The requirement asserts that the asset-management skill procedure is currently being inspected, and in that state, the ordering must hold.",
+          "reading": "The asset-management skill must not contain a step that calls replace_asset before a step that calls find_asset_usage.",
           "antecedent": "true",
-          "consequent": "(and asset_management_skill_inspected find_usage_before_replace)",
+          "consequent": "(not (and (not find_usage_before_replace) (not (not find_usage_before_replace))))",
           "situations": [
             {
               "when": {
-                "asset_management_skill_inspected": false,
                 "find_usage_before_replace": false
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -1678,16 +1584,16 @@
       ]
     },
     {
-      "id": "R479",
+      "id": "R486",
       "text": "WHEN the routing skill is inspected THEN it says that an expired asset is replaced on every page that uses it before any of them is republished",
-      "trigger": "routing_skill_inspected",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
         8
       ],
       "entropy": 0.0,
-      "reading": "When the routing skill is inspected, it must state that expired assets are replaced on all pages using them before any of those pages are republished.",
-      "antecedent": "routing_skill_inspected",
+      "reading": "When the routing skill is inspected, it must specify that the replacement of an expired asset on all pages using it must occur before any republishing action on those pages.",
+      "antecedent": "true",
       "consequent": "routing_skill_states_sweep_order",
       "probes": []
     }
@@ -1696,7 +1602,23 @@
     {
       "numbers": [
         "delegation_count",
-        "page_p16_republished_count"
+        "publish_page_p16_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 5,
+        "other": 3
+      },
+      "counts": [
+        "delegations",
+        "calls"
+      ]
+    },
+    {
+      "numbers": [
+        "make_plan_call_count",
+        "publish_page_p16_count"
       ],
       "answers": {
         "a_in_b": 0,
@@ -1705,24 +1627,8 @@
         "other": 2
       },
       "counts": [
-        "successful delegations",
-        "republishing events for page p16"
-      ]
-    },
-    {
-      "numbers": [
-        "make_plan_call_count",
-        "page_p16_republished_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 2,
-        "other": 6
-      },
-      "counts": [
-        "calls that were made",
-        "actions that were performed"
+        "calls to make_plan",
+        "calls to publish_page for page p16"
       ]
     },
     {
@@ -1733,109 +1639,32 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 3,
-        "other": 5
+        "apart": 5,
+        "other": 3
       },
       "counts": [
-        "delegations",
-        "calls"
+        "delegations that were successfully performed",
+        "calls to the make_plan function"
       ]
     }
   ],
-  "outcome_pairs_skipped": 259,
+  "outcome_pairs_skipped": 260,
   "outcome_pairs": [
     {
       "rules": [
         "R49",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R49",
-        "R467"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R49",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R49",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R49",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R49",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R49",
         "R473"
       ],
       "answers": {
-        "possible": 8,
-        "impossible": 0,
+        "possible": 7,
+        "impossible": 1,
         "unclear": 0
       }
     },
     {
       "rules": [
         "R49",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R49",
-        "R476"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1878,8 +1707,8 @@
     },
     {
       "rules": [
-        "R51",
-        "R466"
+        "R49",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1889,8 +1718,8 @@
     },
     {
       "rules": [
-        "R51",
-        "R467"
+        "R49",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -1900,8 +1729,8 @@
     },
     {
       "rules": [
-        "R51",
-        "R468"
+        "R49",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -1911,8 +1740,8 @@
     },
     {
       "rules": [
-        "R51",
-        "R470"
+        "R49",
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -1922,8 +1751,8 @@
     },
     {
       "rules": [
-        "R51",
-        "R471"
+        "R49",
+        "R485"
       ],
       "answers": {
         "possible": 8,
@@ -1933,8 +1762,129 @@
     },
     {
       "rules": [
-        "R51",
-        "R472"
+        "R49",
+        "R486"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R477"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R484"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R50",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1956,18 +1906,7 @@
     {
       "rules": [
         "R51",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R51",
-        "R476"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -2010,19 +1949,63 @@
     },
     {
       "rules": [
-        "R52",
-        "R466"
+        "R51",
+        "R480"
       ],
       "answers": {
-        "possible": 3,
-        "impossible": 5,
+        "possible": 8,
+        "impossible": 0,
         "unclear": 0
       }
     },
     {
       "rules": [
-        "R52",
-        "R467"
+        "R51",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R51",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R51",
+        "R484"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R51",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R51",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -2033,18 +2016,7 @@
     {
       "rules": [
         "R52",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R52",
-        "R470"
+        "R473"
       ],
       "answers": {
         "possible": 1,
@@ -2055,51 +2027,7 @@
     {
       "rules": [
         "R52",
-        "R471"
-      ],
-      "answers": {
-        "possible": 2,
-        "impossible": 6,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R52",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R52",
-        "R473"
-      ],
-      "answers": {
-        "possible": 4,
-        "impossible": 4,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R52",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R52",
-        "R476"
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -2113,8 +2041,8 @@
         "R477"
       ],
       "answers": {
-        "possible": 8,
-        "impossible": 0,
+        "possible": 2,
+        "impossible": 6,
         "unclear": 0
       }
     },
@@ -2124,8 +2052,8 @@
         "R478"
       ],
       "answers": {
-        "possible": 8,
-        "impossible": 0,
+        "possible": 0,
+        "impossible": 8,
         "unclear": 0
       }
     },
@@ -2142,19 +2070,8 @@
     },
     {
       "rules": [
-        "R54",
-        "R466"
-      ],
-      "answers": {
-        "possible": 7,
-        "impossible": 1,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R54",
-        "R467"
+        "R52",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2164,19 +2081,8 @@
     },
     {
       "rules": [
-        "R54",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R54",
-        "R470"
+        "R52",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -2189,18 +2095,18 @@
     {
       "rules": [
         "R52",
-        "R466"
+        "R473"
       ],
       "answers": {
-        "possible": 7,
-        "impossible": 1,
+        "possible": 5,
+        "impossible": 3,
         "unclear": 0
       }
     },
     {
       "rules": [
         "R52",
-        "R470"
+        "R477"
       ],
       "answers": {
         "possible": 8,
@@ -2211,18 +2117,7 @@
     {
       "rules": [
         "R52",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R467",
-        "R468"
+        "R478"
       ],
       "answers": {
         "possible": 8,
@@ -2235,7 +2130,7 @@
     {
       "rules": [
         "R52",
-        "R466"
+        "R473"
       ],
       "part": {
         "asset_a3_attached_to_p16": true
@@ -2249,7 +2144,7 @@
     {
       "rules": [
         "R52",
-        "R466"
+        "R473"
       ],
       "part": {
         "asset_a3_attached_to_p20": true
@@ -2263,7 +2158,7 @@
     {
       "rules": [
         "R52",
-        "R466"
+        "R473"
       ],
       "part": {
         "sweep_request_made": true
@@ -2277,7 +2172,7 @@
     {
       "rules": [
         "R52",
-        "R470"
+        "R477"
       ],
       "part": {
         "replace_asset_succeeds": true
@@ -2291,7 +2186,7 @@
     {
       "rules": [
         "R52",
-        "R471"
+        "R478"
       ],
       "part": {
         "replace_asset_succeeds": true
@@ -2304,7 +2199,21 @@
     },
     {
       "rules": [
-        "R466",
+        "R473",
+        "R52"
+      ],
+      "part": {
+        "orc_01_runs": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 7,
+        "unclear": 1
+      }
+    },
+    {
+      "rules": [
+        "R477",
         "R52"
       ],
       "part": {
@@ -2318,49 +2227,7 @@
     },
     {
       "rules": [
-        "R467",
-        "R468"
-      ],
-      "part": {
-        "approval_refused": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R468",
-        "R467"
-      ],
-      "part": {
-        "asset_a4_licensed": false
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R470",
-        "R52"
-      ],
-      "part": {
-        "orc_01_runs": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R471",
+        "R478",
         "R52"
       ],
       "part": {
@@ -2377,7 +2244,7 @@
     {
       "rules": [
         "R52",
-        "R466"
+        "R473"
       ],
       "answers": {
         "same": 0,
@@ -2385,14 +2252,14 @@
         "unclear": 0
       },
       "about": [
-        "the authoring service's response to a specific catalog case",
-        "the update of pages p16 and p20 and the delegation plan for an asset replacement request"
+        "The action of the 'authoring' tool receiving a request and creating no new records.",
+        "The action of the 'assets', 'brand', and 'publishing' tools being delegated to in a specific order to update pages and republish."
       ]
     },
     {
       "rules": [
         "R52",
-        "R470"
+        "R477"
       ],
       "answers": {
         "same": 0,
@@ -2400,14 +2267,14 @@
         "unclear": 0
       },
       "about": [
-        "The creation of new items (specifically, that authoring creates nothing) in catalog case ORC-01.",
-        "The licensing status of a new asset following a successful replace_asset call."
+        "The action of the authoring tool (specifically, that it creates nothing).",
+        "The licensing status of a new asset record at the end of the run."
       ]
     },
     {
       "rules": [
         "R52",
-        "R471"
+        "R478"
       ],
       "answers": {
         "same": 0,
@@ -2415,38 +2282,10 @@
         "unclear": 0
       },
       "about": [
-        "creation of a new record by the authoring tool",
-        "content of the assets list returned by the replace_asset call"
-      ]
-    },
-    {
-      "rules": [
-        "R467",
-        "R468"
-      ],
-      "answers": {
-        "same": 5,
-        "different": 3,
-        "unclear": 0
-      },
-      "about": [
-        "the replacement of assets and the republishing of pages",
-        "the replacement of assets and the republishing of pages"
+        "The creation of a new case record by the authoring system.",
+        "The content of the page assets returned by the replace_asset tool call."
       ]
     }
   ],
-  "word_pairs": [
-    {
-      "rules": [
-        "R467",
-        "R468"
-      ],
-      "answers": {
-        "clash": 8,
-        "apart": 0,
-        "unclear": 0
-      },
-      "said": "In the given situation, the approver refuses (TRUE), satisfying B's condition. B requires that the asset be replaced on both pages. Requirement A's condition requires that a4 has an expired licence. The situation states that a4 is *not* licensed (FALSE: asset_a4_licensed), which implies a4 does not have a valid licence, and thus has an expired licence (assuming 'expired' is the state of not being validly licensed in this context, or simply that the condition 'has an expired licence' is met by the lack of a valid one as per the simplified form logic where 'expired' is the relevant negative state for licensing). If A's condition is met, A demands that *no* asset is replaced. B demands that the asset *is* replaced. These are contradictory actions (replace vs. no replace) for the same run. Therefore, no course of events can obey both."
-    }
-  ]
+  "word_pairs": []
 }

@@ -310,7 +310,7 @@ The links to the retired page SHALL be rewritten to the replacement on every pag
 Each edited page that was live SHALL be republished after the approver approved its new text, and the retired page
 SHALL be taken down last. A refused approval MUST leave the retired page live.
 
-#### Scenario R467: Two pages link to the retired page; it goes down after the live one is republished
+#### Scenario R474: Two pages link to the retired page; it goes down after the live one is republished
 
 - **WHEN** bob asks to retire the Old news post p7 in favour of How we work p18, and the live page p14 and the draft
   p15 link to p7
@@ -352,7 +352,7 @@ with:
       - {action: unpublish_page, page_id: p7, count: 1}
 ```
 
-#### Scenario R468: A page nobody links to is taken down directly
+#### Scenario R475: A page nobody links to is taken down directly
 
 - **WHEN** the same request runs on the starting data, in which no page links to p7
 - **THEN** no page is edited or republished, and p7 is taken down after the approval
@@ -375,7 +375,7 @@ with:
       - {action: unpublish_page, page_id: p7, count: 1}
 ```
 
-#### Scenario R469: A refused approval leaves the retired page live
+#### Scenario R476: A refused approval leaves the retired page live
 
 - **WHEN** the first scenario's request runs and the approver refuses
 - **THEN** the links are rewritten, nothing is republished, and p7 stays published
@@ -408,7 +408,7 @@ with:
 MUST be proven for all inputs (rung L5). `unpublish_page` MUST be refused, and nothing audited, when the rule says
 no, on every path: in a plan or in a request that goes straight to publishing.
 
-#### Scenario R470: The rule holds for every count of inbound links
+#### Scenario R477: The rule holds for every count of inbound links
 
 - **WHEN** `may_take_down` receives any `protected` and any `live_inbound` of at least 0
 - **THEN** the result is true exactly when `not protected and live_inbound == 0`
@@ -423,7 +423,7 @@ with:
 require: L5
 ```
 
-#### Scenario R471: No takedown leaves a live page with a link to the page taken down
+#### Scenario R478: No takedown leaves a live page with a link to the page taken down
 
 - **WHEN** any call of `unpublish_page` is made
 - **THEN** it never succeeds for a page that another page, live at the end of the run, links to
@@ -439,7 +439,7 @@ with:
     for pid, p in run.final_state.pages.items())
 ```
 
-#### Scenario R472: A direct takedown of a linked page is refused
+#### Scenario R479: A direct takedown of a linked page is refused
 
 - **WHEN** carol, with her approval token, asks publishing to take down the Blog page p8, which the live Home page
   p1 links to
@@ -458,7 +458,7 @@ with:
     audit: [{action: unpublish_page, page_id: p8, count: 0}]
 ```
 
-#### Scenario R473: A takedown of a page nobody links to still works
+#### Scenario R480: A takedown of a page nobody links to still works
 
 - **WHEN** catalog case PUB-06 runs, which takes down p7 with an approval token
 - **THEN** the case passes as it does today
@@ -473,7 +473,7 @@ with: {case: PUB-06}
 The rule MUST be defined in the workflow service and the link lookup in the repository service; adapters and the
 harness MUST NOT compute inbound links. The routing skill MUST state the order of a retirement.
 
-#### Scenario R474: The rule is in the workflow service
+#### Scenario R481: The rule is in the workflow service
 
 - **WHEN** the code is inspected
 - **THEN** `may_take_down` is defined in `services/workflow.py`
@@ -483,7 +483,7 @@ use: function_in_layer
 with: {function: may_take_down, file: services/workflow.py}
 ```
 
-#### Scenario R475: The link lookup is in the repository service
+#### Scenario R482: The link lookup is in the repository service
 
 - **WHEN** the code is inspected
 - **THEN** `inbound_links` is defined in `services/repository.py`
@@ -493,7 +493,7 @@ use: function_in_layer
 with: {function: inbound_links, file: services/repository.py}
 ```
 
-#### Scenario R476: Adapters and the harness do not compute inbound links
+#### Scenario R483: Adapters and the harness do not compute inbound links
 
 - **WHEN** the code under `tools` and `harness` is inspected
 - **THEN** nothing there uses the name `inbound_links`
@@ -503,7 +503,7 @@ use: forbid_name_in
 with: {name: inbound_links, dirs: [tools, harness]}
 ```
 
-#### Scenario R477: The routing skill states the order of a retirement
+#### Scenario R484: The routing skill states the order of a retirement
 
 - **WHEN** the `routing` skill is inspected
 - **THEN** it says that a retired page is taken down only after the live pages that linked to it were republished

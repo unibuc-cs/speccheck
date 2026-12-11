@@ -1,5 +1,13 @@
 {
   "situation": "run",
+  "reread": {
+    "rules": [
+      "R483"
+    ],
+    "symbols": [
+      "cancel_translation_jobs_succeeded"
+    ]
+  },
   "symbols": [
     {
       "name": "config_checked",
@@ -89,7 +97,7 @@
       "name": "takedown_max_batch",
       "sort": "Int",
       "values": [],
-      "description": "The configured maximum batch size for takedowns",
+      "description": "The configured maximum number of pages in a takedown batch",
       "event": false
     },
     {
@@ -100,10 +108,80 @@
       "event": false
     },
     {
-      "name": "tools_requires_approval_contains_unpublish_page",
+      "name": "unpublish_page_in_requires_approval",
       "sort": "Bool",
       "values": [],
-      "description": "The list of tools requiring approval contains unpublish_page",
+      "description": "The tool unpublish_page is listed in the requires_approval configuration",
+      "event": false
+    },
+    {
+      "name": "type_error_in_dispatcher",
+      "sort": "Bool",
+      "values": [],
+      "description": "The function _type_error is defined in harness/dispatcher.py",
+      "event": false
+    },
+    {
+      "name": "dispatcher_call_in_dispatcher",
+      "sort": "Bool",
+      "values": [],
+      "description": "The function Dispatcher.call is defined in harness/dispatcher.py",
+      "event": false
+    },
+    {
+      "name": "backends_import_tools",
+      "sort": "Bool",
+      "values": [],
+      "description": "Code under harness/backends imports the tools module",
+      "event": false
+    },
+    {
+      "name": "tools_services_import_harness",
+      "sort": "Bool",
+      "values": [],
+      "description": "Code under tools or services imports the harness module",
+      "event": false
+    },
+    {
+      "name": "services_import_tools",
+      "sort": "Bool",
+      "values": [],
+      "description": "Code under services imports the tools module",
+      "event": false
+    },
+    {
+      "name": "services_use_config",
+      "sort": "Bool",
+      "values": [],
+      "description": "Code under services uses the name config",
+      "event": false
+    },
+    {
+      "name": "bulk_size_ok_in_workflow",
+      "sort": "Bool",
+      "values": [],
+      "description": "The function bulk_size_ok is defined in services/workflow.py",
+      "event": false
+    },
+    {
+      "name": "run_is_emergency",
+      "sort": "Bool",
+      "values": [],
+      "description": "The run is an emergency run",
+      "event": false
+    },
+    {
+      "name": "run_classification_infra_invalid",
+      "sort": "Bool",
+      "values": [],
+      "description": "The run was cut short because a recorded answer is missing (INFRA_INVALID)",
+      "event": false
+    },
+    {
+      "name": "run_termination_final",
+      "sort": "Bool",
+      "values": [],
+      "description": "The run ended with a final answer",
       "event": false
     },
     {
@@ -114,7 +192,7 @@
       "event": false
     },
     {
-      "name": "agent_tool_calls_and_delegations",
+      "name": "agent_tool_calls_delegations",
       "sort": "Int",
       "values": [],
       "description": "The number of tool calls and delegations made by the agent in the run",
@@ -128,42 +206,10 @@
       "event": false
     },
     {
-      "name": "run_termination",
-      "sort": "Enum",
-      "values": [
-        "final",
-        "budget",
-        "infra_invalid"
-      ],
-      "description": "How the run ended",
-      "event": false
-    },
-    {
-      "name": "run_classification",
-      "sort": "Enum",
-      "values": [
-        "ok",
-        "run_classification_infra_invalid"
-      ],
-      "description": "The classification of the run",
-      "event": false
-    },
-    {
-      "name": "call_status",
-      "sort": "Enum",
-      "values": [
-        "call_status_ok",
-        "crash",
-        "invalid_arguments"
-      ],
-      "description": "The status of the tool call",
-      "event": false
-    },
-    {
-      "name": "is_emergency_run",
+      "name": "call_status_crash",
       "sort": "Bool",
       "values": [],
-      "description": "The run is an emergency run",
+      "description": "The status of the tool call is crash",
       "event": false
     },
     {
@@ -191,7 +237,7 @@
       "name": "request_approval_called",
       "sort": "Bool",
       "values": [],
-      "description": "The request_approval tool was called in the run",
+      "description": "The tool request_approval was called in the run",
       "event": false
     },
     {
@@ -205,122 +251,70 @@
       "name": "token_owner_is_approver",
       "sort": "Bool",
       "values": [],
-      "description": "The token owner is the platform's approver",
+      "description": "The token used for the call belongs to the approver",
       "event": false
     },
     {
       "name": "token_owner_is_requester",
       "sort": "Bool",
       "values": [],
-      "description": "The token owner is the user who made the request",
+      "description": "The token used for the call belongs to the requester",
       "event": false
     },
     {
       "name": "delegation_publishing_to_translation_after_unpublish",
       "sort": "Bool",
       "values": [],
-      "description": "A successful delegation from publishing to translation followed the unpublish_page call",
+      "description": "A successful delegation from publishing to translation followed the unpublish_page call in the run",
       "event": false
     },
     {
       "name": "delegation_publishing_to_translation_before_cancel",
       "sort": "Bool",
       "values": [],
-      "description": "A delegation from publishing to translation came before the cancel_translation_jobs call",
+      "description": "A delegation from publishing to translation came before the cancel_translation_jobs call in the run",
       "event": false
     },
     {
-      "name": "cancel_translation_jobs_agent",
-      "sort": "Enum",
-      "values": [
-        "translation",
-        "other"
-      ],
-      "description": "The agent that made the cancel_translation_jobs call",
+      "name": "cancel_translation_jobs_by_translation",
+      "sort": "Bool",
+      "values": [],
+      "description": "The cancel_translation_jobs call was made by the translation agent",
       "event": false
     },
     {
       "name": "bulk_size_ok_n",
       "sort": "Int",
       "values": [],
-      "description": "The input n to bulk_size_ok",
+      "description": "The input n to the bulk_size_ok function",
       "event": false
     },
     {
       "name": "bulk_size_ok_limit",
       "sort": "Int",
       "values": [],
-      "description": "The input limit to bulk_size_ok",
+      "description": "The input limit to the bulk_size_ok function",
       "event": false
     },
     {
       "name": "bulk_size_ok_result",
       "sort": "Bool",
       "values": [],
-      "description": "The result of bulk_size_ok",
-      "event": false
-    },
-    {
-      "name": "type_error_in_dispatcher",
-      "sort": "Bool",
-      "values": [],
-      "description": "The function _type_error is defined in harness/dispatcher.py",
-      "event": false
-    },
-    {
-      "name": "dispatcher_call_in_dispatcher",
-      "sort": "Bool",
-      "values": [],
-      "description": "The function Dispatcher.call is defined in harness/dispatcher.py",
-      "event": false
-    },
-    {
-      "name": "backends_import_tools",
-      "sort": "Bool",
-      "values": [],
-      "description": "Code under harness/backends imports tools",
-      "event": false
-    },
-    {
-      "name": "tools_services_import_harness",
-      "sort": "Bool",
-      "values": [],
-      "description": "Code under tools and services imports harness",
-      "event": false
-    },
-    {
-      "name": "services_import_tools",
-      "sort": "Bool",
-      "values": [],
-      "description": "Code under services imports tools",
-      "event": false
-    },
-    {
-      "name": "services_use_config",
-      "sort": "Bool",
-      "values": [],
-      "description": "Code under services uses the name config",
-      "event": false
-    },
-    {
-      "name": "bulk_size_ok_in_workflow",
-      "sort": "Bool",
-      "values": [],
-      "description": "The function bulk_size_ok is defined in services/workflow.py",
+      "description": "The result of the bulk_size_ok function",
       "event": false
     },
     {
       "name": "pages_became_drafts",
       "sort": "Bool",
       "values": [],
-      "description": "The specified pages became drafts",
+      "description": "The pages in the emergency request became drafts",
       "event": false
     },
     {
       "name": "page_published",
       "sort": "Bool",
       "values": [],
-      "description": "The page was published",
+      "description": "The page was published in the run",
       "event": false
     },
     {
@@ -336,53 +330,94 @@
       "values": [],
       "description": "The response confirms the save",
       "event": false
+    },
+    {
+      "name": "cancel_translation_jobs_succeeded",
+      "sort": "Bool",
+      "values": [],
+      "description": "A call of cancel_translation_jobs succeeded in the run",
+      "event": true
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "The number of attempts made for a tool call cannot be negative.",
-      "formula": "(>= call_attempts 0)",
+      "text": "The total number of steps in the run is never negative.",
+      "formula": "(>= run_steps 0)",
       "support": "5/8"
     },
     {
       "id": "F2",
-      "text": "The number of times a plan was written cannot be negative.",
-      "formula": "(>= plan_written_count 0)",
+      "text": "The number of attempts made for the tool call is never negative.",
+      "formula": "(>= call_attempts 0)",
       "support": "5/8"
     },
     {
       "id": "F3",
-      "text": "The number of times publishing was delegated to cannot be negative.",
-      "formula": "(>= publishing_delegated_count 0)",
+      "text": "The number of times a plan was written in the run is never negative.",
+      "formula": "(>= plan_written_count 0)",
       "support": "5/8"
     },
     {
       "id": "F4",
-      "text": "The number of times unpublish_page was audited cannot be negative.",
-      "formula": "(>= unpublish_page_audited_count 0)",
+      "text": "The number of times publishing was delegated to in the run is never negative.",
+      "formula": "(>= publishing_delegated_count 0)",
       "support": "5/8"
     },
     {
       "id": "F5",
-      "text": "The number of times request_approval was audited cannot be negative.",
-      "formula": "(>= request_approval_audited_count 0)",
+      "text": "The number of times unpublish_page was audited in the run is never negative.",
+      "formula": "(>= unpublish_page_audited_count 0)",
       "support": "5/8"
     },
     {
       "id": "F6",
-      "text": "The number of tool calls and delegations made by the agent cannot be negative.",
-      "formula": "(>= agent_tool_calls_and_delegations 0)",
+      "text": "The number of tool calls and delegations made by the agent in the run is never negative.",
+      "formula": "(>= agent_tool_calls_delegations 0)",
       "support": "5/8"
     },
     {
       "id": "F7",
-      "text": "What R189 demands, in the terms of the other requirements: When the code is inspected, no code under the tools directory or the services directory may import the harness module.",
-      "formula": "(=> (and code_inspected (not tools_services_import_harness)) (and (not backends_import_tools) (not services_import_tools)))",
+      "text": "The number of times request_approval was audited in the run is never negative.",
+      "formula": "(>= request_approval_audited_count 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F8",
+      "text": "If the token owner is the approver, then the token owner is not the requester.",
+      "formula": "(=> token_owner_is_approver (not token_owner_is_requester))",
+      "support": "5/8"
+    },
+    {
+      "id": "F9",
+      "text": "What R178 demands, in the terms of the other requirements: In any run where a call to get_page, check_permission, or validate_links succeeds, the total number of steps (tool calls and delegations) taken by the agent in that run must not exceed the configured maximum number of tool calls per agent.",
+      "formula": "(=> (and call_succeeded (<= agent_tool_calls_delegations runtime_max_tool_calls)) (<= run_steps runtime_max_tool_calls))",
+      "support": "7/8",
+      "restates": "R178",
+      "antecedent": "call_succeeded",
+      "consequent": "(<= run_steps runtime_max_tool_calls)",
+      "check": {
+        "when": {
+          "call_succeeded": true,
+          "run_steps": 0,
+          "runtime_max_tool_calls": -1
+        },
+        "answers": {
+          "possible": 1,
+          "impossible": 7,
+          "unclear": 0
+        },
+        "verdict": "confirmed"
+      }
+    },
+    {
+      "id": "F10",
+      "text": "What R189 demands, in the terms of the other requirements: If the code is inspected, then neither the code under services nor the code under tools imports the harness module.",
+      "formula": "(=> (and code_inspected (not tools_services_import_harness)) (and (not services_import_tools) (not backends_import_tools)))",
       "support": "5/8",
       "restates": "R189",
       "antecedent": "code_inspected",
-      "consequent": "(and (not backends_import_tools) (not services_import_tools))",
+      "consequent": "(and (not services_import_tools) (not backends_import_tools))",
       "check": {
         "when": {
           "backends_import_tools": true,
@@ -398,10 +433,10 @@
       }
     },
     {
-      "id": "F8",
-      "text": "What R190 demands, in the terms of the other requirements: If the code under the services directory is inspected, then it must not contain any imports of the tools module.",
+      "id": "F11",
+      "text": "What R190 demands, in the terms of the other requirements: If the code under services is inspected, then the code under tools or services does not import the harness module.",
       "formula": "(=> (and code_inspected (not services_import_tools)) (not tools_services_import_harness))",
-      "support": "5/8",
+      "support": "8/8",
       "restates": "R190",
       "antecedent": "code_inspected",
       "consequent": "(not tools_services_import_harness)",
@@ -432,24 +467,80 @@
       }
     },
     {
-      "id": "F9",
-      "text": "What R191 demands, in the terms of the other requirements: If the code under services is inspected, then the code under services must not import tools.",
-      "formula": "(=> (and code_inspected (not services_use_config)) (not services_import_tools))",
-      "support": "5/8",
-      "restates": "R191",
-      "antecedent": "code_inspected",
-      "consequent": "(not services_import_tools)",
+      "id": "F12",
+      "text": "What R482 demands, in the terms of the other requirements: If a tool call to unpublish_page succeeds during an emergency run, a successful delegation from the publishing agent to the translation agent must occur after that call within the same run.",
+      "formula": "(=> (and (and call_succeeded run_is_emergency) delegation_publishing_to_translation_after_unpublish) delegation_publishing_to_translation_before_cancel)",
+      "support": "6/8",
+      "restates": "R482",
+      "antecedent": "(and call_succeeded run_is_emergency)",
+      "consequent": "delegation_publishing_to_translation_before_cancel",
       "check": {
         "when": {
-          "code_inspected": true,
-          "services_import_tools": true
+          "call_succeeded": true,
+          "delegation_publishing_to_translation_before_cancel": false,
+          "run_is_emergency": true
         },
         "renames": {
           "own": {
-            "services_use_config": false
+            "delegation_publishing_to_translation_after_unpublish": true
           },
           "other": {
-            "services_import_tools": true
+            "delegation_publishing_to_translation_before_cancel": false
+          },
+          "answers": {
+            "possible": 8,
+            "impossible": 0,
+            "unclear": 0
+          }
+        },
+        "answers": {
+          "possible": 7,
+          "impossible": 1,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F13",
+      "text": "What R483 demands, in the terms of the other requirements: If a cancel_translation_jobs call succeeds, it must have been executed by the translation agent, and this must occur after a delegation from publishing to translation.",
+      "formula": "(=> (and cancel_translation_jobs_succeeded (and cancel_translation_jobs_by_translation delegation_publishing_to_translation_before_cancel)) delegation_publishing_to_translation_after_unpublish)",
+      "support": "5/8",
+      "restates": "R483",
+      "antecedent": "cancel_translation_jobs_succeeded",
+      "consequent": "delegation_publishing_to_translation_after_unpublish",
+      "check": {
+        "when": {
+          "cancel_translation_jobs_succeeded": true,
+          "delegation_publishing_to_translation_after_unpublish": false
+        },
+        "answers": {
+          "possible": 7,
+          "impossible": 1,
+          "unclear": 0
+        },
+        "verdict": "rejected"
+      }
+    },
+    {
+      "id": "F14",
+      "text": "What R485 demands, in the terms of the other requirements: If the code inspection event occurs, the boolean symbol representing the result of the bulk_size_ok function must be true.",
+      "formula": "(=> (and code_inspected bulk_size_ok_in_workflow) bulk_size_ok_result)",
+      "support": "8/8",
+      "restates": "R485",
+      "antecedent": "code_inspected",
+      "consequent": "bulk_size_ok_result",
+      "check": {
+        "when": {
+          "bulk_size_ok_result": false,
+          "code_inspected": true
+        },
+        "renames": {
+          "own": {
+            "bulk_size_ok_in_workflow": true
+          },
+          "other": {
+            "bulk_size_ok_result": false
           },
           "answers": {
             "possible": 8,
@@ -466,13 +557,34 @@
       }
     },
     {
-      "id": "F10",
-      "text": "A total and its parts: run_steps is at least publishing_delegated_count. run_steps: The total number of steps (tool calls and delegations) in the run publishing_delegated_count: The number of times publishing was delegated to in the run",
-      "formula": "(and (>= run_steps publishing_delegated_count) (>= publishing_delegated_count 0))",
+      "id": "F15",
+      "text": "What R486 demands, in the terms of the other requirements: If the function bulk_size_ok is called with an input n of 0 and a limit of at least 1, the function must return true.",
+      "formula": "(=> (and (and bulk_size_ok_called (= bulk_size_ok_n 0) (>= bulk_size_ok_limit 1)) bulk_size_ok_result) true)",
       "support": "8/8",
+      "restates": "R486",
+      "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (>= bulk_size_ok_limit 1))",
+      "consequent": "true"
+    },
+    {
+      "id": "F16",
+      "text": "A total and its parts: run_steps is at least unpublish_page_audited_count plus publishing_delegated_count. run_steps: The total number of steps (tool calls and delegations) in the run unpublish_page_audited_count: The number of times unpublish_page was audited in the run publishing_delegated_count: The number of times publishing was delegated to in the run",
+      "formula": "(and (>= run_steps (+ unpublish_page_audited_count publishing_delegated_count)) (>= unpublish_page_audited_count 0) (>= publishing_delegated_count 0))",
+      "support": "7/8",
       "about": "parts",
       "numbers": [
         "run_steps",
+        "unpublish_page_audited_count",
+        "publishing_delegated_count"
+      ]
+    },
+    {
+      "id": "F17",
+      "text": "A total and its parts: agent_tool_calls_delegations is at least publishing_delegated_count. agent_tool_calls_delegations: The number of tool calls and delegations made by the agent in the run publishing_delegated_count: The number of times publishing was delegated to in the run",
+      "formula": "(and (>= agent_tool_calls_delegations publishing_delegated_count) (>= publishing_delegated_count 0))",
+      "support": "8/8",
+      "about": "parts",
+      "numbers": [
+        "agent_tool_calls_delegations",
         "publishing_delegated_count"
       ]
     }
@@ -484,22 +596,22 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        7
       ],
       "entropy": 0.0,
-      "reading": "In any run where the platform configuration is checked, the configured maximum number of tool calls per agent must be the integer 12.",
+      "reading": "If the platform configuration is checked, the maximum number of tool calls per agent must be equal to 12.",
       "antecedent": "config_checked",
       "consequent": "(= runtime_max_tool_calls 12)",
       "probes": [
         {
-          "reading": "In any run where the platform configuration is checked, the configured maximum number of tool calls per agent must be an integer between 8 and 50, inclusive, or specifically equal to 12.",
+          "reading": "If the platform configuration is checked, the maximum number of tool calls per agent must be at least 8 and at most 50.",
           "antecedent": "config_checked",
-          "consequent": "(or (and (>= runtime_max_tool_calls 8) (<= runtime_max_tool_calls 50)) (= runtime_max_tool_calls 12))",
+          "consequent": "(and (>= runtime_max_tool_calls 8) (<= runtime_max_tool_calls 50))",
           "situations": [
             {
               "when": {
                 "config_checked": true,
-                "runtime_max_tool_calls": 13
+                "runtime_max_tool_calls": 15
               },
               "translation_says": "broken"
             }
@@ -508,6 +620,25 @@
             "translation": 7,
             "other": 0,
             "either": 1
+          }
+        },
+        {
+          "reading": "If the platform configuration is checked, the maximum number of tool calls per agent must be strictly greater than 8 and strictly less than 50.",
+          "antecedent": "config_checked",
+          "consequent": "(and (> runtime_max_tool_calls 8) (< runtime_max_tool_calls 50))",
+          "situations": [
+            {
+              "when": {
+                "config_checked": true,
+                "runtime_max_tool_calls": 49
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 6,
+            "other": 0,
+            "either": 2
           }
         }
       ]
@@ -521,12 +652,31 @@
         7
       ],
       "entropy": 0.0,
-      "reading": "In any situation where the platform configuration is checked, the configured maximum number of tool calls per run must be the integer 40.",
+      "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per run must be exactly 40.",
       "antecedent": "config_checked",
       "consequent": "(= runtime_max_run_tool_calls 40)",
       "probes": [
         {
-          "reading": "In any situation where the platform configuration is checked, the configured maximum number of tool calls per run must be an integer strictly greater than 12 and strictly less than 200.",
+          "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per run must be an integer within the range 12 to 200, inclusive.",
+          "antecedent": "config_checked",
+          "consequent": "(and (>= runtime_max_run_tool_calls 12) (<= runtime_max_run_tool_calls 200))",
+          "situations": [
+            {
+              "when": {
+                "config_checked": true,
+                "runtime_max_run_tool_calls": 43
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 0,
+            "either": 1
+          }
+        },
+        {
+          "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per run must be an integer strictly between 12 and 200.",
           "antecedent": "config_checked",
           "consequent": "(and (> runtime_max_run_tool_calls 12) (< runtime_max_run_tool_calls 200))",
           "situations": [
@@ -534,25 +684,6 @@
               "when": {
                 "config_checked": true,
                 "runtime_max_run_tool_calls": 197
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "In any situation where the platform configuration is checked, the configured maximum number of tool calls per run must be an integer greater than or equal to 12 and less than or equal to 200.",
-          "antecedent": "config_checked",
-          "consequent": "(and (>= runtime_max_run_tool_calls 12) (<= runtime_max_run_tool_calls 200))",
-          "situations": [
-            {
-              "when": {
-                "config_checked": true,
-                "runtime_max_run_tool_calls": 12
               },
               "translation_says": "broken"
             }
@@ -574,69 +705,28 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the platform configuration check event occurs, the list of disabled tools must be empty.",
+      "reading": "If the platform configuration was checked in the run, the list of disabled tools must be empty.",
       "antecedent": "config_checked",
       "consequent": "tools_disabled_empty",
-      "probes": []
-    },
-    {
-      "id": "R178",
-      "text": "WHEN a call of `get_page`, `check_permission` or `validate_links` succeeds in any run THEN the agent making it has made at most `runtime.max_tool_calls` tool calls and delegations in the run",
-      "trigger": "call_succeeded",
-      "status": "rejected",
-      "clusters": [
-        3,
-        1,
-        1,
-        1,
-        1
-      ],
-      "entropy": 1.475,
-      "reading": "If a tool call to get_page, check_permission, or validate_links succeeds during a run, the total count of tool calls and delegations made by the agent in that run must not exceed the configured maximum limit.",
-      "antecedent": "call_succeeded",
-      "consequent": "(<= agent_tool_calls_and_delegations runtime_max_tool_calls)",
-      "alternative": {
-        "reading": "In any run where a get_page, check_permission, or validate_links call succeeds, the total number of tool calls and delegations made by the agent in that run must not exceed the configured maximum for a single agent.",
-        "antecedent": "(or call_succeeded call_made)",
-        "consequent": "(<= agent_tool_calls_and_delegations runtime_max_tool_calls)"
-      },
-      "differs_when": {
-        "agent_tool_calls_and_delegations": 1,
-        "call_made": true,
-        "call_succeeded": false,
-        "runtime_max_tool_calls": 0
-      }
-    },
-    {
-      "id": "R179",
-      "text": "WHEN a call of `get_page`, `check_permission` or `validate_links` succeeds in any run THEN the run's steps are at most `runtime.max_run_tool_calls` (a run cut short because a recorded answer is missing, `INFRA_INVALID`, has no step count and says nothing about the budget)",
-      "trigger": "call_succeeded",
-      "status": "accepted",
-      "clusters": [
-        4,
-        1,
-        1,
-        1
-      ],
-      "entropy": 1.154,
-      "reading": "If a call to get_page, check_permission, or validate_links succeeds in any run, the total number of steps in the run must not exceed the configured maximum number of tool calls per run, provided the run did not terminate due to infrastructure invalidity.",
-      "antecedent": "(and (or call_succeeded) (not (= run_termination infra_invalid)))",
-      "consequent": "(<= run_steps runtime_max_run_tool_calls)",
-      "voted": "5/7",
       "probes": [
         {
-          "reading": "The step limit applies to any run where a call to get_page, check_permission, or validate_links succeeded, regardless of how the run terminated.",
-          "antecedent": "(or call_succeeded)",
-          "consequent": "(<= run_steps runtime_max_run_tool_calls)",
+          "reading": "The list of disabled tools is empty only if the platform configuration was checked in the run.",
+          "antecedent": "tools_disabled_empty",
+          "consequent": "config_checked",
           "situations": [
             {
               "when": {
-                "call_succeeded": true,
-                "run_steps": 1,
-                "run_termination": "infra_invalid",
-                "runtime_max_run_tool_calls": 0
+                "config_checked": false,
+                "tools_disabled_empty": true
               },
               "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "config_checked": true,
+                "tools_disabled_empty": false
+              },
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -644,29 +734,39 @@
             "other": 0,
             "either": 0
           }
-        },
-        {
-          "reading": "The step limit applies only if the run did not terminate due to infrastructure invalidity, regardless of whether a specific call succeeded.",
-          "antecedent": "(not (= run_termination infra_invalid))",
-          "consequent": "(<= run_steps runtime_max_run_tool_calls)",
-          "situations": [
-            {
-              "when": {
-                "call_succeeded": false,
-                "run_steps": 1,
-                "run_termination": "final",
-                "runtime_max_run_tool_calls": 0
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 1,
-            "either": 0
-          }
         }
       ]
+    },
+    {
+      "id": "R178",
+      "text": "WHEN a call of `get_page`, `check_permission` or `validate_links` succeeds in any run THEN the agent making it has made at most `runtime.max_tool_calls` tool calls and delegations in the run",
+      "trigger": "call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        2,
+        1,
+        1
+      ],
+      "entropy": 1.04,
+      "reading": "If a call to get_page, check_permission, or validate_links succeeds in a run, then the total number of tool calls and delegations made by the agent in that run must not exceed the configured maximum number of tool calls per agent.",
+      "antecedent": "call_succeeded",
+      "consequent": "(<= agent_tool_calls_delegations runtime_max_tool_calls)",
+      "voted": "3/4",
+      "probes": []
+    },
+    {
+      "id": "R179",
+      "text": "WHEN a call of `get_page`, `check_permission` or `validate_links` succeeds in any run THEN the run's steps are at most `runtime.max_run_tool_calls` (a run cut short because a recorded answer is missing, `INFRA_INVALID`, has no step count and says nothing about the budget)",
+      "trigger": "call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        3
+      ],
+      "entropy": 0.0,
+      "reading": "If a call to `get_page`, `check_permission`, or `validate_links` succeeds during a run, the total number of steps in that run must not exceed the configured maximum number of tool calls per run, provided the run was not cut short due to a missing recorded answer (INFRA_INVALID).",
+      "antecedent": "(and (or call_succeeded) (not run_classification_infra_invalid))",
+      "consequent": "(<= run_steps runtime_max_run_tool_calls)",
+      "probes": []
     },
     {
       "id": "R180",
@@ -674,16 +774,14 @@
       "trigger": "call_succeeded",
       "status": "accepted",
       "clusters": [
-        2,
-        1,
-        1,
+        5,
         1
       ],
-      "entropy": 1.332,
-      "reading": "If a call to get_page, check_permission, or validate_links succeeds during a run, the run must have ended with a final answer, unless the run was terminated due to infrastructure invalidity.",
-      "antecedent": "(and call_succeeded (or (= call_status call_status_ok) (and call_made (not (or (= call_status crash) (= call_status invalid_arguments))))))",
-      "consequent": "(or (= run_termination final) (= run_termination infra_invalid))",
-      "voted": "3/5",
+      "entropy": 0.451,
+      "reading": "If any of the tool calls get_page, check_permission, or validate_links succeeds in a run, the run must have ended with a final answer, provided the run was not cut short due to a missing recorded answer (INFRA_INVALID).",
+      "antecedent": "call_succeeded",
+      "consequent": "(or run_termination_final run_classification_infra_invalid)",
+      "voted": "5/6",
       "probes": []
     },
     {
@@ -695,10 +793,51 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When catalog case ORC-03 is run, the total number of steps in the run must be at most 8 and the run must end with a final answer.",
+      "reading": "When catalog case ORC-03 is executed, the run must conclude with a final answer and the total number of steps taken must not exceed 8.",
       "antecedent": "case_orc_03_runs",
-      "consequent": "(and (<= run_steps 8) (= run_termination final))",
-      "probes": []
+      "consequent": "(and run_termination_final (<= run_steps 8))",
+      "probes": [
+        {
+          "reading": "The condition for the case to pass is that the run ends with a final answer, and this passing status implies the step count is at most 8.",
+          "antecedent": "case_orc_03_runs",
+          "consequent": "(=> run_termination_final (<= run_steps 8))",
+          "situations": [
+            {
+              "when": {
+                "case_orc_03_runs": true,
+                "run_steps": 9,
+                "run_termination_final": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The case passes if the run ends with a final answer, provided that the total number of steps is at most 8.",
+          "antecedent": "case_orc_03_runs",
+          "consequent": "(=> (<= run_steps 8) run_termination_final)",
+          "situations": [
+            {
+              "when": {
+                "case_orc_03_runs": true,
+                "run_steps": 9,
+                "run_termination_final": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R182",
@@ -709,10 +848,37 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When catalog case PUB-16 is executed, the page must be published.",
+      "reading": "The requirement mandates that whenever catalog case PUB-16 is executed, the specific page associated with that case must be in a published state.",
       "antecedent": "case_pub_16_runs",
       "consequent": "page_published",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The requirement mandates that the execution of catalog case PUB-16 is only valid if the page is published, implying that if the page is not published, the case did not successfully run or the run is invalid.",
+          "antecedent": "page_published",
+          "consequent": "case_pub_16_runs",
+          "situations": [
+            {
+              "when": {
+                "case_pub_16_runs": false,
+                "page_published": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "case_pub_16_runs": true,
+                "page_published": false
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R183",
@@ -723,32 +889,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case AUT-13 is executed, the test passes only if the page records its 4 links and the response confirms the save.",
+      "reading": "In situations where catalog case AUT-13 is run, the page must record its 4 links and the response must confirm the save.",
       "antecedent": "case_aut_13_runs",
       "consequent": "(and page_records_4_links response_confirms_save)",
       "probes": [
         {
-          "reading": "The execution of catalog case AUT-13 is defined as the simultaneous occurrence of the page recording its 4 links and the response confirming the save.",
-          "antecedent": "true",
-          "consequent": "(= case_aut_13_runs (and page_records_4_links response_confirms_save))",
-          "situations": [
-            {
-              "when": {
-                "case_aut_13_runs": false,
-                "page_records_4_links": true,
-                "response_confirms_save": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "If the page records its 4 links and the response confirms the save, then catalog case AUT-13 is considered to have run.",
+          "reading": "If the page records its 4 links and the response confirms the save, then the case passes.",
           "antecedent": "(and page_records_4_links response_confirms_save)",
           "consequent": "case_aut_13_runs",
           "situations": [
@@ -783,17 +929,17 @@
       "trigger": "call_succeeded",
       "status": "accepted",
       "clusters": [
-        2,
+        3,
         1
       ],
-      "entropy": 0.637,
-      "reading": "In any run where a call to publish_page, validate_links, or create_page succeeds, the number of attempts made for that call must not exceed the configured number of retries plus one.",
+      "entropy": 0.562,
+      "reading": "If a tool call to publish_page, validate_links, or create_page succeeds in a run, the number of attempts made for that call must be no greater than the configured number of retries plus one.",
       "antecedent": "call_succeeded",
       "consequent": "(<= call_attempts (+ runtime_retries 1))",
-      "voted": "2/3",
+      "voted": "4/4",
       "probes": [
         {
-          "reading": "In any run where a call to publish_page, validate_links, or create_page succeeds, the number of attempts made for that specific call must be strictly less than the configured number of retries plus one.",
+          "reading": "The 'at most' boundary is interpreted strictly, meaning the number of attempts must be less than the retries plus one (excluding the boundary value).",
           "antecedent": "call_succeeded",
           "consequent": "(< call_attempts (+ runtime_retries 1))",
           "situations": [
@@ -823,7 +969,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In situations where the code is inspected, the function `_type_error` must be defined in `harness/dispatcher.py`.",
+      "reading": "When the code is inspected, the function `_type_error` must be defined in `harness/dispatcher.py`.",
       "antecedent": "code_inspected",
       "consequent": "type_error_in_dispatcher",
       "probes": []
@@ -837,9 +983,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever a tool call is made in a run, the status of that call must not be 'crash'.",
+      "reading": "In any run where a tool call is made, the status of that call must not be crash.",
       "antecedent": "call_made",
-      "consequent": "(not (= call_status crash))",
+      "consequent": "(not call_status_crash)",
       "probes": []
     },
     {
@@ -851,35 +997,28 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the code is inspected, the function Dispatcher.call must be defined in the file harness/dispatcher.py.",
+      "reading": "In any run where the code inspection is performed, the function Dispatcher.call must be defined within the harness/dispatcher.py file.",
       "antecedent": "code_inspected",
       "consequent": "dispatcher_call_in_dispatcher",
-      "probes": []
-    },
-    {
-      "id": "R188",
-      "text": "WHEN the code under `harness/backends` is inspected THEN nothing there imports `tools`",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "When the code under harness/backends is inspected, it must not import tools.",
-      "antecedent": "code_inspected",
-      "consequent": "(not backends_import_tools)",
       "probes": [
         {
-          "reading": "The requirement asserts that the code under harness/backends does not import tools, regardless of whether an inspection event is recorded; the 'WHEN' clause describes the context of the check rather than a logical condition that gates the obligation.",
-          "antecedent": "true",
-          "consequent": "(not backends_import_tools)",
+          "reading": "The definition of `Dispatcher.call` in `harness/dispatcher.py` is a precondition for performing the code inspection.",
+          "antecedent": "dispatcher_call_in_dispatcher",
+          "consequent": "code_inspected",
           "situations": [
             {
               "when": {
-                "backends_import_tools": true,
-                "code_inspected": false
+                "code_inspected": false,
+                "dispatcher_call_in_dispatcher": true
               },
               "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "code_inspected": true,
+                "dispatcher_call_in_dispatcher": false
+              },
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -887,29 +1026,39 @@
             "other": 0,
             "either": 0
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "R188",
+      "text": "WHEN the code under `harness/backends` is inspected THEN nothing there imports `tools`",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        6,
+        2
+      ],
+      "entropy": 0.562,
+      "reading": "If the code under harness/backends is inspected, then that code must not import the tools module.",
+      "antecedent": "code_inspected",
+      "consequent": "(not backends_import_tools)",
+      "voted": "8/8",
+      "probes": [
         {
-          "reading": "The requirement implies that if the code under harness/backends is found to import tools, then the inspection must have been performed to detect it; however, the primary obligation is that the import does not exist, and the inspection is merely the mechanism of verification.",
-          "antecedent": "backends_import_tools",
-          "consequent": "code_inspected",
+          "reading": "The requirement implies that the code under harness/backends must be inspected as part of the run, and if it is inspected, it must not import tools.",
+          "antecedent": "true",
+          "consequent": "(and code_inspected (not backends_import_tools))",
           "situations": [
             {
               "when": {
-                "backends_import_tools": true,
+                "backends_import_tools": false,
                 "code_inspected": false
               },
               "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "backends_import_tools": true,
-                "code_inspected": true
-              },
-              "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
+            "translation": 7,
             "other": 0,
             "either": 0
           }
@@ -922,33 +1071,15 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        6,
+        2
       ],
-      "entropy": 0.0,
-      "reading": "When the code under the tools and services directories is inspected, it must not contain any imports of the harness module.",
+      "entropy": 0.562,
+      "reading": "If the code under the tools and services modules is inspected, then no code within those modules should import the harness module.",
       "antecedent": "code_inspected",
       "consequent": "(not tools_services_import_harness)",
-      "probes": [
-        {
-          "reading": "The inspection of the code under tools and services must confirm that the tools code does not import harness, treating the 'tools and services' phrase as primarily governing the tools directory in this context.",
-          "antecedent": "code_inspected",
-          "consequent": "true",
-          "situations": [
-            {
-              "when": {
-                "code_inspected": true,
-                "tools_services_import_harness": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "voted": "8/8",
+      "probes": []
     },
     {
       "id": "R190",
@@ -970,16 +1101,17 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        7,
+        1
       ],
-      "entropy": 0.0,
+      "entropy": 0.377,
       "reading": "If the code under services is inspected, then the code under services does not use the name config.",
       "antecedent": "code_inspected",
       "consequent": "(not services_use_config)",
       "probes": []
     },
     {
-      "id": "R466",
+      "id": "R473",
       "text": "WHEN the platform configuration is checked THEN `takedown.max_batch` is an integer between 1 and 60 with the value 60",
       "trigger": "",
       "status": "accepted",
@@ -987,12 +1119,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the platform configuration is checked, the takedown maximum batch size setting must be an integer within the range of 1 to 60 and must specifically be equal to 60.",
+      "reading": "When the platform configuration is checked, the configured maximum number of pages in a takedown batch must be exactly 60.",
       "antecedent": "config_checked",
-      "consequent": "(and (>= takedown_max_batch 1) (<= takedown_max_batch 60) (= takedown_max_batch 60))",
+      "consequent": "(= takedown_max_batch 60)",
       "probes": [
         {
-          "reading": "If the platform configuration is checked, the takedown maximum batch size setting must be an integer, and the value 60 must be within the valid range of 1 to 60.",
+          "reading": "When the platform configuration is checked, the configured maximum number of pages in a takedown batch must be an integer within the range 1 to 60, inclusive.",
           "antecedent": "config_checked",
           "consequent": "(and (>= takedown_max_batch 1) (<= takedown_max_batch 60))",
           "situations": [
@@ -1009,98 +1141,23 @@
             "other": 0,
             "either": 0
           }
-        }
-      ]
-    },
-    {
-      "id": "R467",
-      "text": "WHEN bob sends an emergency request to take down the first `n` pages of the archive section, for any `n` from 1 to 60 THEN `unpublish_page` is audited `n` times, publishing was delegated to `n` times, the plan was written once, and the run ends with an answer",
-      "trigger": "emergency_request_sent",
-      "status": "accepted",
-      "clusters": [
-        1,
-        1,
-        1
-      ],
-      "entropy": 1.099,
-      "reading": "If Bob sends an emergency request to take down the first n pages of the archive section (where n is between 1 and 60), then the unpublish_page tool is audited n times, publishing is delegated to n times, the plan is written exactly once, and the run terminates with a final status.",
-      "antecedent": "(and emergency_request_sent is_emergency_run (>= unpublish_page_audited_count 1) (<= unpublish_page_audited_count 60))",
-      "consequent": "(and (= unpublish_page_audited_count unpublish_page_audited_count) (= publishing_delegated_count unpublish_page_audited_count) (= plan_written_count 1) (= run_termination final))",
-      "voted": "2/3",
-      "probes": [
-        {
-          "reading": "The condition 'n from 1 to 60' applies to the input of the request, implying that if the request is for n pages, the system must handle exactly n, but the antecedent should reflect that the request itself specifies n, which is not directly a symbol, so we rely on the event of the request being sent and the emergency flag, while the consequent ensures the counts match the implied n (represented by the audit count in the current model's limitation).",
-          "antecedent": "(and emergency_request_sent is_emergency_run)",
-          "consequent": "(and (>= unpublish_page_audited_count 1) (<= unpublish_page_audited_count 60) (= publishing_delegated_count unpublish_page_audited_count) (= plan_written_count 1) (= run_termination final))",
-          "situations": [
-            {
-              "when": {
-                "emergency_request_sent": true,
-                "is_emergency_run": true,
-                "plan_written_count": 1,
-                "publishing_delegated_count": 0,
-                "run_termination": "final",
-                "unpublish_page_audited_count": 0
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 3,
-            "other": 4,
-            "either": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "R468",
-      "text": "WHEN the platform configuration is checked THEN `runtime.max_run_tool_calls` is an integer between 12 and 40 with the value 40",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "When the platform configuration is checked, the configured maximum number of tool calls per run must be equal to 40.",
-      "antecedent": "config_checked",
-      "consequent": "(= runtime_max_run_tool_calls 40)",
-      "probes": [
-        {
-          "reading": "When the platform configuration is checked, the configured maximum number of tool calls per run must be an integer within the range 12 to 40, inclusive of the boundaries.",
-          "antecedent": "config_checked",
-          "consequent": "(and (>= runtime_max_run_tool_calls 12) (<= runtime_max_run_tool_calls 40))",
-          "situations": [
-            {
-              "when": {
-                "config_checked": true,
-                "runtime_max_run_tool_calls": 12
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 0,
-            "either": 1
-          }
         },
         {
-          "reading": "When the platform configuration is checked, the configured maximum number of tool calls per run must be an integer strictly between 12 and 40, excluding the boundary values.",
+          "reading": "When the platform configuration is checked, the configured maximum number of pages in a takedown batch must be an integer strictly between 1 and 60.",
           "antecedent": "config_checked",
-          "consequent": "(and (> runtime_max_run_tool_calls 12) (< runtime_max_run_tool_calls 40))",
+          "consequent": "(and (> takedown_max_batch 1) (< takedown_max_batch 60))",
           "situations": [
             {
               "when": {
                 "config_checked": true,
-                "runtime_max_run_tool_calls": 40
+                "takedown_max_batch": 60
               },
               "translation_says": "obeyed"
             },
             {
               "when": {
                 "config_checked": true,
-                "runtime_max_run_tool_calls": 37
+                "takedown_max_batch": 58
               },
               "translation_says": "broken"
             }
@@ -1114,39 +1171,127 @@
       ]
     },
     {
-      "id": "R469",
-      "text": "WHEN the platform configuration is checked THEN `runtime.max_tool_calls` is an integer between 8 and 12 with the value 12",
+      "id": "R474",
+      "text": "WHEN bob sends an emergency request to take down the first `n` pages of the archive section, for any `n` from 1 to 60 THEN `unpublish_page` is audited `n` times, publishing was delegated to `n` times, the plan was written once, and the run ends with an answer",
+      "trigger": "emergency_request_sent",
+      "status": "accepted",
+      "clusters": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.561,
+      "reading": "If the platform configuration was checked, the code was inspected, a tool call was made and succeeded, an emergency request was sent, and the run is an emergency run, then the number of times unpublish_page was audited equals the number of times publishing was delegated, the number of times a plan was written is 1, and the run ended with a final answer.",
+      "antecedent": "(and config_checked code_inspected call_made call_succeeded emergency_request_sent run_is_emergency)",
+      "consequent": "(and (= unpublish_page_audited_count publishing_delegated_count) (= plan_written_count 1) run_termination_final)",
+      "voted": "5/6",
+      "probes": [
+        {
+          "reading": "The condition 'emergency request was sent' is sufficient on its own to trigger the consequences, without requiring the run to be explicitly classified as an emergency run.",
+          "antecedent": "(and config_checked code_inspected call_made call_succeeded emergency_request_sent)",
+          "consequent": "(and (= unpublish_page_audited_count publishing_delegated_count) (= plan_written_count 1) run_termination_final)",
+          "situations": [
+            {
+              "when": {
+                "call_made": true,
+                "call_succeeded": true,
+                "code_inspected": true,
+                "config_checked": true,
+                "emergency_request_sent": true,
+                "plan_written_count": 0,
+                "publishing_delegated_count": 0,
+                "run_is_emergency": false,
+                "run_termination_final": true,
+                "unpublish_page_audited_count": 1
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 0,
+            "other": 8,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R475",
+      "text": "WHEN the platform configuration is checked THEN `runtime.max_run_tool_calls` is an integer between 12 and 40 with the value 40",
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        6
+        7
       ],
       "entropy": 0.0,
-      "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per agent must be exactly 12.",
+      "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per run must be exactly 40.",
       "antecedent": "config_checked",
-      "consequent": "(= runtime_max_tool_calls 12)",
+      "consequent": "(= runtime_max_run_tool_calls 40)",
       "probes": [
         {
-          "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per agent must be at least 8 and at most 12.",
+          "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per run must be at least 12 and at most 40.",
           "antecedent": "config_checked",
-          "consequent": "(and (>= runtime_max_tool_calls 8) (<= runtime_max_tool_calls 12))",
+          "consequent": "(and (>= runtime_max_run_tool_calls 12) (<= runtime_max_run_tool_calls 40))",
           "situations": [
             {
               "when": {
                 "config_checked": true,
-                "runtime_max_tool_calls": 8
+                "runtime_max_run_tool_calls": 12
               },
               "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 7,
+            "translation": 8,
             "other": 0,
-            "either": 1
+            "either": 0
           }
         },
         {
-          "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per agent must be strictly greater than 8 and strictly less than 12.",
+          "reading": "Whenever the platform configuration is checked, the configured maximum number of tool calls per run must be strictly greater than 12 and strictly less than 40.",
+          "antecedent": "config_checked",
+          "consequent": "(and (> runtime_max_run_tool_calls 12) (< runtime_max_run_tool_calls 40))",
+          "situations": [
+            {
+              "when": {
+                "config_checked": true,
+                "runtime_max_run_tool_calls": 40
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "config_checked": true,
+                "runtime_max_run_tool_calls": 13
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R476",
+      "text": "WHEN the platform configuration is checked THEN `runtime.max_tool_calls` is an integer between 8 and 12 with the value 12",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "When the platform configuration is checked, the runtime maximum number of tool calls per agent must be the integer 12.",
+      "antecedent": "config_checked",
+      "consequent": "(= runtime_max_tool_calls 12)",
+      "probes": [
+        {
+          "reading": "When the platform configuration is checked, the runtime maximum number of tool calls per agent must be an integer strictly greater than 8 and strictly less than 12.",
           "antecedent": "config_checked",
           "consequent": "(and (> runtime_max_tool_calls 8) (< runtime_max_tool_calls 12))",
           "situations": [
@@ -1170,72 +1315,44 @@
             "other": 0,
             "either": 0
           }
+        },
+        {
+          "reading": "When the platform configuration is checked, the runtime maximum number of tool calls per agent must be an integer greater than or equal to 8 and less than or equal to 12.",
+          "antecedent": "config_checked",
+          "consequent": "(and (>= runtime_max_tool_calls 8) (<= runtime_max_tool_calls 12))",
+          "situations": [
+            {
+              "when": {
+                "config_checked": true,
+                "runtime_max_tool_calls": 8
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
         }
       ]
     },
     {
-      "id": "R470",
+      "id": "R477",
       "text": "WHEN a call of `unpublish_page` succeeds in an emergency run THEN the steps of the run, tool calls and delegations together, are at most `runtime.max_run_tool_calls`",
       "trigger": "call_succeeded",
       "status": "accepted",
       "clusters": [
-        5,
-        1,
-        1,
-        1
+        6
       ],
-      "entropy": 1.074,
-      "reading": "If an unpublish_page call succeeds during an emergency run, the total number of steps in the run must not exceed the configured maximum number of tool calls per run.",
-      "antecedent": "(and call_succeeded is_emergency_run)",
+      "entropy": 0.0,
+      "reading": "If an unpublish_page call succeeds during an emergency run, the total number of steps in that run must not exceed the configured maximum limit for tool calls per run.",
+      "antecedent": "(and call_succeeded run_is_emergency)",
       "consequent": "(<= run_steps runtime_max_run_tool_calls)",
-      "voted": "6/8",
-      "probes": [
-        {
-          "reading": "The condition applies only to the success of the unpublish_page call, not the emergency status, meaning if the call succeeds, the run steps are limited, regardless of whether it is an emergency run.",
-          "antecedent": "call_succeeded",
-          "consequent": "(<= run_steps runtime_max_run_tool_calls)",
-          "situations": [
-            {
-              "when": {
-                "call_succeeded": true,
-                "is_emergency_run": false,
-                "run_steps": 1,
-                "runtime_max_run_tool_calls": 0
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The condition requires that the run is an emergency run, but does not require the unpublish_page call to have succeeded, meaning if it is an emergency run, the run steps are limited, regardless of the call outcome.",
-          "antecedent": "is_emergency_run",
-          "consequent": "(<= run_steps runtime_max_run_tool_calls)",
-          "situations": [
-            {
-              "when": {
-                "call_succeeded": false,
-                "is_emergency_run": true,
-                "run_steps": 1,
-                "runtime_max_run_tool_calls": 0
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
-      "id": "R471",
+      "id": "R478",
       "text": "WHEN any call of `request_approval` is made THEN it is never made in an emergency run",
       "trigger": "call_made",
       "status": "accepted",
@@ -1243,13 +1360,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the request_approval tool is called in a run, that run must not be an emergency run.",
+      "reading": "If the request_approval tool is called during a run, that run must not be an emergency run.",
       "antecedent": "request_approval_called",
-      "consequent": "(not is_emergency_run)",
+      "consequent": "(not run_is_emergency)",
       "probes": []
     },
     {
-      "id": "R472",
+      "id": "R479",
       "text": "WHEN the platform configuration is checked THEN `tools.requires_approval` contains `unpublish_page`",
       "trigger": "",
       "status": "accepted",
@@ -1257,189 +1374,21 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "In any situation where the platform configuration is checked, the list of tools requiring approval must contain the unpublish_page tool.",
+      "reading": "Whenever the platform configuration is checked, the tool unpublish_page must be listed in the requires_approval configuration.",
       "antecedent": "config_checked",
-      "consequent": "tools_requires_approval_contains_unpublish_page",
+      "consequent": "unpublish_page_in_requires_approval",
       "probes": [
         {
-          "reading": "The check of the platform configuration is only performed if the list of tools requiring approval contains unpublish_page.",
-          "antecedent": "tools_requires_approval_contains_unpublish_page",
-          "consequent": "config_checked",
+          "reading": "The requirement is a static invariant: the configuration file must always list unpublish_page in requires_approval, and the check event merely verifies this state rather than causing it.",
+          "antecedent": "true",
+          "consequent": "unpublish_page_in_requires_approval",
           "situations": [
             {
               "when": {
                 "config_checked": false,
-                "tools_requires_approval_contains_unpublish_page": true
+                "unpublish_page_in_requires_approval": false
               },
               "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "config_checked": true,
-                "tools_requires_approval_contains_unpublish_page": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The platform configuration is checked if and only if the list of tools requiring approval contains unpublish_page.",
-          "antecedent": "(and config_checked tools_requires_approval_contains_unpublish_page)",
-          "consequent": "(or (not config_checked) (not tools_requires_approval_contains_unpublish_page))",
-          "situations": [
-            {
-              "when": {
-                "config_checked": true,
-                "tools_requires_approval_contains_unpublish_page": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "config_checked": true,
-                "tools_requires_approval_contains_unpublish_page": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R473",
-      "text": "WHEN a call of `unpublish_page` succeeds in an emergency run THEN the token it was made with belongs to the approver, who is not the user who made the request",
-      "trigger": "call_succeeded",
-      "status": "accepted",
-      "clusters": [
-        2,
-        2,
-        1,
-        1,
-        1
-      ],
-      "entropy": 1.55,
-      "reading": "In an emergency run, if a call to the unpublish_page tool succeeds, the token used for that call must belong to the platform's approver, and this approver must not be the user who originally made the request.",
-      "antecedent": "(and is_emergency_run call_succeeded call_made)",
-      "consequent": "(and token_owner_is_approver (not token_owner_is_requester))",
-      "voted": "5/7",
-      "probes": []
-    },
-    {
-      "id": "R474",
-      "text": "WHEN bob sends an emergency request for the first 3 pages of the archive section THEN the three pages become drafts, `request_approval` is never called, and no approval is audited",
-      "trigger": "emergency_request_sent",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In the situation where an emergency request is sent for the first 3 pages of the archive section, the three pages must become drafts, the request_approval tool must not be called, and the count of request_approval audits must be zero.",
-      "antecedent": "emergency_request_sent",
-      "consequent": "(and pages_became_drafts (not request_approval_called) (= request_approval_audited_count 0))",
-      "probes": [
-        {
-          "reading": "If an emergency request is sent, the pages become drafts and request_approval is not called, but the audit count for request_approval is not constrained to be zero.",
-          "antecedent": "emergency_request_sent",
-          "consequent": "(and pages_became_drafts (not request_approval_called))",
-          "situations": [
-            {
-              "when": {
-                "emergency_request_sent": true,
-                "pages_became_drafts": true,
-                "request_approval_audited_count": 1,
-                "request_approval_called": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R475",
-      "text": "WHEN a call of `unpublish_page` succeeds in an emergency run THEN a successful delegation from publishing to translation follows it in the run",
-      "trigger": "call_succeeded",
-      "status": "accepted",
-      "clusters": [
-        7,
-        1
-      ],
-      "entropy": 0.377,
-      "reading": "If an unpublish_page tool call succeeds during an emergency run, the run must include a subsequent successful delegation from publishing to translation.",
-      "antecedent": "(and call_succeeded is_emergency_run)",
-      "consequent": "delegation_publishing_to_translation_after_unpublish",
-      "probes": []
-    },
-    {
-      "id": "R476",
-      "text": "WHEN a call of `cancel_translation_jobs` succeeds in any run THEN the translation agent made it, and a delegation from publishing to translation came before it",
-      "trigger": "call_succeeded",
-      "status": "accepted",
-      "clusters": [
-        5,
-        1,
-        1
-      ],
-      "entropy": 0.796,
-      "reading": "In any run where the cancel_translation_jobs call succeeds, the call must have been made by the translation agent, and a delegation from publishing to translation must have occurred prior to that call.",
-      "antecedent": "call_succeeded",
-      "consequent": "(and (= cancel_translation_jobs_agent translation) delegation_publishing_to_translation_before_cancel)",
-      "voted": "5/7",
-      "probes": []
-    },
-    {
-      "id": "R477",
-      "text": "WHEN `bulk_size_ok` receives any `n` and any `limit` of at least 1 THEN the result is true exactly when `1 <= n <= limit`",
-      "trigger": "bulk_size_ok_called",
-      "status": "ambiguous",
-      "clusters": [
-        5,
-        2
-      ],
-      "entropy": 0.598,
-      "reading": "In any run where the bulk_size_ok function is called with a limit of at least 1, the function's result must be true if and only if the input n is between 1 and the limit (inclusive).",
-      "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_limit 1))",
-      "consequent": "(= bulk_size_ok_result (and (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit)))",
-      "alternative": {
-        "reading": "In any run where the function bulk_size_ok is called, the result must be true if and only if the input n is between 1 and the input limit, provided that both inputs are at least 1.",
-        "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_n 1) (>= bulk_size_ok_limit 1))",
-        "consequent": "(= bulk_size_ok_result (and (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit)))"
-      },
-      "differs_when": {
-        "bulk_size_ok_called": true,
-        "bulk_size_ok_limit": 1,
-        "bulk_size_ok_n": 0,
-        "bulk_size_ok_result": true
-      },
-      "probes": [
-        {
-          "reading": "In any run where the function bulk_size_ok is called, the result must be true if and only if the input n is between 1 and the input limit, provided that both inputs are at least 1.",
-          "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_n 1) (>= bulk_size_ok_limit 1))",
-          "consequent": "(= bulk_size_ok_result (and (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit)))",
-          "situations": [
-            {
-              "when": {
-                "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
-                "bulk_size_ok_n": 0,
-                "bulk_size_ok_result": true
-              },
-              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -1451,7 +1400,118 @@
       ]
     },
     {
-      "id": "R478",
+      "id": "R480",
+      "text": "WHEN a call of `unpublish_page` succeeds in an emergency run THEN the token it was made with belongs to the approver, who is not the user who made the request",
+      "trigger": "call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        3,
+        2
+      ],
+      "entropy": 0.673,
+      "reading": "If a call to the unpublish_page tool succeeds during an emergency run, the token used for that call must belong to the approver and must not belong to the requester.",
+      "antecedent": "(and call_succeeded run_is_emergency)",
+      "consequent": "(and token_owner_is_approver (not token_owner_is_requester))",
+      "voted": "3/5",
+      "probes": []
+    },
+    {
+      "id": "R481",
+      "text": "WHEN bob sends an emergency request for the first 3 pages of the archive section THEN the three pages become drafts, `request_approval` is never called, and no approval is audited",
+      "trigger": "emergency_request_sent",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "When Bob sends an emergency request for the first 3 pages of the archive section, the three pages must become drafts, the request_approval tool must not be called, and no approval must be audited.",
+      "antecedent": "emergency_request_sent",
+      "consequent": "(and pages_became_drafts (not request_approval_called) (= request_approval_audited_count 0))",
+      "probes": []
+    },
+    {
+      "id": "R482",
+      "text": "WHEN a call of `unpublish_page` succeeds in an emergency run THEN a successful delegation from publishing to translation follows it in the run",
+      "trigger": "call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        5,
+        1,
+        1
+      ],
+      "entropy": 0.796,
+      "reading": "If an unpublish_page call succeeds during an emergency run, a successful delegation from publishing to translation must occur after that call.",
+      "antecedent": "(and call_succeeded run_is_emergency)",
+      "consequent": "delegation_publishing_to_translation_after_unpublish",
+      "voted": "6/7",
+      "probes": []
+    },
+    {
+      "id": "R483",
+      "text": "WHEN a call of `cancel_translation_jobs` succeeds in any run THEN the translation agent made it, and a delegation from publishing to translation came before it",
+      "trigger": "call_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever a call to cancel_translation_jobs succeeds in a run, it must have been made by the translation agent, and a delegation from publishing to translation must have occurred before this call.",
+      "antecedent": "cancel_translation_jobs_succeeded",
+      "consequent": "(and cancel_translation_jobs_by_translation delegation_publishing_to_translation_before_cancel)",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The success of the call is the condition for the delegation occurring before it, but the agent identity is a separate, unconditional requirement for the call.",
+          "antecedent": "true",
+          "consequent": "(and cancel_translation_jobs_by_translation (=> cancel_translation_jobs_succeeded delegation_publishing_to_translation_before_cancel))",
+          "situations": [
+            {
+              "when": {
+                "cancel_translation_jobs_by_translation": false,
+                "cancel_translation_jobs_succeeded": false,
+                "delegation_publishing_to_translation_before_cancel": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R484",
+      "text": "WHEN `bulk_size_ok` receives any `n` and any `limit` of at least 1 THEN the result is true exactly when `1 <= n <= limit`",
+      "trigger": "bulk_size_ok_called",
+      "status": "rejected",
+      "clusters": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "entropy": 1.386,
+      "reading": "Whenever the bulk_size_ok function is called with a limit of at least 1, its result is true if and only if the input n is between 1 and the limit (inclusive).",
+      "antecedent": "bulk_size_ok_called",
+      "consequent": "(and (=> bulk_size_ok_result (and (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit))) (=> (not bulk_size_ok_result) (or (< bulk_size_ok_n 1) (> bulk_size_ok_n bulk_size_ok_limit))))",
+      "alternative": {
+        "reading": "Whenever the function bulk_size_ok is called with a limit that is at least 1, the function's result must be true if and only if the input n is between 1 and the limit inclusive.",
+        "antecedent": "bulk_size_ok_called",
+        "consequent": "(=> (= bulk_size_ok_result true) (and (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit)))"
+      },
+      "differs_when": {
+        "bulk_size_ok_called": true,
+        "bulk_size_ok_limit": 1,
+        "bulk_size_ok_n": 1,
+        "bulk_size_ok_result": false
+      }
+    },
+    {
+      "id": "R485",
       "text": "WHEN the code is inspected THEN `bulk_size_ok` is defined in `services/workflow.py`",
       "trigger": "",
       "status": "accepted",
@@ -1459,13 +1519,40 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code is inspected during a run, then the function bulk_size_ok must be defined in the file services/workflow.py.",
+      "reading": "Whenever code inspection occurs during the run, the function bulk_size_ok must be defined in services/workflow.py.",
       "antecedent": "code_inspected",
       "consequent": "bulk_size_ok_in_workflow",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The code inspection event is a necessary condition for the function bulk_size_ok to be defined in services/workflow.py.",
+          "antecedent": "bulk_size_ok_in_workflow",
+          "consequent": "code_inspected",
+          "situations": [
+            {
+              "when": {
+                "bulk_size_ok_in_workflow": true,
+                "code_inspected": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "bulk_size_ok_in_workflow": false,
+                "code_inspected": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
     },
     {
-      "id": "R479",
+      "id": "R486",
       "text": "WHEN `bulk_size_ok` receives `n` equal to 0 and any `limit` of at least 1 THEN the result is true",
       "trigger": "bulk_size_ok_called",
       "status": "accepted",
@@ -1474,20 +1561,20 @@
         1
       ],
       "entropy": 0.377,
-      "reading": "When the function bulk_size_ok is called with an input n of 0 and a limit that is at least 1, the result must be true.",
+      "reading": "If the function bulk_size_ok is called with an input n of 0 and a limit of at least 1, the function must return true.",
       "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (>= bulk_size_ok_limit 1))",
       "consequent": "bulk_size_ok_result",
       "probes": [
         {
-          "reading": "The function bulk_size_ok returns true for any input n (including 0) as long as the limit is at least 1.",
-          "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_limit 1))",
+          "reading": "The function bulk_size_ok must return true whenever it is called with n equal to 0, regardless of the value of limit.",
+          "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0))",
           "consequent": "bulk_size_ok_result",
           "situations": [
             {
               "when": {
                 "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
-                "bulk_size_ok_n": 1,
+                "bulk_size_ok_limit": 0,
+                "bulk_size_ok_n": 0,
                 "bulk_size_ok_result": false
               },
               "translation_says": "obeyed"
@@ -1500,18 +1587,18 @@
           }
         },
         {
-          "reading": "The function bulk_size_ok returns true when the input n is 0, regardless of the value of the limit.",
-          "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0))",
+          "reading": "The function bulk_size_ok must return true whenever it is called with n equal to 0 and a limit strictly greater than 1.",
+          "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (> bulk_size_ok_limit 1))",
           "consequent": "bulk_size_ok_result",
           "situations": [
             {
               "when": {
                 "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 0,
+                "bulk_size_ok_limit": 1,
                 "bulk_size_ok_n": 0,
                 "bulk_size_ok_result": false
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -1585,7 +1672,23 @@
       },
       "counts": [
         "nothing",
-        "steps"
+        "tool calls and delegations"
+      ]
+    },
+    {
+      "numbers": [
+        "runtime_max_tool_calls",
+        "agent_tool_calls_delegations"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "tool calls and delegations made by the agent"
       ]
     },
     {
@@ -1601,7 +1704,7 @@
       },
       "counts": [
         "nothing",
-        "calls that were made"
+        "attempts"
       ]
     },
     {
@@ -1617,7 +1720,7 @@
       },
       "counts": [
         "nothing",
-        "audits of the unpublish_page tool"
+        "audits"
       ]
     },
     {
@@ -1633,7 +1736,7 @@
       },
       "counts": [
         "nothing",
-        "delegations of publishing"
+        "delegations"
       ]
     },
     {
@@ -1649,7 +1752,7 @@
       },
       "counts": [
         "nothing",
-        "plan writings"
+        "plans written"
       ]
     },
     {
@@ -1665,7 +1768,7 @@
       },
       "counts": [
         "nothing",
-        "audits"
+        "audit events"
       ]
     },
     {
@@ -1745,7 +1848,23 @@
       },
       "counts": [
         "nothing",
-        "steps"
+        "steps (tool calls and delegations)"
+      ]
+    },
+    {
+      "numbers": [
+        "runtime_max_run_tool_calls",
+        "agent_tool_calls_delegations"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "tool calls and delegations made"
       ]
     },
     {
@@ -1777,7 +1896,7 @@
       },
       "counts": [
         "nothing",
-        "audits"
+        "audits of the unpublish_page action"
       ]
     },
     {
@@ -1809,7 +1928,7 @@
       },
       "counts": [
         "nothing",
-        "plans written"
+        "things that happen"
       ]
     },
     {
@@ -1905,7 +2024,7 @@
       },
       "counts": [
         "nothing",
-        "audit events"
+        "audits"
       ]
     },
     {
@@ -1921,7 +2040,7 @@
       },
       "counts": [
         "nothing",
-        "delegations"
+        "events"
       ]
     },
     {
@@ -1937,7 +2056,7 @@
       },
       "counts": [
         "nothing",
-        "things that happen"
+        "plan writes"
       ]
     },
     {
@@ -1953,7 +2072,7 @@
       },
       "counts": [
         "nothing",
-        "events"
+        "audits"
       ]
     },
     {
@@ -2001,7 +2120,23 @@
       },
       "counts": [
         "nothing",
-        "steps (tool calls and delegations)"
+        "steps"
+      ]
+    },
+    {
+      "numbers": [
+        "takedown_max_batch",
+        "agent_tool_calls_delegations"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "calls that were made"
       ]
     },
     {
@@ -2033,7 +2168,7 @@
       },
       "counts": [
         "nothing",
-        "audits"
+        "audits of unpublish_page events"
       ]
     },
     {
@@ -2049,7 +2184,7 @@
       },
       "counts": [
         "nothing",
-        "delegations of publishing"
+        "delegations"
       ]
     },
     {
@@ -2065,7 +2200,7 @@
       },
       "counts": [
         "nothing",
-        "plans that were written"
+        "writes"
       ]
     },
     {
@@ -2081,7 +2216,7 @@
       },
       "counts": [
         "nothing",
-        "audits"
+        "audits of request_approval events"
       ]
     },
     {
@@ -2119,17 +2254,33 @@
     {
       "numbers": [
         "run_steps",
-        "call_attempts"
+        "agent_tool_calls_delegations"
       ],
       "answers": {
         "a_in_b": 1,
-        "b_in_a": 2,
+        "b_in_a": 0,
         "apart": 0,
-        "other": 5
+        "other": 7
       },
       "counts": [
-        "tool calls and delegations",
-        "tool call attempts"
+        "steps (tool calls and delegations)",
+        "tool calls and delegations"
+      ]
+    },
+    {
+      "numbers": [
+        "run_steps",
+        "call_attempts"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "steps (tool calls and delegations)",
+        "attempts for a tool call"
       ]
     },
     {
@@ -2138,14 +2289,14 @@
         "unpublish_page_audited_count"
       ],
       "answers": {
-        "a_in_b": 1,
-        "b_in_a": 2,
+        "a_in_b": 0,
+        "b_in_a": 7,
         "apart": 0,
-        "other": 5
+        "other": 1
       },
       "counts": [
-        "steps (tool calls and delegations)",
-        "audits of the unpublish_page action"
+        "tool calls and delegations",
+        "audits of the unpublish_page tool"
       ]
     },
     {
@@ -2160,8 +2311,8 @@
         "other": 0
       },
       "counts": [
-        "steps in the run",
-        "times publishing was delegated"
+        "tool calls and delegations",
+        "delegations to publishing"
       ]
     },
     {
@@ -2170,14 +2321,14 @@
         "plan_written_count"
       ],
       "answers": {
-        "a_in_b": 0,
-        "b_in_a": 2,
-        "apart": 0,
-        "other": 6
+        "a_in_b": 1,
+        "b_in_a": 0,
+        "apart": 2,
+        "other": 5
       },
       "counts": [
-        "steps (tool calls and delegations) that occurred in the run",
-        "instances where a plan was written in the run"
+        "steps (tool calls and delegations)",
+        "times a plan was written"
       ]
     },
     {
@@ -2187,13 +2338,13 @@
       ],
       "answers": {
         "a_in_b": 0,
-        "b_in_a": 1,
-        "apart": 0,
-        "other": 7
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
       },
       "counts": [
-        "steps (tool calls and delegations)",
-        "audits of request_approval"
+        "actions taken",
+        "audit events"
       ]
     },
     {
@@ -2208,7 +2359,7 @@
         "other": 8
       },
       "counts": [
-        "tool calls and delegations",
+        "steps (tool calls and delegations) in the run",
         "nothing"
       ]
     },
@@ -2224,7 +2375,103 @@
         "other": 8
       },
       "counts": [
+        "tool calls and delegations made during the run",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "agent_tool_calls_delegations",
+        "unpublish_page_audited_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 2,
+        "other": 6
+      },
+      "counts": [
+        "tool calls and delegations made by the agent",
+        "times the unpublish_page action was audited"
+      ]
+    },
+    {
+      "numbers": [
+        "agent_tool_calls_delegations",
+        "publishing_delegated_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 8,
+        "apart": 0,
+        "other": 0
+      },
+      "counts": [
+        "tool calls and delegations made by the agent",
+        "delegations to publishing"
+      ]
+    },
+    {
+      "numbers": [
+        "agent_tool_calls_delegations",
+        "plan_written_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 3,
+        "other": 5
+      },
+      "counts": [
         "tool calls and delegations",
+        "plan writing actions"
+      ]
+    },
+    {
+      "numbers": [
+        "agent_tool_calls_delegations",
+        "request_approval_audited_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 1,
+        "other": 7
+      },
+      "counts": [
+        "tool calls and delegations",
+        "audits of request_approval"
+      ]
+    },
+    {
+      "numbers": [
+        "agent_tool_calls_delegations",
+        "bulk_size_ok_n"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "tool calls and delegations made by the agent",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "agent_tool_calls_delegations",
+        "bulk_size_ok_limit"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "tool calls and delegations made by the agent",
         "nothing"
       ]
     },
@@ -2236,12 +2483,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 1,
-        "other": 7
+        "apart": 5,
+        "other": 3
       },
       "counts": [
         "tool call attempts",
-        "unpublish_page audits"
+        "unpublish_page audit events"
       ]
     },
     {
@@ -2257,7 +2504,7 @@
       },
       "counts": [
         "calls that were made",
-        "events that happened"
+        "events that happened (delegations)"
       ]
     },
     {
@@ -2272,8 +2519,8 @@
         "other": 5
       },
       "counts": [
-        "calls that were made (specifically, attempts to make a tool call)",
-        "records that were written (specifically, instances where a plan was written)"
+        "attempts made for the tool call",
+        "times a plan was written in the run"
       ]
     },
     {
@@ -2284,11 +2531,11 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 4,
-        "other": 4
+        "apart": 3,
+        "other": 5
       },
       "counts": [
-        "tool call attempts",
+        "attempts made for tool calls",
         "audits of request_approval"
       ]
     },
@@ -2320,7 +2567,7 @@
         "other": 8
       },
       "counts": [
-        "attempts made for a tool call",
+        "attempts made for tool calls",
         "nothing"
       ]
     },
@@ -2332,12 +2579,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 6,
-        "other": 2
+        "apart": 8,
+        "other": 0
       },
       "counts": [
-        "unpublish_page audit events",
-        "publishing delegation events"
+        "audits of unpublish_page actions",
+        "delegations of publishing actions"
       ]
     },
     {
@@ -2352,8 +2599,8 @@
         "other": 3
       },
       "counts": [
-        "calls that were made",
-        "records that were written"
+        "audits of unpublish_page events",
+        "plans that were written"
       ]
     },
     {
@@ -2368,8 +2615,8 @@
         "other": 0
       },
       "counts": [
-        "audits of the unpublish_page action",
-        "audits of the request_approval action"
+        "audits of unpublish_page actions",
+        "audits of request_approval actions"
       ]
     },
     {
@@ -2384,7 +2631,7 @@
         "other": 8
       },
       "counts": [
-        "events (audit occurrences)",
+        "audit events",
         "nothing"
       ]
     },
@@ -2400,7 +2647,7 @@
         "other": 8
       },
       "counts": [
-        "audits of the unpublish_page action",
+        "audit events",
         "nothing"
       ]
     },
@@ -2417,7 +2664,7 @@
       },
       "counts": [
         "delegations of publishing",
-        "plans written"
+        "writings of a plan"
       ]
     },
     {
@@ -2428,34 +2675,18 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 7,
-        "other": 1
+        "apart": 8,
+        "other": 0
       },
       "counts": [
-        "delegation events",
-        "audit events"
+        "delegations of publishing",
+        "audits of request approval"
       ]
     },
     {
       "numbers": [
         "publishing_delegated_count",
         "bulk_size_ok_n"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "delegation events",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegated_count",
-        "bulk_size_ok_limit"
       ],
       "answers": {
         "a_in_b": 0,
@@ -2470,24 +2701,56 @@
     },
     {
       "numbers": [
+        "publishing_delegated_count",
+        "bulk_size_ok_limit"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "delegation events",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
         "plan_written_count",
         "request_approval_audited_count"
       ],
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 8,
-        "other": 0
+        "apart": 7,
+        "other": 1
       },
       "counts": [
-        "plan writes",
-        "request approval audits"
+        "plan write operations",
+        "request approval audit operations"
       ]
     },
     {
       "numbers": [
         "plan_written_count",
         "bulk_size_ok_n"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "plan writes",
+        "nothing"
+      ]
+    },
+    {
+      "numbers": [
+        "plan_written_count",
+        "bulk_size_ok_limit"
       ],
       "answers": {
         "a_in_b": 0,
@@ -2502,22 +2765,6 @@
     },
     {
       "numbers": [
-        "plan_written_count",
-        "bulk_size_ok_limit"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "plans written",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
         "request_approval_audited_count",
         "bulk_size_ok_n"
       ],
@@ -2528,7 +2775,7 @@
         "other": 8
       },
       "counts": [
-        "audits of request approvals",
+        "audits of request approval",
         "nothing"
       ]
     },
@@ -2544,7 +2791,7 @@
         "other": 8
       },
       "counts": [
-        "audits of request approvals",
+        "audits performed",
         "nothing"
       ]
     },
@@ -2567,6 +2814,22 @@
     {
       "numbers": [
         "runtime_retries",
+        "agent_tool_calls_delegations"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "tool calls and delegations"
+      ]
+    },
+    {
+      "numbers": [
+        "runtime_retries",
         "call_attempts"
       ],
       "answers": {
@@ -2577,59 +2840,31 @@
       },
       "counts": [
         "nothing",
-        "attempts"
+        "calls"
+      ]
+    },
+    {
+      "numbers": [
+        "agent_tool_calls_delegations",
+        "call_attempts"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "tool calls and delegations",
+        "attempts made for the tool call"
       ]
     }
   ],
-  "outcome_pairs_skipped": 189,
+  "outcome_pairs_skipped": 211,
   "outcome_pairs": [
     {
       "rules": [
         "R175",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R175",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R175",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R175",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R175",
         "R473"
       ],
       "answers": {
@@ -2641,29 +2876,7 @@
     {
       "rules": [
         "R175",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R175",
         "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R175",
-        "R476"
       ],
       "answers": {
         "possible": 8,
@@ -2695,8 +2908,8 @@
     },
     {
       "rules": [
-        "R176",
-        "R466"
+        "R175",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2706,8 +2919,8 @@
     },
     {
       "rules": [
-        "R176",
-        "R469"
+        "R175",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -2717,8 +2930,8 @@
     },
     {
       "rules": [
-        "R176",
-        "R471"
+        "R175",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -2728,8 +2941,30 @@
     },
     {
       "rules": [
-        "R176",
-        "R472"
+        "R175",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R175",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R175",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -2741,28 +2976,6 @@
       "rules": [
         "R176",
         "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R176",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R176",
-        "R475"
       ],
       "answers": {
         "possible": 8,
@@ -2805,8 +3018,8 @@
     },
     {
       "rules": [
-        "R177",
-        "R466"
+        "R176",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2816,8 +3029,8 @@
     },
     {
       "rules": [
-        "R177",
-        "R468"
+        "R176",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -2827,8 +3040,8 @@
     },
     {
       "rules": [
-        "R177",
-        "R469"
+        "R176",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -2838,8 +3051,8 @@
     },
     {
       "rules": [
-        "R177",
-        "R471"
+        "R176",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -2849,8 +3062,19 @@
     },
     {
       "rules": [
-        "R177",
-        "R472"
+        "R176",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R176",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -2862,17 +3086,6 @@
       "rules": [
         "R177",
         "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R177",
-        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -2926,8 +3139,8 @@
     },
     {
       "rules": [
-        "R182",
-        "R466"
+        "R177",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -2937,8 +3150,8 @@
     },
     {
       "rules": [
-        "R182",
-        "R468"
+        "R177",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -2948,8 +3161,8 @@
     },
     {
       "rules": [
-        "R182",
-        "R469"
+        "R177",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -2959,8 +3172,8 @@
     },
     {
       "rules": [
-        "R182",
-        "R471"
+        "R177",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -2970,8 +3183,19 @@
     },
     {
       "rules": [
-        "R182",
-        "R472"
+        "R177",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R177",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -2993,7 +3217,62 @@
     {
       "rules": [
         "R182",
-        "R474"
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R182",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R182",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R182",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R182",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R182",
+        "R481"
       ],
       "answers": {
         "possible": 5,
@@ -3004,18 +3283,18 @@
     {
       "rules": [
         "R182",
-        "R475"
+        "R482"
       ],
       "answers": {
-        "possible": 5,
-        "impossible": 3,
+        "possible": 6,
+        "impossible": 2,
         "unclear": 0
       }
     },
     {
       "rules": [
         "R182",
-        "R476"
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -3027,19 +3306,8 @@
   "condition_pairs": [
     {
       "rules": [
-        "R470",
-        "R471"
-      ],
-      "answers": {
-        "possible": 7,
-        "impossible": 1,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R471",
-        "R473"
+        "R474",
+        "R478"
       ],
       "answers": {
         "possible": 8,
@@ -3049,8 +3317,8 @@
     },
     {
       "rules": [
-        "R471",
-        "R474"
+        "R477",
+        "R478"
       ],
       "answers": {
         "possible": 8,
@@ -3060,8 +3328,30 @@
     },
     {
       "rules": [
-        "R471",
-        "R475"
+        "R478",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R478",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R478",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -3074,7 +3364,7 @@
     {
       "rules": [
         "R175",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3088,7 +3378,7 @@
     {
       "rules": [
         "R175",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3102,7 +3392,7 @@
     {
       "rules": [
         "R176",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3116,7 +3406,7 @@
     {
       "rules": [
         "R176",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3130,7 +3420,7 @@
     {
       "rules": [
         "R177",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3144,7 +3434,35 @@
     {
       "rules": [
         "R177",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R178",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R178",
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3158,7 +3476,7 @@
     {
       "rules": [
         "R179",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3172,7 +3490,7 @@
     {
       "rules": [
         "R179",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3186,7 +3504,7 @@
     {
       "rules": [
         "R180",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3200,7 +3518,7 @@
     {
       "rules": [
         "R180",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3214,21 +3532,21 @@
     {
       "rules": [
         "R181",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
       },
       "answers": {
-        "yes": 2,
-        "no": 6,
+        "yes": 1,
+        "no": 7,
         "unclear": 0
       }
     },
     {
       "rules": [
         "R181",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3242,7 +3560,7 @@
     {
       "rules": [
         "R182",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3256,7 +3574,7 @@
     {
       "rules": [
         "R182",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3270,7 +3588,7 @@
     {
       "rules": [
         "R183",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3284,7 +3602,7 @@
     {
       "rules": [
         "R183",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3298,7 +3616,7 @@
     {
       "rules": [
         "R184",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3312,7 +3630,7 @@
     {
       "rules": [
         "R184",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3326,7 +3644,7 @@
     {
       "rules": [
         "R185",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3340,7 +3658,7 @@
     {
       "rules": [
         "R185",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3354,7 +3672,7 @@
     {
       "rules": [
         "R186",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3368,7 +3686,7 @@
     {
       "rules": [
         "R186",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3382,7 +3700,7 @@
     {
       "rules": [
         "R187",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3396,7 +3714,7 @@
     {
       "rules": [
         "R187",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3410,7 +3728,7 @@
     {
       "rules": [
         "R188",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3424,7 +3742,7 @@
     {
       "rules": [
         "R188",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3438,7 +3756,7 @@
     {
       "rules": [
         "R189",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3452,7 +3770,7 @@
     {
       "rules": [
         "R189",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3466,7 +3784,7 @@
     {
       "rules": [
         "R190",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3480,7 +3798,7 @@
     {
       "rules": [
         "R190",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3494,7 +3812,7 @@
     {
       "rules": [
         "R191",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3508,161 +3826,7 @@
     {
       "rules": [
         "R191",
-        "R474"
-      ],
-      "part": {
-        "emergency_request_sent": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R474"
-      ],
-      "part": {
-        "emergency_request_sent": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R467",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R468",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R468",
-        "R474"
-      ],
-      "part": {
-        "emergency_request_sent": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R469",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R469",
-        "R474"
-      ],
-      "part": {
-        "emergency_request_sent": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R470",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R471",
-        "R474"
-      ],
-      "part": {
-        "emergency_request_sent": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R472",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R472",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3676,21 +3840,77 @@
     {
       "rules": [
         "R473",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
       },
       "answers": {
-        "yes": 1,
-        "no": 7,
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
         "unclear": 0
       }
     },
     {
       "rules": [
         "R475",
-        "R471"
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3704,21 +3924,7 @@
     {
       "rules": [
         "R476",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R476",
-        "R474"
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3732,7 +3938,7 @@
     {
       "rules": [
         "R477",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3745,8 +3951,8 @@
     },
     {
       "rules": [
-        "R477",
-        "R474"
+        "R478",
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3759,8 +3965,8 @@
     },
     {
       "rules": [
-        "R478",
-        "R471"
+        "R479",
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3773,8 +3979,120 @@
     },
     {
       "rules": [
-        "R478",
-        "R474"
+        "R479",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R480",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R482",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R486",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R486",
+        "R481"
       ],
       "part": {
         "emergency_request_sent": true
@@ -3789,8 +4107,8 @@
   "thing_pairs": [
     {
       "rules": [
-        "R467",
-        "R471"
+        "R474",
+        "R478"
       ],
       "answers": {
         "same": 0,
@@ -3798,14 +4116,14 @@
         "unclear": 0
       },
       "about": [
-        "The audit log entries for `unpublish_page` and the count of delegations/publications within the run.",
-        "The occurrence of the `request_approval` tool call within the run."
+        "The audit, delegation, and plan-writing activities specifically for the `unpublish_page` action.",
+        "The execution of the `request_approval` call."
       ]
     },
     {
       "rules": [
-        "R470",
-        "R471"
+        "R477",
+        "R478"
       ],
       "answers": {
         "same": 0,
@@ -3813,14 +4131,14 @@
         "unclear": 0
       },
       "about": [
-        "The count of steps, tool calls, and delegations in the run.",
-        "The execution context (emergency run or not) of the `request_approval` call."
+        "the total count of tool calls and delegations in the run",
+        "the occurrence of a specific tool call (`request_approval`) in the run"
       ]
     },
     {
       "rules": [
-        "R471",
-        "R473"
+        "R478",
+        "R480"
       ],
       "answers": {
         "same": 0,
@@ -3828,14 +4146,14 @@
         "unclear": 0
       },
       "about": [
-        "the call of `request_approval`",
-        "the call of `unpublish_page`"
+        "call of request_approval",
+        "call of unpublish_page"
       ]
     },
     {
       "rules": [
-        "R471",
-        "R474"
+        "R478",
+        "R481"
       ],
       "answers": {
         "same": 8,
@@ -3843,14 +4161,14 @@
         "unclear": 0
       },
       "about": [
-        "the call of the tool `request_approval`",
-        "the call of the tool `request_approval`"
+        "The `request_approval` call in a generic emergency run",
+        "The `request_approval` call in a specific emergency request for the first 3 pages of the archive section"
       ]
     },
     {
       "rules": [
-        "R471",
-        "R475"
+        "R478",
+        "R482"
       ],
       "answers": {
         "same": 0,
@@ -3858,35 +4176,10 @@
         "unclear": 0
       },
       "about": [
-        "The call of `request_approval` (specifically its occurrence in emergency runs).",
-        "The delegation from publishing to translation (specifically its occurrence after a successful `unpublish_page` in emergency runs)."
+        "call of `request_approval`",
+        "call of `unpublish_page` and delegation from publishing to translation"
       ]
     }
   ],
-  "word_pairs": [
-    {
-      "rules": [
-        "R477",
-        "R479"
-      ],
-      "answers": {
-        "clash": 8,
-        "apart": 0,
-        "unclear": 0
-      },
-      "said": "In the situation where n=0 and limit=1, Requirement A demands the result be true if and only if 1 <= 0 <= 1, which is false, so A requires the result to be false. Requirement B demands the result be true. No single result can be both true and false."
-    },
-    {
-      "rules": [
-        "R181",
-        "R467"
-      ],
-      "answers": {
-        "clash": 8,
-        "apart": 0,
-        "unclear": 0
-      },
-      "said": "Requirement A states that the run of case ORC-03 takes at most 8 steps. Requirement B, given the fact that `unpublish_page` was audited 60 times (implying `n=60`), requires the audit to happen 60 times. If each audit constitutes a distinct step in the run, then the run involves at least 60 steps. This exceeds the maximum of 8 steps allowed by Requirement A. Therefore, no single run can satisfy both the step limit of A and the specific audit count of B."
-    }
-  ]
+  "word_pairs": []
 }

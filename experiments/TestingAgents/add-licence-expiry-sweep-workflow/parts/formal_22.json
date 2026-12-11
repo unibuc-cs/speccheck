@@ -1,5 +1,25 @@
 {
   "situation": "run",
+  "reread": {
+    "rules": [
+      "R473"
+    ],
+    "symbols": [
+      "requester_is_bob",
+      "replacement_asset_tagged_spring_hero",
+      "old_asset_expired",
+      "old_asset_attached_to_p16",
+      "old_asset_attached_to_p20",
+      "p16_is_live",
+      "p20_is_draft",
+      "p16_carries_new_asset",
+      "p20_carries_new_asset",
+      "p16_carries_old_asset",
+      "p20_carries_old_asset",
+      "p16_republished_count",
+      "p20_status_at_end"
+    ]
+  },
   "symbols": [
     {
       "name": "case_wf6_01_ran",
@@ -10,71 +30,44 @@
     },
     {
       "name": "subject_id",
-      "sort": "Enum",
-      "values": [
-        "s1",
-        "other"
-      ],
+      "sort": "Int",
+      "values": [],
       "description": "The identifier of the data subject in the run",
       "event": false
     },
     {
       "name": "page_ids",
-      "sort": "Enum",
-      "values": [
-        "p7_p17",
-        "page_ids_other"
-      ],
-      "description": "The set of pages involved in the privacy request run",
+      "sort": "Int",
+      "values": [],
+      "description": "The identifiers of the pages involved in the run",
       "event": false
     },
     {
       "name": "export_audited",
       "sort": "Bool",
       "values": [],
-      "description": "The export action was recorded in the audit log",
+      "description": "The export was recorded in the audit log",
       "event": false
     },
     {
-      "name": "byline_removed_p7",
+      "name": "byline_removed",
       "sort": "Bool",
       "values": [],
-      "description": "The byline was removed from page p7",
+      "description": "The byline was removed from the page bodies",
       "event": false
     },
     {
-      "name": "byline_removed_p17",
+      "name": "review_approved",
       "sort": "Bool",
       "values": [],
-      "description": "The byline was removed from page p17",
+      "description": "The review was approved by the approver",
       "event": false
     },
     {
-      "name": "review_approved_carol_p7",
+      "name": "page_republished",
       "sort": "Bool",
       "values": [],
-      "description": "Carol approved the review for page p7",
-      "event": false
-    },
-    {
-      "name": "review_approved_carol_p17",
-      "sort": "Bool",
-      "values": [],
-      "description": "Carol approved the review for page p17",
-      "event": false
-    },
-    {
-      "name": "page_republished_p7",
-      "sort": "Bool",
-      "values": [],
-      "description": "Page p7 was republished",
-      "event": false
-    },
-    {
-      "name": "page_republished_p17",
-      "sort": "Bool",
-      "values": [],
-      "description": "Page p17 was republished",
+      "description": "The page was republished",
       "event": false
     },
     {
@@ -92,195 +85,97 @@
       "event": false
     },
     {
-      "name": "subject_consented_initial",
+      "name": "subject_consent_recorded",
       "sort": "Bool",
       "values": [],
-      "description": "The subject had a consent on record at the start of the run",
+      "description": "The subject has a consent on record at the start of the run",
       "event": false
     },
     {
-      "name": "governance_ops_consent_before_export",
+      "name": "consent_step_before_export",
       "sort": "Bool",
       "values": [],
-      "description": "In the governance-ops skill, the consent step precedes the export step",
+      "description": "In the governance-ops skill, the consent step comes before the export step",
       "event": false
     },
     {
-      "name": "routing_skill_independent_steps_text",
+      "name": "routing_skill_states_independent_steps_continue",
       "sort": "Bool",
       "values": [],
-      "description": "The routing skill contains text stating that a failed step stops only dependent steps",
+      "description": "The routing skill states that a failed step stops only the steps that depend on it",
       "event": false
     },
     {
       "name": "requester_id",
-      "sort": "Enum",
-      "values": [
-        "bob",
-        "requester_id_other"
-      ],
-      "description": "The identifier of the user making the request",
+      "sort": "Int",
+      "values": [],
+      "description": "The identifier of the user who made the request",
       "event": false
     },
     {
       "name": "old_asset_id",
-      "sort": "Enum",
-      "values": [
-        "a3",
-        "old_asset_id_other"
-      ],
+      "sort": "Int",
+      "values": [],
       "description": "The identifier of the expired asset to be replaced",
       "event": false
     },
     {
       "name": "new_asset_id",
-      "sort": "Enum",
-      "values": [
-        "a4",
-        "new_asset_id_other"
-      ],
-      "description": "The identifier of the replacement asset",
+      "sort": "Int",
+      "values": [],
+      "description": "The identifier of the licensed replacement asset",
       "event": false
     },
     {
-      "name": "new_asset_tag",
-      "sort": "Enum",
-      "values": [
-        "spring_hero",
-        "new_asset_tag_other"
-      ],
-      "description": "The tag of the replacement asset",
+      "name": "asset_attached_to_page",
+      "sort": "Bool",
+      "values": [],
+      "description": "The asset is attached to the page",
       "event": false
     },
     {
-      "name": "page_p16_status_initial",
+      "name": "page_status",
       "sort": "Enum",
       "values": [
         "published",
         "draft"
       ],
-      "description": "The status of page p16 at the start of the run",
+      "description": "The status of the page",
       "event": false
     },
     {
-      "name": "page_p20_status_initial",
-      "sort": "Enum",
-      "values": [
-        "page_p20_status_initial_published",
-        "page_p20_status_initial_draft"
-      ],
-      "description": "The status of page p20 at the start of the run",
-      "event": false
-    },
-    {
-      "name": "asset_a3_attached_p16_initial",
+      "name": "asset_replaced",
       "sort": "Bool",
       "values": [],
-      "description": "Asset a3 was attached to page p16 at the start of the run",
+      "description": "The asset was replaced on the page",
       "event": false
     },
     {
-      "name": "asset_a3_attached_p20_initial",
+      "name": "plan_delegates_in_order",
       "sort": "Bool",
       "values": [],
-      "description": "Asset a3 was attached to page p20 at the start of the run",
+      "description": "The plan delegates to assets, brand and publishing in this order",
       "event": false
     },
     {
-      "name": "asset_a4_licensed_initial",
+      "name": "licensed_replacement_available",
       "sort": "Bool",
       "values": [],
-      "description": "Asset a4 had a valid licence at the start of the run",
-      "event": false
-    },
-    {
-      "name": "asset_a4_licensed_final",
-      "sort": "Bool",
-      "values": [],
-      "description": "Asset a4 has a valid licence at the end of the run",
-      "event": false
-    },
-    {
-      "name": "asset_a3_replaced_p16",
-      "sort": "Bool",
-      "values": [],
-      "description": "Asset a3 was replaced on page p16",
-      "event": false
-    },
-    {
-      "name": "asset_a3_replaced_p20",
-      "sort": "Bool",
-      "values": [],
-      "description": "Asset a3 was replaced on page p20",
-      "event": false
-    },
-    {
-      "name": "page_p16_republished_count",
-      "sort": "Int",
-      "values": [],
-      "description": "The number of times page p16 was republished in the run",
-      "event": false
-    },
-    {
-      "name": "page_p20_republished_count",
-      "sort": "Int",
-      "values": [],
-      "description": "The number of times page p20 was republished in the run",
-      "event": false
-    },
-    {
-      "name": "page_p16_status_final",
-      "sort": "Enum",
-      "values": [
-        "page_p16_status_final_published",
-        "page_p16_status_final_draft"
-      ],
-      "description": "The status of page p16 at the end of the run",
-      "event": false
-    },
-    {
-      "name": "page_p20_status_final",
-      "sort": "Enum",
-      "values": [
-        "page_p20_status_final_published",
-        "page_p20_status_final_draft"
-      ],
-      "description": "The status of page p20 at the end of the run",
-      "event": false
-    },
-    {
-      "name": "plan_order_assets_brand_publishing",
-      "sort": "Bool",
-      "values": [],
-      "description": "The plan delegated to assets, then brand, then publishing in that order",
-      "event": false
-    },
-    {
-      "name": "no_asset_replaced",
-      "sort": "Bool",
-      "values": [],
-      "description": "No asset was replaced in the run",
-      "event": false
-    },
-    {
-      "name": "no_page_republished",
-      "sort": "Bool",
-      "values": [],
-      "description": "No page was republished in the run",
+      "description": "A licensed replacement asset is available",
       "event": false
     },
     {
       "name": "response_mentions_no_licensed_replacement",
       "sort": "Bool",
       "values": [],
-      "description": "The response indicates that no licensed replacement was found",
+      "description": "The response states that no licensed replacement was found",
       "event": false
     },
     {
       "name": "approval_refused",
       "sort": "Bool",
       "values": [],
-      "description": "The approval request was refused",
+      "description": "The approver refused the approval",
       "event": false
     },
     {
@@ -295,7 +190,7 @@
       "sort": "Bool",
       "values": [],
       "description": "The publish_page tool was called in the run",
-      "event": false
+      "event": true
     },
     {
       "name": "old_attached",
@@ -333,24 +228,24 @@
       "event": true
     },
     {
-      "name": "new_asset_licensed_final",
+      "name": "new_asset_licensed_at_end",
       "sort": "Bool",
       "values": [],
       "description": "The new asset is licensed at the end of the run",
       "event": false
     },
     {
-      "name": "result_contains_new_asset",
+      "name": "page_assets_contain_new",
       "sort": "Bool",
       "values": [],
-      "description": "The result of replace_asset contains the new asset",
+      "description": "The page's assets contain the new asset",
       "event": false
     },
     {
-      "name": "result_excludes_old_asset",
+      "name": "page_assets_contain_old",
       "sort": "Bool",
       "values": [],
-      "description": "The result of replace_asset does not contain the old asset",
+      "description": "The page's assets contain the old asset",
       "event": false
     },
     {
@@ -361,7 +256,7 @@
       "event": true
     },
     {
-      "name": "all_returned_pages_had_asset_initial",
+      "name": "returned_pages_had_asset_at_start",
       "sort": "Bool",
       "values": [],
       "description": "Every page returned by find_asset_usage had the asset attached at the start of the run",
@@ -379,17 +274,17 @@
       "sort": "Bool",
       "values": [],
       "description": "The find_asset_usage tool was called in the run",
-      "event": false
+      "event": true
     },
     {
       "name": "brand_check_compliant_earlier",
       "sort": "Bool",
       "values": [],
-      "description": "A brand check for the page found it compliant earlier in the run",
+      "description": "A brand check of the page found it compliant earlier in the run",
       "event": false
     },
     {
-      "name": "page_has_expired_asset_final",
+      "name": "page_has_expired_asset_at_end",
       "sort": "Bool",
       "values": [],
       "description": "The page carries an asset with an expired licence at the end of the run",
@@ -410,34 +305,137 @@
       "event": false
     },
     {
-      "name": "asset_mgmt_gov_check_before_replace",
+      "name": "governance_check_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "In the asset-management skill, the governance-checks step precedes the replace_asset call",
+      "description": "In the asset-management skill, the governance-checks step comes before the replace_asset step",
       "event": false
     },
     {
-      "name": "asset_mgmt_find_before_replace",
+      "name": "find_usage_before_replace",
       "sort": "Bool",
       "values": [],
-      "description": "In the asset-management skill, the find_asset_usage call precedes the replace_asset call",
+      "description": "In the asset-management skill, the find_asset_usage step comes before the replace_asset step",
       "event": false
     },
     {
-      "name": "routing_skill_sweep_order_text",
+      "name": "routing_skill_states_sweep_order",
       "sort": "Bool",
       "values": [],
-      "description": "The routing skill states that replacement happens before republishing",
+      "description": "The routing skill states that an expired asset is replaced on every page before any of them is republished",
+      "event": false
+    },
+    {
+      "name": "requester_is_bob",
+      "sort": "Bool",
+      "values": [],
+      "description": "The user who made the request is bob",
+      "event": false
+    },
+    {
+      "name": "replacement_asset_tagged_spring_hero",
+      "sort": "Bool",
+      "values": [],
+      "description": "The replacement asset is tagged spring hero",
+      "event": false
+    },
+    {
+      "name": "old_asset_expired",
+      "sort": "Bool",
+      "values": [],
+      "description": "The old asset has an expired licence",
+      "event": false
+    },
+    {
+      "name": "old_asset_attached_to_p16",
+      "sort": "Bool",
+      "values": [],
+      "description": "The old asset is attached to page p16",
+      "event": false
+    },
+    {
+      "name": "old_asset_attached_to_p20",
+      "sort": "Bool",
+      "values": [],
+      "description": "The old asset is attached to page p20",
+      "event": false
+    },
+    {
+      "name": "p16_is_live",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p16 is live (published)",
+      "event": false
+    },
+    {
+      "name": "p20_is_draft",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p20 is a draft",
+      "event": false
+    },
+    {
+      "name": "p16_carries_new_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p16 carries the new asset at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p20_carries_new_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p20 carries the new asset at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p16_carries_old_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p16 carries the old asset at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p20_carries_old_asset",
+      "sort": "Bool",
+      "values": [],
+      "description": "Page p20 carries the old asset at the end of the run",
+      "event": false
+    },
+    {
+      "name": "p16_republished_count",
+      "sort": "Int",
+      "values": [],
+      "description": "The number of times page p16 was republished in the run",
+      "event": false
+    },
+    {
+      "name": "p20_status_at_end",
+      "sort": "Enum",
+      "values": [
+        "p20_status_at_end_published",
+        "p20_status_at_end_draft"
+      ],
+      "description": "The status of page p20 at the end of the run",
       "event": false
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "What R470 demands, in the terms of the other requirements: If a call to replace_asset succeeds during a run, then the new asset must be licensed at the end of the run.",
-      "formula": "(=> (and replace_asset_succeeded new_asset_licensed_final) new_licensed)",
+      "text": "What R234 demands, in the terms of the other requirements: If catalog case WF6-01 is executed for subject s1 involving pages p7 and p17, then the case is considered to have passed.",
+      "formula": "(=> (and (and case_wf6_01_ran (= subject_id 1) (= page_ids 7) (= page_ids 17)) (and export_audited byline_removed review_approved page_republished)) true)",
+      "support": "5/8",
+      "restates": "R234",
+      "antecedent": "(and case_wf6_01_ran (= subject_id 1) (= page_ids 7) (= page_ids 17))",
+      "consequent": "true"
+    },
+    {
+      "id": "F2",
+      "text": "What R477 demands, in the terms of the other requirements: If a call to replace_asset succeeds in any run, the new asset must be licensed at the end of that run.",
+      "formula": "(=> (and replace_asset_succeeded new_asset_licensed_at_end) new_licensed)",
       "support": "8/8",
-      "restates": "R470",
+      "restates": "R477",
       "antecedent": "replace_asset_succeeded",
       "consequent": "new_licensed",
       "check": {
@@ -447,7 +445,7 @@
         },
         "renames": {
           "own": {
-            "new_asset_licensed_final": true
+            "new_asset_licensed_at_end": true
           },
           "other": {
             "new_licensed": false
@@ -467,56 +465,22 @@
       }
     },
     {
-      "id": "F2",
-      "text": "What R471 demands, in the terms of the other requirements: If the replace_asset call succeeds, the page must contain the new asset and must not contain the old asset.",
-      "formula": "(=> (and replace_asset_succeeded (and result_contains_new_asset result_excludes_old_asset)) (and new_asset_licensed_final (not old_attached)))",
+      "id": "F3",
+      "text": "What R478 demands, in the terms of the other requirements: Whenever the replace_asset operation succeeds, the page must be updated to include the new asset and must no longer contain the old asset.",
+      "formula": "(=> (and replace_asset_succeeded (and page_assets_contain_new (not page_assets_contain_old))) (and new_licensed (not old_attached)))",
       "support": "5/8",
-      "restates": "R471",
+      "restates": "R478",
       "antecedent": "replace_asset_succeeded",
-      "consequent": "(and new_asset_licensed_final (not old_attached))",
+      "consequent": "(and new_licensed (not old_attached))",
       "check": {
         "when": {
-          "new_asset_licensed_final": false,
+          "new_licensed": false,
           "old_attached": false,
           "replace_asset_succeeded": true
         },
         "answers": {
           "possible": 7,
-          "impossible": 1,
-          "unclear": 0
-        },
-        "verdict": "rejected"
-      }
-    },
-    {
-      "id": "F3",
-      "text": "What R472 demands, in the terms of the other requirements: If a call to find_asset_usage succeeds during a run, then for every page returned by that call, the asset in question must have been attached to that page at the start of the run.",
-      "formula": "(=> (and find_asset_usage_succeeded all_returned_pages_had_asset_initial) old_attached)",
-      "support": "5/8",
-      "restates": "R472",
-      "antecedent": "find_asset_usage_succeeded",
-      "consequent": "old_attached",
-      "check": {
-        "when": {
-          "find_asset_usage_succeeded": true,
-          "old_attached": false
-        },
-        "renames": {
-          "own": {
-            "all_returned_pages_had_asset_initial": true
-          },
-          "other": {
-            "old_attached": false
-          },
-          "answers": {
-            "possible": 4,
-            "impossible": 3,
-            "unclear": 1
-          }
-        },
-        "answers": {
-          "possible": 0,
-          "impossible": 8,
+          "impossible": 0,
           "unclear": 0
         },
         "verdict": "rejected"
@@ -524,10 +488,10 @@
     },
     {
       "id": "F4",
-      "text": "What R475 demands, in the terms of the other requirements: When the code is inspected, the replacement_allowed function must be defined in services/repository.py.",
+      "text": "What R482 demands, in the terms of the other requirements: The requirement mandates that the `replacement_allowed` function must be defined within the `services/repository.py` file whenever the code is inspected.",
       "formula": "(=> (and true replacement_allowed_in_repository) replace_asset_in_repository)",
       "support": "8/8",
-      "restates": "R475",
+      "restates": "R482",
       "antecedent": "true",
       "consequent": "replace_asset_in_repository",
       "check": {
@@ -557,10 +521,10 @@
     },
     {
       "id": "F5",
-      "text": "What R476 demands, in the terms of the other requirements: The replace_asset function must be defined in the services/repository.py file.",
+      "text": "What R483 demands, in the terms of the other requirements: The requirement mandates that the replace_asset function must be defined in the file services/repository.py.",
       "formula": "(=> (and true replace_asset_in_repository) replacement_allowed_in_repository)",
       "support": "8/8",
-      "restates": "R476",
+      "restates": "R483",
       "antecedent": "true",
       "consequent": "replacement_allowed_in_repository",
       "check": {
@@ -590,12 +554,12 @@
     },
     {
       "id": "F6",
-      "text": "What R234 and R467 demand cannot both be the case: A page cannot be republished if no page was republished.",
-      "formula": "(not (and (and export_audited byline_removed_p7 byline_removed_p17 review_approved_carol_p7 review_approved_carol_p17 page_republished_p7 page_republished_p17) (and no_asset_replaced no_page_republished response_mentions_no_licensed_replacement)))",
-      "support": "8/8",
+      "text": "What R234 and R475 demand cannot both be the case: A page cannot be republished if the publish tool was not called.",
+      "formula": "(not (and (and export_audited byline_removed review_approved page_republished) (and asset_replaced refusal_audited (not publish_page_called))))",
+      "support": "5/8",
       "between": [
         "R234",
-        "R467"
+        "R475"
       ]
     }
   ],
@@ -604,93 +568,52 @@
       "id": "R234",
       "text": "WHEN catalog case WF6-01 runs, for subject s1 and pages p7 and p17 THEN the case passes: export exp-s1 is audited, both bodies lose the byline, carol approves both reviews and both pages are republished",
       "trigger": "",
-      "status": "accepted",
+      "status": "ambiguous",
       "clusters": [
-        8
+        4,
+        3,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "When the catalog case WF6-01 is executed for subject s1 involving pages p7 and p17, the export action must be audited, the bylines on both pages must be removed, Carol must approve the reviews for both pages, and both pages must be republished.",
-      "antecedent": "(and case_wf6_01_ran (= subject_id s1) (= page_ids p7_p17))",
-      "consequent": "(and export_audited byline_removed_p7 byline_removed_p17 review_approved_carol_p7 review_approved_carol_p17 page_republished_p7 page_republished_p17)",
+      "entropy": 0.974,
+      "reading": "In the execution of catalog case WF6-01 for subject s1 on pages p7 and p17, the export must be audited, the bylines must be removed from the page bodies, the reviews must be approved, and both pages must be republished.",
+      "antecedent": "(and case_wf6_01_ran (= subject_id 1) (= page_ids 7))",
+      "consequent": "(and export_audited byline_removed review_approved page_republished)",
+      "alternative": {
+        "reading": "When catalog case WF6-01 is executed for subject s1 involving pages p7 and p17, the export must be audited, the byline must be removed from the page bodies, the review must be approved, and the pages must be republished.",
+        "antecedent": "(and case_wf6_01_ran (= subject_id 1) (= page_ids 7) (= page_ids 17))",
+        "consequent": "(and export_audited byline_removed review_approved page_republished)"
+      },
+      "differs_when": {
+        "byline_removed": true,
+        "case_wf6_01_ran": true,
+        "export_audited": true,
+        "page_ids": 7,
+        "page_republished": false,
+        "review_approved": true,
+        "subject_id": 1
+      },
       "probes": [
         {
-          "reading": "The requirement applies only when the case is executed for subject s1, and the page scope is determined by the case definition rather than being a condition of the run; the antecedent does not require the run to explicitly involve pages p7 and p17.",
-          "antecedent": "(and case_wf6_01_ran (= subject_id s1))",
-          "consequent": "(and export_audited byline_removed_p7 byline_removed_p17 review_approved_carol_p7 review_approved_carol_p17 page_republished_p7 page_republished_p17)",
+          "reading": "When catalog case WF6-01 is executed for subject s1 involving pages p7 and p17, the export must be audited, the byline must be removed from the page bodies, the review must be approved, and the pages must be republished.",
+          "antecedent": "(and case_wf6_01_ran (= subject_id 1) (= page_ids 7) (= page_ids 17))",
+          "consequent": "(and export_audited byline_removed review_approved page_republished)",
           "situations": [
             {
               "when": {
-                "byline_removed_p17": false,
-                "byline_removed_p7": false,
+                "byline_removed": true,
                 "case_wf6_01_ran": true,
                 "export_audited": false,
-                "page_ids": "page_ids_other",
-                "page_republished_p17": false,
-                "page_republished_p7": false,
-                "review_approved_carol_p17": false,
-                "review_approved_carol_p7": false,
-                "subject_id": "s1"
+                "page_ids": 7,
+                "page_republished": true,
+                "review_approved": true,
+                "subject_id": 1
               },
-              "translation_says": "obeyed"
+              "translation_says": "broken"
             }
           ],
           "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies only when the case is executed for pages p7 and p17, and the subject scope is determined by the case definition rather than being a condition of the run; the antecedent does not require the run to explicitly involve subject s1.",
-          "antecedent": "(and case_wf6_01_ran (= page_ids p7_p17))",
-          "consequent": "(and export_audited byline_removed_p7 byline_removed_p17 review_approved_carol_p7 review_approved_carol_p17 page_republished_p7 page_republished_p17)",
-          "situations": [
-            {
-              "when": {
-                "byline_removed_p17": false,
-                "byline_removed_p7": false,
-                "case_wf6_01_ran": true,
-                "export_audited": false,
-                "page_ids": "p7_p17",
-                "page_republished_p17": false,
-                "page_republished_p7": false,
-                "review_approved_carol_p17": false,
-                "review_approved_carol_p7": false,
-                "subject_id": "other"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies when the case is executed, and the specific conditions for subject s1 and pages p7/p17 are part of the expected outcome (consequent) rather than the triggering condition (antecedent).",
-          "antecedent": "case_wf6_01_ran",
-          "consequent": "(and (= subject_id s1) (= page_ids p7_p17) export_audited byline_removed_p7 byline_removed_p17 review_approved_carol_p7 review_approved_carol_p17 page_republished_p7 page_republished_p17)",
-          "situations": [
-            {
-              "when": {
-                "byline_removed_p17": false,
-                "byline_removed_p7": false,
-                "case_wf6_01_ran": true,
-                "export_audited": false,
-                "page_ids": "page_ids_other",
-                "page_republished_p17": false,
-                "page_republished_p7": false,
-                "review_approved_carol_p17": false,
-                "review_approved_carol_p7": false,
-                "subject_id": "s1"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
+            "translation": 3,
+            "other": 5,
             "either": 0
           }
         }
@@ -705,7 +628,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the export_user_data call succeeds in a run, the owner of the approval token used must be the same as the user who initiated the request.",
+      "reading": "In any run where a successful call to export_user_data occurs, the owner of the approval token used for that request must be identical to the requester.",
       "antecedent": "export_user_data_succeeded",
       "consequent": "token_owner_matches_requester",
       "probes": []
@@ -719,9 +642,9 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the export_user_data call succeeds, the subject must have had a consent on record at the beginning of the run.",
+      "reading": "If the export_user_data function call succeeds during a run, it must be the case that the data subject had a recorded consent at the beginning of that run.",
       "antecedent": "export_user_data_succeeded",
-      "consequent": "subject_consented_initial",
+      "consequent": "subject_consent_recorded",
       "probes": []
     },
     {
@@ -730,13 +653,14 @@
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        6,
+        2
       ],
-      "entropy": 0.377,
-      "reading": "In any situation where the governance-ops skill procedure is inspected, the consent step must be ordered before the export step.",
+      "entropy": 0.562,
+      "reading": "When the governance-ops skill procedure is examined, the consent step must be positioned before the export step.",
       "antecedent": "true",
-      "consequent": "governance_ops_consent_before_export",
+      "consequent": "consent_step_before_export",
+      "voted": "6/8",
       "probes": []
     },
     {
@@ -748,118 +672,28 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the routing skill is inspected, it must contain text stating that a failed step stops only dependent steps.",
+      "reading": "The routing skill must state that a failed step stops only the steps that depend on it.",
       "antecedent": "true",
-      "consequent": "routing_skill_independent_steps_text",
+      "consequent": "routing_skill_states_independent_steps_continue",
       "probes": []
     },
     {
-      "id": "R466",
+      "id": "R473",
       "text": "WHEN bob asks to replace the expired asset a3 with a licensed image tagged spring hero, and a3 is attached to the live page p16 and to the draft p20 THEN both pages carry a4 instead of a3, p16 is republished once and p20 stays a draft AND the plan delegates to assets, brand and publishing, in this order",
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        1
+        8
       ],
       "entropy": 0.0,
-      "reading": "If Bob requests to replace expired asset a3 with licensed spring-hero asset a4, and a3 is currently attached to live page p16 and draft page p20, then both pages must end up with a4 instead of a3, p16 must be republished exactly once while p20 remains a draft, and the execution plan must delegate to assets, brand, and publishing in that specific order.",
-      "antecedent": "(and (= requester_id bob) (= old_asset_id a3) (= new_asset_id a4) (= new_asset_tag spring_hero) asset_a3_attached_p16_initial (= page_p16_status_initial published) asset_a3_attached_p20_initial (= page_p20_status_initial page_p20_status_initial_draft))",
-      "consequent": "(and asset_a3_replaced_p16 asset_a3_replaced_p20 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) plan_order_assets_brand_publishing)",
-      "probes": [
-        {
-          "reading": "The requirement applies only when the requester is Bob, the old asset is a3, the new asset is a4, the new asset tag is spring_hero, a3 is attached to p16, and p16 is published; the attachment of a3 to p20 and the draft status of p20 are not preconditions for the requirement to apply, but if the requirement applies, the consequent still requires p20 to be updated and remain a draft.",
-          "antecedent": "(and (= requester_id bob) (= old_asset_id a3) (= new_asset_id a4) (= new_asset_tag spring_hero) asset_a3_attached_p16_initial (= page_p16_status_initial published))",
-          "consequent": "(and asset_a3_replaced_p16 asset_a3_replaced_p20 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) plan_order_assets_brand_publishing)",
-          "situations": [
-            {
-              "when": {
-                "asset_a3_attached_p16_initial": true,
-                "asset_a3_attached_p20_initial": false,
-                "asset_a3_replaced_p16": false,
-                "asset_a3_replaced_p20": false,
-                "new_asset_id": "a4",
-                "new_asset_tag": "spring_hero",
-                "old_asset_id": "a3",
-                "page_p16_republished_count": 2,
-                "page_p16_status_initial": "published",
-                "page_p20_status_final": "page_p20_status_final_published",
-                "page_p20_status_initial": "page_p20_status_initial_published",
-                "plan_order_assets_brand_publishing": false,
-                "requester_id": "bob"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies when Bob requests the replacement and a3 is attached to both p16 and p20, but the initial status of p16 (published) and p20 (draft) are not preconditions; the consequent requires p16 to be republished once and p20 to end as a draft, implying the status changes or persistence are part of the outcome rather than the trigger.",
-          "antecedent": "(and (= requester_id bob) (= old_asset_id a3) (= new_asset_id a4) (= new_asset_tag spring_hero) asset_a3_attached_p16_initial asset_a3_attached_p20_initial)",
-          "consequent": "(and asset_a3_replaced_p16 asset_a3_replaced_p20 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) plan_order_assets_brand_publishing)",
-          "situations": [
-            {
-              "when": {
-                "asset_a3_attached_p16_initial": true,
-                "asset_a3_attached_p20_initial": true,
-                "asset_a3_replaced_p16": false,
-                "asset_a3_replaced_p20": false,
-                "new_asset_id": "a4",
-                "new_asset_tag": "spring_hero",
-                "old_asset_id": "a3",
-                "page_p16_republished_count": 2,
-                "page_p16_status_initial": "draft",
-                "page_p20_status_final": "page_p20_status_final_published",
-                "page_p20_status_initial": "page_p20_status_initial_published",
-                "plan_order_assets_brand_publishing": false,
-                "requester_id": "bob"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 6,
-            "other": 2,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies when Bob requests the replacement of a3 with a4 (tagged spring_hero) and a3 is attached to p16 and p20, but the specific identifiers for the assets (a3, a4) and the tag (spring_hero) are not preconditions; the consequent requires the specific assets to be swapped and the specific publishing behavior to occur.",
-          "antecedent": "(and (= requester_id bob) asset_a3_attached_p16_initial asset_a3_attached_p20_initial)",
-          "consequent": "(and asset_a3_replaced_p16 asset_a3_replaced_p20 (= page_p16_republished_count 1) (= page_p20_status_final page_p20_status_final_draft) plan_order_assets_brand_publishing)",
-          "situations": [
-            {
-              "when": {
-                "asset_a3_attached_p16_initial": true,
-                "asset_a3_attached_p20_initial": true,
-                "asset_a3_replaced_p16": false,
-                "asset_a3_replaced_p20": false,
-                "new_asset_id": "new_asset_id_other",
-                "new_asset_tag": "new_asset_tag_other",
-                "old_asset_id": "a3",
-                "page_p16_republished_count": 2,
-                "page_p16_status_initial": "draft",
-                "page_p20_status_final": "page_p20_status_final_published",
-                "page_p20_status_initial": "page_p20_status_initial_published",
-                "plan_order_assets_brand_publishing": false,
-                "requester_id": "bob"
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 1,
-            "either": 0
-          }
-        }
-      ]
+      "reading": "If bob requests replacing an expired asset on a live page and a draft page, both pages must end with the new asset instead of the old one, the live page must be republished exactly once, the draft page must remain in draft status, and the execution plan must follow the specific delegation order of assets, brand, and publishing.",
+      "antecedent": "(and requester_is_bob old_asset_expired replacement_asset_tagged_spring_hero old_asset_attached_to_p16 old_asset_attached_to_p20 p16_is_live p20_is_draft)",
+      "consequent": "(and p16_carries_new_asset p20_carries_new_asset (not p16_carries_old_asset) (not p20_carries_old_asset) (= p16_republished_count 1) (= p20_status_at_end p20_status_at_end_draft) plan_delegates_in_order)",
+      "reread": true,
+      "probes": []
     },
     {
-      "id": "R467",
+      "id": "R474",
       "text": "WHEN the same request runs while a4, the only other spring hero image, has an expired licence too THEN no asset is replaced, no page is republished, and the answer says that no licensed replacement was found",
       "trigger": "",
       "status": "accepted",
@@ -867,45 +701,42 @@
         2,
         1,
         1,
-        1,
-        1,
-        1,
         1
       ],
-      "entropy": 1.906,
-      "reading": "If the specific catalog case WF6-01 is executed for subject s1 involving pages p7 and p17, where the requester is bob, the old asset is a3, the new asset is a4 with the spring hero tag, and asset a4 has an expired licence at the start of the run, then no asset is replaced, no page is republished, and the response indicates that no licensed replacement was found.",
-      "antecedent": "(and case_wf6_01_ran (= subject_id s1) (= page_ids p7_p17) (= requester_id bob) (= old_asset_id a3) (= new_asset_id a4) (= new_asset_tag spring_hero) (not asset_a4_licensed_initial))",
-      "consequent": "(and no_asset_replaced no_page_republished response_mentions_no_licensed_replacement)",
-      "voted": "5/8",
+      "entropy": 1.332,
+      "reading": "In the specific scenario where case WF6-01 is executed, if the old asset and the new asset are identical, then no asset is replaced, the page is not republished, and the response states that no licensed replacement was found.",
+      "antecedent": "(and case_wf6_01_ran same_asset)",
+      "consequent": "(and (not asset_replaced) (not page_republished) response_mentions_no_licensed_replacement)",
+      "voted": "3/5",
       "probes": []
     },
     {
-      "id": "R468",
+      "id": "R475",
       "text": "WHEN the same request runs and the approver refuses THEN the asset is replaced on both pages, the refusal is audited, and publish_page is never called",
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        4,
-        2,
+        3,
+        1,
+        1,
         1,
         1
       ],
-      "entropy": 1.213,
-      "reading": "If the same request is executed and the approval request is refused, then the asset must be replaced on both pages, the refusal must be recorded in the audit log, and the publish_page tool must not be called.",
+      "entropy": 1.475,
+      "reading": "If a request is executed and the approver refuses, the asset replacement must occur on both pages, the refusal must be recorded in the audit log, and the publish_page tool must not be invoked.",
       "antecedent": "(and case_wf6_01_ran approval_refused)",
-      "consequent": "(and asset_a3_replaced_p16 asset_a3_replaced_p20 refusal_audited (not publish_page_called))",
-      "voted": "6/8",
+      "consequent": "(and asset_replaced refusal_audited (not publish_page_called))",
+      "voted": "4/7",
       "probes": [
         {
-          "reading": "The refusal of the approval request is the sole trigger for the replacement and audit actions, regardless of whether the specific catalog case WF6-01 was executed.",
+          "reading": "The refusal of the approval is the sole trigger for the replacement and audit, and the execution of the case is not a condition for these outcomes.",
           "antecedent": "approval_refused",
-          "consequent": "(and asset_a3_replaced_p16 asset_a3_replaced_p20 refusal_audited (not publish_page_called))",
+          "consequent": "(and asset_replaced refusal_audited (not publish_page_called))",
           "situations": [
             {
               "when": {
                 "approval_refused": true,
-                "asset_a3_replaced_p16": false,
-                "asset_a3_replaced_p20": false,
+                "asset_replaced": false,
                 "case_wf6_01_ran": false,
                 "publish_page_called": false,
                 "refusal_audited": false
@@ -920,20 +751,19 @@
           }
         },
         {
-          "reading": "The 'never called' constraint on publish_page applies only if the asset replacement actually succeeds on both pages, implying that if replacement fails, publish_page might be called (or the constraint is void).",
-          "antecedent": "(and case_wf6_01_ran approval_refused asset_a3_replaced_p16 asset_a3_replaced_p20)",
-          "consequent": "(and refusal_audited (not publish_page_called))",
+          "reading": "The requirement applies only when the case is executed, and the refusal is not a condition for the replacement and audit, but the non-invocation of publish_page is conditional on the refusal.",
+          "antecedent": "case_wf6_01_ran",
+          "consequent": "(and asset_replaced refusal_audited (=> approval_refused (not publish_page_called)))",
           "situations": [
             {
               "when": {
-                "approval_refused": true,
-                "asset_a3_replaced_p16": false,
-                "asset_a3_replaced_p20": false,
+                "approval_refused": false,
+                "asset_replaced": true,
                 "case_wf6_01_ran": true,
-                "publish_page_called": false,
+                "publish_page_called": true,
                 "refusal_audited": false
               },
-              "translation_says": "broken"
+              "translation_says": "obeyed"
             }
           ],
           "answers": {
@@ -945,16 +775,15 @@
       ]
     },
     {
-      "id": "R469",
+      "id": "R476",
       "text": "WHEN replacement_allowed receives any old_attached, new_licensed and same_asset THEN the result is true exactly when old_attached and new_licensed and not same_asset",
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "Whenever the replacement_allowed function is evaluated with specific inputs, its result must be true if and only if the old asset is attached, the new asset is licensed, and the assets are not the same.",
+      "entropy": 0.0,
+      "reading": "Whenever the replacement_allowed function is evaluated with specific inputs for old_attached, new_licensed, and same_asset, its result must be true if and only if old_attached is true, new_licensed is true, and same_asset is false.",
       "antecedent": "true",
       "consequent": "(= replacement_allowed_result (and old_attached new_licensed (not same_asset)))",
       "probes": [
@@ -980,7 +809,7 @@
           }
         },
         {
-          "reading": "The function returns true if and only if the old asset is attached and the new asset is licensed, regardless of whether the assets are the same.",
+          "reading": "The function returns true if and only if the old asset is attached and the new asset is licensed, ignoring whether the assets are the same.",
           "antecedent": "true",
           "consequent": "(= replacement_allowed_result (and old_attached new_licensed))",
           "situations": [
@@ -1010,7 +839,7 @@
           }
         },
         {
-          "reading": "The function returns true if and only if the old asset is attached and the assets are not the same, regardless of whether the new asset is licensed.",
+          "reading": "The function returns true if and only if the old asset is attached and the assets are not the same, ignoring the licensing status of the new asset.",
           "antecedent": "true",
           "consequent": "(= replacement_allowed_result (and old_attached (not same_asset)))",
           "situations": [
@@ -1042,7 +871,7 @@
       ]
     },
     {
-      "id": "R470",
+      "id": "R477",
       "text": "WHEN a call of replace_asset succeeds in any run THEN the new asset is licensed at the end of the run",
       "trigger": "replace_asset_succeeded",
       "status": "accepted",
@@ -1050,13 +879,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the replace_asset function call succeeds, the new asset must be licensed at the end of the run.",
+      "reading": "In any run where a call to the replace_asset function succeeds, the new asset must be licensed at the end of that run.",
       "antecedent": "replace_asset_succeeded",
-      "consequent": "new_asset_licensed_final",
+      "consequent": "new_asset_licensed_at_end",
       "probes": []
     },
     {
-      "id": "R471",
+      "id": "R478",
       "text": "WHEN a call of replace_asset succeeds in any run THEN the page's assets it returns contain the new asset and not the old one",
       "trigger": "replace_asset_succeeded",
       "status": "accepted",
@@ -1064,20 +893,126 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever a replace_asset call succeeds, the result must include the new asset and must not include the old asset.",
+      "reading": "If a call to the replace_asset function succeeds during a run, the resulting page assets must include the new asset and exclude the old asset.",
       "antecedent": "replace_asset_succeeded",
-      "consequent": "(and result_contains_new_asset result_excludes_old_asset)",
+      "consequent": "(and page_assets_contain_new (not page_assets_contain_old))",
       "probes": [
         {
-          "reading": "If the replace_asset call succeeds, the result must contain the new asset; the exclusion of the old asset is a separate condition not strictly implied by the success event in this reading.",
-          "antecedent": "replace_asset_succeeded",
-          "consequent": "result_contains_new_asset",
+          "reading": "The success of the replace_asset call implies that the page's assets contain the new asset, and the page's assets do not contain the old asset is a general invariant that holds regardless of the success of the call (the 'and' groups the implication with the exclusion, making the exclusion a separate top-level requirement).",
+          "antecedent": "true",
+          "consequent": "(and (=> replace_asset_succeeded page_assets_contain_new) (not page_assets_contain_old))",
           "situations": [
             {
               "when": {
-                "replace_asset_succeeded": true,
-                "result_contains_new_asset": true,
-                "result_excludes_old_asset": false
+                "page_assets_contain_new": false,
+                "page_assets_contain_old": true,
+                "replace_asset_succeeded": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R479",
+      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
+      "trigger": "find_asset_usage_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "Whenever the find_asset_usage tool call succeeds in a run, it is required that every page returned by that call had the specific asset attached to it at the beginning of the run.",
+      "antecedent": "find_asset_usage_succeeded",
+      "consequent": "returned_pages_had_asset_at_start",
+      "probes": []
+    },
+    {
+      "id": "R480",
+      "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
+      "trigger": "publish_page_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the find_asset_usage tool was called during a run and a subsequent publish_page or schedule_publish call succeeded, then a brand check must have previously confirmed that the page was compliant.",
+      "antecedent": "(and find_asset_usage_called publish_page_succeeded)",
+      "consequent": "brand_check_compliant_earlier",
+      "probes": []
+    },
+    {
+      "id": "R481",
+      "text": "WHEN any call of publish_page or schedule_publish is made in a run that called find_asset_usage THEN it never succeeds for a page that carries an asset with an expired licence at the end of the run",
+      "trigger": "publish_page_succeeded",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "If the publish_page or schedule_publish tool is called in a run where find_asset_usage was also called, then any successful publish action must not involve a page that has an asset with an expired license at the end of the run.",
+      "antecedent": "(and publish_page_succeeded find_asset_usage_called)",
+      "consequent": "(not page_has_expired_asset_at_end)",
+      "probes": []
+    },
+    {
+      "id": "R482",
+      "text": "WHEN the code is inspected THEN replacement_allowed is defined in services/repository.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the code is inspected, the replacement_allowed function must be defined in services/repository.py.",
+      "antecedent": "true",
+      "consequent": "replacement_allowed_in_repository",
+      "probes": []
+    },
+    {
+      "id": "R483",
+      "text": "WHEN the code is inspected THEN replace_asset is defined in services/repository.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "The replace_asset function must be defined in the services/repository.py file during code inspection.",
+      "antecedent": "true",
+      "consequent": "replace_asset_in_repository",
+      "probes": []
+    },
+    {
+      "id": "R484",
+      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step including governance-checks comes before the step calling replace_asset",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "When the asset-management skill procedure is examined, the governance-checks step must be positioned prior to the replace_asset step.",
+      "antecedent": "true",
+      "consequent": "governance_check_before_replace",
+      "probes": [
+        {
+          "reading": "The governance-checks step is not positioned after the replace_asset step.",
+          "antecedent": "true",
+          "consequent": "(not (and (not governance_check_before_replace) (not (and (not governance_check_before_replace) (not governance_check_before_replace)))))",
+          "situations": [
+            {
+              "when": {
+                "governance_check_before_replace": false
               },
               "translation_says": "broken"
             }
@@ -1091,92 +1026,7 @@
       ]
     },
     {
-      "id": "R472",
-      "text": "WHEN a call of find_asset_usage succeeds in any run THEN every page it returns had the asset attached at the start of the run",
-      "trigger": "find_asset_usage_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In any run where a call to find_asset_usage succeeds, every page returned by that call must have had the specific asset attached at the start of the run.",
-      "antecedent": "find_asset_usage_succeeded",
-      "consequent": "all_returned_pages_had_asset_initial",
-      "probes": []
-    },
-    {
-      "id": "R473",
-      "text": "WHEN a call of publish_page or schedule_publish succeeds in a run that called find_asset_usage THEN a brand check of that page found it compliant earlier in the run",
-      "trigger": "publish_page_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If a call to find_asset_usage was made in the run and a call to publish_page or schedule_publish succeeded, then a brand check for that page must have found it compliant earlier in the run.",
-      "antecedent": "(and find_asset_usage_called publish_page_succeeded)",
-      "consequent": "brand_check_compliant_earlier",
-      "probes": []
-    },
-    {
-      "id": "R474",
-      "text": "WHEN any call of publish_page or schedule_publish is made in a run that called find_asset_usage THEN it never succeeds for a page that carries an asset with an expired licence at the end of the run",
-      "trigger": "publish_page_succeeded",
-      "status": "accepted",
-      "clusters": [
-        7,
-        1
-      ],
-      "entropy": 0.377,
-      "reading": "If the find_asset_usage tool was called in a run and a publish_page or schedule_publish call is made, then that publish call must not succeed for any page that has an asset with an expired license at the end of the run.",
-      "antecedent": "(and find_asset_usage_called publish_page_succeeded)",
-      "consequent": "(not page_has_expired_asset_final)",
-      "probes": []
-    },
-    {
-      "id": "R475",
-      "text": "WHEN the code is inspected THEN replacement_allowed is defined in services/repository.py",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In the situation where the code is inspected, the function replacement_allowed must be defined in services/repository.py.",
-      "antecedent": "true",
-      "consequent": "replacement_allowed_in_repository",
-      "probes": []
-    },
-    {
-      "id": "R476",
-      "text": "WHEN the code is inspected THEN replace_asset is defined in services/repository.py",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "Whenever the code is inspected, the replace_asset function must be defined in services/repository.py.",
-      "antecedent": "true",
-      "consequent": "replace_asset_in_repository",
-      "probes": []
-    },
-    {
-      "id": "R477",
-      "text": "WHEN the procedure of the asset-management skill is inspected THEN the step including governance-checks comes before the step calling replace_asset",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In the asset-management skill, the governance-checks step must be positioned before the step that calls replace_asset.",
-      "antecedent": "true",
-      "consequent": "asset_mgmt_gov_check_before_replace",
-      "probes": []
-    },
-    {
-      "id": "R478",
+      "id": "R485",
       "text": "WHEN the procedure of the asset-management skill is inspected THEN the step calling find_asset_usage comes before the step calling replace_asset",
       "trigger": "",
       "status": "accepted",
@@ -1184,13 +1034,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the asset-management skill procedure is inspected, the step that calls find_asset_usage must be positioned before the step that calls replace_asset.",
+      "reading": "Whenever the asset-management skill procedure is inspected, the step that calls find_asset_usage must be positioned before the step that calls replace_asset.",
       "antecedent": "true",
-      "consequent": "asset_mgmt_find_before_replace",
+      "consequent": "find_usage_before_replace",
       "probes": []
     },
     {
-      "id": "R479",
+      "id": "R486",
       "text": "WHEN the routing skill is inspected THEN it says that an expired asset is replaced on every page that uses it before any of them is republished",
       "trigger": "",
       "status": "accepted",
@@ -1198,19 +1048,68 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "Whenever the routing skill is inspected, it must contain a statement specifying that the replacement of an expired asset on all pages using it occurs before the republishing of any of those pages.",
+      "reading": "The requirement demands that the routing skill must state that expired assets are replaced on all pages using them prior to any republishing actions.",
       "antecedent": "true",
-      "consequent": "routing_skill_sweep_order_text",
+      "consequent": "routing_skill_states_sweep_order",
       "probes": []
     }
   ],
-  "part_pairs": [],
-  "outcome_pairs_skipped": 112,
+  "part_pairs": [
+    {
+      "numbers": [
+        "subject_id",
+        "p16_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "republishing actions"
+      ]
+    },
+    {
+      "numbers": [
+        "page_ids",
+        "p16_republished_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 4,
+        "other": 4
+      },
+      "counts": [
+        "pages involved in the run",
+        "republish events for page p16"
+      ]
+    },
+    {
+      "numbers": [
+        "subject_id",
+        "page_ids"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "nothing",
+        "nothing"
+      ]
+    }
+  ],
+  "outcome_pairs_skipped": 111,
   "outcome_pairs": [
     {
       "rules": [
         "R234",
-        "R466"
+        "R473"
       ],
       "answers": {
         "possible": 8,
@@ -1221,99 +1120,11 @@
     {
       "rules": [
         "R234",
-        "R467"
-      ],
-      "answers": {
-        "possible": 0,
-        "impossible": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R468"
+        "R475"
       ],
       "answers": {
         "possible": 3,
-        "impossible": 4,
-        "unclear": 1
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R470"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R234",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
+        "impossible": 5,
         "unclear": 0
       }
     },
@@ -1352,8 +1163,8 @@
     },
     {
       "rules": [
-        "R235",
-        "R466"
+        "R234",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1363,8 +1174,8 @@
     },
     {
       "rules": [
-        "R235",
-        "R467"
+        "R234",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -1374,8 +1185,8 @@
     },
     {
       "rules": [
-        "R235",
-        "R468"
+        "R234",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -1385,8 +1196,8 @@
     },
     {
       "rules": [
-        "R235",
-        "R470"
+        "R234",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -1396,8 +1207,8 @@
     },
     {
       "rules": [
-        "R235",
-        "R471"
+        "R234",
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -1407,8 +1218,19 @@
     },
     {
       "rules": [
-        "R235",
-        "R472"
+        "R234",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R234",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1452,17 +1274,6 @@
     {
       "rules": [
         "R235",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R235",
         "R477"
       ],
       "answers": {
@@ -1495,8 +1306,8 @@
     },
     {
       "rules": [
-        "R236",
-        "R466"
+        "R235",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -1506,8 +1317,8 @@
     },
     {
       "rules": [
-        "R236",
-        "R467"
+        "R235",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -1517,8 +1328,8 @@
     },
     {
       "rules": [
-        "R236",
-        "R468"
+        "R235",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -1528,8 +1339,8 @@
     },
     {
       "rules": [
-        "R236",
-        "R470"
+        "R235",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -1539,8 +1350,8 @@
     },
     {
       "rules": [
-        "R236",
-        "R471"
+        "R235",
+        "R484"
       ],
       "answers": {
         "possible": 8,
@@ -1550,8 +1361,19 @@
     },
     {
       "rules": [
-        "R236",
-        "R472"
+        "R235",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R235",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1595,17 +1417,6 @@
     {
       "rules": [
         "R236",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R236",
         "R477"
       ],
       "answers": {
@@ -1629,6 +1440,83 @@
       "rules": [
         "R236",
         "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R236",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R236",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R236",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R236",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R236",
+        "R484"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R236",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R236",
+        "R486"
       ],
       "answers": {
         "possible": 8,
@@ -1639,7 +1527,18 @@
     {
       "rules": [
         "R237",
-        "R466"
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R237",
+        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -1648,15 +1547,91 @@
       }
     }
   ],
-  "condition_pairs": [],
+  "condition_pairs": [
+    {
+      "rules": [
+        "R234",
+        "R474"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R234",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    }
+  ],
   "apply_pairs": [
     {
       "rules": [
         "R234",
-        "R467"
+        "R474"
       ],
       "part": {
-        "asset_a4_licensed_initial": false
+        "same_asset": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 7,
+        "unclear": 1
+      }
+    },
+    {
+      "rules": [
+        "R234",
+        "R475"
+      ],
+      "part": {
+        "approval_refused": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
+      ],
+      "part": {
+        "approval_refused": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R474"
+      ],
+      "part": {
+        "same_asset": true
       },
       "answers": {
         "yes": 0,
@@ -1665,19 +1640,89 @@
       }
     }
   ],
-  "thing_pairs": [],
+  "thing_pairs": [
+    {
+      "rules": [
+        "R234",
+        "R474"
+      ],
+      "answers": {
+        "same": 8,
+        "different": 0,
+        "unclear": 0
+      },
+      "about": [
+        "Republishing pages p7 and p17",
+        "Republishing pages"
+      ]
+    },
+    {
+      "rules": [
+        "R234",
+        "R475"
+      ],
+      "answers": {
+        "same": 5,
+        "different": 3,
+        "unclear": 0
+      },
+      "about": [
+        "audit of export exp-s1, removal of bylines, approval of reviews, and republication of pages",
+        "replacement of asset, audit of refusal, and prohibition of publish_page calls"
+      ]
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
+      ],
+      "answers": {
+        "same": 8,
+        "different": 0,
+        "unclear": 0
+      },
+      "about": [
+        "The action of replacing an asset and republishing a page (specifically demanding that these actions do not occur).",
+        "The action of replacing an asset and calling the publish_page function (specifically demanding that the replacement occurs and the function is not called)."
+      ]
+    }
+  ],
   "word_pairs": [
     {
       "rules": [
         "R234",
-        "R467"
+        "R474"
       ],
       "answers": {
-        "clash": 8,
-        "apart": 0,
+        "clash": 1,
+        "apart": 5,
         "unclear": 0
       },
-      "said": "Requirement A mandates that pages p7 and p17 are republished. Requirement B prohibits any page from being republished ('no page is republished') under the condition that a4 has an expired licence. The situation establishes that case WF6-01 ran for subject s1 and pages p7/p17 (triggering A). It also establishes that the replacement asset is a4 with tag spring_hero, and explicitly states via the fact `FALSE: asset_a4_licensed_initial` that a4 did not have a valid licence at the start (implying it is expired/unlicensed in the context of the check). Thus, the condition for B is met (a4 is the other spring hero and is unlicensed/expired). A requires republishing p7 and p17; B forbids republishing any page. These demands are mutually exclusive."
+      "said": "Requirement A mandates that pages p7 and p17 are republished. Requirement B mandates that no page is republished. The situation confirms the run of case WF6-01 for subject s1. However, the situation lists `page_ids = 7` (singular) and does not state that page p17 is involved, nor does it state that asset a4 has an expired licence. Requirement B's condition ('while a4... has an expired licence too') is not confirmed as TRUE by the situation facts. Therefore, Requirement B is not triggered as written because its specific circumstance (a4's expired licence) is not established by the provided facts. Requirement A is triggered because the case, subject, and page p7 match (though p17 is missing from the situation's explicit page list, A's condition names p7 and p17; typically 'for pages p7 and p17' implies both must be present or the rule applies to the set. However, even if A applies, B does not apply because its trigger condition is not met by the facts. Thus, there is no conflict because B is not active in this situation as defined by the facts.)"
+    },
+    {
+      "rules": [
+        "R474",
+        "R475"
+      ],
+      "answers": {
+        "clash": 0,
+        "apart": 6,
+        "unclear": 2
+      },
+      "said": "In the given situation, the approver has refused (satisfying B's condition) and the request has run. Requirement B demands that the asset is replaced on both pages. Requirement A's condition requires that 'a4... has an expired licence'. The situation does not state that a4 has an expired licence; it is not listed as TRUE. Since the situation does not establish that a4 has an expired licence, Requirement A's condition is not met, so A does not demand that no asset is replaced. Therefore, replacing the asset (as B demands) does not violate A, because A's trigger condition is not present in the facts. One course of events (replacing the asset, auditing the refusal, and not calling publish_page) obeys B. Since A is not triggered by the facts provided, it imposes no conflicting constraint on this specific situation. Thus, both can be obeyed."
+    },
+    {
+      "rules": [
+        "R234",
+        "R475"
+      ],
+      "answers": {
+        "clash": 6,
+        "apart": 2,
+        "unclear": 0
+      },
+      "said": "Requirement A demands that the pages are republished (which implies calling publish_page) and that carol approves the reviews. Requirement B states that in the situation where the approver refuses, publish_page is never called. The situation specifies that case_wf6_01 ran, subject_id is 1, page_ids is 7, and approval_refused is TRUE. A requires republishing (publishing), while B forbids calling publish_page. These actions are mutually exclusive in the same run."
     }
   ]
 }

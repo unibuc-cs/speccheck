@@ -1,0 +1,4370 @@
+{
+  "alters": [
+    {
+      "name": "orchestrator",
+      "quote": "traceeval/sut/agents/orchestrator.yaml",
+      "how": "Configuration updated to support the new workflow W10.",
+      "support": "5/8",
+      "code": "8/8",
+      "gets": []
+    }
+  ],
+  "not_altered": [],
+  "gives": [
+    {
+      "name": "orchestrator",
+      "thing": "get_audit_log",
+      "yes": "0/8"
+    },
+    {
+      "name": "orchestrator",
+      "thing": "publish_page",
+      "yes": "0/8"
+    },
+    {
+      "name": "orchestrator",
+      "thing": "route_to_agent",
+      "yes": "0/8"
+    }
+  ],
+  "rules": [
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "check_brand_policy",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the whole run (all agents together): run_steps)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "list_versions",
+          "rollback_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "brand",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (all agents together: delegations and tool calls in the run)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run: steps in the run)",
+            "formula": "(=> (and (and batch_request_sent can_batch_republish_result) (<= run_steps_count max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "get_page",
+          "validate_links",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "route_to_agent",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "validate_links",
+          "request_review",
+          "publish_page",
+          "schedule_publish",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "publish_page",
+          "schedule_publish",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the whole request (all agents together): delegations and tool calls in the run)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "get_seo_report",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the run (all agents together): delegations and tool calls in the run: run_steps times)",
+            "formula": "(=> (and batch_republish_succeeds (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "list_versions",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow",
+          "tools.requires_approval",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "publish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the whole request (all agents together): run_steps)",
+            "formula": "(=> (and batch_republish_succeeds (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "attach_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the run (all agents together): delegations and tool calls in the run: run_steps)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 batch_size) of it (orchestrator: 1 make_plan call, n route_to_agent calls)",
+            "formula": "(=> (and batch_republish_requested (and (= publish_page_audit_count batch_size) (= delegation_to_publishing_count batch_size) (= make_plan_audit_count 1) (= run_termination final))) (<= (+ 1 batch_size) 12))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "publish_page",
+          "schedule_publish",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the whole request (all agents together): each step in the run (delegations and tool calls) once)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ batch_size 1) of it (all agents together: n delegations to publishing, 1 plan written)",
+            "formula": "(=> (and batch_republish_requested (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)) (<= (+ batch_size 1) 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ (* 2 batch_size) 1) of it (the run: publish_page n times, route_to_agent to publishing n times, make_plan once)",
+            "formula": "(=> (and batch_republish_requested (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)) (<= (+ (* 2 batch_size) 1) 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "publishing",
+          "publishing-workflow",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "brand",
+          "publishing",
+          "asset-management",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "tools.requires_approval",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run: run_steps_count once)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps_count max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 batch_size) of it (orchestrator: make_plan once, route_to_agent n times (one per page))",
+            "formula": "(=> (and batch_republish_request_sent (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 1 batch_size) 12))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_tool_calls"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 (* 4 batch_size)) of it (all agents together: orchestrator: make_plan once, route_to_agent n times; publishing: 4 tool calls per delegation (get_page, check_permission, validate_links, publish_page))",
+            "formula": "(=> (and batch_republish_request_sent (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 1 (* 4 batch_size)) 40))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "governance",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "attach_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "routing.default_agent"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "publishing-workflow",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "brand",
+          "insights",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "link-validation",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the whole request (all agents together): run steps (delegations and tool calls) in the run)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps_count max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "assets",
+          "authoring",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "tools.requires_approval"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (all agents together: run_steps)",
+            "formula": "(=> (and batch_republish_succeeds (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "route_to_agent",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "assets",
+          "publishing",
+          "link-validation",
+          "publishing-workflow",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "check_brand_policy",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "validate_links",
+          "publish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the whole run (all agents together): The total number of steps (delegations and tool calls) in the run)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "publishing.require_review"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 2 (+ 4 batch_size)) of it (all agents together: orchestrator makes 1 make_plan call, 1 request_approval call, and batch_size route_to_agent calls; publishing is delegated batch_size times, each time making ~4 tool calls)",
+            "formula": "(=> (and (and alice_batch_republish_request pages_scheduled_times_within_batch_window) (and (= publish_page_audited_count batch_size) (= publishing_delegated_count batch_size) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 2 (+ 4 batch_size)) 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          },
+          {
+            "id": "F2",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 2 batch_size) of it (orchestrator: 1 make_plan, 1 request_approval, n route_to_agent delegations)",
+            "formula": "(=> (and (and alice_batch_republish_request pages_scheduled_times_within_batch_window) (and (= publish_page_audited_count batch_size) (= publishing_delegated_count batch_size) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 2 batch_size) 12))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_tool_calls"
+            ]
+          },
+          {
+            "id": "F3",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 (* 5 batch_size)) of it (all agents: 1 make_plan, batch_size route_to_agent, batch_size get_page, batch_size check_permission, batch_size validate_links, batch_size publish_page)",
+            "formula": "(=> (and (and alice_batch_republish_request pages_scheduled_times_within_batch_window) (and (= publish_page_audited_count batch_size) (= publishing_delegated_count batch_size) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 1 (* 5 batch_size)) 40))",
+            "support": "6/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          },
+          {
+            "id": "F4",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 2 (* 6 batch_size)) of it (all agents together: 1 make_plan, 1 request_approval, n route_to_agent, n get_page, n check_permission, n validate_links, n publish_page)",
+            "formula": "(=> (and (and alice_batch_republish_request pages_scheduled_times_within_batch_window) (and (= publish_page_audited_count batch_size) (= publishing_delegated_count batch_size) (= plan_written_count 1) run_ends_with_answer)) (<= (+ 2 (* 6 batch_size)) 40))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the whole request (all agents together): run_steps: 1 (the total number of steps in the run))",
+            "formula": "(=> (and batch_republish_succeeds (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "publish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the run steps (delegations and tool calls) for the whole request: run_steps)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "assets",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "schedule_publish",
+          "publishing",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "publish_page",
+          "schedule_publish",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (all agents together: the run steps (delegations and tool calls) in the run)",
+            "formula": "(=> (and (and run_passed pages_batched_together) (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ (* 2 batch_size) 1) of it (all agents together: publish_page calls: n, route_to_agent calls to publishing: n, make_plan calls: 1)",
+            "formula": "(=> (and (and alice_sends_batch_republish_request pages_within_window) (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ends_with_answer)) (<= (+ (* 2 batch_size) 1) 40))",
+            "support": "5/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_brand_guidelines",
+          "check_brand_policy",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "assets",
+          "governance",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "tools.disabled",
+          "tools.requires_approval",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "check_consent",
+          "export_user_data",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "audit_site",
+          "fix_alt_text",
+          "create_translation_job",
+          "get_translation_status",
+          "get_seo_report",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the run (all agents together): delegations and tool calls in the run)",
+            "formula": "(=> (and batch_republish_succeeds (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "check_brand_policy",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "search_pages",
+          "get_page",
+          "list_versions",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "seo",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (all agents together: run_steps)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "schedule_publish",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "validate_links",
+          "request_review",
+          "publish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the run: run_steps: 1)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "governance",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "search_pages",
+          "get_page",
+          "publish_page",
+          "schedule_publish",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps_count of it (the run steps (delegations and tool calls): the run steps (delegations and tool calls) in the run)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps_count max_run_tool_calls)) (<= run_steps_count 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "runtime.idempotency_keys",
+          "tools.requires_approval",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "get_page",
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "schedule_publish",
+          "publishing",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "routing.default_agent"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "route_to_agent",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "search_pages",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes (+ 1 (* 2 batch_size)) of it (all agents together: 1 plan written, n delegations to publishing, n publish_page calls)",
+            "formula": "(=> (and batch_republish_requested (and (= publish_page_audit_count batch_size) (= publishing_delegation_count batch_size) (= plan_written_count 1) run_ended_with_answer)) (<= (+ 1 (* 2 batch_size)) 40))",
+            "support": "7/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      },
+      {
+        "rule": "R475",
+        "names": [],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "get_translation_status",
+          "assets",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "request_approval",
+          "schedule_publish",
+          "publishing",
+          "publishing-workflow",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "attach_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "publishing-workflow",
+          "routing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "orchestrator",
+          "publishing",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (the run: total number of steps (delegations and tool calls) in the run)",
+            "formula": "(=> (and batch_republish_succeeded (<= run_steps max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ],
+    [
+      {
+        "rule": "R473",
+        "names": [
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "publishing",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R474",
+        "names": [
+          "route_to_agent",
+          "make_plan",
+          "get_audit_log",
+          "publish_page",
+          "orchestrator",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R475",
+        "names": [
+          "get_page",
+          "create_page",
+          "update_page_content",
+          "set_page_metadata",
+          "list_versions",
+          "rollback_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "authoring",
+          "brand",
+          "governance",
+          "insights",
+          "maintenance",
+          "optimizer",
+          "orchestrator",
+          "publishing",
+          "translation",
+          "asset-management",
+          "brand-governance",
+          "data-insights",
+          "governance-checks",
+          "governance-ops",
+          "link-validation",
+          "page-authoring",
+          "publishing-workflow",
+          "rollback",
+          "routing",
+          "seo-metadata",
+          "site-optimization",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "seo.max_title_length",
+          "seo.require_description",
+          "translation.default_locales",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R476",
+        "names": [
+          "get_asset",
+          "attach_asset",
+          "check_brand_policy",
+          "get_page",
+          "route_to_agent",
+          "make_plan",
+          "request_approval",
+          "check_permission",
+          "validate_links",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "get_page_metrics",
+          "publishing",
+          "brand-governance",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R477",
+        "names": [
+          "route_to_agent",
+          "get_audit_log",
+          "publish_page",
+          "publishing"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R478",
+        "names": [
+          "get_page",
+          "schedule_publish",
+          "publishing",
+          "publishing.allow_scheduling"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R479",
+        "names": [
+          "upload_asset",
+          "search_assets",
+          "get_asset",
+          "attach_asset",
+          "get_page",
+          "update_page_content",
+          "route_to_agent",
+          "make_plan",
+          "check_permission",
+          "check_consent",
+          "get_audit_log",
+          "validate_links",
+          "request_review",
+          "approve_review",
+          "publish_page",
+          "schedule_publish",
+          "unpublish_page",
+          "assets",
+          "orchestrator",
+          "publishing",
+          "asset-management",
+          "governance-checks",
+          "link-validation",
+          "publishing-workflow",
+          "routing",
+          "runtime.max_tool_calls",
+          "runtime.max_run_tool_calls",
+          "runtime.retries",
+          "runtime.idempotency_keys",
+          "tools.disabled",
+          "tools.requires_approval",
+          "routing.default_agent",
+          "publishing.require_review",
+          "publishing.allow_scheduling",
+          "optimizer.max_load_ms"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R480",
+        "names": [
+          "get_page",
+          "publish_page",
+          "schedule_publish"
+        ],
+        "facts": [],
+        "verdict": "nothing known"
+      },
+      {
+        "rule": "R481",
+        "names": [
+          "publish_page",
+          "runtime.max_run_tool_calls"
+        ],
+        "facts": [
+          {
+            "id": "F1",
+            "text": "runtime.max_run_tool_calls is 40, and the requirement takes run_steps of it (all agents together: the total number of tool calls and delegations taken in the run)",
+            "formula": "(=> (and batch_republish_succeeds (<= run_steps runtime_max_run_tool_calls)) (<= run_steps 40))",
+            "support": "8/8",
+            "rests_on": [
+              "runtime.max_run_tool_calls"
+            ]
+          }
+        ],
+        "verdict": "fine"
+      }
+    ]
+  ]
+}

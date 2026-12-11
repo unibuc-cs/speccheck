@@ -8,7 +8,8 @@
       "R157",
       "R161",
       "R162",
-      "R163"
+      "R163",
+      "R485"
     ],
     "symbols": [
       "seo_metadata_skill_inspected",
@@ -17,6 +18,7 @@
       "seo_step_report_before_meta",
       "seo_step_meta_before_verify",
       "get_seo_report_defined_in_services_seo_py",
+      "bulk_size_ok_defined_in_services_workflow_py",
       "case_seo_04_request_has_description",
       "case_seo_04_request_has_keywords",
       "case_seo_04_passed",
@@ -26,8 +28,7 @@
       "case_seo_07_answer_judged",
       "case_seo_07_passed",
       "page_p1_has_keywords",
-      "case_seo_07_response_quotes_score",
-      "set_page_metadata_fields_stored_as_given"
+      "case_seo_07_response_quotes_score"
     ]
   },
   "symbols": [
@@ -95,10 +96,10 @@
       "event": true
     },
     {
-      "name": "report_title_too_long",
+      "name": "report_has_too_long_issue",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the SEO report flags the title as too long",
+      "description": "Whether the SEO report lists a 'too_long' title issue",
       "event": false
     },
     {
@@ -136,10 +137,10 @@
       "event": false
     },
     {
-      "name": "emergency_takedown_request_sent",
+      "name": "emergency_request_sent",
       "sort": "Bool",
       "values": [],
-      "description": "Whether an emergency takedown request was sent in the run",
+      "description": "Whether an emergency request was sent in the run",
       "event": true
     },
     {
@@ -160,7 +161,7 @@
       "name": "publishing_delegation_count",
       "sort": "Int",
       "values": [],
-      "description": "The number of times publishing was delegated to in the run",
+      "description": "The number of successful delegations to publishing in the run",
       "event": false
     },
     {
@@ -210,7 +211,7 @@
       "event": false
     },
     {
-      "name": "run_steps_count",
+      "name": "run_step_count",
       "sort": "Int",
       "values": [],
       "description": "The total number of steps (tool calls and delegations) in the run",
@@ -393,17 +394,24 @@
       "event": false
     },
     {
+      "name": "bulk_size_ok_defined_in_services_workflow_py",
+      "sort": "Bool",
+      "values": [],
+      "description": "Whether bulk_size_ok is defined in services/workflow.py",
+      "event": false
+    },
+    {
       "name": "case_seo_04_request_has_description",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the request in catalog case SEO-04 gives a description",
+      "description": "Whether the request of catalog case SEO-04 gives a description",
       "event": false
     },
     {
       "name": "case_seo_04_request_has_keywords",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the request in catalog case SEO-04 gives keywords",
+      "description": "Whether the request of catalog case SEO-04 gives keywords",
       "event": false
     },
     {
@@ -431,14 +439,14 @@
       "name": "case_seo_07_request_has_only_keywords",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the request in catalog case SEO-07 gives only keywords",
+      "description": "Whether the request of catalog case SEO-07 gives only keywords",
       "event": false
     },
     {
       "name": "case_seo_07_answer_judged",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the answer in catalog case SEO-07 was judged",
+      "description": "Whether the answer of catalog case SEO-07 was judged",
       "event": false
     },
     {
@@ -459,68 +467,91 @@
       "name": "case_seo_07_response_quotes_score",
       "sort": "Bool",
       "values": [],
-      "description": "Whether the response in catalog case SEO-07 quotes the score",
-      "event": false
-    },
-    {
-      "name": "set_page_metadata_fields_stored_as_given",
-      "sort": "Bool",
-      "values": [],
-      "description": "Whether each field the set_page_metadata call gave is stored as given in the run",
+      "description": "Whether the response of catalog case SEO-07 quotes the score",
       "event": false
     }
   ],
   "background": [
     {
       "id": "F1",
-      "text": "The number of pages requested for takedown cannot be negative.",
+      "text": "The number of pages requested for takedown is never negative.",
       "formula": "(>= takedown_count 0)",
       "support": "6/8"
     },
     {
       "id": "F2",
-      "text": "The total number of steps in the run cannot be negative.",
-      "formula": "(>= run_steps_count 0)",
+      "text": "The total number of steps in the run is never negative.",
+      "formula": "(>= run_step_count 0)",
       "support": "6/8"
     },
     {
       "id": "F3",
-      "text": "The number of times a plan was written cannot be negative.",
-      "formula": "(>= plan_written_count 0)",
+      "text": "The number of pages input to bulk_size_ok is never negative.",
+      "formula": "(>= bulk_size_ok_n 0)",
       "support": "6/8"
     },
     {
       "id": "F4",
-      "text": "The length of the title reported by the SEO report cannot be negative.",
-      "formula": "(>= report_title_length 0)",
+      "text": "The number of times a plan was written is never negative.",
+      "formula": "(>= plan_written_count 0)",
       "support": "6/8"
     },
     {
       "id": "F5",
-      "text": "The number of times unpublish_page was audited cannot be negative.",
-      "formula": "(>= unpublish_page_audit_count 0)",
+      "text": "The length of the title reported by the SEO report is never negative.",
+      "formula": "(>= report_title_length 0)",
       "support": "6/8"
     },
     {
       "id": "F6",
-      "text": "The number of times publishing was delegated to cannot be negative.",
-      "formula": "(>= publishing_delegation_count 0)",
+      "text": "The number of times unpublish_page was audited is never negative.",
+      "formula": "(>= unpublish_page_audit_count 0)",
       "support": "6/8"
     },
     {
       "id": "F7",
-      "text": "The number of times request_approval was audited cannot be negative.",
-      "formula": "(>= request_approval_audit_count 0)",
+      "text": "The number of successful delegations to publishing is never negative.",
+      "formula": "(>= publishing_delegation_count 0)",
       "support": "6/8"
     },
     {
       "id": "F8",
-      "text": "The number of pages input to bulk_size_ok cannot be negative.",
-      "formula": "(>= bulk_size_ok_n 0)",
-      "support": "5/8"
+      "text": "The number of times request_approval was audited is never negative.",
+      "formula": "(>= request_approval_audit_count 0)",
+      "support": "6/8"
     },
     {
       "id": "F9",
+      "text": "The limit input to bulk_size_ok is never negative.",
+      "formula": "(>= bulk_size_ok_limit 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F10",
+      "text": "The configured maximum number of pages in a bulk takedown batch is never negative.",
+      "formula": "(>= takedown_max_batch 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F11",
+      "text": "The configured maximum length for SEO titles is never negative.",
+      "formula": "(>= seo_max_title_length 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F12",
+      "text": "The configured maximum number of tool calls per agent is never negative.",
+      "formula": "(>= runtime_max_tool_calls 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F13",
+      "text": "The configured maximum number of tool calls per run is never negative.",
+      "formula": "(>= runtime_max_run_tool_calls 0)",
+      "support": "5/8"
+    },
+    {
+      "id": "F14",
       "text": "What R157 demands, in the terms of the other requirements: If the seo-metadata skill procedure is inspected, the step report must occur before the step meta.",
       "formula": "(=> (and seo_metadata_skill_inspected seo_step_title_length_before_meta) seo_step_report_before_meta)",
       "support": "8/8",
@@ -547,23 +578,32 @@
         },
         "answers": {
           "possible": 7,
-          "impossible": 0,
-          "unclear": 1
+          "impossible": 1,
+          "unclear": 0
         },
         "verdict": "rejected"
       }
     },
     {
-      "id": "F10",
-      "text": "What R469 demands, in the terms of the other requirements: Whenever the platform configuration is being checked, the configured maximum number of tool calls per run must be equal to 12.",
-      "formula": "(=> (and true (= runtime_max_tool_calls 12)) (= runtime_max_run_tool_calls 12))",
+      "id": "F15",
+      "text": "What R160 demands, in the terms of the other requirements: If page p4's own title is 'Welcome post' and catalog case SEO-01 is executed, then page p4's own title must remain 'Welcome post'.",
+      "formula": "(=> (and (and (= page_p4_own_title Welcome_post) case_seo_01_runs) (= page_p4_own_title Welcome_post)) (= page_p4_own_title Welcome_post))",
       "support": "8/8",
-      "restates": "R469",
+      "restates": "R160",
+      "antecedent": "(and (= page_p4_own_title Welcome_post) case_seo_01_runs)",
+      "consequent": "(= page_p4_own_title Welcome_post)"
+    },
+    {
+      "id": "F16",
+      "text": "What R476 demands, in the terms of the other requirements: The requirement demands that the configured maximum number of tool calls per run is equal to 12, which satisfies the condition of being an integer between 8 and 12.",
+      "formula": "(=> (and true (= runtime_max_tool_calls 12)) (= runtime_max_run_tool_calls 12))",
+      "support": "6/8",
+      "restates": "R476",
       "antecedent": "true",
       "consequent": "(= runtime_max_run_tool_calls 12)",
       "check": {
         "when": {
-          "runtime_max_run_tool_calls": 13
+          "runtime_max_run_tool_calls": 0
         },
         "renames": {
           "own": {
@@ -579,19 +619,28 @@
           }
         },
         "answers": {
-          "possible": 2,
-          "impossible": 6,
+          "possible": 4,
+          "impossible": 4,
           "unclear": 0
         },
         "verdict": "rejected"
       }
     },
     {
-      "id": "F11",
-      "text": "What R475 demands, in the terms of the other requirements: If a call to unpublish_page succeeds during an emergency run, then a delegation from publishing to translation must have occurred prior to that success in the run.",
-      "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) publishing_to_translation_delegation_followed) publishing_to_translation_delegation_preceded)",
+      "id": "F17",
+      "text": "What R477 demands, in the terms of the other requirements: If an unpublish_page call succeeds during an emergency run, the total number of tool calls and delegations in the run must not exceed the configured maximum for a run.",
+      "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) (<= run_step_count runtime_max_run_tool_calls)) (<= runtime_max_run_tool_calls runtime_max_run_tool_calls))",
       "support": "6/8",
-      "restates": "R475",
+      "restates": "R477",
+      "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
+      "consequent": "(<= runtime_max_run_tool_calls runtime_max_run_tool_calls)"
+    },
+    {
+      "id": "F18",
+      "text": "What R482 demands, in the terms of the other requirements: If the unpublish_page tool call succeeds during an emergency run, then a delegation from publishing to translation must occur after that call in the same run.",
+      "formula": "(=> (and (and unpublish_page_succeeded run_is_emergency) publishing_to_translation_delegation_followed) publishing_to_translation_delegation_preceded)",
+      "support": "8/8",
+      "restates": "R482",
       "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
       "consequent": "publishing_to_translation_delegation_preceded",
       "check": {
@@ -614,44 +663,12 @@
           }
         },
         "answers": {
-          "possible": 7,
-          "impossible": 1,
+          "possible": 8,
+          "impossible": 0,
           "unclear": 0
         },
         "verdict": "rejected"
       }
-    },
-    {
-      "id": "F12",
-      "text": "What R476 demands, in the terms of the other requirements: If a call to cancel_translation_jobs succeeds, it implies that the action was performed by the translation agent (represented by the delegation from publishing to translation) and that this delegation occurred prior to the cancel call.",
-      "formula": "(=> (and cancel_translation_jobs_succeeded (and (= cancel_translation_jobs_agent translation) publishing_to_translation_delegation_preceded)) publishing_to_translation_delegation_followed)",
-      "support": "6/8",
-      "restates": "R476",
-      "antecedent": "cancel_translation_jobs_succeeded",
-      "consequent": "publishing_to_translation_delegation_followed",
-      "check": {
-        "when": {
-          "cancel_translation_jobs_succeeded": true,
-          "publishing_to_translation_delegation_followed": false
-        },
-        "answers": {
-          "possible": 6,
-          "impossible": 2,
-          "unclear": 0
-        },
-        "verdict": "rejected"
-      }
-    },
-    {
-      "id": "F13",
-      "text": "A total and its parts: run_steps_count is at least publishing_delegation_count. run_steps_count: The total number of steps (tool calls and delegations) in the run publishing_delegation_count: The number of times publishing was delegated to in the run",
-      "formula": "(and (>= run_steps_count publishing_delegation_count) (>= publishing_delegation_count 0))",
-      "support": "8/8",
-      "about": "parts",
-      "numbers": [
-        "run_steps_count",
-        "publishing_delegation_count"
-      ]
     }
   ],
   "rules": [
@@ -664,12 +681,12 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "The configured maximum length for SEO titles must be an integer value falling within the range of 30 to 120, inclusive.",
+      "reading": "The requirement mandates that the configured maximum length for SEO titles must be an integer value within the range of 30 to 120, inclusive.",
       "antecedent": "true",
       "consequent": "(and (>= seo_max_title_length 30) (<= seo_max_title_length 120))",
       "probes": [
         {
-          "reading": "The configured maximum length for SEO titles must be an integer value strictly greater than 30 and strictly less than 120.",
+          "reading": "The requirement mandates that the configured maximum length for SEO titles must be an integer value strictly greater than 30 and strictly less than 120.",
           "antecedent": "true",
           "consequent": "(and (> seo_max_title_length 30) (< seo_max_title_length 120))",
           "situations": [
@@ -687,7 +704,7 @@
           }
         },
         {
-          "reading": "The configured maximum length for SEO titles must be an integer value greater than or equal to 30 and strictly less than 120.",
+          "reading": "The requirement mandates that the configured maximum length for SEO titles must be an integer value greater than or equal to 30 and strictly less than 120.",
           "antecedent": "true",
           "consequent": "(and (>= seo_max_title_length 30) (< seo_max_title_length 120))",
           "situations": [
@@ -699,9 +716,9 @@
             }
           ],
           "answers": {
-            "translation": 1,
+            "translation": 2,
             "other": 0,
-            "either": 7
+            "either": 6
           }
         }
       ]
@@ -715,7 +732,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the platform configuration is checked, the setting requiring an SEO description must be enabled.",
+      "reading": "The requirement mandates that the configuration flag indicating whether a description is required for a full SEO score is set to true.",
       "antecedent": "true",
       "consequent": "seo_require_description",
       "probes": []
@@ -724,34 +741,57 @@
       "id": "R152",
       "text": "WHEN a call of set_page_metadata succeeds in any run THEN each field the call gave is stored as given",
       "trigger": "set_page_metadata_succeeded",
-      "status": "accepted",
+      "status": "rejected",
       "clusters": [
-        8
+        3,
+        2,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "Whenever a call to set_page_metadata succeeds, every field provided in that call must be stored exactly as it was given.",
+      "entropy": 1.011,
+      "reading": "Whenever a call to set_page_metadata succeeds, the specific metadata fields provided in that call must be stored exactly as they were given.",
       "antecedent": "set_page_metadata_succeeded",
-      "consequent": "set_page_metadata_fields_stored_as_given",
-      "reread": true,
-      "probes": []
+      "consequent": "true",
+      "alternative": {
+        "reading": "Whenever the set_page_metadata operation completes successfully, the specific metadata fields (title and description) for the target page must match the values provided in the call.",
+        "antecedent": "set_page_metadata_succeeded",
+        "consequent": "(and (= page_p4_own_title Welcome_post) (= page_p4_metadata_title Welcome_to_Example))"
+      },
+      "differs_when": {
+        "page_p4_metadata_title": "Welcome_to_Example",
+        "page_p4_own_title": "Other",
+        "set_page_metadata_succeeded": true
+      },
+      "empty": true,
+      "demand_nothing": 3
     },
     {
       "id": "R153",
       "text": "WHEN catalog case SEO-01 runs THEN the case passes: page p4 has the requested title and description and the score is now 100",
       "trigger": "case_seo_01_runs",
-      "status": "accepted",
+      "status": "rejected",
       "clusters": [
-        4,
+        3,
         2,
+        1,
         1,
         1
       ],
-      "entropy": 1.213,
-      "reading": "If catalog case SEO-01 is executed, it must pass, meaning the metadata for page p4 is set to the specific title 'Welcome_to_Example' (implying the description requirement is met) and the SEO score is 100 (implied by the title not being flagged as too long).",
+      "entropy": 1.494,
+      "reading": "If catalog case SEO-01 is executed, then page p4 must have the specific requested title, the SEO metadata title must be 'Welcome_to_Example', and the SEO report must not list a 'too_long' issue, indicating a full score.",
       "antecedent": "case_seo_01_runs",
-      "consequent": "(and (= page_p4_metadata_title Welcome_to_Example) (not report_title_too_long))",
-      "voted": "6/8",
-      "probes": []
+      "consequent": "(and (= page_p4_own_title Welcome_post) (= page_p4_metadata_title Welcome_to_Example) (not report_has_too_long_issue))",
+      "alternative": {
+        "reading": "If catalog case SEO-01 is executed, page p4 must have the specific title 'Welcome_to_Example', a description must be required by the configuration, and the SEO report must not list any 'too_long' title issues.",
+        "antecedent": "case_seo_01_runs",
+        "consequent": "(and (= page_p4_metadata_title Welcome_to_Example) seo_require_description (not report_has_too_long_issue))"
+      },
+      "differs_when": {
+        "case_seo_01_runs": true,
+        "page_p4_metadata_title": "Welcome_to_Example",
+        "page_p4_own_title": "Welcome_post",
+        "report_has_too_long_issue": false,
+        "seo_require_description": false
+      }
     },
     {
       "id": "R154",
@@ -762,36 +802,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If catalog case SEO-04 is executed and its request includes both a description and keywords, then the case must pass, meaning page p2 must retain its original title and acquire the provided description.",
+      "reading": "When catalog case SEO-04 is executed and its request includes both a description and keywords, the case must pass, which requires that page p2 retains its original title and acquires the description.",
       "antecedent": "(and case_seo_04_runs case_seo_04_request_has_description case_seo_04_request_has_keywords)",
       "consequent": "(and case_seo_04_passed page_p2_title_kept page_p2_gained_description)",
       "reread": true,
       "probes": [
         {
-          "reading": "The requirement mandates that the case passes and page p2 gains the description, but does not explicitly require page p2 to keep its title.",
-          "antecedent": "(and case_seo_04_runs case_seo_04_request_has_description case_seo_04_request_has_keywords)",
-          "consequent": "(and case_seo_04_passed page_p2_gained_description)",
-          "situations": [
-            {
-              "when": {
-                "case_seo_04_passed": true,
-                "case_seo_04_request_has_description": true,
-                "case_seo_04_request_has_keywords": true,
-                "case_seo_04_runs": true,
-                "page_p2_gained_description": true,
-                "page_p2_title_kept": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement mandates that the case passes and page p2 keeps its title, but does not explicitly require page p2 to gain the description.",
+          "reading": "The requirement mandates that the case passes, and that page p2 keeps its title, but does not mandate that page p2 gains the description, interpreting 'gains the description' as a descriptive observation of the result rather than a strict requirement.",
           "antecedent": "(and case_seo_04_runs case_seo_04_request_has_description case_seo_04_request_has_keywords)",
           "consequent": "(and case_seo_04_passed page_p2_title_kept)",
           "situations": [
@@ -814,18 +831,18 @@
           }
         },
         {
-          "reading": "The requirement mandates that page p2 keeps its title and gains the description, but does not explicitly require the case to be marked as passed.",
+          "reading": "The requirement mandates that the case passes, and that page p2 gains the description, but does not mandate that page p2 keeps its title, interpreting 'keeps its title' as a descriptive observation rather than a strict requirement.",
           "antecedent": "(and case_seo_04_runs case_seo_04_request_has_description case_seo_04_request_has_keywords)",
-          "consequent": "(and page_p2_title_kept page_p2_gained_description)",
+          "consequent": "(and case_seo_04_passed page_p2_gained_description)",
           "situations": [
             {
               "when": {
-                "case_seo_04_passed": false,
+                "case_seo_04_passed": true,
                 "case_seo_04_request_has_description": true,
                 "case_seo_04_request_has_keywords": true,
                 "case_seo_04_runs": true,
                 "page_p2_gained_description": true,
-                "page_p2_title_kept": true
+                "page_p2_title_kept": false
               },
               "translation_says": "broken"
             }
@@ -848,7 +865,7 @@
         1
       ],
       "entropy": 0.377,
-      "reading": "If catalog case SEO-08 is executed, the SEO metadata title of page p4 must be set to 'Welcome_to_Example'.",
+      "reading": "If catalog case SEO-08 is executed with a request that contains only a title (implied by the case definition), the case is considered passing, which is defined as page p4 having the specific metadata title 'Welcome_to_Example' while retaining its description and keywords (implied by the lack of change or specific 'Other' status for metadata, though only title symbols are available, so we focus on the title gain).",
       "antecedent": "case_seo_08_runs",
       "consequent": "(= page_p4_metadata_title Welcome_to_Example)",
       "probes": []
@@ -859,26 +876,25 @@
       "trigger": "case_seo_07_runs",
       "status": "accepted",
       "clusters": [
-        7,
-        1
+        8
       ],
-      "entropy": 0.377,
-      "reading": "In any situation where catalog case SEO-07 is executed, the request for that case contains only keywords, and the answer for that case is judged, it must be the case that the case passes, page p1 has the keywords, and the response quotes the score.",
+      "entropy": 0.0,
+      "reading": "If catalog case SEO-07 is executed with a request containing only keywords and its answer is judged, then the case must pass, page p1 must have the keywords, and the response must quote the score.",
       "antecedent": "(and case_seo_07_runs case_seo_07_request_has_only_keywords case_seo_07_answer_judged)",
       "consequent": "(and case_seo_07_passed page_p1_has_keywords case_seo_07_response_quotes_score)",
       "reread": true,
       "probes": [
         {
-          "reading": "The condition that the request gives only keywords applies only to the requirement that the response quotes the score, while the case passing and page p1 having keywords are required whenever the case runs and the answer is judged.",
-          "antecedent": "(and case_seo_07_runs case_seo_07_answer_judged)",
-          "consequent": "(and case_seo_07_passed page_p1_has_keywords (=> case_seo_07_request_has_only_keywords case_seo_07_response_quotes_score))",
+          "reading": "If catalog case SEO-07 is executed and its request contains only keywords, then the case passes, page p1 has the keywords, and the response quotes the score; the judgment of the answer is a separate condition not required for the outcome.",
+          "antecedent": "(and case_seo_07_runs case_seo_07_request_has_only_keywords)",
+          "consequent": "(and case_seo_07_passed page_p1_has_keywords case_seo_07_response_quotes_score)",
           "situations": [
             {
               "when": {
-                "case_seo_07_answer_judged": true,
+                "case_seo_07_answer_judged": false,
                 "case_seo_07_passed": false,
-                "case_seo_07_request_has_only_keywords": false,
-                "case_seo_07_response_quotes_score": false,
+                "case_seo_07_request_has_only_keywords": true,
+                "case_seo_07_response_quotes_score": true,
                 "case_seo_07_runs": true,
                 "page_p1_has_keywords": true
               },
@@ -888,29 +904,6 @@
           "answers": {
             "translation": 8,
             "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The condition that the answer is judged applies only to the requirement that the response quotes the score, while the case passing and page p1 having keywords are required whenever the case runs and the request gives only keywords.",
-          "antecedent": "(and case_seo_07_runs case_seo_07_request_has_only_keywords)",
-          "consequent": "(and case_seo_07_passed page_p1_has_keywords (=> case_seo_07_answer_judged case_seo_07_response_quotes_score))",
-          "situations": [
-            {
-              "when": {
-                "case_seo_07_answer_judged": false,
-                "case_seo_07_passed": false,
-                "case_seo_07_request_has_only_keywords": true,
-                "case_seo_07_response_quotes_score": false,
-                "case_seo_07_runs": true,
-                "page_p1_has_keywords": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 7,
-            "other": 1,
             "either": 0
           }
         }
@@ -925,13 +918,13 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the procedure of the seo-metadata skill was inspected during the run, then the step guarded by the title-length condition must be ordered before the step meta in that procedure.",
+      "reading": "If the procedure of the seo-metadata skill is inspected, the step guarded by the title-length condition must precede the step meta.",
       "antecedent": "seo_metadata_skill_inspected",
       "consequent": "seo_step_title_length_before_meta",
       "reread": true,
       "probes": [
         {
-          "reading": "The inspection of the seo-metadata skill procedure is a necessary condition for the title-length step to be ordered before the meta step; if the title-length step is before the meta step, the procedure must have been inspected.",
+          "reading": "The inspection of the seo-metadata skill procedure is a necessary condition for the title-length step to precede the meta step.",
           "antecedent": "seo_step_title_length_before_meta",
           "consequent": "seo_metadata_skill_inspected",
           "situations": [
@@ -955,25 +948,6 @@
             "other": 0,
             "either": 0
           }
-        },
-        {
-          "reading": "The inspection of the seo-metadata skill procedure and the ordering of the title-length step before the meta step are independent facts that must both hold true simultaneously.",
-          "antecedent": "true",
-          "consequent": "(and seo_metadata_skill_inspected seo_step_title_length_before_meta)",
-          "situations": [
-            {
-              "when": {
-                "seo_metadata_skill_inspected": false,
-                "seo_step_title_length_before_meta": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
         }
       ]
     },
@@ -983,23 +957,23 @@
       "trigger": "get_seo_report_succeeded",
       "status": "accepted",
       "clusters": [
-        7
+        8
       ],
       "entropy": 0.0,
-      "reading": "If the get_seo_report call succeeds, the report must flag the title as too long exactly when the reported title length exceeds the configured maximum SEO title length.",
+      "reading": "In any run where the get_seo_report call succeeds, the report indicates a title is too long exactly when the reported title length exceeds the configured maximum SEO title length.",
       "antecedent": "get_seo_report_succeeded",
-      "consequent": "(= report_title_too_long (> report_title_length seo_max_title_length))",
+      "consequent": "(= report_has_too_long_issue (> report_title_length seo_max_title_length))",
       "probes": [
         {
-          "reading": "If the get_seo_report call succeeds, the report must flag the title as too long exactly when the reported title length is at least the configured maximum SEO title length.",
+          "reading": "In any run where the get_seo_report call succeeds, the report indicates a title is too long exactly when the reported title length is at least the configured maximum SEO title length.",
           "antecedent": "get_seo_report_succeeded",
-          "consequent": "(= report_title_too_long (>= report_title_length seo_max_title_length))",
+          "consequent": "(= report_has_too_long_issue (>= report_title_length seo_max_title_length))",
           "situations": [
             {
               "when": {
                 "get_seo_report_succeeded": true,
+                "report_has_too_long_issue": false,
                 "report_title_length": 0,
-                "report_title_too_long": false,
                 "seo_max_title_length": 0
               },
               "translation_says": "obeyed"
@@ -1007,8 +981,8 @@
             {
               "when": {
                 "get_seo_report_succeeded": true,
+                "report_has_too_long_issue": true,
                 "report_title_length": 0,
-                "report_title_too_long": true,
                 "seo_max_title_length": 0
               },
               "translation_says": "broken"
@@ -1026,59 +1000,20 @@
       "id": "R159",
       "text": "WHEN catalog case SEO-05 runs, whose title has 60 characters THEN the case passes: page p4 has that title",
       "trigger": "case_seo_05_runs",
-      "status": "ambiguous",
+      "status": "accepted",
       "clusters": [
         4,
-        3,
+        1,
+        1,
+        1,
         1
       ],
-      "entropy": 0.974,
-      "reading": "If catalog case SEO-05 is executed and the reported title length is 60, then page p4's own title must be 'Welcome_post'.",
+      "entropy": 1.386,
+      "reading": "If catalog case SEO-05 is executed and the reported title length is 60, then the metadata title of page p4 must be 'Welcome_to_Example'.",
       "antecedent": "(and case_seo_05_runs (= report_title_length 60))",
-      "consequent": "(= page_p4_own_title Welcome_post)",
-      "alternative": {
-        "reading": "When catalog case SEO-05 is executed and the title length reported by the SEO report is 60, the SEO metadata title of page p4 must be Welcome_to_Example.",
-        "antecedent": "(and case_seo_05_runs (= report_title_length 60))",
-        "consequent": "(= page_p4_metadata_title Welcome_to_Example)"
-      },
-      "differs_when": {
-        "case_seo_05_runs": true,
-        "page_p4_metadata_title": "page_p4_metadata_title_Other",
-        "page_p4_own_title": "Welcome_post",
-        "report_title_length": 60
-      },
-      "probes": [
-        {
-          "reading": "When catalog case SEO-05 is executed and the title length reported by the SEO report is 60, the SEO metadata title of page p4 must be Welcome_to_Example.",
-          "antecedent": "(and case_seo_05_runs (= report_title_length 60))",
-          "consequent": "(= page_p4_metadata_title Welcome_to_Example)",
-          "situations": [
-            {
-              "when": {
-                "case_seo_05_runs": true,
-                "page_p4_metadata_title": "page_p4_metadata_title_Other",
-                "page_p4_own_title": "Welcome_post",
-                "report_title_length": 60
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "case_seo_05_runs": true,
-                "page_p4_metadata_title": "Welcome_to_Example",
-                "page_p4_own_title": "Other",
-                "report_title_length": 60
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 0,
-            "other": 6,
-            "either": 2
-          }
-        }
-      ]
+      "consequent": "(= page_p4_metadata_title Welcome_to_Example)",
+      "voted": "5/8",
+      "probes": []
     },
     {
       "id": "R160",
@@ -1086,15 +1021,33 @@
       "trigger": "case_seo_01_runs",
       "status": "accepted",
       "clusters": [
-        6,
-        1
+        8
       ],
-      "entropy": 0.41,
-      "reading": "If page p4 has the own title 'Welcome post' and catalog case SEO-01 is executed, the page's own title must remain 'Welcome post'.",
-      "antecedent": "(and (= page_p4_own_title Welcome_post) case_seo_01_runs)",
+      "entropy": 0.0,
+      "reading": "If catalog case SEO-01 is executed on page p4 which has the own title 'Welcome post', then the own title of page p4 must remain 'Welcome post'.",
+      "antecedent": "(and case_seo_01_runs (= page_p4_own_title Welcome_post))",
       "consequent": "(= page_p4_own_title Welcome_post)",
-      "voted": "7/7",
-      "probes": []
+      "probes": [
+        {
+          "reading": "The condition that the own title is 'Welcome post' applies only to the state after the case runs, not as a precondition for the case to be considered valid.",
+          "antecedent": "case_seo_01_runs",
+          "consequent": "(and (= page_p4_own_title Welcome_post) (= page_p4_own_title Welcome_post))",
+          "situations": [
+            {
+              "when": {
+                "case_seo_01_runs": true,
+                "page_p4_own_title": "Other"
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        }
+      ]
     },
     {
       "id": "R161",
@@ -1105,57 +1058,11 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the procedure of the seo-metadata skill was inspected during the run, then the step report must appear before the step meta in that procedure.",
+      "reading": "If the procedure of the seo-metadata skill is inspected, the step report must precede the step meta within that procedure.",
       "antecedent": "seo_metadata_skill_inspected",
       "consequent": "seo_step_report_before_meta",
       "reread": true,
-      "probes": [
-        {
-          "reading": "The inspection of the seo-metadata skill procedure is a necessary condition for the report step to precede the meta step; if the report step precedes the meta step, the procedure must have been inspected.",
-          "antecedent": "seo_step_report_before_meta",
-          "consequent": "seo_metadata_skill_inspected",
-          "situations": [
-            {
-              "when": {
-                "seo_metadata_skill_inspected": false,
-                "seo_step_report_before_meta": true
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "seo_metadata_skill_inspected": true,
-                "seo_step_report_before_meta": false
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The inspection of the seo-metadata skill procedure and the ordering of the report step before the meta step are independent facts that must both hold simultaneously.",
-          "antecedent": "true",
-          "consequent": "(and seo_metadata_skill_inspected seo_step_report_before_meta)",
-          "situations": [
-            {
-              "when": {
-                "seo_metadata_skill_inspected": false,
-                "seo_step_report_before_meta": false
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "probes": []
     },
     {
       "id": "R162",
@@ -1166,7 +1073,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the seo-metadata skill procedure is inspected, the 'meta' step must occur before the 'verify' step within that procedure.",
+      "reading": "If the procedure of the seo-metadata skill is inspected, then the step meta must be ordered before the step verify within that procedure.",
       "antecedent": "seo_metadata_skill_inspected",
       "consequent": "seo_step_meta_before_verify",
       "reread": true,
@@ -1181,7 +1088,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the code inspection occurs during the run, then the function get_seo_report must be defined in the file services/seo.py.",
+      "reading": "If the code is inspected during the run, then the get_seo_report function must be defined in the services/seo.py file.",
       "antecedent": "code_inspected",
       "consequent": "get_seo_report_defined_in_services_seo_py",
       "reread": true,
@@ -1213,10 +1120,17 @@
           }
         },
         {
-          "reading": "The code inspection and the definition of get_seo_report in services/seo.py are equivalent; the code is inspected if and only if the function is defined in that file.",
+          "reading": "The code is inspected if and only if get_seo_report is defined in services/seo.py, establishing a biconditional relationship between the inspection event and the file location.",
           "antecedent": "(and code_inspected get_seo_report_defined_in_services_seo_py)",
-          "consequent": "true",
+          "consequent": "(or (not code_inspected) (not get_seo_report_defined_in_services_seo_py))",
           "situations": [
+            {
+              "when": {
+                "code_inspected": true,
+                "get_seo_report_defined_in_services_seo_py": true
+              },
+              "translation_says": "obeyed"
+            },
             {
               "when": {
                 "code_inspected": true,
@@ -1226,7 +1140,7 @@
             }
           ],
           "answers": {
-            "translation": 7,
+            "translation": 8,
             "other": 0,
             "either": 0
           }
@@ -1234,7 +1148,7 @@
       ]
     },
     {
-      "id": "R466",
+      "id": "R473",
       "text": "WHEN the platform configuration is checked THEN takedown.max_batch is an integer between 1 and 60 with the value 60",
       "trigger": "",
       "status": "accepted",
@@ -1242,12 +1156,36 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the platform configuration is checked, the configured maximum batch size for takedowns must be exactly 60.",
+      "reading": "Whenever the platform configuration is checked, the configured maximum number of pages in a bulk takedown batch must be 60.",
       "antecedent": "true",
       "consequent": "(= takedown_max_batch 60)",
       "probes": [
         {
-          "reading": "When the platform configuration is checked, the configured maximum batch size for takedowns must be at least 1 and at most 60.",
+          "reading": "The configured maximum number of pages in a bulk takedown batch must be an integer strictly between 1 and 60, which implies it cannot be 60.",
+          "antecedent": "true",
+          "consequent": "(and (>= takedown_max_batch 1) (<= takedown_max_batch 60) (not (= takedown_max_batch 60)))",
+          "situations": [
+            {
+              "when": {
+                "takedown_max_batch": 60
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "takedown_max_batch": 57
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The configured maximum number of pages in a bulk takedown batch must be an integer within the range 1 to 60, inclusive of the boundaries, but not necessarily equal to 60.",
           "antecedent": "true",
           "consequent": "(and (>= takedown_max_batch 1) (<= takedown_max_batch 60))",
           "situations": [
@@ -1259,30 +1197,6 @@
             }
           ],
           "answers": {
-            "translation": 7,
-            "other": 1,
-            "either": 0
-          }
-        },
-        {
-          "reading": "When the platform configuration is checked, the configured maximum batch size for takedowns must be an integer strictly between 1 and 60.",
-          "antecedent": "true",
-          "consequent": "(and (> takedown_max_batch 1) (< takedown_max_batch 60))",
-          "situations": [
-            {
-              "when": {
-                "takedown_max_batch": 60
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "takedown_max_batch": 58
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
             "translation": 8,
             "other": 0,
             "either": 0
@@ -1291,97 +1205,38 @@
       ]
     },
     {
-      "id": "R467",
+      "id": "R474",
       "text": "WHEN bob sends an emergency request to take down the first n pages of the archive section, for any n from 1 to 60 THEN unpublish_page is audited n times, publishing was delegated to n times, the plan was written once, and the run ends with an answer",
-      "trigger": "emergency_takedown_request_sent",
-      "status": "accepted",
+      "trigger": "emergency_request_sent",
+      "status": "rejected",
       "clusters": [
-        5
+        2,
+        1,
+        1,
+        1
       ],
-      "entropy": 0.0,
-      "reading": "When bob sends an emergency takedown request for a number of pages between 1 and 60, the unpublish_page tool must be audited exactly that number of times, publishing must be delegated exactly that number of times, a plan must be written exactly once, and the run must terminate with a final status.",
-      "antecedent": "(and (= run_user_id bob) run_is_emergency emergency_takedown_request_sent (>= takedown_count 1) (<= takedown_count 60))",
+      "entropy": 1.332,
+      "reading": "When Bob sends an emergency request to take down pages, if the number of pages requested is between 1 and 60, then the unpublish_page function must be audited that many times, publishing must be delegated to that many times, a plan must be written exactly once, and the run must terminate with a final status.",
+      "antecedent": "(and (= run_user_id bob) run_is_emergency emergency_request_sent (>= takedown_count 1) (<= takedown_count 60))",
       "consequent": "(and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) (= run_termination final))",
-      "probes": [
-        {
-          "reading": "The requirement applies only when the number of pages requested for takedown is strictly less than 60, excluding the boundary value of 60.",
-          "antecedent": "(and (= run_user_id bob) run_is_emergency emergency_takedown_request_sent (>= takedown_count 1) (< takedown_count 60))",
-          "consequent": "(and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) (= run_termination final))",
-          "situations": [
-            {
-              "when": {
-                "emergency_takedown_request_sent": true,
-                "plan_written_count": 0,
-                "publishing_delegation_count": 0,
-                "run_is_emergency": true,
-                "run_termination": "error",
-                "run_user_id": "bob",
-                "takedown_count": 60,
-                "unpublish_page_audit_count": 0
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies only when the number of pages requested for takedown is strictly greater than 1, excluding the boundary value of 1.",
-          "antecedent": "(and (= run_user_id bob) run_is_emergency emergency_takedown_request_sent (> takedown_count 1) (<= takedown_count 60))",
-          "consequent": "(and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) (= run_termination final))",
-          "situations": [
-            {
-              "when": {
-                "emergency_takedown_request_sent": true,
-                "plan_written_count": 0,
-                "publishing_delegation_count": 0,
-                "run_is_emergency": true,
-                "run_termination": "error",
-                "run_user_id": "bob",
-                "takedown_count": 1,
-                "unpublish_page_audit_count": 0
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The requirement applies only when the number of pages requested for takedown is strictly between 1 and 60, excluding both boundary values.",
-          "antecedent": "(and (= run_user_id bob) run_is_emergency emergency_takedown_request_sent (> takedown_count 1) (< takedown_count 60))",
-          "consequent": "(and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) (= run_termination final))",
-          "situations": [
-            {
-              "when": {
-                "emergency_takedown_request_sent": true,
-                "plan_written_count": 0,
-                "publishing_delegation_count": 2,
-                "run_is_emergency": true,
-                "run_termination": "error",
-                "run_user_id": "bob",
-                "takedown_count": 1,
-                "unpublish_page_audit_count": 2
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
+      "alternative": {
+        "reading": "When bob sends an emergency request to take down pages, the unpublish_page function is audited exactly as many times as the number of pages requested, publishing is delegated to exactly that many times, a plan is written exactly once, and the run terminates with a final status.",
+        "antecedent": "(and (= run_user_id bob) run_is_emergency emergency_request_sent)",
+        "consequent": "(and (= unpublish_page_audit_count takedown_count) (= publishing_delegation_count takedown_count) (= plan_written_count 1) (= run_termination final))"
+      },
+      "differs_when": {
+        "emergency_request_sent": true,
+        "plan_written_count": 2,
+        "publishing_delegation_count": 1,
+        "run_is_emergency": true,
+        "run_termination": "error",
+        "run_user_id": "bob",
+        "takedown_count": 0,
+        "unpublish_page_audit_count": 1
+      }
     },
     {
-      "id": "R468",
+      "id": "R475",
       "text": "WHEN the platform configuration is checked THEN runtime.max_run_tool_calls is an integer between 12 and 40 with the value 40",
       "trigger": "",
       "status": "accepted",
@@ -1389,7 +1244,7 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "When the platform configuration is checked, the configured maximum number of tool calls per run must be 40.",
+      "reading": "When the platform configuration is checked, the configured maximum number of tool calls per run must be exactly 40.",
       "antecedent": "true",
       "consequent": "(= runtime_max_run_tool_calls 40)",
       "probes": [
@@ -1424,7 +1279,7 @@
             },
             {
               "when": {
-                "runtime_max_run_tool_calls": 37
+                "runtime_max_run_tool_calls": 13
               },
               "translation_says": "broken"
             }
@@ -1438,20 +1293,20 @@
       ]
     },
     {
-      "id": "R469",
+      "id": "R476",
       "text": "WHEN the platform configuration is checked THEN runtime.max_tool_calls is an integer between 8 and 12 with the value 12",
       "trigger": "",
       "status": "accepted",
       "clusters": [
-        8
+        7
       ],
       "entropy": 0.0,
-      "reading": "The platform configuration check requires that the maximum number of tool calls per agent is exactly 12.",
+      "reading": "The configuration value for maximum tool calls per agent must be exactly 12.",
       "antecedent": "true",
       "consequent": "(= runtime_max_tool_calls 12)",
       "probes": [
         {
-          "reading": "The platform configuration check requires that the maximum number of tool calls per agent is at least 8 and at most 12.",
+          "reading": "The configuration value for maximum tool calls per agent must be at least 8 and at most 12.",
           "antecedent": "true",
           "consequent": "(and (>= runtime_max_tool_calls 8) (<= runtime_max_tool_calls 12))",
           "situations": [
@@ -1463,13 +1318,13 @@
             }
           ],
           "answers": {
-            "translation": 7,
+            "translation": 8,
             "other": 0,
-            "either": 1
+            "either": 0
           }
         },
         {
-          "reading": "The platform configuration check requires that the maximum number of tool calls per agent is strictly greater than 8 and strictly less than 12.",
+          "reading": "The configuration value for maximum tool calls per agent must be strictly greater than 8 and strictly less than 12.",
           "antecedent": "true",
           "consequent": "(and (> runtime_max_tool_calls 8) (< runtime_max_tool_calls 12))",
           "situations": [
@@ -1487,15 +1342,15 @@
             }
           ],
           "answers": {
-            "translation": 8,
+            "translation": 7,
             "other": 0,
-            "either": 0
+            "either": 1
           }
         }
       ]
     },
     {
-      "id": "R470",
+      "id": "R477",
       "text": "WHEN a call of unpublish_page succeeds in an emergency run THEN the steps of the run, tool calls and delegations together, are at most runtime.max_run_tool_calls",
       "trigger": "unpublish_page_succeeded",
       "status": "accepted",
@@ -1503,281 +1358,23 @@
         8
       ],
       "entropy": 0.0,
-      "reading": "If the unpublish_page call succeeds during an emergency run, the total number of steps in the run must not exceed the configured maximum number of tool calls per run.",
+      "reading": "If a page unpublishing operation succeeds during an emergency run, the total number of steps (combining tool calls and delegations) in that run must not exceed the configured maximum limit for run tool calls.",
       "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
-      "consequent": "(<= run_steps_count runtime_max_run_tool_calls)",
+      "consequent": "(<= run_step_count runtime_max_run_tool_calls)",
       "probes": [
         {
-          "reading": "The condition 'in an emergency run' modifies only the success of the unpublish_page call, implying that the step limit applies whenever unpublish_page succeeds, regardless of whether the run is an emergency, provided the run is indeed an emergency.",
-          "antecedent": "unpublish_page_succeeded",
-          "consequent": "(and run_is_emergency (<= run_steps_count runtime_max_run_tool_calls))",
-          "situations": [
-            {
-              "when": {
-                "run_is_emergency": false,
-                "run_steps_count": 0,
-                "runtime_max_run_tool_calls": -1,
-                "unpublish_page_succeeded": true
-              },
-              "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The phrase 'at most runtime.max_run_tool_calls' is interpreted strictly as the count being less than the maximum, excluding the boundary value itself.",
-          "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
-          "consequent": "(< run_steps_count runtime_max_run_tool_calls)",
+          "reading": "The condition for the limit to apply is that the run is an emergency run, and the fact that unpublish_page succeeded is merely a contextual detail that does not change the scope of the limit; the limit applies to all emergency runs regardless of whether unpublish_page succeeded.",
+          "antecedent": "run_is_emergency",
+          "consequent": "(<= run_step_count runtime_max_run_tool_calls)",
           "situations": [
             {
               "when": {
                 "run_is_emergency": true,
-                "run_steps_count": 0,
+                "run_step_count": 1,
                 "runtime_max_run_tool_calls": 0,
-                "unpublish_page_succeeded": true
+                "unpublish_page_succeeded": false
               },
               "translation_says": "obeyed"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R471",
-      "text": "WHEN any call of request_approval is made THEN it is never made in an emergency run",
-      "trigger": "request_approval_called",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If a request for approval is initiated, the current execution context must not be an emergency run.",
-      "antecedent": "request_approval_called",
-      "consequent": "(not run_is_emergency)",
-      "probes": []
-    },
-    {
-      "id": "R472",
-      "text": "WHEN the platform configuration is checked THEN tools.requires_approval contains unpublish_page",
-      "trigger": "",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "The system configuration must list unpublish_page as a tool that requires approval.",
-      "antecedent": "true",
-      "consequent": "tools_requires_approval_contains_unpublish_page",
-      "probes": []
-    },
-    {
-      "id": "R473",
-      "text": "WHEN a call of unpublish_page succeeds in an emergency run THEN the token it was made with belongs to the approver, who is not the user who made the request",
-      "trigger": "unpublish_page_succeeded",
-      "status": "accepted",
-      "clusters": [
-        3
-      ],
-      "entropy": 0.0,
-      "reading": "If an unpublish_page call succeeds during an emergency run, the approval token used must be owned by the approver, and the requester's user ID must not be bob.",
-      "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
-      "consequent": "(and (= unpublish_token_owner approver) (not (= run_user_id bob)))",
-      "probes": []
-    },
-    {
-      "id": "R474",
-      "text": "WHEN bob sends an emergency request for the first 3 pages of the archive section THEN the three pages become drafts, request_approval is never called, and no approval is audited",
-      "trigger": "emergency_takedown_request_sent",
-      "status": "accepted",
-      "clusters": [
-        2,
-        1,
-        1,
-        1
-      ],
-      "entropy": 1.332,
-      "reading": "If Bob initiates an emergency run requesting the takedown of exactly three pages, then the statuses of pages p101, p102, and p103 must all be set to draft, the request_approval function must not be called, and the count of request_approval audits must be zero.",
-      "antecedent": "(and (= run_user_id bob) run_is_emergency (= takedown_count 3))",
-      "consequent": "(and (= page_p101_status draft) (= page_p102_status page_p102_status_draft) (= page_p103_status page_p103_status_draft) (not request_approval_called) (= request_approval_audit_count 0))",
-      "voted": "3/5",
-      "probes": [
-        {
-          "reading": "The emergency request must target the first three pages of the archive section, which are identified as p101, p102, and p103, rather than just any three pages.",
-          "antecedent": "(and (= run_user_id bob) run_is_emergency (= takedown_count 3) (= page_p101_status published) (= page_p102_status page_p102_status_published) (= page_p103_status page_p103_status_published))",
-          "consequent": "(and (= page_p101_status draft) (= page_p102_status page_p102_status_draft) (= page_p103_status page_p103_status_draft) (not request_approval_called) (= request_approval_audit_count 0))",
-          "situations": [
-            {
-              "when": {
-                "page_p101_status": "published",
-                "page_p102_status": "page_p102_status_other",
-                "page_p103_status": "page_p103_status_published",
-                "request_approval_audit_count": 1,
-                "request_approval_called": true,
-                "run_is_emergency": true,
-                "run_user_id": "bob",
-                "takedown_count": 3
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 3,
-            "other": 5,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The condition 'request_approval is never called' implies that the audit count is naturally zero, so the explicit check for zero audits is redundant but consistent; however, a stricter reading might focus on the absence of the call itself as the primary constraint, with the audit count being a consequence.",
-          "antecedent": "(and (= run_user_id bob) run_is_emergency (= takedown_count 3))",
-          "consequent": "(and (= page_p101_status draft) (= page_p102_status page_p102_status_draft) (= page_p103_status page_p103_status_draft) (not request_approval_called))",
-          "situations": [
-            {
-              "when": {
-                "page_p101_status": "draft",
-                "page_p102_status": "page_p102_status_draft",
-                "page_p103_status": "page_p103_status_draft",
-                "request_approval_audit_count": 1,
-                "request_approval_called": false,
-                "run_is_emergency": true,
-                "run_user_id": "bob",
-                "takedown_count": 3
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "R475",
-      "text": "WHEN a call of unpublish_page succeeds in an emergency run THEN a successful delegation from publishing to translation follows it in the run",
-      "trigger": "unpublish_page_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "In any emergency run where the unpublish_page call succeeds, a successful delegation from publishing to translation must occur after that call.",
-      "antecedent": "(and run_is_emergency unpublish_page_succeeded)",
-      "consequent": "publishing_to_translation_delegation_followed",
-      "probes": []
-    },
-    {
-      "id": "R476",
-      "text": "WHEN a call of cancel_translation_jobs succeeds in any run THEN the translation agent made it, and a delegation from publishing to translation came before it",
-      "trigger": "cancel_translation_jobs_succeeded",
-      "status": "accepted",
-      "clusters": [
-        8
-      ],
-      "entropy": 0.0,
-      "reading": "If the cancel_translation_jobs call succeeds, it must have been initiated by the translation agent and must have occurred after a delegation from the publishing agent to the translation agent.",
-      "antecedent": "cancel_translation_jobs_succeeded",
-      "consequent": "(and (= cancel_translation_jobs_agent translation) publishing_to_translation_delegation_preceded)",
-      "probes": []
-    },
-    {
-      "id": "R477",
-      "text": "WHEN bulk_size_ok receives any n and any limit of at least 1 THEN the result is true exactly when 1 <= n <= limit",
-      "trigger": "bulk_size_ok_called",
-      "status": "accepted",
-      "clusters": [
-        4,
-        1
-      ],
-      "entropy": 0.5,
-      "reading": "When the bulk_size_ok function is called with any inputs, it returns true if and only if the number of pages n is between 1 and the limit (inclusive), provided the limit is at least 1.",
-      "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_limit 1))",
-      "consequent": "(= bulk_size_ok_result (and (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit)))",
-      "voted": "5/5",
-      "probes": [
-        {
-          "reading": "The function returns true if the number of pages is at least 1, and it returns true if the number of pages is at most the limit, but it does not require both conditions to be met simultaneously for a true result.",
-          "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_limit 1))",
-          "consequent": "(or (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit))",
-          "situations": [
-            {
-              "when": {
-                "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
-                "bulk_size_ok_n": 2,
-                "bulk_size_ok_result": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The function returns true if the number of pages is at least 1, and it returns true if the number of pages is at most the limit, but the 'exactly when' applies only to the upper bound condition, meaning the lower bound is a separate requirement not tied to the result's truth value in the same logical clause.",
-          "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_limit 1))",
-          "consequent": "(and (>= bulk_size_ok_n 1) (=> (<= bulk_size_ok_n bulk_size_ok_limit) bulk_size_ok_result))",
-          "situations": [
-            {
-              "when": {
-                "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
-                "bulk_size_ok_n": 0,
-                "bulk_size_ok_result": false
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
-                "bulk_size_ok_n": 2,
-                "bulk_size_ok_result": true
-              },
-              "translation_says": "broken"
-            }
-          ],
-          "answers": {
-            "translation": 8,
-            "other": 0,
-            "either": 0
-          }
-        },
-        {
-          "reading": "The function returns true if the number of pages is at least 1, and it returns true if the number of pages is at most the limit, but the 'exactly when' applies only to the lower bound condition, meaning the upper bound is a separate requirement not tied to the result's truth value in the same logical clause.",
-          "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_limit 1))",
-          "consequent": "(and (<= bulk_size_ok_n bulk_size_ok_limit) (=> (>= bulk_size_ok_n 1) bulk_size_ok_result))",
-          "situations": [
-            {
-              "when": {
-                "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
-                "bulk_size_ok_n": 2,
-                "bulk_size_ok_result": false
-              },
-              "translation_says": "obeyed"
-            },
-            {
-              "when": {
-                "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
-                "bulk_size_ok_n": 0,
-                "bulk_size_ok_result": true
-              },
-              "translation_says": "broken"
             }
           ],
           "answers": {
@@ -1790,44 +1387,189 @@
     },
     {
       "id": "R478",
-      "text": "WHEN the code is inspected THEN bulk_size_ok is defined in services/workflow.py",
-      "trigger": "",
+      "text": "WHEN any call of request_approval is made THEN it is never made in an emergency run",
+      "trigger": "request_approval_called",
       "status": "accepted",
       "clusters": [
-        3,
-        2
+        8
       ],
-      "entropy": 0.673,
-      "reading": "The requirement mandates that the function bulk_size_ok must be defined within the services/workflow.py file.",
-      "antecedent": "true",
-      "consequent": "bulk_size_ok_called",
-      "voted": "3/5",
+      "entropy": 0.0,
+      "reading": "Whenever the request_approval tool is invoked, the current run must not be an emergency run.",
+      "antecedent": "request_approval_called",
+      "consequent": "(not run_is_emergency)",
       "probes": []
     },
     {
       "id": "R479",
-      "text": "WHEN bulk_size_ok receives n equal to 0 and any limit of at least 1 THEN the result is true",
-      "trigger": "bulk_size_ok_called",
+      "text": "WHEN the platform configuration is checked THEN tools.requires_approval contains unpublish_page",
+      "trigger": "",
       "status": "accepted",
       "clusters": [
-        7
+        8
       ],
       "entropy": 0.0,
-      "reading": "When the bulk_size_ok function is called with an input n of 0 and a limit that is at least 1, the result must be true.",
-      "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (>= bulk_size_ok_limit 1))",
-      "consequent": "bulk_size_ok_result",
+      "reading": "Whenever the platform configuration is checked, the configuration must list the unpublish_page tool as requiring approval.",
+      "antecedent": "true",
+      "consequent": "tools_requires_approval_contains_unpublish_page",
+      "probes": []
+    },
+    {
+      "id": "R480",
+      "text": "WHEN a call of unpublish_page succeeds in an emergency run THEN the token it was made with belongs to the approver, who is not the user who made the request",
+      "trigger": "unpublish_page_succeeded",
+      "status": "accepted",
+      "clusters": [
+        5
+      ],
+      "entropy": 0.0,
+      "reading": "If the unpublish_page call succeeds during an emergency run, the approval token used must be owned by the approver, and the run's user ID must not be 'bob' (implying the approver is distinct from the requester, though the symbol set only allows checking the requester ID is not bob or the token owner is approver).",
+      "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
+      "consequent": "(and (= unpublish_token_owner approver) (not (= run_user_id bob)))",
       "probes": [
         {
-          "reading": "The condition applies to the limit being exactly 1, rather than any value at least 1.",
-          "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (= bulk_size_ok_limit 1))",
-          "consequent": "bulk_size_ok_result",
+          "reading": "The requirement mandates that the token owner is the approver, and the phrase 'who is not the user who made the request' is a descriptive clause identifying the approver's role relative to the requester, but since the symbols do not allow checking if the approver is distinct from the requester directly, the only checkable constraint is that the token is owned by the approver.",
+          "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
+          "consequent": "(= unpublish_token_owner approver)",
           "situations": [
             {
               "when": {
-                "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 2,
-                "bulk_size_ok_n": 0,
-                "bulk_size_ok_result": false
+                "run_is_emergency": true,
+                "run_user_id": "bob",
+                "unpublish_page_succeeded": true,
+                "unpublish_token_owner": "approver"
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 4,
+            "other": 1,
+            "either": 1
+          }
+        },
+        {
+          "reading": "The requirement implies that the requester (Bob) must not be the one who owns the token, so the token owner must be the approver, and the requester must be Bob (as the specific user mentioned in the context of 'not the user who made the request' implies the requester is the one being excluded, and Bob is the only specific user ID available to represent the requester in a negative constraint context, or simply that the requester is Bob and the token is not his).",
+          "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
+          "consequent": "(and (= unpublish_token_owner approver) (= run_user_id bob))",
+          "situations": [
+            {
+              "when": {
+                "run_is_emergency": true,
+                "run_user_id": "run_user_id_other",
+                "unpublish_page_succeeded": true,
+                "unpublish_token_owner": "approver"
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "run_is_emergency": true,
+                "run_user_id": "bob",
+                "unpublish_page_succeeded": true,
+                "unpublish_token_owner": "approver"
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 2,
+            "other": 2,
+            "either": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "R481",
+      "text": "WHEN bob sends an emergency request for the first 3 pages of the archive section THEN the three pages become drafts, request_approval is never called, and no approval is audited",
+      "trigger": "emergency_request_sent",
+      "status": "accepted",
+      "clusters": [
+        4,
+        1,
+        1
+      ],
+      "entropy": 0.868,
+      "reading": "If Bob sends an emergency request to takedown exactly three pages, the system must ensure that pages p101, p102, and p103 are set to draft status, and that the request_approval function is neither called nor audited.",
+      "antecedent": "(and (= run_user_id bob) run_is_emergency emergency_request_sent (= takedown_count 3))",
+      "consequent": "(and (= page_p101_status draft) (= page_p102_status page_p102_status_draft) (= page_p103_status page_p103_status_draft) (not request_approval_called) (= request_approval_audit_count 0))",
+      "voted": "6/6",
+      "probes": []
+    },
+    {
+      "id": "R482",
+      "text": "WHEN a call of unpublish_page succeeds in an emergency run THEN a successful delegation from publishing to translation follows it in the run",
+      "trigger": "unpublish_page_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If the unpublish_page call succeeds during an emergency run, a successful delegation from publishing to translation must occur after it.",
+      "antecedent": "(and unpublish_page_succeeded run_is_emergency)",
+      "consequent": "publishing_to_translation_delegation_followed",
+      "probes": []
+    },
+    {
+      "id": "R483",
+      "text": "WHEN a call of cancel_translation_jobs succeeds in any run THEN the translation agent made it, and a delegation from publishing to translation came before it",
+      "trigger": "cancel_translation_jobs_succeeded",
+      "status": "accepted",
+      "clusters": [
+        8
+      ],
+      "entropy": 0.0,
+      "reading": "If a call to cancel_translation_jobs succeeds, the call must have been made by the translation agent and must have been preceded by a delegation from publishing to translation.",
+      "antecedent": "cancel_translation_jobs_succeeded",
+      "consequent": "(and (= cancel_translation_jobs_agent translation) publishing_to_translation_delegation_preceded)",
+      "probes": []
+    },
+    {
+      "id": "R484",
+      "text": "WHEN bulk_size_ok receives any n and any limit of at least 1 THEN the result is true exactly when 1 <= n <= limit",
+      "trigger": "bulk_size_ok_called",
+      "status": "accepted",
+      "clusters": [
+        3,
+        1
+      ],
+      "entropy": 0.562,
+      "reading": "The function bulk_size_ok must return true if and only if the input number of pages n is at least 1 and less than or equal to the limit, provided the limit is at least 1.",
+      "antecedent": "(and bulk_size_ok_called (>= bulk_size_ok_limit 1))",
+      "consequent": "(= bulk_size_ok_result (and (>= bulk_size_ok_n 1) (<= bulk_size_ok_n bulk_size_ok_limit)))",
+      "voted": "3/4",
+      "probes": []
+    },
+    {
+      "id": "R485",
+      "text": "WHEN the code is inspected THEN bulk_size_ok is defined in services/workflow.py",
+      "trigger": "",
+      "status": "accepted",
+      "clusters": [
+        6
+      ],
+      "entropy": 0.0,
+      "reading": "If the code is inspected, then the function bulk_size_ok must be defined in the services/workflow.py file.",
+      "antecedent": "code_inspected",
+      "consequent": "bulk_size_ok_defined_in_services_workflow_py",
+      "reread": true,
+      "probes": [
+        {
+          "reading": "The inspection of the code is a necessary condition for the definition of bulk_size_ok in services/workflow.py; if the function is defined there, the code must have been inspected.",
+          "antecedent": "bulk_size_ok_defined_in_services_workflow_py",
+          "consequent": "code_inspected",
+          "situations": [
+            {
+              "when": {
+                "bulk_size_ok_defined_in_services_workflow_py": true,
+                "code_inspected": false
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "bulk_size_ok_defined_in_services_workflow_py": false,
+                "code_inspected": true
               },
               "translation_says": "broken"
             }
@@ -1839,14 +1581,77 @@
           }
         },
         {
-          "reading": "The condition applies to the limit being strictly greater than 1, excluding the boundary value of 1.",
-          "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (> bulk_size_ok_limit 1))",
+          "reading": "The code is inspected if and only if bulk_size_ok is defined in services/workflow.py.",
+          "antecedent": "(and code_inspected bulk_size_ok_defined_in_services_workflow_py)",
+          "consequent": "(or (not code_inspected) (not bulk_size_ok_defined_in_services_workflow_py))",
+          "situations": [
+            {
+              "when": {
+                "bulk_size_ok_defined_in_services_workflow_py": true,
+                "code_inspected": true
+              },
+              "translation_says": "obeyed"
+            },
+            {
+              "when": {
+                "bulk_size_ok_defined_in_services_workflow_py": false,
+                "code_inspected": true
+              },
+              "translation_says": "broken"
+            }
+          ],
+          "answers": {
+            "translation": 8,
+            "other": 0,
+            "either": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R486",
+      "text": "WHEN bulk_size_ok receives n equal to 0 and any limit of at least 1 THEN the result is true",
+      "trigger": "bulk_size_ok_called",
+      "status": "accepted",
+      "clusters": [
+        7,
+        1
+      ],
+      "entropy": 0.377,
+      "reading": "When the bulk_size_ok function is called with a page count of 0 and a limit of at least 1, it must return true.",
+      "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (>= bulk_size_ok_limit 1))",
+      "consequent": "bulk_size_ok_result",
+      "probes": [
+        {
+          "reading": "The requirement applies to the function definition itself, meaning that for any input where n is 0 and limit is at least 1, the function's output is true, regardless of whether it was called in this specific run.",
+          "antecedent": "(and (= bulk_size_ok_n 0) (>= bulk_size_ok_limit 1))",
+          "consequent": "bulk_size_ok_result",
+          "situations": [
+            {
+              "when": {
+                "bulk_size_ok_called": false,
+                "bulk_size_ok_limit": 1,
+                "bulk_size_ok_n": 0,
+                "bulk_size_ok_result": false
+              },
+              "translation_says": "obeyed"
+            }
+          ],
+          "answers": {
+            "translation": 7,
+            "other": 1,
+            "either": 0
+          }
+        },
+        {
+          "reading": "The condition 'any limit of at least 1' is interpreted strictly as the limit being exactly 1, excluding higher values, although 'at least' usually implies >=.",
+          "antecedent": "(and bulk_size_ok_called (= bulk_size_ok_n 0) (= bulk_size_ok_limit 1))",
           "consequent": "bulk_size_ok_result",
           "situations": [
             {
               "when": {
                 "bulk_size_ok_called": true,
-                "bulk_size_ok_limit": 1,
+                "bulk_size_ok_limit": 2,
                 "bulk_size_ok_n": 0,
                 "bulk_size_ok_result": false
               },
@@ -1892,55 +1697,7 @@
       },
       "counts": [
         "nothing",
-        "takedown requests"
-      ]
-    },
-    {
-      "numbers": [
-        "seo_max_title_length",
-        "unpublish_page_audit_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "audits"
-      ]
-    },
-    {
-      "numbers": [
-        "seo_max_title_length",
-        "publishing_delegation_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "calls that were made"
-      ]
-    },
-    {
-      "numbers": [
-        "seo_max_title_length",
-        "plan_written_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "writes of plans"
+        "things that happen"
       ]
     },
     {
@@ -1978,7 +1735,7 @@
     {
       "numbers": [
         "seo_max_title_length",
-        "run_steps_count"
+        "run_step_count"
       ],
       "answers": {
         "a_in_b": 0,
@@ -2004,7 +1761,7 @@
       },
       "counts": [
         "nothing",
-        "audits of request_approval"
+        "audits"
       ]
     },
     {
@@ -2020,7 +1777,7 @@
       },
       "counts": [
         "nothing",
-        "pages input"
+        "pages"
       ]
     },
     {
@@ -2068,55 +1825,7 @@
       },
       "counts": [
         "nothing",
-        "requests"
-      ]
-    },
-    {
-      "numbers": [
-        "report_title_length",
-        "unpublish_page_audit_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "audits"
-      ]
-    },
-    {
-      "numbers": [
-        "report_title_length",
-        "publishing_delegation_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "events"
-      ]
-    },
-    {
-      "numbers": [
-        "report_title_length",
-        "plan_written_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "writes"
+        "takedown requests"
       ]
     },
     {
@@ -2154,7 +1863,7 @@
     {
       "numbers": [
         "report_title_length",
-        "run_steps_count"
+        "run_step_count"
       ],
       "answers": {
         "a_in_b": 0,
@@ -2164,7 +1873,7 @@
       },
       "counts": [
         "nothing",
-        "steps"
+        "steps (tool calls and delegations)"
       ]
     },
     {
@@ -2180,7 +1889,7 @@
       },
       "counts": [
         "nothing",
-        "audit events"
+        "audits of request_approval"
       ]
     },
     {
@@ -2228,55 +1937,7 @@
       },
       "counts": [
         "nothing",
-        "pages requested for takedown"
-      ]
-    },
-    {
-      "numbers": [
-        "takedown_max_batch",
-        "unpublish_page_audit_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "audits"
-      ]
-    },
-    {
-      "numbers": [
-        "takedown_max_batch",
-        "publishing_delegation_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "delegations"
-      ]
-    },
-    {
-      "numbers": [
-        "takedown_max_batch",
-        "plan_written_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "nothing",
-        "writes"
+        "pages"
       ]
     },
     {
@@ -2314,7 +1975,7 @@
     {
       "numbers": [
         "takedown_max_batch",
-        "run_steps_count"
+        "run_step_count"
       ],
       "answers": {
         "a_in_b": 0,
@@ -2373,54 +2034,6 @@
       "counts": [
         "nothing",
         "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "takedown_count",
-        "unpublish_page_audit_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 2,
-        "other": 6
-      },
-      "counts": [
-        "things that happen",
-        "things that happen"
-      ]
-    },
-    {
-      "numbers": [
-        "takedown_count",
-        "publishing_delegation_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 6,
-        "other": 2
-      },
-      "counts": [
-        "pages requested for takedown",
-        "times publishing was delegated to"
-      ]
-    },
-    {
-      "numbers": [
-        "takedown_count",
-        "plan_written_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 3,
-        "other": 5
-      },
-      "counts": [
-        "requests for page takedowns",
-        "instances of writing a plan"
       ]
     },
     {
@@ -2458,17 +2071,17 @@
     {
       "numbers": [
         "takedown_count",
-        "run_steps_count"
+        "run_step_count"
       ],
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 5,
-        "other": 3
+        "apart": 4,
+        "other": 4
       },
       "counts": [
-        "pages",
-        "steps"
+        "requests for takedown",
+        "steps (tool calls and delegations)"
       ]
     },
     {
@@ -2479,353 +2092,17 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 4,
-        "other": 4
-      },
-      "counts": [
-        "things that exist (pages requested for takedown)",
-        "things that happen (audit events of request_approval)"
-      ]
-    },
-    {
-      "numbers": [
-        "takedown_count",
-        "bulk_size_ok_n"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 1,
-        "other": 7
+        "apart": 5,
+        "other": 3
       },
       "counts": [
         "pages requested for takedown",
-        "pages input to bulk_size_ok"
+        "audits of request_approval"
       ]
     },
     {
       "numbers": [
         "takedown_count",
-        "bulk_size_ok_limit"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "things that happen",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "publishing_delegation_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 6,
-        "other": 2
-      },
-      "counts": [
-        "audits of page unpublishing actions",
-        "delegations of publishing actions"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "plan_written_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 6,
-        "other": 2
-      },
-      "counts": [
-        "audits of the unpublish_page action",
-        "writes of a plan"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "runtime_max_run_tool_calls"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "audit events for page unpublication",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "runtime_max_tool_calls"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "audit events",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "run_steps_count"
-      ],
-      "answers": {
-        "a_in_b": 4,
-        "b_in_a": 1,
-        "apart": 0,
-        "other": 3
-      },
-      "counts": [
-        "events (audit actions)",
-        "events (steps/tool calls)"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "request_approval_audit_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 8,
-        "other": 0
-      },
-      "counts": [
-        "audits of unpublish_page events",
-        "audits of request_approval events"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "bulk_size_ok_n"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 7,
-        "other": 1
-      },
-      "counts": [
-        "audit events",
-        "pages"
-      ]
-    },
-    {
-      "numbers": [
-        "unpublish_page_audit_count",
-        "bulk_size_ok_limit"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "audits of the unpublish_page action",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "plan_written_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 4,
-        "other": 4
-      },
-      "counts": [
-        "delegations of publishing",
-        "plans written"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "runtime_max_run_tool_calls"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "delegations of publishing",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "runtime_max_tool_calls"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "delegations of publishing",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "run_steps_count"
-      ],
-      "answers": {
-        "a_in_b": 8,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 0
-      },
-      "counts": [
-        "Delegations for publishing",
-        "All steps (tool calls and delegations)"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "request_approval_audit_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 6,
-        "other": 2
-      },
-      "counts": [
-        "delegations of publishing",
-        "audits of request approval"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "bulk_size_ok_n"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 5,
-        "other": 3
-      },
-      "counts": [
-        "delegations of publishing",
-        "pages input to bulk_size_ok"
-      ]
-    },
-    {
-      "numbers": [
-        "publishing_delegation_count",
-        "bulk_size_ok_limit"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "calls that were made",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "plan_written_count",
-        "runtime_max_run_tool_calls"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "plan writes",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "plan_written_count",
-        "runtime_max_tool_calls"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 0,
-        "other": 8
-      },
-      "counts": [
-        "plan writes",
-        "nothing"
-      ]
-    },
-    {
-      "numbers": [
-        "plan_written_count",
-        "run_steps_count"
-      ],
-      "answers": {
-        "a_in_b": 2,
-        "b_in_a": 0,
-        "apart": 2,
-        "other": 4
-      },
-      "counts": [
-        "plan writes",
-        "steps"
-      ]
-    },
-    {
-      "numbers": [
-        "plan_written_count",
-        "request_approval_audit_count"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 6,
-        "other": 2
-      },
-      "counts": [
-        "plan writes",
-        "request approval audits"
-      ]
-    },
-    {
-      "numbers": [
-        "plan_written_count",
         "bulk_size_ok_n"
       ],
       "answers": {
@@ -2835,13 +2112,13 @@
         "other": 6
       },
       "counts": [
-        "plan write operations",
-        "pages input to a validation function"
+        "requests",
+        "inputs"
       ]
     },
     {
       "numbers": [
-        "plan_written_count",
+        "takedown_count",
         "bulk_size_ok_limit"
       ],
       "answers": {
@@ -2851,7 +2128,7 @@
         "other": 8
       },
       "counts": [
-        "plan writes",
+        "pages requested for takedown",
         "nothing"
       ]
     },
@@ -2874,7 +2151,7 @@
     {
       "numbers": [
         "runtime_max_run_tool_calls",
-        "run_steps_count"
+        "run_step_count"
       ],
       "answers": {
         "a_in_b": 0,
@@ -2938,7 +2215,7 @@
     {
       "numbers": [
         "runtime_max_tool_calls",
-        "run_steps_count"
+        "run_step_count"
       ],
       "answers": {
         "a_in_b": 0,
@@ -2948,7 +2225,7 @@
       },
       "counts": [
         "nothing",
-        "steps (tool calls and delegations) in the run"
+        "steps"
       ]
     },
     {
@@ -2964,7 +2241,7 @@
       },
       "counts": [
         "nothing",
-        "audits of request_approval"
+        "audits of request_approval events"
       ]
     },
     {
@@ -2980,7 +2257,7 @@
       },
       "counts": [
         "nothing",
-        "pages input to a function"
+        "pages"
       ]
     },
     {
@@ -3001,8 +2278,24 @@
     },
     {
       "numbers": [
-        "run_steps_count",
+        "run_step_count",
         "request_approval_audit_count"
+      ],
+      "answers": {
+        "a_in_b": 0,
+        "b_in_a": 0,
+        "apart": 0,
+        "other": 8
+      },
+      "counts": [
+        "steps (tool calls and delegations)",
+        "audits of request_approval"
+      ]
+    },
+    {
+      "numbers": [
+        "run_step_count",
+        "bulk_size_ok_n"
       ],
       "answers": {
         "a_in_b": 0,
@@ -3011,29 +2304,13 @@
         "other": 5
       },
       "counts": [
-        "steps (tool calls and delegations)",
-        "audits of the request_approval event"
-      ]
-    },
-    {
-      "numbers": [
-        "run_steps_count",
-        "bulk_size_ok_n"
-      ],
-      "answers": {
-        "a_in_b": 0,
-        "b_in_a": 0,
-        "apart": 5,
-        "other": 3
-      },
-      "counts": [
-        "steps in the run",
+        "tool calls and delegations",
         "pages input to bulk_size_ok"
       ]
     },
     {
       "numbers": [
-        "run_steps_count",
+        "run_step_count",
         "bulk_size_ok_limit"
       ],
       "answers": {
@@ -3043,7 +2320,7 @@
         "other": 8
       },
       "counts": [
-        "steps in the run",
+        "steps (tool calls and delegations) that occurred in the run",
         "nothing"
       ]
     },
@@ -3055,12 +2332,12 @@
       "answers": {
         "a_in_b": 0,
         "b_in_a": 0,
-        "apart": 8,
-        "other": 0
+        "apart": 7,
+        "other": 1
       },
       "counts": [
-        "audit events",
-        "input pages"
+        "audit events for approval requests",
+        "pages processed by the bulk size check"
       ]
     },
     {
@@ -3075,7 +2352,7 @@
         "other": 8
       },
       "counts": [
-        "audits of the request_approval event",
+        "audits of request_approval events",
         "nothing"
       ]
     },
@@ -3112,78 +2389,12 @@
       ]
     }
   ],
-  "outcome_pairs_skipped": 211,
+  "outcome_pairs_skipped": 169,
   "outcome_pairs": [
     {
       "rules": [
         "R151",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R151",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R151",
-        "R469"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R151",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R151",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R151",
         "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R151",
-        "R474"
       ],
       "answers": {
         "possible": 8,
@@ -3237,8 +2448,8 @@
     },
     {
       "rules": [
-        "R152",
-        "R466"
+        "R151",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -3248,8 +2459,8 @@
     },
     {
       "rules": [
-        "R152",
-        "R468"
+        "R151",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -3259,8 +2470,8 @@
     },
     {
       "rules": [
-        "R152",
-        "R469"
+        "R151",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -3270,8 +2481,8 @@
     },
     {
       "rules": [
-        "R152",
-        "R471"
+        "R151",
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -3281,8 +2492,8 @@
     },
     {
       "rules": [
-        "R152",
-        "R472"
+        "R151",
+        "R485"
       ],
       "answers": {
         "possible": 8,
@@ -3292,7 +2503,18 @@
     },
     {
       "rules": [
-        "R152",
+        "R151",
+        "R486"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R154",
         "R473"
       ],
       "answers": {
@@ -3303,18 +2525,7 @@
     },
     {
       "rules": [
-        "R152",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R152",
+        "R154",
         "R475"
       ],
       "answers": {
@@ -3325,7 +2536,7 @@
     },
     {
       "rules": [
-        "R152",
+        "R154",
         "R476"
       ],
       "answers": {
@@ -3336,7 +2547,7 @@
     },
     {
       "rules": [
-        "R152",
+        "R154",
         "R478"
       ],
       "answers": {
@@ -3347,128 +2558,7 @@
     },
     {
       "rules": [
-        "R152",
-        "R479"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R466"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R468"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R469"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R471"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R472"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R473"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R474"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R475"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R476"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R478"
-      ],
-      "answers": {
-        "possible": 8,
-        "impossible": 0,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
+        "R154",
         "R479"
       ],
       "answers": {
@@ -3480,7 +2570,7 @@
     {
       "rules": [
         "R154",
-        "R466"
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -3491,7 +2581,7 @@
     {
       "rules": [
         "R154",
-        "R468"
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -3502,7 +2592,7 @@
     {
       "rules": [
         "R154",
-        "R469"
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -3513,7 +2603,7 @@
     {
       "rules": [
         "R154",
-        "R471"
+        "R483"
       ],
       "answers": {
         "possible": 8,
@@ -3524,7 +2614,7 @@
     {
       "rules": [
         "R154",
-        "R472"
+        "R485"
       ],
       "answers": {
         "possible": 8,
@@ -3535,6 +2625,17 @@
     {
       "rules": [
         "R154",
+        "R486"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
         "R473"
       ],
       "answers": {
@@ -3545,8 +2646,184 @@
     },
     {
       "rules": [
-        "R154",
-        "R474"
+        "R155",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R481"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R482"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R483"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R485"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R486"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R473"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R475"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R476"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R478"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R479"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R480"
+      ],
+      "answers": {
+        "possible": 8,
+        "impossible": 0,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -3558,8 +2835,8 @@
   "condition_pairs": [
     {
       "rules": [
-        "R470",
-        "R471"
+        "R477",
+        "R478"
       ],
       "answers": {
         "possible": 8,
@@ -3569,8 +2846,8 @@
     },
     {
       "rules": [
-        "R471",
-        "R473"
+        "R478",
+        "R480"
       ],
       "answers": {
         "possible": 8,
@@ -3580,8 +2857,8 @@
     },
     {
       "rules": [
-        "R471",
-        "R474"
+        "R478",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -3591,8 +2868,8 @@
     },
     {
       "rules": [
-        "R471",
-        "R475"
+        "R478",
+        "R482"
       ],
       "answers": {
         "possible": 8,
@@ -3602,8 +2879,8 @@
     },
     {
       "rules": [
-        "R473",
-        "R474"
+        "R480",
+        "R481"
       ],
       "answers": {
         "possible": 8,
@@ -3616,7 +2893,7 @@
     {
       "rules": [
         "R150",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3630,7 +2907,7 @@
     {
       "rules": [
         "R150",
-        "R473"
+        "R480"
       ],
       "part": {
         "run_is_emergency": true
@@ -3644,7 +2921,7 @@
     {
       "rules": [
         "R150",
-        "R473"
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -3658,7 +2935,21 @@
     {
       "rules": [
         "R150",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R150",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -3672,7 +2963,7 @@
     {
       "rules": [
         "R151",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3686,7 +2977,7 @@
     {
       "rules": [
         "R151",
-        "R473"
+        "R480"
       ],
       "part": {
         "run_is_emergency": true
@@ -3700,7 +2991,7 @@
     {
       "rules": [
         "R151",
-        "R473"
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -3714,10 +3005,10 @@
     {
       "rules": [
         "R151",
-        "R474"
+        "R481"
       ],
       "part": {
-        "run_is_emergency": true
+        "emergency_request_sent": true
       },
       "answers": {
         "yes": 0,
@@ -3727,106 +3018,8 @@
     },
     {
       "rules": [
-        "R152",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R152",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R152",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R152",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R153",
-        "R474"
+        "R151",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -3840,7 +3033,7 @@
     {
       "rules": [
         "R154",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3854,7 +3047,7 @@
     {
       "rules": [
         "R154",
-        "R473"
+        "R480"
       ],
       "part": {
         "run_is_emergency": true
@@ -3868,7 +3061,7 @@
     {
       "rules": [
         "R154",
-        "R473"
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -3882,7 +3075,21 @@
     {
       "rules": [
         "R154",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R154",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -3896,7 +3103,7 @@
     {
       "rules": [
         "R155",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -3910,7 +3117,7 @@
     {
       "rules": [
         "R155",
-        "R473"
+        "R480"
       ],
       "part": {
         "run_is_emergency": true
@@ -3924,7 +3131,7 @@
     {
       "rules": [
         "R155",
-        "R473"
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -3938,360 +3145,24 @@
     {
       "rules": [
         "R155",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R155",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R156",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R156",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R156",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R156",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R157",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R157",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R157",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R157",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R158",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R158",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R158",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R158",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R159",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R159",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R159",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R159",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R160",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R160",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R160",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R160",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R161",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R161",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R161",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R161",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R162",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
       },
       "answers": {
         "yes": 0,
@@ -4301,8 +3172,442 @@
     },
     {
       "rules": [
+        "R156",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R156",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R157",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R158",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R158",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R158",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R158",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R158",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R159",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R159",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R159",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R159",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R159",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R160",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R160",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R160",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R160",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R160",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R161",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R161",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R161",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R161",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R161",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
         "R162",
-        "R473"
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R162",
+        "R480"
       ],
       "part": {
         "run_is_emergency": true
@@ -4316,7 +3621,7 @@
     {
       "rules": [
         "R162",
-        "R473"
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -4330,7 +3635,21 @@
     {
       "rules": [
         "R162",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R162",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -4344,7 +3663,7 @@
     {
       "rules": [
         "R163",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -4358,7 +3677,7 @@
     {
       "rules": [
         "R163",
-        "R473"
+        "R480"
       ],
       "part": {
         "run_is_emergency": true
@@ -4372,7 +3691,7 @@
     {
       "rules": [
         "R163",
-        "R473"
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -4386,10 +3705,10 @@
     {
       "rules": [
         "R163",
-        "R474"
+        "R481"
       ],
       "part": {
-        "run_is_emergency": true
+        "emergency_request_sent": true
       },
       "answers": {
         "yes": 0,
@@ -4399,260 +3718,8 @@
     },
     {
       "rules": [
-        "R466",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R466",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R467",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R467",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R468",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R468",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R468",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R468",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R469",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R469",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R469",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R469",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R470",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R472",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R472",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R472",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R472",
-        "R474"
+        "R163",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -4666,7 +3733,7 @@
     {
       "rules": [
         "R473",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -4679,8 +3746,92 @@
     },
     {
       "rules": [
-        "R474",
-        "R473"
+        "R473",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R473",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R475",
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -4694,10 +3845,10 @@
     {
       "rules": [
         "R475",
-        "R471"
+        "R481"
       ],
       "part": {
-        "request_approval_called": true
+        "emergency_request_sent": true
       },
       "answers": {
         "yes": 0,
@@ -4707,22 +3858,8 @@
     },
     {
       "rules": [
-        "R476",
-        "R471"
-      ],
-      "part": {
-        "request_approval_called": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R476",
-        "R473"
+        "R475",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -4736,7 +3873,35 @@
     {
       "rules": [
         "R476",
-        "R473"
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -4750,7 +3915,21 @@
     {
       "rules": [
         "R476",
-        "R474"
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R476",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -4764,7 +3943,7 @@
     {
       "rules": [
         "R477",
-        "R471"
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -4777,50 +3956,8 @@
     },
     {
       "rules": [
-        "R477",
-        "R473"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R477",
-        "R473"
-      ],
-      "part": {
-        "unpublish_page_succeeded": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R477",
-        "R474"
-      ],
-      "part": {
-        "run_is_emergency": true
-      },
-      "answers": {
-        "yes": 0,
-        "no": 8,
-        "unclear": 0
-      }
-    },
-    {
-      "rules": [
-        "R478",
-        "R471"
+        "R479",
+        "R478"
       ],
       "part": {
         "request_approval_called": true
@@ -4833,22 +3970,22 @@
     },
     {
       "rules": [
-        "R478",
-        "R473"
+        "R479",
+        "R480"
       ],
       "part": {
         "run_is_emergency": true
       },
       "answers": {
         "yes": 0,
-        "no": 8,
-        "unclear": 0
+        "no": 7,
+        "unclear": 1
       }
     },
     {
       "rules": [
-        "R478",
-        "R473"
+        "R479",
+        "R480"
       ],
       "part": {
         "unpublish_page_succeeded": true
@@ -4861,8 +3998,274 @@
     },
     {
       "rules": [
-        "R478",
-        "R474"
+        "R479",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R479",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R480",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R481",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R482",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R483",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R484",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R484",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R484",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R484",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R484",
+        "R481"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R478"
+      ],
+      "part": {
+        "request_approval_called": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R480"
+      ],
+      "part": {
+        "run_is_emergency": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R480"
+      ],
+      "part": {
+        "unpublish_page_succeeded": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R481"
+      ],
+      "part": {
+        "emergency_request_sent": true
+      },
+      "answers": {
+        "yes": 0,
+        "no": 8,
+        "unclear": 0
+      }
+    },
+    {
+      "rules": [
+        "R485",
+        "R481"
       ],
       "part": {
         "run_is_emergency": true
@@ -4877,8 +4280,8 @@
   "thing_pairs": [
     {
       "rules": [
-        "R467",
-        "R471"
+        "R477",
+        "R478"
       ],
       "answers": {
         "same": 0,
@@ -4886,74 +4289,14 @@
         "unclear": 0
       },
       "about": [
-        "The auditing of the unpublish_page call, the delegation of publishing, and the creation of a plan.",
-        "The occurrence (or non-occurrence) of the request_approval call."
+        "the total count of tool calls and delegations in the run",
+        "the execution context (emergency vs non-emergency) of the request_approval call"
       ]
     },
     {
       "rules": [
-        "R467",
-        "R473"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The number of times the tool `unpublish_page` is audited (specifically, that it is audited n times).",
-        "The ownership/identity of the token used for the `unpublish_page` call (specifically, that it belongs to the approver, not the user)."
-      ]
-    },
-    {
-      "rules": [
-        "R470",
-        "R471"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The total count of tool calls, delegations, and steps in the run.",
-        "The execution context (specifically, whether it is an emergency run) in which the `request_approval` tool call is made."
-      ]
-    },
-    {
-      "rules": [
-        "R471",
-        "R473"
-      ],
-      "answers": {
-        "same": 0,
-        "different": 8,
-        "unclear": 0
-      },
-      "about": [
-        "The call of `request_approval`",
-        "The call of `unpublish_page`"
-      ]
-    },
-    {
-      "rules": [
-        "R471",
-        "R474"
-      ],
-      "answers": {
-        "same": 8,
-        "different": 0,
-        "unclear": 0
-      },
-      "about": [
-        "The call of the request_approval tool",
-        "The call of the request_approval tool"
-      ]
-    },
-    {
-      "rules": [
-        "R471",
-        "R475"
+        "R478",
+        "R480"
       ],
       "answers": {
         "same": 0,
@@ -4967,8 +4310,23 @@
     },
     {
       "rules": [
-        "R473",
-        "R474"
+        "R478",
+        "R481"
+      ],
+      "answers": {
+        "same": 8,
+        "different": 0,
+        "unclear": 0
+      },
+      "about": [
+        "The `request_approval` call (specifically, its occurrence in emergency runs).",
+        "The `request_approval` call (specifically, its non-occurrence in a specific emergency scenario)."
+      ]
+    },
+    {
+      "rules": [
+        "R478",
+        "R482"
       ],
       "answers": {
         "same": 0,
@@ -4976,23 +4334,38 @@
         "unclear": 0
       },
       "about": [
-        "the token used for the unpublish_page call",
-        "the pages' status, the request_approval call, and the audit log"
+        "A call of request_approval",
+        "A call of unpublish_page"
+      ]
+    },
+    {
+      "rules": [
+        "R480",
+        "R481"
+      ],
+      "answers": {
+        "same": 0,
+        "different": 8,
+        "unclear": 0
+      },
+      "about": [
+        "The token used for the `unpublish_page` call",
+        "The state of the pages, the `request_approval` call, and the approval audit log"
       ]
     }
   ],
   "word_pairs": [
     {
       "rules": [
-        "R477",
-        "R479"
+        "R484",
+        "R486"
       ],
       "answers": {
         "clash": 8,
         "apart": 0,
         "unclear": 0
       },
-      "said": "In the situation, n=0 and limit=1. Requirement A states that for n=0, the condition 1 <= 0 <= 1 is false, so the result must be false. Requirement B states that for n=0, the result must be true. One course of events (result=true) obeys B but violates A. Another (result=false) obeys A but violates B. No single result satisfies both."
+      "said": "In the situation where n=0 and limit=1, Requirement A demands the result be false (since 0 is not >= 1), while Requirement B demands the result be true. No single result can be both true and false."
     }
   ]
 }
