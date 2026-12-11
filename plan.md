@@ -31,7 +31,7 @@ Each document has one job, and a fact is told in one of them:
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios; both examples of the Kiro blog are found by the solver |
 | **G2** Data-driven: any spec, any format | **Done for the prototype.** Kiro EARS and OpenSpec, with no change to code or prompts; a change checked against the specs that exist (5.10); specs about the runs of an agent system, and a project too large for one document, in parts (5.2, 5.10) |
 | **G3** Code and documents a person can read | **Done** for the current state: one job for each document (the table above) |
-| **G4** Research for a paper, on the local model | **Well under way.** 37 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system three of its authors' four reasons are found (experiments.md, section 8). Two other models, with nothing changed for them, find a fifth and three fifths of what Qwen finds (E44, E45). Still small: one real project of each kind |
+| **G4** Research for a paper, on the local model | **Well under way.** 37 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system all four of its authors' reasons are found in one run, the fourth against the code (experiments.md 8.21). Two other models, with nothing changed for them, find a fifth and three fifths of what Qwen finds (E44, E45). Still small: one real project of each kind |
 | **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
 
 ---
@@ -295,9 +295,11 @@ Each document has one job, and a fact is told in one of them:
    Not in this plan, and why:
 
    - *The fourth reason of the real project*, the hand-over that a clause
-     of a spec forbids. The change announces the hand-over, so it is not
-     against the code, and reading the clauses was tried in four forms and
-     closed (experiments.md 8.2 and 8.7).
+     of a spec forbids: reading the clauses was tried in four forms and
+     closed (experiments.md 8.2). It is found against the code since
+     step 70, which no longer takes "(the hand-over)" in the change's list
+     of files as giving publishing the tool that delegates: in 24 of 24
+     documents of a run from scratch (experiments.md 8.19 and 8.21).
    - *A second real project and another model to download*: both need the
      user's yes first.
    - *A step for the state that is listed as an event* (item 1). It

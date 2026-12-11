@@ -1506,6 +1506,46 @@ cannot be built, for four reasons.
 
 ---
 
+### 61. The real project from a fresh clone, with the code: all four reasons in one run
+
+- **The problem.** The result that a tester sees for the real project was
+  made before the tool could look at the code. It found three of the
+  authors' four reasons. The fourth, "publishing hands each page straight
+  to translation", where only the orchestrator may hand work over, is not
+  in any WHEN or THEN line, so the specs alone cannot give it.
+- **What we did.** A fresh clone of this repository and of the project,
+  the catalog of the project's code brought up to date (the code had not
+  changed, so the model read no file again), and each of the four changes
+  checked by one command with `--catalog`.
+- **The result.** On the change that cannot be built, all four reasons:
+  the two contracts on one function, the takedown without an approval,
+  the batch of 60 pages against the budget of 40 steps (also against the
+  code: four calls for each page), and the hand-over, against the code in
+  every one of the 24 documents: "publishing cannot delegate the work to
+  translation (no means for it): only the orchestrator has the tool
+  `route_to_agent`". The three changes that can be built get no finding
+  at all, where the run before had 3 false contradictions on them.
+- **What is still wrong.** Three of the nine findings on that change,
+  each in 1 or 2 documents. Two rules translated with two names for one
+  thing, "a run without a plan" and "the plan is written once", give a
+  contradiction that the words do not have. And once the model said that
+  the code makes an emergency run ask for an approval, which the change
+  forbids and no comment of the code says.
+- **What it means.** The two halves of the tool cover for each other on a
+  real case: what the specs cannot show (who may hand work to whom), the
+  code shows, and the reasons that are arithmetic or a clash of rules
+  come out of the specs. A tester can now get all of it with one command
+  (QUICKSTART.md).
+- **A second run** of the same command found three of the four. The
+  rule "nothing goes live or down in a plan without an approval" got 8
+  translations that split 3, 3 and 2; with no majority it is left out,
+  and the takedown without an approval is not found. The wrong finding
+  against the code came back; the two wrong contradictions did not.
+- **Still open.** Two runs give two reports: a rule whose translations do
+  not agree drops out of a run, and what rests on it with it.
+
+---
+
 ## I. Not solved
 
 What the tool still does not do is one list: section 9 of

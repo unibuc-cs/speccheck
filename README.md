@@ -73,9 +73,14 @@ Where the project stands:
   a real contradiction.
 - On a real project of an agent system,
   [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents), whose
-  authors give four reasons why one of its changes cannot be built, three
-  of the four are found. The rules, the documents, the model's answers and
-  the reports of that check are in
+  authors give four reasons why one of its changes cannot be built, all
+  four are found by one command for each change: three as contradictions
+  of the specs, the fourth against the code (`--catalog`). Three of the
+  nine findings on that change are wrong, each in 1 or 2 of its 24
+  documents, and the three changes that can be built have none. A second
+  run of the same command found three of the four. The
+  rules, the documents, the catalog, the model's answers and the reports
+  of that check are in
   [experiments/TestingAgents/](experiments/TestingAgents/).
 - A change held against the code of its project (the option `--catalog`):
   on the changes that we wrote for three projects, a demand that the code
@@ -87,8 +92,9 @@ Where the project stands:
   nothing of the code: the model takes it as brought by the change. On
   TestingTheAgents: for the change that cannot be built it reports the
   hand-over between two specialists, one of the authors' four reasons, in
-  8 runs of 8, resting on "only the orchestrator has `route_to_agent`";
-  the three changes that can be built have no such finding in 32 runs.
+  all 24 documents of a run, resting on "only the orchestrator has
+  `route_to_agent`"; the three changes that can be built have no such
+  finding.
 - One model does everything, Qwen3.8: the checks of the specs, the check
   against the code, and the facts of a catalog. Qwen4, which the check
   against the code was first built with, reports 44 and 36 of the 65

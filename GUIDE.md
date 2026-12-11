@@ -1443,7 +1443,8 @@ which are consequences of one whole document.
 The files of such a check are saved in
 [experiments/TestingAgents/](experiments/TestingAgents/), for the four
 changes of that project: the merged text with its labels, the documents of
-the parts, the model's answers for each, and the report.
+the parts, the model's answers for each, and the report; and, for the check
+against the code (5.3), the catalog and what that check asked.
 
 ### 5.3 A change that the code does not allow
 

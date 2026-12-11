@@ -83,7 +83,7 @@ the repository.
 |---|---|
 | `experiments.md` | **before you plan anything.** Everything that was tried, one row for each idea: what came of it, whether it stayed, what would have to be different before trying it again. Its section 8 is the real project, its section 9 the list of what the tool does not do |
 | `GUIDE.md` | how the tool works, from examples |
-| `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75) |
+| `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75; the command for the real project, with `--catalog`, again in T87) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem (47 entries) |
 | `research_log.md` | the archive: every experiment and trial (up to E49 and T80), the list of steps, the plan of each step from 44 on |
@@ -99,23 +99,26 @@ OpenSpec change against the specs that exist.
 
 The concrete goal is to make it useful on
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents),
-`trace-eval/openspec`: 33 spec files, 465 scenarios, 4 open changes. Its
+`trace-eval/openspec`: 33 spec files, 472 scenarios, 4 open changes. Its
 authors say that one change, `add-instant-bulk-takedown-workflow`, cannot
 be built, for four reasons:
 
 | The authors' reason | Found? |
 |---|---|
-| 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 11 of 24 parts |
+| 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 8 of 24 parts in the newest run, and against the code in 2 |
 | 2. no approval, against the rule about plans | yes |
-| 3. a hand-over between two specialists, against the rule about who delegates | **no**, and out of reach: it is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario. Two ways to reach it were tried and closed (T71: the change next to two spec files; T72: the clauses, in four forms). With one fact of the code, put in by hand, it comes out in 24 of 24 parts (T78): that is what the work on knowledge of the code is for (section 4) |
-| 4. two contracts on one function | yes, in 18 of 24 parts |
+| 3. a hand-over between two specialists, against the rule about who delegates | **yes, against the code** (`--catalog`): in 24 of 24 parts (T87), resting on "only the orchestrator has `route_to_agent`". It is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario, so the specs alone do not give it (T71, T72: tried and closed) |
+| 4. two contracts on one function | yes, in 17 of 24 parts |
 
-The newest reports, one run from scratch (T75): 6 contradictions that are
-not doubtful on that change, all of them the authors' reasons, and 1, 2 and
-0 on the three changes that can be built. Two runs on the same specs still
-give two reports: only reasons 2 and 4 came back in every reading of the
-project. Reason 1 is found since step 59, and came back in the one run made
-from scratch since.
+The newest reports, one run from scratch with the check against the code
+(T87): 5 contradictions that are not doubtful on that change and 4
+findings against the code, which hold the four reasons; three of the nine
+are wrong, each in 1 or 2 parts. On the three changes that can be built:
+nothing. Two runs on the same specs still give two reports: only reason 4
+came back in every reading of the project. Reason 2 was missed once, in a
+second run of T87 (the 8 translations of its rule R57 split 3, 3 and 2).
+Reason 1 is found since step 59, and came back in the three runs made from
+scratch since.
 
 ## 4. What is next
 
@@ -211,6 +214,10 @@ The next new set is `eval36`.
   told in `research_log.md` only.
 - **The clone of the real project and the earlier runs on it**:
   `.scratch/tta/`.
+  - `../t87/`: the newest run (T87), from fresh clones of both
+    repositories, with its logs; `../t87v/`: the command of QUICKSTART.md
+    run once more as it is written; `../t87/offline/`: the reports made
+    again without a model.
   - `t75`: the four changes from scratch by one command each, with the
     logs of the run (T75). `t75_offline`: its reports made again without a
     model. `.scratch/session4.sh` and `.scratch/logs65/` ran it, from a

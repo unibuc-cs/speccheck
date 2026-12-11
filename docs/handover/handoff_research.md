@@ -27,7 +27,7 @@ Every other file is named from the root of the repository.
 | planted conflicts, the two newest sets of projects about an assistant that calls tools | 57 of 60 and 52 of 60; no change that should give nothing has a conflict |
 | real OpenSpec changes with a conflict planted in them | found in 46 of 52 runs |
 | conflicts that nobody planted, on real OpenSpec changes | 20 read by hand, none is a real contradiction |
-| a real project of an agent system, whose authors give four reasons why one change cannot be built | three of the four found; the fourth stands in a clause that the tool does not read |
+| a real project of an agent system, whose authors give four reasons why one change cannot be built | all four found by one command for each change: three as contradictions of the specs, the fourth, which stands in a clause that the tool does not read, against the code (`--catalog`); three wrong findings on that change, none on the three others (T87) |
 | a change that demands what the code of its project does not allow (an option, with a catalog of the code that a model wrote; measured with Qwen4) | a planted demand is reported in 36 of 60 runs; a false finding in 3 of 55 runs of changes that are fine |
 | unclear rules | one model finds about half of them |
 
@@ -88,8 +88,9 @@ found, doubtful findings set aside:
    by the change itself.
 5. **Known limits that no step is planned for:** the logic has no time;
    two runs on the same specs give two reports; the fourth reason of the
-   real project is out of reach (tried in several forms, all closed). The
-   full list is section 9 of `experiments.md`.
+   real project is not found in the specs (tried in several forms, all
+   closed), only against the code. The full list is section 9 of
+   `experiments.md`.
 
 ## 5. Waiting for the user
 

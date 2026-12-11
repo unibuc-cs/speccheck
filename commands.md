@@ -301,9 +301,9 @@ application are named `fs-*`. In bash:
 git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
 T=../TestingTheAgents/trace-eval/openspec/changes
 
-# 1. every change against the 24 spec files of the application, in parts: 28 to 43 minutes each on two GPUs
+# 1. every change against the 24 spec files of the application, in parts, and against the code: 54 minutes for the first change alone on two GPUs, 153 to 177 for the four at once
 for change in $T/add-*; do
-    python -m speccheck --change $change --whole-run --examples "^use: scenario$" --against "fs-*"         --base-url http://localhost:18200/v1 --out out/agents/$(basename $change)
+    python -m speccheck --change $change --whole-run --examples "^use: scenario$" --against "fs-*"         --catalog experiments/TestingAgents/catalog.json --base-url http://localhost:18200/v1 --out out/agents/$(basename $change)
 done
 
 # 2. one table for the four changes
@@ -316,10 +316,14 @@ is checked against all 33 spec files, those of the test harness too (30 to
 60 minutes). Which of the four can be built is in `$T/README.md`; what
 speccheck finds is in experiments.md, section 8.
 
-The newest such check is saved in `experiments/TestingAgents/`, one folder
-for each change (its README says what the files are). Without a GPU, the
-reports and the table are made again from it, with the same findings and
-without the model's wording:
+`--catalog` holds each change also against the code of the application
+(section 7 says what a catalog is and how it is made); without it the loop
+checks the specs only. The newest such check is saved in
+`experiments/TestingAgents/`, one folder for each change, with the catalog
+that it used (its README says what the files are). Without a GPU, the
+reports and the table are made again from it, with the same contradictions
+and without the model's wording; the findings against the code need the
+model:
 
 ```
 for change in $T/add-*; do
@@ -328,10 +332,9 @@ done
 python -m experiments.agents.tally $T experiments/TestingAgents
 ```
 
-With the catalog of the application's code, which the model wrote
-(`experiments/sets/eval35/contentops/catalog.json`; section 7 says how it is
-made), a change is also held against the code. Against one spec file this
-takes 7 minutes on two GPUs (2 minutes on one with the fourth model):
+Against one spec file the check against the code takes 7 minutes on two
+GPUs (2 minutes on one with the fourth model). The catalog of the test set
+`eval35/`, whose facts the fourth model wrote, works as well:
 
 ```
 python -m speccheck --change $T/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-0214*"         --catalog experiments/sets/eval35/contentops/catalog.json --base-url http://localhost:18200/v1 --out out/agents/takedown

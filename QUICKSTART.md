@@ -206,7 +206,7 @@ pattern is a file-name pattern with `*`, not a regular expression.
 The last two options go with `--change` only. How the three work is in
 GUIDE.md, section 5.1.
 
-**All three on a real project.**
+**All three on a real project, with its code.**
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents) is the
 project of step 2: an agent system that manages the pages of a web site. An
 orchestrator hands each request to a specialist, and a page goes live only
@@ -243,12 +243,15 @@ uv run python -m speccheck --change ../TestingTheAgents/trace-eval/openspec/chan
 What this command gave us is in `experiments/TestingAgents/`: 5
 contradictions and 4 findings against the code. Together they hold all
 four of the authors' reasons; three of the nine are wrong, and each of
-those came up in only 1 or 2 of the 24 documents. Set your report next to
-ours.
+those came up in only 1 or 2 of the 24 documents. A second run of the
+same command found three of the four: the rule about approvals got no
+translation that most of its 8 translations agreed on, and was left out.
+Set your report next to ours.
 
 **How long it takes.** A spec of 5 rules: about a minute. A change to a
 small project about an agent, 9 rules: under five minutes. A spec of 100
-requirements: about 10 minutes. The change above: 43 minutes on two GPUs.
+requirements: about 10 minutes. The change above: 54 minutes on two GPUs,
+with the check against the code.
 A project with more than 100 scenarios does not fit into one request, so
 its change is checked in parts, one document for each spec file, and the
 report says in how many of them a finding came up. One spec file may have

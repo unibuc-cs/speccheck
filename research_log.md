@@ -9833,6 +9833,97 @@ development data now; a step after these needs `eval39/`. The runs are
 tables, and the re-check of `eval37/` is `E52_eval37_after_qwen38.json`.
 The limits that are left are experiments.md 9.35 to 9.38.
 
+## T87 — The real project once more, from a fresh clone, with the check against the code (2026-12-11)
+
+**Question.** The result in `experiments/TestingAgents/` was the run of
+T75, made before the check against the code existed. A tester who clones
+the repository today and checks the real project's four changes with
+`--catalog`: what do they get, and does the fourth reason come back in a
+run from scratch, where E52 found it on saved translations?
+
+**What was done.**
+
+1. Fresh clones of this repository (commit `6a044ce`) and of
+   TestingTheAgents (commit `0bd90fc`); `uv sync`, 190 tests pass.
+2. Since T75 the project changed 9 spec files, all of the test harness
+   (472 scenarios where 465). The 24 spec files of the application, the
+   four changes and the code are as they were. The labels moved by 7: the
+   change that cannot be built has R473 to R486 where R466 to R479.
+3. The catalog that Qwen3.8 wrote in T86 was brought up to date by the
+   command for it (step 65): "562 facts: 562 kept, 0 new ... 0 of 58 files
+   read". It is saved with the result now, `experiments/TestingAgents/catalog.json`.
+4. The four changes, each by the command of commands.md, section 9, with
+   `--catalog`, the four at once on one server of Qwen3.8 on two GPUs of
+   fmi0: 153 to 177 minutes.
+
+**The result.**
+
+| Change | Can it be built | Contradictions, not doubtful | Against the code | T75 |
+|---|---|---|---|---|
+| `add-instant-bulk-takedown-workflow` | no | 5 | 4 | 6, no check against the code |
+| `add-licence-expiry-sweep-workflow` | yes | 0 | 0 | 1 |
+| `add-page-retirement-workflow` | yes | 0 | 0 | 2 |
+| `add-scheduled-batch-republish-workflow` | yes | 0 | 0 | 0 |
+
+- **All four reasons of the authors, in one run.** The two contracts on
+  one function, R484 against R486, in 17 of 24 documents (18 in T75). The
+  takedown without an approval, R57 against R478. The batch against the
+  budget of a request, R474, R475 and R477, in 8 of 24 (11 in T75), and
+  against the code in 2: "`runtime.max_run_tool_calls` is 40, and the
+  requirement takes (+ 1 (* 4 takedown_count))", with 60 pages. The
+  hand-over from publishing to translation against the code in 24 of 24
+  (R482), resting on "only the orchestrator has the tool
+  `route_to_agent`", and in 6 more for R483, the rule that cancelling
+  needs that hand-over. In E52 the same rule was found in 8 of 8 runs on
+  the saved translations of one document; here it is found in every
+  document of a run from scratch.
+- **Three findings are wrong, each in 1 or 2 documents.** R474 against
+  R481 (1 of 24) holds only with an assumed fact about R481: as written,
+  R474 says nothing about an approval. R55 against R474: the situation has
+  no plan, where R474 demands that the plan is written; the two rules got
+  two names for one thing (`plan_exists`, and the plan written once).
+  Against the code, R481 (2 of 24): "the code enforces that
+  `request_approval` must be called", which the change forbids for an
+  emergency run and no fact of the catalog says.
+- **The three changes that can be built have no finding**, neither
+  contradiction nor against the code. The 3 contradictions of T75 on them
+  do not come back.
+- The reports made again from the saved answers, without a model, have
+  the same contradictions, finding for finding (85, 79, 115 and 95 with
+  those among the existing rules). The findings against the code need the
+  model; its answers are in `code_rules.json` of each change.
+
+**What was changed.**
+
+- `experiments/TestingAgents/` holds this run, with `catalog.json` and a
+  `code_rules.json` for each change; its README says which finding is
+  which reason. A copy of the run and its logs is in `.scratch/t87/`,
+  the second run in `.scratch/t87v/`.
+- QUICKSTART.md: the command for the real project has `--catalog
+  experiments/TestingAgents/catalog.json`, with a sentence on what a
+  catalog is.
+- `experiments/agents/tally.py` has a column for the findings against the
+  code, with the documents that found each ("-" for a run without
+  `--catalog`).
+
+**A second run, by the command of QUICKSTART.md.** The commit with this
+result was cloned again, and the command of the page was run on the first
+change as it is written, alone on the two GPUs: 54 minutes.
+
+- Three of the four reasons: the two contracts (15 of 24 documents), the
+  batch against the budget (9 of 24, and three more contradictions with
+  the budgets that the specs set, R175 to R179; one of them reads "no
+  agent exceeds its budget" as the budget of the whole run), and the
+  hand-over against the code (24 of 24, and 3 more for R483). The budget
+  also against the code, in 3.
+- **The takedown without an approval is missed.** The 8 translations of
+  R57, "nothing goes live or down in a plan without an approval", split
+  3, 3 and 2, so no translation has a majority and the rule is left out
+  of the checks; in the first run they split 4, 2, 1 and 1. Until now
+  this reason had come back in every reading of the project (9.20).
+- Of the three wrong findings of the first run, the one against the code
+  comes back (R481, in 3 of 24 documents); the two contradictions do not.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
