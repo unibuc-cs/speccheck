@@ -94,6 +94,12 @@ SAYS_LIMIT = 8000  # characters
 # the code does not check something, and where the change itself brings it.
 IMPOSSIBLE = ["no means for it", "refuses it", "limit too low"]
 OTHER = ["allows it", "does not check it", "the change brings it", "not said"]
+# What can name a part of the code that a change edits: the name of a file, or one of the parts that the
+# question about a listed name gives (CHANGES_SYSTEM). Words that only say who does what are no such part:
+# "the insights agent" was taken for the part of the code that a change edits, of a change that says
+# nothing of the code (experiments.md 9.35).
+FILE_NAME = re.compile(r"[\w.-]+\.(?:py|ya?ml|md|toml|json|txt|cfg|ini)\b|[\w.-]+/[\w./-]+")
+CODE_PARTS = re.compile(r"\b(?:definitions?|tools|tables?|settings?|marks?|marked)\b", re.IGNORECASE)
 
 ALTERS_SYSTEM = """\
 You are given what a change to a software system says of itself, and the \
@@ -445,21 +451,62 @@ def altered(llm: LLM, says: str, catalog: dict, samples: int = 8, temperature: f
             for name in known if len(given.get(name, [])) >= NAMES_SHARE * samples]
 
 
-def _names_a_part(words: str, name: str, says: str, specs: set[str]) -> bool:
+def _written_as_code(text: str, says: str, specs: set[str]) -> bool:
+    """Does `text` hold the name of a file, or a word that the change writes as code (between backticks)?
+
+    The change's own capabilities are no code: `fs-0604-rewrite-with-numbers`.
+    """
+    text = text.replace("`", "")
+    if FILE_NAME.search(text):
+        return True
+    written = {word for word in re.findall(r"`([^`\s]+)`", says) if word not in specs and len(word) > 2}
+    return bool(_named(text, written))
+
+
+def _new_value(written: str, before: int) -> int | None:
+    """The whole number that an answer gives as the new value of a limit whose value is `before`, or None.
+
+        "30", "`30`", "30 moves", "30 instead of 24", "from 24 to 30": 30,
+        where the limit had 24
+        "more", "30 or 40": None
+
+    The answer gives the value as the change writes it, so it can come with
+    words. The whole numbers in it, without the old value, have to be one.
+    Before, only a number alone was read, and in 2 runs of 5 of a change
+    that says "30 moves instead of 24" too few answers wrote "30" alone for
+    the limit to get a number (experiments.md 9.36).
+    """
+    numbers = {int(number) for number in re.findall(r"(?<![\d.])-?\d+(?![\d.])", written.replace("`", ""))}
+    numbers.discard(before)
+    return numbers.pop() if len(numbers) == 1 else None
+
+
+def _names_a_part(words: str, name: str, says: str, specs: set[str], quoted: str = "") -> bool:
     """Do `words`, which an answer gives as the part of the code that is edited for `name`, name such a part?
 
         "`agents/seo.yaml`", "its definition", "list of tools": yes, if the
         change has these words
         "", "the keeper", "`quick-lookup`" (the capability that the change
         adds): no
+        "the insights agent", "The keeper now closes the gate behind the
+        last boat itself": no. They are words of the change, and say who
+        does what, not which part of the code is edited.
 
+    The words have to hold the name of a file, a word that the change writes
+    as code, or one of the parts that the question lists (a definition, a
+    list of tools, a table, a setting, a mark). Or the words that the answer
+    quotes for the change ("The `routing` skill gains one sentence", with
+    the edited part "one sentence") hold a file or a word written as code.
     The name itself is such a part only where the change writes it as code:
     "`list_loans` gains the number of days" is about the code of that tool.
     """
-    words, text = plain(words.replace("`", "")), plain(says.replace("`", ""))
-    if not words or words not in text or any(spec in words for spec in specs):
+    plain_words, text = plain(words.replace("`", "")), plain(says.replace("`", ""))
+    if not plain_words or plain_words not in text or any(spec in plain_words for spec in specs):
         return False
-    return words.lower() not in (name.lower(), f"the {name.lower()}") or f"`{name}`" in says
+    if plain_words.lower() in (name.lower(), f"the {name.lower()}") and f"`{name}`" not in says:
+        return False
+    return (_written_as_code(words, says, specs) or bool(CODE_PARTS.search(words))
+            or _written_as_code(quoted, says, specs))
 
 
 def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[str] = frozenset(),
@@ -489,7 +536,7 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
     them give as its new value.
     """
     names = {entry["name"] for entry in catalog["names"]} | set(new)
-    limits = {entry["name"] for entry in catalog["names"]
+    limits = {entry["name"]: entry["value"] for entry in catalog["names"]
               if isinstance(entry.get("value"), int) and not isinstance(entry.get("value"), bool)}
 
     def ask(entry: dict) -> list[dict]:
@@ -505,9 +552,9 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
         name = entry["name"]
         yes = [answer for answer in answers if answer["says"] == "the code changes"]
         got = [[one for one in _named(" ".join(answer["gets"]), names - {name})] for answer in yes]
-        numbers = [re.fullmatch(r"`?(-?\d+)`?", answer.get("value", "").strip()) for answer in yes]
-        numbers = [int(number.group(1)) if number and name in limits else None for number in numbers]
-        said_how = sum(bool(gets) or number is not None or _names_a_part(answer.get("edited", ""), name, says, set(specs))
+        numbers = [_new_value(answer.get("value", ""), limits[name]) if name in limits else None for answer in yes]
+        said_how = sum(bool(gets) or number is not None
+                       or _names_a_part(answer.get("edited", ""), name, says, set(specs), answer.get("words", ""))
                        for answer, gets, number in zip(yes, got, numbers))
         entry = {**entry, "code": f"{len(yes)}/{samples}"}
         if 2 * len(yes) <= samples or 2 * said_how < len(yes):
@@ -568,6 +615,20 @@ def knowledge(catalog: dict, names: set[str], raised: dict[str, int] | None = No
         incoming.setdefault((connection["link"], connection["to"]), []).append(connection["from"])
     tied = [f"- {source} {link}: {', '.join(targets)} (these and no others)"
             for (source, link), targets in outgoing.items() if source in names]
+    # Where work passes between names of one kind (an assistant hands work over to another), one of that
+    # kind that passes nothing on is shown so: "care hands work over to: none". Without that line the model
+    # read "hands work over to catalogue: only front" and still said that the code allows the care assistant
+    # to hand a sheet over to the catalogue assistant, in 4 to 7 answers of 8 (experiments.md 9.38).
+    kinds: dict[str, set[str]] = {}
+    for entry in catalog["names"]:
+        kinds.setdefault(entry["name"], set()).add(entry["kind"])
+    links: dict[str, list[set[str]]] = {}
+    for connection in catalog["connections"]:
+        links.setdefault(connection["link"], []).append(kinds.get(connection["from"], set())
+                                                        & kinds.get(connection["to"], set()))
+    peers = {link: set.union(*shared) for link, shared in links.items() if all(shared)}
+    tied += [f"- {name} {link}: none" for link, kind in peers.items() for name in sorted(names)
+             if kinds.get(name, set()) & kind and (name, link) not in outgoing]
     tied += [f"- {link} {target}: only {', '.join(sources)}"
              for (link, target), sources in incoming.items() if target in names]
     if tied:
@@ -639,13 +700,19 @@ def _names_nobody(need: dict, text: str, holders: dict[str, set[str]]) -> bool:
     text     the text of the rule
     holders  thing of the code -> the ones that have it (the connections of the catalog)
 
-    Yes, if the text names none of those that the answer says lack the
-    means, and one of the means that the answer names is held by another.
+    Yes, if what the rule demands names none of those that the answer says
+    lack the means, and one of the means that the answer names is held by
+    another. What a rule demands is its text after THEN: a name in its
+    condition says who is asked, or what came before, and not who does the
+    thing. "WHEN the keeper is asked to close the lock for the night [...]
+    THEN the chamber is drained": the keeper has no means to drain it, the
+    pumps have, and the keeper passes them the work.
     """
     actors = set().union(*holders.values()) if holders else set()
     lacking = _named(need["who"], actors) or set(need["rests_on"]) & actors
     means = (set(need["rests_on"]) | _named(need["by"], set(holders))) - lacking
-    named = any(re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-])", text, re.IGNORECASE) for name in lacking)
+    demands = text.split(" THEN ", 1)[-1]  # a text without THEN is read whole
+    named = any(re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-])", demands, re.IGNORECASE) for name in lacking)
     return not named and any(holders.get(thing, set()) - lacking for thing in means)
 
 

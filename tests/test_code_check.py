@@ -51,9 +51,8 @@ NO = {"needs": [need("no means for it")]}
 YES = {"needs": [need("allows it", formula="none", rests_on=())]}
 
 
-def code_changes(*gets: str, edited: str = "", value: str = "") -> dict:
-    return {"says": "the code changes", "words": "The trainee gets a tool.", "edited": edited, "gets": list(gets),
-            "value": value}
+def code_changes(*gets: str, edited: str = "", value: str = "", words: str = "The trainee gets a tool.") -> dict:
+    return {"says": "the code changes", "words": words, "edited": edited, "gets": list(gets), "value": value}
 
 
 HAPPENS = {"says": "what happens", "words": "The trainee keeps the hedges short.", "gets": []}
@@ -224,6 +223,11 @@ def test_a_name_is_altered_only_if_the_change_says_what_it_does_to_the_code():
     # The name itself is a part of the code where the change writes it as code.
     tool = {"name": "water_bed", "quote": "`water_bed` waits for the frost to pass.", "how": "waits", "support": "8/8"}
     assert kept(*[code_changes(edited="`water_bed`")] * 8, entry=tool)
+    # Words of the change that say who does what are no part of the code (experiments.md 9.35): "the trainee
+    # keeps", a sentence of the change. Unless the words that the answer quotes write a part as code.
+    assert not kept(*[code_changes(edited="The trainee keeps the hedges short")] * 8)
+    assert not kept(*[code_changes(edited="the frost")] * 8)
+    assert kept(*[code_changes(edited="the frost", words="`water_bed` waits for the frost to pass.")] * 8)
 
 
 def test_a_limit_with_a_new_number():
@@ -232,6 +236,10 @@ def test_a_limit_with_a_new_number():
     llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8")] * 5 + [code_changes(value="`8`")]
                                + [code_changes(value="more"), HAPPENS]})
     assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "7/8", "gets": [], "value": 8}]
+    # The value as the change writes it, with words (experiments.md 9.36).
+    llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8 beds")] * 3 + [code_changes(value="from 4 to 8")]
+                               + [code_changes(value="8 instead of 4")] + [code_changes(value="8 or 9")] * 3})
+    assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "8/8", "gets": [], "value": 8}]
     # No number that half of them give: the limit is altered, and it is not known to what.
     llm = FakeLLM([], changes={"beds.per_day": [code_changes(value="8")] * 3 + [code_changes(edited="settings.yaml")] * 5})
     assert confirmed(llm, says, CATALOG, [limit])[0] == [{**limit, "code": "8/8", "gets": []}]
@@ -486,6 +494,10 @@ def test_a_rule_that_does_not_say_who_does_a_thing():
     # "The trainee cannot prune", of a rule that says that the hedge is pruned: the gardener can.
     assert verdict("WHEN a hedge is overgrown THEN it is pruned") == "nothing known"
     assert verdict("WHEN a hedge is overgrown THEN the Trainee prunes it") == "against the code"
+    # Named in the condition only, as the one who is asked: the rule does not say that the trainee prunes.
+    assert verdict("WHEN the trainee is asked to tidy the garden THEN the hedge is pruned") == "nothing known"
+    assert verdict("WHEN the trainee is asked to tidy the garden THEN the trainee prunes the hedge") == "against the code"
+    assert verdict("The trainee prunes the hedge when it is overgrown") == "against the code"  # no THEN: read whole
     # The answer names nobody of the code as the one who lacks the tool.
     nobody = {"needs": [need("no means for it", who="the garden", rests_on=("prune_hedge",))]}
     assert verdict("WHEN a hedge is overgrown THEN it is pruned", nobody) == "nothing known"
@@ -515,6 +527,18 @@ def test_the_names_of_one_kind_are_shown_with_their_values():
     assert "- beds.per_day (setting), value 8 with the change (4 before it): beds watered in a day" in raised
     assert "- gardener has tool: water_bed, prune_hedge (these and no others)" in text
     assert "Facts" not in text
+
+
+def test_one_who_passes_no_work_on_is_shown_so():
+    # Work passes between agents: the gardener passes it to the trainee. That the trainee passes it to nobody
+    # is said, not only that "passes work to trainee: only gardener" (experiments.md 9.38).
+    catalog = {**CATALOG, "connections": CATALOG["connections"] + [
+        {"from": "gardener", "link": "passes work to", "to": "trainee", "source": "agents/gardener.yaml"}]}
+    text = knowledge(catalog, {"trainee", "gardener"})
+    assert "- trainee passes work to: none" in text and "- gardener passes work to: trainee (these and no others)" in text
+    assert "passes work to: none" not in knowledge(catalog, {"water_bed", "gardener"})
+    # An agent has tools, and a tool has none: "has tool" is no link between two of one kind.
+    assert "has tool: none" not in text and "has tool: none" not in knowledge(CATALOG, {"trainee", "gardener"})
 
 
 def test_a_finding_against_the_code_in_the_report():
