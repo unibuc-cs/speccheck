@@ -123,7 +123,13 @@ finding says with which number: "This is with the largest value that its
 condition allows, 20; with other values it may be obeyed." Without
 `--catalog` nothing changes. A sentence that says what somebody does from
 now on is not taken for the change altering them: each name that the
-change is read as altering is asked about once more, alone.
+change is read as altering is asked about once more, alone, and stays
+altered only if the change says what it does to its code. A limit that
+the change raises is counted with its new number. A change that edits
+an agent's file and names no tool for it ("`agents/seo.yaml` (the
+hand-over)") does not give it a tool: the model is asked about the one
+tool that a rule needs, and a change that means to give it has to name
+it.
 
 The main model does this check too, and writes the facts of a catalog
 (section 7). It was measured against the fourth model on two sets
@@ -131,7 +137,11 @@ The main model does this check too, and writes the facts of a catalog
 planted scenarios, and a change that should have no finding has one in 3
 of 80 and 6 of 40 runs. The fourth model (section 7, port 18203), which
 the check was first built with, reports 44 and 36, with 2 of 80 and 4 of
-40, in about a third of the time: name its port to use it instead.
+40, in about a third of the time: name its port to use it instead. With
+the four repairs of experiments.md 8.17 to 8.20, which were measured with
+the main model only, it reports 63 of 65 on the second set and 63 of 80
+on a third, with a finding on a change that should have none in 1 of 40
+and 3 of 55 runs.
 GUIDE.md 5.3 follows one line of the code to a finding.
 
 ## 6. What comes out

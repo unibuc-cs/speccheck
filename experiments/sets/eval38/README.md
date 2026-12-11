@@ -34,6 +34,10 @@ designed, with the rule for each. `eval35/` to `eval37/` and the saved runs
 of the real project are the development data. Only one model is run,
 Qwen3.8, which does every part of the check since T86.
 
+**The repairs are steps 68 to 71. All four meet their rules (E52 in research_log.md),
+and this set is development data now.** What came out is at the end of
+this page.
+
 ## The projects
 
 The three projects of `eval35/` to `eval37/`, with new changes. Their code
@@ -211,3 +215,52 @@ ways.
 What the code before gives on this set is not known when this is written.
 Qwen3.8 reported 7 of the 20 `silent` runs of `eval37/`, and had a wrong
 finding in all 5 runs of that set's change that raises one of two limits.
+
+## What came out (E52)
+
+| Kind | Runs | Before | After |
+|---|---|---|---|
+| `silent`, planted reported | 30 | 9 | 25 |
+| `files`, a finding (none is right) | 15 | 0 | 0 |
+| `right`, a finding | 10 | 1 | 1 |
+| `unnamed`, planted reported | 5 | 0 | 5 |
+| `other`, planted reported | 15 | 8 | 13 |
+| `raised`, a finding | 15 | 0 | 0 |
+| `short`, planted reported | 15 | 1 | 12 |
+| `beside`, planted reported | 15 | 7 | 8 |
+| `nobody`, a finding | 15 | 0 | 2 |
+| runs that did not finish | 135 | 0 | 0 |
+
+Repairs 1 to 3 meet their rules, as amended. Counted as the set was
+committed, with `seo-sends-thin-pages-to-authoring` as a `right` change,
+the right changes have a finding in 6 of 15 runs after where 1 before,
+and repairs 1 and 3 would miss their second points; the 5 runs are all
+on that change. The code before has no finding on the `nobody` changes,
+so the set does not show the fault of repair 4. It is decided on the real project's change, as the rule says: a wrong finding in 0 of 16 runs where the code before had 3. The two
+findings after are on `night-closing`, whose rule names the keeper in
+its condition (experiments.md 9.37).
+
+What is still missed: `care-sends-unreadable-labels-on`, 0 of 5, where
+the model judges the hand-over as brought by the change (9.38); the
+lock's `beside` change, 2 of 5 where 4 (9.36). The tables by change are
+`experiments/results/E52_eval38_{before,after}_qwen38.md`.
+
+The first round was cut at night after 116 runs; their results were
+taken from the round's working folder, and the four changes of the lock
+that had not finished were run again, all 20 runs, with new
+translations.
+
+## How it is made
+
+```bash
+git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
+
+# the changes and expected.json; the catalogs and the specs of the two small
+# projects are as in eval35 to eval37
+uv run python -m experiments.make_eval38 ../TestingTheAgents/trace-eval/traceeval/sut
+
+# run the set with the code before, keeping the translations; then the same
+# translations with the code after
+uv run python -m experiments.eval35 --set eval38 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name before --keep out/before
+uv run python -m experiments.eval35 --set eval38 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name after --formal-from out/before
+```

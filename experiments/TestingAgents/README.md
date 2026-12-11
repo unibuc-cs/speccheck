@@ -29,7 +29,7 @@ The 6 on the first change are three of the authors' four reasons. In its
 | two contracts on one function that exclude each other | found, in 18 of the 24 documents (R477 against R479), and once more in 1 |
 | a page is taken down without an approval, against the rule about plans | found (R57 against R471) |
 | the size of a batch against the number of steps that a run may take | found, in 11 of the 24 documents (R467, R468 and R470), and twice more with the budget that the specs set for a request (R176) |
-| a hand-over from one specialist to another, where only the orchestrator may delegate | not found: it stands in the clause under a scenario, which the tool does not read |
+| a hand-over from one specialist to another, where only the orchestrator may delegate | not found: it stands in the clause under a scenario, which the tool does not read. The check against the code (`--catalog`, not part of this run) reports it in 8 runs of 8 (research_log.md, E52) |
 
 For the three other changes the right number is 0. The tool reports 1, 2
 and 0. Two of the three are found in one document only, and the third

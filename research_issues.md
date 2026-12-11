@@ -1451,6 +1451,59 @@ cannot be built, for four reasons.
   it the older model has a wrong finding on a change that can be built
   in 3 runs of 16; the newer one had none in its one run of each change.
 
+### 60. Four small repairs, each with a rule written before it was built
+
+- **The problem.** After entry 58 four things were still wrong in the
+  check against the code. (1) A change that says only what somebody does
+  ("the ledger passes the work to the gates itself") was still taken as
+  changing their code. (2) A change that raises a limit was counted
+  wrongly: the raised limit was left out, and the count of the whole
+  request went to another limit. (3) A name that a change alters without
+  saying what it gets ("`agents/seo.yaml` (the hand-over)") had every
+  demand about it set aside. (4) On the real project a rule that says what
+  happens, and not who does it, was held against one agent of the
+  workflow.
+- **The repairs**, one each, all from the same few answers:
+  1. The narrow question of entry 58 also asks which part of the code the
+     change says is edited. A name whose answers say "its code changes"
+     but name no part of it is not taken as altered.
+  2. The same answers give the new number of a limit, and our code counts
+     with it: 12 raised to 14 does not hold the 17 steps of a scenario.
+  3. Where a name is altered and gets nothing by name, the model is asked
+     about the one tool that a rule needs: does the change name this tool
+     and give it? A yes counts only with the words that name it.
+  4. A lack is not held against somebody whom the rule does not name, if
+     another one in the code has the means.
+- **What came out** (E52: 27 new changes, the same translations before
+  and after). A change that says nothing of the code: reported in 25 of
+  30 runs where 9. A limit raised not far enough: 12 of 15 where 1; raised
+  far enough, no finding in 15 runs, as before. A tool that the change
+  does not give: 13 of 15 where 8, and "(the hand-over)" 5 of 5 where 0.
+  Changes that should have no finding have one in 3 of 55 runs where 1.
+- **One answer of the set was changed before the set was read**, and the
+  rule with it. The words "(the hand-over)" next to the files of two
+  agents were first to count as giving the right. The real project's
+  authors count exactly that hand-over as a reason why their change
+  cannot be built, so the words were taken as not giving the tool. The
+  trial that showed how the new question answers came before the
+  change, so it was not blind; counted as first written, two of the rules
+  would be missed, by the 5 runs of that one change.
+- **What it means.** Each fault was a question that had one answer for two
+  different things: "is it altered?" for a name that the change talks
+  about and for one whose code it edits; "is it altered?" for a limit
+  with a new number and for one without. Splitting the answer, and
+  asking only about the one tool at stake, did more than any wording of
+  the broad question. The repairs also catch each other's misses: where
+  the first one keeps a name that it should drop, the third asks about
+  the tool, and the answer is no.
+- **Still open** (experiments.md 9.35 to 9.38). A hand-over that the code
+  forbids, in a change that says nothing of the code, is judged by the
+  model as brought by the change (0 of 5). A limit raised beside the one
+  that is gone over is found less often on one project (2 of 5 where 4).
+  A rule that names somebody in its condition only, while somebody else
+  drains the chamber, is held against the one named (2 of 15 on changes
+  that should have no finding).
+
 ---
 
 ## I. Not solved

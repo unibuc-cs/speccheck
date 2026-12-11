@@ -239,6 +239,19 @@ Each document has one job, and a fact is told in one of them:
       the real change that cannot be built is now reported in about half
       the runs.
 
+      **The four were repaired, one step each (steps 68 to 71, E52).**
+      The user: "let's continue only with 3.8 if better. Then let's fix
+      the things" (2026-12-10). `eval38/` was written first, with a rule
+      for each repair. On it, with Qwen3.8 and the same translations
+      before and after: a change that says nothing of the code is
+      reported in 25 of 30 runs where 9; a limit raised not far enough in
+      12 of 15 where 1, and one raised far enough has no finding; a tool
+      that the change does not give, also where the change names no tool
+      ("(the hand-over)"), in 18 of 20 where 8. Changes that should have
+      no finding have one in 3 of 55 runs where 1. On the real project the hand-over of the change that cannot be built is reported in 8 runs of 8, on the right fact, and the three changes that can be built have no finding in 32 runs. What is
+      left is experiments.md 9.35 to 9.38. A step after these needs a new
+      set, `eval39/`.
+
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time
       with AI help". Today the model writes all facts again at each call,
@@ -298,7 +311,7 @@ Every attempt gets a row there, also one that fails.
 How a step is made:
 
 1. A new test set is written and committed first (the next one is
-   `eval38/`), with the rule that decides whether the step stays. No
+   `eval39/`), with the rule that decides whether the step stays. No
    example of a test set goes into a prompt.
 2. The design is tried on saved runs, then frozen.
 3. The frozen design is run on the new set. A step that misses its rule is

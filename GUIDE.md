@@ -1615,7 +1615,7 @@ numbers are from two commits of the real project, six days apart.
 4. **The check does not use a struck fact.** It stays in the file, so that
    it is not proposed again.
 
-Three more things happen in steps 1, 3 and 4 of the check. Each repairs
+Five more things happen in steps 1, 3 and 4 of the check. Each repairs
 something that the check got wrong.
 
 **A name that the change only talks about.** A change to the desk of a
@@ -1633,18 +1633,56 @@ reported. Step 1 therefore has a second half.
    itself, and picks one of three answers: the change says that *the code
    of this name changes*; it says *what happens* once the change is made;
    it says that the name *stays as it is*.
-2. The name stays on the list if more than half of the 8 answers say that
-   its code changes. Here 0 to 3 of them do. The care assistant is taken
-   off the list, and the rule is reported as against the code.
-3. For a name whose code does change, the answers also say what it gets.
+2. The answers also say which part of the code the change edits, in the
+   change's own words ("`agents/seo.yaml`", "its list of tools"), what the
+   name gets, and a new number if it is a limit.
+3. The name stays on the list if more than half of the 8 answers say that
+   its code changes, and at least half of those say what the change does
+   to it: a part of the code, a thing that it gets, or a number. Here 0 to
+   3 answers say that its code changes. The care assistant is taken off
+   the list, and the rule is reported as against the code. A change that
+   says only "When the ledger has charged the last boat of a locking, it
+   passes the work to the gates itself" gets answers that say that the
+   ledger's code changes, and name no part of it: the ledger is taken off
+   too.
+4. For a name whose code does change, the answers say what it gets.
    "`agents/seo.yaml` lists `list_versions` from now on": the seo agent
    gets `list_versions`. A rule of that change has the seo agent call
    `rollback_page`, which the code has and which the seo agent does not
    have. That is a finding: the change gives one tool, and the rule needs
    another.
-4. A limit that the change alters ("the cap of `call_engineer` goes from 2
-   to 3") is not counted against the number in the catalog, which is the
-   old one.
+5. A limit that the change raises is counted with the new number that the
+   answers give. "`runtime.max_tool_calls` is raised from 12 to 14", and a
+   scenario that takes 17 steps: the finding says "runtime.max_tool_calls
+   is 14 with the change, and the requirement takes [...] of it". A limit
+   that the change alters with no number that the answers agree on is
+   not counted at all.
+
+**A right that a change gives without the name of the tool.** The real
+project's change that cannot be built lists, among the files it edits,
+"`agents/translation.yaml`, `agents/publishing.yaml` (the hand-over)". Its
+rule has publishing hand work to translation, and in the code only the
+orchestrator has the tool that delegates, `route_to_agent`. The
+publishing agent is altered, rightly: its file is edited. But the answers
+name nothing that it gets.
+
+1. For such a name our code looks at what the answers of step 3 say it
+   has no means for: here `route_to_agent`.
+2. The model is asked about that tool alone: does the change name this
+   tool and say that the publishing agent gets it? 8 answers. A yes counts
+   only with words of the change that name the tool.
+3. Here all 8 say no, and the rule is reported, resting on "has tool
+   route_to_agent: only orchestrator". A change that means to give a tool
+   has to name it: for "`route_to_agent` goes into its definition" 7
+   answers of 8 say yes, and the tool counts as given.
+
+**A rule that does not say who does a thing.** "THEN the links are
+rewritten, nothing is republished, and p7 stays published", in a workflow
+of three agents. An answer of step 3 said "publishing cannot rewrite the
+links". The rule does not say that publishing rewrites them, and in the
+code the authoring agent can. Such a lack is left out: somebody who has no
+means for a thing is not held against a rule that does not name them,
+where another one in the catalog's connections has the means.
 
 **A name that is new with the change.** Another change says, in passing:
 "The tool `archive_page`, a write tool of the publishing agent, and the
@@ -1700,9 +1738,10 @@ Two things to keep in mind when you read such a finding:
   an answer of its own for each of the two, it uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
-right is in experiments.md, rows 8.7 to 8.16, and what it does not see in
-rows 9.26 to 9.34: a count that is a sum over two agents, for one, and a
-change that says what somebody does without a word about the code.
+right is in experiments.md, rows 8.7 to 8.20, and what it does not see in
+rows 9.26 to 9.38: a count that is a sum over two agents, for one, and a
+hand-over that the model takes as brought by a change that says nothing
+of the code.
 
 ---
 

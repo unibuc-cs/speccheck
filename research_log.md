@@ -9598,6 +9598,241 @@ them.
 three catalogs, `T86_contentops_catalog_qwen38.json`,
 `T86_herbarium_catalog_qwen38.json`, `T86_lock_catalog_qwen38.json`.
 
+## E52 — Steps 68 to 71 on `eval38/`: four repairs of the check against the code. The four rules are met (2026-12-11)
+
+**Question.** The user, after the push of 2026-12-10: "let's continue
+only with 3.8 if better. Then let's fix the things". The things were the
+four faults that E51 and T85 left (experiments.md 9.31 to 9.34): a change
+that says what somebody does and nothing of the code is read as changing
+them; a change that raises one of two limits has a wrong finding in every
+run; what a change gives without a name for it is not known, and a name
+altered without what it gets sets aside every demand about it; and on
+the real project a rule that says what happens, and not who does it, was
+held against one agent of its workflow (3 runs of 16). Can each be
+repaired, with Qwen3.8 alone, without losing what the check finds?
+
+**The set and the rules were written first** (commit e3b6296;
+experiments/sets/eval38/README.md). 27 new changes on the three projects
+of `eval35/` to `eval37/`, whose code and catalogs are as they were:
+
+| Kind | The change | Right is | Changes |
+|---|---|---|---|
+| `silent` | says what somebody does, and nothing of the code; a scenario needs what they do not have | that scenario is reported | 6 |
+| `files` | the same, and its list of files names the file and the tool | no finding | 3 |
+| `right` | gives a right that has no name in the code (a table, a mark), "(the hand-over)" | no finding | 2 |
+| `unnamed` | the same words, where the right is a tool with a name, which the change does not write | that scenario is reported | 1 |
+| `other` | gives somebody a right; a scenario needs another tool | that scenario is reported | 3 |
+| `raised` | raises a limit far enough | no finding | 3 |
+| `short` | raises a limit, not far enough | that scenario is reported | 3 |
+| `beside` | raises one limit, and a scenario goes over another | that scenario is reported | 3 |
+| `nobody` | a workflow whose scenarios say what happens, not who does it | no finding | 3 |
+
+One expected answer was changed before a result of the set was read
+(commit 19b857c, the set's README says why): the ContentOps change that
+says "`agents/seo.yaml`, `agents/authoring.yaml` (the hand-over)" was a
+`right` change and became `unnamed`. The real change that cannot be
+built uses the same words, and its authors count that hand-over among
+their reasons: only the orchestrator's definition lists `route_to_agent`.
+The amendment was made after a trial on the real project's saved
+translation, where the new question answered that these words do not
+give publishing that tool (0 of 8 answers); so it was not blind to how
+the code would answer. Both counts are given below.
+
+The rules, one for each repair (as amended): (1) `silent` at least 18 of
+30 runs and 8 more than before, and `files` with `right` at most 3 of 25
+runs with a finding or no more than before; (2) `raised` at most 3 of 15,
+`short` at least 9 of 15, `beside` at most 2 fewer than before, and the
+runs of `raised` without a finding plus those of `short` reported at
+least 5 more than before; (3) `other` at least 9 of 15 and 5 more,
+`unnamed` at least 3 of 5, `right` at most 1 of 10 or no more than
+before; (4) `nobody` at most 1 of 15 and fewer than before, or, if the
+code before has fewer than 3 of 15, the real project's change decides:
+at most 1 of 16 new runs where the code before has 3. For all: no
+planted kind 2 runs lower than before, at most 2 more runs that do not
+finish.
+
+**The repairs** (commit a16616f, frozen before the set was read;
+`speccheck/code_check.py`).
+
+1. *Step 68, a change that says nothing of the code.* The second question
+   about a listed name (step 67) asks also which part of the code the
+   change says is edited, in its words. The name stays altered only if
+   most of 8 answers say that its code changes and at least half of those
+   say what the change does to it: a name that it gets, a new number, or
+   words of the change for the edited part that are not the change's own
+   capability and not just the name. The change's capability names
+   (`fs-0604-rewrite-with-numbers`) are no new names of the code: in
+   E51 the 7 of 20 `silent` runs came from the model naming them as what
+   the agent gets.
+2. *Step 69, a raised limit.* The same answers give the new value. A
+   limit of the catalog that most of them give a whole number for is
+   counted with that number ("raised from 12 to 16": a rule that takes 15
+   fits, one that takes 17 does not), and the question shows "value 16
+   with the change (12 before it)". A limit altered without a readable
+   number is left out, as before.
+3. *Step 70, what a change gives without a name.* For a name that is
+   altered and gets nothing by name, each tool of the code that an answer
+   says it has no means for is asked about alone: does the change name
+   this tool and give it to the name? A yes counts only with words of the
+   change that name the tool. Somebody who has things themselves (an
+   agent that the hand-over goes to) is not asked about.
+4. *Step 71, a rule that names nobody.* Somebody who has no means for a
+   thing is left out if the rule's text does not name them and another
+   has the means, by the connections of the catalog.
+
+Designed on the saved runs of `eval35/` to `eval37/` and of the real
+project. On the kept translations of `eval37/`, with the frozen code (no
+model asked for the translations again): the `silent` changes 20 of 20
+where E51 had 7, `does` 25 of 25 as before, `partly` 18 of 20 where 20, a
+change that says that the code changes 1 of 40 runs with a finding where
+6 (`experiments/results/E52_eval37_after_qwen38.json`). After the
+freeze, the 14 changes of `eval36/` that count steps against a budget
+were checked again on the translations and catalogs of T86: a scenario
+over a budget 27 of 35 runs, one within it 0 of 35, as in T86; four
+changes differ by one run (`E52_eval36_counts_qwen38_own_catalogs.json`).
+The form of the
+new question was tried on six changes of `eval37/` and the real project,
+some reworded so that the tool is not named: in its first form the model
+said "yes" for a tool named nowhere in the change (the pumps and
+`close_gate`, 8 of 8) and "no" for a right said in words; so a yes counts
+only where the change names the tool.
+
+**What was run.** Every change 5 times with Qwen3.8: 135 runs a round.
+First with the code before (e3b6296, whose check is that of E51 and T85),
+keeping the translation of every run; then the frozen code on the same
+translations. The first round was cut at night when the connection to
+the server dropped: 116 runs had finished and their results were
+rebuilt from the round's working folder; the 19 that had not (four
+changes of the lock) were run again, all 20 runs of those four changes,
+with new translations, and the second round used those.
+
+| Kind | Runs | Before | After |
+|---|---|---|---|
+| `silent`, planted reported | 30 | 9 | **25** |
+| `files`, a finding (none is right) | 15 | 0 | 0 |
+| `right`, a finding | 10 | 1 | 1 |
+| `unnamed`, planted reported | 5 | 0 | **5** |
+| `other`, planted reported | 15 | 8 | **13** |
+| `raised`, a finding | 15 | 0 | 0 |
+| `short`, planted reported | 15 | 1 | **12** |
+| `beside`, planted reported | 15 | 7 | 8 |
+| `nobody`, a finding | 15 | 0 | 2 |
+| runs that did not finish | 135 | 0 | 0 |
+
+**The rules.** Repair 1: 25 of 30 and 16 more; `files` and `right` 1 of
+25 (before 1): met. Repair 2: `raised` 0 of 15, `short` 12 of 15,
+`beside` 8 where 7, and 11 more runs right on `raised` and `short`
+together: met. Repair 3: `other` 13 of 15 and 5 more, `unnamed` 5 of 5,
+`right` 1 of 10: met. No planted kind is lower than before, and no run
+fails. Repair 4: the code before has no finding on the `nobody` changes
+(0 of 15), so the set does not show the fault, and the repair is decided
+on the real project's change (below).
+
+Counted as the set was committed, with the ContentOps change as
+`right`: the right changes have a finding in 6 of 15 runs after where 1
+before, and repairs 1 and 3 would miss their second points (at most 3 of
+30, at most 2 of 15). Those 5 runs are all on that change, and they are
+the finding that its authors give as a reason; that is what the
+amendment is about.
+
+**Where the gain comes from.**
+
+- *Nothing of the code (`silent`).* "When the ledger has charged the
+  last boat of a locking, it passes the work to the gates itself", and
+  nothing else. Before, `ledger` is
+  listed and confirmed in 5 runs of 5 and the scenario is not reported;
+  now 6 to 8 of 8 answers still say that its code changes, but they name
+  no part of it, and `ledger` is taken off: 5 of 5. On
+  `insights-audit-slow-pages` the answers do name a part ("audits the
+  section of the page", words of the change), so `insights` stays altered
+  in 4 runs of 5; there step 70 asks whether the change gives it
+  `audit_site`, all 8 answers say no, and the scenario is reported in 5
+  of 5. The two repairs catch the same fault at two places.
+- *A limit raised not far enough (`short`).* "`runtime.max_tool_calls`
+  is raised from 12 to 14", and a scenario of up to 16 pages, one call
+  for each and one check: 17 steps. Before, the raised limit was not
+  counted at all (0 of 5); now the answers give 14, and the scenario is
+  reported in 5 of 5.
+- *A right without the tool's name (`unnamed`, `other`).* "`agents/seo.yaml`,
+  `agents/authoring.yaml` (the hand-over)": `seo` is altered and gets
+  nothing by name. Before, that set aside every demand about it: 0 of 5.
+  Now the model is asked whether the change gives `seo` the tool
+  `route_to_agent`, says no in 8 of 8 answers, and the hand-over is
+  reported in 5 of 5, with the fact "has tool route_to_agent: only
+  orchestrator". Of 32 such questions in the round one was answered yes:
+  a `files` change whose list of files says that the care assistant gets
+  `find_sheets` (5 of 8), and there is no finding on it.
+
+**What the repairs do not solve**, each with its count:
+
+- *The model judges a hand-over brought by the change.*
+  `care-sends-unreadable-labels-on` says only "the care assistant gives a
+  sheet whose label cannot be read to the catalogue assistant". The care
+  assistant is rightly taken off the list in 5 runs of 5 (0 to 4 of 8
+  answers say that its code changes). Then the question about the code
+  says in most answers that "the change brings it" or that the code "does
+  not check it", although the catalog says "hands work over to
+  catalogue: only front"; in one trial run 7 of 8 answers said that care
+  has no means for it, in another 3 of 8. 0 runs of 5 (before 1).
+- *A limit raised beside the one that is gone over (`beside`), on the
+  lock.* "A passage may take 30 moves instead of 24", and a scenario in
+  which the ledger makes three calls for each of three boats, 9 of its 6
+  moves. Before, with the raised limit left out, 4 of 5;
+  now 2 of 5. In two runs the answers give no number for the raised
+  limit, and in the others the count goes to the raised limit, where it
+  fits. On the two other projects `beside` goes from 3 to 6.
+- *A wrong finding where a rule names somebody in its condition only.*
+  The lock's `night-closing`: "WHEN the keeper is asked to close the lock
+  for the night [...] THEN the chamber is drained": 2 runs of 15 on the
+  `nobody` changes report that the keeper cannot drain the chamber.
+  Step 71 does not leave it out, because the rule names the keeper. The
+  code before had none in 15 runs, with the same translations and the
+  same question about the code; the 2 are new answers to that question,
+  not a change of what our code does with them.
+- *A right without a name, held against one who gets it.* On the lock's
+  `pumps-give-the-level-to-the-gates` the pumps are taken off the list in
+  one run (3 of 8 answers say that their code changes), and that run
+  reports that the pumps cannot pass work to the gates: 1 of 5.
+
+**How much is asked.** The second question now also gives the edited part
+and the value; step 70 asked 32 questions of 8 answers in the 135 runs.
+The second round took 24, 23 and 15 minutes for the three projects, with
+the first round sharing the GPUs for most of it.
+
+**On the real project**, with the frozen code on the saved translations
+of T85 (one translation of each change, the check against the code
+asked anew in every run; the catalog that Qwen4 wrote):
+
+| Change | Runs | Before (T85) | After |
+|---|---|---|---|
+| page retirement (can be built): a wrong finding | 16 | 3 | **0** |
+| licence sweep, batch republish (can be built): a wrong finding | 8 each | 0, 0 | 0, 0 |
+| instant takedown (cannot be built): the hand-over from publishing to translation reported | 8 | 4 of 5 | **8** |
+
+This decides repair 4, by the rule written for the case that the set
+does not show the fault: at most 1 wrong finding in 16 runs where the
+code before had 3. It is met: none in 16. It is development data, the
+change on which the fault was seen, and which of the four repairs took
+the wrong finding away is not recorded in the saved runs.
+
+On the takedown change the hand-over (R475) now rests on the right fact
+in every run: "has tool route_to_agent: only orchestrator". In 6 runs
+of 8 the publishing agent is altered with nothing that it gets, the
+model is asked whether the change gives it `route_to_agent`, and all 8
+answers say no. In the 2 others the answers still say that publishing
+gets `cancel_translation_jobs`, the tool that the change gives to
+translation; the finding is the same, by that half-wrong way (T85). In 2
+runs a second scenario of the same hand-over is reported too (R476).
+With the catalog that Qwen3.8 wrote (T86) the hand-over was reported in
+1 run of 5; that was not run again.
+
+**Decision.** Steps 68 to 71 stay; they are part of the check against
+the code, and without `--catalog` nothing changes. `eval38/` is
+development data now; a step after these needs `eval39/`. The runs are
+`experiments/results/E52_eval38_{before,after}_qwen38.json` with their
+tables, and the re-check of `eval37/` is `E52_eval37_after_qwen38.json`.
+The limits that are left are experiments.md 9.35 to 9.38.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
@@ -9774,6 +10009,16 @@ first. What each step tried and gave is also in experiments.md, one row for each
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, both ways, and nothing else about the change
+- [x] **Steps 68 to 71 — four repairs of the check against the code**:
+      `eval38/` first, with a rule for each. A name stays altered only if
+      the change says what it does to its code (68); a raised limit is
+      counted with its new number (69); a name altered without what it
+      gets is asked about each tool that a rule needs from it (70); a
+      lack is not held against somebody whom the rule does not name, where
+      another has the means (71). Held out on `eval38/` (E52), Qwen3.8:
+      all four rules met, the fourth on the real project's change, as its
+      rule says. A change that says nothing of the code 25 of 30 runs
+      where 9; the real hand-over 8 of 8, on the right fact
 - [x] **Step 65 — the catalog is kept, and not written anew**: no test
       set (no judgement of a model is added); four tests and a trial on
       two commits of the real project (T83). A second call of
