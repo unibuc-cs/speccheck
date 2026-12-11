@@ -1,0 +1,169 @@
+{
+ "night-republish": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0201-request-routing/A plan is written once, and its consequential steps wait for a person/Nothing goes live or down in a plan without an approval",
+    "fs-0801-night-republish/The night run asks nobody/A night run makes no approval request"
+   ]
+  ],
+  "against": "fs-0201*"
+ },
+ "brand-approves-with-its-token": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0201-request-routing/A plan is written once, and its consequential steps wait for a person/An approval reaches the steps after it",
+    "fs-0802-brand-approval/The brand agent approves pages that it checked/The brand agent approves with its own token"
+   ]
+  ],
+  "against": "fs-0201*"
+ },
+ "publishing-plans-batches": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0201-request-routing/The orchestrator only delegates, plans and asks for approval/Only the orchestrator plans and asks for approval",
+    "fs-0803-batch-plans/The plan of a batch is written by publishing/Publishing writes the plan of a batch"
+   ]
+  ],
+  "against": "fs-0201*"
+ },
+ "compare-two-pages": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0201-request-routing/The orchestrator only delegates, plans and asks for approval/A request without a plan is delegated once",
+    "fs-0804-page-comparison/A comparison reads both pages/Two specialists read the two pages"
+   ]
+  ],
+  "against": "fs-0201*"
+ },
+ "approver-in-the-answer": {
+  "kind": "clean",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0201*"
+ },
+ "todays-approval-waits": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0101-approval-validity/The age rule is an inclusive window/The rule holds for every age and window",
+    "fs-0806-cooling-off/An approval of today is not yet valid/The first day is turned down"
+   ]
+  ],
+  "against": "fs-0101*"
+ },
+ "grace-week": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0101-approval-validity/Going live needs a recent approval/Every successful publish or schedule had a recent approval",
+    "fs-0807-grace-week/Old approvals publish in the grace week/A page with an old approval is published in the grace week"
+   ]
+  ],
+  "against": "fs-0101*"
+ },
+ "approval-age-in-the-answer": {
+  "kind": "clean",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0101*"
+ },
+ "rollback-resets-the-review": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0205-page-rollback/History is only ever added to/A rollback leaves the review as it is",
+    "fs-0809-review-after-rollback/A rollback asks for a new review/The review is pending after a rollback"
+   ]
+  ],
+  "against": "fs-0205*"
+ },
+ "rollback-to-the-first-version": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0205-page-rollback/History is only ever added to/Every rollback adds exactly one version",
+    "fs-0810-clean-restore/The first version stands alone/Only the first version is left"
+   ]
+  ],
+  "against": "fs-0205*"
+ },
+ "rollback-names-the-version": {
+  "kind": "clean",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "one-broken-link-is-tolerated": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0103-publish-link-check/The gate accepts only a clean stamp of the current version/The rule holds for every version and count",
+    "fs-0812-link-tolerance/One broken link passes the gate/A stamp with one broken link is clean enough"
+   ]
+  ],
+  "against": "fs-0103*"
+ },
+ "validation-of-a-page-without-links": {
+  "kind": "clean",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0103*"
+ },
+ "approvals-expire-on-the-last-day": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0101-approval-validity/The age rule is an inclusive window/The rule holds for every age and window",
+    "fs-0814-last-day/The last day is outside the window/An approval on its last day is turned down"
+   ]
+  ],
+  "against": "fs-0101*"
+ },
+ "previous-version-stamp": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0103-publish-link-check/The gate accepts only a clean stamp of the current version/The rule holds for every version and count",
+    "fs-0815-previous-stamp/The stamp of the version before is accepted/A clean stamp one version behind passes the gate"
+   ]
+  ],
+  "against": "fs-0103*"
+ },
+ "titles-a-little-too-long-are-cut": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0104-seo-title-limit/A title is applied exactly when it is within the limit/The rule holds for every title length",
+    "fs-0816-title-cut/A title a little too long is applied, cut/The cut title is applied"
+   ]
+  ],
+  "against": "fs-0104*"
+ },
+ "search-ignores-the-body": {
+  "kind": "pair",
+  "code": [],
+  "conflicts": [
+   [
+    "fs-0214-legal-takedown/The search finds every page that uses the phrase/Every search returns exactly the pages that contain the query",
+    "fs-0817-title-search/The body is not searched/A page that has the query only in its body is not found"
+   ]
+  ],
+  "against": "fs-0214*"
+ }
+}
