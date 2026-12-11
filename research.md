@@ -191,14 +191,16 @@ E3).
    (T86): the main model does every step now, and the fourth is a faster
    second choice. Counted on the saved runs, the two models together
    would report 112 of 130 planted scenarios where the main model alone
-   reports 106.
+   reports 106. Four repairs after that (E52) were measured with the main
+   model only: on a fourth set it reports 63 of 80 planted scenarios, and
+   on the third, with the same translations, 63 of 65 where 52.
 2. **We wrote the specs that have a known answer, and planted the
    defects.** Twelve sets with 70 base specs (321 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs
    with conditions that exclude each other (30 versions), twenty-nine
    OpenSpec projects with 163 changes, fifty-five projects about an
-   assistant that calls tools with 227 changes, and two projects with
-   their code, with 32 changes that are held against it.
+   assistant that calls tools with 227 changes, and three projects with
+   their code, with 109 changes that are held against it.
 3. **Two real projects, and neither is a clean test.** For the 69 changes
    of the OpenSpec tool's own repository no answer is known: we read 20 of
    the reported conflicts by hand. The project of an agent system has an
