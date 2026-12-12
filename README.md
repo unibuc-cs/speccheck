@@ -58,7 +58,7 @@ project deals with what can go wrong there:
 | a formula says more than the words of its rule: a circumstance or a restriction got lost | for a conflict of two rules that is found, it asks the model whether the two clash as they are written, and marks the conflict *doubtful* if not | [How sure is a finding](#how-sure-is-a-finding) |
 | the findings depend on the symbols the model chose | it can formalize the spec several times and say how often each finding came up | GUIDE.md 3.4 |
 | the spec is about the runs of an agent that calls tools: its rules are about a whole run, it mixes rules with examples, and it has hundreds of scenarios | two options say so (`--whole-run`, `--examples`), and a project with more than 100 scenarios is checked in parts | GUIDE.md 5.1 |
-| a change demands what no spec forbids and the code of the project, as it is, does not allow: "the seo agent publishes the page itself", where that agent has no tool that publishes | with `--catalog` it holds each rule of the change against a *catalog* of the code: the names that the code declares, how they are connected, and what its comments say, written down by the model. A rule that cannot be obeyed there is reported, unless the change says that it alters that part of the code, or brings the missing thing itself. Whether it says so is asked name by name: "the care assistant now looks the loan up itself" says what the assistant does, and gives it no tool; a change that only lists an agent's file, "(the hand-over)", gives it no tool that it does not name. Steps are counted against a budget by our code, with the number that the change gives a limit it raises: "one call for each image, up to 20", where an agent has 12 steps, is reported for 20 images | GUIDE.md 5.3 |
+| a change demands what no spec forbids and the code of the project, as it is, does not allow: "the seo agent publishes the page itself", where that agent has no tool that publishes | with `--catalog` it holds each rule of the change against a *catalog* of the code: the names that the code declares, how they are connected, and what its comments say, written down by the model. A rule that cannot be obeyed there is reported, unless the change says that it alters that part of the code, or brings the missing thing itself. Whether it says so is asked name by name: "the care assistant now looks the loan up itself" says what the assistant does, and gives it no tool; a change that only lists an agent's file, "(the hand-over)", gives it no tool that it does not name. Steps are counted against each budget of the catalog by our code, with the number that the change gives a limit it raises: "one call for each image, up to 20", where an agent has 12 steps, is reported for 20 images | GUIDE.md 5.3 |
 
 Where the project stands:
 
@@ -83,17 +83,17 @@ Where the project stands:
   check are in
   [experiments/TestingAgents/](experiments/TestingAgents/).
 - A change held against the code of its project (the option `--catalog`):
-  on the changes that we wrote for three projects, a demand that the code
-  does not allow is reported in 63 of 65 runs on one set, 63 of 80 on the
-  next (both measured before the last three repairs) and 74 of 95 on the
-  newest, and a change that the code allows, or that brings what it
-  needs, has such a finding in 1 of 40, 3 of 55 and 0 of 45 runs. An older
-  set, measured before the last seven repairs, has 54 of 65 and 3 of 80.
-  What it misses most is a scenario that goes over a limit: the model
-  counts it against the limit that the scenario names in words, often the
-  one that the change raises (found in 9 of 30 such runs on the newest
-  set). On
-  TestingTheAgents: for the change that cannot be built it reports the
+  on the changes that we wrote for three projects, with the code as it is
+  now, a demand that the code does not allow is reported in 65 of 65 runs
+  on one set, 70 of 80 on the next, 89 of 95 on the third and 52 of 60 on
+  the newest, and a change that the code allows, or that brings what it
+  needs, has such a finding in 0 of 40, 6 of 55, 0 of 45 and 0 of 60 runs.
+  An older set, measured before the last eight repairs, has 54 of 65 and
+  3 of 80. What it misses most is a scenario that goes over a limit: a
+  count is kept when more than half of the model's 8 answers make it, and
+  only about half count the calls against the moves of the one who makes
+  them (the keeper's 6 red lights against its 5 moves are found in 2 runs
+  of 5). On TestingTheAgents: for the change that cannot be built it reports the
   hand-over between two specialists, one of the authors' four reasons, in
   all 24 documents of a run, resting on "only the orchestrator has
   `route_to_agent`"; the three changes that can be built have no such
@@ -101,7 +101,7 @@ Where the project stands:
 - One model does everything, Qwen3.8: the checks of the specs, the check
   against the code, and the facts of a catalog. Qwen4, which the check
   against the code was first built with, reports 44 and 36 of the 65
-  where Qwen3.8 reports 54 and 52 (both before the last seven repairs,
+  where Qwen3.8 reports 54 and 52 (both before the last eight repairs,
   which were measured with Qwen3.8 only), in about a third of the time;
   the two together would report 6 runs more in 130, with a second server
   (experiments.md 8.14 to 8.16).
@@ -298,7 +298,7 @@ The title of each finding says how far to trust it. These are real titles:
 | "Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention" | optional: the spec was translated K times, each time with other symbols, and k of them found it | the higher k, the better. A low k does not mean wrong |
 | "Conflict (found in 17 of 24 parts, R486 is a special case of R484)" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown. Here: two contracts of one function, in a change to a real project, checked against its 24 spec files of 261 scenarios (experiments.md, section 8) | the higher k, the better |
 | "Gap (opened by removing X1): Missing rule for unauthorized check-in" | only when a change is checked: a rule that the change removes used to cover this situation (GUIDE.md, part 5) | certain: the change left this case open |
-| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our three latest sets of test changes, 380 runs: of 240 runs on a change with a planted demand, 200 report it; of 140 runs on a change that should have none, 4 have such a finding |
+| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our four latest sets of test changes, with the code as it is now, 500 runs: of 300 runs on a change with a planted demand, 276 report it; of 200 runs on a change that should have none, 6 have such a finding |
 | "Gap (no event happens): ..." | nothing happens, and no rule applies | certain, but rarely something to fix. Almost every spec has this gap, so it is shown once, after the other gaps |
 | "Ambiguity: ..." | not a proof: a question to the author about a rule that has two readings | a fair question, though some are asked about clear rules. One model finds about half of the unclear rules |
 | "Not checked: Uncheckable Success Message Requirement" | not a finding about the spec: the requirement could not be written in logic, because no symbol stands for what it demands, and it took no part in the checks. Here: a rule that demands a message with three prompts in it | nothing was found about it because nothing was looked for. Stating its outcome as one plain fact helps |
@@ -377,7 +377,7 @@ what to look for in each of its files.
 | `speccheck/cli.py` | runs the three stages |
 | `speccheck/change.py` | for `--change`: applies an OpenSpec change to the specs, labels the scenarios, sets apart what the change removes, selects the findings about the change; splits a large project into parts and puts their findings together |
 | `speccheck/catalog.py` | writes the facts of a catalog of a project's code: the model reads the comments of every file and writes one fact for each statement about how the system behaves, with the words of the comment and their place. Called again after the code has changed, it reads only the files that changed and keeps every fact whose comment stands, with what a developer marked on it |
-| `speccheck/code_check.py` | for `--change --catalog`: holds each rule of a change against the catalog. The model says what the change alters, what a rule is about and what the code says of each thing the rule needs; Z3 says whether the rule applies and can be obeyed. A name that the change is said to alter is asked about again, alone: does the change say that its code changes, and which part, or only what it does? A limit that the change raises is counted with its new number; of a name that the change alters without saying what it gets, the model is asked about each tool that a rule needs from it. What a change brings with it is not held against it, nor a lack of somebody whom the rule does not name, and what a rule counts against a limit is compared by our code |
+| `speccheck/code_check.py` | for `--change --catalog`: holds each rule of a change against the catalog. The model says what the change alters, what a rule is about and what the code says of each thing the rule needs; Z3 says whether the rule applies and can be obeyed. A name that the change is said to alter is asked about again, alone: does the change say that its code changes, and which part, or only what it does? A limit that the change raises is counted with its new number; of a name that the change alters without saying what it gets, the model is asked about each tool that a rule needs from it. What a change brings with it is not held against it, nor a lack of somebody whom the rule does not name, and what a rule counts against each limit of the catalog is compared by our code |
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch`, `experiments/slurm/serve_third.sbatch`, `experiments/slurm/serve_fourth.sbatch` | start the vLLM servers on the cluster: the main model, the second model, the third model of one experiment, and the fourth (`Qwen/Qwen4-35B-A3B-FP8`), which needs the environment that `experiments/slurm/setup_qwen4.sh` makes |
 | `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third or the fourth), started directly on a machine with free GPUs, without the queue |
