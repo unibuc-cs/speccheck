@@ -74,7 +74,7 @@ class FakeLLM:
     def __init__(self, pruning: list[dict], alters: list[dict] = (), limits: list[dict] = (), changes: dict = None,
                  gets: tuple = ()):
         self.pruning, self.alters, self.limits, self.calls = pruning, list(alters), list(limits), []
-        self.changes, self.gets = changes or {}, gets
+        self.changes, self.gets, self.counted = changes or {}, gets, {}
 
     def ask(self, system, user, schema, samples=1, temperature=0.0, max_tokens=4096):
         if system == ALTERS_SYSTEM:
@@ -97,6 +97,7 @@ class FakeLLM:
             return [{"names": names + (["beds.per_day"] if "beds" in user.split("The requirement:")[1] else [])}] * samples
         if system == LIMITS_SYSTEM:
             self.calls.append(f"limits {rule_id}")
+            self.counted[rule_id] = user
             assert schema["properties"]["limits"]["items"]["properties"]["limit"]["enum"] == ["beds.per_day"]
             return self.limits
         assert system == CODE_SYSTEM
@@ -357,14 +358,17 @@ def test_a_rule_with_its_own_fact_is_tried_at_the_ends_of_its_range():
     assert verdict == "against the code" and end == {"symbol": "dry_beds", "value": 6, "end": "largest"}
 
 
-def test_against_asks_for_the_counts_of_a_rule_with_a_limit():
+def test_against_counts_the_calls_of_every_rule_against_every_limit():
     formal = model()
     formal["symbols"] += [{"name": name, "sort": "Int", "values": [], "description": name, "event": False}
                           for name in ("dry_beds", "watered")]
     formal["rules"].append(counting(6)[1])
     llm = FakeLLM([YES] * 8, limits=[count("dry_beds")] * 8)
     findings = against(llm, [formal], [{"R1", "R3"}], CATALOG)
-    assert llm.calls.count("limits R2") == 1 and len([call for call in llm.calls if call.startswith("limits")]) == 1
+    # R1, about pruning, does not name the limit of beds, and its calls are counted against it all the same
+    # (experiments.md 9.36): the limit is shown with its number.
+    assert [call for call in llm.calls if call.startswith("limits")] == ["limits R1", "limits R2"]
+    assert "- beds.per_day (setting), value 4: beds watered in a day" in llm.counted["R1"]
     assert [(f["rules"], f["at_end"]) for f in findings] == [(["R3"], {"symbol": "dry_beds", "value": 6, "end": "largest"})]
     assert formal["code_rules"][1]["at_end"]["value"] == 6 and "at_end" not in formal["code_rules"][0]
     sheet = evidence(findings[0], formal)

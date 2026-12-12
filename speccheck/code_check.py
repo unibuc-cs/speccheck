@@ -851,7 +851,7 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
     "fine"              it can be obeyed
     "nothing known"     the answers agree on nothing about its symbols
 
-    counts  the model's answers about the limits of the rule (_counts_of)
+    counts  the model's answers about what the rule counts against the limits (_counts_of)
     values  the limits that have a number: name -> number, and for a limit
             of `raised` the number that the change gives it
     gets, told, holders  what the change gives to the names that it alters,
@@ -959,13 +959,16 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
         if not names:
             return [], [], []
         listing = _symbol_list([symbol for symbol in models[index]["symbols"] if symbol["name"] in symbols])
-        code = (f"What the code says:\n{knowledge(catalog, set(names), raised)}\n\n"
-                f"The symbols:\n{listing}\n\nThe requirement:\n{rule['id']}: {rule['text']}")
-        answers = llm.ask(CODE_SYSTEM, f"What the change alters in the code:\n{brought}\n\n{code}",
+        requirement = f"The symbols:\n{listing}\n\nThe requirement:\n{rule['id']}: {rule['text']}"
+        answers = llm.ask(CODE_SYSTEM, f"What the change alters in the code:\n{brought}\n\nWhat the code says:\n"
+                          f"{knowledge(catalog, set(names), raised)}\n\n{requirement}",
                           _code_schema(names), samples=samples, temperature=temperature)
-        limits = [name for name in names if name in values]
-        counts = llm.ask(LIMITS_SYSTEM, code, _limits_schema(limits), samples=samples,
-                         temperature=temperature) if limits else []
+        # The calls are counted against every limit of the catalog, not only against the limits among the
+        # rule's names: "the ledger makes 4 calls of each of three tools" is about the ledger, and its 6 moves
+        # were never asked about (experiments.md 9.36).
+        counts = llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(names) | set(values), raised)}"
+                         f"\n\n{requirement}", _limits_schema(list(values)), samples=samples,
+                         temperature=temperature) if values else []
         return names, answers, counts
 
     with ThreadPoolExecutor(max_workers=32) as pool:  # LLM calls only; Z3 below
