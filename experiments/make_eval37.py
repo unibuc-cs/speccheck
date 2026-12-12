@@ -553,10 +553,18 @@ def write_project(name: str, changes: list[dict], code: Path | None = None) -> N
     print(f"{name}: {len(changes)} changes:", ", ".join(f"{kinds.count(kind)} {kind}" for kind in dict.fromkeys(kinds)))
 
 
+def write_set(root: Path, kinds: tuple, contentops: list, lock: list, herbarium: list) -> None:
+    """Write a set of the three projects into `root`; `kinds` are its kinds with a planted scenario. The code
+    folder of ContentOps is the first argument of the command, if one is given (write_project)."""
+    global ROOT, PLANTED
+    ROOT, PLANTED = root, kinds
+    write_project("contentops", contentops, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
+    write_project("lock", lock, code=SETS / "eval36" / "lock" / "code" / "lock")
+    write_project("herbarium", herbarium, code=SETS / "eval35" / "herbarium" / "code" / "herbarium")
+
+
 def main() -> None:
-    write_project("contentops", CONTENTOPS, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    write_project("lock", LOCK, code=SETS / "eval36" / "lock" / "code" / "lock")
-    write_project("herbarium", HERBARIUM, code=SETS / "eval35" / "herbarium" / "code" / "herbarium")
+    write_set(ROOT, PLANTED, CONTENTOPS, LOCK, HERBARIUM)
 
 
 if __name__ == "__main__":

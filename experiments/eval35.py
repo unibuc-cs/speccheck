@@ -5,10 +5,11 @@
     python -m experiments.eval35 --set eval36 --base-url ... --contentops ... --name my_run
     python -m experiments.eval35 --set eval37 ... --name before --keep out/before
     python -m experiments.eval35 --set eval37 ... --name after --formal-from out/before
-    python -m experiments.eval35 --set eval38 ... (the same two rounds; eval40 too)
+    python -m experiments.eval35 --set eval38 ... (the same two rounds; eval40 and eval41 too, counted by
+                                                    experiments/rounds.py)
     python -m experiments.eval35 --set eval39 ...  (no catalog: the specs alone)
 
-A set of this kind (`experiments/sets/eval35/` to `eval38/`, `eval40/`) has two or three
+A set of this kind (`experiments/sets/eval35/` to `eval38/`, `eval40/`, `eval41/`) has two or three
 projects, each with the catalog of its code and changes of several kinds (its
 README).
 Every change is checked RUNS times by the tool's own command, with the catalog:
@@ -162,7 +163,7 @@ def main() -> None:
     parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
     parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
-    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) to eval40")
+    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) to eval41")
     parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
     parser.add_argument("--changes", nargs="*", help="only these changes of the set (to finish a round that was cut)")
     parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")

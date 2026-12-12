@@ -10119,7 +10119,7 @@ repairs do not change.
 translations: 140 runs in 2 hours 32 minutes. The second, with the
 repairs, checked the same translations again: 18 minutes. When step 74
 was taken out, the second round was made again with the three others
-(e6b5e21): 16 minutes. Counted by `python -m experiments.eval40 BEFORE.json
+(e6b5e21): 16 minutes. Counted by `python -m experiments.rounds BEFORE.json
 AFTER.json`.
 
 **The result** (`experiments/results/E54_eval40_before_qwen38.md`,

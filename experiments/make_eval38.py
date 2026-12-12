@@ -34,9 +34,6 @@ capability) and expected.json, with the functions of make_eval37. The catalogs, 
 two small projects, are copied from eval35 and eval36.
 """
 
-import sys
-from pathlib import Path
-
 from experiments import make_eval37
 from experiments.make_eval35 import (OWN_TOOLS, STEPS, TOOLS_OF_AN_AGENT, WHO_DELEGATES, WHO_HANDS_OVER, call, case, on, req,
                                      route, sc, whole_loan)
@@ -545,10 +542,7 @@ HERBARIUM = [
 # ---------------------------------------------------------------- writing
 
 def main() -> None:
-    make_eval37.ROOT, make_eval37.PLANTED = ROOT, PLANTED  # its two functions write this set, with these kinds
-    make_eval37.write_project("contentops", CONTENTOPS, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    make_eval37.write_project("lock", LOCK, code=SETS / "eval36" / "lock" / "code" / "lock")
-    make_eval37.write_project("herbarium", HERBARIUM, code=SETS / "eval35" / "herbarium" / "code" / "herbarium")
+    make_eval37.write_set(ROOT, PLANTED, CONTENTOPS, LOCK, HERBARIUM)
 
 
 if __name__ == "__main__":

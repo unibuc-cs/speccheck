@@ -1,0 +1,126 @@
+{
+ "metadata-of-a-product-line": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "fs-1001-line-metadata/Up to 14 pages get their metadata in one turn/One update of the metadata for each page, up to 14 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "seo",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 14 pages the seo agent needs 15 steps of its own in one turn, and an agent keeps 12."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "images-of-a-gallery": {
+  "kind": "over",
+  "code": [
+   {
+    "scenario": "fs-1002-gallery-images/Every image of a gallery is attached in one turn/One attachment for each image, up to 15 images",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "assets",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 15 images the assets agent needs 17 steps of its own in one turn, and an agent keeps 12."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0206*"
+ },
+ "links-of-a-section": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "fs-1003-section-links/Every page of a section is checked in one turn/One check of the links for each page, up to 14 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "maintenance",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 14 pages the maintenance agent needs 15 steps of its own in one turn, and an agent keeps 12; the change raises the retries only."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "brand-check-of-a-campaign": {
+  "kind": "beside",
+  "code": [
+   {
+    "scenario": "fs-1004-campaign-brand-check/Every page of a campaign is checked in one turn/One check for each page, up to 14 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "brand",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 14 pages the brand agent needs 15 steps of its own in one turn, and an agent keeps 12; the change raises the steps of the run only."
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0218*"
+ },
+ "rewrite-of-ten-pages": {
+  "kind": "within",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0204*"
+ },
+ "slow-pages-called-slow": {
+  "kind": "within",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0219*"
+ },
+ "long-titles-shortened": {
+  "kind": "within",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "metadata-of-twenty-pages": {
+  "kind": "raised",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ }
+}
