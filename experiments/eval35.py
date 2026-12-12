@@ -6,7 +6,7 @@
     python -m experiments.eval35 --set eval37 ... --name before --keep out/before
     python -m experiments.eval35 --set eval37 ... --name after --formal-from out/before
     python -m experiments.eval35 --set eval38 ... (the same two rounds; eval40 too)
-    python -m experiments.eval35 --set eval39 ... --keep DIR, then experiments/eval39.py
+    python -m experiments.eval35 --set eval39 ...  (no catalog: the specs alone)
 
 A set of this kind (`experiments/sets/eval35/` to `eval38/`, `eval40/`) has two or three
 projects, each with the catalog of its code and changes of several kinds (its
@@ -32,7 +32,7 @@ from its answer in expected.json:
 The catalog only adds findings: what a run finds without it is what the run
 has when the findings against the code are left out. So no second run
 without the catalog is made. A set without a catalog (eval39) is checked on
-its specs alone, and experiments/eval39.py counts it.
+its specs alone, and its planted pairs are counted.
 
 A change of ContentOps is checked against the specs of the fetched project
 (--contentops), in a copy: the folder of the project is not written to.

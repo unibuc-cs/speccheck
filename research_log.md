@@ -10041,10 +10041,12 @@ and as it was before the draw, without the model.
   wrong one of T87.
 
 **What follows.** Step 72 is taken out (commit 825eec8):
-`speccheck/formalize.py` is as it was before 6aed073, and
-`experiments/eval39.py` keeps its own copy of `undo_second_draw`, so that it
-still counts the kept models (with the same counts). Written up as a failed
-attempt (experiments.md 2.15).
+`speccheck/formalize.py` is as it was before 6aed073. Its counter,
+`experiments/eval39.py`, went with it later: it counts only the formal
+models of runs that were made with the step, so it is in commit 6aed073,
+with the step. `experiments/eval35.py --set eval39` still runs and counts
+the set, which is development data now.
+Written up as a failed attempt (experiments.md 2.15).
 
 **Why it fails.** A rule whose eight translations split is often one whose
 words leave room: "the other gate". A fresh draw that agrees with itself
@@ -10140,7 +10142,9 @@ AFTER.json`.
   to 10 of 10, and from 6 of 10 to 10 of 10 in the changes with words
   like "at its desk". One gain is in the lock, where "the ledger, at the
   office, passes a boat that has paid straight on to the gates" had made
-  the ledger altered, and its hand-over was not reported.
+  the ledger altered, and its hand-over was not reported. That one is the
+  new draw, not step 73: in the round without step 73 below, the ledger
+  is not altered in that run either.
 - Group B (step 74): 2 gains and 2 losses; not met. In every run in which
   the answers listed the raised limit they gave it its number alone,
   before the step too, so the step read no number that was not read
@@ -10196,6 +10200,19 @@ and the ledger's 12 calls against its 6 moves in none. The same with the
 cap of the engineer's calls and with the sheets of a loan. Reading the
 number with words cannot help there: the number is read, and it is the
 wrong limit's.
+
+**Step 73 checked alone (2026-12-12).** Before the push, step 73 looked
+like code that changes nothing, so the second round was made once more
+without it, on the same translations (`E54_eval40_no73_qwen38`). Against
+the first round: 15 gains and 4 losses, where 15 and 1 with it. Of the 95
+runs whose change says nothing of the code (`brought`, `worded`, `asked`,
+`itself`), a name is taken as altered in 5 without the step and in 1 with
+it. In one, "the keeper writes the receipt itself, at the window" made
+`issue_receipt` altered: 5 answers of 8 said that its code changes, and
+with the lenient reading enough of them said how. The receipt that the
+keeper cannot write was then not reported. With the step, 6 answers said
+that the code changes and too few named a part of the code, and the
+scenario is reported. So step 73 stays.
 
 **Decision.** Step 74 is taken out (commit e6b5e21) and written up as a
 failed attempt (experiments.md 8.23); steps 73, 75 and 76 stay (8.22,

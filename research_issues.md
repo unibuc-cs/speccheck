@@ -1598,7 +1598,11 @@ cannot be built, for four reasons.
      is the one who is asked.
 - **The result.** (1) and (2): a forbidden hand-over is reported in 50
   runs of 50 where 36, and no run is lost; 13 of the 14 runs gained come
-  from the "none" line. (3): nothing gained, as the answers had written
+  from the "none" line. (2) was checked alone, as it seemed to change
+  nothing: without it a name was taken as altered in 5 runs of 95 where
+  1, as "the keeper writes the receipt itself, at the window" made the
+  receipt tool altered, and the keeper's missing tool was no longer
+  reported. (3): nothing gained, as the answers had written
   the number alone in every run; it was taken out. (4): the new set did
   not show the fault (no wrong finding there before), so it was decided on
   the change where it was seen: a wrong finding in 2 checks of 15 before,
