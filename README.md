@@ -101,7 +101,7 @@ Where the project stands:
 - One model does everything, Qwen3.8: the checks of the specs, the check
   against the code, and the facts of a catalog. Qwen4, which the check
   against the code was first built with, reports 44 and 36 of the 65
-  where Qwen3.8 reports 54 and 52 (both before the last four repairs,
+  where Qwen3.8 reports 54 and 52 (both before the last seven repairs,
   which were measured with Qwen3.8 only), in about a third of the time;
   the two together would report 6 runs more in 130, with a second server
   (experiments.md 8.14 to 8.16).
@@ -298,7 +298,7 @@ The title of each finding says how far to trust it. These are real titles:
 | "Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention" | optional: the spec was translated K times, each time with other symbols, and k of them found it | the higher k, the better. A low k does not mean wrong |
 | "Conflict (found in 17 of 24 parts, R486 is a special case of R484)" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown. Here: two contracts of one function, in a change to a real project, checked against its 24 spec files of 261 scenarios (experiments.md, section 8) | the higher k, the better |
 | "Gap (opened by removing X1): Missing rule for unauthorized check-in" | only when a change is checked: a rule that the change removes used to cover this situation (GUIDE.md, part 5) | certain: the change left this case open |
-| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our two latest sets of test changes, 240 runs: of 145 runs on a change with a planted demand, 126 report it; of 95 runs on a change that should have none, 4 have such a finding |
+| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our three latest sets of test changes, 380 runs: of 240 runs on a change with a planted demand, 200 report it; of 140 runs on a change that should have none, 4 have such a finding |
 | "Gap (no event happens): ..." | nothing happens, and no rule applies | certain, but rarely something to fix. Almost every spec has this gap, so it is shown once, after the other gaps |
 | "Ambiguity: ..." | not a proof: a question to the author about a rule that has two readings | a fair question, though some are asked about clear rules. One model finds about half of the unclear rules |
 | "Not checked: Uncheckable Success Message Requirement" | not a finding about the spec: the requirement could not be written in logic, because no symbol stands for what it demands, and it took no part in the checks. Here: a rule that demands a message with three prompts in it | nothing was found about it because nothing was looked for. Stating its outcome as one plain fact helps |
