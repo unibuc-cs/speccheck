@@ -1619,6 +1619,39 @@ cannot be built, for four reasons.
   the model counts the 4 boats against the raised limit of 4 boats, and
   never the ledger's 12 calls against its 6 moves.
 
+### 64. Showing every limit: the calls are counted against the one who makes them
+
+- **The problem.** The model is asked what a rule counts against the
+  limits of the code, and it was shown only the limits among the names
+  that the rule is about. A scenario names what it is about, not the
+  limits of the one who does it: "4 boats go up in one locking, and the
+  ledger makes 4 calls of each of three tools" names the boats and the
+  ledger, and the ledger's 6 moves were never shown (entry 63).
+- **What we did.** A new test set first, 24 changes with the rule that
+  decides. In half of them somebody makes more calls than their moves or
+  steps allow, in a change that raises no limit or raises another one; in
+  the other half every count fits, or a number counts nothing of a limit:
+  a loan back after 100 days, a page that loads in 4500 ms. Then one small
+  change: the question about the counts shows every limit of the code,
+  with its number, for every rule.
+- **The result.** A scenario over a limit that its words do not name is
+  reported in 52 runs of 60 where 10, and the 60 runs that should have no
+  finding have none, before and after. On the real project, the batch of
+  up to 60 pages against the 40 steps of a run, the authors' first
+  reason, is reported in 6 runs of 8 where 4, and the three changes that
+  can be built still have no finding.
+- **What it means.** The model counted against what it was shown, and it
+  had not been shown the limit of the one who makes the calls: the first
+  question picks the names of a rule from its words, and the words name
+  what the rule is about. Showing everything cost nothing that we could
+  measure: no new wrong finding, and a run takes as long.
+- **Still open.** (1) A count needs more than half of the 8 answers, and
+  only about half count against the moves of the one who makes the calls:
+  the keeper's 6 red lights against its 5 moves are found in 2 runs of 5.
+  (2) "4 boats go through in one passage, in two lockings" is counted
+  against the 3 boats that one locking takes in 4 runs of 10: right about
+  the scenario, wrong about why.
+
 ---
 
 ## I. Not solved

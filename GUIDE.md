@@ -1728,11 +1728,13 @@ calls `fix_alt_text` once for each of them AND ends with an answer". In the
 code an agent has 12 steps (`runtime.max_tool_calls`). The model does not
 compare numbers well, so it is not asked to.
 
-1. For a rule that is about a limit with a number in the catalog, the
-   model gets a second question: what does this limit count, in a run in
-   which the rule is obeyed? It answers with an expression: "1 call of
-   `audit_site`, then n calls of `fix_alt_text`", `(+ 1
-   n_images_without_alt)`.
+1. For every rule the model gets a second question: what does each limit
+   of the catalog count, in a run in which the rule is obeyed? It is shown
+   every limit with its number, not only those among the rule's names: a
+   scenario names what it is about, and the 12 steps of the one who makes
+   the calls are not in its words. For each limit that the rule uses up it
+   answers with an expression: for the 12 steps, "1 call of `audit_site`,
+   then n calls of `fix_alt_text`", `(+ 1 n_images_without_alt)`.
 2. Our code makes the fact from it: where the rule applies and is obeyed,
    that number is at most 12.
 3. Z3 is asked as before whether the rule can be obeyed. With 5 images it
@@ -1759,10 +1761,10 @@ Two things to keep in mind when you read such a finding:
   an answer of its own for each of the two, it uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
-right is in experiments.md, rows 8.7 to 8.25, and what it does not see in
+right is in experiments.md, rows 8.7 to 8.26, and what it does not see in
 rows 9.26 to 9.38: a count that is a sum over two agents, for one, and a
-count that goes to a limit that the change raises, where another limit is
-gone over.
+count against the moves of the one who makes the calls, which only about
+half of the model's answers make.
 
 ---
 

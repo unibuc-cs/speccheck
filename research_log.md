@@ -10227,6 +10227,154 @@ three repairs, none of which is about limits, so a difference of one or
 two runs is the draw. 13 of the 14 gains of group A are on one project, the
 herbarium. Group C was decided on development data, by 2 checks of 15.
 
+## E55 — Step 77 on `eval41/`: every limit is asked about. The rule is met, and the step stays (2026-12-13)
+
+**Question.** The user, after the push of e3ba62b: "ok, then try the idea
+with all limits shown". It is what E54 left (experiments.md 9.36). The
+model is asked what a rule counts against the limits, and was shown the
+limits among the names that the rule is about; a scenario names what it is
+about, not the limits of the one who does it. "WHEN 4 boats go up in one
+locking THEN the ledger makes 4 successful calls of `charge_toll`, 4 of
+`issue_receipt` and 4 of `log_passage`" had the 4 boats counted against
+the limit of the chamber, and the ledger's 12 calls against its 6 moves in
+no answer. Is such a scenario found if the question shows every limit of
+the catalog?
+
+**The set and the rule were written first** (commit 448699a;
+experiments/sets/eval41/README.md). 24 new changes on the three projects
+of `eval35/` to `eval40/`, 8 each, whose code and catalogs are as they
+were:
+
+| Kind | The change | Right is | Changes |
+|---|---|---|---|
+| `over` | raises no limit and names none; in the scenario somebody makes more calls than their moves or steps allow: the keeper shows 6 boats a red light and has 5 moves | that scenario is reported | 6 |
+| `beside` | raises one limit, with its number; the scenario goes over another, which it does not name: the caps of filling and draining go to 3, and the pumps need 6 of their 3 moves | that scenario is reported | 6 |
+| `within` | the calls stay within every limit, some at the limit itself; or a number that counts nothing of a limit: a loan back after 100 days, a page that loads in 4500 ms, a title of 75 characters | no finding | 9 |
+| `raised` | raises a limit far enough for the scenario | no finding | 3 |
+
+The step stays if, in the 60 runs of `over` and `beside`, the gains are
+more than the losses by at least 3, and over all 120 runs the gains are
+more than the losses, with at most 2 more runs that do not finish; a wrong
+finding on `within` or `raised` is a loss.
+
+**The step** (commit 9d3b4b9, frozen before the first round was read).
+The question about what a rule counts shows every limit of the catalog
+with its number, and is asked for every rule; before, it showed the limits
+among the rule's names, and was not asked for a rule without one. The
+question about the code is word for word as before. It was tried first on
+development data:
+
+- on the saved translations of `eval40/`, against the same code without
+  the step (`E54_eval40_after2`): a scenario over a limit next to a raised
+  one is reported in 24 runs of 30 where 9, 15 gains and no loss, and no
+  other run changes (`experiments/results/E55_dev_eval40_qwen38.md`);
+- on the real project's saved translations: below.
+
+**What was run.** Every change 5 times with Qwen3.8 on two GPUs of fmi0,
+8 at once. The first round, with the code before (448699a), kept the
+translations: 120 runs in 2 hours 42 minutes. The second, with the step,
+checked the same translations again: 14 minutes (E54's second round: 16
+minutes for 140 runs), although the question is now asked for every rule.
+Counted by `python -m experiments.rounds BEFORE.json AFTER.json`.
+
+**The result** (`experiments/results/E55_eval41_before_qwen38.md`,
+`E55_eval41_after_qwen38.md`).
+
+| Kind | Runs | What is counted | Before | After |
+|---|---|---|---|---|
+| `over` | 30 | the planted scenario reported | 6 | 27 |
+| `beside` | 30 | the planted scenario reported | 4 | 25 |
+| `within` | 45 | no finding | 45 | 45 |
+| `raised` | 15 | no finding | 15 | 15 |
+
+- In the 60 runs of `over` and `beside`: 43 gains and 1 loss; met. Over
+  all 120 runs the same, and no run fails; met. The set shows the fault:
+  the code before reported 10 of the 60.
+- By project, the planted scenarios: ContentOps 0 → 19 of 20, the
+  herbarium 1 → 18 of 20, the lock 9 → 15 of 20.
+- The limit that a finding rests on. The set's rule counts the planted
+  scenario, whatever limit its finding names. Counted by the limit that
+  the set's answer names: 48 runs where 8. 4 runs rest on another limit
+  only, where 2 before: "WHEN 4 boats go through in one passage, in two
+  lockings" is counted as 4 boats against the 3 that one locking takes,
+  so the finding is right about the scenario and wrong about why. Counted
+  that way, 43 gains and 3 losses: the rule is met either way.
+- The loss: the keeper's red lights, found in one run before and not
+  after. Two draws differ by as much.
+
+**On the real project**, the saved translations of T85, checked as E54
+checked them (`.scratch/e55/real_check.py`):
+
+| Change | Runs | E54 | Now |
+|---|---|---|---|
+| instant takedown (cannot be built): the hand-over from publishing to translation reported | 8 | 8 | 8 |
+| instant takedown: the batch of up to 60 pages against the steps | 8 | 4 | 6 |
+| page retirement (can be built): a finding against the code | 16 | 0 | 0 |
+| licence sweep, batch republish (can be built): a finding against the code | 8 each | 0, 0 | 0, 0 |
+
+The six batch findings all rest on the 40 steps of a run, at 60 pages:
+"runtime.max_run_tool_calls is 40, and the requirement takes (+ 2 (* 3
+batch_size)) of it". In E54 one of the four rested on the orchestrator's
+12 steps.
+
+**Why 8 runs are still missed.** The kept translations of three changes,
+checked again with every question to the model saved
+(`.scratch/e55/look41.py`):
+
+1. The keeper's red lights (3 runs) and the three fillings (2): a count
+   needs more than half of the 8 answers, and the answers that count the
+   calls against the moves of the one who makes them are from 2 to 8.
+   For "WHEN the chamber is full and 6 boats wait below the lock THEN the
+   keeper makes 6 successful calls of `set_light` that show a red light",
+   several of the others give 0 for each cap of a tool that the rule does
+   not use, and nothing for the keeper. Where the caps of filling and
+   draining go to 3, every answer counts 3 and 3 against the caps, and 3
+   to 6 count the pumps' 6 calls against their 3 moves.
+2. The season loans (2 runs): the same with the loans assistant, 2 to 5
+   answers of 8 count its 8 steps against its 6; the others count only
+   the 6 sheets against the 10 of a loan.
+3. One brand check: the count is right in 8 answers of 8, (+ 1
+   pages_requested), and the translation left out "for any n from 1 to
+   14", so there is no top of a range to try (9.26 (b)).
+
+**The two older sets once more**, development data, with the code as it
+is now on their saved translations (`E55_dev_eval37_qwen38`,
+`E55_dev_eval38_qwen38`; counted against an older round of the same
+translations by `.scratch/e55/older.py`):
+
+- `eval37/`: a planted demand reported in 65 of 65 runs, where E52 had 63;
+  a change that the code allows has a finding in 0 of 40, where 1; 8 gains
+  and no loss, from the repairs since E52 together.
+- `eval38/`: against the round with steps 73 to 76 and not this one
+  (`E54_dev_eval38_repairs`), 10 gains and 7 losses. Every finding that
+  changed and rests on a count is a gain on the right limit (five planted
+  scenarios, among them "4 boats in distress" now counted against the
+  cap of the engineer's calls, not the boats in the chamber), but one: in
+  a run of the longer passage 5 answers of 8 counted the money, 8 for
+  each boat, against the toll, a price that the question now shows with
+  the limits. Its scenario is the planted one, so it counts as reported.
+  The 7 losses rest on tools and hand-overs, whose question did not
+  change. A change that should have no finding has one in 6 of 55 runs,
+  where 5 in that round and 3 in E52; none of the six rests on a count.
+
+Over the 500 runs made with the step on the four sets, one finding rests
+on a number that counts no calls (the toll).
+
+**Decision.** Step 77 stays (experiments.md 8.26). Without `--catalog`
+nothing changes. `eval41/` is development data now; a step after this one
+needs `eval42/`. What is left is in 9.36: about half of the answers count
+against the moves or steps of the one who makes the calls, and "in two
+lockings" is not always read.
+
+**Threats.** Five runs of each change, and the second round draws the
+answers about the code anew. The planted scenarios go over their limit by
+one to three calls, and each change has one scenario. The question now
+shows every number of the catalog for every rule, prices too: on the
+60 runs that should have no finding, and on the 32 runs of the real
+project's changes that can be built, it brought none, and in 500 runs one
+finding rested on the toll; a catalog with many more such numbers may
+differ.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

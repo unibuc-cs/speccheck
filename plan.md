@@ -268,6 +268,16 @@ Each document has one job, and a fact is told in one of them:
       (experiments.md 8.23). Left: 9.36, the count of a scenario goes to
       the limit that it names in words (9 runs of 30).
 
+      **Then one more** (the user, 2026-12-12: "ok, then try the idea
+      with all limits shown"; step 77, set `eval41/`, E55). The question
+      about what a rule counts now shows every limit of the code, not
+      only the limits among the rule's names. A scenario that goes over a
+      limit which its words do not name is reported in 52 runs of 60
+      where 10, and no run that should have no finding has one; it stays.
+      Left of 9.36: only about half of the answers count against the
+      moves of the one who makes the calls, so the keeper's 6 red lights
+      against its 5 moves are found in 2 runs of 5.
+
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time
       with AI help". Today the model writes all facts again at each call,
@@ -329,7 +339,7 @@ Every attempt gets a row there, also one that fails.
 How a step is made:
 
 1. A new test set is written and committed first (the next one is
-   `eval41/`), with the rule that decides whether the step stays. No
+   `eval42/`), with the rule that decides whether the step stays. No
    example of a test set goes into a prompt.
 2. The design is tried on saved runs, then frozen.
 3. The frozen design is run on the new set. A step that misses its rule is
