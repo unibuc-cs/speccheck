@@ -29,7 +29,7 @@ to 9.38):
    keeper passes them the work.
 
 This set is for the repairs of these four. It was written before any of
-them was designed, with the rules that decide. `eval35/` to `eval39/` and
+them was designed, with the rules that decide. `eval35/` to `eval38/` and
 the saved runs of the real project are the development data. One model is
 run, Qwen3.8.
 

@@ -31,7 +31,7 @@ Each document has one job, and a fact is told in one of them:
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios; both examples of the Kiro blog are found by the solver |
 | **G2** Data-driven: any spec, any format | **Done for the prototype.** Kiro EARS and OpenSpec, with no change to code or prompts; a change checked against the specs that exist (5.10); specs about the runs of an agent system, and a project too large for one document, in parts (5.2, 5.10) |
 | **G3** Code and documents a person can read | **Done** for the current state: one job for each document (the table above) |
-| **G4** Research for a paper, on the local model | **Well under way.** 37 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system all four of its authors' reasons are found in one run, the fourth against the code (experiments.md 8.21). Two other models, with nothing changed for them, find a fifth and three fifths of what Qwen finds (E44, E45). Still small: one real project of each kind |
+| **G4** Research for a paper, on the local model | **Well under way.** 39 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system all four of its authors' reasons are found in one run, the fourth against the code (experiments.md 8.21). Still small: one real project of each kind |
 | **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
 
 ---
@@ -42,30 +42,6 @@ Each document has one job, and a fact is told in one of them:
    four changes of the one real project of that kind have been read.
    Results are to be counted for each planted conflict: the runs of one
    spec mostly agree, so more specs help more than more runs.
-
-   The other item for the paper, **another main model**, is measured with
-   two models, each doing every step with nothing changed for it
-   (2026-12-03). `thelamapi/next-70b` finds 29 of 162 planted conflicts
-   and `openai/gpt-oss-120b` 90, where Qwen finds 147 (E44, E45;
-   experiments.md 1.14 and 1.15). The loss is in the first step both
-   times. The second model copies the sentence of a requirement where the
-   prompt asks for the scenario, and its translations use names that it
-   did not list. Both list a state that is said with WHEN as an event, and
-   a conflict that needs two events in one moment is set aside as
-   doubtful.
-
-   **Step 60, the first step holds to the document, was tried for this and
-   taken out** (2026-12-03; test set `eval34/`, E46). The words of a
-   labelled rule were taken from the document, and a rule whose
-   translations use names that are not listed was read again. With it the
-   second model finds 34 of 72 planted conflicts, where 23; the rule set
-   before the build asked for 15 more. For Qwen nothing changes
-   (experiments.md 1.16 and 2.14). The plans as they were written before
-   the runs, and the tables, are in research_log.md under E44, E45, T73
-   and E46.
-
-   What could follow is a step for the state that is listed as an event,
-   with a new set first (experiments.md 1.15). It is not agreed.
 
 2. **Knowledge of the code** (agreed with the user on 2026-12-09; the
    project to work on is TestingTheAgents). The tool reads the specs and
@@ -89,17 +65,10 @@ Each document has one job, and a fact is told in one of them:
    A fact also keeps a mark of the lines it was read from, so that the
    tool can say "these lines changed: look at the fact again".
 
-   **Where it is used**, in this order:
-
-   1. *One rule against the code*, a check of its own: does the rule apply
-      in a situation that the code allows, and can it be obeyed there? A
-      new kind of finding, with the fact and its place in the code, and
-      the remark that the code may be meant to change. Not among the
-      assumed facts: there it hides real findings (experiments.md 8.4).
-   2. *Names*: the model is given the names that exist, so that one thing
-      has one name in every document.
-   3. Later, and only if 1 and 2 hold: the choice of the spec files that a
-      change is checked against; the formal clause under a scenario.
+   **Where it is used.** *One rule against the code*, a check of its own:
+   does the rule apply in a situation that the code allows, and can it be
+   obeyed there? A new kind of finding, with the fact and its place in the
+   code, and the remark that the code may be meant to change.
 
    **The stages.** All four are done (2026-12-09).
 
@@ -123,14 +92,12 @@ Each document has one job, and a fact is told in one of them:
       what it alters in 5 of 30 (E49).
 
    The runs were made with `Qwen/Qwen4-35B-A3B`, which the user asked
-   for. It is served since 2026-12-09 (T80) and finds 118 of the 162
-   planted contradictions of the older sets, where Qwen3.8 finds 147
-   (E47). The default model of the tool is still Qwen3.8.
+   for. The default model of the tool is still Qwen3.8.
 
    **The plan from here** (2026-12-09, in the evening; the user: "let's
    create a solid plan and follow it"). The aim: a developer of the real
    project runs one command on a change, with one model, and gets a report
-   that also knows the code and that can be believed. Four things stand
+   that also knows the code and that can be believed. Three things stand
    between today and that, and they are taken in this order.
 
    1. **The check against the code is wrong in two known ways.** Each is
@@ -171,36 +138,15 @@ Each document has one job, and a fact is told in one of them:
       of the specs were developed with Qwen3.8, which finds 147 of 162
       planted contradictions where Qwen4 finds 118; the check against the
       code was measured with Qwen4 only. So a full check needs two model
-      servers today. Measured on `eval35/`, which has been read: the check
-      against the code with Qwen3.8, and the facts of a catalog written by
-      Qwen3.8. The result is put to the user, who chooses the model.
+      servers today.
 
-      **Measured (T81); the choice is the user's.** On `eval35/` with the
-      code of step 62, Qwen3.8 reports a planted demand in 33 of 60 runs
-      where Qwen4 has 36, has a false finding in 3 of 55 runs as Qwen4
-      has, and none of Qwen4's 5 on the change that names its tool in
-      passing. It needs about three times as long (3 hours 40 minutes for
-      the 160 runs where 1 hour 11). Its draft of a catalog holds all the
-      comments that the set needs.
+      Qwen3.8 reads "with this change the pumps open the lower gate
+      themselves" as the change altering the pumps, and what a change
+      alters is not held against it.
 
-      On `eval36/` with the code of steps 63 and 64 (T84) the counting
-      holds with Qwen3.8: a scenario over a budget is reported in 23 of 35
-      runs where Qwen4 has 24. A demand of a thing that somebody has not
-      is reported in 10 of 30 runs where Qwen4 has 25: Qwen3.8 reads "with
-      this change the pumps open the lower gate themselves" as the change
-      altering the pumps, and what a change alters is not held against it.
-      So no model is the better one for everything (the specs: 147 of 162
-      against 118; the check against the code on `eval36/`: 33 of 65
-      against 49). Three ways, for the user to choose: (a) each check with
-      the model that it was built with, today as two calls of the tool,
-      one without `--catalog` on Qwen3.8 and one with it on Qwen4; (b)
-      Qwen3.8 for everything, with a step that takes that habit away (a
-      new set, `eval37/`, and one try); (c) Qwen4 for everything, with the
-      weaker checks of the specs.
-
-      **The step of way (b) was tried and stays (step 67, E51).** The
-      user asked for "another layer/heuristic" (2026-12-10). Each name
-      that the model lists as altered by a change is asked about again,
+      **A step that takes that habit away was tried and stays (step 67,
+      E51).** The user asked for "another layer/heuristic" (2026-12-10).
+      Each name that the model lists as altered by a change is asked about again,
       alone: does the change say that the code of this name changes, or
       what happens from now on, or that it stays as it is? On `eval37/`,
       written first (21 changes on the three projects, the same
@@ -208,14 +154,6 @@ Each document has one job, and a fact is told in one of them:
       scenario in 52 of 65 runs where 8, and Qwen4 in 36 where 24; a
       change that says that the code changes has a finding in 6 of 40
       runs where 11, and in 4 where 9. Its rule is met.
-
-      On `eval36/` with the step (T85) Qwen3.8 reports 29 of the 30
-      demands where it had 10, and 54 of the 65 planted scenarios of the
-      set where Qwen4 has 44; a change that should have no finding has
-      one in 3 of 80 runs and in 2 of 80. So with the step Qwen3.8 is
-      ahead on the specs (147 of 162 against 118) and on both sets of the
-      check against the code, and for that check it needs about three
-      times the GPU time.
 
       **Decided (2026-12-10): Qwen3.8 does everything.** The user's
       rule: "if qwen 3.8 is better we use that, if no, we could possibly
@@ -227,8 +165,6 @@ Each document has one job, and a fact is told in one of them:
       findings as before; on the counts of `eval36/` 27 of 35 where 25,
       and 0 of 35 false. And a second model next to it would add 6
       reported runs in 130, with 2 more false ones and a second server.
-      Qwen4 stays a second server that can be asked instead, for about
-      a third of the time and fewer findings (commands.md, section 7).
 
       What the step leaves (experiments.md 9.31 to 9.34), each of which
       would need a new set first: a change that says what somebody does
@@ -251,22 +187,15 @@ Each document has one job, and a fact is told in one of them:
       no finding have one in 3 of 55 runs where 1. On the real project the hand-over of the change that cannot be built is reported in 8 runs of 8, on the right fact, and the three changes that can be built have no finding in 32 runs. What is
       left is experiments.md 9.35 to 9.38.
 
-      **Then two more, in this order** (the user, 2026-12-11: "go with
-      option 2 and then 3"). Option 2, eight more translations for a rule
-      whose first eight split (step 72, set `eval39/`, E53): the rules left
-      out went from 84 to 61, but the rules that came back brought 10 new
-      contradictions, all wrong, against 3 planted ones gained. It missed
-      its rule and was taken out (experiments.md 2.15). Option 3, the four
-      faults 9.35 to 9.38, one repair each (steps 73 to 76, set `eval40/`,
-      E54): three stay. A hand-over that the code forbids, in a change
-      that says nothing of the code, is reported in 50 runs of 50 where
-      36, mostly because the question now says also who passes no work
-      on ("care hands work over to: none"); a rule that names somebody in
-      its condition only is no longer held against them (decided on
-      development data: the set did not show it). Reading the new number
-      of a limit written with words gained nothing and was taken out
-      (experiments.md 8.23). Left: 9.36, the count of a scenario goes to
-      the limit that it names in words (9 runs of 30).
+      **Then the faults 9.35, 9.37 and 9.38, one repair each** (steps 73,
+      75 and 76, set `eval40/`, E54): they stay. A hand-over that the code
+      forbids, in a change that says nothing of the code, is reported in
+      50 runs of 50 where 36, mostly because the question now says also
+      who passes no work on ("care hands work over to: none"); a rule that
+      names somebody in its condition only is no longer held against them
+      (decided on development data: the set did not show it). Left: 9.36,
+      the count of a scenario goes to the limit that it names in words (9
+      runs of 30).
 
       **Then one more** (the user, 2026-12-12: "ok, then try the idea
       with all limits shown"; step 77, set `eval41/`, E55). The question
@@ -309,40 +238,19 @@ Each document has one job, and a fact is told in one of them:
       herbarium is reported in 3 runs of 5 where it was 0 (experiments.md
       9.27 has the price).
 
-   4. **Step 66, the names when the rules are translated**, the second
-      use of the catalog. On the real project the hand-over from one agent
-      to another has 14 different names in the 24 parts of one check
-      (experiments.md 8.5). First measured on saved runs, with nothing
-      built: in how many rules that get no agreed translation, and in how
-      many contradictions that are missed, do the translations differ in
-      the name of a thing that the catalog has? The step is built only if
-      that is the case for at least 1 rule in 10 of those that fail; then
-      with a new set first.
-
-      **Measured (T82), and not built.** Of 91 rules of the real changes
-      whose answers do not agree, 14 differ in a symbol with a name of the
-      catalog in it, and read one by one none of them is one thing under
-      two names (experiments.md 8.8). The count by the symbols alone is
-      over the bar and the reading is under it; the reading was taken,
-      and the user can overrule it.
-
    Not in this plan, and why:
 
    - *The fourth reason of the real project*, the hand-over that a clause
-     of a spec forbids: reading the clauses was tried in four forms and
-     closed (experiments.md 8.2). It is found against the code since
-     step 70, which no longer takes "(the hand-over)" in the change's list
-     of files as giving publishing the tool that delegates: in 24 of 24
-     documents of a run from scratch (experiments.md 8.19 and 8.21).
-   - *A second real project and another model to download*: both need the
-     user's yes first.
-   - *A step for the state that is listed as an event* (item 1). It
-     depends on which model is chosen in point 2.
+     of a spec forbids. It is found against the code since step 70, which
+     no longer takes "(the hand-over)" in the change's list of files as
+     giving publishing the tool that delegates: in 24 of 24 documents of a
+     run from scratch (experiments.md 8.19 and 8.21).
+   - *A second real project*: it needs the user's yes first.
 
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
 be different before it is tried again; the known limits are its section 9.
-Every attempt gets a row there, also one that fails.
+An attempt that did not stay has one line at its end.
 
 How a step is made:
 
@@ -400,17 +308,14 @@ Every term used below is in the glossary at the end of
 │            8 do they clash as they are written?        │
 │            9 is one count a part of another? (asked    │
 │              before 4 to 8)                            │
-│ 7 second   optional: a second model xN per rule        │──► second model server
-│            Z3: same meaning as the translation?        │
 └───────────────┬────────────────────────────────────────┘
                 ▼
           formal.json        the ONLY input of the checks; readable, editable
-                │            (with --symbol-sets K: K of them, one per symbol set)
+                │
                 ▼
 ┌───────────────── checks.py (Z3 only, no LLM) ──────────┐
-│ ambiguity : samples split, step 6 answers say the      │──► logic.py (Z3)
-│             words do not decide, or the second model   │
-│             reads it otherwise (settled)               │
+│ ambiguity : samples split, or step 6 answers say the   │──► logic.py (Z3)
+│             words do not decide (settled)              │
 │ conflict  : force 1, 2 or 3 rules to apply,            │
 │             smallest clashing set; a group whose rules │
 │             can be obeyed is tried again with a number │
@@ -427,7 +332,6 @@ Every term used below is in the glossary at the end of
 │ scenario  : behaviours the rules allow or rule out     │
 │ readings  : each ambiguous rule once more, with its    │
 │             other reading: which findings change?      │
-│ combine   : K formal models → "found with k of K"      │
 └───────────────┬────────────────────────────────────────┘
                 ▼
           findings           rule ids + a witness situation
@@ -509,8 +413,7 @@ taken         a new translation only if it is accepted; an added symbol only if 
   (a split can be noise). Only a split no question could be built for is
   reported as it is (`found_by: samples`)
 - it finds nothing where all 8 samples agree on one reading of ambiguous
-  words. That is what the other two ways are for: the questions (5.7) and the
-  second reader (5.8)
+  words. That is what the questions (5.7) are for
 
 ### 5.2 Do requirements conflict? (`checks.py`)
 
@@ -825,29 +728,6 @@ ruled out   A_q and A_r  satisfiable,  but  A_q and A_r and C_r  unsatisfiable
   surprising ones
 - the scenario itself is proven; the judge only decides whether to show it
 
-### 5.6 Does a finding depend on the choice of symbols? (`formalize.py`, `checks.py`)
-
-- the read step chooses the symbols, and everything follows from that choice
-- `--symbol-sets K`: the document is formalized K times, once as usual and
-  K-1 times with the read step at a higher temperature, so that it picks
-  other symbols
-- all K formal models must list the same rules
-- the count is not a filter: on `eval31/` a quarter of the planted
-  conflicts had one symbol set of three, and "found with most" lost them
-  (E41). Several symbol sets for a project in parts were tried there and
-  taken out (experiments.md 7.6)
-
-```
-formal model 1 ─► findings ─┐
-formal model 2 ─► findings ─┼─► combine ─► each finding with "found with k of K"
-formal model K ─► findings ─┘
-```
-
-- findings are matched by what they are about: a conflict by its set of
-  rules, an ambiguity by its rule, a scenario by its kind and rules
-- gaps cannot be matched (a gap is a situation over one model's own symbols):
-  the gaps of the first model are kept
-
 ### 5.7 Nine checks by questions (`probe.py`, step 6)
 
 - all 8 samples can agree and still be wrong: one model tends to make the same
@@ -874,7 +754,6 @@ question       Do the words decide which reading is meant?  A / B / either
 - the translation stands when it gets more than half of them; otherwise the
   rule is reported as ambiguous
 - when the samples of step 3 split, their second group is the other reading
-- the experiments also score the stricter "7 of 8" (a configuration of `experiments/evaluate.py`)
 
 **Check 2: does the rule demand what its link says?**
 
@@ -964,9 +843,8 @@ conflict    C1 and C6, "if the assumed facts hold"                    (5.3, run 
 - at most 40 pairs are asked about, the first ones in the document
   (`MAX_PAIRS`). A spec of six rules has 2 to 5; one of 100 requirements has
   several hundred. When a change is checked, the pairs with one of its rules
-  come first (step 44): its rules are the last in the document. A limit of
-  300 was tried on a real project and left (T55); the report says how many
-  pairs the limit left out
+  come first (step 44): its rules are the last in the document. The report
+  says how many pairs the limit left out
 - what it finds and what it costs: experiments.md 4.1
 
 **Check 5: can the conditions of two rules that clash both hold?** (step 42)
@@ -1052,10 +930,9 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   the symbols of what a demands: a symbol can say less ("an approval was
   granted", for a rule that an earlier request for approval in the run was
   approved; a count of calls, for "succeeds once"). The statement alone and
-  not a situation: shown other facts, the model judges those too. The
-  prompt (`APPLIES_SYSTEM`) says that what a system would merely need is a
-  "no" ("to give the return label it must have found the parcel"). All
-  three were learned on saved runs (T39)
+  not a situation. The prompt (`APPLIES_SYSTEM`) says that what a system
+  would merely need is a "no" ("to give the return label it must have
+  found the parcel"). All three were learned on saved runs (T39)
 - the prompt says that B is not given, asks "Must B be true there?", and
   defines "no" by a counterexample: there can be such a situation in which
   B is false (step 48). Shown as "Fact B", marked TRUE, the model took B
@@ -1063,7 +940,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   of `ask_vet` or `order_medicine` is made THEN ...", and B "TRUE:
   `order_medicine` is called", got up to 7 of 8 "yes", because the rule
   applies when B is true. With the new form it gets 0 of 8 in 12 runs of
-  12 (T42, T43, E32)
+  12 (T43, E32)
 - a limit of that form: a statement marked FALSE. "The plan was written",
   and B "FALSE: the run has a plan": the model says that the run has a
   plan, and answers "yes". Once on the real project; such statements are
@@ -1113,9 +990,8 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   weekend run") are about the same happening and are not asked about
 - the model gets the words of both rules and nothing else. It first says
   which thing each demand is about, then answers same, different or
-  unclear. The prompt says that the conditions do not matter for this:
-  asked for a reason and an answer, the model compared the conditions and
-  called two demands about one call "different" (T60)
+  unclear. The prompt says that the conditions do not matter for this
+  (T60)
 - no fact comes of the answers. If more than half say "different", the
   conflict of exactly these two rules is marked (`different_things`, 5.2):
   "doubtful: the two requirements speak of two different things"
@@ -1152,11 +1028,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
 - no fact comes of the answers. If more than half say "apart", the
   conflict of exactly these two rules is marked (`apart_in_words`, 5.2):
   "doubtful: as they are written, the two requirements do not clash"
-- the form was chosen on saved runs (T69). Asked about one rule at a time,
-  "does the formula say more than the words here?", the model doubted 31
-  of 271 planted conflicts: a formula that says less was taken for one
-  that says more. Asked about the two together it doubted 1, and none
-  when it writes down first what has to happen for each
+- the form was chosen on saved runs (T69)
 - on the saved runs of 16 result files: none of 362 planted conflicts that
   are found is marked, 93 of 372 that nobody planted (T69). On held-out
   `eval32/`: 57 of 60 planted conflicts found either way, and the one
@@ -1215,35 +1087,6 @@ checks 4 to 8, whose findings its facts can change)
 - what it costs: every two numbers are asked about. 13 questions for a run
   on `eval33/`; 57 for a part of the change of the real project that
   cannot be built, whose rules use 10 numbers
-
-### 5.8 A second reader (`formalize.py`, step 7, optional)
-
-- one model's 8 samples can agree with each other even on a rule that two
-  people would read in two ways, because they all come from the same model
-- a second model, of another family, is an independent reader
-- it gets exactly the prompt of step 2 and answers 8 times; for each answer,
-  Z3 is asked whether it means the same as the translation, and our code
-  counts the ones that do:
-
-```
-rule           "WHEN a comment has been reported three times THEN hide it"
-translation    (= report_count 3) => comment_hidden     main model, 8 of 8 samples
-second model   (>= report_count 3) => comment_hidden    5 of its 8 answers
-               (= report_count 3) => comment_hidden     3 of its 8 answers
-verdict        3 of 8 mean the same: not more than half → ambiguous
-```
-
-- the translation stands only if more than half of the second model's answers
-  mean the same (the majority rule of facts, links and questions)
-- otherwise the rule is reported as ambiguous, with the second model's most
-  common other reading
-- the two readings are compared only where the events that the translation's
-  condition requires happen: one model may write "the delivery fails for the
-  second time" with the event `delivery_failed`, the other with the count
-  alone, and that is not another reading (T13)
-- held-out sets (E9, E12): 30 and 32 of 36 planted ambiguities found instead
-  of 14 and 17; 15 and 9 rules of clean specs flagged instead of 7 and 5
-- off by default: `--second-base-url`
 
 ### 5.9 Which findings depend on the reading of an ambiguous rule? (`checks.py`)
 
@@ -1342,36 +1185,6 @@ gap       "Gap (opened by removing X1)", with the text of X1 under it
 - a removed rule that was rejected (its translations scattered) cannot be
   asked about
 
-**Without formalizing everything again** (`--incremental`; `formalize` with
-`base`). By default the merged spec is formalized again for every change, so
-that all rules share one set of symbols, and a change costs one normal run.
-With `--incremental`:
-
-| Step | Who | What |
-|---|---|---|
-| 1 base | the LLM and Z3, once | the specs that exist are formalized as one labelled document (`change.base_document`). The model is kept in `openspec/.speccheck/base.json` with a fingerprint of the specs, and made again only when they change |
-| 2 new part | our code (`change.merge(on_base=True)`) | writes the added and reworded scenarios of the change as a document of their own, `new.md`, labelled N1, N2, ... The scenarios that stay keep the labels of the base, the removed ones too; the old rule of a reworded scenario is "replaced" and dropped |
-| 3 formalize the new part | the LLM and Z3 (`formalize(base=...)`) | the read step sees the symbols of the base before the document and is told to use them where they fit, and to read each rule by its own words: a listed event is its trigger only when the rule names it, and a new symbol is described by the fact alone (`READ_MORE`). Translations, links and the questions of step 6 are asked for the new rules only; the question about two outcomes for the pairs with a new rule; the facts question again only if a symbol was added |
-| 4 as before | Z3, our code, the LLM | removed rules set apart, the checks, the selection, the wording |
-
-- it is an option and off by default. On held-out `eval14/` it found 50 of
-  the 54 planted conflicts that the full run found; on held-out `eval15/`,
-  after the change of step 35 to its read prompt, 72 of 72. The gaps were the
-  same on both, and a change took 9 and 11 requests to the LLM against 68
-  (experiments.md 7.3)
-- the saved model records what it was made from: a fingerprint of the
-  labelled text of the specs, and the name of the model. It is used while
-  both are the same and made again, by one full run, when one is not: a spec
-  was edited, a change was archived into the specs, another model is asked.
-  Deleting the file forces it. The run says on the error stream which of the
-  two happened (`cli._base_model`)
-- so it saves work when several changes are checked against the same specs,
-  or one change many times. The model of an archived change is not carried
-  over into the next base; that is not built
-- a change that only removes asks the LLM nothing before the wording
-- the second reader (5.8), several symbol sets (5.6) and the review are not
-  available this way; the command line refuses the combination
-
 **A project too large for one document** (step 44; `change.parts`,
 `change.combine_parts`, `cli._formalize_part`)
 
@@ -1388,12 +1201,10 @@ With `--incremental`:
   change are always in
 - the rules of the change are formalized once for each part, each time with
   other symbols. So the count of parts says how far a finding among them
-  depends on the symbols, as the count of symbol sets does (5.6)
+  depends on the symbols
 - what is lost: a conflict that needs rules of three spec files; the
   scenarios to confirm (5.5), which are consequences of one whole document;
-  several symbol sets, the second reader and the review. `--incremental`
-  does not split a project: its saved model holds all the specs, which must
-  fit one document
+  the review
 
 **Kept simple:**
 - if a label does not come back as a rule id, the tool stops: it could not
@@ -1456,7 +1267,6 @@ With `--incremental`:
 | `rules[].trigger` | the event the rule reacts to (5.2), or empty |
 | `rules[].probes` | step 6: each other reading, the situations asked about, and the answers |
 | `outcome_pairs` | step 6, check 4: each pair of rules asked about, and the count of its answers. A fact that came from one has `between`: the ids of the two rules |
-| `rules[].second` | step 7, if it ran: the second model's reading, its support ("7/8"), and whether it means the same as the translation |
 
 It is the only input of `checks.py`, so the solver stage can be re-run without a GPU.
 
@@ -1491,11 +1301,9 @@ It is the only input of `checks.py`, so the solver stage can be re-run without a
   found with a number of the conditions at an end of its range has
   `at_end`, with the `symbol`, its `value` and the `end` (largest or
   smallest; 5.2).
-- An ambiguity has `found_by`: `samples` (5.1), `questions` (5.7) or `models` (5.8).
+- An ambiguity has `found_by`: `samples` (5.1) or `questions` (5.7).
 - A scenario looks like `{"type": "scenario", "verdict": "accepted", "rules": ["R1"], "when": {...}}`
   (`"rejected"` for a situation the rules rule out).
-- With several symbol sets every finding also has `support` ("3/5": found with 3
-  of 5 sets) and `model` (which formal model its witness is written in).
 - In a project that is checked in parts (5.10), `model` is the part, and a
   finding whose rules are in several parts has `parts` ("7/32": found, as
   it is shown, in 7 of the 32 parts that hold all its rules).
@@ -1517,7 +1325,7 @@ It is the only input of `checks.py`, so the solver stage can be re-run without a
 # Requirements analysis: <name>
 5 requirements analysed: 2 conflict(s) (1 doubtful), 1 gap(s), 0 ambiguity(ies), 1 scenario(s) to confirm.
 
- ## 1. Conflict (if the assumed facts hold, found with 3 of 3 symbol sets): <title>
+ ## 1. Conflict (if the assumed facts hold): <title>
     explanation
     A) Keep as-is: ...     B) Change: ...
     *Proven:* the exact fact: rule ids, the witness situation, the assumed facts it needs
@@ -1558,13 +1366,7 @@ Windows:  python -m speccheck spec.md --base-url http://localhost:18200/v1
 SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (2 GPUs)
 ```
 
-- **One local model for the pipeline:** `Qwen/Qwen3.8-27B-FP8` on vLLM. Only the
-  optional second reader (step 7) calls another local model,
-  `thelamapi/next-70b`, which was already in the cluster's model cache. It
-  needs both GPUs, so it runs in its own job (`experiments/slurm/serve_second.sbatch`,
-  port 18201), after Qwen's, and the experiments add its answers to saved runs.
-  In experiment E44 it did every step in Qwen's place, with a window of
-  16,384 tokens (`MAX_MODEL_LEN`).
+- **One local model for the pipeline:** `Qwen/Qwen3.8-27B-FP8` on vLLM.
 - **Or a hosted model of OpenAI:** `--base-url https://api.openai.com/v1
   --model NAME`, with the key in `.env` (QUICKSTART.md, step 3). The request
   is the same. A hosted model refuses parts of it, each model its own
@@ -1574,18 +1376,17 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
   any server. No experiment ran this way: such a run
   sends the text of the spec out and is billed to the key, so it is made
   only when the user asks for it.
-- **2 GPUs:** the account's limit, for all its jobs together: a second job
-  waits with `QOSGrpGRES` (seen 2026-11-22). `--data-parallel-size 2` gives
-  two replicas behind one address, so the Python code needs no load balancing.
-  For E14 and T17 a second server with the same model and flags ran on two
-  free GPUs of the lab workstation; `serve.sbatch` takes `PORT`, so that two
-  servers can also share one node when the quota allows it.
+- **2 GPUs:** the account's limit, for all its jobs together.
+  `--data-parallel-size 2` gives two replicas behind one address, so the
+  Python code needs no load balancing. For E14 a second server with the
+  same model and flags ran on two free GPUs of the lab workstation;
+  `serve.sbatch` takes `PORT`, so that two servers can also share one node
+  when the quota allows it.
 - **Shared quota:** other jobs of the account use the same 2 GPUs. Start the
   server with a short limit (`sbatch --time=00:30:00 serve.sbatch`) and cancel it when done.
 - **Key:** a random API key is written to `~/speccheck/api_key` at each start;
   the client reads it from `OPENAI_API_KEY`.
-- **Thinking mode off:** Qwen can write out its reasoning before answering. The
-  one call tried with it never reached an answer (research_log.md, T2).
+- **Thinking mode off:** Qwen can write out its reasoning before answering.
 - **Startup switches:** the node's CUDA compiler is too old for kernels vLLM
   compiles at startup; `serve.sbatch` switches those off and explains each one.
 - **Threads:** only LLM calls run in threads. Z3 is not thread-safe, so all
@@ -1605,9 +1406,7 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
 | Background assertions kept by a frequency threshold | kept by majority vote, and only allowed to add findings or to make one doubtful; plus links (step 5) and facts from questions about two rules (step 6, checks 4 to 6) |
 | Completeness gaps | the same idea, asked once for each event, plus one gap with no event |
 | Surprising accepted / rejected scenarios, picked by an LLM judge | the same; at most 3 are shown |
-| (not stated) | several symbol sets: each finding says with how many it was found |
 | (not stated) | numbers that do not fit: a number that a condition leaves open is tried at the two ends of its range, and a total is tied to its parts by a question |
-| (not stated) | optional second reader: a model of another family must confirm each translation |
 | Refinement: an LLM rewrites the criteria before formalization | not part of the pipeline. An optional review exists, off by default (below) |
 | Reads one `requirements.md` | reads one document, or an OpenSpec change together with the specs that exist: only the findings that involve the change are reported (5.10) |
 | (not stated) | one snapshot, or with `--whole-run` one run, and no order in time: "then", "after", "until" are not modelled |
@@ -1623,8 +1422,8 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
 
 ## TODO
 
-- [ ] **For the paper**: a second main model, and a second real project of
-      an agent system (section 2)
+- [ ] **For the paper**: a second real project of an agent system
+      (section 2)
 
-The steps that are done, 1 to 59, are listed at the end of research_log.md,
+The steps that are done are listed at the end of research_log.md,
 and what each one tried and gave is in experiments.md.

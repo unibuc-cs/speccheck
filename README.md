@@ -56,7 +56,6 @@ project deals with what can go wrong there:
 | a contradiction is a chain of three rules: what one rule demands is, in other words, what makes another rule apply | it asks the model whether the words of the first rule say that a part of the other rule's condition is the case | GUIDE.md 5.1 |
 | the logic has no time, and the solver lets two conditions hold together that exclude each other, so some proven conflicts are not real | it marks them *doubtful* instead of hiding them. For two rules that clash, it asks the model whether their conditions can hold together | [How sure is a finding](#how-sure-is-a-finding) |
 | a formula says more than the words of its rule: a circumstance or a restriction got lost | for a conflict of two rules that is found, it asks the model whether the two clash as they are written, and marks the conflict *doubtful* if not | [How sure is a finding](#how-sure-is-a-finding) |
-| the findings depend on the symbols the model chose | it can formalize the spec several times and say how often each finding came up | GUIDE.md 3.4 |
 | the spec is about the runs of an agent that calls tools: its rules are about a whole run, it mixes rules with examples, and it has hundreds of scenarios | two options say so (`--whole-run`, `--examples`), and a project with more than 100 scenarios is checked in parts | GUIDE.md 5.1 |
 | a change demands what no spec forbids and the code of the project, as it is, does not allow: "the seo agent publishes the page itself", where that agent has no tool that publishes | with `--catalog` it holds each rule of the change against a *catalog* of the code: the names that the code declares, how they are connected, and what its comments say, written down by the model. A rule that cannot be obeyed there is reported, unless the change says that it alters that part of the code, or brings the missing thing itself. Whether it says so is asked name by name: "the care assistant now looks the loan up itself" says what the assistant does, and gives it no tool; a change that only lists an agent's file, "(the hand-over)", gives it no tool that it does not name. Steps are counted against each budget of the catalog by our code, with the number that the change gives a limit it raises: "one call for each image, up to 20", where an agent has 12 steps, is reported for 20 images | GUIDE.md 5.3 |
 
@@ -88,39 +87,32 @@ Where the project stands:
   on one set, 74 of 80 on the next, 94 of 95 on the third, 58 of 60 on
   the fourth and 58 of 60 on the newest, and a change that the code
   allows, or that brings what it needs, has such a finding in 0 of 40, 4
-  of 55, 1 of 45, 0 of 60 and 4 of 60 runs. An older set, measured before
-  the last nine repairs, has 54 of 65 and 3 of 80. Of the 9 wrong
-  findings, 3 are a number that counts no calls, taken for a limit:
-  where a change raises the toll to 12 and three boats pay it, the three
-  tolls, 36, are held against the 12. On TestingTheAgents: for the
+  of 55, 1 of 45, 0 of 60 and 4 of 60 runs. Of the 9 wrong findings, 3
+  are a number that counts no calls, taken for a limit: where a change
+  raises the toll to 12 and three boats pay it, the three tolls, 36, are
+  held against the 12. On TestingTheAgents: for the
   change that cannot be built it reports the hand-over between two
   specialists, one of the authors' four reasons, in all 24 documents of
   a run, resting on "only the orchestrator has `route_to_agent`"; the
   three changes that can be built have no such finding.
 - One model does everything, Qwen3.8: the checks of the specs, the check
-  against the code, and the facts of a catalog. Qwen4, which the check
-  against the code was first built with, reports 44 and 36 of the 65
-  where Qwen3.8 reports 54 and 52 (both before the last nine repairs,
-  which were measured with Qwen3.8 only), in about a third of the time;
-  the two together would report 6 runs more in 130, with a second server
-  (experiments.md 8.14 to 8.16).
-- Every number here is from that one local model, and the prompts were
-  written with it. Three other local models that do every step, with
-  nothing changed for them, find 29, 90 and 118 of 162 planted conflicts
-  where it finds 147 (the 118 is Qwen4).
+  against the code, and the facts of a catalog (experiments.md 8.16).
+  Every number here is from that one local model, and the prompts were
+  written with it.
 
 What was tried to get there, what failed, and what the tool cannot do is in
-[experiments.md](experiments.md), one row for each idea.
+[experiments.md](experiments.md): a row for each idea that stayed, one line
+for each that did not.
 
 | Read | For |
 |---|---|
 | [QUICKSTART.md](QUICKSTART.md) | to try it: install, see it work without a GPU, connect a model, check your own specs |
 | [GUIDE.md](GUIDE.md) | how it works: every mechanism once, from an example, in small steps. Start here if you are new |
 | [commands.md](commands.md) | every command on one page, also those of our own work: the model on our cluster, the other options, the evaluations, the real project |
-| [experiments.md](experiments.md) | everything that was tried, one row for each idea: what came of it, whether it stayed, the known limits. Look here before you change the tool |
+| [experiments.md](experiments.md) | everything that was tried: a row for each idea that stayed, with what came of it, one line for each that did not, and the known limits. Look here before you change the tool |
 | [plan.md](plan.md) | what is next, the exact rule behind each decision, the data formats |
 | [research.md](research.md), [research_issues.md](research_issues.md) | for a paper or a talk: the test sets and the experiments; the problems in plain words |
-| [research_log.md](research_log.md) | the archive: every experiment in detail. Not needed to understand the project |
+| [research_log.md](research_log.md) | the archive: the experiments of what stayed, in detail. Not needed to understand the project |
 
 Everything quoted below is real output, produced with Qwen3.8-27B-FP8 on vLLM.
 
@@ -294,7 +286,6 @@ The title of each finding says how far to trust it. These are real titles:
 | "Conflict (doubtful: ...)", "Gap (doubtful: ...)" | proven, but probably an artefact of the formulas, for one of the five reasons below | little. On our test sets nearly all of them were false alarms |
 | "Conflict (if the assumed facts hold, R2 is a special case of R1)" | only for a conflict of two rules: R2 applies only where R1 does, which the solver proves. On a real project: "`createChange(...)` is called: create the directory" against "... and the directory already exists: throw an error" | as much as without the remark. If R2 is the exception that its author meant, R1 lacks an "unless" |
 | "Gap (depends on the reading of R4): Unclear PIN lock trigger" | proven with the first reading of R4, which is ambiguous; gone with its other reading (GUIDE.md 3.1) | answer the question about R4 first |
-| "Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention" | optional: the spec was translated K times, each time with other symbols, and k of them found it | the higher k, the better. A low k does not mean wrong |
 | "Conflict (found in 17 of 24 parts, R486 is a special case of R484)" | only for a project that is checked in parts: K parts hold all the rules of this finding, and k of them found it as it is shown. Here: two contracts of one function, in a change to a real project, checked against its 24 spec files of 261 scenarios (experiments.md, section 8) | the higher k, the better |
 | "Gap (opened by removing X1): Missing rule for unauthorized check-in" | only when a change is checked: a rule that the change removes used to cover this situation (GUIDE.md, part 5) | certain: the change left this case open |
 | "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies and cannot be obeyed with what the catalog says of the code. Here: "the seo agent publishes the page", and the report quotes "seo has tool: get_page, get_seo_report, set_page_metadata, check_permission (these and no others)" (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines. On our five latest sets of test changes, with the code as it is now, 620 runs: of 360 runs on a change with a planted demand, 348 report it; of 260 runs on a change that should have none, 9 have such a finding |
@@ -343,20 +334,18 @@ install, two examples that need no GPU, what a model server must offer, how
 to use a hosted model of OpenAI in its place, the commands for your own
 specs, and how long a check takes.
 [commands.md](commands.md) has every other command: the model on our
-cluster, the cheaper way to check a change (`--incremental`), several
-symbol sets, the second model, the LLM review of the text (`--review`, off
-by default), the catalog of a project's code (`--catalog`), the
-evaluations, and the real project.
+cluster, the LLM review of the text (`--review`, off by default), the
+catalog of a project's code (`--catalog`), the evaluations, and the real
+project.
 
 The output is written next to the spec, or into `--out`:
 
 | File | Content |
 |---|---|
-| `formal.json` | the spec as logic: symbols, assumed facts, rules (`formal_2.json` ... with `--symbol-sets`) |
+| `formal.json` | the spec as logic: symbols, assumed facts, rules |
 | `findings.json` | what the solver proved, with its wording |
 | `report.md` | the same, in plain language (also printed) |
 | `merged.md` | only with `--change`: the specs with the change applied, every scenario labelled. What the change removes is still in it, under the labels X1, X2, ...; the checks leave it out. The output goes into the change's folder |
-| `new.md`, `openspec/.speccheck/base.json` | only with `--change --incremental`: the new scenarios of the change, which is all that is formalized for it; and the saved formal model of the specs that exist |
 | `parts/merged_01.md`, `parts/formal_01.json`, ... | only for a project that is checked in parts: the document and the formal model of each part. To run the solver again on them: `--formal out/parts/formal_*.json` |
 | `code_rules.json` | only with `--change --catalog`: the names that the change says it alters, the names that were listed for it and taken off again, and for each rule of the change the names of the catalog it is about, what the code fixes about it, and the verdict |
 
@@ -369,29 +358,28 @@ what to look for in each of its files.
 |---|---|
 | `speccheck/llm.py` | the one place that calls the model, on a local server or at OpenAI (answers forced into a JSON schema) |
 | `speccheck/logic.py` | symbols to Z3 variables, formula parsing, solver questions |
-| `speccheck/formalize.py` | stage 1: read, sample, cluster, vote, facts, links; several symbol sets; adding new rules to a saved formal model |
+| `speccheck/formalize.py` | stage 1: read, sample, cluster, vote, facts, links |
 | `speccheck/probe.py` | stage 1, step 6: questions about concrete situations, about the outcomes of two rules, about the conditions of two rules that clash, whether what one rule demands makes another apply, whether two rules that clash speak of the same thing, whether they clash as they are written, and whether one count is a part of another |
-| `speccheck/checks.py` | stage 2: conflicts (also at the two ends of a number that a condition leaves open), gaps, scenarios; which findings depend on a reading; merging several symbol sets |
+| `speccheck/checks.py` | stage 2: conflicts (also at the two ends of a number that a condition leaves open), gaps, scenarios; which findings depend on a reading |
 | `speccheck/explain.py` | stage 3: wording, the scenario judge, the Markdown report |
 | `speccheck/cli.py` | runs the three stages |
 | `speccheck/change.py` | for `--change`: applies an OpenSpec change to the specs, labels the scenarios, sets apart what the change removes, selects the findings about the change; splits a large project into parts and puts their findings together |
 | `speccheck/catalog.py` | writes the facts of a catalog of a project's code: the model reads the comments of every file and writes one fact for each statement about how the system behaves, with the words of the comment and their place. Called again after the code has changed, it reads only the files that changed and keeps every fact whose comment stands, with what a developer marked on it |
 | `speccheck/code_check.py` | for `--change --catalog`: holds each rule of a change against the catalog. The model says what the change alters, what a rule is about and what the code says of each thing the rule needs; Z3 says whether the rule applies and can be obeyed. A name that the change is said to alter is asked about again, alone: does the change say that its code changes, and which part, or only what it does? A limit that the change raises is counted with its new number; of a name that the change alters without saying what it gets, the model is asked about each tool that a rule needs from it. What a change brings with it is not held against it, nor a lack of somebody whom the rule does not name, and what a rule counts against each limit of the catalog is compared by our code; a count that too few of the model's 8 answers make, and with which the rule could not be obeyed, is asked about again, with that limit named |
 | `speccheck/refine.py` | optional LLM review, off by default |
-| `experiments/slurm/serve.sbatch`, `experiments/slurm/serve_second.sbatch`, `experiments/slurm/serve_third.sbatch`, `experiments/slurm/serve_fourth.sbatch` | start the vLLM servers on the cluster: the main model, the second model, the third model of one experiment, and the fourth (`Qwen/Qwen4-35B-A3B-FP8`), which needs the environment that `experiments/slurm/setup_qwen4.sh` makes |
-| `experiments/slurm/serve_direct.sh` | the same server for the main model (or for the third or the fourth), started directly on a machine with free GPUs, without the queue |
+| `experiments/slurm/serve.sbatch` | starts the vLLM server of the model on the cluster |
+| `experiments/slurm/serve_direct.sh` | the same server, started directly on a machine with free GPUs, without the queue |
 | `specs/` | the three small specs the prompts were developed on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
-| `tests/` | 192 tests of everything that needs no LLM |
-| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval15`, `eval20` to `eval33`, `mixed` and `change_dev`; `eval34`, which has both kinds; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`, run and counted by `experiments/eval35.py`, and `experiments/eval35_facts.py` counts which comments a drafted catalog holds). `eval36` asks the same of changes that bring a new tool, agent or setting, and of scenarios whose steps go over a budget or just fit (`experiments/sets/eval36/README.md`; written by `experiments/make_eval36.py`, run by `experiments/eval35.py --set eval36`). `eval37` asks whether a change says that the code changes, or only what somebody does: 21 changes on the three projects of the two sets before (`experiments/sets/eval37/README.md`; written by `experiments/make_eval37.py`, run by `experiments/eval35.py --set eval37`). `eval38` has 27 changes on the same projects, for four repairs: a change that says nothing of the code, a limit raised far enough or not, a right given without the name of its tool, a rule that does not say who acts (`experiments/sets/eval38/README.md`; written by `experiments/make_eval38.py`). `eval39` asks whether a rule that is left out because its eight translations disagree comes back with eight more: 30 changes, checked on their specs alone (`experiments/sets/eval39/README.md`; written by `experiments/make_eval39.py`, run and counted by `experiments/eval35.py --set eval39`). `eval40` has 28 changes on the same projects, for four more repairs: a hand-over that the code forbids, in a change that says nothing of the code, also with words that could be taken for a part of the code; a limit raised next to another that is gone over; a rule that names somebody in its condition only (`experiments/sets/eval40/README.md`; written by `experiments/make_eval40.py`, counted by `experiments/rounds.py`). `eval41` has 24 changes on the same projects whose scenarios go over a limit that their words do not name, or stay within every limit (`experiments/sets/eval41/README.md`; written by `experiments/make_eval41.py`, counted by `experiments/rounds.py`). `eval42` has 24 changes on the same projects whose scenarios go over the limit of the one who makes the calls while they name another limit (`experiments/sets/eval42/README.md`; written by `experiments/make_eval42.py`, counted by `experiments/rounds.py`). `real1` to `real5` are not written by it (`experiments/real/`) |
+| `tests/` | 177 tests of everything that needs no LLM |
+| `experiments/sets/`, `experiments/make_eval.py` | the evaluation sets `eval` to `eval10`, `eval12`, `eval16` to `eval19`, `size` and `size2`; for the change check `eval11`, `eval13`, `eval14`, `eval20` to `eval33`, `mixed` and `change_dev`; and the script that writes them. `eval35` asks whether a change demands what the code of its project does not allow: two projects, each with a catalog of its code (`experiments/sets/eval35/README.md`; written by `experiments/make_eval35.py`, run and counted by `experiments/eval35.py`, and `experiments/eval35_facts.py` counts which comments a drafted catalog holds). `eval36` asks the same of changes that bring a new tool, agent or setting, and of scenarios whose steps go over a budget or just fit (`experiments/sets/eval36/README.md`; written by `experiments/make_eval36.py`, run by `experiments/eval35.py --set eval36`). `eval37` asks whether a change says that the code changes, or only what somebody does: 21 changes on the three projects of the two sets before (`experiments/sets/eval37/README.md`; written by `experiments/make_eval37.py`, run by `experiments/eval35.py --set eval37`). `eval38` has 27 changes on the same projects, for four repairs: a change that says nothing of the code, a limit raised far enough or not, a right given without the name of its tool, a rule that does not say who acts (`experiments/sets/eval38/README.md`; written by `experiments/make_eval38.py`). `eval40` has 28 changes on the same projects: a hand-over that the code forbids, in a change that says nothing of the code, also with words that could be taken for a part of the code; a limit raised next to another that is gone over; a rule that names somebody in its condition only (`experiments/sets/eval40/README.md`; written by `experiments/make_eval40.py`, counted by `experiments/rounds.py`). `eval41` has 24 changes on the same projects whose scenarios go over a limit that their words do not name, or stay within every limit (`experiments/sets/eval41/README.md`; written by `experiments/make_eval41.py`, counted by `experiments/rounds.py`). `eval42` has 24 changes on the same projects whose scenarios go over the limit of the one who makes the calls while they name another limit (`experiments/sets/eval42/README.md`; written by `experiments/make_eval42.py`, counted by `experiments/rounds.py`). `real1` to `real5` are not written by it (`experiments/real/`) |
 | `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 1.4 GB) are on no branch, so a clone does not fetch them: `bash experiments/large_files.sh load` does |
 | `experiments/large_files.sh` | fetches the files that are too large for the history, or saves new ones: the raw runs, and the zip files of `docs/management/`. They are on GitHub on a ref of their own, `refs/data/large-files` |
 | `experiments/evaluate.py` | runs and scores the evaluation; re-scores saved runs without a GPU |
-| `experiments/two_models.py` | puts two saved results on the same set into one table: two models, or the code before a step and with it |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, from the git history; and the real changes with a conflict planted in them |
 | `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, the script that puts its reports into one table, and the script that reads the names and connections of its catalog off the code (`catalog.py`) |
 | `experiments/TestingAgents/` | the newest check of the four changes of that project: for each change its rules in one text, the documents it was checked in, the model's answers, what the check against the code asked, and the report; and the catalog of the application's code that the check used. Its README says where the rules come from, how the documents hang together, and which finding is which of the authors' reasons |
 | `docs/handover/` | three notes for whoever takes the work over: where it stands, what is open, the working rules |
-| `experiments/stability.py`, `fact_threshold.py` | the earlier experiments |
+| `experiments/stability.py` | the earlier experiments |
 | `experiments/examples/` | saved runs referred to above and in research_log.md |
 | `docs/management/` | a paper and a slide deck about the project, with their LaTeX sources, the evidence files behind their numbers, two snapshots of the source they describe, and the packaged editions (`speccheck-management-*.zip`, about 60 MB each). The zip files come with `experiments/large_files.sh load`. Start with its own README |
 

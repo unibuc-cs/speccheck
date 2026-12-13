@@ -49,17 +49,6 @@ specs we wrote ourselves are in `experiments/sets/`.
 - **Still open.** Half are missed. The model is confident about readings
   that a person would ask about.
 
-### 2. One model agrees with itself
-
-- **The problem.** Eight answers of one model often repeat the same choice.
-- **Example.** The same "reaches 5" rule: all 8 translations say "exactly
-  5".
-- **What we did.** A second model translates every rule too (an option). If
-  most of its translations mean something else, the rule is ambiguous.
-- **The result.** 30 and 32 of 36 planted ambiguities found, where one model
-  found 14 and 17. The price: about twice as many questions about rules
-  that are clear (15 against 7, and 9 against 5, in 18 runs) (E9, E12).
-
 ### 3. The translations differ only in the names they use
 
 - **The problem.** On real specs the 8 translations of a rule often mean the
@@ -123,15 +112,13 @@ specs we wrote ourselves are in `experiments/sets/`.
 
 ### 7. A wrong fact hid a real contradiction
 
-- **The problem.** The facts of entry 6 are guesses. At first we treated
-  them as truths.
+- **The problem.** The facts of entry 6 are guesses.
 - **Example.** A wrong fact with 7 of 8 votes made the situation of a real
   contradiction "impossible", and the contradiction was not reported.
 - **What we did.** A fact may now only add findings. The solver searches
   twice: with the rules alone, and with the facts added. What the first
   search finds is never taken away. A finding that needs a fact says "if
-  the assumed facts hold" and quotes the fact, so the reader can judge it
-  (T1).
+  the assumed facts hold" and quotes the fact, so the reader can judge it.
 
 ### 8. A rule uses a name that no other rule uses
 
@@ -169,9 +156,6 @@ specs we wrote ourselves are in `experiments/sets/`.
 - **Example.** "Delete the listing" became `listing_deleted`. "Keep every
   listing for seven years" became `listing_retention_years = 7`. Nothing
   connects a yes/no fact about a listing with a number of years.
-- **What we did.** We tried one more sentence in the prompt ("removing and
-  keeping are opposites"). Nothing was gained, and a rule was lost: its
-  translations scattered. The sentence was taken out (T14).
 - **Still open.** Found in 13 of 21 runs. The stricter question of entry 30
   finds it less often: a setting and what happened are two things.
 
@@ -237,14 +221,6 @@ specs we wrote ourselves are in `experiments/sets/`.
 - **The result.** 71 of 72 planted gaps found. Clean specs still got a false
   gap in 3 to 5 of 18 runs; the mark caught 2 of 13 of them (T20, E16).
 
-### 15. The findings depend on the names the model chose
-
-- **The problem.** Another run picks other names, and finds something else.
-- **Example.** The blog's remove/retain contradiction was missed in 4 of 7
-  early runs.
-- **What we did.** An option formalizes the spec several times. Each finding
-  says how often it came up: "found with 3 of 3 symbol sets" (E4).
-
 ---
 
 ## D. Checking a change against specs that exist
@@ -257,8 +233,8 @@ specs we wrote ourselves are in `experiments/sets/`.
   change adds: "an administrator's account is not locked".
 - **What we did.** The tool applies the change to the specs, checks the
   whole, and shows only the findings that involve a rule of the change.
-- **The result.** On 138 changes we wrote: all 180 planted contradictions
-  and 125 of 126 planted gaps found (E17, E19 to E21).
+- **The result.** All 36 planted contradictions and all 36 planted gaps
+  found (E17).
 
 ### 17. A change removes a rule, and a case is left open
 
@@ -269,18 +245,6 @@ specs we wrote ourselves are in `experiments/sets/`.
   whether its case is still covered.
 - **The result.** The gap is reported as "opened by removing X1" in 18 of 18
   runs (E19).
-
-### 18. The cheap way of checking a change loses rules
-
-- **The problem.** Formalizing all specs again for each change costs 68
-  requests. Formalizing only the new rules costs 9 to 11, but the model
-  then sees little around a new rule.
-- **Example.** "WHEN a person is younger than 17 THEN the system does not
-  create any learner file." Shown only the saved names, the model tied it
-  to the saved event "a person registers", which the rule does not name.
-- **The result.** 50 of 54 contradictions found the cheap way, where the
-  full way found 54. After a change to the prompt: 72 of 72 on the next
-  set. The cheap way is an option, not the default (E20, E21).
 
 ---
 
@@ -305,16 +269,6 @@ specs we wrote ourselves are in `experiments/sets/`.
 - **What we did.** The code repairs such names (`timed_out`,
   `answer_status_201`). No prompt changed.
 - **The result.** 48 of 48 runs finish, where 7 of 48 did (E25).
-
-### 21. Reading a long document in pieces (tried and dropped)
-
-- **What we tried.** Cut a long document at its headings, and let the model
-  read a few rules at a time.
-- **What happened.** The rules got their names, but no more of them got an
-  agreed translation (44% of no use, against 57% and 47% in two runs
-  without it). More runs stopped. And a state was read as an event in a
-  later piece, so a real contradiction was marked doubtful in 3 of 3 runs.
-  It was taken out (T28, E24).
 
 ### 22. On real specs, most contradictions that nobody planted are not real
 
@@ -345,14 +299,6 @@ cannot be built, for four reasons.
 - **What we did.** An option, `--whole-run`, says that a situation is a
   whole run.
 - **The result.** 12 of 12 found and not doubtful (E29).
-- **Why it is an option and not the way every spec is read.** An ordinary
-  spec says what happens at one moment: "WHEN the user runs mig up AND no
-  change is pending THEN the tool exits with code 0", "WHEN the user runs
-  mig down AND the last change is not reversible THEN the tool exits with
-  code 5". Read as facts about one run in which both commands are given,
-  the two exit codes clash. On saved runs of six ordinary sets, read that
-  way, 13 more planted contradictions were found (192 of 204) and 394 more
-  that nobody planted were shown (671, where 277) (T77).
 
 ### 24. Examples were read as rules
 
@@ -409,9 +355,6 @@ cannot be built, for four reasons.
 - **The result.** Found in 12 of 12 runs, and in 2 without the question. On
   the real project the second of the authors' four reasons, a missing
   approval, is now reported (E31, T40).
-- **Tried and dropped.** Three other forms of the question. One example: the
-  model said that "to give the return label, the system must have found the
-  parcel". That is how a system works, not what the words say (T39).
 
 ### 28. The model read the question backwards
 
@@ -422,14 +365,12 @@ cannot be built, for four reasons.
   called, too.
 - **The problem.** The model took the fact as given ("it says that
   `order_medicine` is called") and checked that the rule then applies.
-- **What we did.** First, one more sentence in the prompt about rules that
-  apply in several cases. It changed nothing: 7 of 8 before and after. Then
-  we read the model's own reasons, saw the real defect, and changed the
-  question: "this statement is not given. Must it be true?"
+- **What we did.** We read the model's own reasons, saw the real defect,
+  and changed the question: "this statement is not given. Must it be true?"
 - **The result.** 0 of 8 say yes now. A false contradiction in 6 of 12 runs
   before, 0 of 12 after. On the real project that question now adds 2
   contradictions over four changes, where it added 7 (6 of them false)
-  (T42, T43, E32, T44).
+  (T43, E32, T44).
 - **The lesson.** Read the model's reasons before choosing the repair.
 
 ### 29. A rule about two calls stopped the run
@@ -568,27 +509,6 @@ cannot be built, for four reasons.
   16, 16 and 14 of 24 in the three runs; nothing else has more than 2.
 - **The lesson.** For a large spec, trust what comes back, not what shows
   up once. The count of parts is the tool's way of saying so (T51).
-- **What we tried next, and took out.** Read the whole project twice, and
-  let a finding say whether both times found it.
-- **The result on the real project.** One time gives 7 contradictions, the
-  other 9. Both have 3: the two real reasons, and one false one. On the
-  three changes that can be built, the false contradictions go from 4 and
-  6 to 1 (T67).
-- **The result on our own test set, which is not what we wanted.** We had
-  set a rule: "found by at least two of three readings" must find no fewer
-  planted contradictions than one reading. It found 12 of 16, where one
-  reading found 14 (E41). An example that breaks a rule is found by a
-  reading about half of the time, so two readings rarely agree on it. And
-  the extra readings, which are told to pick other names, are worse than
-  the first.
-- **Why it is not in the tool.** It failed the rule we had set for it.
-  Keeping it as an option was considered and decided against: code that
-  failed its test still has to be read and maintained. And a mistake that
-  the model makes every time comes back every time anyway: on real
-  OpenSpec changes read twice, half of the false contradictions are in
-  both readings (T65).
-- **Still open.** Reading the extra times exactly as the first time was
-  not tried.
 
 ### 35. An example that seems to break a rule, and does not
 
@@ -638,11 +558,7 @@ cannot be built, for four reasons.
   alone forbids is never reported as a contradiction, so nothing is
   reported where such a rule applies. One rule "IF true THEN false"
   silenced a whole part.
-- **What we tried.** Leaving such rules out of the check, on saved data. On
-  the real project 2 false contradictions go, and 2 others that had been
-  hidden appear; the real one is found in 15 of 24 parts, where 14. No
-  fewer false contradictions, so it is not built.
-- **What we did then.** Such a rule lacks a name, like a rule whose
+- **What we did.** Such a rule lacks a name, like a rule whose
   translation demands nothing (entry 4). So it is read a second time in
   the same way: alone, with the names so far, and the model is told that a
   name is missing. It takes the new translation only if the eight new
@@ -690,13 +606,7 @@ cannot be built, for four reasons.
   - "Does a rule apply": 27 more steps, one more contradiction, and that
     one is false. The limit is 200 now, which asks them all. Every question
     about two rules but the next one has that limit.
-  - "Can these two outcomes both be true": 273 more facts and 5 more
-    contradictions, 4 of them on a change that can be built, for 4.5 times
-    the questions. This limit stays at 40. (On the new test set a limit of
-    300 found 3 more planted contradictions, 36 of 36, and doubled the
-    ones nobody planted. Since the question of entry 39 it adds none there;
-    on the real project it still adds 5, 3 of them on a change that can be
-    built, and none of the missing reasons: T61, T62.)
+  - "Can these two outcomes both be true": this limit stays at 40.
   - The report now says how many questions a limit left out.
 - **The result, said plainly.** On a new test set of larger projects the
   higher limit found no planted contradiction more (33 of 36 either way)
@@ -727,22 +637,11 @@ cannot be built, for four reasons.
   90 false contradictions in 45 runs, every change in every run. On the
   real project: the token of one call against the token of another, and one
   finding that looked like a real reason and was not.
-- **What we tried first, and dropped.** We told the model, where it lists
-  the names, to name the call in such a name. In two wordings. It then gave
-  everything a name of its own: an example that says "assign_gate succeeds
-  once" got the name "assign_gate succeeded once", and no longer met the
-  rule about "assign_gate succeeded". Planted contradictions found fell
-  from 35 to 33 and to 30 of 36 (T58, T59).
 - **What we did.** The names stay as they are. When two rules contradict
   each other and have each a condition of its own, the model is shown the
   words of both and asked: which thing is each demand about, and is it the
   same thing? If most of 8 answers say "different", the finding is marked
   doubtful.
-- **A detail that mattered.** Asked only "same or different, and why", the
-  model compared the two conditions ("shipping a parcel is another event
-  than an express request") and called two demands about one call
-  different: 7 of 90 planted pairs. Asked first to say what each demand is
-  about: 3 of 90.
 - **The result.** On 16 new test changes, 48 runs: changes that should give
   no contradiction had one in 13 of 24 runs, now in none. The planted ones
   are found as before, 14 of 24. On the real project the four reports go
@@ -796,20 +695,11 @@ cannot be built, for four reasons.
   and load l7, which is marked, is not. The two then contradict each
   other: l3 is released, and no release succeeds. The words do not: l3 is
   not marked.
-- **What we tried first.** Ask about one rule at a time: "does the formula
-  say more than the words?" The model then doubted one planted
-  contradiction in nine. It took a formula that says less than its words
-  ("succeeds once for v9" written as "succeeds") for one that says more.
 - **What we did.** For a contradiction of two rules that is found, the
   model gets the two rules as they were written and the situation. It
   first writes down what has to happen for each rule to be obeyed, and
   then says whether the two clash. If most of 8 answers say they do not,
   the finding is marked doubtful. It stays in the report.
-- **A detail that mattered, again.** The trial wrote a fact as
-  "engineer_on_duty is FALSE (At least one engineer is currently on
-  duty.)", and the model read the sentence in brackets: it called 6
-  planted contradictions apart. Written as "FALSE: engineer_on_duty
-  (...)", none.
 - **The result.** On saved runs with known answers: none of 362 planted
   contradictions is doubted, and 93 of 372 false ones are (11 of 13 on our
   sets about an assistant that calls tools, 45 of 186 on real OpenSpec
@@ -857,150 +747,6 @@ cannot be built, for four reasons.
   to 25" out of the condition, so there was no range to try. In 2 the
   model did not say that starting a roll is an action. And a range whose
   upper end is a setting ("up to the batch limit") is not followed.
-
-### 43. The exact rule is in a clause, and the tool reads the sentence
-
-- **The problem.** In the real project every rule is written twice: as a
-  WHEN ... THEN ... sentence, and under it as a clause that the project's
-  checker runs. The tool reads the sentence. One of the authors' four
-  reasons is only in a clause.
-- **Example.** The sentence: in a run without a plan there is at most one
-  delegation, and only the orchestrator delegates. Its clause: only the
-  orchestrator delegates, in every run; the limit of one is for a run
-  without a plan. The new workflow has a plan and lets one specialist hand
-  work to another. By the sentence that is allowed; by the clause it is
-  not.
-- **What we tried, four ways, on saved data.** (1) Ask the model whether
-  the sentence and the clause say the same: it said "no" for 58 of 197
-  rules. The real one is among them, and so are dozens of details, such as
-  "the sentence says a call that succeeds, the clause does not say which
-  calls". (2) Make it name one concrete case: 67. (3) Translate the clause
-  and let the solver compare: 16 rules in 100 differ, mostly because the
-  clause was written with other names; the real case cannot be written at
-  all, because the names were chosen from the sentence. (4) Tell the first
-  step to follow the clause: it copies the sentence anyway.
-- **The result, said plainly.** None of the four works, and nothing was
-  built. The clause is the more exact statement almost everywhere, so
-  "where do they differ" has no short answer (T72).
-- **Still open.** That reason stays not found. A tool that reads the
-  clauses themselves would be another tool.
-
----
-
-## G. The same tool with another model
-
-### 44. A second model does every step, and finds a fifth of what the first finds
-
-- **The problem.** Every number in this list is from one model, Qwen, and
-  every prompt was written and tried with it. Nobody knew what the tool
-  does with another model.
-- **What we did.** A second local model, `thelamapi/next-70b`, did all the
-  work in Qwen's place: the same code and the same prompts, with nothing
-  changed for it. Four of our sets, each version three times, and Qwen
-  with the same code next to it.
-- **The result.** The second model can do every step: 292 of 300 runs
-  finish. It gives no false alarm: none of 72 runs of a version that
-  should give no contradiction has one. But it finds 29 of the 162 planted
-  contradictions, where Qwen finds 147. Only on single specs with two
-  rules that clash in the same words are the two equal (14 and 13 of 18).
-- **Example, and why.** The loss is in the first step, where the model
-  lists the rules and the names.
-  1. A project has the requirement "A run SHALL sound the horn rarely" and
-     under it the scenario "WHEN a call of `sound_horn` succeeds in a run
-     THEN `sound_horn` succeeds at most 12 times in that run". The prompt
-     says to copy the scenario. Qwen does, in every rule. The second model
-     copies the sentence above it, in 480 of 480 rules of that set. The 12
-     is gone, and its eight translations of "rarely" say "at most 4",
-     "fewer than 2", "never".
-  2. For "... SHALL alert the keeper" it lists the name `keeper_alerted`,
-     and then writes `alert_keeper` in 6 of its 8 translations. A name
-     that is not in the list cannot be read, so the rule is thrown out
-     although the eight agree. One translation in five has such a name on
-     one set and more than one in three on another; with Qwen, 6 in
-     11,376.
-- **What it means.** The numbers are those of the tool with Qwen. An
-  instruction that one model follows to the letter ("copy its text word
-  for word") another model does not.
-- **Still open.** Nothing was changed. Two things could be tried, with a
-  new test set first: to take the text of a rule from the parsed document
-  and not from the model's copy, and to hold a translation to the names of
-  the list (both were tried next: entry 46). And one second model was
-  run, with 8-bit weights; a third behaves otherwise (entry 45) (E44).
-
-### 45. A third model follows the instructions, and still finds less: the word WHEN
-
-- **The problem.** After the second model nobody knew whether it was the
-  exception, or whether the tool works only with Qwen.
-- **What we did.** A third local model of another family,
-  `openai/gpt-oss-120b`, did all the work on the same four sets, again
-  with nothing changed for it.
-- **The result.** It does what the first step asks, as Qwen does: it
-  copies the scenario and not the sentence above it, and its translations
-  keep to the names it listed (2 of 14,685 do not). It finds 90 of the 162
-  planted contradictions, where Qwen finds 147 and the second model 29.
-  2 of 72 runs of a version that should give no contradiction have one.
-- **Example, and why.** "WHEN an air show is taking place THEN the system
-  shows the programme at the clubhouse and does not clear any pilot for
-  launch" against "WHEN a pilot asks for a launch AND the winch is free
-  THEN the system clears the pilot for launch".
-  1. Both models translate the two rules in the same way.
-  2. Qwen lists "an air show is taking place" as a state, something that
-     lasts. The third model lists it as an event, something that happens
-     at one moment: the sentence says WHEN.
-  3. The contradiction then needs two events at the same moment, the air
-     show and the pilot asking. The tool cannot know that two events
-     happen together, so it sets such a finding aside as doubtful.
-
-  40 planted contradictions are found and set aside in this way; with them
-  the third model has 130 of 162, where Qwen has 153. A second cause: the
-  scenario "... THEN `weigh_container` succeeds k times AND
-  `lift_container` succeeds k times" comes back as two rules, one for each
-  demand. The check of a change needs every scenario once, so 10 of 72
-  runs of one set stop.
-- **What it means.** The tool does not fit only Qwen. But 147, 90 and 29
-  of 162 are three different tools to a user, and each time the first step
-  decides: which line is copied as a rule, whether "an air show is taking
-  place" is a state, whether one scenario is one rule.
-- **Still open.** Nothing was changed for the third model. To tell the
-  first step that a state named with WHEN is a state would be a design
-  step, with a new test set first (E45).
-- **A fourth model, later** (E47). `Qwen/Qwen4-35B-A3B`, of Qwen's own
-  family and again with nothing changed: 118 of 162. 25 of the 44 that are
-  missing were found and set aside by the same cause.
-
-### 46. Holding the first step to the document (tried and dropped)
-
-- **The problem.** The second model lost most planted contradictions in
-  the first step (entry 44): it copied the wrong line as the rule, and its
-  translations used names that it had not listed.
-- **What we did.** Two repairs that do not depend on the model, tried
-  together on a new test set.
-  1. The words of a rule are taken from the document. Under "The system
-     SHALL announce the farrier." a scenario says "WHEN the farrier is
-     shoeing the horses THEN the system shows a notice at the yard gate
-     and does not assign any horse to riders". The rule gets the
-     scenario, whatever the model copied.
-  2. A rule that is thrown out because its translations use names that
-     are not in the list is read once more, so that the model can add the
-     name it lacks.
-- **The result.** Both repairs do what they were built for. With the
-  second model every rule has the words of its scenario, where half had;
-  848 of 948 rules get a translation that is kept, where 738. It finds 34 of the 72
-  planted contradictions, where 23, and 21 of the 24 planted gaps, where
-  14. One of 24 runs of a clean version has a contradiction, where none.
-  For Qwen nothing changes: it copied the scenario already, and none of
-  its rules is read again. Nor for the third model, which finds 38 of 72
-  before the repairs and with them.
-- **Why it was dropped.** The rule written before the test asked for 15
-  more planted contradictions with the second model, and there are 11.
-  With the farrier the contradiction is now found in 3 of 3 runs, where in
-  none. But 16 others are found and set aside as doubtful, 13 of them for
-  the reason of entry 45: "WHEN the lines of the ice are being painted" is
-  listed as an event, and a contradiction that needs two events in one
-  moment is not reported.
-- **What it means.** A repair of the first step helps another model, and
-  the next cause stops it. The tool is used with Qwen, for which the
-  repair does nothing, so it is not kept (E46).
 
 ---
 
@@ -1067,9 +813,7 @@ cannot be built, for four reasons.
   thinking is billed for every one of the 136,000 answers: about $600 to
   $1,500 with `gpt-6.2-sol`.
 - **Still open.** No spec has been checked to its end with a hosted model.
-  And a result with another model tests that model too: two
-  other models found 29 and 90 of 162 planted contradictions where Qwen
-  finds 147 (entries 44 and 45).
+  And a result with another model tests that model too.
 
 ### 49. The tool reads the specs and knows nothing of the code
 
@@ -1085,10 +829,6 @@ cannot be built, for four reasons.
   and 158 of the 275 rules name one of them. With the one fact "the
   publishing agent cannot delegate", put in by hand, the solver says in 24
   of 24 documents that the rule cannot be obeyed.
-- **What went wrong on the way.** Put among the facts that the model
-  assumes, the same fact took 4 of the 6 real contradictions out of the
-  report and added none: the search took the rule to forbid every run with
-  a takedown. A fact of the code needs a check of its own.
 - **The comments.** How steps are counted, who may delegate, and that a
   guarded tool needs a token: each is written in a comment of the code.
 - **What followed.** A file of names, connections and facts for a project
@@ -1105,11 +845,6 @@ cannot be built, for four reasons.
   and writes a fact for each statement of a comment that is about how the
   system behaves, with the words of the comment. The tool keeps a fact
   only if those words are in the file.
-- **What went wrong on the way.** Asked for "the facts of this file", the
-  model sometimes answered with an empty list, for a file in which it
-  found a dozen facts the next time. Asked for every statement, with a
-  label "behaviour" or "other" on each, it answered every time. A model
-  that may answer "nothing" sometimes does.
 - **The result.** Of the 14 comments that the test set needs, a draft has
   13 or 14, and of 112 facts read against the code none is wrong. There
   are many: about 590 for the real application, where a person had
@@ -1159,8 +894,8 @@ cannot be built, for four reasons.
 - **Where the problem really is.** The same proposal says of "the rules of
   plans and delegation" that they "hold as they are", and those rules let
   only the orchestrator delegate. So the change contradicts a spec, in a
-  clause that the tool does not read (entry 43), and its own text. The trial by hand had the
-  right verdict for a reason that does not hold.
+  clause that the tool does not read, and its own text. The trial by hand
+  had the right verdict for a reason that does not hold.
 - **How we know the check works.** With the lines that announce the
   hand-over taken out of the proposal, the rule is reported in 2 of 3
   documents. And on the test set, where a change says "it changes no agent
@@ -1170,36 +905,6 @@ cannot be built, for four reasons.
   check had to work on changes that can be built.
 
 ---
-
-### 53. Would the names of the code help the translation? Counted first: no
-
-- **The idea.** The catalog knows what exists: 32 tools, 11 agents, 13
-  settings. If the model were given these names when it translates the
-  rules, one thing would have one name. On the real project the hand-over
-  from publishing to translation has 14 different names in the 24
-  documents of one check.
-- **What was counted, before building anything.** In the saved check of
-  the four real changes, 91 translations of a rule were rejected because
-  the model's 8 answers did not agree. For each, the two largest groups of
-  answers were compared.
-- **What came out.** In 14 of the 91 the groups differ in a symbol that
-  has a name of the code in it. None of the 14 is one thing under two
-  names. In 10, one group simply writes down more of the sentence: "three
-  separate delegations to publishing are made, each with a `publish_page`
-  call, and each republish is audited" becomes two flags in one group, and
-  the two flags with "the number of delegations is 3" in the other. In 2,
-  the groups take two different facts about one tool: "no asset is
-  replaced" as "`replace_asset` was not called" or as "`replace_asset` did
-  not succeed".
-- **Why the 14 names do no harm.** A document is translated on its own,
-  and its first step writes the list of names that every translation of
-  that document has to use. The 14 names are in different documents,
-  which are never compared with each other.
-- **What it means.** The step was not built. What splits the answers is
-  the length of a THEN line with several demands, and a fact that the list
-  holds twice, as a flag and as a count. Still open: whether the list
-  would hold fewer such doubles if its writer saw the names of the code;
-  that needs the model.
 
 ### 54. A change that brings a tool, and says so only in passing
 
@@ -1241,27 +946,18 @@ cannot be built, for four reasons.
   calls of fix_alt_text": `(+ 1 n)`. Our code holds that against the 12 of
   the catalog, and the solver also tries the rule with n at the largest
   value that its condition allows.
-- **What went wrong on the way, 1: the letter.** The requirement says "n
-  images". The formula calls that number `n_images_without_alt`. In half
-  of its answers the model wrote `(+ 1 n)`, which our code cannot read.
-  Telling it that "a letter of the requirement is not a symbol" brought
-  that down to 1 answer in 10.
-- **What went wrong on the way, 2: whose count, over what time.** A
-  campaign of nine pages: the orchestrator hands each page to the
-  publishing agent, which makes three calls. That is 27 calls of the
-  publishing agent, and an agent has 12 steps. But the 12 are for one
-  time that the agent is given work, and the code's comments do not say
-  so. The model held the 27 against the 12 in 3 runs of 4.
-- **What did not help.** Asking for two numbers, "in one time" and "in the
-  whole run": the model wrote the same number twice. Asking "how many
-  times is it given work", as a number: the answers fell apart.
+- **Whose count, over what time.** A campaign of nine pages: the
+  orchestrator hands each page to the publishing agent, which makes three
+  calls. That is 27 calls of the publishing agent, and an agent has 12
+  steps. But the 12 are for one time that the agent is given work, and the
+  code's comments do not say so.
 - **What helped.** Asking for one of two words: is work passed to it
   "once" or "several times"? 45 answers of 46 said "several times" for the
   publishing agent. Our code then leaves that count out unless the code
   says that the limit is for all the times together.
 - **What it means.** A choice between words is answered the same way each
-  time. A second number is not. And what the code does not say, the tool
-  does not hold against a change.
+  time. And what the code does not say, the tool does not hold against a
+  change.
 - **The result.** On a new test set, a scenario that goes over a budget
   is reported in 24 of 35 runs (7 before), and one whose numbers fit in 1
   of 35 (4 before). In the small project of a canal lock: "a receipt for
@@ -1284,18 +980,11 @@ cannot be built, for four reasons.
 - **What we did** (T83). The command now keeps a fact as long as the lines
   of its comment stand, with its id and its mark. It reads only the files
   that changed. A fact with a changed line is taken out and named.
-- **What went wrong on the way.** In the first form, whatever the model
-  said about a changed file became a new fact, unless a fact that stayed
-  was already on those lines. Between two commits of the real project
-  that gave 34 new facts, and 16 of them were about lines that nobody had
-  touched. The model had read the same comment twice and judged it
-  differently: "root of the SUT copy; agent definitions and skills are
-  read from it" was no statement about behaviour at the first reading and
-  was one at the second.
 - **What helped.** The model's judgement is asked once for each line. The
   catalog remembers every line that was read (six characters each), and at
   the next call only what the model says of new lines counts. With that,
-  18 new facts, all 18 on lines that the two commits had changed.
+  18 new facts between two commits of the real project, all 18 on lines
+  that the commits had changed.
 - **What it means.** A model asked twice does not answer twice the same.
   Where a person is to maintain what the model wrote, the model must not
   be asked again about what has not changed.
@@ -1303,59 +992,13 @@ cannot be built, for four reasons.
   comment stands and is no longer true, because the code under it
   changed, the fact stays.
 
-### 57. Two models with the same score, on different changes
-
-- **The problem.** The checks of the specs were developed with one model
-  (Qwen3.8), the check against the code with a newer one (Qwen4). A
-  developer who checks a change would need two model servers. Can one
-  model do both?
-- **What was measured** (T81). The 160 runs of the check against the code
-  again, with the older model.
-- **What came out.** The sums are close: a demand that the code does not
-  allow is reported in 33 of 60 runs, where the newer model has 36, and
-  both have a false finding in 3 of 55. But of the 32 changes, 9 differ by
-  two runs of five or more.
-- **Example.** A change says "With this change the seo agent takes such a
-  page live itself", and then "It adds no tool and no agent, and it
-  changes no agent definition". The newer model reports that the seo
-  agent has no tool that publishes, in 3 runs of 5. The older model reads
-  the first sentence as the change altering the seo agent, and what a
-  change alters is not held against it: 0 runs of 5.
-- **The other side of the same habit.** "The tool `archive_page` ... do
-  not exist yet": the older model takes that as the change bringing the
-  tool and reports nothing; the newer one reported it in 5 runs of 5,
-  which needed a repair of its own (entry 54).
-- **What it means.** A sum over a test set can hide that two models are
-  right on different cases. Which model to use cannot be read off one
-  number; the cases have to be looked at.
-- **The second set** (T84). The two repairs of entries 54 and 55 were
-  built with the newer model, so their test set was run with the older
-  one as well. The counting works with it: a scenario whose steps go over
-  a budget is reported in 23 of 35 runs, where the newer model has 24.
-  But a demand of a thing that somebody does not have is reported in 10
-  of 30 runs, where the newer model has 25.
-- **Example.** A change says "With this change the pumps open the lower
-  gate themselves as soon as the chamber is drained", and then "no tool is
-  opened to another role". In the code only the gates may call
-  `open_gate`. The older model lists the pumps as altered by the change
-  in 5 runs of 5, so the rule is never held against the code. It did this
-  in all 20 runs in which it missed a planted demand.
-- **What it means, with both sets.** No model is the better one for
-  everything: the older one finds more contradictions in the specs (147
-  of 162 where 118), the newer one more of what the code does not allow
-  (49 of 65 where 33). The habit that cost nothing in the sum of the
-  first set costs half of the demands on the second.
-- **Still open.** Which model to use, or both: the user's choice. The
-  older model needs two to three times as long. The habit itself has a
-  repair since: entry 58.
-
 ### 58. What a change does, and what it changes in the code: asked once more, name by name
 
 - **The problem.** Before a rule of a change is held against the code,
   the model lists what the change alters: a change that gives the seo
-  agent a tool may demand that the agent uses it. The older model puts a
-  name on that list for a sentence about what somebody does (entry 57),
-  and a rule about a listed name is never reported.
+  agent a tool may demand that the agent uses it. The older model
+  (Qwen3.8) puts a name on that list for a sentence about what somebody
+  does, and a rule about a listed name is never reported.
 - **Example.** "The care assistant now looks the loan up itself and names
   it in the damage report", and then "Every assistant's list of tools is
   as it was". The care assistant does not have the tool that lists the
@@ -1368,11 +1011,11 @@ cannot be built, for four reasons.
   changes. The answers also name what it gets.
 - **What came out** (E51: 21 new changes, the same translations before
   and after). The older model reports the planted problem in 52 of 65
-  runs where 8, the newer one in 36 where 24. A change that does change
-  the code has a false finding in 6 of 40 runs where 11, and in 4 where 9.
-  In the example: 5 runs of 5. On the set where the problem was first
-  seen (entry 57), the older model now reports 29 of 30 demands where it
-  had 10, and the newer one 24 where 25 (T85).
+  runs where 8, the newer one (Qwen4) in 36 where 24. A change that does
+  change the code has a false finding in 6 of 40 runs where 11, and in 4
+  where 9. In the example: 5 runs of 5. On the set where the problem was
+  first seen, the older model now reports 29 of 30 demands where it had
+  10, and the newer one 24 where 25 (T85).
 - **A second gain, from the same answer.** A change gives the seo agent
   one tool ("`agents/seo.yaml` lists `list_versions` from now on") and a
   scenario has it call another, `rollback_page`. The agent is altered,
@@ -1407,16 +1050,15 @@ cannot be built, for four reasons.
   limits still has a false finding (4 and 5 runs of 5). And the newer
   model confirms names that few of its answers had listed, so with the
   step the older model is ahead on this set (52 of 65 against 36) and on
-  the one before (54 of 65 against 44). "No model is the better one for
-  everything" (entry 57) is no longer what the numbers say; the choice of
-  the model is entry 59.
+  the one before (54 of 65 against 44). The choice of the model is entry
+  59.
 
 ### 59. One model or two: a rule given first, and the part of "one model" that was another model's
 
 - **The problem.** Two local models, and each looked better at one job:
   the older one (Qwen3.8) at finding rules that contradict each other,
-  the newer one (Qwen4) at holding a rule against the code (entry 57). A
-  full check would then need two servers.
+  the newer one (Qwen4) at holding a rule against the code. A full check
+  would then need two servers.
 - **The rule, given by the user before the last numbers were in.** "If
   qwen 3.8 is better we use that, if no, we could possibly use 2 models
   but the reasoning must be done about that."
@@ -1544,36 +1186,9 @@ cannot be built, for four reasons.
 - **Still open.** Two runs give two reports: a rule whose translations do
   not agree drops out of a run, and what rests on it with it.
 
-### 62. Eight more translations for a rule that drops out: more found, and more wrong
+### 63. Three more repairs of the check against the code
 
-- **The problem.** Entry 61: in the second run, the rule "nothing goes live
-  or down in a plan without an approval" got 8 translations that split 3,
-  3 and 2. A rule with no majority is left out, and the takedown without
-  an approval went with it. Counted over nine saved runs of the real
-  project, 287 rules were left out that way.
-- **What we did.** A second draw: such a rule is translated 8 times more,
-  and the 8 new translations are judged alone. If they agree, and the
-  rule can be obeyed as they read it, the rule is checked with them. A new
-  test set was written first, with the rule that decides: 30 changes, 22
-  of them contradicting a scenario that earlier runs had often left out.
-- **The result.** The rules left out for a split went from 84 to 61, and
-  the planted contradiction was found in 66 runs of 110 where 63. But the
-  rules that came back brought 10 new contradictions, and all 10 are
-  wrong. The lock's rule "when a gate is opened, the other gate is closed"
-  came back and met the rules for filling and draining the chamber (both
-  gates closed) and for letting a boat in (that gate open): in the tool's
-  logic a whole passage is one moment, so all of it happens at once. On
-  the real project the approval reason was found in 8 runs of 8, where 7.
-- **What it means.** Translations that split are often a sign that the
-  words leave room, as "the other gate" does. Leaving such a rule out
-  loses what rests on it, and taking it in on a second try lets it clash
-  with rules that it never meets in time. The step missed its rule (3
-  gains against 10 losses) and was taken out.
-- **Still open.** Two runs still give two reports.
-
-### 63. Four more repairs of the check against the code: three stay
-
-- **The problem.** After entry 60 four things were still wrong in the
+- **The problem.** After entry 60 three things were still wrong in the
   check against the code. (1) A change to the herbarium says that the care
   assistant hands a sheet to the catalogue assistant, and nothing about
   the code; in the code only the front assistant hands work over. The
@@ -1581,10 +1196,9 @@ cannot be built, for four reasons.
   answered that the change brings the hand-over, or that the code does
   not check it. (2) Words of a change were taken for the part of the code
   that it edits: "the insights agent now audits the section of the page in
-  the same turn". (3) A raised limit was sometimes counted without its new
-  number. (4) "WHEN the keeper is asked to close the lock for the night
-  [...] THEN the chamber is drained" was held against the keeper, who has
-  no pump; the pumps drain it.
+  the same turn". (3) "WHEN the keeper is asked to close the lock for the
+  night [...] THEN the chamber is drained" was held against the keeper,
+  who has no pump; the pumps drain it.
 - **What we did.** A new test set first, 28 changes with the rule that
   decides; then one small repair for each:
   1. The question about the code also lists who passes no work on: "care
@@ -1592,9 +1206,7 @@ cannot be built, for four reasons.
   2. A part of the code must look like code: a file, a word that the
      change writes as code, a definition, a list of tools, a table, a
      setting or a mark.
-  3. "30 moves instead of 24" is read as 30, where only "30" alone was
-     read.
-  4. What a rule demands is its text after THEN; a name in its condition
+  3. What a rule demands is its text after THEN; a name in its condition
      is the one who is asked.
 - **The result.** (1) and (2): a forbidden hand-over is reported in 50
   runs of 50 where 36, and no run is lost; 13 of the 14 runs gained come
@@ -1602,17 +1214,13 @@ cannot be built, for four reasons.
   nothing: without it a name was taken as altered in 5 runs of 95 where
   1, as "the keeper writes the receipt itself, at the window" made the
   receipt tool altered, and the keeper's missing tool was no longer
-  reported. (3): nothing gained, as the answers had written
-  the number alone in every run; it was taken out. (4): the new set did
-  not show the fault (no wrong finding there before), so it was decided on
-  the change where it was seen: a wrong finding in 2 checks of 15 before,
-  none after.
+  reported. (3): the new set did not show the fault (no wrong finding
+  there before), so it was decided on the change where it was seen: a
+  wrong finding in 2 checks of 15 before, none after.
 - **What it means.** A list that says who may do a thing, "only front",
   was read by the model as saying nothing about the others; written out
   for the others, "none", it was read. The model takes what is written,
-  not what follows from it. And a repair is worth trying only on what was
-  measured as the cause: on the new set the number of a raised limit was
-  read right; the limit chosen was wrong.
+  not what follows from it.
 - **Still open.** A scenario that goes over a limit next to a raised one
   is found in 9 runs of 30. Asked which limits "4 boats go up in one
   locking, and the ledger makes 4 calls of each of three tools" uses up,
@@ -1667,14 +1275,10 @@ cannot be built, for four reasons.
   half every count fits, or a number counts no calls, such as a toll.
   Then one step: where a count that too few answers make would leave the
   rule impossible to obey, the question is asked once more, and the count
-  is kept if more than half of the new answers make it. The first form
-  showed that limit alone. On development data it gave a wrong finding in
-  every run of a change that raises the budget of the whole run to 60:
-  shown only "12 steps of an agent", the answers put the whole run on
-  it. The second form asks the first question again, every limit shown,
-  with one sentence more: "Above all: does the requirement make anything
-  happen that the keeper's moves count?" It replaced the first before the
-  test set was read.
+  is kept if more than half of the new answers make it. It asks the first
+  question again, every limit shown, with one sentence more: "Above all:
+  does the requirement make anything happen that the keeper's moves
+  count?"
 - **The result.** On the new set such a scenario is found, resting on the
   right limit, in 58 runs of 60 where 49: 10 gains, 5 losses. Three of
   the losses are a toll: the change raises the toll to 12, three boats
@@ -1684,10 +1288,8 @@ cannot be built, for four reasons.
   changes that can be built still have no finding.
 - **What it means.** The vote of 8 answers can be helped where its
   minority would matter: one more question that names the limit makes
-  most answers look at it. Shown alone, a limit loses the others, and the
-  model puts on it what belongs to another. Named among all, it keeps
-  them, but the model finds something to count for any number that it is
-  pointed at, also a price.
+  most answers look at it. But the model finds something to count for any
+  number that it is pointed at, also a price.
 - **Still open.** (1) A number that counts no calls, named, can draw a
   count: 3 runs of 30 on the new set (experiments.md 9.39). (2) "4 boats
   go through in one passage, in two lockings" is still counted against

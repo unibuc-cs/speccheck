@@ -7,7 +7,7 @@ against it: a change that gives the seo agent a tool may demand that the
 agent uses it.
 
 On `eval36/` one model, Qwen3.8, missed 20 of 30 planted demands this way
-(research_log.md, T84; experiments.md 9.30), and Qwen4 3 of 30:
+(experiments.md 9.30), and Qwen4 3 of 30:
 
 1. **A sentence about what somebody does is read as the change altering
    them.** "With this change the pumps open the lower gate themselves as

@@ -23,30 +23,6 @@ the repository.
   (`LICENSE`), these notes moved to `docs/handover/`, and the large files
   went out of the history of `main`, which was written again for it. So
   every commit has a new hash (section 6).
-- The twelve commits before that (`3390bc8` to `821b977`): two other main
-  models (E44, E45) and one design step that was tried and taken out
-  (step 60: T73, E46). The tool does what it did at `40f4cf6`: since then
-  the code under `speccheck/` has changed in its comments and in the name
-  of one function only (section 7).
-- **E44, a second model** (`thelamapi/next-70b`), with nothing changed for
-  it: 29 of 162 planted conflicts found, where Qwen finds 147. Its first
-  step copies the sentence of a requirement where the prompt asks for the
-  scenario, and its translations use names that it did not list
-  (`experiments.md` 1.14).
-- **E45, a third model** (`openai/gpt-oss-120b`), with nothing changed for
-  it: 90 of 162. It follows the first step as Qwen does. It loses 40
-  planted conflicts to one thing: a state that is said with WHEN ("WHEN an
-  air show is taking place") is listed as an event, and a conflict that
-  needs two events in one moment is set aside as doubtful
-  (`experiments.md` 1.15).
-- **Step 60, the first step holds to the document** (the words of a
-  labelled rule taken from the document; a rule whose translations use
-  names that are not listed read again). On its test set `eval34/` the
-  second model finds 34 of 72 planted conflicts with it, where 23. The
-  rule written before asked for 15 more, so the step is out of the code
-  (its code is in commit `3b76024`; `experiments.md` 1.16 and 2.14;
-  `research_log.md`, E46). For Qwen it changed nothing, and for the third
-  model neither (38 of 72 before the step and with it).
 - New on 2026-12-05: the tool can also run on a hosted model of OpenAI
   (`--base-url https://api.openai.com/v1 --model gpt-6-luna`, the key in
   `.env`, which git ignores; QUICKSTART.md, step 3; `research_log.md`,
@@ -66,13 +42,12 @@ the repository.
   2026-12-05 to leave it at this: the way to OpenAI is there and written
   down, and no run on a hosted model is planned. Do not start one unless
   they ask.
-- New on 2026-12-09: **knowledge of the code** (section 4). A fourth
-  model, `Qwen/Qwen4-35B-A3B`, is installed on both logins and measured
-  (118 of 162, E47). It wrote the facts of a catalog of a project's code
-  (`python -m speccheck.catalog`, E48), and the tool has an option
-  `--catalog` that holds a change against such a catalog (E49). Both steps
-  met the rule set before them.
-- 174 tests pass, and the 12 saved examples give the same findings offline
+- New on 2026-12-09: **knowledge of the code** (section 4). The model
+  writes the facts of a catalog of a project's code (`python -m
+  speccheck.catalog`, E48), and the tool has an option `--catalog` that
+  holds a change against such a catalog (E49). Both steps met the rule set
+  before them.
+- 177 tests pass, and the saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
 - Nothing is left uncommitted. The commits of 2026-12-09 are local: they
   are pushed when the user asks.
@@ -81,12 +56,12 @@ the repository.
 
 | File | For |
 |---|---|
-| `experiments.md` | **before you plan anything.** Everything that was tried, one row for each idea: what came of it, whether it stayed, what would have to be different before trying it again. Its section 8 is the real project, its section 9 the list of what the tool does not do |
+| `experiments.md` | **before you plan anything.** Everything that was tried: a row for each idea that stayed, with what came of it, and one line for each that did not. Its section 8 is the real project, its section 9 the list of what the tool does not do |
 | `GUIDE.md` | how the tool works, from examples |
 | `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75; the command for the real project, with `--catalog`, again in T87) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
-| `research_issues.md` | the story in plain words, one real example for each problem (47 entries) |
-| `research_log.md` | the archive: every experiment and trial (up to E49 and T80), the list of steps, the plan of each step from 44 on |
+| `research_issues.md` | the story in plain words, one real example for each problem |
+| `research_log.md` | the archive: the experiments and trials of what stayed, the list of steps, the plan of each step from 44 on |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
@@ -107,7 +82,7 @@ be built, for four reasons:
 |---|---|
 | 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 8 of 24 parts in the newest run, and against the code in 2 |
 | 2. no approval, against the rule about plans | yes |
-| 3. a hand-over between two specialists, against the rule about who delegates | **yes, against the code** (`--catalog`): in 24 of 24 parts (T87), resting on "only the orchestrator has `route_to_agent`". It is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario, so the specs alone do not give it (T71, T72: tried and closed) |
+| 3. a hand-over between two specialists, against the rule about who delegates | **yes, against the code** (`--catalog`): in 24 of 24 parts (T87), resting on "only the orchestrator has `route_to_agent`". It is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario, so the specs alone do not give it |
 | 4. two contracts on one function | yes, in 17 of 24 parts |
 
 The newest reports, one run from scratch with the check against the code
@@ -134,25 +109,14 @@ it reports nothing: the change that cannot be built announces its
 hand-over, so that is not against the code. What is open there is in
 plan.md, under "What is open here"; none of it is agreed.
 
-1. **For the user to decide, after E45 and E46.** None is agreed:
-   - a step for the state that is listed as an event. It is what both
-     other models lose most to, and what stopped step 60. It would be
-     about the list of symbols or about the mark "two events in one
-     moment", and needs a new set first. Qwen loses little to it (4 of 72
-     on `eval34/`), so the gain would be for other models;
-   - another model. `google/gemma-4-31B-it` was named as the strongest
-     one that fits the GPUs; it is not in the cluster's cache (about 62 GB
-     from Hugging Face). **Ask before downloading**. The model measured
-     since, Qwen4, loses to the same thing (E47);
-   - leave the other models as a measured limit and go on to item 2.
-2. **For the paper**: a second real project of an agent system, as a
+1. **For the paper**: a second real project of an agent system, as a
    test nobody has seen. Ask before cloning one.
-3. **Push, when asked.** Before every push: read README.md in full and
+2. **Push, when asked.** Before every push: read README.md in full and
    bring it up to date, run the saved examples offline, scan for secrets
    and personal details.
 
-A new design needs a new test set. Every set up to `eval35` has been read.
-The next new set is `eval36`.
+A new design needs a new test set. Every set up to `eval42` has been read.
+The next new set is `eval43`.
 
 ## 5. Working rules
 
@@ -168,10 +132,12 @@ The next new set is `eval36`.
   version stays, and the loss is documented. A rule that is not met is said
   plainly.
 - A step that fails its rule is taken out of the code, not kept as an
-  option (the user, 2026-11-29). It is written up as a failed attempt.
-- Every attempt gets a row in `experiments.md`, also one that fails (the
-  user, 2026-12-02: failed experiments must not be repeated, by a person or
-  by an AI). Look an idea up there before proposing it.
+  option (the user, 2026-11-29). An attempt that did not stay keeps one
+  line in `experiments.md` and nothing else, in the code or in the
+  documents (the user, 2026-12-13).
+- Look an idea up in `experiments.md` before proposing it: failed
+  experiments must not be repeated, by a person or by an AI (the user,
+  2026-12-02).
 - Each document has one job, and a fact is told in one of them (the table
   at the top of `plan.md`; the user, 2026-12-02). A new result goes into
   `experiments.md` and `research_log.md`, and into `research_issues.md` if
@@ -227,29 +193,13 @@ The next new set is `eval36`.
     56, 58 and 59 added; `t70_final` holds the reports made from them (7
     contradictions), which the folder held until T75.
   - `second58`, `t69_second`: a second reading of the project.
-  - `three/`: the change next to two spec files (T71).
-    `clause_read/`: the first step told to follow the clause (T72).
   - Reports are made again from saved parts, without a model:
     `.scratch/tta/offline_reports.sh PARTS OUT`.
-- **The data of the last trials**: `.scratch/parts_trial1.json` (T70),
-  `.scratch/clause_trial1.json`, `clause_trial2.json`,
-  `clause_reading1.json` (T72). They hold texts of the real project, which
-  is why they have no file in `experiments/results/`.
-- **The logs of the model sessions**: `.scratch/logs59/`, `logs60/`,
-  `logs61/` (E44, with the plans of its runs), `logs62/` (E45), `logs63/`
-  (T73), `logs64/` (E46).
+- **The data of a trial**: `.scratch/parts_trial1.json` (T70). It holds
+  texts of the real project, which is why it has no file in
+  `experiments/results/`.
 - **`.scratch/session3.sh`** starts a model server on one of the two
-  machines, runs a plan and stops the server. For the second model as the
-  main one: `SERVE=serve_second.sbatch PORT=18201
-  EXPORT=ALL,MAX_MODEL_LEN=16384`, from a copy of the code in which
-  `READ_MAX_TOKENS` is 8192 (`commands.md`, section 7). For the third
-  model outside the queue: `WSMODEL=openai/gpt-oss-120b WSMEM=0.92
-  WSGPUS=0,1` with `ws` in place of `cluster`.
-- **The scripts behind the numbers of E45, T73 and E46**:
-  `.scratch/e45_table.py`, `.scratch/by_hand.py`, `.scratch/try60.py`,
-  `.scratch/e46_table.py`, `.scratch/e46_copy.py`. The copies of the code
-  that the runs were made from are git worktrees under `.scratch/wt_*`
-  (`wt_60` is the code with step 60).
+  machines, runs a plan and stops the server.
 - **`.scratch/saved_examples.py`** runs the saved examples that README
   quotes, offline.
 

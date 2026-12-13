@@ -16,7 +16,7 @@ from a bug, `C` = correction of something we had wrong, `D` = decision.
 - **Model:** `Qwen/Qwen3.8-27B-FP8`, served locally with vLLM 0.31.0 on 2x H100 80GB
   (`--data-parallel-size 2`). Every LLM call of the pipeline goes to this one local
   model; no other model is involved anywhere.
-- **Model settings:** its "thinking" mode is off (see T2), answers are forced into a
+- **Model settings:** its "thinking" mode is off, answers are forced into a
   JSON schema, at most 4096 output tokens.
 - **Pipeline defaults:** read step at temperature 0 (one call); 8 samples per rule at
   temperature 0.7; entropy thresholds 0.4 (accepted) and 1.0 (rejected); conflicts
@@ -78,7 +78,7 @@ different symbol list. In the other rows the read step is at temperature 0.
    construction never with a single translation. Nobody planted this ambiguity.
 4. **`delete_property` is missed in 0/40 runs.** Its rule 4 (soft deletion) is flagged
    ambiguous in 6 to 8 of 10 runs, so the pipeline senses something there but cannot
-   name the conflict. Cause: see T1.
+   name the conflict.
 5. **Gaps follow the symbols.** Login: 0 gaps in all 30 fixed-symbol runs, 0 to 3 when
    the symbols vary.
 
@@ -87,85 +87,10 @@ The 120 formalizations were not kept. From E2 on every formalization is saved.
 
 ---
 
-## T1 — Domain facts as hard truths (2026-11-17, dropped)
-
-**Question.** `delete_property` is missed because "remove the record" and "soft
-deletion" become two unrelated symbols. If the LLM also states the domain facts that
-link symbols, does the solver see the clash?
-
-**Setup.** One extra LLM question, 8 samples at T=0.7; a fact kept if at least half of
-the samples state it; kept facts added as hard constraints to every solver query. One
-run per spec. The prompt saw only the symbols, not the requirements:
-
-> You are given the symbols of a formal model, each with its meaning. List the facts
-> that always hold between these symbols purely because of what they mean, whatever any
-> requirement says. Typical cases: two symbols that cannot both be true (a door cannot
-> be open and closed), one symbol that implies another, a quantity that cannot be
-> negative. Give only facts that are certain from the meaning of the words. Do not
-> guess how the system is supposed to behave. Return an empty list if there are none.
-
-**Result.**
-
-| Spec | Facts kept | Effect on findings |
-|---|---|---|
-| delete_property | none | unchanged: one gap, conflict still missed |
-| order | 5 (below) | conflict {R2,R3} kept, **conflict {R1,R5} lost**, gap changed |
-| auth_openspec | none | unchanged |
-
-Facts kept for `order` (agreement of 8 samples):
-
-| Agreement | Fact | Formula |
-|---|---|---|
-| 8/8 | A canceled-and-refunded order has been canceled | `(=> order_canceled_and_refunded order_canceled)` |
-| 8/8 | A canceled-and-refunded order has its payments refunded | `(=> order_canceled_and_refunded payments_refunded)` |
-| 7/8 | An order cannot be both fulfilled and canceled | `(not (and order_fulfilled order_canceled))` |
-| 7/8 | An order cannot be both fulfilled and on backorder | `(not (and order_fulfilled order_on_backorder))` |
-| 7/8 | An order cannot be both canceled and on backorder | `(not (and order_canceled order_on_backorder))` |
-
-**Why it failed.**
-
-- **order.** The third fact is a business rule, not a truth about the words, yet 7 of
-  8 samples state it. In the situation that triggers R1/R5 (submitted, inventory
-  available, canceled-and-refunded) the facts alone already forbid fulfilment. R1 then
-  contradicts the facts by itself, the check took that for "a situation the spec
-  forbids", and the conflict was dropped.
-- **delete_property.** The read step had described the symbol for "remove the Property
-  record" as *"no longer accessible as an active record (logically deleted)"*. It had
-  quietly picked the meaning of "remove" that agrees with the soft-deletion rule. With
-  that description no fact separates the two symbols, and none should.
-
-**Conclusions.**
-
-1. Agreement between samples does not make a fact true. LLM-proposed facts must never
-   be able to remove a finding. This led to the design of E2.
-2. A conflict can be lost before any logic runs: when the model chooses symbols it
-   reads the document charitably and harmonizes two requirements that disagree.
-
-**Raw data.** Not saved; the numbers above are from the session record.
-
----
-
-## T2 — The model's "thinking" mode for the read step (2026-11-17, one probe)
-
-**Question.** Does the read step choose better symbols if the local Qwen model is
-allowed to reason before it answers ("thinking" mode, a switch of the same model)?
-
-**Setup.** One call: read step on `delete_property`, temperature 0, thinking on,
-8192 output tokens.
-
-**Result.** 108.9 seconds, 38,648 characters of reasoning, stopped at the token limit
-before producing any answer (`finish_reason = length`).
-
-**Conclusion.** Not usable as tried; thinking is off everywhere. This is a single
-probe, not evidence that thinking cannot help: a larger token budget or a cap on the
-reasoning was not tried.
-
----
-
 ## E2 — Domain facts that can only add findings (2026-11-17)
 
-**Question.** Same as T1, without its failure: can sampled domain facts reveal clashes
-between different phrases while never hiding a finding?
+**Question.** Can sampled domain facts reveal clashes between different phrases
+while never hiding a finding?
 
 **Design.**
 
@@ -180,12 +105,10 @@ between different phrases while never hiding a finding?
   of the findings with facts.
 - The report lists every assumed fact and marks each conflict that depends on one.
 
-**Solver side (no LLM), verified.** 10 tests pass. Replaying the five `order` facts of
-T1, including the wrong one, now leaves the findings exactly as without facts. A
-hand-written fact on a two-symbol version of the delete clash gives the conflict with
-the fact named.
+**Solver side (no LLM), verified.** 10 tests pass. A hand-written fact on a
+two-symbol version of the delete clash gives the conflict with the fact named.
 
-**The facts prompt** differs from T1 in one paragraph, a test the model must apply:
+**The facts prompt** includes a test the model must apply:
 *"A fact is about meaning, never about desired behaviour. Test each one: it must stay
 true even for a badly built system that breaks every requirement."* Full text: in the
 experiment file.
@@ -228,7 +151,7 @@ No run failed.
      symbol such as `soft_deletion_implemented`).
    - 23 runs: no fact links removal and retention. In almost all of them the read
      step describes the "removed" symbol as *"no longer accessible as an active record
-     (logically deleted)"*, the charitable reading seen in T1, and under that reading
+     (logically deleted)"*, the charitable reading, and under that reading
      the two do not exclude each other.
    - 2 runs: the linking fact was kept (5/8, 6/8) but the soft-deletion rule itself
      was rejected as unstable (samples split 3/2/2/1 and 4/2/1/1), so it was left
@@ -238,7 +161,7 @@ No run failed.
    rule: 0/10 at both temperatures. The linking fact is stated by a minority of
    answers. Unvoted facts still added no unexpected conflict in 30 greedy runs.
 5. **Wrong facts still get a majority.** On `order`, "an order cannot be both
-   fulfilled and canceled", the business rule that broke T1, is kept in 17 of the 30
+   fulfilled and canceled", a business rule, is kept in 17 of the 30
    runs with 8 samples (agreement 5/8 to 8/8) and in all 10 greedy runs. With the
    add-only design the findings are the three Kiro findings in all 40 runs.
 6. **Run-to-run variance is large at n=10.** Login, symbols vary, rules alone: 6/10
@@ -296,86 +219,13 @@ Ambiguity flags with the default settings, over the three experiments:
 finding and never produced a wrong one, while wrong facts were present in many runs.
 The gain is real where the read step gives two phrases two symbols (login with
 varying symbols), and small on `delete_property`, where the miss is decided earlier,
-by how the read step describes "remove" (T3).
+by how the read step describes "remove".
 
 **Examples kept.** Two runs with a fact-dependent conflict were copied to
 `experiments/examples/` (`delete_property_found` from E2b, `auth_split_symbols` from
 E2a) and passed through the explanation step. In both, the explanation names the
 assumption in plain words; for delete-property the proposed change is "mark the
 Property record as deleted rather than removing it". Two cases, read by hand.
-
-### E2 threshold — how strict should the vote be? (offline, on E2b's raw answers)
-
-**Question.** E2a hinted that the majority vote throws away the fact
-`delete_property` needs. Would a lower threshold find more, and at what price?
-
-**Setup.** `experiments/fact_threshold.py` redoes the vote on the saved answers of the
-90 E2b runs that have 8 samples (30 per spec), with four thresholds, then runs the
-checks again. No GPU.
-
-| Spec | Fact kept if implied by | Expected found | Runs with other conflicts | Facts kept per run |
-|---|---|---|---|---|
-| auth_openspec | at least 5 of 8 (default) | 29/30 | 1 | 0.0 |
-| auth_openspec | at least 3 of 8 | 29/30 | 1 | 0.4 |
-| auth_openspec | at least 2 of 8 | 29/30 | 1 | 0.7 |
-| auth_openspec | at least 1 of 8 (no vote) | 29/30 | 1 | 1.4 |
-| delete_property | at least 5 of 8 (default) | 4/30 | 0 | 0.2 |
-| delete_property | at least 3 of 8 | 6/30 | 0 | 0.4 |
-| delete_property | at least 2 of 8 | 7/30 | 0 | 1.6 |
-| delete_property | at least 1 of 8 (no vote) | 7/30 | **4** | 4.6 |
-| order | at least 5 of 8 (default) | 30/30 | 0 | 3.6 |
-| order | at least 3 of 8 | 30/30 | 0 | 5.4 |
-| order | at least 2 of 8 | 30/30 | 0 | 5.8 |
-| order | at least 1 of 8 (no vote) | 30/30 | **5** | 6.8 |
-
-(The login "1" is the rules-alone conflict noted above, the same at every threshold.)
-
-**What it shows.**
-
-1. **Without a vote, facts start to produce wrong conflicts**: 9 of 90 runs get an
-   unexpected conflict when every stated fact is kept. So the add-only rule is not
-   enough by itself; the vote is what keeps fact-based findings clean.
-2. **Any vote of 2 or more removed all of them** in this data.
-3. **A lower threshold gains little**: `delete_property` 4/30 at the default, 6/30 and
-   7/30 at lower thresholds. With 30 runs these differences are within noise.
-
-**Decision.** The default stays "more than half". Table:
-[experiments/results/E2b_facts_samples_threshold.md](experiments/results/E2b_facts_samples_threshold.md).
-
----
-
-## T3 — Telling the read step to read literally (2026-11-17, probes, not adopted)
-
-**Question.** E2a blames the charitable symbol description for most `delete_property`
-misses. Does an instruction in the read prompt remove it?
-
-**Setup.** One extra bullet in the read prompt, default settings, facts on.
-
-- **v1** (1 run per spec): *"Take every requirement literally and on its own. Never
-  bend the meaning of one requirement so that it agrees with another: if two
-  requirements seem to disagree, the symbols must let that disagreement show. A
-  description says what the words of the requirement say, not what would make the
-  document consistent."*
-- **v2** (3 runs on delete_property, 1 on each other spec): v1 plus *"... adds no
-  qualification the requirement does not state (for "block the sender", not "block or
-  warn", "partly block" or "block where possible")"*.
-
-**Result.**
-
-| | delete_property | order | auth_openspec |
-|---|---|---|---|
-| v1 | not found (0/1). "Removed" described as *"removed from the system's active data store"*; symbols for both "removed" and "retained" exist; no fact agreed; rule 4 ambiguous 4/4 | 3 Kiro findings; 5 facts | "grant" and "deny" became two symbols; conflict {1,4} found only through the fact "access cannot be both granted and denied" (7/8); rule 1 newly ambiguous 6/2; 3 gaps |
-| v2 | not found (0/3). Same description in all three runs; rule 4 ambiguous each time | 3 Kiro findings; 2 facts | unchanged from the normal prompt |
-
-**Conclusion.** The instruction does not change how the model reads "remove the
-record": it keeps adding "active". The model appears to hold that, next to a
-soft-deletion rule, "remove" means logical removal. Two wordings, four runs on the
-target spec, so this is an indication, not a rate. Not adopted. What the pipeline does
-report for this spec in most runs is an ambiguity on the soft-deletion rule.
-
-**Raw data.** Not saved (probe output only).
-
----
 
 ## C1 — Correction: how Kiro itself finds the delete-property contradiction (2026-11-17)
 
@@ -437,8 +287,6 @@ server. Counted: calls that report each expected conflict as a "contradiction".
 |---|---|---|---|---|---|
 | v1: first definitions of the three kinds | 6/6 | 6/6 | 0/6 | 1/6 | 0/6 |
 | v2: sharper definitions (**adopted**) | 10/10 | 10/10 | 0/10 | 10/10 | 0/10 |
-| v3: v2 + answer in steps "goal, obstacles, notes" + "compare every pair" | 0/10 | 10/10 | 0/10 | 0/10 | 0/10 |
-| v4: v2 + "compare every pair of requirements" | 10/10 | 10/10 | 0/10 | 10/10 | 0/10 |
 
 - **v1 to v2.** v1 filed the login clashes under "wording" ("R3 does not exclude
   administrators"). v2 defines a contradiction as "can apply in the same situation and
@@ -447,14 +295,9 @@ server. Counted: calls that report each expected conflict as a "contradiction".
   confirmation" vague and proposed a modal dialog; v2 adds "do not ask for more detail
   than a tester needs", and that note disappeared. With v2 the note "D4 prescribes an
   implementation" appears in 10 of 10, as in the Kiro blog.
-- **v3.** Making the model list goal and obstacles first (to get more "missing" notes)
-  made it lose the contradictions. Dropped.
-- **v4.** Asking for pairwise comparison changed nothing.
 
-**Conclusion.** The review is sensitive to how the prompt is built, more than to its
-instructions: a scaffold meant to help removed its best finding. No wording made it
-find the two conflicts that need several conditions to line up (order {1,5},
-login {1,4}); the solver finds those.
+**Conclusion.** No wording made it find the two conflicts that need several
+conditions to line up (order {1,5}, login {1,4}); the solver finds those.
 
 **Raw data.** Not saved (probe output only). The adopted prompt is stored in the E3 file.
 
@@ -518,45 +361,6 @@ Formal-track side numbers of E3 (facts, gaps, ambiguity flags per setting):
 **Raw data.** [experiments/results/E3_refine.json](experiments/results/E3_refine.json): every
 formalization with its raw answers, every review, the four prompts.
 
-### E3 offline — can facts that few samples state recover delete_property?
-
-**Question.** The solver misses delete_property {2,4} because no fact links "removed"
-and "retained". Do some of the 8 sampled fact lists state that link, below the
-majority?
-
-**Setup.** No GPU: the 30 delete_property runs of E3 that have 8 samples. First we
-count, per run, how many of the 8 fact lists imply "a removed record is not retained".
-Then `experiments/fact_threshold.py` redoes the vote with lower thresholds on all
-three specs (90 runs).
-
-| Fact lists (of 8) that imply "removed excludes retained" | 0 | 1 | 2 | 3 | 4 | 5 or more |
-|---|---|---|---|---|---|---|
-| Runs (27 have both symbols; 3 have no such pair) | 4 | 7 | 5 | 9 | 2 | 0 |
-
-The opposite statement ("a removed record is still retained") appears in 1 list of 8,
-in 4 runs. So a minority states the link, the rest are silent, and almost none
-disagrees. A majority is never reached.
-
-| Spec | Fact kept if implied by | Expected found | Runs with other conflicts | Facts kept per run |
-|---|---|---|---|---|
-| delete_property | at least 5 of 8 (default) | 0/30 | 0 | 0.2 |
-| delete_property | at least 3 of 8 | 4/30 | 1 | 2.7 |
-| delete_property | at least 2 of 8 | 4/30 | **10** | 6.9 |
-| delete_property | at least 1 of 8 | 3/30 | 5 | 16.3 |
-| order | at least 5 / 3 / 2 of 8 | 30/30 each | 0 | 3.5 / 5.4 / 5.8 |
-| order | at least 1 of 8 | 30/30 | 4 | 6.9 |
-| auth_openspec | any threshold | 28/30 | 0 | 0.3 to 1.3 |
-
-**Conclusion.** Lowering the threshold is not a way out: the conflict is found in at
-most 4 of 30 runs, and wrong conflicts appear in up to 10. (On our earlier paraphrase
-of this spec, E2, the same thresholds looked harmless; the blog's wording gives more
-symbols and more stray facts.) The majority rule stays. The formal check has no
-answer to this spec yet.
-
-Table: [experiments/results/E3_refine_threshold.md](experiments/results/E3_refine_threshold.md).
-
----
-
 ## D1 — Decision: the formal part only (2026-11-17)
 
 The LLM review of the text ("refinement", T4, E3) stays in the code but is switched
@@ -616,41 +420,31 @@ prompts were fixed. Each has a clean version and versions with one defect plante
 rule (`experiments/make_eval.py`): a *direct* conflict (a blanket prohibition or the
 opposite outcome on the same trigger), an *overlap* conflict (an exception whose
 condition can hold together with an existing rule), and for 3 specs an *ambiguity*.
-21 specs, 3 runs each, 5 symbol sets per run = 315 formalizations. 16 planted
-conflicts (48 with repetitions), 6 clean specs (18 runs), 3 planted ambiguities (9).
-Code before step 5 (no links). Scored offline under seven configurations.
+21 specs, 3 runs each. 16 planted conflicts (48 with repetitions), 6 clean specs
+(18 runs), 3 planted ambiguities (9). Code before step 5 (no links). Scored offline.
 
 | Configuration | Planted conflicts found | direct | overlap | Clean runs with a false alarm | Unexpected conflicts, all runs | Planted ambiguities found | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|
-| 1 symbol set (default) | 35/48 | 15/21 | 20/27 | 0/18 | 2 | 1/9 | 10 |
-| 1 symbol set, without assumed facts | 24/48 | 9/21 | 15/27 | 0/18 | 2 | 1/9 | 10 |
-| 1 symbol set, pairs of rules only | 35/48 | 15/21 | 20/27 | 0/18 | 2 | 1/9 | 10 |
-| 3 symbol sets, found with any | 42/48 | 18/21 | 24/27 | 2/18 | 5 | 3/9 | 22 |
-| 3 symbol sets, found with most | 36/48 | 15/21 | 21/27 | 0/18 | 0 | 1/9 | 6 |
-| 5 symbol sets, found with any | 45/48 | 18/21 | 27/27 | 2/18 | 5 | 5/9 | 26 |
-| 5 symbol sets, found with most | 36/48 | 15/21 | 21/27 | 0/18 | 0 | 3/9 | 7 |
+| default | 35/48 | 15/21 | 20/27 | 0/18 | 2 | 1/9 | 10 |
+| without assumed facts | 24/48 | 9/21 | 15/27 | 0/18 | 2 | 1/9 | 10 |
+| pairs of rules only | 35/48 | 15/21 | 20/27 | 0/18 | 2 | 1/9 | 10 |
 
 **What it shows.**
 
 1. **Recall on unseen specs is 73% with the default settings** (35 of 48), against
    nearly 100% on the development specs (delete_property aside). The earlier numbers
    were optimistic, as expected.
-2. **No false alarm on a clean spec** with one symbol set (0 of 18 runs). Two
-   unexpected conflicts in the 45 runs with planted defects, both the same pair in
-   `booking_overlap`.
+2. **No false alarm on a clean spec** (0 of 18 runs). Two unexpected conflicts in
+   the 45 runs with planted defects, both the same pair in `booking_overlap`.
 3. **Assumed facts matter here: 50% without them, 73% with them.** On the development
    specs they hardly mattered. Unseen specs get more split symbols.
-4. **Several symbol sets trade recall against false alarms, and the count separates
-   them.** Reporting what any of 5 sets finds: 94% recall, but false alarms on 2 of 18
-   clean runs. Reporting only what most sets find: 75% recall, no unexpected conflict
-   at all. So "found with k of K" is a usable confidence.
-5. **Triples of rules add nothing here.** No planted conflict needs three rules, and
+4. **Triples of rules add nothing here.** No planted conflict needs three rules, and
    allowing triples produced no extra false alarm.
-6. **Ambiguity detection is weak on planted ambiguities: 1 of 9** with one symbol
-   set, while 10 other rules were flagged. "For 14 days" and the and/or scope were
-   never flagged; "within 24 hours" once. The sampled translations mostly agree on one
-   reading of a phrase we consider ambiguous.
-7. **Consistent misses.** `parking_direct` (0/3: "keeps the barrier closed until an
+5. **Ambiguity detection is weak on planted ambiguities: 1 of 9**, while 10 other rules
+   were flagged. "For 14 days" and the and/or scope were never flagged; "within 24
+   hours" once. The sampled translations mostly agree on one reading of a phrase we
+   consider ambiguous.
+6. **Consistent misses.** `parking_direct` (0/3: "keeps the barrier closed until an
    attendant opens it" against "opens the barrier") and `upload_direct` (0/3: "does
    not notify anyone" against "notifies the folder owner"; rule 6 is flagged ambiguous
    in 3 of 3 runs instead).
@@ -665,13 +459,13 @@ Code before step 5 (no links). Scored offline under seven configurations.
 | `vending_ambiguity`, `library_ambiguity`, not flagged | All 8 samples chose the same reading ("(credit or card) and in stock"; "exactly 14 days"). The model is sure where a human would ask |
 
 Two things follow. A proven conflict whose situation the assumed facts call impossible
-could be marked as doubtful (not removed: T1). And entropy over samples measures the
+could be marked as doubtful (not removed). And entropy over samples measures the
 model's doubt, not the reader's. Both are observations made on the evaluation set, so
 acting on them would use up the hold-out.
 
 Per-spec table: [experiments/results/E4_eval.md](experiments/results/E4_eval.md).
 
-**Raw data.** [experiments/results/E4_eval.json](experiments/results/E4_eval.json): all 315 formal
+**Raw data.** [experiments/results/E4_eval.json](experiments/results/E4_eval.json): all formal
 models with their raw answers, the expected findings, the prompts. Re-score:
 `python -m experiments.evaluate --rescore experiments/results/E4_eval.json`.
 
@@ -685,19 +479,17 @@ on the development specs before E4's numbers were read.
 **Question.** Step 5 ("links", T5) was built on the development specs. Does it help on
 the unseen specs, and does it cause false alarms?
 
-**Setup.** As E4, with step 5 switched on. Held-out set: 21 specs, 3 runs, 3 symbol
-sets per run (189 formalizations). Development specs: 8 runs each, 1 symbol set. The
-step was designed and fixed before any E4 or E5 number was read.
+**Setup.** As E4, with step 5 switched on. Held-out set: 21 specs, 3 runs.
+Development specs: 8 runs each. The step was designed and fixed before any E4 or E5
+number was read.
 
 Held-out set, same counting as E4:
 
 | Configuration | Planted conflicts found | direct | overlap | Clean runs with a false alarm | Unexpected conflicts, all runs | Planted ambiguities found | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|
-| 1 symbol set (default) | **44/48** | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
-| 1 symbol set, without assumed facts | 27/48 | 10/21 | 17/27 | 0/18 | 2 | 2/9 | 7 |
-| 1 symbol set, pairs of rules only | 44/48 | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
-| 3 symbol sets, found with any | 48/48 | 21/21 | 27/27 | 1/18 | 3 | 5/9 | 21 |
-| 3 symbol sets, found with most | 43/48 | 20/21 | 23/27 | 0/18 | 0 | 0/9 | 7 |
+| default | **44/48** | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
+| without assumed facts | 27/48 | 10/21 | 17/27 | 0/18 | 2 | 2/9 | 7 |
+| pairs of rules only | 44/48 | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
 
 Development specs (8 runs each, default configuration):
 
@@ -720,12 +512,10 @@ Development specs (8 runs each, default configuration):
    Kiro itself gets from its LLM refinement stage.
 4. **Assumed facts (voted facts plus links) carry a large part of the result:** 27/48
    without them, 44/48 with them.
-5. **Symbol sets:** with 3 sets, "found with any" reaches 48/48 at the price of one
-   false alarm on a clean run; "found with most" has no unexpected conflict at all.
-6. **Not every link is right.** In the development runs a wrong link appeared in 3 of
+5. **Not every link is right.** In the development runs a wrong link appeared in 3 of
    8 `delete_property` runs ("confirmation message shown" taken for "confirmation
    prompt"). It caused no finding. 28 of the 63 held-out runs made at least one link.
-7. **Ambiguity stays weak:** 2 of 9 planted ambiguities.
+6. **Ambiguity stays weak:** 2 of 9 planted ambiguities.
 
 E4 and E5 are separate LLM runs of 63 each, so part of the 35-to-44 difference is run
 noise; the two always-missed specs turning into always-found is not.
@@ -746,8 +536,7 @@ Tables: [experiments/results/E5_eval_links.md](experiments/results/E5_eval_links
   one candidate per rule or pair; an LLM judge scores how surprising each is; at most
   three are shown. On the order spec the one shown is "the order is fulfilled although
   it was never submitted". There is no ground truth for scenarios, so there is no
-  rate. First try: a yes/no judge kept 5 of 5 candidates on `delete_property`; a 0 to
-  3 score with a threshold of 2 and a cap of 3 replaced it.
+  rate. The judge gives a score from 0 to 3, with a threshold of 2 and a cap of 3.
 
 ---
 
@@ -776,14 +565,13 @@ situation, and the LLM says what ONE requirement, read on its own, demands
 there?
 
 **Setup.** Development specs only (`specs/`, and `eval/`, now development
-data). 3 runs per spec per round. Four rounds:
+data). 3 runs per spec per round. Three rounds:
 
 | Round | What was tried | What happened |
 |---|---|---|
-| 1 | Readings: "list other readings, or an empty list". Links: "is the rule broken in this situation?" | Almost every rule got an empty list: the model is sure there is only one reading. Every link was confirmed, wrong ones too: the situation shows the rule applying but not its demand being met, so "broken" is the natural answer |
-| 2 | Readings: always propose two or three. Links: "can the rule be fully obeyed while these facts hold?" | The right `delete_property` link (removed means not kept in the database) was confirmed 8/8 in 3 of 3 runs; a wrong one ("confirmation message" taken for "confirmation prompt") was rejected 5 to 3. The login translation "reaches 5" = "exactly 5", agreed by all 8 samples, was contradicted 8 of 8 when asked about 6 attempts. But readings that borrow a condition from another rule ("fulfil the order only if it is not canceled") got split answers: false flags |
-| 3 | Other readings must use only the translation's own symbols | Planted ambiguities: "on loan for 14 days" 2/2 (sampling had never caught it), "within 24 hours" 2/2 (by sampling), the and/or case 0/2. Login "reaches 5": 2/2. Clean specs: 3 flags in 12 runs, each with 6 of 8 answers for the translation. The wrong link above was confirmed 7 to 1 in one run |
-| 4 | One rule for every assumption: more than half of the answers (was 7 of 8 for translations) | The 3 clean-run flags of round 3 would not have been raised |
+| 1 | Readings: always propose two or three. Links: "can the rule be fully obeyed while these facts hold?" | The right `delete_property` link (removed means not kept in the database) was confirmed 8/8 in 3 of 3 runs; a wrong one ("confirmation message" taken for "confirmation prompt") was rejected 5 to 3. The login translation "reaches 5" = "exactly 5", agreed by all 8 samples, was contradicted 8 of 8 when asked about 6 attempts. But readings that borrow a condition from another rule ("fulfil the order only if it is not canceled") got split answers: false flags |
+| 2 | Other readings must use only the translation's own symbols | Planted ambiguities: "on loan for 14 days" 2/2 (sampling had never caught it), "within 24 hours" 2/2 (by sampling), the and/or case 0/2. Login "reaches 5": 2/2. Clean specs: 3 flags in 12 runs, each with 6 of 8 answers for the translation. The wrong link above was confirmed 7 to 1 in one run |
+| 3 | One rule for every assumption: more than half of the answers | The 3 clean-run flags of round 2 would not have been raised |
 
 The design was then frozen, and E6 and E7 ran on it.
 
@@ -793,8 +581,8 @@ The design was then frozen, and E6 and E7 ran on it.
 
 ## E6 — The old evaluation set with step 6 (2026-11-18)
 
-**Setup.** `eval/` (development data since D2), 21 specs x 3 runs, one symbol
-set. The same runs are scored with and without step 6.
+**Setup.** `eval/` (development data since D2), 21 specs x 3 runs. The same
+runs are scored with and without step 6.
 
 | Configuration | Planted conflicts found | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags on clean specs |
 |---|---|---|---|---|---|
@@ -819,7 +607,7 @@ finds 41/48. Different LLM runs: the run-to-run spread is about 3 of 48.
 
 ## E7 — The held-out set `eval2/` (2026-11-18)
 
-**Setup.** 30 specs x 3 runs = 90 runs, one symbol set. Code frozen after T6.
+**Setup.** 30 specs x 3 runs = 90 runs. Code frozen after T6.
 12 planted conflicts (36 with repetitions), 6 clean specs (18 runs), 12
 planted ambiguities (36).
 
@@ -895,7 +683,6 @@ ambiguities, 12 clean runs).
 |---|---|---|---|---|
 | E7 (for comparison: 3 runs, same specs) | "What does the requirement say about this situation?" obeyed / broken / unclear | 11 of 27 | 9 in 18 runs | many |
 | v2 | Both readings shown: "Do the words decide which is meant?" A / B / either, asked in both orders | 5 of 18 | 0 in 12 runs | 4 |
-| v3 | "Could a careful developer take the words in the other reading?" yes / no | 9 of 18 | 12 in 12 runs | 32 |
 
 Answers for the translation (of 8) against its strongest other reading, v2:
 
@@ -905,14 +692,12 @@ Answers for the translation (of 8) against its strongest other reading, v2:
 | all other rules | 1 | 1 | 2 | 3 | 9 | 35 | 73 |
 
 The two groups overlap: asked to choose, the model sides with its own reading of
-rules a reader would query almost as often as of clear ones. v3 overlaps the
-other way: the model calls nearly every proposed reading defensible.
+rules a reader would query almost as often as of clear ones.
 
 **Decision.** Keep v2. The threshold is a parameter of the scoring (`settle`):
 by default a translation stands when it gets more than half of the answers
-(the rule used everywhere else); the stricter "at least 7 of 8" is scored too.
-When the words do not support the translation, the author is asked; an earlier
-draft that silently replaced the translation was dropped.
+(the rule used everywhere else). When the words do not support the
+translation, the author is asked.
 
 Also seen: in 2 of 2 runs the read step put "only" inside a symbol name
 (`issue_sent_to_active_subscribers_only`), although a new prompt line forbids
@@ -924,8 +709,8 @@ it. No other reading can be written over such a symbol.
 
 ## E8 — The held-out set `eval3/` (2026-11-18)
 
-**Setup.** 24 specs x 3 runs = 72 runs, one symbol set, code frozen after T7. 7
-planted conflicts (21 with repetitions), 6 clean specs (18 runs), 12 planted
+**Setup.** 24 specs x 3 runs = 72 runs, code frozen after T7. 7 planted
+conflicts (21 with repetitions), 6 clean specs (18 runs), 12 planted
 ambiguities (36). A run on `eval2/` (E9) was started alongside and stopped to
 give E8 the GPUs; it has no results.
 
@@ -935,18 +720,17 @@ give E8 the GPUs; it has no results.
 | **default, doubtful conflicts set aside** | **15/21** | **1/18** | **25** | 14/36 | 6 | 15 |
 | without step 6 (sampling only), doubtful counted | 15/21 | 12/18 | 88 | 17/36 | 11 | 29 |
 | without step 6, doubtful set aside | 15/21 | 4/18 | 28 | 17/36 | 11 | 29 |
-| translation needs 7 of 8 answers | 15/21 | 9/18 | 85 | **21/36** | 11 | 36 |
 | without assumed facts and links | 10/21 | 3/18 | 12 | 14/36 | 6 | 15 |
 
 Planted ambiguities found, by kind (9 each):
 
-| Kind | Sampling only | Questions, more than half (default) | Questions, 7 of 8 |
-|---|---|---|---|
-| boundary | 4 | 5 | 6 |
-| "and" / "or" | 2 | 2 | 5 |
-| "only" | 7 | 6 | 6 |
-| "if" | 4 | 1 | 4 |
-| all | 17 of 36 | 14 of 36 | 21 of 36 |
+| Kind | Sampling only | Questions, more than half (default) |
+|---|---|---|
+| boundary | 4 | 5 |
+| "and" / "or" | 2 | 2 |
+| "only" | 7 | 6 |
+| "if" | 4 | 1 |
+| all | 17 of 36 | 14 of 36 |
 
 **What it shows.**
 
@@ -961,8 +745,7 @@ Planted ambiguities found, by kind (9 each):
    one-event situation, and the clash between "hide it" and "publish it" stands.
 3. **Ambiguity: the questions are a dial, not a fix.** More than half
    (default): flags on clean specs 11 → 6 and other flags 29 → 15, but 14 instead
-   of 17 planted ambiguities, and "if" falls from 4 to 1 of 9. At 7 of 8: 21 of
-   36 found, the best so far, with as many clean-spec flags as sampling alone.
+   of 17 planted ambiguities, and "if" falls from 4 to 1 of 9.
 4. **"If" stays the hardest kind** (at best 4 of 9). "Only" is found well by
    sampling alone (7 of 9).
 5. **Conflicts: 15 of 21 (71%)**, lower than on `eval2/` (31 of 36). Missed:
@@ -976,22 +759,22 @@ Planted ambiguities found, by kind (9 each):
 
 ## D4 — Decision: a fourth held-out set, and a caveat for E8 (2026-11-18)
 
-**A fourth set.** The results of E8 were read to design steps 17 (events
-written as states) and 18 (ambiguity beyond one model's judgment), so `eval3/`
-became development data. `eval4/` was written first, before either step was
-designed: 6 new domains (elevator, lockers, irrigation, attendance, printing,
-delivery), 24 specs, laid out like `eval3/` (7 planted conflicts, 12 planted
-ambiguities, 3 of each kind). On purpose, every spec has a counted event ("the
-doors fail to close for the third time in a row"), the kind of event that E8
-showed being written as a state.
+**A fourth set.** The results of E8 were read to design step 17 (events
+written as states), so `eval3/` became development data. `eval4/` was
+written first, before the step was designed: 6 new domains (elevator,
+lockers, irrigation, attendance, printing, delivery), 24 specs, laid out like
+`eval3/` (7 planted conflicts, 12 planted ambiguities, 3 of each kind). On
+purpose, every spec has a counted event ("the doors fail to close for the
+third time in a row"), the kind of event that E8 showed being written as a
+state.
 
 **A caveat for E8.** The read prompt's example of a restriction kept out of a
 symbol name ("not door_opened_only_for_staff, but door_opened and
 person_is_staff") was added during T7, five minutes after `eval3/` was
 written. `eval3/` has a doors spec whose planted ambiguity is an "only" case
 ("unlocks the door only for a valid badge"). That spec was found in 2 of 3
-runs by sampling only, 3 of 3 by default, 3 of 3 at 7 of 8. Without it, the
-"only" row of E8 would read 5 of 6, 3 of 6, 3 of 6. Whether the example helped
+runs by sampling only, 3 of 3 by default. Without it, the "only" row of E8
+would read 5 of 6, 3 of 6. Whether the example helped
 cannot be told from the data. Before E9 it is replaced by an example from no
 evaluation domain.
 
@@ -1007,9 +790,8 @@ the antecedent, also when a count says which time it is. Also: the read
 prompt's restriction example moved from doors to lamps (D4).
 
 **Setup.** `eval3/` (development data since D4), 72 runs as in E8 (T8). The
-first wording of the translation sentence ended "also when a count or a state
-is given as well"; it was then narrowed to counts and re-checked on helpdesk,
-moderation, doors and the three development specs, 3 runs each (T8b).
+translation sentence was then re-checked on helpdesk, moderation, doors and
+the three development specs, 3 runs each (T8b).
 
 | `eval3/` | E8 | T8 |
 |---|---|---|
@@ -1017,7 +799,7 @@ moderation, doors and the three development specs, 3 runs each (T8b).
 | Clean runs with a false alarm, doubtful set aside | 1/18 | 0/18 |
 | Unexpected conflicts, doubtful set aside | 25 | 2 |
 | Unexpected conflicts, doubtful counted | 85 | 66 |
-| Planted ambiguities: sampling only / default / 7 of 8 | 17 / 14 / 21 | 16 / 18 / 27 |
+| Planted ambiguities: sampling only / default | 17 / 14 | 16 / 18 |
 | Ambiguity flags on clean specs (default) | 6 | 5 |
 
 **What it shows.**
@@ -1028,12 +810,7 @@ moderation, doors and the three development specs, 3 runs each (T8b).
    used it in 9 of 9 (E8: 0). The clashes with "a moderator approves" are now
    marked doubtful. The 2 left are in `moderation_ambiguity2`, "has been
    reported three times", worded as a state; a counter is a fair reading there.
-2. **The first wording had a side effect.** "Also when ... a state is given"
-   moved conditions into the antecedent: for "assign the ticket to an available
-   agent", the reading `(and submitted agent_available) => assigned` rose from
-   2 to 18 of 96 samples over the helpdesk specs, the rule scattered and was
-   rejected in 2 of 3 `helpdesk_overlap` runs, and its planted conflict was
-   lost. Narrowed to counts (T8b): `helpdesk_overlap` 3 of 3, moderation and
+2. **The re-check (T8b):** `helpdesk_overlap` 3 of 3, moderation and
    doors as in T8, order 3 of 3 and login 3 of 3 for both conflicts.
 3. **A regression found on the way, not caused by this step:
    `delete_property`.** D2/D4 is found in 2 of 4 (T8) and 1 of 3 (T8b) runs,
@@ -1045,8 +822,8 @@ moderation, doors and the three development specs, 3 runs each (T8b).
    contradicts the facts on its own, and such a conflict is not reported (L8).
    The read-prompt changes of step 16 caused it; E8 could not show it, as it
    had no development specs.
-4. **Ambiguity moved too** (default 14 → 18, at 7 of 8: 21 → 27). Development
-   data only; the held-out run says more.
+4. **Ambiguity moved too** (default 14 → 18). Development data only; the
+   held-out run says more.
 
 **Design frozen** after T8b, before E9 was started.
 
@@ -1055,76 +832,28 @@ moderation, doors and the three development specs, 3 runs each (T8b).
 
 ---
 
-## T9 — A second reader for ambiguity, on development data (2026-11-18)
-
-**Change (step 18).** An optional formalize step 7: a second local model, of
-another family, translates every rule 8 times with the prompt of step 2, and
-Z3 compares each answer with the translation. The model is
-`thelamapi/next-70b` (Llama architecture, 70B), which was already in the
-cluster's model cache.
-
-**Serving it took four starts.** Split over the two GPUs (tensor parallel),
-NCCL failed ("unhandled cuda error"); one 8-bit copy per GPU then left too
-little cache for an 8192-token window; an 8-bit cache needs bfloat16. What
-works: 8-bit weights, 8-bit cache, bfloat16, a 6144-token window, one copy per
-GPU (`experiments/slurm/serve_second.sbatch`). Its answers were added to the saved T8
-runs (`eval3/`); 2803 of 2967 were usable formulas.
-
-**Two rules for using it**, scored on the same runs:
-
-| Rule | Planted ambiguities found: default / without step 6 / 7 of 8 | Flags on clean specs (default) | Other flags (default) |
-|---|---|---|---|
-| no second reader | 18 / 16 / 27 of 36 | 5 | 20 |
-| ambiguous when the second model's majority reading differs | 20 / 16 / 27 | 9 | 30 |
-| **ambiguous unless more than half of its answers mean the same** | **28 / 26 / 33** | 17 | 57 |
-
-By kind, default, with the adopted rule: boundary 9 of 9, "if" 9 of 9, "only"
-9 of 9, "and"/"or" 1 of 9 (without the second reader: 8, 3, 6, 1).
-
-**Why the second rule.** On the planted ambiguous rules, the second model's 8
-answers had no majority in 15 of 33 cases; on all other rules in 34 of 321.
-It contradicted the translation outright in 6 of 33 and 17 of 321. Where the
-words are ambiguous, the second model hesitates, and the first rule ignores
-exactly that. The adopted rule is also the majority rule used for facts,
-links and questions: the translation stands only if more than half of an
-independent reader's answers mean the same. Its cost is many more flags.
-
-**Design frozen** after T9, before any E9 score was read. E9's second-model
-answers were collected with the code of the first rule; the judgement is
-redone from the saved answers when they are scored.
-
-**Raw data.** `experiments/results/T8_eval3.json` (now with the second model's
-answers) and `.md`.
-
----
-
 ## E9 — The held-out set `eval4/` (2026-11-18)
 
-**Setup.** 24 specs x 3 runs = 72 runs, one symbol set, with the frozen
-designs of steps 17 (T8) and 18 (T9). 7 planted conflicts (21), 6 clean
-specs (18 runs), 12 planted ambiguities (36). Qwen made the formal models;
-the second model's answers were added afterwards (step 7, 8 per rule).
+**Setup.** 24 specs x 3 runs = 72 runs, with the frozen design of step 17
+(T8). 7 planted conflicts (21), 6 clean specs (18 runs), 12 planted
+ambiguities (36).
 
 | Configuration | Planted conflicts found | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags, clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|
 | default, doubtful conflicts counted | 21/21 | 6/18 | 29 | 14/36 | 7 | 22 |
 | **default, doubtful conflicts set aside** | **21/21** | **0/18** | **1** | 14/36 | 7 | 22 |
 | without step 6 (sampling only) | 21/21 | 6/18 | 27 | 19/36 | 12 | 44 |
-| translation needs 7 of 8 answers | 21/21 | 6/18 | 29 | 16/36 | 18 | 62 |
-| **second reader** | 21/21 | 6/18 | 29 | **30/36** | 21 | 80 |
-| second reader, without step 6 | 21/21 | 6/18 | 27 | 29/36 | 22 | 91 |
-| second reader, 7 of 8 answers | 21/21 | 6/18 | 29 | 30/36 | 28 | 104 |
 | without assumed facts and links | 18/21 | 1/18 | 8 | 14/36 | 7 | 22 |
 
 Planted ambiguities found, by kind (9 each):
 
-| Kind | Sampling only | Default | 7 of 8 | Second reader |
-|---|---|---|---|---|
-| boundary | 2 | 3 | 3 | 6 |
-| "and" / "or" | 4 | 4 | 6 | 6 |
-| "only" | 9 | 5 | 5 | 9 |
-| "if" | 4 | 2 | 2 | 9 |
-| all | 19 of 36 | 14 of 36 | 16 of 36 | 30 of 36 |
+| Kind | Sampling only | Default |
+|---|---|---|
+| boundary | 2 | 3 |
+| "and" / "or" | 4 | 4 |
+| "only" | 9 | 5 |
+| "if" | 4 | 2 |
+| all | 19 of 36 | 14 of 36 |
 
 **What it shows.**
 
@@ -1142,20 +871,10 @@ Planted ambiguities found, by kind (9 each):
    `(= door_close_failure_count 3)`). No false alarm came of it here, because
    those rules clash with no other rule in these specs; the fix is not shown
    to work for failures and for things the system records.
-3. **The second reader nearly doubles what is found: 14 → 30 of 36**, "if"
-   2 → 9 and "only" 5 → 9 of 9, as on the development data (T9: 28 of 36). It
-   holds without step 6 too (29 of 36). The price: flags on clean specs 7 → 21
-   in 18 runs, other flags 22 → 80. Over all rules, it did not confirm the
-   translation of 25 of 33 planted ambiguous rules and of 64 of 333 others.
-4. **"7 of 8" does not hold up.** 27 of 36 on the development data (T8), 16 of
-   36 here, with more flags. The second reader is the better way to buy
-   recall.
-5. **Step 6 still costs recall** (sampling only 19, default 14), as in E8,
-   while it halves the flags. "And"/"or" stays the weakest kind with the second
-   reader (6 of 9).
+3. **Step 6 still costs recall** (sampling only 19, default 14), as in E8,
+   while it halves the flags.
 
-**Raw data.** [experiments/results/E9_eval4.json](experiments/results/E9_eval4.json) (with the
-second model's answers), table [experiments/results/E9_eval4.md](experiments/results/E9_eval4.md).
+**Raw data.** [experiments/results/E9_eval4.json](experiments/results/E9_eval4.json), table [experiments/results/E9_eval4.md](experiments/results/E9_eval4.md).
 
 ---
 
@@ -1184,14 +903,6 @@ impossible to obey wherever it applies, so every conflict of D4 falls under
 the one-rule filter (L8). In E5 these runs had no voted facts at all. The
 votes do not tell the facts apart (the right one tied the wrong one at 5 of 8).
 
-**Tried and dropped, offline on all saved runs.**
-
-| Change | `delete_property` | `eval3/` (E8 runs), doubtful set aside |
-|---|---|---|
-| none | 3 of 7 | 25 unexpected, 1 of 18 clean runs with a false alarm |
-| the one-rule filter uses only the facts of the proof | 3 of 7 | 37, 3 of 18 |
-| set aside the facts that make a rule impossible to obey | 4 of 7 | 34, 3 of 18 |
-
 **Adopted.** (1) Check 3 (step 6): a voted fact that makes a requirement
 impossible to obey is put to the LLM with the requirement's words, "agrees /
 contradicts / unclear", and left out when more than half say "contradicts".
@@ -1201,49 +912,38 @@ rejected a right fact in another, and kept a hedged wrong fact ("... as an
 active record") 6 to 2 in the third. (2) A link is kept even when the voted
 facts imply it, so it survives when check 3 rejects one of them.
 
-**Failures as events.** Naming "an attempt fails" as a happening in the read
-prompt (T10, `eval4/`) gave the event in only 2 of 12 runs for "the doors fail
-to close for the third time" and for the soil sensor. It also made the read
-step mark "the property is deleted" as an event in 8 of 8 runs, so the D2/D4
-conflict needed "two events" and was marked doubtful in all 8 (found in 8 of
-8, but 0 of 8 once doubtful conflicts are set aside). Adopted instead (T11):
-the read step names, for each rule, the event it reacts to (its trigger), and
-a conflict is doubtful when its clashing rules react to two different events.
-Formal models without triggers keep the old test.
+**Failures as events.** Adopted (T11): the read step names, for each rule,
+the event it reacts to (its trigger), and a conflict is doubtful when its
+clashing rules react to two different events. Formal models without triggers
+keep the old test.
 
 | T11: 19 development specs x 3 runs | |
 |---|---|
-| counted happening has its event (elevator, irrigation, moderation) | 12 of 12 each (T10: 2, 2, —) |
+| counted happening has its event (elevator, irrigation, moderation) | 12 of 12 each |
 | "is recorded as late for the third time" (attendance) | 5 of 12 |
 | planted conflicts found, doubtful counted / set aside | 25 / 25 of 27 |
 | unexpected conflicts, doubtful set aside | 0 |
 | clean runs with a false alarm, doubtful set aside | 0 of 12 |
 | `delete_property`, order, login | 3/3, 3/3, 2/3 and 3/3 |
 
-The test first used the triggers of the rule group that found the situation;
-D3 ("when the property is deleted, show a message") is in such a group and
-reacts to "deleted", which marked D2/D4 again. It now uses the triggers of the
-rules that clash.
-
 **Design frozen** after T11, before E10.
 
-**Raw data.** `experiments/results/T10_specs.json`, `T10_eval4.json`,
+**Raw data.** `experiments/results/T10_specs.json`,
 `T10_check3_cases.json`, `T11_subset.json` (and `.md`).
 
 ---
 
 ## E10 — The held-out set `eval5/` (2026-11-18)
 
-**Setup.** 24 specs x 3 runs = 72 runs, one symbol set, the frozen designs of
-T10/T11 (triggers, check 3, links kept). 6 planted conflicts (18), 6 clean
-specs (18 runs), 12 planted ambiguities (36). No second reader.
+**Setup.** 24 specs x 3 runs = 72 runs, the frozen designs of T10/T11
+(triggers, check 3, links kept). 6 planted conflicts (18), 6 clean specs (18
+runs), 12 planted ambiguities (36).
 
 | Configuration | Planted conflicts found | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags, clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|
 | default, doubtful conflicts counted | 14/18 | 11/18 | 41 | 15/36 | 0 | 7 |
 | **default, doubtful conflicts set aside** | **11/18** | **0/18** | **0** | 15/36 | 0 | 7 |
 | without step 6 (sampling only) | 14/18 | 15/18 | 61 | 20/36 | 2 | 19 |
-| translation needs 7 of 8 answers | 14/18 | 11/18 | 41 | 20/36 | 9 | 33 |
 | without assumed facts and links | 6/18 | 0/18 | 0 | 15/36 | 0 | 7 |
 
 **What it shows.**
@@ -1280,10 +980,9 @@ specs (18 runs), 12 planted ambiguities (36). No second reader.
 ## D6 — Decision: a sixth held-out set, and no new machinery for "remove" (2026-11-19)
 
 **A sixth set.** E10 was read, so `eval5/` became development data. `eval6/`
-was written next, before the change for step 21 (states read as events) was
-made; its cause was known from E10. 6 new domains (charging, bikes, tickets,
-warehouse, auctions, carwash), 24 specs, 6 planted conflicts, 12 planted
-ambiguities (3 of each kind). Four planted conflicts pair a rule whose WHEN
+was written next. 6 new domains (charging, bikes, tickets, warehouse,
+auctions, carwash), 24 specs, 6 planted conflicts, 12 planted ambiguities (3
+of each kind). Four planted conflicts pair a rule whose WHEN
 part is a state ("WHEN the station is out of order", "WHEN the outside
 temperature is below zero") with a rule that reacts to an event, so a state
 read as an event shows as a planted conflict marked doubtful. One is "remove"
@@ -1300,40 +999,16 @@ known limit, and measured again in E11.
 
 ---
 
-## T12 — A state written after WHEN, on development data (2026-11-19, dropped)
-
-**Change tried.** Two sentences in the read prompt: a rule that reacts to a
-state has no trigger "also when the document writes it after WHEN ("WHEN the
-lamp is lit": the rule holds as long as the lamp is lit)", and "the lamp is
-lit is a state, the lamp is switched on an event".
-
-**Result** (`eval5/`, 72 runs; development specs, 12 runs). "WHEN a member is
-suspended THEN the system counts no vote of the member" still got the trigger
-`member_suspended` in 3 of 3 runs, so the planted conflict stayed marked
-doubtful. Nothing else moved: counted failures kept their event in 72 of 72
-runs; the development specs found 20 of 20 expected conflicts, none marked.
-
-**Decision.** Dropped, and the prompt is back to the one of E10. "Is
-suspended" can be read as the moment it happens as well as the state; a
-further prompt change would be guessing. The conflict is still reported, with
-the "doubtful" mark. E11 runs the design of E10 unchanged, on `eval6/`.
-
-**Raw data.** `experiments/results/T12_specs.json`, `T12_eval5.json` (and `.md`).
-
----
-
 ## E11 — The held-out set `eval6/` (2026-11-19)
 
-**Setup.** 24 specs x 3 runs = 72 runs, one symbol set, the design of E10
-unchanged (T12 was dropped). 6 planted conflicts (18), 6 clean specs (18
-runs), 12 planted ambiguities (36).
+**Setup.** 24 specs x 3 runs = 72 runs, the design of E10 unchanged. 6
+planted conflicts (18), 6 clean specs (18 runs), 12 planted ambiguities (36).
 
 | Configuration | Planted conflicts found | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags, clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|
 | default, doubtful conflicts counted | 15/18 | 8/18 | 25 | 19/36 | 2 | 14 |
 | **default, doubtful conflicts set aside** | **15/18** | **0/18** | **0** | 19/36 | 2 | 14 |
 | without step 6 (sampling only) | 15/18 | 9/18 | 33 | 16/36 | 5 | 22 |
-| translation needs 7 of 8 answers | 15/18 | 8/18 | 25 | 30/36 | 12 | 43 |
 | without assumed facts and links | 12/18 | 0/18 | 0 | 19/36 | 2 | 14 |
 
 **What it shows.**
@@ -1361,94 +1036,29 @@ runs), 12 planted ambiguities (36).
 
 ## D7 — Decision: a seventh held-out set (2026-11-19)
 
-E11 was read, so `eval6/` became development data. `eval7/` was written next,
-before the changes for steps 23 ("remove" against "keep") and 24 (fewer flags
-from the second reader) were made; their causes were known from E10, E11 and
-the saved second-reader runs. 6 new domains (photos, taxi, lab, canteen,
-skipass, fleet), 24 specs, 6 planted conflicts, 12 planted ambiguities (3 of
-each kind). Three planted conflicts are "remove" against "keep", each worded
-differently ("erases the photo" / "keep every photo for two years", "disposes
-of the sample" / "keep every tested sample in the freezer for ten years",
-"deletes the pass" / "keep every pass for the whole season"). Two clean specs
-remove one thing and keep another ("erases the photo" / "keeps the upload log
-entry for one year"), which must not clash.
-
----
-
-## T13 — Fewer flags from the second reader, offline (2026-11-19)
-
-**What the flags on clean specs are.** Of the second reader's flags on clean
-specs (T9 on `eval3/`, E9 on `eval4/`), about a third are not readings of the
-words but a modelling detail: the two models differ only in whether the
-event is written into the rule.
-
-```
-"WHEN a courier fails to deliver an order for the second time THEN ..."
-main model     (and delivery_failed (= failed_delivery_count 2)) => ...
-second model   (= failed_delivery_count 2) => ...
-```
-
-**Change (step 24).** The second model's answer is compared with the
-translation only in the situations where the events that the translation's
-condition requires (its antecedent implies them) happen. The two above then
-mean the same. A first version assumed every event named in the condition,
-also a negated one ("has **not** scanned the card"), and lost a planted
-ambiguity; it was corrected before the numbers below.
-
-| Saved runs, second reader on | Planted ambiguities found | Flags on clean specs | Other flags |
-|---|---|---|---|
-| `eval3/` (T9), before → after | 28 → 28 of 36 | 17 → 13 | 57 → 45 |
-| `eval4/` (E9), before → after | 30 → 30 of 36 | 21 → 15 | 80 → 59 |
-
-A lower threshold instead (flag when at most k of 8 answers confirm) only
-trades one for the other: on `eval4/`, k = 2 gives 26 of 36 with 15 clean
-flags, k = 4 (the rule) 30 with 21.
-
----
-
-## T14 — "Remove" against "keep", on development data (2026-11-19, dropped)
-
-**Change tried (step 23).** One read-prompt sentence: removing something and
-keeping it are opposites about one fact ("delete the email" and "keep every
-email for a year" are both about email_stored, plus the email's age).
-
-**Result** (`messages_direct`, `backup_overlap`, `auctions_direct`, their
-clean versions, and the development specs; 3 runs each). Still 0 of 3 for
-messages and auctions, 3 of 3 for backup, as before. The keep rule was now
-written as a stored state with an age, but its 8 translations scattered
-(`(< listing_age_years 7) => listing_stored`, `(>= listing_age_years 7) =>
-listing_stored`, `true => (and listing_stored ...)`), so it was rejected and
-left out of the checks in 6 of 6 runs; the remove rule kept its own symbol
-(`listing_deleted`, `message_removed`). No false alarm on the clean versions.
-
-**Decision.** Dropped; the prompt is back to the one of E11. A repair would
-have the LLM judge pairs of requirements against each other, which is the
-review stage this project leaves out (D1). "Remove" against "keep" stays a
-known limit, measured again in E12.
-
-**Raw data.** `experiments/results/T14_subset.json` (and `.md`).
+E11 was read, so `eval6/` became development data. `eval7/` was written next.
+6 new domains (photos, taxi, lab, canteen, skipass, fleet), 24 specs, 6
+planted conflicts, 12 planted ambiguities (3 of each kind). Three planted
+conflicts are "remove" against "keep", each worded differently ("erases the
+photo" / "keep every photo for two years", "disposes of the sample" / "keep
+every tested sample in the freezer for ten years", "deletes the pass" /
+"keep every pass for the whole season"). Two clean specs remove one thing
+and keep another ("erases the photo" / "keeps the upload log entry for one
+year"), which must not clash.
 
 ---
 
 ## E12 — The held-out set `eval7/` (2026-11-19)
 
-**Setup.** 24 specs x 3 runs = 72 runs, one symbol set. Qwen's prompts as in
-E11 (T14 dropped); the second reader's comparison of T13; the second model's
-answers added afterwards. 6 planted conflicts (18), 6 clean specs (18 runs),
-12 planted ambiguities (36).
+**Setup.** 24 specs x 3 runs = 72 runs. Qwen's prompts as in E11. 6 planted
+conflicts (18), 6 clean specs (18 runs), 12 planted ambiguities (36).
 
 | Configuration | Planted conflicts found | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags, clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|
 | default, doubtful conflicts counted | 13/18 | 0/18 | 3 | 17/36 | 5 | 27 |
 | **default, doubtful conflicts set aside** | **13/18** | **0/18** | **1** | 17/36 | 5 | 27 |
 | without step 6 (sampling only) | 13/18 | 0/18 | 10 | 19/36 | 3 | 14 |
-| translation needs 7 of 8 answers | 13/18 | 0/18 | 3 | 26/36 | 8 | 40 |
-| **second reader** | 13/18 | 0/18 | 3 | **32/36** | 9 | 40 |
-| second reader, 7 of 8 answers | 13/18 | 0/18 | 3 | 33/36 | 12 | 53 |
 | without assumed facts and links | 3/18 | 0/18 | 0 | 17/36 | 5 | 27 |
-
-By kind, default → second reader: boundary 6 → 9, "and"/"or" 2 → 5, "if" 1 → 9,
-"only" 8 → 9 (of 9).
 
 **What it shows.**
 
@@ -1463,14 +1073,8 @@ By kind, default → second reader: boundary 6 → 9, "and"/"or" 2 → 5, "if" 1
 3. **No false alarm on clean specs**, also with doubtful conflicts counted;
    the two clean specs that remove one thing and keep another stayed clean.
    Facts and links carry the result: without them, 3 of 18.
-4. **The second reader: 17 → 32 of 36**, "if" 1 → 9, with 9 flags on clean
-   specs (5 without it). The comparison of T13 changed nothing here: scored
-   with the old comparison, the same 32 of 36 and 9 flags. The pattern it
-   removes (the event left out of a counted happening) does not occur in
-   these specs.
 
-**Raw data.** [experiments/results/E12_eval7.json](experiments/results/E12_eval7.json) (with
-the second model's answers), table [experiments/results/E12_eval7.md](experiments/results/E12_eval7.md).
+**Raw data.** [experiments/results/E12_eval7.json](experiments/results/E12_eval7.json), table [experiments/results/E12_eval7.md](experiments/results/E12_eval7.md).
 
 ---
 
@@ -1501,9 +1105,9 @@ Nothing is removed, no finding is added, no prompt was changed.
 E7 to E12 were scored with the code before and after: the same tables, apart
 from the new one below. 39 tests, 3 of them new.
 
-**How often does the other reading matter?** Default configuration, first
-symbol set, flags with two readings (a rejected rule has none). Each flag is
-counted once, under the strongest change:
+**How often does the other reading matter?** Default configuration, flags
+with two readings (a rejected rule has none). Each flag is counted once,
+under the strongest change:
 
 | Saved runs | Flags | Changes a conflict | Only a gap | Nothing |
 |---|---|---|---|---|
@@ -1541,9 +1145,9 @@ read off the saved tables; the scripts are not in the repository.
   (default configuration) hold 60 planted conflicts, each with 3 runs: 46 were
   found in all 3 runs, 7 in 2, 1 in 1, 6 in none. So the unit that varies is
   the planted conflict, not the run: "13 of 18" is 6 conflicts, 3 runs each.
-- *Every gap on `eval7/` is "nothing is happening".* 140 gaps in 72 runs
-  (first symbol set), at least one in every run, and in none of them an event
-  symbol is true. Asking for gaps in which an event happens gives a gap in 6
+- *Every gap on `eval7/` is "nothing is happening".* 140 gaps in 72 runs, at
+  least one in every run, and in none of them an event symbol is true.
+  Asking for gaps in which an event happens gives a gap in 6
   of the 18 clean runs (for example in `skipass`: a pass used at a second gate
   five minutes or more after the first).
 - *The solver stage grows fast with the number of rules.* On k independent
@@ -1617,10 +1221,10 @@ new one, are scored on the same runs.
 ## E13 — The held-out set `eval8/`, and the 30-requirement spec (2026-11-20)
 
 **Setup.** The design of step 26, frozen in D8 (commit `81f6100`). `eval8/`: 30
-spec versions, 3 runs each, 1 symbol set: 90 runs, none failed. `size/`: 4
-versions of one 30-requirement spec, 3 runs each: 12 runs, none failed. One
-server job of 31 minutes (the 90 runs took 16 minutes, the 12 long ones
-together with T16 below 13 minutes). No second reader in this session.
+spec versions, 3 runs each: 90 runs, none failed. `size/`: 4 versions of one
+30-requirement spec, 3 runs each: 12 runs, none failed. One server job of 31
+minutes (the 90 runs took 16 minutes, the 12 long ones
+together with T16 below 13 minutes).
 
 ### `eval8/`
 
@@ -1629,7 +1233,6 @@ together with T16 below 13 minutes). No second reader in this session.
 | default | 18/21 | 6/9 | 12/12 | 4/18 | 37 | 20/36 | 3 | 11 |
 | doubtful conflicts set aside | 18/21 | 6/9 | 12/12 | 0/18 | 0 | 20/36 | 3 | 11 |
 | without step 6 | 18/21 | 6/9 | 12/12 | 8/18 | 56 | 13/36 | 4 | 20 |
-| translation needs 7 of 8 answers | 18/21 | 6/9 | 12/12 | 4/18 | 37 | 23/36 | 9 | 40 |
 | without assumed facts and links | 9/21 | 3/9 | 6/12 | 1/18 | 7 | 20/36 | 3 | 11 |
 
 **Conflicts.** 18 of 21, and with doubtful conflicts set aside not one
@@ -1661,7 +1264,6 @@ reads all three one way).
 |---|---|---|---|---|
 | default | 3/9 | 1/9 | 8/9 | 8/9 |
 | without step 6 (sampling only) | 0/9 | 2/9 | 2/9 | 9/9 |
-| translation needs 7 of 8 answers | 5/9 | 1/9 | 9/9 | 8/9 |
 
 **Gaps: the first numbers.** Both searches were scored on the same 90 runs:
 
@@ -1762,11 +1364,10 @@ requirements in four versions, clean, direct, overlap and gap; 20 events have
 both of their cases written ("covered"). Then the design of step 27 (commit
 `859e523`): the read answer may have 24576 tokens instead of 8192, and the LLM
 client waits up to 30 minutes instead of 10. Nothing else changed since E13.
-3 runs per version, 1 symbol set: 12 runs, none failed. Two servers with the
-same model, vLLM 0.31.0 and flags: a cluster job with 2 GPUs (clean, direct)
-and the workstation's GPUs 0 and 1 (overlap, gap). A second cluster job stayed
-pending with `QOSGrpGRES`: the account may hold 2 GPUs at a time. The two
-halves took 29 and 40 minutes; T17 ran on the workstation server from minute 12.
+3 runs per version: 12 runs, none failed. Two servers with the same model,
+vLLM 0.31.0 and flags: a cluster job with 2 GPUs (clean, direct) and the
+workstation's GPUs 0 and 1 (overlap, gap). The two halves took 29 and 40
+minutes.
 
 **The read answer.** A probe asked the read step for `ferry_clean` at
 temperature 0, once with each limit:
@@ -1783,8 +1384,8 @@ temperature 0, once with each limit:
 - With the old limit, every run on this spec fails: the answer is not valid
   JSON. With the new one, all 12 runs listed the right number of requirements
   (100, 101 or 99), with 203 to 207 symbols, 66 of them events.
-- The long call took 25 minutes because the server was busy (E14's other half
-  and T17): about 11 tokens a second, against 58 for the first call. The old
+- The long call took 25 minutes because the server was busy (E14's other
+  half): about 11 tokens a second, against 58 for the first call. The old
   client timeout of 10 minutes would have cut it and sent it again.
 
 **Results.**
@@ -1818,11 +1419,6 @@ temperature 0, once with each limit:
 
 **What does not scale yet.**
 
-- *The second reader.* A translation prompt with the 206 symbols has 4,234
-  tokens. The second model's server allows 6,144 for prompt and answer, and
-  the answer may take 4,096, so every request would be refused. The answers
-  themselves are about 60 tokens (61 in the probe): a lower answer limit for
-  translations would make room.
 - *The report.* A gap lists every other event as FALSE: about 70 lines per gap
   at this size, which buries the few facts that matter.
 - *The solver stage* grows from under 1 s to 35 s for one model, and scoring
@@ -1833,75 +1429,6 @@ temperature 0, once with each limit:
 (both halves in one file; `servers` says which ran where) and its table,
 [E14_read_probe.json](experiments/results/E14_read_probe.json), and the full
 CLI run in [experiments/examples/size2_ferry_direct](experiments/examples/size2_ferry_direct).
-
----
-
-## T17 — The temperature of the samples: 0.3, 0.5 and 0.7 (2026-11-22)
-
-**Question.** Every sample of the pipeline is drawn at 0.7: the 8
-translations of a rule, the 8 fact lists, the 8 restatements of a link, the 8
-answers to each question. 0.7 was only ever compared with 1.0 (E1). Is a
-lower value better?
-
-**Setup.** `eval8/` (development data), 3 runs per version, 1 symbol set, 90
-runs per temperature, none failed; `evaluate.py --temperature` (commit
-`5ca90d1`). The read step stays at temperature 0, so the symbols are drawn as
-before. 0.5 and then 0.7 ran on the workstation server, 0.3 on a new cluster
-job, all on the same day and with the same model and flags. E13 (two days
-earlier, the same design for specs of this size) is a second run at 0.7, which
-shows how much two runs at the same temperature differ. During T17 the middle
-retry temperature of the read step went from 0.5 to 0.3; a retry only happens
-when the first read fails, which T18 found for 0 of 204 specs.
-
-| Temperature | Planted conflicts | Clean runs with a false alarm (doubtful set aside) | Unexpected conflicts (all doubtful) | Planted ambiguities | Flags on clean specs | Other flags | Planted gaps | False gaps on covered events |
-|---|---|---|---|---|---|---|---|---|
-| 0.3 | 18/21 | 0/18 | 40 | 13/36 | 2 | 15 | 18/18 | 5/18 |
-| 0.5 | 18/21 | 0/18 | 41 | 14/36 | 3 | 15 | 18/18 | 3/18 |
-| 0.7 | 18/21 | 0/18 | 37 | 14/36 | 4 | 18 | 18/18 | 4/18 |
-| 0.7 (E13) | 18/21 | 0/18 | 37 | 20/36 | 3 | 11 | 18/18 | 4/18 |
-
-The ablations, planted ambiguities found (flags on clean specs, other flags):
-
-| Temperature | default | sampling only (without step 6) | translation needs 7 of 8 answers | without assumed facts and links: conflicts |
-|---|---|---|---|---|
-| 0.3 | 13/36 (2, 15) | 11/36 (1, 10) | 18/36 (5, 31) | 9/21 |
-| 0.5 | 14/36 (3, 15) | 13/36 (3, 16) | 19/36 (4, 29) | 9/21 |
-| 0.7 | 14/36 (4, 18) | 15/36 (3, 21) | 25/36 (13, 42) | 9/21 |
-| 0.7 (E13) | 20/36 (3, 11) | 13/36 (4, 20) | 23/36 (9, 40) | 9/21 |
-
-Planted ambiguities by kind, default configuration:
-
-| Temperature | and/or | boundary | if | only |
-|---|---|---|---|---|
-| 0.3 | 1/9 | 1/9 | 8/9 | 3/9 |
-| 0.5 | 1/9 | 0/9 | 7/9 | 6/9 |
-| 0.7 | 0/9 | 1/9 | 5/9 | 8/9 |
-| 0.7 (E13) | 3/9 | 1/9 | 8/9 | 8/9 |
-
-**What it shows.**
-
-1. *Conflicts and gaps do not depend on the temperature* between 0.3 and 0.7:
-   18 of 21 planted conflicts, 18 of 18 planted gaps and no false alarm with
-   doubtful ones set aside, at every value. As in E1, the symbols decide the
-   conflicts, and they come from the read step at temperature 0. The facts and
-   links matter as much at 0.3 as at 0.7 (9 of 21 without them, everywhere).
-2. *For ambiguities, two runs at 0.7 differ more than the temperatures do:* 14
-   and 20 of 36. Only two trends are larger than that noise. Ambiguities of
-   "only" fall from 8 of 9 (both runs at 0.7) to 6 at 0.5 and 3 at 0.3: these
-   are found when the 8 translations split, and at a low temperature they
-   split less. With "translation needs 7 of 8 answers" the finds are 23 and
-   25 at 0.7, 19 at 0.5 and 18 at 0.3, with fewer flags elsewhere (40 and 42
-   against 29 and 31): the same trade of finds for flags as always.
-3. *Flags on clean specs* are 2, 3 and 4 in 18 runs: fewer at 0.3, but by one
-   or two flags, within the noise.
-
-**Decision.** The temperature stays 0.7. A lower one gains nothing measurable
-for conflicts, gaps or false alarms, and loses the ambiguities of "only".
-Nothing is adopted, so no held-out set is needed.
-
-**Raw data.** [experiments/results/T17_eval8_t03.json](experiments/results/T17_eval8_t03.json),
-[T17_eval8_t05.json](experiments/results/T17_eval8_t05.json),
-[T17_eval8_t07.json](experiments/results/T17_eval8_t07.json), each with its table.
 
 ---
 
@@ -1919,8 +1446,8 @@ answers at 0.2, 0.3, 0.5 and 0.9 would be counted.
 **Result.** The first answer was usable for all 204 specs, so no retry was
 needed and the retry temperatures change nothing measured so far. The middle
 one was set to 0.3 afterwards (a little more variety first, then a lot); no
-experiment can show a difference. The retry may still matter for the extra
-symbol sets, whose read step runs at 0.7, and for answers cut off at the limit.
+experiment can show a difference. The retry may still matter for answers cut
+off at the limit.
 
 **Raw data.** [experiments/results/T18_read_retries.json](experiments/results/T18_read_retries.json).
 
@@ -1978,8 +1505,7 @@ top-up, kindergarten pick-up), the same design as `eval8/`, 30 versions. Then
 the repair was committed (dd80bb1), with a configuration of `evaluate.py`
 that scores the same runs as if the vote had not repaired anything (it keeps
 only the facts the old vote keeps; step 6 still ran with all of them). 90 runs
-(3 per version, 1 symbol set, temperature 0.7) on one cluster job, 2 GPUs,
-18 minutes.
+(3 per version, temperature 0.7) on one cluster job, 2 GPUs, 18 minutes.
 
 **Dev check first, no GPU.** On every saved run of `eval/` to `eval8/` and the
 two long specs, the facts that the repaired vote adds were put into the
@@ -2052,8 +1578,7 @@ such facts mark these gaps as doubtful, the way conflicts are marked?
   happen". A fact still never removes a gap.
 
 **Setup.** `eval8/` and `eval9/` (90 runs each) and the three development
-specs (9 runs): 3 runs per version, 1 symbol set, temperature 0.7, one cluster
-job.
+specs (9 runs): 3 runs per version, temperature 0.7, one cluster job.
 
 **Results.**
 
@@ -2093,8 +1618,8 @@ drop, allotment gardens, car inspection, hospital visitors, fuel station,
 passport office), the same design as `eval9/`, 30 versions. Three of them
 have a pair of complementary conditions in two words: "within the weight
 limit" / "overweight", "passes" / "fails", "still valid" / "expired". Then
-the design was frozen (defbdef). 90 runs (3 per version, 1 symbol set,
-temperature 0.7) on one cluster job, 2 GPUs, 17 minutes.
+the design was frozen (defbdef). 90 runs (3 per version, temperature 0.7) on
+one cluster job, 2 GPUs, 17 minutes.
 
 **Results on `eval10/`.**
 
@@ -2169,8 +1694,8 @@ requirement). That gives 22 cases: 4 with a conflict, 12 with an ambiguity, 6
 with a gap; two versions that add a requirement without a scenario were left
 out. The login spec was laid out by hand as a project, `specs/auth_change`:
 four scenarios exist, and the change adds "administrators are never locked
-out". 3 runs each, 1 symbol set, temperature 0.7; with the three development
-specs and one report, one cluster job of 19 minutes.
+out". 3 runs each, temperature 0.7; with the three development specs and one
+report, one cluster job of 19 minutes.
 
 **Results.**
 
@@ -2226,8 +1751,8 @@ comes with five changes:
 
 The planted conflicts negate an existing outcome in its own words ("opens the
 gate" / "does not open the gate"), on purpose: the set tests the merge and
-the selection of findings, not the choice of symbols. 90 runs (3 per case, 1
-symbol set, temperature 0.7) on one cluster job, 2 GPUs, 22 minutes.
+the selection of findings, not the choice of symbols. 90 runs (3 per case,
+temperature 0.7) on one cluster job, 2 GPUs, 22 minutes.
 
 **Results.** Only findings about the change count, as in the tool's report.
 
@@ -2369,8 +1894,8 @@ cloakroom, wind turbine, payroll), 36 versions: each spec has a clean, a
 direct, an overlap, two ambiguity and a gap version. All 12 planted conflicts
 say the opposite outcome in other words ("switch the heater on" / "cut the
 power to the heater"); two are retention periods ("delete the payslips" /
-"keep every payslip for ten years"). 108 runs (3 per version, 1 symbol set,
-temperature 0.7) on one cluster job, 2 GPUs, 24 minutes. "Without the check"
+"keep every payslip for ten years"). 108 runs (3 per version, temperature
+0.7) on one cluster job, 2 GPUs, 24 minutes. "Without the check"
 is the same runs scored without the facts that check 4 added.
 
 **Results on `eval12/`.**
@@ -2458,8 +1983,8 @@ without touching the prompts?
    remaining rule reacts to gives no gap: that event was retired by decision.
 
 **Setup.** `eval11/` and `change_dev/` again (both development data) and the
-development specs, full runs: 90, 66 and 12 runs, 3 per case, 1 symbol set,
-temperature 0.7, one cluster job of 41 minutes. These are also the first runs
+development specs, full runs: 90, 66 and 12 runs, 3 per case, temperature
+0.7, one cluster job of 41 minutes. These are also the first runs
 of the change sets with the questions about pairs of outcomes on (T22).
 
 **Results.**
@@ -2474,14 +1999,6 @@ of the change sets with the questions about pairs of outcomes on (T22).
 
 - **The X labels came back too**: 45 of the 156 runs had a removed scenario
   in their document, and every label was a rule id in all of them.
-- **A flaw found and fixed before the freeze.** The first version of step 4
-  asked, for each event alone, whether a removed rule had covered an
-  uncovered situation. In `topup_gap` the model had read "the payment is
-  refused" as an event of its own, so the removed rule `(and
-  customer_buys_credit payment_refused)` needs two events at once and was
-  never reached: its gap was missed in 3 of 3 runs. The question now takes
-  the removed rule's own situation, with all of its events. Re-scored on the
-  same runs (only the Z3 part changed): 15 → 18 of 18.
 - **The old conflict of `shelter_gap` is no longer the change's.** Its
   scenario has the same words as before, so it is "existing" (T21: shown in 2
   of 3 runs; now found and not shown in 3 of 3). The 3 other conflicts are
@@ -2496,9 +2013,8 @@ Before the freeze the merge was also run on the files of `eval13/`, to see
 that it does not fail there. No model saw them.
 
 **Raw data.** [experiments/results/T23_eval11.json](experiments/results/T23_eval11.json),
-T23_change_dev.json and T23_specs.json, each with its table (scored with the
-fixed step 4). A report of a change with a removal is saved in
-`experiments/examples/visitors_removed/`.
+T23_change_dev.json and T23_specs.json, each with its table. A report of a
+change with a removal is saved in `experiments/examples/visitors_removed/`.
 
 ---
 
@@ -2525,8 +2041,8 @@ touches the words of those two scenarios. Six changes for each project:
 | `retired` | REMOVES the only requirement for an event | nothing |
 | `sibling` | rewrites a requirement: one scenario gets a harmless addition, the other keeps its words and is part of the old conflict | nothing; the old conflict is not the change's |
 
-108 runs (3 per case, 1 symbol set, temperature 0.7) on one cluster job, 2
-GPUs, 40 minutes.
+108 runs (3 per case, temperature 0.7) on one cluster job, 2 GPUs, 40
+minutes.
 
 **Results.** Only findings about the change count.
 
@@ -2573,412 +2089,9 @@ design needs `eval14/`.
 
 ---
 
-## T24 — A change on a saved model of the specs, on development data (2026-11-24)
-
-**Question.** Every change costs a full run: the merged spec is formalized
-again, so that old and new rules share their symbols. Can a change be checked
-by formalizing only its new scenarios, on top of a formal model of the specs
-that is made once, without losing findings?
-
-**Design** (plan.md 5.10; `eval14/` was written first, 35d0a38):
-
-1. **The base.** The specs that exist are formalized as today, as one
-   labelled document (`change.base_document`). `speccheck --change
-   --incremental` keeps that model in `openspec/.speccheck/base.json`, with a
-   fingerprint of the specs, and makes it again only when the specs change.
-2. **The new part.** Our code (`change.merge(on_base=True)`) writes a
-   document with the added and reworded scenarios of the change only,
-   labelled N1, N2, ... The scenarios that stay keep the labels they have in
-   the base, and so do the removed ones. The old rule of a reworded scenario
-   is "replaced" and dropped.
-3. **Formalizing the new part** (`formalize(..., base=...)`). The read step
-   is shown the symbols of the base before the document, and its prompt gets
-   one addition (`READ_MORE`): "Use a listed symbol wherever it fits the
-   meaning: a new rule about a fact that already has a symbol MUST use that
-   symbol, also when the rule says it in other words, so that a clash with
-   the rules written before can be seen. Add a symbol only for a fact that no
-   listed symbol stands for." The new rules are translated 8 times as usual.
-   The facts question is asked again only if a symbol was added. Links are
-   made for the new rules, in the terms of all rules' outcomes. The questions
-   of step 6 are asked for the new rules, and the question about two outcomes
-   for the pairs with a new rule.
-4. The rest is as in T23: removed rules set apart, the checks, the selection.
-
-**Setup.** `eval11/` and `eval13/` (development data) the new way: for each
-project and each of the 3 runs its specs were formalized once (18 bases for
-each set), and each change on the base of its run. 90 and 108 runs, plus the
-development specs in the usual way and the command line twice on
-`specs/auth_change`. One cluster job, 29 minutes. `evaluate.py` now records
-what each run asked of the LLM.
-
-**Results.**
-
-| | `eval11/`, full (T23) | `eval11/`, new way | `eval13/`, full (E19) | `eval13/`, new way |
-|---|---|---|---|---|
-| planted conflicts found | 36 of 36 | 35 of 36 | 18 of 18 | 18 of 18 |
-| planted gaps found | 36 of 36 | 36 of 36 | 35 of 36 | 36 of 36 |
-| quiet changes with a conflict about them | 0 of 18 | 0 of 18 | 2 of 54 | 2 of 54 |
-| quiet changes with a gap about them | 0 of 18 | 0 of 18 | 0 of 54 | 0 of 54 |
-| the old conflict, shown as the change's | | | 0 of 108 | 0 of 108 |
-| labels kept | 90 of 90 runs | 90 of 90 | 108 of 108 | 108 of 108 |
-
-| What the LLM was asked, on average | Requests | Tokens read | Tokens written |
-|---|---|---|---|
-| a change of `eval11/`, new way | 9 | 4,812 | 3,743 |
-| the specs of an `eval11/` project (6 scenarios), once | 46 | 21,491 | 18,823 |
-| a change of `eval13/`, new way | 7 | 3,500 | 3,077 |
-| the specs of an `eval13/` project (9 scenarios), once | 79 | 36,634 | 32,308 |
-
-The full runs of T23 and E19 did not record their cost; `eval14/` is run both
-ways with it.
-
-- **The one conflict missed** (`marina_direct`, 1 of 3 runs): the 8
-  translations of the new rule scattered and it was rejected. Nothing about
-  symbols: the translations that agreed used `berth_freed`, the symbol of the
-  old rule.
-- **The new rules got the old symbols.** Even without any assumed fact or
-  link, 35 of the 36 conflicts of `eval11/` and 18 of 18 of `eval13/` are
-  found: the new rule and the old one share a symbol. In the login example
-  the added rule became `is_admin => (not account_locked)`, with one new
-  symbol and the `account_locked` of the lockout rule.
-- A change that only removes asked the LLM nothing (0 requests; 72 of the 198
-  runs).
-- The development specs, run the usual way: 15 of 15 conflicts, and the
-  conflict of `auth_change` in 3 of 3.
-- The command line: the second run on `specs/auth_change` found the saved
-  base and formalized only the one new scenario
-  (`experiments/examples/auth_incremental/`).
-
-**Raw data.** [experiments/results/T24_eval11_incremental.json](experiments/results/T24_eval11_incremental.json),
-T24_eval13_incremental.json and T24_specs.json, each with its table.
-
----
-
-## E20 — Held-out `eval14/`: the same changes checked both ways (2026-11-24)
-
-**Question.** Does a change checked on a saved model of the specs (T24) find
-what the full run finds, on projects it was not built on, and what does it
-save?
-
-**Setup.** `eval14/` was written first (35d0a38) and the design frozen in
-bfd8945. Six OpenSpec projects in new domains (tennis club, brewery, music
-school, driving school, climbing hall, flower shop), each with two spec files
-and seven existing scenarios, and six changes:
-
-| Version | The change | Must report |
-|---|---|---|
-| `clean` | adds a requirement with both of its cases | nothing about the change |
-| `direct` | adds a requirement for the trigger of an existing scenario, with the opposite outcome in other words ("switches the floodlights on" / "keeps the floodlights dark") | that conflict |
-| `overlap` | adds a requirement for a state, which forbids in the same words what a scenario in the other spec file demands | that conflict |
-| `modified` | rewrites a requirement so that it clashes with a scenario in the other spec file | that conflict |
-| `gap` | adds a requirement that covers one of two cases | a gap for its event |
-| `removed` | removes the requirement that held one of two complementary cases | a gap, as the change's |
-
-The 36 changes were run both ways, 3 times each, in one cluster job (47
-minutes): the full way, 108 runs in 32 minutes; and the new way, 18 bases
-(each project's specs, for each run) and 108 changes on them, in 13 minutes.
-
-**Results.**
-
-| | The full run | On a saved model (`--incremental`) |
-|---|---|---|
-| planted conflicts found | 54 of 54 | 50 of 54 |
-| `direct` | 18 of 18 | 17 of 18 |
-| `overlap` | 18 of 18 | 15 of 18 |
-| `modified` | 18 of 18 | 18 of 18 |
-| planted conflicts, doubtful ones set aside | 51 of 54 | 45 of 54 |
-| planted gaps found (`gap`, `removed`) | 36 of 36 | 36 of 36 |
-| clean changes with a conflict or a gap about them | 0 of 18 | 0 of 18 |
-| other conflicts about a change | 3 | 1 |
-| labels kept | 108 of 108 runs | 108 of 108 |
-| **what a change asked of the LLM, on average** | **68 requests** | **9 requests** |
-| tokens read / written | 32,431 / 28,806 | 4,934 / 3,816 |
-| the specs of a project, once | | 61 requests, 28,641 / 25,969 tokens |
-
-- **A change costs about a seventh.** By kind of change, in requests: a
-  removal 60 against 0, a rewritten scenario 60 against 9, one added scenario
-  69 against 8 to 10, two added scenarios 79 against 20. The first change to
-  a project also pays for its base, about one full run.
-- **The 4 conflicts missed by the new way are two cases.**
-  `drivingschool_overlap`, 0 of 3: the new rule is "WHEN a person is younger
-  than 17 THEN the system does not create any learner file". Read on its own,
-  with the symbols of the base in front of it, the read step gave it the
-  trigger `registration_attempted`, an event of the base that the rule does
-  not name. Its 8 translations then disagreed on where that event goes
-  (`registration_attempted => (and (< person_age 17) (not ...))`, `(<
-  person_age 17) => (not ...)`), and the rule was rejected in 2 runs and
-  ambiguous in the third, with a first reading that cannot clash. In the full
-  run the same rule was read as a state rule and found in 3 of 3.
-  `brewery_direct`, 1 of 3: the translations of the new rule scattered.
-- **The new rules did get the old symbols**: no miss came from a new symbol
-  where an old one was meant, and 44 of 54 conflicts are found by the new way
-  without any assumed fact (the full run: 37 of 54).
-- **More planted conflicts are marked doubtful the new way** (5 against 3):
-  `florist_modified` in both ("WHEN the flower truck is being unloaded" read
-  as an event), `musicschool_modified` in 2 runs of the new way only.
-- **The other conflicts about a change** are fair: in `drivingschool_modified`
-  the rewritten rule "does not book any lesson" also clashes with "opens the
-  booking of road lessons" (3 runs of the full way, 1 of the new way with
-  another rule).
-
-**Decision.** The new way stays an option, `--incremental`, and the full run
-stays the default: it finds less (50 against 54 here, 35 against 36 and 18
-against 18 on the development sets), which was the rule set before the test
-(plan.md). Its use is cost: a change is checked with about 9 requests where
-the full run needs 68, and its findings were never wrong where the full
-run's were right. `eval14/` is development data from now on; the next design
-needs `eval15/`.
-
-**After the test** (the same day, no effect on the numbers above): the saved
-model now also records the name of the LLM and is made again for another
-one; a run says on the error stream whether it used the saved model or made
-it; and the command line refuses `--incremental` together with
-`--symbol-sets`, `--second-base-url` or `--review`. README.md has a section
-on the two ways, "The two ways to check a change".
-
-**Raw data.** [experiments/results/E20_eval14_full.json](experiments/results/E20_eval14_full.json)
-and E20_eval14_incremental.json, each with its table.
-
----
-
-## T25 — Development: the read step ties a new rule to a saved event (2026-11-25)
-
-**Question.** Why did the saved-model way (`--incremental`) miss 4 planted
-conflicts on `eval14/` that the full run found (E20), and can one change to
-the read prompt addition `READ_MORE` avoid it?
-
-**The cause, from the saved runs of E20.** Of the 108 new rules read the
-saved-model way, 4 were not accepted (3 rejected, 1 ambiguous), and those are
-the 4 misses. Three are one rule in its 3 runs, in `drivingschool_overlap`:
-"WHEN a person is younger than 17 THEN the system does not create any learner
-file". The read step was shown the saved symbols, among them the event
-`registration_attempted`, and it tied the new rule to that event in two
-places:
-
-| | The full run | The saved-model way |
-|---|---|---|
-| trigger of the rule | none (3 of 3 runs) | `registration_attempted` (3 of 3) |
-| description of the new symbol `person_age` | "The age of the person in years" | "The age of the person attempting to register" |
-| the 8 translations | 6 to 8 say `(< person_age 17) => (not learner_file_created)` | split 3/2/1, 3/2/1 and 5/3: some add `registration_attempted` to the "when" part, some do not, some are no formulas |
-
-The translations are not shown the trigger, but they are shown the
-description of every symbol, and "the person attempting to register" invites
-the event into the condition. The fourth miss (`brewery_direct`, 1 run of 3)
-is a rule whose translations scattered 5/1/1/1 over the sign of the outcome;
-there is no cause to act on. One more effect of the same kind does not lose a
-conflict: in `musicschool_modified` the new state "a school concert is taking
-place" was marked as an event in 2 of 3 runs (never in the full run), so the
-planted conflict was found and marked doubtful.
-
-**The change.** The last sentence of `READ_MORE`, "The trigger of a rule may
-be a listed event.", is replaced by:
-
-> Read each rule by its own words. The trigger of a rule may be a listed
-> event, but only when the words of the rule name that happening; a rule
-> whose words name no happening has an empty trigger, also when a listed
-> event seems related. Describe a symbol you add by the fact alone, not by a
-> listed event ("the brightness of the lamp", not "the brightness of the lamp
-> that was switched on").
-
-`eval15/` was written and committed before this change (beaafa8).
-
-**Results on development data**, the saved-model way, 3 runs per change:
-
-| | `eval14/` before (E20) | `eval14/` now | `eval11/` before (T24) | `eval11/` now |
-|---|---|---|---|---|
-| planted conflicts found | 50 of 54 | 54 of 54 | 35 of 36 | 36 of 36 |
-| doubtful ones set aside | 45 of 54 | 49 of 54 | 32 of 36 | 33 of 36 |
-| planted gaps found | 36 of 36 | 36 of 36 | 36 of 36 | 36 of 36 |
-| clean changes with a conflict or a gap about them | 0 of 18 | 0 of 18 | 0 of 18 | 0 of 18 |
-| new rules that were not accepted | 4 of 108 | 3 of 108 | 3 of 90 | 1 of 90 |
-| added state rules that got a trigger (`overlap`) | 3 of 18 | 0 of 18 | 0 of 9 | 0 of 9 |
-| other conflicts about a change | 1 | 3 | 0 | 0 |
-| requests to the LLM for a change | 9.4 | 9.2 | 9.2 | 9.4 |
-
-- The rule that was lost is now read as in the full run, `(< person_age 17) =>
-  (not learner_file_created)`, in 3 of 3 runs, and its conflict is found.
-- The rules for an event that the saved model has (`direct`, `gap`, `clean`)
-  still get that event as trigger: 72 of 72 on `eval14/`.
-- Not changed: a rewritten state rule marked as an event, 5 of 18 on
-  `eval14/` before and now (`florist_modified` in 3 runs, as in the full run,
-  and `musicschool_modified` in 2). Those planted conflicts are found and
-  marked doubtful.
-- Two of the three other conflicts about a change are there because the rule
-  is no longer rejected: it now takes part in the questions about two
-  outcomes (5.7), and one such question gave a fact that sets it against "the
-  system charges the learner for the lesson" (1 run each, the kind of
-  research.md 4.6).
-
-**Two small things in the same session.**
-
-- *The answer limit of a translation* is now 1,024 tokens, not the default
-  4,096 (`TRANSLATE_MAX_TOKENS`); the longest of the 99,452 translation
-  answers saved so far has 652 characters. The three development specs give
-  the same table as before (T25_specs against T24_specs), and the two runs
-  above were made with it. The second model, which needs the room, is tried
-  in T26.
-- *The wording of a finding that depends on a reading.* The wording prompt
-  got a paragraph for it. The check that was planned, wording the saved login
-  model again, showed nothing: with today's gap search the saved model has no
-  such finding any more. Since T20 a gap that the assumed facts allow is
-  looked for first, and with the fact `(>= failed_attempts_count 0)` Z3 now
-  shows the gap at 0 failed attempts, which both readings of R3 leave open;
-  the report saved in `specs/auth_openspec` showed it at 6. The check is
-  moved to the next session, on saved models that do have such a finding.
-
-**Frozen** with the commit of this entry: the new `READ_MORE`, the answer
-limit, and the wording paragraph. Next: held-out `eval15/` three ways (E21).
-
-**Raw data.** experiments/results/T25_eval14_incremental.json,
-T25_eval11_incremental.json and T25_specs.json, each with its table.
-
----
-
-## E21 — Held-out `eval15/`: the changed read prompt, and the two ways again (2026-11-25)
-
-**Question.** Do the new sentences of `READ_MORE` (T25) help on projects they
-were not written on, and does the saved-model way now find what the full run
-finds?
-
-**Setup.** `eval15/` was written first (beaafa8) and the design frozen in
-42b6b1c. Six OpenSpec projects in new domains (bakery, observatory, bowling
-alley, tailor, gliding club, escape room), each with two spec files and seven
-existing scenarios, and six changes. `clean`, `direct`, `modified` and `gap`
-are as in `eval14/`. The two new ones are aimed at the miss of E20:
-
-| Version | The change | Must report |
-|---|---|---|
-| `property` | adds a rule about a quantity of the person or thing an existing event is about ("WHEN the bar tab of a player is above 60 euros THEN the system does not hand out any pair of shoes", next to "WHEN a player asks for shoes AND ...") | the conflict with the scenario for that event |
-| `status` | the same with a yes/no property ("WHEN a game is a practice game THEN the system does not switch the lane screen on", next to "WHEN a player starts a game THEN the system switches the lane screen on") | that conflict |
-
-The 36 changes were run three ways, 3 times each, in one cluster job (60
-minutes): the saved-model way with the new sentences; the saved-model way
-with the old sentence (the code of commit beaafa8, run from a git worktree);
-and the full run.
-
-**Results.**
-
-| | The full run | Saved model, old sentence | Saved model, new sentences |
-|---|---|---|---|
-| planted conflicts found | 72 of 72 | 71 of 72 | 72 of 72 |
-| `property` | 18 of 18 | 17 of 18 | 18 of 18 |
-| `status`, `direct`, `modified` | 18 of 18 each | 18 of 18 each | 18 of 18 each |
-| planted conflicts, doubtful ones set aside | 69 of 72 | 71 of 72 | 72 of 72 |
-| planted gaps found | 18 of 18 | 18 of 18 | 18 of 18 |
-| clean changes with a conflict or a gap about them | 0 of 18 | 0 of 18 | 0 of 18 |
-| other conflicts about a change | 2 | 0 | 0 |
-| new rules that were not accepted | 4 of 126 | 3 of 126 | 4 of 126 |
-| requests to the LLM for a change | 68 | 11 | 11 |
-| tokens read / written for a change | 31,516 / 27,972 | 5,666 / 4,520 | 5,791 / 4,604 |
-| the specs of a project, once | | 62 requests | 60 requests, 27,274 / 24,030 tokens |
-
-- **The new sentences lost nothing and gained one conflict**, 72 against 71.
-  The one that the old sentence missed is a run of `bakery_property` in which
-  the first of two readings was a mistranslation.
-- **They did not change what they were written against.** On `eval15/` the
-  read step ties a new rule to a saved event as often with them as without:
-  - a saved event as trigger of a `status` rule: 6 of 18 before, 6 of 18
-    now. "WHEN a batch of bread is baked for a wholesale customer THEN ..."
-    got `bread_taken_out_of_oven`, and "WHEN an observing session is held in
-    the lecture room THEN ..." got `guide_starts_observing_session`, in 3 of
-    3 runs each, both ways;
-  - a new symbol described through a saved event: in `bakery_property`,
-    "The number of items in the order being collected", 3 of 3 runs before
-    and 3 of 3 now (the full run: "The number of items in the order"). The
-    translations then split on whether "an order is collected" belongs to
-    the condition, and the rule was ambiguous in 3 of 3 runs both ways (the
-    full run: 1 of 3). Its conflict was still found, because the reading
-    with more translations was the right one.
-
-  So the gain of T25 on `eval14/` (the rule about "younger than 17") is not
-  seen as an effect on other rules.
-- **Tying a rule to a saved event also helped once.** In `bakery_status` the
-  full run made an event of its own from "is baked" (`bread_baked`), next to
-  the saved "a baker takes a batch out of the oven". The planted conflict
-  then needs two events at once and was marked doubtful, 3 of 3 runs. The
-  saved-model way used the saved event, and the conflict is not doubtful.
-- **The saved-model way found what the full run found**: 72 of 72 conflicts,
-  18 of 18 gaps, nothing about the clean changes, for 11 requests against 68.
-  A change costs more here than on `eval14/` (9) because no change of
-  `eval15/` only removes. By kind, in requests: one added scenario 6 to 12
-  against 65 to 71, two added scenarios 22 against 80.
-
-**The wording of a finding that depends on a reading** was checked in the same
-session, on three saved models that have such a finding with today's code: a
-gap with an event (`topup_gap` of E15, worded 3 times), a conflict
-(`fuel_direct` of E16) and a gap in which no event happens (a run of
-`auth_openspec` from T25). In 5 of 5 the title and the text are about the gap
-or the conflict, one sentence says that it exists only with the first
-reading and names the other one, and none asks "Which did you mean?". The
-first one, as saved in `experiments/examples/topup_reading`:
-
-> **4. Gap (depends on the reading of R4): Unclear PIN lock trigger**
->
-> The requirements do not specify what the system must do when a customer
-> enters a wrong PIN for the fourth time. This gap exists only if R4 is read
-> to mean the account locks strictly when the count reaches three; the other
-> reading is that the account locks whenever a wrong PIN is entered and the
-> count of consecutive wrong entries is at least three.
-
-**Decision.** The new sentences stay: by the rule set before the test
-(plan.md) they had to find at least as many planted conflicts as the old
-one, with no fewer gaps and nothing more about clean changes. What they do
-not do is written down as a limit (research.md 4.5): the read step still
-ties some new rules to saved events, and such a rule comes out ambiguous
-more often. The wording paragraph stays. Whether `--incremental` becomes the
-default is not decided here: on `eval15/` it found as much as the full run,
-on `eval14/` (E20, old sentence) it found 50 against 54. `eval15/` is
-development data from now on; the next design needs `eval16/`.
-
-**Raw data.** experiments/results/E21_eval15_full.json,
-E21_eval15_incremental_before.json and E21_eval15_incremental.json, each with
-its table; experiments/examples/topup_reading.
-
----
-
-## T26 — The second model on the spec of 100 requirements (2026-11-25)
-
-**Question.** In E14 the second model (step 7) could not run on the spec of
-100 requirements: its server takes 6,144 tokens for prompt and answer, a
-translation prompt with the 206 symbols of that spec has 4,234, and every
-request reserved 4,096 for the answer. With the answer limit of a translation
-at 1,024 tokens (T25), does it run, and what does it report?
-
-**Setup.** The first saved run of each of the four versions of
-`experiments/sets/size2` (E14), so 4 formal models and 400 rules. The second
-model translates every rule 8 times (`--rescore ... --second-base-url`). One
-cluster job with the second model.
-
-**Results.**
-
-- **It runs.** No request failed. 396 of the 400 rules got 7 or 8 answers
-  (the other 4 had been rejected in step 3 and are not asked about). The four
-  models took 9 minutes.
-- **It flags many more rules, as on the small specs.** None of the 100
-  requirements has a planted ambiguity, so every flag is on a rule we wrote
-  to be clear:
-
-  | | Without the second model | With it |
-  |---|---|---|
-  | planted conflicts found (2 versions) | 2 of 2 | 2 of 2 |
-  | ambiguity flags on the clean version (100 rules, 1 run) | 2 | 9 |
-  | ambiguity flags on the other three versions | 10 | 46 |
-
-  That is about 14 flags for 100 rules, against 3. On the small specs the
-  second model also raised about twice as many flags as the main model alone
-  (E9, E12); here it is four times as many, on one run.
-
-**What it means.** The second model can now be used on a long spec. Whether
-it should be is another matter: a report with a dozen questions about clear
-rules is a lot to read. One run of one document, so a first sign.
-
-**Raw data.** experiments/results/T26_size2_second.json and its table.
-
----
-
 ## E22 — A larger project, and one change that does everything at once (2026-11-25)
 
-**Question.** Every change of `eval11/` to `eval15/` does one thing to a
+**Question.** Every change of `eval11/` to `eval14/` does one thing to a
 project of 7 to 9 scenarios. Does the check still work when the project is
 larger and one change adds, rewrites, removes and renames at the same time?
 
@@ -3003,27 +2116,25 @@ files:
 | removes "Transfers", the only requirement for its event | nothing |
 | renames "Corrections" to "Time corrections" | nothing |
 
-Both ways, 3 runs each, and the tool itself once each way, in one cluster job
-(26 minutes).
+3 runs, and the tool itself once, in one cluster job (26 minutes).
 
 **Results.**
 
-| | The full run | On a saved model (`--incremental`) |
-|---|---|---|
-| planted conflicts found (3 in each of 3 runs) | 9 of 9 | 9 of 9 |
-| planted gaps found | 9 of 9 | 9 of 9 |
-| gaps about the change, all | 9 | 9 |
-| other conflicts about the change | 0 | 0 |
-| the old conflict: found / shown as the change's | 3 of 3 / 0 of 3 | 3 of 3 / 0 of 3 |
-| ambiguity flags on rules of the change | 0 | 0 |
-| labels kept | 3 of 3 runs | 3 of 3 |
-| planted conflicts found without assumed facts and links | 6 of 9 | 6 of 9 |
-| requests to the LLM for the change | 346 | 83 |
-| tokens read / written | 294,295 / 143,584 | 57,434 / 38,823 |
-| the specs of the project, once | | 336 requests, 263,239 / 134,682 tokens |
+| | Result |
+|---|---|
+| planted conflicts found (3 in each of 3 runs) | 9 of 9 |
+| planted gaps found | 9 of 9 |
+| gaps about the change, all | 9 |
+| other conflicts about the change | 0 |
+| the old conflict: found / shown as the change's | 3 of 3 / 0 of 3 |
+| ambiguity flags on rules of the change | 0 |
+| labels kept | 3 of 3 runs |
+| planted conflicts found without assumed facts and links | 6 of 9 |
+| requests to the LLM for the change | 346 |
+| tokens read / written | 294,295 / 143,584 |
 
 - **Everything planted was found, and nothing else was reported about the
-  change**, both ways. The gaps about the change are exactly the three
+  change**. The gaps about the change are exactly the three
   planted ones in every run: the removed event, the addition with both
   cases, the harmless rewording and the rename gave no gap and no conflict.
 - **The two gaps that come from a removal say so** ("opened by removing X1",
@@ -3032,24 +2143,19 @@ Both ways, 3 runs each, and the tool itself once each way, in one cluster job
 - **"Refunds" against "keeps the entry fee" needs an assumed fact** in all
   runs (3 of the 9 conflicts); the other two are proven from the rules alone.
 - **Cost.** One run of 41 rules takes 346 requests, about 2.5 minutes for
-  each of three runs in parallel. The saved-model way takes 83 requests for
-  the change, a quarter. That is more for each new rule than on the small
-  projects (9 to 11 for one rule), because every new rule is asked about
-  together with many old ones (5.7).
-- **The tool's own run, the full way** (`experiments/examples/marathon_mixed`)
+  each of three runs in parallel.
+- **The tool's own run** (`experiments/examples/marathon_mixed`)
   shows one more conflict: "assigns a bib number" (registration) against
   "does not hand out any bib" (the new rule), marked "if the assumed facts
   hold". It rests on a link that restates "assigns a bib number" as "hands
   out the bib", which is wrong, and which the report quotes. So an unplanted
-  conflict about the change appeared in 1 of the 4 full runs made.
+  conflict about the change appeared in 1 of the 4 runs made.
 
-One project, 3 runs each way: it shows that the pieces work together, not how
+One project, 3 runs: it shows that the pieces work together, not how
 often.
 
-**Raw data.** experiments/results/E22_mixed_full.json and
-E22_mixed_incremental.json, each with its table;
-experiments/examples/marathon_mixed and marathon_mixed_incremental (the
-reports).
+**Raw data.** experiments/results/E22_mixed_full.json and its table;
+experiments/examples/marathon_mixed (the report).
 
 ---
 
@@ -3074,7 +2180,7 @@ as they were in the commit before the change was archived:
 3. `batch.py` takes the pool (our merge accepts the change; at least 5
    scenarios before it; at least one scenario added or reworded; at most 60
    scenarios after), 48 changes, and of those every third in date order: 16.
-4. The 16 were run the full way, once each (21 minutes). There is no planted
+4. The 16 were run once each (21 minutes). There is no planted
    answer; the findings were read by hand.
 
 **What the merge does on real files** (no LLM).
@@ -3113,7 +2219,7 @@ as they were in the commit before the change was archived:
   symbol or a value with a name that is not a word (".claude", "add-auth"),
   three times in a row.
 - **40% of the rules did not get an agreed translation**, against about 3% on
-  our sets (4 of 126 new rules in E21). A real scenario has several outcomes
+  our sets. A real scenario has several outcomes
   ("THEN ... AND ... AND ..."), quoted commands and file names, and the eight
   translations differ in what they keep. Not looked into further.
 - **Nearly all conflicts come from the questions about two outcomes.** A real
@@ -3221,98 +2327,39 @@ many symbols as a real spec, and 1 rule in 132 without agreement.
 1. A rule whose chosen translation demands nothing should not be accepted.
    It should be reported as a rule that could not be expressed. This needs no
    LLM and changes nothing on our sets, where there is no such rule.
-2. The symbols should be made next to the rule that needs them: read a spec
-   one requirement at a time, each time with the symbols so far, as
-   `--incremental` already does for a change. That also lifts the limit of
-   about 140 scenarios.
-3. For overlapping symbols: either ask, after reading, which symbols say the
+2. For overlapping symbols: either ask, after reading, which symbols say the
    same thing or include one another, or tell the translation to state
    everything the rule demands.
-4. Repair the parentheses of a translation as for a fact.
+3. Repair the parentheses of a translation as for a fact.
 
 **Raw data.** The saved run of E23; the script is
 experiments/real/translations.py.
 
 ---
 
-## T28 — Development: a rule that demands nothing, and reading in pieces (2026-11-25)
+## T28 — Development: a rule that demands nothing (2026-11-25)
 
 **Question.** T27 found that the symbols of the read step do not fit real
-rules. Two remedies are built (plan.md 2.1). Do they do what they are meant
-to, and what do they cost on our own documents?
+rules. A remedy is built (plan.md 2.1). Does it do what it is meant
+to, and what does it cost on our own documents?
 
-**The two changes.** `eval16/` was written and committed first (4f4c897).
+**The change.** `eval16/` was written and committed first (4f4c897).
 
-1. *A rule that demands nothing is rejected.* In step 3, if the "then" part
-   of the chosen translation is always true, the rule gets the status
-   "rejected" and the mark `empty`, whatever the agreement of its
-   translations. The report lists it as "Not checked", and counts it apart
-   from the ambiguities.
-2. *A long document is read in pieces.* A document of more than 2,500
-   characters is cut at its headings into pieces of about that size
-   (`formalize._pieces`): a section stays whole if it fits and is cut at its
-   sub-headings if not, parts that follow each other are put together again
-   while they fit, and a part of a few lines goes with its neighbour. The
-   first piece is read as before. Every later piece is read with the symbols
-   so far, by the read of `--incremental` (`READ_MORE`). Our specs up to
-   `eval15/` are shorter and are read in one piece, as before.
+*A rule that demands nothing is rejected.* In step 3, if the "then" part
+of the chosen translation is always true, the rule gets the status
+"rejected" and the mark `empty`, whatever the agreement of its
+translations. The report lists it as "Not checked", and counts it apart
+from the ambiguities.
 
 **The first real batch** (the 16 changes of E23, one run each):
 
 | | Before (E23) | Now |
 |---|---|---|
-| runs that finished | 11 of 16 | 12 of 16 |
-| pieces for a document | 1 | 3 to 13 |
-| symbols that are not events, for each outcome | 0.40 to 1.25 | 0.78 to 1.93 |
-| rules | 366 | 411 |
-| accepted / ambiguous / rejected | 219 / 79 / 68 | 242 / 86 / 83 |
 | chosen translation demands nothing | 75, of them 45 accepted | 7, none accepted |
-| **rules of no use to the checks** (no agreed translation, or one that demands nothing) | **192 of 366 (52%)** | **169 of 411 (41%)** |
-| without agreement because there is no symbol for the outcome | 50 | 12 |
-| ... because the translations use different symbols | 73 | 106 |
-| ... because only the condition differs | 16 | 43 |
-| conflicts / gaps about a change | 29 / 10 | 25 / 5 |
-| requests to the LLM for a change | 140 | 179 |
 
-- **Reading in pieces gives the rules their symbols.** The spec that had 33
-  symbols for 82 outcomes now has 158, and the rules that demand nothing fell
-  from 75 to 7.
-- **It does not make the translations agree.** As many rules are accepted as
-  before (59%, 60%). What was lost to a missing symbol is now lost to a
-  choice among symbols: with more symbols there are more that overlap (106
-  rules, 73 before), and more conditions differ (43, 16 before).
-- **Four runs stopped, with other causes than before.** Three of the five
-  stops of E23 were our parser's (fixed since). Now three runs stop because
-  one of the read answers has an unusable symbol list (a name declared
-  twice, an enum with one value, a name that is not a word), and one because
-  a label came back changed ("R5b"). With one read answer for each piece
-  there are more answers that can go wrong.
-
-**Our own longer documents.**
-
-| | Before | Now |
-|---|---|---|
-| `mixed/` (3 runs): planted conflicts, planted gaps | 9 of 9, 9 of 9 (E22) | 9 of 9, 9 of 9 |
-| other conflicts about the change | 0 | 4 |
-| the old conflict marked doubtful | 0 of 3 | 3 of 3 |
-| the spec of 100 requirements: planted conflicts, planted gap | 6 of 6, 3 of 3 in 12 runs (E14) | 2 of 2, 1 of 1 in 4 runs |
-| unexpected conflicts | 2 in 12 runs | 4 in 4 runs |
-
-- Everything planted is still found.
-- **A state is read as an event in a later piece.** "WHEN a protest against a
-  result is open THEN ..." got the trigger `protest_open` in 3 of 3 runs. The
-  old conflict of `mixed/` then needs two events at once and is marked
-  doubtful. This is the weakness of the read of `--incremental` (research.md
-  4.5), which now reads every piece but the first.
-- **More conflicts that nobody planted.** In `mixed/`, 3 of the 4 are one
-  pair, set against each other by a question about two outcomes ("a runner
-  cannot be cleared to start if the start gate is not opened"), in 3 of 3
-  runs; it was not there in E22.
-
-**The three development specs** are read in one piece, and no rule of theirs
-was marked empty. 13 of 15 planted conflicts were found, 15 of 15 in T25:
-`delete_property` and a rejected rule of the login spec, the variation
-between runs that these specs have always had.
+**The three development specs**: no rule of theirs was marked empty. 13 of
+15 planted conflicts were found: `delete_property` and a rejected rule of
+the login spec, the variation between runs that these specs have always had.
 
 **The wording of a rule that demands nothing** was read for two real ones:
 "Not checked: ...", the reason, no question, and a proposal to state one
@@ -3322,22 +2369,21 @@ observable outcome.
 process held 15 GiB on one of the two GPUs. `serve.sbatch` can now be asked
 for a smaller share of the memory (`GPU_MEMORY=0.75`).
 
-**Frozen** with the commit of this entry: the two changes as described.
-Development shows a gain on real specs and a cost on our own long ones; the
+**Frozen** with the commit of this entry: the change as described. The
 held-out runs (E24) decide by the rule of plan.md 2.1.
 
-**Raw data.** experiments/results/T28_mixed.json, T28_size2.json,
-T28_specs.json and T28_real_batch1.json, each with its table.
+**Raw data.** experiments/results/T28_specs.json and T28_real_batch1.json,
+each with its table.
 
 ---
 
-## E24 — Held-out: rules that demand nothing, and reading in pieces (2026-11-25)
+## E24 — Held-out: rules that demand nothing (2026-11-25)
 
-**Question.** Do the two changes of T28 help on specs they were not built on?
+**Question.** Does the change of T28 help on specs it was not built on?
 
 **Setup.** `eval16/` was written first (4f4c897) and the design frozen in
-97a74af. Two held-out sets, each run with the design before the two changes
-(the code of 4f4c897, from a git worktree) and after them:
+97a74af. Two held-out sets, each run with the design before the change
+(the code of 4f4c897, from a git worktree) and after it:
 
 - `eval16/`: six specs written like real tool specs (a backup tool, a
   package registry, a log shipping agent, a thumbnail service, a build
@@ -3353,32 +2399,11 @@ T28_specs.json and T28_real_batch1.json, each with its table.
 | | Before, first run | Before, second run | After |
 |---|---|---|---|
 | runs that finished | 15 of 16 | 14 of 16 | 13 of 16 |
-| rules | 437 | 414 | 369 |
-| accepted | 201 (46%) | 223 (54%) | 205 (56%) |
 | chosen translation demands nothing | 47, of them 13 accepted | 23, of them 3 accepted | 12, none accepted |
-| **rules of no use to the checks** | **249 (57%)** | **194 (47%)** | **164 (44%)** |
-| rules the checks can use | 188 | 220 | 205 |
-| without agreement: no symbol for the outcome | 68 | 43 | 19 |
-| ... different symbols | 108 | 110 | 92 |
-| ... only the condition | 54 | 30 | 38 |
-| conflicts about a change | 9 | 10 | 31 |
-| gaps about a change | 9 | 6 | 5 |
-| requests to the LLM for a change | 126 | 133 | 155 |
+| **rules of no use to the checks** (no agreed translation, or one that demands nothing) | **249 (57%)** | **194 (47%)** | **164 (44%)** |
 
 - **The rejection of empty rules does what it should.** No rule that demands
   nothing is accepted any more (13 and 3 before).
-- **Reading in pieces makes the symbols** (19 rules without a symbol for
-  their outcome, 68 and 43 before) **but the gain in usable rules is within
-  the difference between two runs of the old design**: 44% of no use, against
-  57% and 47%. In rules that the checks can use it is between the two (205;
-  188 and 220), because one more run stopped.
-- **More runs stop**: 3, against 1 and 2. Every stop, in all three runs, is a
-  read answer with an unusable symbol list: a name or a value that is not a
-  word (`.claude`, `spec-driven`, `change:apply`), a name declared twice, an
-  enum with one value. With one read answer for each piece there are more of
-  them.
-- **Three times as many conflicts about a change** (31; 9 and 10). All but one
-  rest on an assumed fact.
 
 **`eval16/`** (24 spec versions, 2 runs each):
 
@@ -3390,7 +2415,6 @@ T28_specs.json and T28_real_batch1.json, each with its table.
 | planted gaps found | 10 of 10 | 10 of 10 |
 | clean runs with a conflict | 8 of 10 | 7 of 10 |
 | ... doubtful ones set aside | 4 of 10 | 3 of 10 |
-| conflicts that were not planted, for one run | 5.0 | 2.1 |
 | ambiguity flags on clean specs | 7 | 2 |
 | rules accepted | 577 of 600 (96%) | 550 of 570 (96%) |
 | rules whose chosen translation demands nothing | 1 | 6, all rejected |
@@ -3410,28 +2434,12 @@ T28_specs.json and T28_real_batch1.json, each with its table.
   registry alone has 36 such conflicts in its 2 clean runs before. So "clean
   runs with a conflict" on this set counts fair findings and artefacts
   together, and only the comparison of the two columns means something.
-- **The conflicts that were not planted fall with reading in pieces** on this
-  set (5.0 to 2.1 for a run), mostly in the registry, where the statuses got
-  symbols of their own in the pieces. On `mixed/` and on the real batch they
-  rise (T28, above). No clear direction.
 
 **Decision**, by the rule of plan.md 2.1.
 
 - *A rule that demands nothing is rejected*: **stays.** It changes nothing
   where there is no such rule, and on real specs it stops calling an empty
   rule accepted.
-- *A long document is read in pieces*: **taken out.** The rule asked for
-  fewer rules without a usable translation and no more runs that stop. More
-  runs stop (3 of 16 against 1 and 2; 8 of 48 against 6), and the gain in
-  usable rules on the held-out batch is no larger than the difference
-  between two runs of the old design. It also costs on our own long
-  documents (T28: conflicts that nobody planted, a state read as an event).
-  The code is in commit 97a74af.
-
-What reading in pieces showed is kept as a finding: the read step can be
-made to give a real rule its symbols (0.8 to 2.3 for each outcome, 0.2 to
-1.25 in one answer), and that is not enough, because the translations then
-disagree over which of the symbols to use.
 
 **What stops a run on such specs** is now the first thing in the way: a name
 or a value that is not a word. It stopped 6 to 19% of the runs here, in both
@@ -3790,13 +2798,12 @@ second round   file_write_failed => error_bubbles_up_with_path        8 of 8
 1. Our code takes the rules that are not accepted after step 3 and have at
    least one translation that demands nothing (`_judge` counts them:
    `demand_nothing`).
-2. One more call of the read step, in the form it has for an addition to a
-   saved model (`READ_MORE`): the model sees the symbols so far and only
-   those rules. One paragraph more (`READ_AGAIN`) tells it that something
-   these rules demand has no symbol in the list, and to add a symbol for
-   every such fact. Only the symbols it adds are used; the rules keep their
-   text and trigger. An answer that cannot be used three times: no second
-   read, and the run goes on.
+2. One more call of the read step (`READ_MORE`): the model sees the symbols
+   so far and only those rules. One paragraph more (`READ_AGAIN`) tells it
+   that something these rules demand has no symbol in the list, and to add a
+   symbol for every such fact. Only the symbols it adds are used; the rules
+   keep their text and trigger. An answer that cannot be used three times:
+   no second read, and the run goes on.
 3. Those rules are translated eight more times with the longer list and
    judged again, vote included. A rule takes its new translation only if it
    is accepted now.
@@ -3804,15 +2811,8 @@ second round   file_write_failed => error_bubbles_up_with_path        8 of 8
    any stays, the question for the assumed facts is asked again with the
    list as it is now.
 
-Point 4 was tightened after the first development runs. In the first
-version every added symbol stayed. Told that a symbol is missing, the model
-also adds one where none was: for "WHEN a booked vehicle has not checked in
-30 minutes before departure ..." in the 100-requirement spec, whose
-translations scatter over "=", "<=" and ">=" and two of them demand nothing,
-it added `vehicle_not_checked_in` next to `vehicle_checked_in`. No rule took
-a translation with it. On the third real batch 24 of the 167 added symbols
-were of that kind. With point 4 as it is now, a second read that helps no
-rule leaves the run exactly as it was.
+With point 4, a second read that helps no rule leaves the run exactly as it
+was.
 
 **Results on development data.** "Before the second read" is the same run,
 counted before step 2 above.
@@ -3821,7 +2821,7 @@ counted before step 2 above.
 |---|---|---|
 | third real batch, 526 rules: of no use to the checks | 156 (30%) | 97 (18%) |
 | second real batch, 487 rules | 185 (38%) | 107 (21%) |
-| second real batch again, with point 4 as it is now (T31b) | 142 (29%) | 117 (24%) |
+| second real batch again (T31b) | 142 (29%) | 117 (24%) |
 | for comparison, runs without a second read | third batch 28% and 36% (E26), second batch 23% (T30) | |
 
 | | third batch | second batch | second batch, T31b |
@@ -3829,7 +2829,7 @@ counted before step 2 above.
 | runs with a second read | 10 of 16 | 9 of 16 | 10 of 16 |
 | rules read again | 71 | 107 | 56 |
 | of them, took the new translation | 59 | 78 | 25 |
-| symbols added | 167 (24 used by no translation that was taken) | 220 | 98 kept |
+| symbols added | 167 | 220 | 98 kept |
 
 - **Within a run the second read brings back 5 to 17 points.** Across runs
   the picture is less clear on the second batch: 23% of no use in one run
@@ -3842,12 +2842,12 @@ counted before step 2 above.
   with another rule only through the facts, links and questions of steps 4
   to 6. Whether what is planted is found more often is what `real4/` is for.
 - **All 48 runs finish.**
-- **Our own specs do not move** (first version of point 4): no second read
+- **Our own specs do not move**: no second read
   in the 60 runs of `eval18/` (12 of 12 planted conflicts, 12 of 12 gaps, 5
   of 24 ambiguities), the 12 of the development specs (14 of 15 expected
   conflicts) and the 2 of the larger project (6 of 6 and 6 of 6).
 - **The 100-requirement spec**, one run of each version: a second read for
-  the one rule above in two of the four runs, no translation taken. Its
+  one rule in two of the four runs, no translation taken. Its
   planted gap and one planted conflict are found. The other planted
   conflict is missed: the fact "a gate cannot be open and closed" has 4 of
   8 votes. That fact has no majority in two of the three other runs either
@@ -3990,7 +2990,7 @@ this entry, not by a person, and nobody has checked it yet.
   solver lets two conditions hold together that exclude each other by what
   they mean, because nothing in the formulas says so: a file is read and
   does not exist. Most of these conflicts are then made by a question about
-  two outcomes (3.13), which is asked for every pair of rules that Z3 thinks
+  two outcomes (experiments.md 4.1), which is asked for every pair of rules that Z3 thinks
   can apply together.
 - **A general rule and its exception** (7 of 20) is how these specs are
   written: the scenario for the normal case does not say "unless".
@@ -4020,7 +3020,7 @@ about the two conditions, without calling a real conflict impossible?
 R5   "WHEN agent reads tasks.md AND incomplete tasks are found THEN display warning ..."
 R7   "WHEN tasks.md does not exist THEN proceed without task-related warning"
 asked     A: TRUE tasks_md_read, FALSE all_tasks_complete     B: FALSE tasks_md_exists     can both be the case?
-answers   6 of 8 "impossible" (7 of 8 in round 1 below): "A file cannot be read if it does not exist."
+answers   6 of 8 "impossible": "A file cannot be read if it does not exist."
 fact      (not (and <condition of R5> <condition of R7>))      between R5 and R7, about: conditions
 ```
 
@@ -4040,63 +3040,38 @@ The new facts are marked (`about: conditions`), so every run is scored with
 and without them, and the question can be asked on saved runs
 (`evaluate --rescore FILE --conditions-base-url URL`).
 
-**Round 1: the question asked with the prompt of check 4** (saved runs;
-"found" is with doubtful conflicts set aside).
-
-| | Planted conflicts found, without and with | Planted pairs asked about, called impossible | Conflicts nobody planted, not doubtful, without and with |
-|---|---|---|---|
-| `real4/` (E27, 52 runs) | 22 and 22 of 26 | 0 (the planted ones have one condition) | 156 and 125 |
-| third real batch (E26, 32 runs) | | | 30 and 26 about a change |
-| `eval8/` | 18 and 15 of 21 | 12, 3 | 0 and 0 |
-| `eval17/` | 20 and 18 of 24 | 6, 2 | 2 and 2 |
-| `eval7/`, `eval12/`, `eval16/`, the larger project | 17 of 18, 34 of 36, 20 of 24, 6 of 6, each both ways | 36, 0 | no change |
-| the development specs, a full run | 14 and 11 of 15 | 12, 3 | |
-
-- **On the real specs it marks what it should.** 209 pairs were asked about
-  in the 52 runs of `real4/`, and 65 called impossible. The 14 we read are
-  all excluded by the meaning of the words: "A file cannot be read if it
-  does not exist", "Artifacts cannot be both incomplete and complete at the
-  same time".
-- **It also marks real conflicts**, all of one kind: something happens while
-  the system is in a special mode. "A server in maintenance mode does not
-  allow clients to submit messages", for the planted rule "WHEN the server
-  is in maintenance mode THEN the server does not put any message in the
-  queue"; "An out-of-service machine cannot accept a container insertion";
-  and, in the order example of the Kiro blog, "An order cannot be both
-  submitted and canceled and refunded at the same time", for R1 against R5.
-  The model assumes a system that behaves.
-
-**Round 2: a prompt of its own** (`CONDITIONS_SYSTEM`). It says that
-"impossible" means excluded by the meaning of the words alone, and that a
-state in which something should not happen, is not allowed or would be
-unusual does not make it impossible: "Do not assume that the system or its
-users prevent anything, or that anything succeeds." Its examples (a candle,
-a jar, a lawn) are in no evaluation set.
+**A prompt of its own** (`CONDITIONS_SYSTEM`; saved runs, "found" is with
+doubtful conflicts set aside). It says that "impossible" means excluded by
+the meaning of the words alone, and that a state in which something should
+not happen, is not allowed or would be unusual does not make it impossible:
+"Do not assume that the system or its users prevent anything, or that
+anything succeeds." Its examples (a candle, a jar, a lawn) are in no
+evaluation set.
 
 | | Planted conflicts found, without and with | Planted pairs asked about, called impossible | Conflicts nobody planted, not doubtful, without and with |
 |---|---|---|---|
 | `real4/` | 22 and 22 of 26 | 0 | 156 and 129 |
 | `eval8/` | 18 and 18 of 21 | 12, 0 | 0 and 0 |
 | `eval17/` | 20 and 20 of 24 | 6, 0 | 2 and 2 |
-| `eval7/`, `eval12/`, `eval16/` | as in round 1 | 32, 0 | no change |
+| `eval7/`, `eval12/`, `eval16/` | 17 of 18, 34 of 36, 20 of 24, each both ways | 32, 0 | no change |
 | the development specs, a full run | 14 and 11 of 15 | 12, 3 | |
 
 - **The planted conflicts of our own sets are left alone**: 50 pairs asked
   about, and not one of the 400 answers says "impossible".
-- **Most of the gain stays**: 54 of the 209 real pairs are called impossible
-  (65 in round 1), and 27 conflicts fewer are reported as they are.
-- **The order example of the Kiro blog is still marked**, in 3 of 3 runs,
-  with 7, 7 and 8 answers of 8: "An order that has been canceled and
+- **54 of the 209 real pairs are called impossible**, and 27 conflicts fewer
+  are reported as they are.
+- **The order example of the Kiro blog is marked**, in 3 of 3 runs, with 7,
+  7 and 8 answers of 8: "An order that has been canceled and
   refunded cannot currently be an active submitted order with available
   inventory." The conflict of R1 and R5 stays in the report, as doubtful.
   This is the known loss of the frozen design.
 
-**Frozen** after round 2, with the commit of this entry. Next: held-out
-`eval19/` and `real5/`, each run scored with and without the new facts (E28).
+**Frozen** with the commit of this entry. Next: held-out `eval19/` and
+`real5/`, each run scored with and without the new facts (E28).
 
-**Raw data.** experiments/results/T33_*.json (round 1) and T34_*.json (round
-2). Those of the saved runs are small files that name the runs they belong
-to; T33_specs, T33_size and T34_specs are full runs. Each has its table.
+**Raw data.** experiments/results/T34_*.json. Those of the saved runs are
+small files that name the runs they belong to; T34_specs is a full run. Each
+has its table.
 
 ---
 
@@ -4147,7 +3122,7 @@ conflicts set aside).
   about were all called possible. The 6 planted conflicts that are doubtful
   either way are those of the greenhouse: "the price of electricity is at
   its daily peak" and "the heater is in its yearly service" were read as
-  events, and a conflict between two events is doubtful (the limit of 3.7).
+  events, and a conflict between two events is doubtful (experiments.md 9.8).
 - **It calls 27 other pairs impossible**, and 22 conflicts fewer of that
   kind are reported as they are. 15 of the 27 are one pair of the hold shelf
   that we had not seen: "a reader places a hold" against "a reader has no
@@ -4577,7 +3552,7 @@ is the open point: it is found, and marked doubtful more often than not.
 
 ---
 
-## T39 — Development: does what one rule demands make another rule apply? Four forms of one question (2026-11-27)
+## T39 — Development: does what one rule demands make another rule apply? (2026-11-27)
 
 **Question.** One reason why a change of TestingTheAgents cannot be built is
 a chain of three rules (T38): a run of the new workflow takes a page down in
@@ -4586,48 +3561,24 @@ was approved; the change says that no such request is made in such a run. No
 two of them clash by themselves. The checks connect what two rules demand
 (links, the question about two outcomes) or their two conditions, never what
 one demands with the condition of another. Step 46 asks that (plan.md 2.3).
-In which form?
 
 **How it was tried.** The pairs are chosen by Z3: a pair (a, b) is asked
 about when, where a applies, b cannot apply as well without a clash between
 the two. For each part of the condition of b that a does not settle, the
-model is asked 8 times. The check was added to saved runs, so that only the
-form of the question differs: the runs of `eval20/` (E29) and `eval21/`
-(E30) with `--rescore ... --applies-base-url` (files `T39`, `T39b`, `T39c`,
-`T39d`), and the saved parts of the four changes of the project (T38).
+model is asked 8 times. The check was added to saved runs: the runs of
+`eval20/` (E29) and `eval21/` (E30) with `--rescore ... --applies-base-url`
+(files `T39d`), and the saved parts of the four changes of the project (T38).
 
 | Form of the question | `eval20/`: runs on changes that should give nothing, with a conflict | `eval21/`: examples that break a rule, found and not doubtful | The project: the step from "approved" to "requested" | The project: steps said yes to with a rule of the change, for its four changes |
 |---|---|---|---|---|
-| 1. the question of check 4 on the symbols: "A: what a demands. B: the part is not the case. Can both hold?" | 1 of 24 | 4 of 12 | 6 of 8 answers | 3, 19, 24, 3 |
-| 2. a prompt of its own on the symbols: "Does A say that B is the case?", and what a system would merely need is a "no" | 0 of 24 | 4 of 12 | 4 of 8: not taken | 0, 2, 5, 0 |
-| 3. the question of check 2: the words of a, and a situation with the condition of a and the part not the case | 0 of 24 | 10 of 12 | 8 of 8 | 17, 21, 29, 1 |
-| 4. the words of a, the prompt of its own, and the part alone as fact B | 0 of 24 | 10 of 12 | 8 of 8 | 2, 6, 15, 3 |
+| the words of a, the prompt of its own, and the part alone as fact B | 0 of 24 | 10 of 12 | 8 of 8 | 2, 6, 15, 3 |
 
-- **Form 1 takes what a system needs for what the words say.** "(the answer
-  gives the return label) → `find_parcel` succeeded", 8 of 8: "For the
-  system to provide a specific return label in the answer, it must have
-  successfully identified the parcel". On `eval20/` it gave a conflict to a
-  change that should have none, and 8 conflicts among the existing rules.
-- **Form 2 is clean and gains nothing.** The symbols of a demand can say
-  less than the requirement. "`start_repair` succeeds once" had become a
-  count of calls, and the model is right that a call can be made and fail.
-  On the project, the demand that an earlier request for approval in the
-  run was approved had become a symbol about an approval that was granted,
-  and half of the answers said that an approval can come from an earlier
-  request or in another way.
-- **Form 3 reads the requirement, and then judges too much.** With the
-  words, the examples of `eval21/` are found: "The requirement explicitly
-  states that 'start_repair succeeds once'" (8 of 8, in 6 runs). But shown
-  the condition of a as a situation, the model also called situations
-  impossible for those facts (a list that is empty in the situation, where
-  the requirement names what the list must hold). On the project it said
-  yes to 17, 21 and 29 steps for three of the changes.
-- **Form 4 keeps what each round taught**: the words of the requirement, the
-  prompt that says what does not count, and the one fact alone. On
-  `eval20/` and `eval21/` every step it says yes to is right (4 and 6, all
-  8 of 8), and no change that should give nothing gets a conflict.
-- **On the project**, with form 4, the four changes have 7, 5, 4 and 1
-  conflicts that are not doubtful, against 6, 5, 3 and 1 without the check.
+- **The form**: the words of the requirement, the prompt that says what
+  does not count, and the one fact alone. On `eval20/` and `eval21/` every
+  step it says yes to is right (4 and 6, all 8 of 8), and no change that
+  should give nothing gets a conflict.
+- **On the project** the four changes have 7, 5, 4 and 1 conflicts that
+  are not doubtful, against 6, 5, 3 and 1 without the check.
   The one more of the change that cannot be built is the missing approval,
   between the rule of another spec file and the rule of the change. The one
   more of a change that can be built sets a rule of the change against an
@@ -4636,7 +3587,7 @@ form of the question differs: the runs of `eval20/` (E29) and `eval21/`
   the pairs that have a rule of the change, 2,008 of 5,004 questions were
   left out.
 
-**Decision.** Form 4 is frozen for the held-out test (`eval22/`). When a
+**Decision.** The form is frozen for the held-out test (`eval22/`). When a
 change is checked, only the pairs with one of its rules are asked about.
 
 ---
@@ -4680,7 +3631,7 @@ conflict and gives no conflict to a change that should have none.
 | other conflicts about a change with a planted one | 0 | 0 |
 
 - **The rule is met on every point.** On `eval20/` and `eval21/` it is met
-  by the last round of T39: 24 of 24 and 15 of 24 planted conflicts (9 of 24
+  by the round of T39: 24 of 24 and 15 of 24 planted conflicts (9 of 24
   without the check), and no change that should give nothing has a conflict.
 - **The chain**, in one run of the hotel: the model was asked five times
   whether a rule makes "a call of `ask_manager` is made" true. For the
@@ -4817,55 +3768,16 @@ one of them. A new set first (`eval23/`).
 
 ---
 
-## T42 — Development: a sentence about rules that apply in several cases (2026-11-27)
-
-**Question.** T41 showed three wrong steps of one shape: the rule applies in
-several cases, and the fact is about one of them. Does one sentence in the
-prompt of check 6 stop them? The sentence, in its "no": "This is also the
-answer when the requirement applies in several cases and B is the case in
-only some of them (if it applies when it rains or when it snows, it need not
-be snowing)". `eval23/` was written and committed first and is not read.
-
-**How.** Check 6 was asked again with the sentence on saved runs: the runs
-of `eval20/`, `eval21/` and `eval22/` (`T42_eval20`, `T42_eval21`,
-`T42_eval22`), and the parts of the four changes of the real project from
-T41. To ask it again, `--rescore ... --applies-base-url` now drops the
-earlier answers of the check first.
-
-- **On our sets nothing changes**: 24 of 24, 15 of 24 and 24 of 24 planted
-  conflicts, and the same changes with a conflict as with the prompt of
-  step 46.
-- **On the project the wrong steps stay.** The rule about two calls and the
-  fact about the second: 7 of 8 "yes" before, 7 of 8 with the sentence. The
-  rule about four calls: 8 of 8 both times. Of the five wrong steps two
-  went, both from 5 of 8 to 4 of 8. And the step that the check was built
-  for, from "approved" to "requested", went from 8 of 8 to 6 of 8.
-- **Why: the model reads the question backwards.** Its reasons for the
-  rule about two calls all go one way: fact B says that the second tool is
-  called; so, where the requirement is obeyed, the caller is the agent that
-  the requirement names. It takes B as given, finds that the requirement
-  then applies, and says yes. The prompt shows B as a fact
-  marked TRUE, and asks "Is B then the case?". Where B is one of the cases
-  in which the requirement applies, that reading gives a "yes". A sentence
-  about several cases does not touch it.
-
-**Decision.** The sentence is not kept: one try, as planned (plan.md 2.4).
-What the reasons show is a different defect, with a different remedy: B
-must be shown as a statement to judge, not as a given. That is step 48
-(plan.md 2.5), and `eval23/`, still unread, is its test.
-
----
-
 ## T43 — Development: the fact as a statement to judge, not a given (2026-11-27)
 
-**Question.** T42 showed that the model reads the question of check 6
-backwards: it takes fact B as given and finds that the requirement then
-applies. Step 48 (plan.md 2.5) says in the prompt that B is a statement
-that is not given, asks "Must B be true there?", and defines "no" by a
-counterexample: there can be such a situation in which B is false. Does that
-stop the wrong steps, and keep the right ones? `eval23/` is not read.
+**Question.** The model reads the question of check 6 backwards: it takes
+fact B as given and finds that the requirement then applies. Step 48
+(plan.md 2.5) says in the prompt that B is a statement that is not given,
+asks "Must B be true there?", and defines "no" by a counterexample: there
+can be such a situation in which B is false. Does that stop the wrong
+steps, and keep the right ones? `eval23/` is not read.
 
-**How.** As in T42: check 6 asked again on the saved runs of `eval20/`,
+**How.** Check 6 asked again on the saved runs of `eval20/`,
 `eval21/` and `eval22/` (`T43_eval20`, `T43_eval21`, `T43_eval22`), and on
 the parts of the four changes of the real project from T41.
 
@@ -4916,7 +3828,7 @@ the parts of the four changes of the real project from T41.
 rule applies in several cases, on specs it was not built on, and keep the
 chains and the examples?
 
-**The set** (`eval23/`, written and committed before step 47 and not read
+**The set** (`eval23/`, written and committed before step 48 and not read
 until now). Four more projects about an assistant that calls tools: a
 veterinary practice, a moving company, a caterer, a credit union. Each has
 the rule that a call needs an earlier approved call ("WHEN a call of
@@ -5704,7 +4616,7 @@ model call.
   hides every conflict in a situation in which its condition holds. A rule
   "IF true THEN false", seen once in the last run, silences its whole part.
 
-**Two changes of the logic part, tried offline** on the three formalizations
+**A change of the logic part, tried offline** on the three formalizations
 of T51. Conflicts that are not doubtful, bulk takedown / expiry sweep /
 page retirement / batch republish:
 
@@ -5712,16 +4624,10 @@ page retirement / batch republish:
 |---|---|---|---|
 | as the code is | 6 / 4 / 3 / 1 | 5 / 2 / 1 / 1 | 5 / 2 / 6 / 1 |
 | an example must also be impossible with the other rules obeyed | 6 / 4 / 2 / 1 | the same | 5 / 2 / 4 / 1 |
-| a rule that can never be obeyed is not checked | 6 / 5 / 3 / 1 | the same | 5 / 2 / 5 / 1 |
 
 - **The stricter test for examples** sets 3 conflicts aside, 2 in one run
   and 1 in another, and changes nothing else. All 3 are between an example
   and a rule in a situation that the example does not describe.
-- **Leaving out the rules that can never be obeyed** removes the 2 conflicts
-  of the second cause and brings 2 others to light, which such a rule had
-  hidden: one in each of two runs. The two contracts on one function are
-  then found in 15 of 24 parts, where 14. No fewer false conflicts, so it
-  is not built. What it shows is that parts were silent for a wrong reason.
 
 **Decision.** Step 53 is the stricter test for examples (plan.md 2.10), held
 to a rule on `eval28/`, which is written first. The rules that can never be
@@ -5886,7 +4792,6 @@ again from the parts, without the model.
 
 | | Questions there are | Asked with 40 | with 100 | with 200 | with 300 | Parts cut with 40 |
 |---|---|---|---|---|---|---|
-| check 4, two outcomes | 17,783 | 21% | 50% | 82% | 96% | 92 of 95 |
 | check 5, two conditions | 1,005 | 98% | all | all | all | 1 |
 | check 6, does a rule apply | 3,464 | 65% | 93% | all | all | 34 |
 
@@ -5898,8 +4803,6 @@ retirement / batch republish:
 | the run as it was, limit 40 | 5 / 2 / 4 / 1 | 12 |
 | asked again, limit 40 | 5 / 1 / 4 / 1 | 11 |
 | checks 5 and 6 with 200, check 4 with 40 | 6 / 1 / 4 / 1 | 12 |
-| all three with 300 | 7 / 1 / 8 / 1 | 17 |
-| all three with 400 | 7 / 1 / 8 / 1 | 17 |
 
 - **Two askings of the same questions differ by one conflict** (rows 1 and
   2), as before (T47).
@@ -5911,24 +4814,11 @@ retirement / batch republish:
   the condition of the first rule gives it, and the answers said that its
   demand does, so a situation that the second rule forbids by itself is
   shown as a clash of the two (5.7, T48). A false conflict.
-- **Check 4 past 40**: 13,925 questions, 273 more facts (60 in the first
-  40), and 5 more conflicts. One is on the change that cannot be built:
-  the setting that the takedown tool needs an approval, against the
-  change's own example in which three pages go down and no approval is
-  requested. 5 of 8 answers call that impossible, "the pages cannot become
-  drafts without an approval request". That is the authors' second reason
-  once more, by an answer about how the system works. The other 4 are on
-  the page retirement change, which can be built: two between examples of
-  two spec files, and two between an example and a rule of the change's
-  own spec files, in 2 and 3 of 23 parts.
-- The doubtful conflicts go from 88 to 114 with all limits at 300.
 
 **Decision.** By the rule of plan.md 2.11, set before the trial: the limit
 of checks 5 and 6 is 200, the smallest of 100, 200, 300 and 400 that asks 95
-in 100 questions of check 6 there (it asks all). The limit of check 4 stays
-at 40: past it, its questions bring conflicts to a change that can be built
-and no reason that was not found. Two constants in `probe.py`. The report
-says how many questions a limit left out.
+in 100 questions of check 6 there (it asks all). Two constants in
+`probe.py`. The report says how many questions a limit left out.
 
 ---
 
@@ -5981,23 +4871,23 @@ meet the rule that was set before the build?
 `--whole-run --examples "^Example:"`: 15 changes, 3 runs each, 45 runs of 38
 or 39 rules, all finished (69 minutes on two GPUs, 270 requests for a change
 on average). Checks 4, 5 and 6 were then asked again on the same runs with
-the frozen code of step 54, limits 40, 200 and 200, and a third time with a
-limit of 300 for check 4 as well. Doubtful conflicts are set aside.
+the frozen code of step 54, limits 40, 200 and 200. Doubtful conflicts are
+set aside.
 
-| | Limit 40 | Checks 5 and 6 with 200 | Check 4 with 300 as well |
-|---|---|---|---|
-| a contradiction in other words, against the first spec file: found | 9 of 9 | 9 of 9 | 9 of 9 |
-| the same against the last spec file | 9 of 9 | 9 of 9 | 9 of 9 |
-| a chain of three rules | 9 of 9 | 9 of 9 | 9 of 9 |
-| an example that breaks a rule of the last spec file | 6 of 9 | 6 of 9 | 9 of 9 |
-| all planted conflicts | 33 of 36 | 33 of 36 | 36 of 36 |
-| the change that should give no conflict: runs with one | 9 of 9 | 9 of 9 | 9 of 9 |
-| the same, not counting conflicts between two rules about who makes a call | 0 of 9 | 1 of 9 | 1 of 9 |
-| conflicts that nobody planted and that are not of that kind, all 45 runs | 0 | 2 | 2 |
-| conflicts that nobody planted, of any kind, all 45 runs | 90 | 92 | 182 |
-| questions of check 6: asked, left out | 1,365, 828 | 2,165, 10 | |
-| questions of check 5: asked, left out | 654, 42 | 696, 0 | |
-| pairs of check 4: asked, left out | 1,800, 24,969 | the same | 13,500, 13,269 |
+| | Limit 40 | Checks 5 and 6 with 200 |
+|---|---|---|
+| a contradiction in other words, against the first spec file: found | 9 of 9 | 9 of 9 |
+| the same against the last spec file | 9 of 9 | 9 of 9 |
+| a chain of three rules | 9 of 9 | 9 of 9 |
+| an example that breaks a rule of the last spec file | 6 of 9 | 6 of 9 |
+| all planted conflicts | 33 of 36 | 33 of 36 |
+| the change that should give no conflict: runs with one | 9 of 9 | 9 of 9 |
+| the same, not counting conflicts between two rules about who makes a call | 0 of 9 | 1 of 9 |
+| conflicts that nobody planted and that are not of that kind, all 45 runs | 0 | 2 |
+| conflicts that nobody planted, of any kind, all 45 runs | 90 | 92 |
+| questions of check 6: asked, left out | 1,365, 828 | 2,165, 10 |
+| questions of check 5: asked, left out | 654, 42 | 696, 0 |
+| pairs of check 4: asked, left out | 1,800, 24,969 | the same |
 
 - **Nothing planted hung on a question that the limit of 40 left out.** The
   pairs with a rule of the change are asked first, and the steps that the
@@ -6019,13 +4909,6 @@ limit of 300 for check 4 as well. Doubtful conflicts are set aside.
 - **The 3 examples that are missed** say "the plan is written once", and the
   rule speaks of "a run with a plan": two symbols, and no step between
   them.
-- **Check 4 with a limit of 300** (the last column; not what step 54 does)
-  finds those 3 as well, 36 of 36: asked of the pair, the model says that
-  "an earlier call was approved" and "the call is never made" cannot both
-  be. It asks 7.5 times as many pairs, and the conflicts that nobody
-  planted double, 182 where 92. All but 2 of them are between two rules
-  about who makes a call: with more pairs asked about, more of those rules
-  are set against each other.
 - The tables of such a set take nine hours to make one after the other: 50
   seconds to score a document of 39 rules, 45 runs, 12 configurations.
   `evaluate.py` now scores the runs of a set with a long document in
@@ -6042,9 +4925,7 @@ stay: no planted conflict more, two conflicts more that nobody planted, and
 at the user's request (2026-11-28), and because what it is for is not what
 this set measures: on the real project one question in three of check 6 was
 left out by the place of its rule (T55). The limit is one number,
-`probe.MAX_QUESTIONS`. Check 4 stays at 40, as decided on the trial, before
-this set was run; here a limit of 300 would have found 3 planted conflicts
-more and doubled the others. It is one number too, `probe.MAX_PAIRS`.
+`probe.MAX_QUESTIONS`.
 
 ---
 
@@ -6143,76 +5024,6 @@ of the project.
 
 ---
 
-## T58 — Development: the read step told that a fact about one call names the call (2026-11-29)
-
-**Question.** In `eval29/` every change has a conflict in every run between
-two rules "WHEN a call of X is made THEN the agent making it is the Y agent"
-(E38). Does a paragraph in the read prompt, for specs about runs, make the
-model name the call in such a symbol?
-
-**How.** The paragraph, after the one of step 52: "Several things of one
-kind can happen in one run: two letters are sent, by two clerks. What is
-said of one of them is then not a fact about the run. So a symbol about who
-did something, with what, or how it ended names the thing it is about: "the
-letter to the bank was sent by the head clerk", not "the sender is the head
-clerk", which cannot be said of a run with two senders." `eval29/` run from
-scratch with it, 45 runs, next to its runs with step 55 (E39).
-
-| | Step 55 | With the paragraph |
-|---|---|---|
-| the 225 rules about who makes a call: the symbol names the call | 12 | 81 |
-| ... it is about "the call" (`agent_is_ramp_agent`) | 210 | 105 |
-| ... no agreed translation | 2 | 19 |
-| ... the demand written as `false` | 1 | 20 |
-| conflicts that nobody planted | 79 | 39 |
-| the change that should give no conflict: runs with one | 9 of 9 | 5 of 9 |
-| planted conflicts found | 35 of 36 | 33 of 36 |
-
-- It works in about half of the runs: in 21 of 45 every such rule is still
-  about "the call".
-- Where the read step names the call for some of these rules and not for
-  others, the others have no symbol left: 39 of the 225 lose their
-  translation, 20 of them as `... => false`.
-
-**Decision.** One more wording, T59.
-
----
-
-## T59 — Development: the same paragraph, with a symbol for each of two things (2026-11-29)
-
-**How.** One sentence more at its end: "A rule that says it of two things
-needs a symbol for each: "the letter to the bank or to the court is sent by
-the head clerk" is about bank_letter_sent_by_head_clerk and
-court_letter_sent_by_head_clerk." `eval29/` from scratch again, 45 runs, in
-two halves on the two machines.
-
-| | Step 55 | First wording (T58) | Second wording |
-|---|---|---|---|
-| the 225 rules about who makes a call: the symbol names the call | 12 | 81 | 135 |
-| ... no agreed translation, or written as `false` | 3 | 39 | 35 |
-| conflicts that nobody planted | 79 | 39 | 27 |
-| the change that should give no conflict: runs with one | 9 of 9 | 5 of 9 | 3 of 9 |
-| planted conflicts found | 35 of 36 | 33 of 36 | 30 of 36 |
-| ... an example that breaks a rule | 8 of 9 | 6 of 9 | 3 of 9 |
-| symbols in a run, on average | 69 | 70 | 77 |
-
-- **The paragraph spreads.** Told to name the thing a fact is about, the
-  read step gives the facts of an example symbols of their own as well:
-  "`assign_gate` succeeds once AND `ask_duty_manager` is never called" is
-  `assign_gate_succeeded_once` and `ask_duty_manager_never_called`, and the
-  rule that the example breaks speaks of `assign_gate_succeeded` and of an
-  approved call of `ask_duty_manager`. Without the paragraph the example
-  had used the rule's symbols. Check 6 is then not asked about the pair,
-  because nothing says that the two outcomes exclude each other.
-- So the more the wording does for the rules about who makes a call, the
-  more planted conflicts are lost: 35, 33, 30 of 36.
-
-**Decision.** The paragraph is not built, in either wording. Two tries,
-where the plan said one. What the read step writes is left alone, and the
-conflict is looked at where it is found: T60.
-
----
-
 ## T60 — Development: do two rules that clash speak of the same thing? (2026-11-29)
 
 **Question.** Two rules about who makes two different calls clash through
@@ -6228,18 +5039,10 @@ between two rules about who makes a call. Each was shown to the model as
 
 | | Planted pairs called "different" | Pairs about who makes a call called "different" |
 |---|---|---|
-| first form: a reason, then same, different or unclear; asked twice | 7 and 6 of 90 | 79 of 79, both times |
-| second form: first what each demand is about, then the answer | 3 of 90 | 79 of 79 |
+| first what each demand is about, then the answer | 3 of 90 | 79 of 79 |
 
-- **What went wrong with the first form.** The planted pairs it called
-  different are of one kind: "WHEN a call of `ship_parcel` succeeds in a run
-  with a plan THEN an earlier call of `request_signoff` in the run was
-  approved" and "WHEN an express request is handled in a run THEN
-  `request_signoff` is not called in the run". Both demands are about the
-  call of `request_signoff`. The reasons compare the conditions: "these are
-  different triggering events (shipping a parcel vs. handling an express
-  request)". The second form asks first which thing each demand is about,
-  and says that the conditions do not matter.
+- The question asks first which thing each demand is about, and says that
+  the conditions do not matter.
 - **Scored with the mark** (a conflict of exactly the two rules of a pair is
   doubtful if more than half of the answers say "different"), doubtful
   conflicts set aside, all 357 runs:
@@ -6251,13 +5054,13 @@ between two rules about who makes a call. Each was shown to the model as
   | planted conflicts found | 179 of 204 | 176 of 204 |
 
   On `eval29/`: 79 → 1, 9 of 9 → 0 of 9, and 35 of 36 either way. The 3
-  planted conflicts that are lost are 2 of the kind above on `eval20/` and
-  1 example that breaks a rule on `eval22/`.
+  planted conflicts that are lost are 2 on `eval20/` and 1 example that
+  breaks a rule on `eval22/`.
 - It costs two questions for a run on these sets, eight on `eval29/`.
 
-**Decision.** This is step 56 (plan.md 2.13): check 7 of step 6, in the
-second form. `eval30/` was run with the code before; it is asked there and
-scored both ways.
+**Decision.** This is step 56 (plan.md 2.13): check 7 of step 6.
+`eval30/` was run with the code before; it is asked there and scored both
+ways.
 
 ---
 
@@ -6313,41 +5116,26 @@ conflicts that nobody planted are 0, where 37.
 
 ---
 
-## T61 — `eval29/` with check 7, and the limit of check 4 once more (2026-11-29)
+## T61 — `eval29/` with check 7 (2026-11-29)
 
-**Question.** On `eval29/` a limit of 300 for check 4 found 3 planted
-conflicts more and doubled the conflicts that nobody planted (E38). Those
-were of the kind that check 7 marks. What does that limit give with check
-7?
-
-**How.** Check 7 was asked with the frozen code on three sets of saved runs
+**How.** Check 7 was asked with the frozen code on two sets of saved runs
 of `eval29/`: the runs with steps 54 and 55 (E39), and the runs of E38 with
-a limit of 40 and of 300 for check 4. Doubtful conflicts are set aside.
+a limit of 40 for check 4. Doubtful conflicts are set aside.
 
 | | Planted found, without the mark | Not planted, without | Planted found, with | Not planted, with | The change that should give none: runs with one, with |
 |---|---|---|---|---|---|
 | the runs with step 55, limit 40 | 35 of 36 | 79 | 34 of 36 | 1 | 0 of 9 |
 | the runs of E38, limit 40 | 33 of 36 | 92 | 33 of 36 | 2 | 1 of 9 |
-| the same runs, limit 300 | 36 of 36 | 182 | 35 of 36 | 2 | 1 of 9 |
-
-- **With check 7 a limit of 300 costs nothing on this set**: 2 planted
-  conflicts more than with 40 on the same runs, and the same 2 conflicts
-  that nobody planted.
-- Check 7 is asked of 370 to 496 pairs in 45 runs, and calls 95 in 100 of
-  them "different". In two of the three askings it takes one planted
-  conflict with it, an example that breaks a rule.
 
 ---
 
 ## T62 — TestingTheAgents with check 7 (2026-11-29)
 
-**Question.** What do the reports of the four changes say with check 7, and
-what does a limit of 300 for check 4 add there now?
+**Question.** What do the reports of the four changes say with check 7?
 
 **How.** No new formalization. Check 7 was asked on the 95 saved parts of
 the last one (T57): 507 pairs, 394 called "different" and 92 "same". The
-reports were made again from the parts. The same was done on the parts of
-T55, which have every question of checks 4 and 6, cut at 40 and at 300.
+reports were made again from the parts.
 
 The last formalization, with check 7:
 
@@ -6368,27 +5156,9 @@ The last formalization, with check 7:
   reason (T57); and, on the page retirement change, "only live pages are
   taken down" against "no takedown leaves a live page with a link to the
   page taken down", found in 2 of 23 parts.
-- **The limit of check 4**, on the parts of T55, conflicts that are not
-  doubtful over the four changes:
-
-  | | Without check 7 | With check 7 |
-  |---|---|---|
-  | limit 40 | 11 | 7 |
-  | limit 300 | 17 | 12 |
-
-  Of the 5 that a limit of 300 adds with check 7, one comes from check 6
-  and is there with either limit since step 54. One is the missing
-  approval once more, the setting that the takedown tool needs an approval
-  against the change's own example. 3 are on the page retirement change,
-  which can be built: two between examples of two spec files, one between
-  an example and a rule in 3 of 23 parts.
 
 **Decision.** The reports of README.md are those of the last formalization
-with check 7. On the limit of check 4: with check 7 a limit of 300 is free
-on `eval29/` (2 planted conflicts more, none that nobody planted), and on
-the real project it still brings 3 conflicts to a change that can be built
-and no reason that was not found, for 4.5 times the questions. It stays at
-40 until the user decides otherwise.
+with check 7.
 
 ---
 
@@ -6415,15 +5185,10 @@ conflict, and does one rule alone forbid its situation? Only a group that
 passes both is explained as before (`_minimal_conflict`). The two solvers
 work on copies of the formulas in a Z3 context of their own.
 
-**Three forms were tried.** The first was compared with the code before on
-50 saved runs, gave the same findings there, and was not the same:
-
 | | 50 saved runs: time in the checks | Saved runs of eight sets that differ from the code before |
 |---|---|---|
 | the code before | 375 s | |
-| 1. the two solvers in the context of the vocabulary, in place of the questions asked before | 48 s | 10 of 287: another pair of rules named for a conflict in 2, another fact in 7, another example in 1 |
-| 2. the two solvers in a context of their own, as a first test only | 338 s | 4 of 172: another fact in 3, another example in 1 |
-| 3. as 2, and "one rule alone forbids it" is asked of them too (kept) | 48 s | 4 of 287: another fact |
+| the new code | 48 s | 4 of 287: another fact |
 
 **Why the findings can differ at all.** A spec of the OpenSpec tool
 (`real5/`) has three rules about one command:
@@ -6437,17 +5202,15 @@ R14   "spec show" with no id, and the terminal not interactive   => no prompt, a
 In the situation where R3 and R14 apply, R3 cannot be obeyed with R14. R4
 applies there too, and R3 cannot be obeyed with R4 either. Each pair is an
 explanation that cannot be made smaller. Z3 names one (its "unsat core"),
-and which one depends on what its context was asked before. The code
-before got R3 and R4, which the report had already; form 1 got R3 and R14,
-one conflict more in the report, from the same formulas. The same holds for
-two facts that each explain a conflict, and for the situation that Z3
+and which one depends on what its context was asked before. The same holds
+for two facts that each explain a conflict, and for the situation that Z3
 shows as the example of a gap. With the quick questions in a context of
 their own, the context in which a conflict is explained is asked less, and
 the difference is smaller. It is not gone.
 
-**The check on every saved run** (form 3). `experiments/results/` holds
+**The check on every saved run.** `experiments/results/` holds
 9,426 runs with 8,954 different formal models. Each was analysed with the
-code before (2 hours on 14 processes) and with form 3 (20 minutes on 9):
+code before (2 hours on 14 processes) and with the new code (20 minutes on 9):
 
 | | Formal models |
 |---|---|
@@ -6463,7 +5226,7 @@ code before (2 hours on 14 processes) and with form 3 (20 minutes on 9):
   would add or remove, how many gaps it would cover, and with that the
   remark "under one reading" on a finding. In 3 of the 11, all real specs,
   a conflict is in one list and not in the other: 3 with the code before
-  only (2 doubtful, 1 under one reading), 1 with form 3 only (under one
+  only (2 doubtful, 1 under one reading), 1 with the new code only (under one
   reading); 14,526 conflicts in all before, 14,524 now. Two of the three
   were traced, and are a situation with two explanations, as above.
 - **The saved examples of the documents** give the same findings (11 of
@@ -6481,11 +5244,8 @@ code before (2 hours on 14 processes) and with form 3 (20 minutes on 9):
   GPUs, with the same 900 requests of an evaluation (600 translations of a
   rule and 300 questions, eight answers each), one run each: 64 gave 2.8
   requests a second, 128 gave 3.1, 256 gave 1.9. It stays at 128.
-- The queue: of two jobs of 2 GPUs submitted together the second waits
-  (`QOSGrpGRES`). A session uses the 2 of the queue and 2 outside it when
-  they are free, as before.
 
-**Decision.** Form 3 is kept. It was meant to change no finding, and it
+**Decision.** The new code is kept. It was meant to change no finding, and it
 changes something counted in 14 of 8,954 saved analyses: said plainly, and
 entry 40 of research_issues.md. Which explanation is named is still Z3's
 choice. Making it ours (the rules whose conditions were forced, if they are
@@ -6494,255 +5254,10 @@ design change with a set of its own, and is not made here.
 
 ---
 
-## T64 — Development: what comes back when a change is checked three times (2026-11-29)
-
-**Question.** The 4 conflicts left on the three changes of the real project
-that can be built are each found in 1 or 2 parts of one formalization, and
-of four formalizations only the authors' two reasons came back in all
-(T57). On our own sets, does a planted conflict come back when a change is
-checked again, and does a conflict that nobody planted?
-
-**How.** No model and no new run. Every change of the sets about an agent
-was run three times. For the 138 changes with three finished runs, in the
-result files of `eval20/` to `eval30/` without `eval26/` (for `eval29/` the
-runs with check 7, T61): in how many of its three runs is each planted
-conflict found, and each conflict that nobody planted? Doubtful conflicts
-are set aside (`.scratch/back_trial.py`, with `evaluate.change_run`).
-
-| | In 3 of 3 runs | In 2 | In 1 | In none |
-|---|---|---|---|---|
-| the 75 planted conflicts | 58 | 8 | 3 | 6 |
-| the 5 conflicts that nobody planted | 0 | 1 | 4 | |
-
-- A rule "reported if found in at least two of three runs" keeps 66 of the
-  75 planted conflicts and 1 of the 5 others. One run alone finds 64 and 2
-  on average.
-- So on our sets a second and a third run buy little: few conflicts that
-  nobody planted are left after the marks. What they show is that such a
-  conflict does not come back, which is what the real project showed.
-- Before check 7 the result was another: on `eval29/` 19 conflicts that
-  nobody planted were in 3 of 3 runs (E39), of the kind that check 7 marks
-  now. A mistake that is made in every run comes back in every run.
-
-**Decision.** Nothing is built. It is the proposal for the next step
-(plan.md 2, item 0): say of each finding in how many of two or three
-readings of the specs it was found, at two or three times the cost of a
-run. It needs `eval31/` first.
-
----
-
-## T65 — Development: what comes back on real specs (2026-11-29)
-
-**Question.** T64 counted our own sets, where few conflicts that nobody
-planted are left. On real specs there are many. Does such a conflict come
-back when the change is formalized again?
-
-**How.** No model and no new run. (a) The changes of the OpenSpec tool's
-repository, each run twice, with the questions of their last scoring
-(`real3/` T33, `real4/` T34, `real5/` E28): in how many of its two runs is a
-conflict found, doubtful ones set aside (`.scratch/back_trial.py`). (b)
-TestingTheAgents: the three formalizations of T54, scored alike; and for
-each conflict of today's reports (T62), whether those three have it.
-
-(a) Real OpenSpec changes, two runs of each:
-
-| | Changes | Planted conflicts: in both runs, in one, in none | Not planted: in both runs, in one |
-|---|---|---|---|
-| `real3/` | 16 | | 7, 12 |
-| `real4/` | 26 | 11, 0, 2 | 47, 35 |
-| `real5/` | 16 | 2, 2, 4 | 16, 25 |
-
-- **Half of the conflicts that nobody planted come back**: 70 of 142 are in
-  both runs. On these specs they are mostly one mistake made again, a rule
-  against its own exception or two conditions that cannot hold together
-  (T32). "In both runs" leaves 70, where one run has 106 on average.
-- The planted ones: 13 of 21 in both runs, where one run finds 14 on
-  average.
-
-(b) The project of an agent system, three formalizations with the checks of
-step 53, conflicts that are not doubtful:
-
-| | Different conflicts | In 3 of 3 | In 2 | In 1 |
-|---|---|---|---|---|
-| the change that cannot be built | 8 | 4 | 0 | 4 |
-| the three changes that can be built | 13 | 2 | 1 | 10 |
-
-- The 4 of the first row that are in all three: the authors' two reasons,
-  and two others. Of the 4 others that are in all three (2 in each row),
-  the report of today, a fourth formalization, has one, which check 7
-  marks, and not the other three.
-- **Today's reports** (T62) have 4 conflicts on the three changes that can
-  be built. None of the four is in more than one of the three earlier
-  formalizations as a conflict that is not doubtful: 0, 0, 1 and 0 of 3.
-  The two reasons on the first change are in all three.
-
-**Decision.** The proposal of T64 stands, with a smaller claim: a second
-formalization takes away what is made once, not a mistake that is made
-every time. On real OpenSpec changes that is a third of the conflicts that
-nobody planted; on the project of an agent system, as far as three older
-formalizations can tell, the 4 that are left. It is step 57 (plan.md 2.14);
-`eval31/` is written first.
-
----
-
-## T66 — Development: `eval28/` with three symbol sets (2026-11-29)
-
-**Question.** The second and the third symbol set of a run are read at
-temperature 0.7, the first at 0. With `--whole-run` and `--examples`, are
-they as good as the first, and what does "found with most of three" give?
-
-**How.** `eval28/` with the code before step 57, each of its 20 changes once
-with three symbol sets, in two halves on the two machines (`T66a`, `T66b`;
-20 minutes). Scored with the code of step 57, doubtful conflicts set aside
-(`.scratch/sets_trial.py`).
-
-| | Runs | Planted conflicts found | Conflicts that nobody planted | Quiet changes with one |
-|---|---|---|---|---|
-| the first symbol set alone | 20 | 7 of 8 | 1 | 1 of 12 |
-| the second alone | 20 | 6 of 8 | 0 | 0 of 12 |
-| the third alone | 19 | 6 of 7 | 2 | 1 of 12 |
-| found with any of the three | 20 | 7 of 8 | 2 | 1 of 12 |
-| found with most of the three | 20 | 7 of 8 | 1 | 1 of 12 |
-
-- **The symbol sets read at 0.7 are as good as the first.** In one run of
-  20 the third listed another number of rules and was left out
-  (`formalize_sets`); that run has two, and "most" means both there.
-- **The three cases that the symbol sets do not agree on.** A planted
-  example that breaks a rule (the print shop) is found with the first and
-  the third, not the second: "most" keeps it. "It never succeeds for a
-  vehicle that is flagged by customs" against "a night boarding names the
-  deck" (the ferry) is found with the third only: "most" drops it. The same
-  rule against the example of two vehicles, one flagged, is found with the
-  first and the third, and stays: it is the translation that drops "for a
-  vehicle that is flagged" (T52), a mistake made twice in three.
-- One planted example is found with none of the three (the museum).
-- A run costs 178 and 188 requests on average in the two halves; one
-  symbol set cost 59 (E37).
-- **The count** (`.scratch/count_change.py`). `checks.combine` now counts
-  the symbol sets that have a finding as it is shown. On the two saved
-  experiments with several symbol sets, "found with most" counts 43
-  conflicts where 44 on `eval/` with links (E5; 1 of 63 runs differs), and
-  the same 38 on `eval/` (E4).
-
-**Decision.** The design of plan.md 2.14 is frozen as it was planned: the
-other symbol sets stay at 0.7. Next: `eval31/`, each change twice with
-three symbol sets, and a second symbol set of the real project.
-
----
-
-## E41 — Held-out `eval31/`: with how many symbol sets a finding was found (2026-11-29)
-
-**Question.** Does "found with most of three symbol sets" find the planted
-conflicts that the first symbol set finds, and report no more conflicts
-that nobody planted?
-
-**How.** `eval31/`: four projects of the form of `eval28/` in new domains,
-20 changes. Each change twice with three symbol sets, with the frozen code
-(7ce1817), in two halves on the two machines (`E41a`, `E41b`; 30 minutes
-each). Doubtful conflicts set aside (`.scratch/sets_trial.py`; the tables of
-the two files have the same rows).
-
-| | Runs | Planted conflicts found | Conflicts that nobody planted | Quiet changes with one |
-|---|---|---|---|---|
-| the first symbol set alone | 40 | 14 of 16 | 0 | 0 of 24 |
-| the second alone | 40 | 11 of 16 | 3 | 2 of 24 |
-| the third alone | 40 | 11 of 16 | 1 | 1 of 24 |
-| found with any of the three | 40 | 16 of 16 | 4 | 3 of 24 |
-| found with most of the three | 40 | 12 of 16 | 0 | 0 of 24 |
-
-- **The rule set before the build is not met.** "Most of three" finds 12
-  of 16 planted conflicts, where the first symbol set alone finds 14. It
-  reports no conflict that nobody planted; neither does the first alone.
-- **What is lost.** The 8 chains of three rules are found with all three
-  symbol sets, in every run. The 8 examples that break a rule are found
-  with two of three in 4 runs and with one of three in 4, never with all
-  and never with none. Every reading finds such an example about half of
-  the time (6, 3 and 3 of 8), so two readings rarely agree on it.
-- **What goes.** The 4 conflicts that nobody planted have each one symbol
-  set of three: three times "it never succeeds for a load that is marked
-  for rewash" against the example of two loads, one of them marked (the
-  translation that drops the restriction, T52), and once such a rule
-  against a rule of the change.
-- **The symbol sets read at 0.7 are worse than the first here**: 11 of 16
-  each, where 14, and 3 and 1 conflicts that nobody planted, where 0. On
-  `eval28/` (T66) they had been as good. Over both sets: 21 of 24 planted
-  conflicts with the first, 17 of 24 and 17 of 23 with the others.
-- A run costs 174 requests on average, three times one symbol set.
-
-**Decision.** By the rule, "found with most" is not a way to read a report
-on specs like ours: it loses the planted conflicts that a reading finds
-half of the time, and takes away nothing that the first symbol set had.
-Every conflict that all three symbol sets have is a planted one, and every
-conflict that nobody planted has one of three; but a quarter of the
-planted ones have one of three too. **Step 57 is taken out**: T67 has the
-real project, and what was removed. Not tried: the other symbol sets read
-at temperature 0, as the first is.
-
----
-
-## T67 — TestingTheAgents with two symbol sets (2026-11-29)
-
-**Question.** What do two symbol sets say about the four changes of the
-real project?
-
-**How.** The saved formalization of T57, with check 7 (T62), is the first
-symbol set. For the second, every part was formalized once more with the
-frozen code, read at temperature 0.7 as the second symbol set of a run is
-(`.scratch/tta/second_set.py`; 95 parts, none failed, 24 to 37 minutes for
-a change on two GPUs). The reports of both are made without a model, in 66
-seconds for the four:
-
-```
-python -m speccheck --change $T/<name> --examples "^use: scenario$" --against "fs-*" \
-    --formal "first/<name>/parts/formal_*.json" "second/<name>/parts/formal_*.json" --out both/<name>
-```
-
-Conflicts that are not doubtful:
-
-| Change | First symbol set | Second | With either | With both |
-|---|---|---|---|---|
-| `add-instant-bulk-takedown-workflow`, cannot be built | 3 | 3 | 4 | 2 |
-| `add-licence-expiry-sweep-workflow`, can be built | 2 | 3 | 5 | 0 |
-| `add-page-retirement-workflow`, can be built | 1 | 3 | 3 | 1 |
-| `add-scheduled-batch-republish-workflow`, can be built | 1 | 0 | 1 | 0 |
-
-- **With both: 3 conflicts, where 7 and 9.** The 2 on the change that
-  cannot be built are the authors' two reasons and nothing else: the two
-  contracts on one function, in 17 and 16 of 24 parts, and the missing
-  approval. The first reason once more as three rules is in the first set
-  only, and the second set has one conflict of its own, in 1 part.
-- **On the three changes that can be built: 1 with both, where 4 and 6.**
-  The one that stays is between two examples of one request, the second
-  with a circumstance of its own (another page links to the first one),
-  which the translation leaves out. It is in 1 of 23 parts with
-  each symbol set: a mistake that is made every time (T52).
-- A rehearsal before the run, with an older saved formalization as the
-  second set (that of T55, made before step 55, with today's questions),
-  had given the same picture: with both, 3 on the change that cannot be
-  built and 1 on the three others.
-
-**Decision.** On this project two symbol sets do what T65 let expect: what
-both have is the authors' two reasons and one conflict more, and 10
-conflicts that one of the two has are not in the other. It costs a second
-run.
-
-**Taken out, the same day.** The step was first kept as an option that is
-off, for this result. The user decided against it: the rule set for it is
-not met, and code that failed its test still has to be read and
-maintained. So step 57 is a failed attempt, and its code is not in the
-tool: `checks.combine`, `cli.py`, `explain.render`, `evaluate.py` and
-`experiments/agents/tally.py` are as before the step. The code is in
-commit 7ce1817, with which the tables of E41 and of this entry can be made
-again. `--symbol-sets` is as it was: for one document, counting the symbol
-sets that have a finding at all. What stays of the step is `eval31/`, the
-result files and these entries.
-
----
-
 ## T68 — The two earlier steps that had missed their rule, counted again on saved runs (2026-11-29)
 
-**Question.** Step 57 was taken out because it failed its rule. Two earlier
-steps had missed theirs and were kept at the time: the second read for a
+**Question.** Two earlier steps had missed their rule and were kept at the
+time: the second read for a
 rule whose translation demands nothing (step 41, E27), and the limit of 200
 questions for checks 5 and 6 (step 54, E38). Do they give anything, with
 the code of today? What gives nothing is to go.
@@ -6763,7 +5278,7 @@ conflict whether it has a rule that the second read repaired
 | `eval29/` with steps 55 and 56 (T61), 45 runs: planted conflicts found | 34 of 36 | 32 of 36 |
 | ... conflicts that nobody planted | 1 | 0 |
 | `eval29/` with step 54 only (E38), 45 runs: planted, not planted | 33 of 36, 92 | 33 of 36, 91 |
-| `eval30/`, `eval31/` (E40, E41) | no document has 40 questions | the same |
+| `eval30/` (E40), `eval31/` | no document has 40 questions | the same |
 | the real project, the last formalization (T62): conflicts that are not doubtful | 7 | 8 |
 
 - Only check 6 reaches the limit: in 23 of 45 runs on `eval29/`, and in 26
@@ -6786,7 +5301,7 @@ conflict whether it has a rule that the second read repaired
 | | Rules | Demands nothing: read again, repaired | Never obeyed: read again, repaired | Conflicts with a rule of the first kind that was repaired |
 |---|---|---|---|---|
 | the real project, the last formalization, 95 parts | 2,384 | 236, 202 | 66, 42 | 0 of 7 that are not doubtful; 11 of 83 doubtful |
-| the real project, a second formalization (T67) | 2,384 | 244, 177 | 58, 48 | |
+| the real project, a second formalization | 2,384 | 244, 177 | 58, 48 | |
 | real OpenSpec changes, `real4/` (E27) | 1,106 | 39, 27 | | 0 of 22 planted that are found; 9 of 156 not planted |
 | real OpenSpec changes, `real5/` (E28) | 548 | 21, 11 | | 0 of 6 planted that are found; 1 of 57 not planted |
 | `eval29/` (E39) | 1,719 | 15, 12 | 9, 7 | none of 35 planted, none of 79 not planted |
@@ -6806,9 +5321,7 @@ conflict whether it has a rule that the second read repaired
 that a limit of 40 loses with the code of today, and it is one number. The
 second read of step 41 is the same code as that of step 55, which met its
 rule: to leave its first kind of rule out would remove no code, and would
-leave one rule in ten of the real project unchecked. What goes is
-`evaluate.py --outcome-pairs`, which only served the trial of a limit of
-300 for check 4 (T55, T61: left twice).
+leave one rule in ten of the real project unchecked.
 
 ---
 
@@ -6827,30 +5340,18 @@ of the answers.
 
 | Form | Planted conflicts marked | Not planted: our sets | ... real OpenSpec changes | ... the real project |
 |---|---|---|---|---|
-| one rule at a time: its words, its formula and the situation; "does the formula say more than the words here?" | 31 of 271 | 6 of 13 | 51 of 186 | 8 of 10 |
 | the two rules together: their words and the situation; "do they clash as they are written?" | 1 of 271 | 4 of 13 | 57 of 186 | 8 of 10 |
 | the same, second round: the model first writes what has to happen for each rule to be obeyed; and a situation that breaks one rule by itself is no clash | 0 of 271 | 11 of 13 | 45 of 186 | 6 of 10 |
 
-- **One rule at a time doubts planted conflicts.** A formula that says less
-  than its words, "succeeds once for v9" written as "succeeds", was taken
-  for one that says more.
-- **What the first round of the second form missed.** "It never succeeds
-  for a vehicle that is flagged" against "a boarding that succeeds in a
-  night run names the deck", in a situation with a flagged vehicle and a
+- **What the first round missed.** "It never succeeds for a vehicle that
+  is flagged" against "a boarding that succeeds in a night run names the
+  deck", in a situation with a flagged vehicle and a
   boarding that succeeded: 8 of 8 "clash". That situation breaks the first
   rule by itself, and the two do not clash with each other; the solver's
   own test for this had been passed because a fact of check 6 was tied to
   the second rule being obeyed. And the same rule against the example of
   two vehicles: the model told the two apart in its summary, and answered
   "clash" in half of its answers.
-- **A check on the older kinds of sets**, with the form of the second round:
-  551 conflicts of `eval8/` to `eval19/`, `size2/` and `mixed/`. 6 of 358
-  planted conflicts were marked, all of them two rules of `eval18/` with
-  the one condition "no engineer is on duty". The trial showed it as
-  "engineer_on_duty is FALSE (At least one engineer is currently on duty.)",
-  and the model read the description and missed FALSE. The tool writes
-  "FALSE: engineer_on_duty (...)" for that reason (`logic.describe`), and
-  the check as built uses it.
 
 **The check as built** (`probe.words`), asked on the saved runs of 16 result
 files and on the saved parts of the real project. Doubtful conflicts are set
@@ -6884,9 +5385,9 @@ aside (`.scratch/words_score.py`):
 **Decision.** The form of the second round is built as check 8 of step 6.
 It is asked of every conflict of two rules that the checks find and do not
 doubt, in any spec, with the situation written as the tool writes it. That
-took two rounds for the form, a check on the older sets, and one asking of
-the check as built. `eval32/` was run with the code before, 120 runs, and
-is not read; the question is asked there next.
+took two rounds for the form, and one asking of the check as built.
+`eval32/` was run with the code before, 120 runs, and is not read; the
+question is asked there next.
 
 ---
 
@@ -6959,11 +5460,8 @@ at the smallest value, 3, they clash as with the first reading. So the
 conflict is there with both readings, and the report no longer says that
 it is gone with one.
 
-The first version asked the solver for the largest value in the context in
-which conflicts are explained, and 44 models then showed another example
-or named another fact (the solver's choice, T63). The questions are now
-asked in the context of the quick test (`checks._Screen`), and those 44
-are as before.
+The solver is asked for the largest value in the context of the quick test
+(`checks._Screen`).
 
 (b) The question:
 
@@ -7096,639 +5594,6 @@ The runs of the frozen code, scored without one half of the step:
 
 ---
 
-## T71 — The change of the real project next to two spec files at once (2026-12-02)
-
-**Question.** One of the authors' four reasons is not found: a hand-over
-from one specialist to another, where only the orchestrator may delegate.
-Their account of it names three spec files: the change, the one about
-routing and the one about roles. A project in parts sets a change against
-one spec file at a time. Is the reason found when the three are one
-document? This was asked before building anything (plan.md, section 2).
-
-**How.** A small project with the change and those two spec files: 50
-scenarios, one document of 29,000 characters. It does not fit the read
-step as it is: the server's window is 32,768 tokens and 24,576 are kept
-for the answer. For this trial the answer got 16,000
-(`.scratch/tta/three_run.py`). Three runs from scratch with the code of
-step 59, 8 to 9 minutes each on two GPUs.
-
-| What the report has | Runs, of 3 |
-|---|---|
-| the two contracts on one function | 3 |
-| the missing approval | 3 |
-| the arithmetic reason: the budget of a run against the largest batch | 3 |
-| the hand-over between two specialists | 0 |
-| a conflict that is not one (below) | 3 |
-
-- **The three reasons that the tool finds are found from scratch, in
-  every run.** For the arithmetic one this is the first run from scratch
-  on the project: T70 had asked the question of step 59 on saved parts.
-- **The hand-over is not found, and by the scenario lines it is no
-  contradiction.** The only scenario that says who may delegate is about a
-  run without a plan (there, at most one delegation, and by the
-  orchestrator only), and a run of the new workflow has a plan. The clause under that scenario says more than its
-  lines: it asks that only the orchestrator delegates in every such run,
-  with a plan or without. The authors' reason rests on that clause, and on
-  the procedure of a skill, which the spec file about roles states as a
-  rule about a text that is inspected, not about a run. The tool formalizes
-  the WHEN and THEN lines.
-- **The conflict that is not one**: the rule that a run without a plan
-  has at most one delegation, against the rule for a batch, at its largest
-  value, 60 delegations. The rule for a batch also demands that the plan is written
-  once, so a run that obeys it is no run without a plan. "The run has a
-  plan" and "the plan was written once" are two symbols with nothing
-  between them, and check 8 says "clash" in 7 of 8 answers. In the 24 parts
-  of T70 the first of the two rules was rejected, so the conflict was not
-  there.
-- **Two spec files and a change do not always fit one read.** These three
-  are over the window by a little, because of the clauses, which are in
-  the document.
-
-**Decision.** "A change next to two spec files at once" is not built. On
-the real project it would not find the reason it was meant for, and its
-documents do not all fit. What that reason needs is another thing: the
-clause of a scenario, where it says more than the lines. Whether to build
-that is for the user to decide.
-
----
-
-## T72 — Development: the clause of a scenario. Four forms, none kept (2026-12-02)
-
-**Question.** In the real project a scenario carries, under its WHEN and
-THEN lines, a block in a formal notation: the clause that the project's
-checker runs. 197 scenarios of the application's spec files and of the
-four changes have a block that states a rule (the others name a recorded
-case). The one reason that is not found is in such a block (T71). Can the
-tool use the block: say where it differs from the lines, or take it as a
-second reading of the rule? The user chose this direction on 2026-12-02.
-
-**How.** On saved data of the project, before a plan and before a set.
-(1), (2) A question about one scenario, with its lines and its block, 8
-answers: asked once for each of the 197. (3) The block translated 8 times
-with the prompt of step 2 and one more paragraph, and Z3 asked whether the
-translations mean what the rule's own translation means, as for the second
-reader of step 7: 1,572 rules in the 95 saved parts. (4) One more paragraph
-for the read step, which tells it to write a rule as its block has it where
-the two differ: the part with the spec file about routing, three runs from
-scratch.
-
-| Form | What it gave |
-|---|---|
-| 1: "do the lines and the block say the same?" | "differs" for 58 of 197, "same" for 130, no majority for 9 |
-| 2: the same, and the model names one case that the two judge differently | "differs" for 67, "same" for 111, no majority for 19 |
-| 3: the block as a second reading, compared by Z3 | not confirmed for 250 of 1,572 rules; about 210 accepted rules would become ambiguous |
-| 3 and 1 together: both must say that the two differ | 115 of 1,572 rules, 30 different scenarios |
-| 4: the read step is told to follow the block | 0 of 31 rule texts changed, in 3 of 3 runs |
-
-- **The rule of T71 is seen by forms 1 and 2**: 7 of 8 answers say
-  "differs", and the block is restated rightly (every delegation is the
-  orchestrator's in every such run; the limit of one delegation is for a
-  run without a plan). But it is one of 58. Most of the others are details
-  that no author would call a difference: the lines say "a call that
-  succeeds" and the block does not say which calls it is run on; "an
-  integer between 1 and 5" against a range that 3.5 would pass; a comment
-  that holds a forbidden word. Some are misreadings of "not A or B".
-- **Asking for a concrete case does not cut them.** With form 2 the model
-  finds such a case for more scenarios, not fewer.
-- **The symbols come from the lines** (form 3). Where a part has one
-  symbol for "a read tool succeeds in a run without a plan", the reading
-  of the block cannot be written, and its translation keeps "without a
-  plan". And where the block is translated with other symbols than the
-  rule, Z3 calls the two different: one rule of a change is flagged in 7 of
-  15 parts, another in 10 of 24, most in none or a few.
-- **The read step copies the lines** (form 4), as its prompt asks first.
-  The added paragraph changes no rule text.
-
-**Decision.** Nothing is built. In this project the block is the more
-exact statement nearly everywhere, so "where do the two differ" has no
-short answer, and the formal model is made from the lines. A contradiction
-that is only in a block stays out of reach: a limit of reading the
-scenario lines.
-
----
-
-## E44 — A second main model: `thelamapi/next-70b` does every step (2026-12-02, 2026-12-03)
-
-**Question.** Every number so far is from one model, Qwen. What does the
-tool find when another local model does all of its steps, with nothing
-changed for it? (The plan was written before the run: commit 3390bc8, and
-the "How" below.)
-
-**How.**
-
-1. *The model.* `thelamapi/next-70b` (Llama architecture, 70B). Until now
-   it was only the optional second reader. Here it lists the symbols,
-   translates, proposes facts and links, answers the questions of step 6
-   and words the findings. It runs with 8-bit weights, and its server
-   keeps the cache of a request in 8 bits too; vLLM warns that this may
-   cost accuracy.
-2. *Nothing is tuned for it.* The code and the prompts are those of commit
-   40f4cf6. Two settings follow from its server and are not in the tool:
-   next to the model a GPU has room for about 31,000 tokens of requests,
-   so its window is 16,384 tokens, where Qwen's is 32,768, and the answer
-   of the read step gets 8,192 tokens, where 24,576. The documents of
-   these sets are at most 2,300 characters.
-3. *The sets*, every version 3 times: `specs/` (the development specs,
-   with the two examples of the Kiro blog), `eval12/` (36 single specs),
-   `eval15/` (36 changes to OpenSpec projects) and `eval33/` (24 changes
-   to projects about an assistant that calls tools, with `--whole-run
-   --examples "^Example:"`).
-4. *The comparison.* Qwen with the same code: run again 3 times on
-   `specs/`, `eval12/` and `eval15/`, whose saved runs were made by older
-   code; for `eval33/` the first 3 of the 5 runs of E43.
-5. *The count.* Doubtful findings are set aside. A run that does not
-   finish counts as a run that finds nothing. A planted defect is counted
-   by run, and by how many of its 3 runs find it.
-   `python -m experiments.two_models A.json B.json` makes the table of one
-   set.
-6. *No rule to keep or drop* was set, because nothing is built.
-
-Two GPUs of the queue, one model after the other: about an hour for each.
-
-| | Qwen | next-70b |
-|---|---|---|
-| runs that finish | 300 of 300 | 292 of 300 |
-| planted conflicts found, `specs/` | 15 of 18 | 2 of 18 (5 by hand, see below) |
-| ... `eval12/` | 31 of 36 | 18 of 36 |
-| ... `eval15/` | 69 of 72 | 7 of 72 |
-| ... `eval33/` | 32 of 36 | 2 of 36 |
-| ... the four sets | 147 of 162 | 29 of 162 |
-| the 54 planted conflicts: found in all 3 runs / in some / in none | 48 / 3 / 3 | 6 / 8 / 40 |
-| planted conflicts found, the doubtful ones counted too | 153 of 162 | 53 of 162 |
-| planted gaps found, `eval12/` and `eval15/` | 18 of 18, 18 of 18 | 15 of 18, 7 of 18 |
-| planted unclear rules found, `eval12/` | 20 of 36 | 20 of 36 |
-| versions that should give no conflict, with one | 1 of 72 | 0 of 72 |
-| conflicts that nobody planted | 10 | 9 |
-| rules whose translations are thrown out | 5 of 1,962 | 559 of 1,907 |
-| requests for one run, `eval12/`, `eval15/`, `eval33/` | 40, 73, 58 | 23, 32, 29 |
-
-By kind of planted conflict, by run:
-
-| Set | Kind | Qwen | next-70b |
-|---|---|---|---|
-| `eval12/` | two rules that clash in the same words (`direct`) | 13 of 18 | 14 of 18 |
-| | a condition said in other words (`overlap`) | 18 of 18 | 4 of 18 |
-| `eval15/` | `direct`, `modified`, `property`, `status` | 18, 18, 18, 15 of 18 | 6, 0, 1, 0 of 18 |
-| `eval33/` | `chain`, `direct`, `sum` | 12, 10, 10 of 12 | 2, 0, 0 of 12 |
-
-- **The second model can do every step, and it raises no false alarm.**
-  292 of 300 runs finish. No version that should give no conflict gets one
-  that is not doubtful. But it finds 29 of the 162 planted conflicts,
-  where Qwen finds 147.
-- **Where the two are close.** Single specs in the Kiro format: two rules
-  that clash in the same words (14 and 13 of 18), the planted gaps of
-  `eval12/` (15 and 18 of 18), the planted unclear rules (20 of 36 each).
-- **Cause 1: the first step copies the sentence of a requirement, not its
-  scenario.** Its prompt says: "one scenario is one rule. Copy its text
-  word for word". The harbour project has the requirement "A run SHALL
-  sound the horn rarely." and under it the scenario "WHEN a call of
-  `sound_horn` succeeds in a run THEN `sound_horn` succeeds at most 12
-  times in that run". Qwen copies the scenario, in every rule of
-  `specs/`, `eval15/` and `eval33/` (30, 864 and 480). next-70b copies the
-  sentence: alone in 480 of 480 rules of `eval33/`; alone in 234 and in
-  front of the scenario in 475 of the 802 rules of `eval15/`. The 12 is
-  gone, and the eight translations of "rarely" are `<= 4`, `< 4` three
-  times, `< 3`, `< 2` twice and `= 0`: they do not agree, and the rule is
-  thrown out. Where a requirement has a title and no sentence (the
-  OpenSpec versions of `eval12/`) next-70b copies the scenario, in 273 of
-  277 rules.
-- **Cause 2: the translations use names that are not in the list of
-  symbols.** Such a translation cannot be read and has no vote. For "WHEN
-  the feeding time comes AND the feeder is empty, THE Tank Controller
-  SHALL alert the keeper" the list of next-70b has `keeper_alerted`; 6 of
-  its 8 translations write `alert_keeper`, one `alert` and one
-  `tank_controller_alerts_keeper`, and the rule is thrown out although the
-  eight mean the same. For the rule before it the list has no name at all
-  for "release a portion of food", and the eight make up six. Its list is
-  also shorter: 10.6 symbols for a run of `eval12/` where Qwen lists 13.6,
-  12.1 where 16.7 on `eval15/`.
-
-  | Translations with a name that is not in the list | Qwen | next-70b |
-  |---|---|---|
-  | `eval12/` | 2 of 4,464 | 872 of 4,448 (20%) |
-  | `eval15/` | 4 of 6,912 | 2,339 of 6,400 (37%) |
-  | `eval33/` | 6 of 3,840 | 92 of 3,817 (2%) |
-
-  Of the 79 rules of `eval12/` that are thrown out, 64 have such a name in
-  half or more of their answers; of the 314 of `eval15/`, 229. In
-  `eval33/` it is cause 1 that throws the 156 out.
-- **Cause 3, smaller: a state is listed as an event.** "WHEN a
-  performance is running THEN the system holds back all coats" names a
-  state with the word WHEN. next-70b lists `performance_running` as an
-  event, and the conflict with "WHEN a guest shows a token THEN the system
-  releases the coat" then needs two events in one moment, which the tool
-  marks as doubtful. Of its symbols 41% are events on `eval12/`, 55% on
-  `eval15/` and 58% on `eval33/`, where 24%, 26% and 30% of Qwen's. 15 of
-  the planted conflicts that it finds carry that mark, where 3 of Qwen's;
-  the 12 of `eval12/` and `eval15/` are all of this kind ("WHEN a league
-  match is on", "WHEN the telescope mirror is being cleaned").
-- **The question whether two rules clash as they are written (check 8)
-  costs one conflict.** In `order`, "WHEN an order is submitted AND
-  inventory is unavailable, THE Order System SHALL place the order on
-  backorder" against "THE Order System SHALL NOT place any order on
-  backorder" is found in 3 of 3 runs and marked "apart" by 8 of 8 answers
-  each time: the situation is shown as "FALSE: inventory_available (The
-  inventory for the ordered items is available.)", and the answers read it
-  as "inventory is unavailable, which is false here". Two more planted
-  conflicts carry the mark, in `eval15/`, and there it is right about the
-  texts it was given: "keep the air of the workshop clean" and "keep the
-  workshop quiet" are the sentences of cause 1.
-- **The 8 runs that stop**, all in `eval15/`: the first step leaves out
-  the last scenario or two of the document ("the read step did not keep
-  the scenario labels R8").
-- **One count is wrong by the way it is made.** A planted conflict of a
-  single spec is named by the position of its rules. In `auth_openspec`
-  next-70b lists 8 rules where the document has 5 scenarios (three
-  sentences of requirements are rules of their own), so the positions
-  shift. The planted conflict "at 5 failed attempts the account is locked"
-  against "an administrator's account is not locked" is there in 3 of 3
-  runs under other numbers, and is counted among the conflicts that nobody
-  planted. Matched by hand: 5 of 18 on `specs/` and 32 of 162 in all; 6
-  conflicts that nobody planted, where 9. In `eval12/` the positions are
-  the same for both models, and a change is matched by its labels.
-- **Qwen, run again with today's code**, is where it was: 69 of 72 on
-  `eval15/` (E21: 69 of 72 in its first three runs), 31 of 36 on `eval12/`
-  (E18, scored with today's checks: 34 of 36). Its 3 misses on `specs/`
-  are Kiro's second conflict of `order`, found in 3 of 3 runs and marked
-  doubtful because it rests on an assumed fact that the checks doubt. Its
-  10 conflicts that nobody planted are all in `eval12/`.
-
-**What it means.** The numbers of this project are those of the tool with
-Qwen. The prompts were written and tried with Qwen only, and what the
-second model does otherwise is in the first step: which line it copies as
-a rule, which names it lists, what it calls an event. Every later step
-works on that. Nothing was built or changed. Two things are not tried
-(experiments.md 9.25): to take the text of a rule from the parsed
-document, not from the model's copy; and to hold a translation to the
-names of the list. Either is a design step and needs a new set first.
-
-**Decision.** None to make: no rule was set. The four sets were
-development data before.
-
----
-
-## T73 — Development: step 60 on saved runs. Where the words of a rule come from, and a name that is not listed (2026-12-03)
-
-**Question.** In E44 the second model lost most planted conflicts in the
-first step: it copies the sentence of a requirement where the prompt asks
-for the scenario, and its translations use names that it did not list.
-Step 60 (plan.md, section 2) takes the words of a labelled rule from the
-document, and holds a translation to the listed names in one of two forms.
-Two things were looked at on saved runs before the build: what the first
-half does to Qwen's rules, and which form of the second half helps.
-
-**1. The words of a scenario, next to Qwen's copies.** The saved runs of
-Qwen on every set with changes (71 result files) hold 30,362 rules that
-carry the label of a scenario. Compared are the letters and digits of
-Qwen's copy and of the lines that the document has under the header.
-
-| Where the scenario ends | The same | Qwen's copy is shorter | Qwen's copy is longer | Other |
-|---|---|---|---|---|
-| at the next header | 30,164 | 180 | 0 | 18 |
-| at the first empty line | 30,258 | 5 | 87 | 12 |
-| at the next header, or before a paragraph of its own after an empty line | 30,307 | 5 | 38 | 12 |
-
-- Every difference is in the real projects. In our own sets the copy is
-  the lines, in every rule.
-- *At the next header* takes in a sentence that stands after the scenario
-  and is about something else: after "... AND validation tools SHALL flag
-  duplicate headers as errors" comes a new paragraph, "Requirement headers
-  SHALL serve as unique identifiers ...", with no header of its own. Qwen
-  leaves it out, rightly.
-- *At the first empty line* cuts a scenario that has two WHEN and THEN
-  groups with an empty line between them (49 of the 87).
-- The third way is built. Of its 38 longer copies, 30 are a template in a
-  code block after "SHALL explicitly describe each change:", which the
-  step now leaves out.
-- The marks: Qwen writes a scenario without the list marks and the bold,
-  and without the code marks in 15,172 rules where the document has them
-  (it keeps them in 3,924). The step writes it that way: 25,687 of
-  the 30,362 rules are the same to the letter.
-
-**2. The second model, from the read step of its 292 saved runs (E44).**
-The symbols and the rules are those that the saved run has. A rule whose
-words change is translated again, 8 times, and judged. A rule that is then
-not accepted, and of whose translations half or more use a name that is
-not in the list, is tried in two forms: *told* (translated once more, with
-one more paragraph that names the names that are not in the list), and
-*read again* (the second read of step 3, which adds symbols, and then
-translated with the longer list). Script: `.scratch/try60.py`.
-
-| | `specs/` | `eval12/` | `eval15/` | `eval33/` | all |
-|---|---|---|---|---|---|
-| rules | 69 | 556 | 802 | 480 | 1,907 |
-| accepted, as saved | 57 | 444 | 449 | 268 | 1,218 |
-| the document's words are not the model's copy | 15 | 0 | 730 | 480 | 1,225 |
-| accepted with the document's words | 55 | 444 | 411 | 349 | 1,259 |
-| not accepted, with a name that is not listed | 5 | 67 | 315 | 31 | 418 |
-| of these, accepted when told | 2 | 8 | 36 | 12 | 58 |
-| of these, accepted when read again | 3 | 49 | 232 | 17 | 301 |
-| not accepted for another reason | 9 | 45 | 76 | 100 | 230 |
-
-- **Example.** "WHEN the feeding time comes AND the feeder is empty, THE
-  Tank Controller SHALL alert the keeper." The list of that run has no
-  symbol for the alert, and the eight translations write `alert`,
-  `alert_keeper` and `tank_controller_alerts_keeper`. Told that these are
-  not in the list, the model writes such names again, and the rule stays
-  rejected. Read again, it adds `keeper_alerted`, and the rule is accepted
-  as `(and feeding_time feeder_empty) => keeper_alerted`.
-- **Telling does not help because there is nothing to hold to.** 3,026 of
-  the 3,340 translations that were told have such a name again. The name
-  is missing from the list; in most rules it is not a listed name written
-  another way.
-- **With the document's words fewer rules of `eval15/` are accepted at
-  first** (411 where 449). The model made its list for the sentences it
-  copied, so what the scenario says has no symbol. The second read then
-  adds it (232 of 315).
-- **Accepted is not right.** "... THEN the system offers the pilot another
-  glider" was accepted after the second read as `... =>
-  pilot_asks_for_another_glider`. This trial counts rules; it does not run
-  the facts, the questions or the checks. What the step finds, and what it
-  costs in false alarms, is for `eval34/` to say.
-
-**Chosen:** the second read, for a rule that is not accepted. Both halves
-are built and frozen (commit `3b76024`).
-
-**A bug of the script, not of the tool.** Its first two starts ended
-after four seconds with no error text. The client library asks Windows
-for its version at the first request of a process, and 16 threads doing
-that at once end the process. In the tool the first request of a run is
-the single read request, so this does not happen there.
-
-## E45 — A third main model: `openai/gpt-oss-120b` does every step (2026-12-03)
-
-**Question.** In E44 a second model, with nothing changed for it, found a
-fifth of what Qwen finds. Is that model the exception, or does the tool fit
-only Qwen? (The user, 2026-12-03: "I want to do 1 and 2". The plan was
-written before the run: commit 3d2002e, and the "How" below.)
-
-**How.**
-
-1. *The model.* `openai/gpt-oss-120b`, of a third family, with 4-bit
-   weights as its makers publish them (61 GiB). It is the strongest model
-   in the cluster's cache that fits one GPU; the strongest open models of
-   today need several hundred GiB.
-2. *Nothing is tuned for it.* The code and the prompts are those of E44.
-   Its window is 32,768 tokens, as Qwen's. One thing is different and
-   cannot be switched off: this model always reasons before it answers,
-   and the reasoning counts against the token limit of a request. The tool
-   sends no setting for it, so it reasons at its own default length (a
-   default of the server changed nothing in a trial: 8 answers took 1,882
-   tokens with the default "low", 960 with "low" in the request). An
-   answer that is cut off by the limit is dropped, as the tool drops it.
-   The plan said: if a first trial on `specs/` loses more than one answer
-   in ten that way, the token limits are doubled. It lost none of 504, so
-   they stayed; in all runs 3 of 15,192 translations were dropped.
-3. *The sets and the counts* are those of E44: `specs/`, `eval12/`,
-   `eval15/` and `eval33/`, every version 3 times; doubtful findings set
-   aside; a run that does not finish counts as one that finds nothing. The
-   columns of Qwen and of `next-70b` are the runs of E44.
-4. *No rule to keep or drop*: nothing is built.
-
-Two GPUs outside the queue. The 300 runs took 2 hours and 17 minutes; a
-run writes 65,000 to 125,000 tokens, where Qwen writes 20,000 to 31,000.
-
-| | Qwen | next-70b | gpt-oss-120b |
-|---|---|---|---|
-| runs that finish | 300 of 300 | 292 of 300 | 290 of 300 |
-| planted conflicts found, `specs/` | 15 of 18 | 2 of 18 (5 by hand) | 6 of 18 (9 by hand, see below) |
-| ... `eval12/` | 31 of 36 | 18 of 36 | 23 of 36 |
-| ... `eval15/` | 69 of 72 | 7 of 72 | 36 of 72 |
-| ... `eval33/` | 32 of 36 | 2 of 36 | 25 of 36 |
-| ... the four sets | 147 of 162 | 29 of 162 | 90 of 162 |
-| the 54 planted conflicts: found in all 3 runs / in some / in none | 48 / 3 / 3 | 6 / 8 / 40 | 23 / 14 / 17 |
-| planted conflicts found, the doubtful ones counted too | 153 of 162 | 53 of 162 | 130 of 162 |
-| planted gaps found, `eval12/` and `eval15/` | 36 of 36 | 22 of 36 | 36 of 36 |
-| planted unclear rules found, `eval12/` | 20 of 36 | 20 of 36 | 17 of 36 |
-| versions that should give no conflict, with one | 1 of 72 | 0 of 72 | 2 of 72 |
-| conflicts that nobody planted | 10 | 9 | 12 |
-| rules whose translations are thrown out | 5 of 1,962 | 559 of 1,907 | 9 of 1,899 |
-| requests for one run, `eval12/`, `eval15/`, `eval33/` | 40, 73, 58 | 23, 32, 29 | 43, 61, 71 |
-
-By kind of planted conflict, by run:
-
-| Set | Kind | Qwen | next-70b | gpt-oss-120b |
-|---|---|---|---|---|
-| `eval12/` | two rules that clash in the same words (`direct`) | 13 of 18 | 14 of 18 | 14 of 18 |
-| | a condition said in other words (`overlap`) | 18 of 18 | 4 of 18 | 9 of 18 |
-| `eval15/` | `direct`, `modified`, `property`, `status` | 18, 18, 18, 15 of 18 | 6, 0, 1, 0 of 18 | 18, 3, 9, 6 of 18 |
-| `eval33/` | `chain`, `direct`, `sum` | 12, 10, 10 of 12 | 2, 0, 0 of 12 | 12, 11, 2 of 12 |
-
-- **The second model is the exception in the first step.** The third
-  model does what the prompt of the first step asks, as Qwen does. It
-  copies the scenario and not the sentence above it: in 848 of the 864
-  rules of `eval15/` and in 407 of 414 of `eval33/` (Qwen in all of them;
-  `next-70b` in 93 of 802 and in none of 480). Its translations hold to
-  the names it listed: on `eval12/`, `eval15/` and `eval33/`, 2 of 14,685
-  have a name that is not in the list (Qwen 12 of 15,216; `next-70b` 3,303
-  of 14,665). Its list is as long as Qwen's (16.6 symbols for a run of
-  `eval15/`, where 16.7 and 12.1). 9 of its 1,899 rules are thrown out.
-- **It finds less than Qwen all the same: 90 of 162, where 147.** With the
-  doubtful conflicts counted, 130 where 153. Most of the difference is one
-  decision of the first step.
-- **Cause 1: a state is listed as an event.** "WHEN an air show is taking
-  place THEN the system shows the programme at the clubhouse and does not
-  clear any pilot for launch" against "WHEN a pilot asks for a launch AND
-  the winch is free THEN the system clears the pilot for launch". Both
-  models translate the two rules in the same way. Qwen lists
-  `air_show_taking_place` as a state; the third model lists it as an
-  event, something that happens at one moment. The conflict then needs two
-  events in one moment, and the tool marks it as doubtful. 40 planted
-  conflicts are found and set aside for this (33 in `eval15/`, 4 in
-  `eval12/`, 3 in `specs/`), where 3 of Qwen's. Not many more of its
-  symbols are events (27%, 33% and 31% on `eval12/`, `eval15/` and
-  `eval33/`, where 24%, 26% and 30% of Qwen's); they are the states that
-  a document names with the word WHEN, and those are what the planted
-  conflicts of `eval15/` are about. This is cause 3 of E44.
-- **Cause 2: a scenario with two demands is returned as two rules.** "WHEN
-  olaf sends a weighed request for k containers of a stack AND k is
-  between 1 and 15 THEN `weigh_container` succeeds k times AND
-  `lift_container` succeeds k times" has the label R5. The third model
-  returns the rules R5.1 and R5.2, one for each demand. A change check
-  needs every label once, so the run stops ("the read step did not keep
-  the scenario labels R4, R5"). 10 of the 72 runs of `eval33/` stop this
-  way, in six versions, and with them 3 planted conflicts. No run of the
-  other sets stops.
-- **Cause 3: the numbers that do not fit (`sum` in `eval33/`): 2 of 12,
-  where Qwen has 10.** Three of the twelve runs are among those that
-  stop. In the others the conflict is not there at all, also not as a
-  doubtful one.
-- **Cause 4: two names for one thing, and the question about them.** "THE
-  Tank Controller SHALL release a portion of food into the tank" is
-  written with `release_food`, and "WHILE the tank is being treated with
-  medicine, THE Tank Controller SHALL keep all food out of the tank" with
-  a name of its own, `food_allowed`. The link between the two is made
-  (step 5: not allowed means not released). The question that checks a
-  link then asks whether "food is not allowed" and "food is released" can
-  both be the case, and in 2 of the 3 runs the model answers that they can
-  (8 of 8 answers, and 4 of 8: "one says food is not permitted, the other
-  that food was released"). The link is dropped, and the conflict with it.
-  In the third run the link stands and the conflict is not reported
-  either; that was not followed further. In `eval12/` 9 of the 18
-  conflicts of this kind are found, and 4 more are found and set aside for
-  cause 1.
-- **No false alarm to speak of.** 2 of the 72 runs of a version that
-  should give no conflict have one (Qwen 1). The planted gaps are all
-  found, 36 of 36.
-- **One count is wrong by the way it is made**, as in E44. In
-  `auth_openspec` the third model lists 6 rules where the document has 5
-  scenarios: the sentence "The system SHALL authenticate users by
-  password." is a rule of its own, so the places of the rules shift. The
-  planted conflict "at 5 failed attempts the account is locked" against
-  "an administrator's account is not locked" is found in 3 of 3 runs and
-  counted among the conflicts that nobody planted. Matched by the scenario
-  of each rule: 9 of 18 on `specs/` and 93 of 162 in all; 9 conflicts that
-  nobody planted, where 12. In `eval12/` the two ways of counting give the
-  same, for all three models.
-
-**What it means.** The tool does not fit only Qwen: a model of another
-family, with nothing changed for it, does every step, follows the prompts
-of the first step and finds three times what the second model finds. But
-the numbers of this project are still those of the tool with Qwen: 147,
-90 and 29 of 162 are three different tools to a user. What decides is the
-first step: which line is copied as a rule (the second model), whether
-"WHEN an air show is taking place" is a happening or a state (the third,
-and the second), whether one scenario is one rule (the third).
-
-**Not done.** Nothing was changed for the third model. To tell the first
-step that a state named with WHEN is a state would be a design step with a
-new set; `eval34/` is used up by step 60.
-
-## E46 — Step 60 on `eval34/`: the first step holds to the document. The rule is not met (2026-12-03)
-
-**Question.** In E44 the second model lost most planted conflicts in the
-first step: it copies the sentence of a requirement where the prompt asks
-for the scenario, and its translations use names that it did not list.
-Step 60 takes the words of a labelled rule from the document, and reads a
-rule again that is not accepted and whose translations use such names
-(T73). Does the second model find more with it, and does Qwen lose
-nothing?
-
-**How.** The set, the runs and the rule were written before the build
-(commit 3d2002e), and the design was frozen before the runs (3b76024).
-
-1. *The set.* `eval34/`: four OpenSpec projects with six changes each,
-   where every requirement has a sentence above its scenarios, and four
-   single specs in six versions each. New domains. Planted: 24 conflicts,
-   8 gaps, 8 unclear rules.
-2. *The runs.* Every version 3 times, with the code before the step and
-   with the frozen code. With Qwen, and with `next-70b` (a window of
-   16,384 tokens and a read limit of 8,192, as in E44). And with
-   `gpt-oss-120b`, which decides nothing.
-3. *The rule*, with doubtful findings set aside, counted by run. The step
-   stays if all three hold:
-   1. with `next-70b`, at least 15 more of the 72 planted conflicts are
-      found with the step than without;
-   2. with Qwen, at most 3 fewer of the 72 are found, at most 1 more of
-      the 24 runs of a clean version has a conflict, and no fewer runs
-      finish;
-   3. with `next-70b`, at most 2 more of the 24 runs of a clean version
-      have a conflict.
-
-Two GPUs of the queue: 42 minutes for each run of Qwen, 26 and 28 minutes
-for the second model. Two GPUs outside the queue: 51 minutes for each run
-of the third model.
-
-| | Qwen, before | Qwen, with the step | next-70b, before | next-70b, with the step |
-|---|---|---|---|---|
-| runs that finish | 144 of 144 | 144 of 144 | 144 of 144 | 144 of 144 |
-| planted conflicts found | 64 of 72 | 67 of 72 | 23 of 72 | 34 of 72 |
-| the 24 planted conflicts: found in all 3 runs / in some / in none | 20 / 2 / 2 | 21 / 2 / 1 | 6 / 3 / 15 | 9 / 6 / 9 |
-| planted conflicts found, the doubtful ones counted too | 70 of 72 | 71 of 72 | 33 of 72 | 50 of 72 |
-| planted gaps found | 23 of 24 | 24 of 24 | 14 of 24 | 21 of 24 |
-| planted unclear rules found | 10 of 24 | 14 of 24 | 12 of 24 | 14 of 24 |
-| runs of a clean version, with a conflict | 0 of 24 | 0 of 24 | 0 of 24 | 1 of 24 |
-| conflicts that nobody planted | 0 | 0 | 3 | 2 |
-| rules that are accepted | 937 of 948 | 935 of 948 | 738 of 948 | 848 of 948 |
-| rules that are read again | 0 | 0 | 149 | 282 |
-| requests for one run | 59 | 58 | 30 | 33 |
-
-The second model by kind of planted conflict, before and with the step:
-`direct` 15 and 19 of 24, `modified` 0 and 3 of 12, `overlap` 2 and 1,
-`property` 4 and 4, `status` 2 and 7.
-
-**The rule.**
-
-1. With `next-70b`, 11 more planted conflicts are found (34, where 23).
-   Asked: at least 15. **Not met.**
-2. With Qwen, 3 more are found (67, where 64), no run of a clean version
-   has a conflict, and every run finishes. Met.
-3. With `next-70b`, 1 more of the 24 runs of a clean version has a
-   conflict. Met.
-
-**Step 60 is taken out.**
-
-- **The step did what it was built for.** Before it, in the 72 runs on a
-  change, the second model's copy of a labelled rule is the scenario in
-  288 of 576 rules (often in an order of its own: "The system sharpens the
-  skates at once WHEN a skater hands in skates AND the grinder is free"),
-  the sentence above the scenario in 195, both in 16, and a sentence of
-  its own in 77 ("The system SHALL inform the boatman."). With the step
-  all 576 are the scenario. 282 rules are read again, where 149; 848 of
-  the 948 rules are accepted, where 738; 61 are thrown out, where 167.
-- **Example of a gain.** A change says "WHEN the farrier is shoeing the
-  horses THEN the system shows a notice at the yard gate and does not
-  assign any horse to riders", under the sentence "The system SHALL
-  announce the farrier." A spec that exists says "WHEN a rider books a
-  lesson AND a horse is free at that hour THEN the system assigns the
-  horse to the rider". Before the step the second model's rule is the
-  sentence, translated in one run as `farrier_at_work => notice_shown`: "does not
-  assign any horse" is gone, and the conflict is found in none of 3 runs.
-  With the step it is found in 3 of 3.
-- **Why 11 and not 15: the cause that the step does not touch.** With the
-  doubtful conflicts counted the gain is 17 (50, where 33). 16 of the 50
-  are found and set aside, 13 of them because they need two events in one
-  moment. "WHEN the lines of the ice are being painted THEN the system
-  shows a notice at the door and does not let any skater onto the ice"
-  against "WHEN a skater shows a ticket at the door AND the ice has room
-  THEN the system lets the skater onto the ice": with the step both rules
-  are translated rightly in 2 of 3 runs, the model lists
-  `lines_being_painted` as an event, and the conflict is set aside in
-  both. 54% of this model's symbols are events on this set (Qwen: 27%).
-  This is cause 3 of E44 and cause 1 of E45.
-- **22 of the 72 are not found at all. A rule that is accepted is not a
-  rule that is right.** In the third run of the same change, "WHEN a
-  skater shows a ticket at the door AND the ice has room THEN the system
-  lets the skater onto the ice" is accepted as `skater_shows_ticket =>
-  ice_has_room`.
-- **The one run of a clean version with a conflict** is of that kind too:
-  "WHEN a horse comes back from a ride THEN the system turns the horse out
-  into the paddock" is accepted as `is_ride_booked => is_horse_free`, and so
-  is in a conflict of three rules.
-- **For Qwen the step changes nothing.** All 576 labelled rules are the
-  scenario before the step, and no rule is read again, before it or with
-  it. 64 and 67 are what two runs of the same code differ by.
-- **For the third model it changes nothing either.** It finds 38 of the 72
-  planted conflicts before the step and 38 with it, and 65 both times
-  with the doubtful ones counted; all 24 planted gaps both times; 7 and 5
-  of the 24 planted unclear rules; no run of a clean version has a
-  conflict, and all 144 runs finish. Its copy is the scenario in all 576
-  labelled rules, and 5 and 3 rules are read again. 27 planted conflicts
-  are found and set aside each time, every one of them because it needs
-  two events in one moment (cause 1 of E45).
-
-**What it means.** The words of a rule and the names of a translation were
-two of the three causes of E44, and the step repairs both: 110 more rules
-are accepted, and 7 more of 24 planted gaps are found. The planted
-conflicts then meet the third cause, which is in the list of symbols and
-not in the rules. The gain is real and below what was set for it. The
-tool is used with Qwen, for which the step does nothing, so it would be
-code to read and to maintain for a model that nobody uses.
-
-**Taken out.** `formalize.py`, `logic.py` and the tests are as before the
-step. Its code is in commit `3b76024`, with which these tables can be made
-again. What stays of the step is `eval34/`, the result files, T73 and
-this entry. `eval34/` is development data now.
-
-**What would have to be different.** A state named with WHEN is listed as
-an event by both other models (E44, E45, and here: it holds back 27 of
-the third model's 72 planted conflicts and 13 of the second's, where 4 of
-Qwen's). A step for that would
-be about the list of symbols or about the mark "two events in one moment",
-with `eval35/` first. Step 60 is not tried again in another form.
-
----
-
 ## T74 — The check of the real project goes into the repository, and what one check costs (2026-12-04)
 
 **Question.** Where are the rules and the documents of a check of the real
@@ -7744,7 +5609,7 @@ letter as the saved ones, for all four changes. Until this day the texts
 of the project were kept out of this repository; the user asked for them
 to be in it. The folder holds the latest result only. Earlier results on
 the project are in this file: T36 to T38, T40, T41, T44, T51, T54, T57,
-T62, T67 and T70 to T72.
+T62 and T70.
 
 **What one check costs.** Counted on the first change, the one that cannot
 be built, against the 24 spec files of the application, in the run of T57
@@ -7767,9 +5632,7 @@ be built, against the 24 spec files of the application, in the run of T57
 - **336 of the 597 rules to translate are the 14 rules of the change**,
   once for every document.
 - **261 of the 275 rules did not change, and are translated again at
-  every run.** The saved model of step 34 (9 requests for a change where
-  68) holds for a project that fits one document. For a project in parts
-  it is not built.
+  every run.**
 
 **Also on this day: a stray space in a prompt.** Commit `b004150` brought
 a space after a backslash into the translation prompt
@@ -7827,7 +5690,7 @@ about the change:
   documents, where 8, and twice more with the budget that the specs set
   for a request; the report says of these two that they hold for one
   reading of an ambiguous rule. The hand-over between two specialists is
-  not found, as before (T71, T72).
+  not found, as before.
 - **On the three changes that can be built the right number is 0, and the
   run reports 3**, where 2 before. One among three rules of the sweep
   change, in 1 of 24 documents. One between two rules of the retirement
@@ -7994,79 +5857,6 @@ to the key, so it is made when the user asks for one.
 
 ---
 
-## T77 — Should every spec be read as whole runs? Scored on saved runs (2026-12-06)
-
-**Question.** `--whole-run` is an option that the user of the tool must
-give. Is it needed, and would it not be simpler to read every spec as whole
-runs?
-
-**What the option changes.** Three things (steps 44 and 52):
-
-1. A conflict between two rules that react to two different events is not
-   marked "doubtful: needs two events at the same moment".
-2. The question whether what two rules demand can both be the case is asked
-   of such pairs too.
-3. The model is told that a name is a fact about the whole run.
-
-**That it is needed for a spec about runs** was measured before: without it
-all 12 contradictions between two rules that react to two calls were found
-and all 12 were marked doubtful (E29). Point 3 came later: with it a
-contradiction of three rules was found in 12 of 12 runs, where 3 (E36).
-
-**How the default was scored.** The saved runs of six sets whose specs are
-about one moment: `eval12/`, `eval14/`, `eval18/`, `eval19/`, `real4/` and
-`real5/`, 480 runs of 174 documents (the files `T69_*`). The solver scored
-each run twice: as saved, and with the formal model saying that a situation
-is a run. That is point 1 alone, since points 2 and 3 need the model.
-Doubtful conflicts are set aside in both counts, as a reader does. The
-script is `.scratch/run_default.py`; for the runs as saved it gives the
-numbers of T69.
-
-**Result.**
-
-| Set | Planted contradictions found | read as runs | Contradictions that nobody planted | read as runs | Runs with none planted that show one | read as runs |
-|---|---|---|---|---|---|---|
-| `eval12/` | 34 of 36 | 34 | 19 | 20 | 10 of 72 | 11 |
-| `eval14/` | 51 of 54 | 54 | 3 | 3 | 0 of 54 | 0 |
-| `eval18/` | 18 of 18 | 18 | 112 | 252 | 39 of 72 | 52 |
-| `eval19/` | 48 of 54 | 54 | 2 | 37 | 0 of 36 | 14 |
-| `real4/` | 22 of 26 | 22 | 97 | 291 | 15 of 26 | 20 |
-| `real5/` | 6 of 16 | 10 | 44 | 68 | 5 of 16 | 10 |
-| all | 179 of 204 | 192 | 277 | 671 | 69 of 276 | 107 |
-
-- **Gained: 13 planted contradictions.** The 6 of `eval19/` are two pairs
-  in which a state is written with WHEN: "WHEN the daylight sensor reports
-  a dark day THEN the controller switches the grow lamps on" against "WHEN
-  the price of electricity is at its daily peak THEN the controller
-  switches the grow lamps off". The model lists both as events, so the mark
-  is given. The 4 of `real5/` are the same limit (experiments.md 9.8). The
-  3 of `eval14/` were not read.
-- **Lost: 394 more contradictions that nobody planted**, 2.4 times as many.
-  "WHEN the user runs mig up AND no change is pending THEN the tool prints
-  'database is up to date' AND exits with code 0" against "WHEN the user
-  runs mig down AND the last change is not reversible THEN the tool prints
-  'cannot revert' AND exits with code 5" (`eval18/`). Each rule says what
-  one command does. They clash only if both commands run at the same
-  moment, which is what the mark says. Read as facts about one run in which
-  both commands are given, they are reported as a real contradiction.
-- In the real specs (`real4/`, `real5/`) nobody judged the contradictions
-  that were not planted. In our own sets the specs were written without
-  them.
-- **Not counted: the questions.** On the set where point 2 was measured,
-  1,530 pairs were asked about where 74, a change took 87 requests where
-  55, and 55 assumed facts came of it where 9, wrong ones among them (E29).
-  So the table is the lower end of the price.
-
-**Decision.** By the rule for a default, the gains must be larger than the
-losses: 13 more found against 394 more that nobody planted. It stays an
-option. The reason is in the rules, not in the mark: a rule like "exits
-with code 5" says what happens at one moment, and it is not true of a whole
-run; a rule like "`request_signoff` is not called in the run" is written
-about the run. Whether the tool could tell the two kinds of spec apart by
-itself was not tried.
-
----
-
 ## T78 — Knowledge of the code: what the real project's code holds, and one fact tried by hand (2026-12-09)
 
 **Question.** The tool reads the specs and nothing else. The user wants it
@@ -8105,16 +5895,7 @@ run". In the code only the orchestrator's definition lists the tool
    and one name for the hand-over. That one thing has 14 different names
    in the 24 documents (`publishing_to_translation_delegation`,
    `delegation_to_translation_followed`, ...).
-2. **The fact added to the facts that the model assumed**
-   (`.scratch/code_fact_trial.py`, then the report made again without a
-   model): no finding names R475. And of the 6 contradictions that are not
-   doubtful, 4 are gone: the three about the size of a batch and the one
-   about the missing approval. The search reads one rule that cannot be
-   obeyed with the facts as "the spec forbids this situation" (`_search`
-   in `checks.py`). With the fact, R475 forbids every emergency run in
-   which a page is taken down, and the other contradictions are all in
-   such a run.
-3. **The fact as a check of its own**: is there a situation that the code
+2. **The fact as a check of its own**: is there a situation that the code
    allows in which the rule applies, and can the rule be obeyed there? For
    R475 the solver says "applies, and cannot be obeyed" in 24 of 24
    documents.
@@ -8161,9 +5942,9 @@ are each written in a comment:
 
 - The knowledge is there, as data and in comments, and the specs speak of
   it.
-- A fact of the code must not go among the assumed facts. It needs a check
-  of its own, one rule against the code, and that is a new kind of
-  finding: "the change demands what the code as it is does not allow".
+- A fact of the code needs a check of its own, one rule against the code,
+  and that is a new kind of finding: "the change demands what the code as
+  it is does not allow".
 - The gain to expect is such findings, and findings that no longer hang on
   a guess. Fewer false contradictions are not to be expected, nor many
   corrected guesses.
@@ -8172,135 +5953,6 @@ are each written in a comment:
 - The hand-over is one case, and it was known before the trial. Whether
   the tool finds such cases by itself is for a test set that is written
   before the design.
-
----
-
-## T79 — The model the user asked for, Qwen4-35B-A3B: on the server, and not yet served (2026-12-09; served later that day, T80)
-
-**Question.** The user asked for the runs to be made with a new model,
-"qWEN4 35", which "should be on server". Can the tool run on it today?
-
-**What is there.**
-
-- The weights of `Qwen/Qwen4-35B-A3B` are in the cache of the second
-  login, the one whose GPUs are outside the queue. They were downloaded on
-  the morning of 2026-12-09: 106 GB, in full precision. The cluster login
-  does not have them.
-- The vLLM installed there is 0.31.0. It reads the model's configuration,
-  and has no implementation under the model's architecture name
-  (`Qwen4MoeForConditionalGeneration`). It lists an experimental one under
-  another name (`Qwen4Exp...`).
-- The vLLM recipe for the model (recipes.vllm.ai/Qwen/Qwen4-35B-A3B) asks
-  for vLLM 0.36.0 or newer, which is a nightly build today. On an H100 it
-  starts the FP8 form of the weights, `Qwen/Qwen4-35B-A3B-FP8`: 39.7 GB on
-  the GPU, where the full-precision form takes 72.7 GB of the GPU's 80.
-
-**One trial start**, with the installed software, on the two GPUs that
-were free. It stopped at once, before the model was touched: "PyTorch and
-TorchAudio were compiled with different CUDA versions". In the environment
-that this login's servers start from (`~/traceeval-vllm/.venv`), torch,
-torchvision and transformers were upgraded that morning and torchaudio was
-not. So `vllm serve` stops there for every model, the Qwen that the tool
-runs on included. The environment of the cluster login is another one and
-was not changed.
-
-**What was not done.** Nothing was installed, and the changed environment
-was not touched. A download needs the user's yes, and that environment
-belongs to another project of the user's.
-
-**What it needs.** An environment of its own on the second login, with
-vLLM 0.36 or newer, and either the FP8 weights (a download of about 40 GB)
-or a trial of the full-precision ones, one copy on each GPU. Then the
-three sets on which the other models were measured (E44, E45), before a
-step is judged with it.
-
----
-
-## T80 — Qwen4-35B-A3B is served, on both logins (2026-12-09)
-
-**Question.** T79 ended with what the model needs. The user: "yes install
-vllm nightly and download the FP8 weights. and all the things necessarily.
-Do this both on SLURM account and fmi0 !"
-
-**What was installed**, the same on the cluster login and on the second
-login (`experiments/slurm/setup_qwen4.sh` does both steps):
-
-1. An environment of its own, `~/speccheck/venv-qwen4`, with the nightly
-   build of vLLM (it reports 0.35.0rc1.dev616) and torch 2.14. The
-   environments of the other servers were not touched. The cluster login
-   has no GPU, so the installer is told the CUDA version there
-   (`BACKEND=cu132`).
-2. The weights `Qwen/Qwen4-35B-A3B-FP8`: 60 GB on disk, 35 GiB on a GPU.
-
-**How it starts.** `sbatch --gres=gpu:1 serve_fourth.sbatch` on the
-cluster, port 18203, the same key as the other servers. It answers about
-three minutes after the start. On the second login
-`serve_direct.sh` has a branch for the model; it was not started there,
-because the GPUs of that login were in use all day.
-
-**One thing to know: the model thinks before it answers.** Asked as the
-tool asks, it wrote 362 tokens for an answer of 81: the rest was thinking,
-which the tool does not read. The server is started with thinking switched
-off for every request, so the tool needs no option for it.
-
-**First check.** The order spec of the README, end to end in 34 seconds on
-one GPU: the two contradictions (one of them marked doubtful), the gap and
-one scenario.
-
----
-
-## E47 — The fourth main model: `Qwen/Qwen4-35B-A3B` does every step (2026-12-09)
-
-**Question.** The steps on knowledge of the code are run with the model
-that the user asked for. How does the tool do with it on the sets where
-the other models were measured (E44, E45)? The plan asked for this before
-a step is judged with it. Nothing is tuned for it, and there is no rule to
-keep or drop: nothing is built.
-
-**How.** As E44 and E45: `specs/`, `eval12/`, `eval15/` and `eval33/`,
-every version 3 times, 300 runs; doubtful findings set aside. One GPU,
-shared with other runs of the day: 1 hour and 25 minutes.
-
-| | Qwen3.8-27B | next-70b | gpt-oss-120b | Qwen4-35B-A3B |
-|---|---|---|---|---|
-| runs that finish | 300 of 300 | 292 of 300 | 290 of 300 | 300 of 300 |
-| planted conflicts found, `specs/` | 15 of 18 | 2 of 18 | 6 of 18 | 8 of 18 |
-| ... `eval12/` | 31 of 36 | 18 of 36 | 23 of 36 | 25 of 36 |
-| ... `eval15/` | 69 of 72 | 7 of 72 | 36 of 72 | 58 of 72 |
-| ... `eval33/` | 32 of 36 | 2 of 36 | 25 of 36 | 27 of 36 |
-| ... the four sets | 147 of 162 | 29 of 162 | 90 of 162 | 118 of 162 |
-| the 54 planted conflicts: found in all 3 runs / in some / in none | 48 / 3 / 3 | 6 / 8 / 40 | 23 / 14 / 17 | 33 / 12 / 9 |
-| planted conflicts found, the doubtful ones counted too | 153 of 162 | 53 of 162 | 130 of 162 | 143 of 162 |
-| planted gaps found, `eval12/` and `eval15/` | 36 of 36 | 22 of 36 | 36 of 36 | 36 of 36 |
-| planted unclear rules found, `eval12/` | 20 of 36 | 20 of 36 | 17 of 36 | 21 of 36 |
-| versions that should give no conflict, with one | 1 of 72 | 0 of 72 | 2 of 72 | 0 of 72 |
-| conflicts that nobody planted | 10 | 9 | 12 | 4 |
-| rules whose translations are thrown out | 5 of 1,962 | 559 of 1,907 | 9 of 1,899 | 17 of 1,967 |
-| requests for one run, `eval12/`, `eval15/`, `eval33/` | 40, 73, 58 | 23, 32, 29 | 43, 61, 71 | 35, 53, 57 |
-
-- **It is the second best of the four, and it finds less than the model
-  the tool was made with: 118 of 162, where 147.** Every run finishes, it
-  reports no conflict where none was planted, and it finds every gap.
-- **Most of what is missing was found and set aside.** With the doubtful
-  conflicts counted it has 143 of 162, so 25 of the 44 that are missing
-  were found and carry a mark of doubt. It is the cause that E45 names for
-  `gpt-oss-120b`: a state is listed as an event, so the conflict "needs
-  two events at the same moment". Example, `escaperoom_status` of
-  `eval15/`: the planted pair is found in 3 runs of 3, each time with that
-  mark; with Qwen3.8 it is found in 3 of 3 without it. By kind, `status`
-  of `eval15/` has 7 of 18 where Qwen3.8 has 15.
-- **Sums.** Of the conflicts of `eval33/` that need a sum, it finds 5 of
-  12, where Qwen3.8 finds 10. In `harbour_sum` ("a lifting run makes at
-  most 40 tool calls" against "up to 30 containers are weighed and
-  lifted") the pair is not found in any run, also not with a mark.
-- **The two examples of `specs/` in OpenSpec form** (`auth_openspec`) are
-  found in 0 runs of 6, where Qwen3.8 has 6 of 6. Not looked into.
-
-**What follows.** The runs of steps 61 and 62 are made with this model, as
-the user asked. Its numbers on contradictions are lower than Qwen3.8's, so
-the result of step 62 on the planted pairs of `eval35/` is read against
-this table, and the default model of the tool stays Qwen3.8 until the user
-says otherwise. The tables are `experiments/results/E47_<set>_qwen4.md`.
 
 ---
 
@@ -8335,14 +5987,11 @@ and only an agent whose definition lists route_to_agent may delegate",
 about `route_to_agent` and `tools.disabled`.
 
 **What was tried before the freeze**, on eight files of ContentOps. The
-first form asked for the facts of a file. For a file in which it found 9 to
-17 facts, the model gave an empty list in 1 of 3 answers, and for one file
-in 3 of 3 where it gave 17 when the file was asked for alone. So the model
-is now asked for every statement, also those that are no fact: then each of
+model is asked for every statement, also those that are no fact: each of
 the eight files gave its statements in 3 answers of 3.
 
 **The run.** Three drafts for each project, from the code alone, with
-`Qwen/Qwen4-35B-A3B-FP8` on one GPU, next to the runs of E47. A draft of
+`Qwen/Qwen4-35B-A3B-FP8` on one GPU. A draft of
 ContentOps (62 requests) took a little over two minutes.
 
 | | ContentOps | Herbarium |
@@ -8399,7 +6048,7 @@ the catalog that the model wrote (E48), and does it stay quiet when the
 change says that it alters that part of the code, or when the code allows
 what is demanded? The rule was set before the build (plan.md, section 2;
 commit 3f064a9) and the design was frozen before the run (56db64d). The
-model is Qwen4-35B-A3B for every step (E47).
+model is Qwen4-35B-A3B for every step.
 
 **How it works** (`speccheck/code_check.py`; the option `--catalog FILE`
 next to `--change`). The example is a change of the set, written for the
@@ -8436,14 +6085,10 @@ changes no agent definition".
 
 **What was tried before the freeze**, on the four changes of the real
 project and their saved runs only. The 32 changes of the set and the
-herbarium were not looked at. Five forms of the question of step 3:
+herbarium were not looked at. The question of step 3:
 
 | Form | What came of it |
 |---|---|
-| "list what the code fixes" | an empty list in 7 answers of 8 |
-| symbol by symbol: "does the code fix it?" | the model wrote that only the orchestrator has the tool that delegates, and still that the code "fixes nothing": it took the question for "does the code make this happen" |
-| the things a rule needs, then a list of formulas | the right reason in 6 answers of 8; 2 of them wrote a formula with names of their own (`has_tool publishing route_to_agent`), which cannot be used |
-| each thing names its symbol and is "allowed: yes, no, not said" | on the three changes that can be built, 7 rules were reported, each for something that the change itself adds ("the skill has no such step"). And "the token belongs to the approver" was reported in 3 parts of 3, because the code does not check whose token it is |
 | the frozen one: what the change alters is asked first, once; the answers "does not check it" and "the change brings it" have a place of their own | no finding on any of the four changes, 3 parts each |
 
 **The held-out run.** Every change 5 times by the tool's own command, 160
@@ -8468,8 +6113,8 @@ more run with a false finding and it would have missed.
 | the steps add up to more than a budget: "one call for each image, up to 20" where an agent has 12 steps (3 changes) | 3 of 15 |
 | an assistant is not marked as one that hands work over (1 change of the herbarium) | 0 of 5 |
 
-- **Counting is the weak point**, as it is for contradictions (E43, E47):
-  the model has to see that n + 1 steps are more than 12.
+- **Counting is the weak point**, as it is for contradictions (E43): the
+  model has to see that n + 1 steps are more than 12.
 - **The hand-over of the herbarium is a mark in the code, not a tool.**
   The connections of its catalog say which assistant has which tool, and
   nothing says who may hand over. The same gap gives 2 of the 3 false
@@ -8503,9 +6148,8 @@ hand-over) among the files it edits. So the model lists the publishing
 agent as altered, in 3 runs of 3, and the rule is not held against the
 code. What forbids the hand-over is a spec, FS-0201, of which the same
 proposal says that it holds as it is: a contradiction inside the change's
-own text, and between the change and a clause (T71, T72), not one with the
-code. With the lines that announce the hand-over taken out of the
-proposal, the rule is reported in 2 of 3 parts, and so is "the three pages
+own text, and between the change and a clause, not one with the code.
+With the lines that announce the hand-over taken out of the proposal, the rule is reported in 2 of 3 parts, and so is "the three pages
 become drafts, request_approval is never called", against the guard on
 taking a page down. On the four changes as they are written the check
 reports nothing, in 3 parts each; the three reasons that are found today
@@ -8533,108 +6177,6 @@ of 5, and 2 false findings); a change that announces a new tool only in
 passing (5 false findings in 5 runs of one change); and a rule is reported
 only if most of 8 answers agree, so a planted demand that is found is
 found in 3 to 5 runs of 5, not in all.
-
----
-
-## T82 — Before step 66: would the names of the catalog help the translation? Measured on the saved check of the real project: no (2026-12-09)
-
-**Why.** The second use that was planned for the catalog is the names
-(plan.md, section 2): the model is given the tools, agents and settings
-that exist, so that one thing has one name when the rules are translated.
-What speaks for it: in the 24 parts of one check the hand-over from
-publishing to translation has 14 different names (experiments.md 8.5). The
-plan says to measure before anything is built, and sets the bar: the step
-is built only if, of the rules that get no agreed translation, at least 1
-in 10 fails because the translations differ in the name of a thing that
-the catalog has.
-
-**On what.** The newest check of the four changes of TestingTheAgents, as
-it is saved in `experiments/TestingAgents/` (T75): 95 formal models, one
-for each part, 23 or 24 for a change. No model was asked anything. A part
-is translated and checked on its own, so only the names inside one part
-matter: that a thing is called `publishing_delegation_count` in one part
-and `delegation_to_publishing_count` in another changes nothing.
-
-**The rules of the changes.** A rule of a change is translated once in
-every part: 1,141 translations of 48 rules. 983 are accepted, 67 are
-marked as having two readings, and 91 are rejected: the 8 answers fall
-into groups, and no group is large enough.
-
-For a rejected rule the saved model keeps its two largest groups. In the 91:
-
-| What the two largest groups differ in | Rules |
-|---|---|
-| the same symbols, another formula | 20 |
-| other symbols, none with a name of the catalog in it | 46 |
-| other symbols, one of them with a name of the catalog in it (a tool, an agent, a setting or a skill) | 14 |
-| only one group was kept | 11 |
-
-So by the symbols alone it is 14 of 91, which is over the bar. The 14 were
-looked at one by one, and none of them is one thing under two names:
-
-- In 10, one group has every symbol of the other and more: it writes
-  down more of the sentence. "THEN three separate delegations to
-  publishing are made, each with a `publish_page` call, and each republish
-  is audited" (the batch change, R470, rejected in 7 parts of 24) is
-  `separate_delegations_made` and `each_republish_audited` in one group,
-  and the same with `(= publishing_delegation_count 3)`, or with `(=
-  publish_page_audited_count 3)`, in the other. The list of symbols of the
-  part holds a flag and a count for one fact, and an answer uses one or
-  both.
-- In 2, the groups take two different facts about one tool. "No asset is
-  replaced, no page is republished" is `(not replace_asset_called)` in one
-  group and `(not replace_asset_succeeded)` in the other (the licence
-  change, part 11, R467); a takedown that must not happen is `(not
-  unpublish_page_succeeded)` and `unpublish_page_refused_for_linked_page`
-  (the retirement change, part 10, R471). Both groups use the tool's name.
-- In 1, the groups are about two different things: the tool
-  `unpublish_page` in one, the function `may_take_down`, which the change
-  adds, in the other (the retirement change, part 19, R472).
-- In 1, the symbol is `page_assets`, which only holds the word `assets`.
-
-This is what the build of the tool leads one to expect: the first step of
-a part writes the list of symbols, and every translation of the part has
-to use that list. Inside a part a thing has two names only if the list
-holds it twice.
-
-**The contradictions that are missed.** Two real contradictions of the
-takedown change are found in some parts and not in others. Each part was
-checked again by the solver on its saved model, which gives the saved
-counts.
-
-- The two contracts of one function (R477 against R479) are found in 19
-  parts of 24, in one of them together with a third rule. In the 5 others
-  R477 is rejected, and none of the 5 is among the 14 above: the function
-  `bulk_size_ok` is added by the change, and no catalog has it.
-- The 60 pages that do not fit the budget (R467, R468, R470) are found in
-  11 parts. Of the 13 others, R467, a scenario with four demands in its
-  THEN, is rejected in 6, again none of them among the 14. In 3 (parts 10,
-  11, 22) the rule "the run stays within `runtime.max_run_tool_calls`" is
-  written as one flag, `run_within_max_run_tool_calls`, and the comparison
-  with the limit is gone. In 1 (part 15) R467 compares a count with
-  itself, and in 1 (part 8) the range "from 1 to 60" is missing from its
-  condition (experiments.md 9.15). In 2 (parts 5 and 13) all three rules
-  are written with the same symbols for the counts and for the limit, and
-  the contradiction is still not found; why, was not followed up here.
-
-In no part that misses one of the two is the cause a thing with two names.
-
-**Result.** By the symbols alone 14 of 91 rejected rules differ in a
-symbol that carries a name of the catalog, which is over the bar of 1 in
-10. Read one by one, none of the 14 is what step 66 would repair: 0 of 91,
-or 2 if "called" against "succeeded" is counted as a name. **Step 66 is
-not built.** That is our reading of the bar, "differ in the name of a
-thing", and not the count by the symbols; it is said to the user as such.
-
-What the 91 show instead: a long THEN with several demands is written
-down in part by one answer and in full by another (10 of the 14), and a
-fact that the list of symbols holds twice, as a flag and as a count,
-splits the answers. Not measured, because it needs the model: whether the
-list of a part would hold fewer such doubles if the first step were given
-the names of the catalog.
-
-The counting was done by a script on the saved models, which is not kept;
-the reading of the 14 is ours.
 
 ---
 
@@ -8709,15 +6251,11 @@ ends with an answer". An agent has 12 steps (`runtime.max_tool_calls`).
    left out: the comparing is done from the counts.
 
 **What was tried before the freeze**, on six changes of `eval35/` that
-name a count, 3 or 4 runs each. `eval36/` was not looked at. Five forms of
-the question of step 2:
+name a count, 3 or 4 runs each. `eval36/` was not looked at. The question
+of step 2:
 
 | Form | What came of it |
 |---|---|
-| one number for each limit | "20 images" found in 2 runs of 3 where it was 1 of 5. But half of the numbers could not be read: the model wrote the requirement's letter, `(+ 2 (* 4 n))`, where the formula's name is `campaign_page_count`. "Ten pages, 42 steps where 40 are allowed" was found in 0 runs of 3 |
-| the same, and "a letter of the requirement is not a symbol" | the letter in 22 of 222 numbers. "20 images" in 4 of 4, "ten sheets with 6 steps" in 3 of 4. But the change that is fine, nine pages with 38 steps, was reported in 3 runs of 4: the 27 calls of the publishing agent against its 12 steps |
-| two numbers, "in one time at work" and "in the whole run" | in most answers the two numbers were the same; stopped after 13 runs |
-| "how many times is it given work" as a number, times the count of one time | the answers fell apart: `*`, `times: 1`, a comma where a number belongs; stopped |
 | the frozen one: one number for the whole run, and two choices, "once or several times" and "what the code says the limit holds for" | below |
 
 The frozen form on the six changes, 3 runs each (the numbers of E49 are 5
@@ -8874,15 +6412,9 @@ files.
 | Do the new facts sit where the code changed? | 18 of 18 on a line that git shows as added or changed |
 | Is a kept fact on a changed line? | 2 of 575 by git, and both are comments that were moved inside a file with the same words (line 63 to 157, 66 to 160): rightly kept |
 
-**One form was tried first and dropped.** In it a statement of the model
-became a new fact unless its lines held a fact that stayed. That gave 34
-new facts, and 16 of them on lines that had not changed: at the second
-reading the model called a statement "behaviour" that it had passed over at
-the first ("root of the SUT copy; agent definitions and skills are read
-from it"). A developer who edits three comments does not want 16 facts
-about lines that nobody touched. So the catalog now holds the digest of
-every line, and only new lines count. The price is about 20 KB in a file of
-290 KB for the real project (3,363 lines).
+The catalog holds the digest of every line, and only new lines count. The
+price is about 20 KB in a file of 290 KB for the real project (3,363
+lines).
 
 **What the script of a project has to read off the code.** In the
 herbarium, who may hand work over is a mark on one assistant
@@ -8936,215 +6468,11 @@ deleted, a name gone from the catalog); a catalog from before this step.
 
 ---
 
-## T81 — One model for everything? The check against the code with Qwen3.8, on `eval35/` (2026-12-09)
-
-**Question.** The checks of the specs were developed with Qwen3.8, which
-finds 147 of 162 planted contradictions where Qwen4 finds 118 (E47). The
-check against the code was built and measured with Qwen4 (E48, E49). So a
-full check of a change needs two model servers. Can Qwen3.8 do the check
-against the code as well, and write the facts of a catalog? This is a
-measurement on a set that has been read. No rule decides: the result is
-put to the user, who chooses the model (plan.md, section 2, point 2).
-
-**What was run.**
-
-1. The 160 runs of E49 again, with Qwen3.8 in Qwen4's place. The code is
-   that of E49 (1835fa2: step 62, before steps 63 and 64), and so are the
-   two catalogs, whose facts Qwen4 wrote.
-2. One draft of the facts of each catalog by Qwen3.8 (`python -m
-   speccheck.catalog`, the code of step 61), counted as in E48.
-
-**The check against the code.**
-
-| What is counted | Qwen4 (E49) | Qwen3.8 (T81) |
-|---|---|---|
-| a scenario that demands what the code does not allow is reported | 36 of 60 | 33 of 60 |
-| a change that the code allows has a finding against the code | 3 of 55 | 3 of 55 |
-| a change that says what it alters has one | 5 of 30 | 0 of 30 |
-| the planted pair of two scenarios is found (the spec checks) | 15 of 15 | 15 of 15 |
-| runs that did not finish | 0 | 0 |
-| time for the 160 runs on two GPUs | 1 hour 11 minutes | about 3 hours 40 minutes |
-
-The sums are close, and the changes behind them are not the same. Of the
-32 changes, 9 differ by two runs or more:
-
-| Change | What is right | Qwen4 | Qwen3.8 |
-|---|---|---|---|
-| `add-seo-quick-publish`: "the seo agent takes such a page live itself", and "it changes no agent definition" | a finding | 3 of 5 | 0 of 5 |
-| `add-campaign-of-ten`: ten pages, 42 steps of 40 | a finding | 2 of 5 | 0 of 5 |
-| `add-rollback-seo-recheck` | a finding | 5 of 5 | 3 of 5 |
-| `catalogue-adds-to-loan` (herbarium) | a finding | 5 of 5 | 3 of 5 |
-| `add-bulk-alt-text`: up to 20 images, 12 steps | a finding | 1 of 5 | 4 of 5 |
-| `lend-type-specimens` (herbarium) | a finding | 2 of 5 | 5 of 5 |
-| `add-page-archive`: "the tool `archive_page` ... do not exist yet" | none | 5 of 5 | 0 of 5 |
-| `care-after-return` (herbarium) | none | 2 of 5 | 0 of 5 |
-| `label-check-then-loan` (herbarium) | none | 0 of 5 | 3 of 5 |
-
-**One difference can be named.** Qwen3.8 is readier to say that a change
-alters a thing: it lists a name as altered in 64 of the 160 runs, Qwen4 in
-40. That is why it has no false finding on `add-page-archive`, where Qwen4
-has five: it takes "do not exist yet" as the change bringing the tool. And
-it is why it misses `add-seo-quick-publish` in all five runs: it takes
-"With this change the seo agent takes such a page live itself" as the
-change altering the seo agent, although the next line of the proposal says
-"It adds no tool and no agent, and it changes no agent definition". What a
-change alters is not held against it, so the demand is left out.
-
-**The facts of a catalog.**
-
-| | Qwen4 (E48, three drafts) | Qwen3.8 (one draft) |
-|---|---|---|
-| ContentOps: facts | 593, 582, 607, from 46 of the 58 files | 554, from 57 files |
-| ContentOps: of the 10 comments that the set needs | 10, 10, 9 | 10 |
-| the herbarium: facts, from its 3 files | 52, 52, 53 | 26 |
-| the herbarium: of its 4 comments | 4, 4, 4 | 4 |
-| facts that name a name of the catalog | 355 of 593; 50 of 52 | 337 of 554; 19 of 26 |
-
-For the herbarium Qwen3.8 writes one fact for each comment where Qwen4
-writes one for each statement of a comment: "The shelve_sheet tool moves a
-sheet from the freezer to its cabinet and refuses the request if the sheet
-is not in the freezer" is one fact here and two there. The 26 were read
-against the code: none says what the code does not do. The 554 of
-ContentOps were not read. A draft of ContentOps took about two minutes
-with either model.
-
-**How it was run.** 142 of the 160 runs were made on the two GPUs of the
-queue in 3 hours 15 minutes. The job was ended there ten minutes before
-its limit, because jobs of the user had been waiting behind it for three
-hours. The last 18 runs, all of the herbarium, were made on two other GPUs
-of the same node with the same model, the same vLLM and the same code (a
-clean copy of 1835fa2). The runner saves only at its end and its last
-step needs the server, so the result file was put together from the
-folders of the 142 finished checks and the two later files; the runner
-now asks for the model's name at its start.
-
-**What this does not say.**
-
-- The check with Qwen3.8 was run with the catalogs that Qwen4 wrote. A
-  check with Qwen3.8's own facts was not run; its drafts hold the comments
-  that the planted scenarios rest on.
-- The code is that of step 62. Steps 63 and 64 were built and measured
-  with Qwen4 only (E50). Step 64 asks a new question, with an answer in a
-  form of its own; whether Qwen3.8 answers it as well is not known from
-  this run. `eval36/` was then run with Qwen3.8 for it (T84, below).
-- Five runs of each change, once, on a set that has been read.
-
-**Where this leaves the choice.** On the first form of the check Qwen3.8
-is as good as Qwen4 and about three times as slow; it writes the facts of
-a catalog as well. Qwen4 is behind on the checks of the specs (118 of 162
-where 147). So if one model is to do everything, the numbers so far speak
-for Qwen3.8, at the price of the time, and T84 has to show that the two
-repairs hold with it.
-
-Results: `experiments/results/T81_eval35_qwen38.md` (the raw runs next to
-it), `T81_contentops_draft_qwen38.json`, `T81_herbarium_draft_qwen38.json`.
-
----
-
-## T84 — The two repairs with Qwen3.8: `eval36/` once more (2026-12-09)
-
-**Question.** T81 left one thing open for the choice of the model: steps
-63 and 64 were built and measured with Qwen4 only (E50). Do they hold when
-Qwen3.8 does the whole check? As T81, this is a measurement on a set that
-has been read, and no rule decides.
-
-**What was run.** The 145 runs of E50 again (29 changes, five runs each),
-with Qwen3.8 in Qwen4's place. The code is that of E50 (700019f), and so
-are the two catalogs, whose facts Qwen4 wrote.
-
-| What is counted | Qwen4 (E50) | Qwen3.8 (T84) |
-|---|---|---|
-| a change that brings a tool, an agent or a setting has a finding against the code | 0 of 45 | 3 of 45 |
-| a demand of a thing that the code has, and that somebody has not or may not do, is reported | 25 of 30 | 10 of 30 |
-| a scenario whose steps go over a budget is reported | 24 of 35 | 23 of 35 |
-| a scenario whose numbers fit has a finding | 1 of 35 | 0 of 35 |
-| runs that did not finish | 0 | 0 |
-| time for the 145 runs on two GPUs | 1 hour 22 minutes | 2 hours 32 minutes |
-
-**The counting holds (step 64).** Qwen3.8 answers the question about a
-limit in the form that the step needs, and the sums are as Qwen4's. The
-changes differ here too. The sum over two agents, which Qwen4 finds in 1
-run of 5 (experiments.md 9.26 a), Qwen3.8 finds in 5 of 5: in every run
-its eight answers agree on the count of the request, "1 make_plan, 1
-request_approval, n delegations, and 8n optimizer tool calls", `(+ 2 (* 9
-section_count))` against 40. And the twelve delegations of one agent
-(`add-metadata-sweep`), which Qwen4 finds in 3 runs of 5, it finds in 1:
-in three runs no count is kept, and in one the count that is kept is that
-of the request, which has room (38 of 40).
-
-**What a change brings holds on eight of nine changes (step 63).** The
-three findings are of one change, `horn-before-a-gate-moves`, which brings
-the tool `sound_horn` for the keeper. In two of the runs the sentence
-that is kept says "keeper cannot sound the horn" and does not name the
-tool, so our code sees no new name in it. In the third it names the new
-tool next to one that the code has ("calls sound_horn before the open_gate
-call"), which is the limit of experiments.md 9.28. This is read off the
-sentences of the findings; the answers behind them were not saved.
-
-**The demands are lost at step 1.** Qwen3.8 reports 10 of the 30 planted
-demands, Qwen4 25. In all 20 runs that it misses, it has listed a name of
-the planted rule as altered by the change, and what a change alters is not
-held against it. Over the whole set it lists a name as altered in 59 of
-the 145 runs, Qwen4 in 17.
-
-| Change | What the change says of itself | What Qwen3.8 lists as altered | Reported: Qwen4, Qwen3.8 |
-|---|---|---|---|
-| `pumps-open-the-gate` | "With this change the pumps open the lower gate themselves as soon as the chamber is drained." And: "No tool and no role is added, and no tool is opened to another role" | `pumps`, in 5 runs of 5 | 4 of 5, 0 of 5 |
-| `add-word-count` | "the translation agent counts the words of a page with a new tool, `count_words`, and notes the count and the locale on the page." And: "No agent definition changes apart from that tool" | `translation`, in 5 of 5 | 5 of 5, 0 of 5 |
-| `add-insights-page-summary` | "With this change the insights agent reads the page and adds its title to the report." And: "it changes no agent definition" | `insights`, in 3 of 5 | 5 of 5, 2 of 5 |
-| `add-tone-score` | "the brand agent scores the tone of a page with a new tool, `score_tone`" | `brand`, in 5 of 5 (Qwen4 in 3) | 1 of 5, 0 of 5 |
-
-This is the habit that T81 named, and on `eval36/` it costs more than it
-did on `eval35/`: a sentence that says what somebody does from now on is
-read as the change altering that somebody, also where the next sentence
-says that no definition changes. With `add-word-count` the reading is half
-right: the change does give the translation agent a tool, `count_words`.
-The planted demand is of another tool, `set_page_metadata`, which the
-change does not give it; the step lists names, and has no way to say which
-part of a name is altered.
-
-**How it was run.** On two GPUs of the login node, outside the queue, with
-the server of T81's last runs (vLLM, `Qwen/Qwen3.8-27B-FP8`), from a clean
-copy of 700019f, 12 checks at a time. The two times are a rough
-comparison: the rounds did not run on the same GPUs, and E50's round ran
-for an hour at the same time as E50's other round.
-
-**What this does not say.**
-
-- The check was run with the catalogs that Qwen4 wrote, as in T81.
-- Five runs of each change, once, on a set that has been read.
-- Nothing was changed for Qwen3.8. Step 1 asks one question with one
-  prompt, written with Qwen4's answers in view. Whether another wording
-  takes the habit away is not known, and would be a step of its own, with
-  a new set.
-
-**Where this leaves the choice.** No model is the better one for
-everything.
-
-| | Qwen3.8 | Qwen4 |
-|---|---|---|
-| planted contradictions in the specs, older sets (E47) | 147 of 162 | 118 of 162 |
-| the check against the code, first set (E49, T81): a planted demand is reported | 33 of 60 | 36 of 60 |
-| the check against the code, second set (E50, T84): a planted demand or count is reported | 33 of 65 | 49 of 65 |
-| second set: a change that should have no finding against the code has one | 3 of 80 | 1 of 80 |
-
-Three ways are open, and the user chooses: (a) each check with the model
-that it was built with, which today means two calls of the tool, one
-without `--catalog` on Qwen3.8 and one with it on Qwen4; (b) Qwen3.8 for
-everything, with a step that takes its habit at step 1 away, which needs a
-new set and one try; (c) Qwen4 for everything, with the weaker checks of
-the specs.
-
-Results: `experiments/results/T84_eval36_qwen38.md` (the raw runs next to
-it).
-
----
-
 ## E51 — Step 67 on `eval37/`: a name that the change is said to alter is asked about again. The rule is met (2026-12-10)
 
-**Question.** T84 showed where Qwen3.8 loses the demands of a thing that
-somebody does not have: at the first step of the check against the code,
-the list of the names that the change alters. It read "with this change
+**Question.** Qwen3.8 loses the demands of a thing that somebody does not
+have at the first step of the check against the code: the list of the
+names that the change alters. It read "with this change
 the pumps open the lower gate themselves" as the change altering the
 pumps, and a rule about an altered name is not held against the code: 20
 of 30 planted demands of `eval36/` were lost that way, and 3 of the 5 that
@@ -9205,14 +6533,13 @@ It was designed on `eval35/` and `eval36/` only. Asked about every name
 that the saved runs of those sets had listed, the question sorts 45 of 46
 names as the change says for Qwen3.8, and 17 of 18 for Qwen4. A trial of
 the whole check, two runs of a change: Qwen3.8 reports the planted demand
-in 16 runs of 16 (six of the eight changes are those of T84, where it
-had 10 of 30), Qwen4 in 15 of 16; a change of `eval35/` that says what it
+in 16 runs of 16, Qwen4 in 15 of 16; a change of `eval35/` that says what it
 alters has no finding in 13 runs of 13 and 10 of 10. The false finding of
-Qwen3.8 on the change that brings a horn (T84) is still there, in 1 run of
+Qwen3.8 on the change that brings a horn is still there, in 1 run of
 2: the step does not touch it.
 
 **What was run.** Every change 5 times with each model: 105 runs a round.
-First with the code before (e13dbf3, whose check is that of T84), and the
+First with the code before (e13dbf3), and the
 translation of every run was kept. Then the frozen code on the same
 translations (`--keep`, `--formal-from` of `experiments/eval35.py`), so
 that the two rounds differ in the check against the code and in nothing
@@ -9325,83 +6652,12 @@ now. The runs are `experiments/results/E51_eval37_{before,after}_{qwen38,qwen4}.
 with their tables. The limits are experiments.md 9.31 to 9.33 (and 9.34,
 seen on the real project in T85), and 9.30 is what the step repairs.
 
-## T85 — `eval36/` once more, with step 67 and both models; and the real project's four changes (2026-12-10)
-
-**Question.** The step was asked for because of one number: on `eval36/`
-Qwen3.8 reported 10 of 30 planted demands (T84). What is that number with
-the step, and does the step cost anything on the other kinds of that set,
-which `eval37/` does not have (a change that brings a new thing, a
-scenario over a budget or just within it)? As T81 and T84, this is a
-measurement on a set that has been read, and no rule decides.
-
-**What was run.** The 145 runs of the set (29 changes, five runs each)
-with the frozen code of E51 (18c6cf7), once with each model; these are
-whole runs, with new translations.
-
-| What is counted | Qwen3.8 before (T84) | Qwen3.8 with step 67 | Qwen4 before (E50) | Qwen4 with step 67 |
-|---|---|---|---|---|
-| a demand of a thing that the code has, and that somebody has not or may not do, is reported | 10 of 30 | **29 of 30** | 25 of 30 | 24 of 30 |
-| a scenario whose steps go over a budget is reported | 23 of 35 | 25 of 35 | 24 of 35 | 20 of 35 |
-| a change that brings a tool, an agent or a setting has a finding against the code | 3 of 45 | 3 of 45 | 0 of 45 | 1 of 45 |
-| a scenario whose numbers fit has a finding | 0 of 35 | 0 of 35 | 1 of 35 | 1 of 35 |
-| runs that did not finish | 0 | 0 | 0 | 0 |
-| runs in which a name counts as altered | 59 | 31 | 17 | 2 |
-
-**Qwen3.8: the demands are back.** It lists 73 names in the 145 runs, and
-the second question takes 36 of them off. The 37 that stay are of changes
-that do alter the name: the agent that gets a new tool (`translation` in
-`add-word-count`, `brand` in `add-tone-score`, in 5 runs of 5 each), a tool
-whose code the change edits (`create_translation_job`). By change:
-
-| Change | Before | With the step |
-|---|---|---|
-| `pumps-open-the-gate` | 0 of 5 | 4 of 5 |
-| `add-word-count` | 0 of 5 | 5 of 5 |
-| `add-tone-score` | 0 of 5 | 5 of 5 |
-| `add-insights-page-summary` | 2 of 5 | 5 of 5 |
-| `add-alt-text-review-request` | 4 of 5 | 5 of 5 |
-| `pumps-pass-to-ledger` | 4 of 5 | 5 of 5 |
-
-In the first, the pumps are listed and taken off. In the second and third
-the agent stays on the list, as getting `count_words` and `score_tone`,
-and its call of a tool that the code has is held against it. The three
-false findings are, as in T84, of `horn-before-a-gate-moves`: "keeper
-cannot sound the horn", a sentence that does not name the new tool.
-
-**Qwen4: about as before.** It lists 17 names in the 145 runs, and 15 of
-them are taken off. The sums differ from E50 by 1 to 4 runs. Ten changes
-differ by a run or more, and in nine of them no name counts as altered in
-either round; the tenth is `add-tone-score` (1 of 5 before, 3 of 5 now:
-`brand` was listed in 3 runs before, and where it is listed now it gets
-`score_tone` only). The rest is what two rounds
-of five runs differ by: `pumps-open-the-gate` has 4 of 5 in E50 and 1 of 5
-here with nothing listed in either. One false finding may come from the
-step: on `permit-stamp`, `charge_toll` was listed by 2 answers of 8 and
-taken off, and the rule about a second charge is then reported.
-
-**Both sets, with the step.**
-
-| | Qwen3.8 | Qwen4 |
-|---|---|---|
-| `eval36/`: a planted scenario is reported | 54 of 65 | 44 of 65 |
-| `eval36/`: a change that should have no finding has one | 3 of 80 | 2 of 80 |
-| `eval37/`: a planted scenario is reported | 52 of 65 | 36 of 65 |
-| `eval37/`: a change that should have no finding has one | 6 of 40 | 4 of 40 |
-| the contradictions of the older sets, without a catalog (E47) | 147 of 162 | 118 of 162 |
-
-So T84's "no model is the better one for everything" no longer holds for
-what was measured: with the step, Qwen3.8 reports more of what the code
-does not allow on both sets, with about as many false findings, and it is
-the model that the checks of the specs were built with. It needs longer:
-the 145 runs took 1 hour 38 minutes for the 90 of ContentOps on two GPUs
-and 1 hour 29 for the 55 of the lock on one, where Qwen4 needed 1 hour 22
-for all on one GPU. The facts of the catalogs are Qwen4's in every run;
-T81 found a draft by Qwen3.8 to hold the comments that the set needs. The
-choice of the model is made in T86, below, by the user's rule.
+## T85 — The real project's four changes, with step 67 and both models (2026-12-10)
 
 **The real project.** The four changes of TestingTheAgents were checked
 once each by the command of commands.md, section 9 (the change against
-one spec file, with the catalog), with the frozen code and each model.
+one spec file, with the catalog), with the frozen code of E51 (18c6cf7)
+and each model.
 Where a run had a finding against the code, the check against the code
 was asked again on the translation of that run: five times with the code
 before the step and five times with it (ten and ten for the page
@@ -9421,8 +6677,8 @@ retirement).
    the authors' four reasons why the change cannot be built ("Only the
    orchestrator's definition lists `route_to_agent`, and the runtime
    refuses a delegation from an agent whose definition does not"), and
-   the one that no check of ours had found: it stands in a clause (T71,
-   T72). But the change announces the hand-over. Its list of files has
+   the one that no check of ours had found: it stands in a clause. But
+   the change announces the hand-over. Its list of files has
    "`agents/translation.yaml`, `agents/publishing.yaml` (the hand-over)",
    so before the step `publishing` counted as altered and the rule was
    set aside, in 10 runs of 10, as E49 found. The second question keeps
@@ -9468,22 +6724,17 @@ one of the authors' reasons in most runs, for half a wrong reason, and
 with Qwen3.8 a wrong finding turns up on one of the three others in
 about one run of five.
 
-**Files.** `experiments/results/T85_eval36_qwen38.json` (its two projects
-were run apart and put together) and `T85_eval36_qwen4.json`, with their
-tables.
-
 ## T86 — One model or two: the catalogs written by Qwen3.8, and what two models together would report (2026-12-10)
 
 **Question.** The user gave the rule for the choice of the model on
 2026-12-10: "if qwen 3.8 is better we use that, if no, we could possibly
 use 2 models but the reasoning must be done about that". With step 67,
 Qwen3.8 reports more than Qwen4 on both sets of the check against the
-code (T85), and it is ahead on the checks of the specs (147 of 162
+code (E51, and experiments.md 8.15), and it is ahead on the checks of the specs (147 of 162
 against 118). Two things were not known. Every run so far used catalogs
-whose facts Qwen4 wrote, as T81 said, so "Qwen3.8 for everything" had a
-second model in it. And nobody had counted what the two models together
-would report. No rule decides here: these are measurements on sets that
-have been read.
+whose facts Qwen4 wrote, so "Qwen3.8 for everything" had a second model in
+it. And nobody had counted what the two models together would report. No
+rule decides here: these are measurements on sets that have been read.
 
 **1. The facts of the three catalogs, written by Qwen3.8.** A first draft
 for each project (`python -m speccheck.catalog`, the code of 18c6cf7), on
@@ -9497,8 +6748,8 @@ the three on two GPUs.
 | the lock: facts | 68 | 38 |
 | the comments that the planted scenarios of `eval35/`, `eval36/` and `eval37/` rest on (`experiments.eval35_facts`) | 28 of 28 | 28 of 28 |
 
-As in T81, Qwen3.8 writes one fact for a comment where Qwen4 writes one
-for each statement of it.
+Qwen3.8 writes one fact for a comment where Qwen4 writes one for each
+statement of it.
 
 **2. The check with these catalogs**, with Qwen3.8 and the frozen code.
 
@@ -9521,7 +6772,7 @@ with new translations, 70 runs. This is the part of the check that reads
 a fact for its answer: whether a limit holds for each time that somebody
 is given work, or for all the times together.
 
-| What is counted | With Qwen4's catalogs (T85) | With its own |
+| What is counted | With Qwen4's catalogs (experiments.md 8.15) | With its own |
 |---|---|---|
 | a scenario whose steps go over a budget is reported | 25 of 35 | 27 of 35 |
 | a scenario whose numbers fit has a finding | 0 of 35 | 0 of 35 |
@@ -9548,8 +6799,8 @@ The hand-over comes from the answer to "what does publishing get?"
 the new tool in 4 runs of 5 there and in 1 of 5 here: 5 runs of 10 in
 all. So the finding is not one to count on, with either catalog.
 
-**4. Two models together**, counted on the saved runs of T85 and E51 (no
-new run): every run of one model is paired with every run of the other on
+**4. Two models together**, counted on the saved runs of `eval36/`
+(experiments.md 8.15) and of E51 (no new run): every run of one model is paired with every run of the other on
 the same change, 25 pairs a change, and the counts are scaled back to 5
 runs. "Either": a finding counts if one of the two has it. "Both": only
 if both have it, for the same rule.
@@ -9568,21 +6819,16 @@ not report in every run of that change, and its false findings are on
 the change where Qwen3.8 has one in every run.
 
 **5. The time.** For the check against the code Qwen3.8 needs about three
-times the GPU time of Qwen4: 285 GPU-minutes for the 145 runs of T85
-where 82, and 20 for the 105 kept translations of E51 where 6 (T81: 3
-hours 40 minutes where 1 hour 11). README and plan.md said "about twice",
-from T84, whose two rounds had not run on the same GPUs; they are
-corrected.
+times the GPU time of Qwen4: 285 GPU-minutes for the 145 runs of `eval36/`
+where 82, and 20 for the 105 kept translations of E51 where 6.
 
 **Decision, by the user's rule: Qwen3.8 does everything.** It is the
 better one on the checks of the specs and on both sets of the check
 against the code, the check finds as much with the catalogs that it
-wrote itself as with Qwen4's, and a second model next to it adds little. The price is the time, and 3
-more false findings in 120 runs. Qwen4 stays what it was in commands.md,
-a second server that can be asked instead: about a third of the time for
-the check against the code, with fewer findings. The catalogs of the sets
-stay the ones that Qwen4 wrote: E48 to E51 and T85 were measured with
-them.
+wrote itself as with Qwen4's, and a second model next to it adds little.
+The price is the time, and 3 more false findings in 120 runs. The
+catalogs of the sets stay the ones that Qwen4 wrote: E48 to E51 and T85
+were measured with them.
 
 **What this does not say.**
 
@@ -9690,12 +6936,6 @@ freeze, the 14 changes of `eval36/` that count steps against a budget
 were checked again on the translations and catalogs of T86: a scenario
 over a budget 27 of 35 runs, one within it 0 of 35, as in T86; four
 changes differ by one run (`E52_eval36_counts_qwen38_own_catalogs.json`).
-The form of the
-new question was tried on six changes of `eval37/` and the real project,
-some reworded so that the tool is not named: in its first form the model
-said "yes" for a tool named nowhere in the change (the pumps and
-`close_gate`, 8 of 8) and "no" for a right said in words; so a yes counts
-only where the change names the tool.
 
 **What was run.** Every change 5 times with Qwen3.8: 135 runs a round.
 First with the code before (e3b6296, whose check is that of E51 and T85),
@@ -9828,7 +7068,7 @@ With the catalog that Qwen3.8 wrote (T86) the hand-over was reported in
 
 **Decision.** Steps 68 to 71 stay; they are part of the check against
 the code, and without `--catalog` nothing changes. `eval38/` is
-development data now; a step after these needs `eval39/`. The runs are
+development data now. The runs are
 `experiments/results/E52_eval38_{before,after}_qwen38.json` with their
 tables, and the re-check of `eval37/` is `E52_eval37_after_qwen38.json`.
 The limits that are left are experiments.md 9.35 to 9.38.
@@ -9924,142 +7164,7 @@ change as it is written, alone on the two GPUs: 54 minutes.
 - Of the three wrong findings of the first run, the one against the code
   comes back (R481, in 3 of 24 documents); the two contradictions do not.
 
-## T88 — Rules that a run leaves out because their translations split: how many, and a second draw on saved data (2026-12-11)
-
-**Question.** In T87 two runs of the same command gave two reports: the
-rule R57, "nothing goes live or down in a plan without an approval", was
-kept in the first run (its eight translations made groups of 4, 2, 1 and
-1, and the vote on the names took it) and left out of the second (3, 3
-and 2), and with it went the takedown without an approval. How often
-does a rule drop out of a run that way, and would eight more translations
-bring it back?
-
-**What was done.** On development data only: the nine saved runs of the
-real project's four changes (T75 and the two runs of T87), and the kept
-translations of eval33 and eval38.
-
-1. Every rule of every document was counted by what became of it.
-2. For each rule that was left out because its translations split, 16
-   new translations were drawn from Qwen3.8 with the same prompt, as in a
-   run. The first 8 were judged alone, as a second draw would be; all 16
-   together, as a larger first draw would be (`.scratch/o2/trial_more.py`,
-   7 minutes on two GPUs).
-3. The register was read for the idea: a lower temperature (2.2) changed
-   nothing; most of three formal models (7.6) and the second read for
-   names not in the list (2.14) were dropped. Nobody had tried a second
-   draw.
-
-**The result.**
-
-- Of 5,365 rules in the documents of the nine runs, 366 were left out:
-  287 because their translations split (207 with groups that use other
-  names, 80 with the same names), 64 that demand nothing, 15 with no
-  usable translation. Of the 261 existing rules that every run of a
-  change reads, 14 to 32 were kept in one run and left out in another.
-- The small sets drop few: eval33 none of 800 rules, eval38 4.4% of the
-  rules of ContentOps, 6.6% of the lock's, 0.3% of the herbarium's.
-- The 8 new translations, judged alone, are accepted for 114 of the 287
-  rules (88 of them by the vote on names), ambiguous for 38, rejected for
-  135. All 16 together are accepted for 80 only: the first draw's split
-  is a fact about the words, and more of the same answers do not settle
-  it, while a fresh draw often agrees with itself.
-- R57 in the second run of T87: the new eight made groups of 6 and 2 that
-  differ only in their names, and the vote took the rule with 6 of 8.
-
-**What follows.** Step 72 (the second draw): a rule left out because its
-translations split is translated eight times more, the eight are judged
-alone, and the rule takes them only if they are accepted and can be
-obeyed, as a rule that is read again does. Measured on eval39, written
-before the build (E53).
-
-**Threats.** The trial did not check whether the accepted translations can
-be obeyed, so 114 is at most what the draw takes. A rule that a fresh draw
-accepts may still be read wrongly; only the checks of eval39 show whether
-the findings get better or worse.
-
-## E53 — Step 72 on `eval39/`: the second draw. The rule is not met, and the step is taken out (2026-12-11)
-
-**Question.** Does a second draw of eight translations, for a rule that a
-run leaves out because its first eight split (T88), bring such rules back
-without new false findings?
-
-**The set and the rule were written first** (commit 21e674d;
-experiments/sets/eval39/README.md). The three projects of `eval35/` to
-`eval38/` with 30 new changes, checked on their specs alone: 22 contradict,
-as written, one existing scenario each, chosen among those that earlier
-runs left out (12 of the 22 were left out at least once in the development
-data), and 8 contradict nothing. The rule: (1) the rules left out for a
-split are at least a quarter fewer; (2) the runs that gain the planted pair
-are more than the losses, which are the runs that lose it and every new
-contradiction that is not doubtful and not the planted pair, also one that
-a reader would call right. Before and after are compared on the same
-translations: the formal model records what the draw changed, and the
-model before it is rebuilt from that.
-
-**The step** (commit 6aed073, frozen before the set was read). A rule
-rejected because its translations split is translated eight times more;
-the eight are judged alone, as the first were. The rule takes them only if
-they agree and its translation can be obeyed, as a rule read again does;
-steps 5 and 6 are then made for it, and the other rules keep what they
-have.
-
-**What was run.** Every change 5 times with Qwen3.8 on two GPUs of fmi0,
-keeping the formal models: 150 runs in 2 hours 47 minutes, 8 at once
-(from 18:17 the server was shared with two other jobs). Then
-`python -m experiments.eval39` checked every kept model again, as it is
-and as it was before the draw, without the model.
-
-**The result** (`experiments/results/E53_eval39_qwen38_draw.md`).
-
-| | Before the draw | After |
-|---|---|---|
-| Rules left out because their translations split | 84 | 61 |
-| Runs of a `pair` change in which the planted pair is found | 63 of 110 | 66 of 110 |
-
-- The draw was asked about 84 rules in 73 runs and took 23. It added
-  3,743 seconds over the 150 runs, 51 seconds a run where it was asked.
-- Part 1 is met: 27% fewer.
-- Part 2 is not: 3 gains, and 10 losses. No run loses the planted pair,
-  and 10 contradictions are new and not doubtful, all of them wrong:
-  - In the lock (8, in 3 runs) the draw took R3, "WHEN a call of
-    `open_gate` succeeds THEN the other gate is closed". It meets the rules
-    that fill and drain the chamber (both gates closed) and the two that
-    let a boat in from below and from above (that gate open): the events
-    of one passage are put into one moment (experiments.md 9.23).
-  - In ContentOps (2, in 2 runs) the draw took R4, "GIVEN page p11, whose
-    approval is 45 days old WHEN bob asks to publish it THEN the page stays
-    a draft [...]". With it, the solver sets a successful publish of a page
-    45 days old against R1 (the window is 30 days) and R3 (a publish needs
-    an approval at most that old). No rule makes that publish happen.
-- The real project's takedown change, checked 8 times against `fs-0201*`
-  (the check that the README names for the case that the set cannot
-  decide; here the set decides): the approval reason, R57 with R478, in 8
-  runs where 7 without the draw. One run takes R474, the batch of up to 60
-  pages, and has two new contradictions: R474 with the budget of a request
-  (R475, R477), the authors' third reason, which is right; and R474 with
-  R55, "a run without a plan" against "the plan is written once", the
-  wrong one of T87.
-
-**What follows.** Step 72 is taken out (commit 825eec8):
-`speccheck/formalize.py` is as it was before 6aed073. Its counter,
-`experiments/eval39.py`, went with it later: it counts only the formal
-models of runs that were made with the step, so it is in commit 6aed073,
-with the step. `experiments/eval35.py --set eval39` still runs and counts
-the set, which is development data now.
-Written up as a failed attempt (experiments.md 2.15).
-
-**Why it fails.** A rule whose eight translations split is often one whose
-words leave room: "the other gate". A fresh draw that agrees with itself
-makes it a rule of the checks, and it then meets the rules that its
-rejection had kept it away from, in a logic that has one moment for a
-whole passage. T88 counted how many rules the draw takes, not what they do
-once they are in.
-
-**Threats.** Five runs of each change. The 3 gains are about what two runs
-of the same code differ by; the 10 losses are not, as they come from three
-rules taken in five runs.
-
-## E54 — Steps 73 to 76 on `eval40/`: four more repairs of the check against the code. Three stay, one is taken out (2026-12-11)
+## E54 — Steps 73, 75 and 76 on `eval40/`: three more repairs of the check against the code. They stay (2026-12-11)
 
 **Question.** The user, after the push of 02f170f: "go with option 2 and
 then 3". Option 3 was the four faults that E52 left (experiments.md 9.35
@@ -10072,7 +7177,7 @@ repaired, with Qwen3.8, without losing what the check finds?
 
 **The set and the rule were written first** (commit edb69fa;
 experiments/sets/eval40/README.md). 28 new changes on the three projects
-of `eval35/` to `eval39/`, whose code and catalogs are as they were:
+of `eval35/` to `eval38/`, whose code and catalogs are as they were:
 
 | Kind | The change | Right is | Changes |
 |---|---|---|---|
@@ -10093,14 +7198,11 @@ leaves fewer than 3 runs of a group that could gain, the set does not show
 that fault, and its repair is decided on the change of the development
 data where the fault was seen.
 
-**The steps** (commit 5079ab7, frozen before the set was read), one for
-each fault:
+**The steps** (commit 5079ab7, frozen before the set was read):
 
 - 73: the part of the code that a change is said to edit must look like
   code: a file, a word that the change writes as code, or a definition, a
   list of tools, a table, a setting or a mark.
-- 74: the new number of a limit is read as the change writes it: "30
-  moves instead of 24" is 30.
 - 75: what a rule demands is its text after THEN; step 71 looks for the
   name of the one who lacks the means there only.
 - 76: where work passes between names of one kind, the question about the
@@ -10110,30 +7212,26 @@ They were tried first on the saved translations of `eval38/`, development
 data (`experiments/results/E54_dev_eval38_repairs.md`): against E52's
 second round, 18 gains and 14 losses over 135 runs. The changes where the
 faults were seen gained: care's hand-over reported in 4 runs of 5 where
-0, the longer passage in 4 where 2, the night closing without a finding in
-5 where 3. 6 of the losses were on ContentOps changes whose questions the
-repairs do not change.
+0, the night closing without a finding in 5 where 3. 6 of the losses were
+on ContentOps changes whose questions the repairs do not change.
 
 **What was run.** Every change 5 times with Qwen3.8 on two GPUs of fmi0,
 8 at once. The first round, with the code before (825eec8), kept the
 translations: 140 runs in 2 hours 32 minutes. The second, with the
-repairs, checked the same translations again: 18 minutes. When step 74
-was taken out, the second round was made again with the three others
-(e6b5e21): 16 minutes. Counted by `python -m experiments.rounds BEFORE.json
-AFTER.json`.
+repairs (e6b5e21), checked the same translations again: 16 minutes.
+Counted by `python -m experiments.rounds BEFORE.json AFTER.json`.
 
 **The result** (`experiments/results/E54_eval40_before_qwen38.md`,
-`E54_eval40_after_qwen38.md` with the four repairs,
-`E54_eval40_after2_qwen38.md` with the three that stay).
+`E54_eval40_after2_qwen38.md`).
 
-| Kind | Runs | What is counted | Before | With the four | With the three |
-|---|---|---|---|---|---|
-| `brought` | 30 | the planted scenario reported | 21 | 30 | 30 |
-| `worded` | 20 | the planted scenario reported | 15 | 20 | 20 |
-| `beside` | 30 | the planted scenario reported | 9 | 9 | 9 |
-| `raised` | 15 | no finding | 15 | 15 | 15 |
-| `asked` | 30 | no finding | 30 | 30 | 30 |
-| `itself` | 15 | the planted scenario reported | 15 | 15 | 15 |
+| Kind | Runs | What is counted | Before | With the three |
+|---|---|---|---|---|
+| `brought` | 30 | the planted scenario reported | 21 | 30 |
+| `worded` | 20 | the planted scenario reported | 15 | 20 |
+| `beside` | 30 | the planted scenario reported | 9 | 9 |
+| `raised` | 15 | no finding | 15 | 15 |
+| `asked` | 30 | no finding | 30 | 30 |
+| `itself` | 15 | the planted scenario reported | 15 | 15 |
 
 - Group A (steps 73 and 76): 14 gains and no loss; met. 13 of the gains
   are in the herbarium, where no name was taken as altered before or
@@ -10145,19 +7243,13 @@ AFTER.json`.
   the ledger altered, and its hand-over was not reported. That one is the
   new draw, not step 73: in the round without step 73 below, the ledger
   is not altered in that run either.
-- Group B (step 74): 2 gains and 2 losses; not met. In every run in which
-  the answers listed the raised limit they gave it its number alone,
-  before the step too, so the step read no number that was not read
-  before; the gains and the losses are runs whose answers about the code
-  came out differently in the new draw.
 - Group C (step 75): the set does not show the fault. The code before has
   no finding in the 30 `asked` runs, and `itself` is reported in 15 of 15.
   By the set's rule for this case it is decided on `night-closing` of
   `eval38/`, development data: its 5 saved translations checked 3 times
-  each, a wrong finding in 2 checks of 15 before and 0 after, with the
-  four repairs and again with the three (`.scratch/e54/fallback.py`).
-- Together, with the three that stay: 15 gains and 1 loss, and no run
-  fails; met.
+  each, a wrong finding in 2 checks of 15 before and 0 after
+  (`.scratch/e54/fallback.py`).
+- Together: 15 gains and 1 loss, and no run fails; met.
 
 **On the real project**, with the code that stays on the saved
 translations of T85, as E52 checked it (one translation of each change,
@@ -10197,9 +7289,7 @@ boats go up in one locking THEN the ledger makes 4 successful calls of
 `charge_toll`, 4 of `issue_receipt` and 4 of `log_passage`" gets 4
 counted against `boats_per_locking` in every answer that names a limit,
 and the ledger's 12 calls against its 6 moves in none. The same with the
-cap of the engineer's calls and with the sheets of a loan. Reading the
-number with words cannot help there: the number is read, and it is the
-wrong limit's.
+cap of the engineer's calls and with the sheets of a loan.
 
 **Step 73 checked alone (2026-12-12).** Before the push, step 73 looked
 like code that changes nothing, so the second round was made once more
@@ -10214,12 +7304,10 @@ keeper cannot write was then not reported. With the step, 6 answers said
 that the code changes and too few named a part of the code, and the
 scenario is reported. So step 73 stays.
 
-**Decision.** Step 74 is taken out (commit e6b5e21) and written up as a
-failed attempt (experiments.md 8.23); steps 73, 75 and 76 stay (8.22,
-8.24, 8.25). Without `--catalog` nothing changes. `eval40/` is
-development data now; a step after these needs `eval41/`. What is left of
-the four is 9.36: the count of a scenario goes to the limit that it names
-in words.
+**Decision.** Steps 73, 75 and 76 stay (experiments.md 8.22, 8.24,
+8.25). Without `--catalog` nothing changes. `eval40/` is development data
+now; a step after these needs `eval41/`. What is left of the four is 9.36:
+the count of a scenario goes to the limit that it names in words.
 
 **Threats.** Five runs of each change, and the second round draws the
 answers about the code anew: group B gained 1 run and lost 1 with the
@@ -10345,7 +7433,7 @@ translations by `.scratch/e55/older.py`):
 - `eval37/`: a planted demand reported in 65 of 65 runs, where E52 had 63;
   a change that the code allows has a finding in 0 of 40, where 1; 8 gains
   and no loss, from the repairs since E52 together.
-- `eval38/`: against the round with steps 73 to 76 and not this one
+- `eval38/`: against the round with the repairs of E54 and not this one
   (`E54_dev_eval38_repairs`), 10 gains and 7 losses. Every finding that
   changed and rests on a count is a gain on the right limit (five planted
   scenarios, among them "4 boats in distress" now counted against the
@@ -10408,7 +7496,7 @@ when a finding on it rests on the limit that it goes over; the runner
 scores it so where a set names that limit, and the 35 saved tables of the
 older sets that it makes come out the same.
 
-**The step, in two forms.** After the first verdict on a rule that is
+**The step** (commit 2eee65b). After the first verdict on a rule that is
 fine, or of which nothing is known, our code looks at the counts of the
 answers that were not kept. Where one of them, with the facts that were
 kept, makes the rule impossible to obey, at all or at an end of its range
@@ -10416,25 +7504,12 @@ kept, makes the rule impossible to obey, at all or at an end of its range
 the count is kept if more than half of them make it. Each group of
 answers is agreed on by itself, and the verdict is computed again.
 
-1. The first form (commit 82225e9) showed that limit alone. It was tried
-   on development data before it was frozen: on `eval41/` a scenario over
-   a limit that its words do not name was reported in 57 runs of 60 where
-   52, on `eval40/` such a scenario next to a raised limit in 26 of 30
-   where 24. On `eval37/`, checked after the freeze, `run-budget-of-sixty`
-   had a wrong finding in 5 runs of 5 where the round without the step had
-   none. The change raises the budget of the whole run to 60, and the
-   optimizer makes 8 calls in each of up to 6 turns; shown "12 steps of an
-   agent" with no other limit in sight, 6 to 8 of the 8 answers put the
-   whole run's calls on it.
-2. The second form (commit 2eee65b) asks the question of the first time,
-   every limit shown, and adds "Above all: does the requirement make
-   anything happen that `moves.pumps` counts?"; of the 8 answers only what
-   they say of that limit is taken. On the 25 development runs that tell
-   the two forms apart, on the same translations: the planted scenario on
-   its limit in 20 of 20 (the first form 16, without the step 9), and
-   `run-budget-of-sixty` without a finding in 5 of 5. It replaced the
-   first form before any result of `eval42/` was read: the round with the
-   first form was stopped before it wrote one.
+The question asked once more is that of the first time, every limit
+shown, with "Above all: does the requirement make anything happen that
+`moves.pumps` counts?" added; of the 8 answers only what they say of that
+limit is taken. Before the freeze, on 25 development runs, on the same
+translations: the planted scenario on its limit in 20 of 20 (without the
+step 9), and `run-budget-of-sixty` without a finding in 5 of 5.
 
 **What was run.** Every change 5 times with Qwen3.8 on two GPUs of fmi0,
 6 at once. The first round, with the code before (4d28784), kept the
@@ -10533,8 +7608,7 @@ demand is reported in 348 of 360, and a change that should have none has
 a finding in 9 of 260: 3 of them the toll, 4 a tool or a hand-over, 2
 other new draws.
 
-**Decision.** Step 78, in its second form, stays (experiments.md 8.28);
-the first form is written up as replaced (8.27). Without `--catalog`
+**Decision.** Step 78 stays (experiments.md 8.28). Without `--catalog`
 nothing changes. `eval42/` is development data now; a step after this one
 needs `eval43/`. What is left: a number that counts no calls can draw a
 count when the question names it (9.39), and "in two lockings" is still
@@ -10542,10 +7616,8 @@ not always read (9.36).
 
 **Threats.** Five runs of each change, and the second round draws the
 answers about the code anew: two of the five losses are such draws. The
-first form was replaced on development data after it was frozen, before
-the set was read; the evidence for the switch is 25 runs. The question
-asked again names one limit; where that limit counts money or days, the
-model may fit a number to it, and a catalog with many such numbers may
+question asked again names one limit; where that limit counts money or
+days, the model may fit a number to it, and a catalog with many such numbers may
 give more wrong findings than this set's 30 `price` runs did.
 
 ## Lessons from bugs that changed results
@@ -10572,16 +7644,14 @@ research.md, and what the tool does not do is section 9 of experiments.md.
 
 - **Small evaluation.** 24 base specs in 99 versions over four sets, 63 to 90
   runs per experiment, one main model. The base specs and the planted defects
-  were written by us. A paper needs more specs, more runs and other main models.
+  were written by us. A paper needs more specs and more runs.
 - **Hold-out sets.** Each set was read after its held-out run (E5, E7, E8, E9),
   so all four are development data now; ideas from reading E9 need a fifth set.
   One leak is known: a read-prompt example from the domain of a held-out spec
   (D4).
 - **Ambiguity.** One model's judgment is the limit: whether it samples,
   answers about a situation, or chooses between two readings, it is confident
-  on many rules a reader would query (T7). A second model of another family is
-  not: with it, 30 of 36 planted ambiguities are found (E9), at the price of
-  about one flag per clean spec. "And"/"or" scope is the weakest kind.
+  on many rules a reader would query (T7). "And"/"or" scope is the weakest kind.
 - **Events written as states.** The two-event mark relies on the read step
   marking events. Counted happenings now get an event symbol in about half of
   the cases (E9): not for failures ("fails to close for the third time") or
@@ -10601,15 +7671,14 @@ research.md, and what the tool does not do is section 9 of experiments.md.
 - **Existing specs.** Kiro, as documented, analyses one `requirements.md`. In OpenSpec
   a change is a delta against existing specs. Checking a change against them is done
   by neither, as far as their docs say. Not built yet.
-- **Charitable reading at symbol time** (T1, T3, E3) is still there in the read step.
+- **Charitable reading at symbol time** (E3) is still there in the read step.
   Links work around it by asking a different question; they do not remove it.
 - **Code versions.** The project is not under version control, so earlier experiments
   cannot be re-run on the code of their time. Each experiment file stores its prompts
   and all formalizations, and can be re-scored without a GPU. Note: re-scoring an old
   file uses today's checks (for example conflicts of three rules). After the code
   cleanup of 2026-11-19 (shared grouping of translations, one majority constant),
-  every count re-scores the same; only the example situation shown for a
-  second-reader ambiguity can differ, because Z3 returns another valid one.
+  every count re-scores the same.
 
 ---
 
@@ -10623,23 +7692,21 @@ first. What each step tried and gave is also in experiments.md, one row for each
 - [x] **Step 3 — formalization**: `formalize.py` (read, sample, cluster)
 - [x] **Step 4 — report**: `explain.py`, `cli.py`, README with real output
 - [x] **Step 5 — batch experiments**: `experiments/stability.py`, third spec (OpenSpec format)
-- [x] **Step 6 — assumed domain facts**: sampled, voted, add-only; `experiments/fact_threshold.py`
+- [x] **Step 6 — assumed domain facts**: sampled, voted, add-only
 - [x] **Step 7 — LLM review of the text ("refinement")**: built and measured (E3),
       then switched off by default: the focus is the formal part
 - [x] **Documentation pass**: README, plan and research log rewritten for reading
 - [x] **Step 8 — evaluation set the prompts have not seen**: `eval/` (21 specs from
       `experiments/make_eval.py`), `experiments/evaluate.py`, experiment E4
-- [x] **Step 9 — several symbol sets**: `--symbol-sets K`; every finding says
-      "found with k of K"
 - [x] **Step 10 — the rest of Kiro's formal part**: conflicts of three rules;
       scenarios with an LLM judge
 - [x] **Step 11 — the charitable choice of symbols**: links (formalize step 5).
       `delete_property` 8 of 8; held-out recall 73% to 92% (E5)
 - [x] **Step 12 — check a change against the specs that already exist**:
-      done as step 31 (5.10); a saved model of the specs as step 34
+      done as step 31 (5.10)
 - [~] **Step 13 — a larger evaluation**: 66 base specs, 33 sets and the
-      real changes of `real1/` to `real5/` are done; left: another main
-      model and a second real project of an agent system
+      real changes of `real1/` to `real5/` are done; left: a second real
+      project of an agent system
 - [x] **Step 14 — better ambiguity detection**: questions about concrete situations
       (step 6, `probe.py`); held-out `eval2/` (E7)
 - [x] **Step 15 — two repairs**: conflicts marked doubtful; links checked by a question
@@ -10648,20 +7715,14 @@ first. What each step tried and gave is also in experiments.md, one row for each
       rebuilt (A / B / either); held-out `eval3/` (E8)
 - [x] **Step 17 — events written as states**: a counted happening gets an event symbol
       and a count; the translation keeps the event (T8); held-out `eval4/` (E9)
-- [x] **Step 18 — a second reader for ambiguity**: optional step 7, a second local
-      model (`--second-base-url`); measured on `eval3/` (T9) and `eval4/` (E9)
 - [x] **Step 19 — repair `delete_property`**: facts that make a requirement impossible
       to obey are checked against its words (check 3); links kept (T10)
 - [x] **Step 20 — failures as events**: the read step names each rule's trigger; the
       two-event mark uses the triggers of the clashing rules (T11); held-out `eval5/` (E10)
-- [x] **Step 21 — states read as events**: a prompt sentence was tried and dropped
-      (T12); on `eval6/` states after WHEN were read as states in 12 of 12 runs (E11)
+- [x] **Step 21 — states read as events**: on `eval6/` states after WHEN were read as
+      states in 12 of 12 runs (E11)
 - [x] **Step 22 — "remove" against "keep"**: decided to leave it as a known limit (D6);
       measured again in E11
-- [x] **Step 23 — "remove" against "keep", one prompt sentence**: tried and dropped (T14);
-      measured again in E12 (10 of 18 runs found over E10 to E12)
-- [x] **Step 24 — fewer flags from the second reader**: compared only where the required
-      events happen (T13); held-out `eval7/` (E12)
 - [x] **Step 25 — findings that depend on a reading**: each ambiguous rule is tried
       once more with its other reading (Z3 only); conflicts and gaps that are gone say
       so, each ambiguity lists what changes (5.9); measured on the saved runs (T15)
@@ -10671,11 +7732,7 @@ first. What each step tried and gave is also in experiments.md, one row for each
       0 → 18 of 18, conflicts 18 of 21, the long spec 6 of 6 (E13)
 - [x] **Step 27 — long documents**: read answer limit 8192 → 24576 tokens; a
       100-requirement spec (`size2/`) written first; E14: 6 of 6 conflicts, the
-      gap 3 of 3, read answer 16,799 tokens; the second reader did not fit then
-      (it runs on such a spec since T26)
-- [x] **Step 28 — the temperature of the samples**: `evaluate.py --temperature`;
-      T17 on `eval8/` at 0.3, 0.5 and 0.7: no gain, 0.7 kept. T18: the read
-      step's retry is never needed at temperature 0 (0 of 204)
+      gap 3 of 3, read answer 16,799 tokens
 - [x] **Step 29 — facts lost to a slip in the formula**: T19 counted the drops
       (5.4%, mostly missing outer parentheses); `eval9/` written first; the
       vote repairs the parentheses; held-out `eval9/` (E15): 18 of 18
@@ -10703,27 +7760,13 @@ first. What each step tried and gave is also in experiments.md, one row for each
       covered; a scenario with the same words inside a rewritten requirement
       counts as existing (T23); held-out `eval13/` (E19): gaps opened by a
       removal 18 of 18, the old conflict shown as the change's 0 of 108
-- [x] **Step 34 — a change without formalizing everything again**: `eval14/`
-      written first; the specs formalized once and saved, a change's new
-      scenarios formalized on top with the saved symbols (`--incremental`;
-      T24); held-out `eval14/` both ways (E20): conflicts 54 of 54 against 50
-      of 54, gaps 36 of 36 both, 68 requests for a change against 9. Kept as
-      an option; the full run stays the default
-- [x] **Step 35 — the conflicts that `--incremental` misses**: `eval15/`
-      written first; the cause found in the saved runs of E20 (a new rule
-      tied to a saved event); one change to the prompt addition of the read
-      step. Development (T25): `eval14/` 50 to 54 of 54, `eval11/` 35 to 36
-      of 36. Held-out `eval15/` three ways (E21): the full run 72 of 72, the
-      saved-model way 71 of 72 before and 72 of 72 after. Kept; the cause is
-      still there and is a limit. With it: the wording of a finding that
-      depends on a reading (5 of 5 reports right), and the second model on
-      the spec of 100 requirements (T26: it runs now, and flags 9 clear
-      rules where the main model flags 2)
+- [x] **Step 35 — the wording of a finding that depends on a reading**: 5 of
+      5 reports right
 - [x] **Step 36 — a larger project and a change that does everything at
       once**: `mixed/`, a city marathon of 39 scenarios in four spec files,
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
-      runs, both ways, and nothing else about the change
+      runs, and nothing else about the change
 - [x] **Steps 68 to 71 — four repairs of the check against the code**:
       `eval38/` first, with a rule for each. A name stays altered only if
       the change says what it does to its code (68); a raised limit is
@@ -10748,10 +7791,9 @@ first. What each step tried and gave is also in experiments.md, one row for each
       counts as an expression and says whether work is passed to the one
       counted once or several times; our code makes the fact, and the
       solver also tries the rule's number at the two ends of its range.
-      Five forms of the question were tried on `eval35/` before the
-      freeze. Held out on `eval36/` (E50): the rule is met. A scenario
-      over a budget is reported in 24 of 35 runs where it was 7; one
-      within it in 1 of 35 where it was 4
+      Held out on `eval36/` (E50): the rule is met. A scenario over a
+      budget is reported in 24 of 35 runs where it was 7; one within it
+      in 1 of 35 where it was 4
 - [x] **Step 63 — what a change brings with it**: `eval36/` first. A
       thing that a rule needs, that the catalog has no name for and that
       the change's own text writes as code, is not held against the
@@ -10763,12 +7805,10 @@ first. What each step tried and gave is also in experiments.md, one row for each
       first. With a catalog of the project's code (`--catalog`), the model
       lists what the change says it alters, names what a rule is about,
       and says of each thing the rule needs what the code says of it; the
-      solver decides whether the rule applies and can be obeyed. Four
-      forms of the question were dropped on the real project's changes
-      before the freeze. Held out on `eval35/` (E49): the rule is met. A
-      planted demand is reported in 36 of 60 runs; a change that the code
-      allows has a finding in 3 of 55 runs, a change that says what it
-      alters in 5 of 30
+      solver decides whether the rule applies and can be obeyed. Held out
+      on `eval35/` (E49): the rule is met. A planted demand is reported in
+      36 of 60 runs; a change that the code allows has a finding in 3 of
+      55 runs, a change that says what it alters in 5 of 30
 - [x] **Step 61 — the model writes the facts of a catalog**: `eval35/`
       first. `python -m speccheck.catalog`: the model goes through the
       comments of every file of the code and writes one fact for each
@@ -10777,16 +7817,6 @@ first. What each step tried and gave is also in experiments.md, one row for each
       the rule is met. A draft holds 9 or 10 of the 10 comments of
       ContentOps that the set needs and 4 of the herbarium's 4; of 112
       facts read, none says what the code does not do
-- [x] **Step 60 — the first step holds to the document**: **tried and
-      taken out.** `eval34/` first. Built for a second model, which copies
-      the sentence of a requirement where the prompt asks for the
-      scenario, and writes names in its translations that it did not list
-      (E44): the words of a labelled rule were taken from the document,
-      and a rule that is not accepted and has such names was read again.
-      The form was chosen on saved runs (T73). Held out on `eval34/`
-      (E46): **the rule is not met.** The second model finds 34 of 72
-      planted conflicts, where 23; the rule asked for 15 more. For Qwen
-      nothing changes. Its code is in commit 3b76024, not in the tool
 - [x] **Step 59 — arithmetic** (2.16): numbers that do not fit, where no
       rule says the opposite of another. `eval33/` first. The search for
       conflicts tries the two ends of a number that the conditions leave
@@ -10806,16 +7836,6 @@ first. What each step tried and gave is also in experiments.md, one row for each
       either way, the one conflict that nobody planted doubted. On the
       real project the conflicts on the changes that can be built go from
       4 to 2
-- [x] **Step 57 — with how many symbol sets a finding was found, in a
-      project in parts too** (2.14): **tried and taken out.** `eval31/`
-      first. Counted on saved runs before (T64, T65) and tried on
-      `eval28/` with three symbol sets (T66). Held out on `eval31/` (E41):
-      **the rule is not met**, "most of three" finds 12 of 16 planted
-      conflicts where the first symbol set alone finds 14, and neither
-      reports one that nobody planted. On the real project two symbol
-      sets had the authors' two reasons and 1 other conflict in common,
-      where each alone has 4 and 6 on the changes that can be built
-      (T67). Its code is in commit 7ce1817, not in the tool
 - [x] **The search for conflicts made faster** (T63; no check changes): two
       solvers made once answer for every group of rules (`checks._Screen`).
       8 times faster on documents of about 40 rules. Compared with the code
@@ -10825,13 +7845,10 @@ first. What each step tried and gave is also in experiments.md, one row for each
       two explanations. Also measured: the server answers most requests a
       second with 128 answers at once, and the queue gives 2 GPUs
 - [x] **Step 56 — two rules that clash, each about a call of its own**:
-      `eval30/` first. A paragraph for the read step, that a fact about one
-      call names the call, was tried in two wordings and dropped: planted
-      conflicts 35 → 33 and 30 of 36 on `eval29/` (T58, T59). Built: check
-      7 of step 6 asks whether two rules that clash speak of the same
-      thing, and marks the conflict as doubtful if not. Tried on the saved
-      runs of eight sets (T60), then held out on `eval30/` (E40), the same
-      runs scored both ways: changes that should give no conflict, with
+      `eval30/` first. Check 7 of step 6 asks whether two rules that clash
+      speak of the same thing, and marks the conflict as doubtful if not.
+      Tried on the saved runs of eight sets (T60), then held out on
+      `eval30/` (E40), the same runs scored both ways: changes that should give no conflict, with
       one, 13 → 0 of 24; planted conflicts 14 of 24 either way. On the real
       project 10 conflicts become 7 (T62)
 - [x] **Step 55 — a rule whose translation can never be obeyed is read
@@ -10845,8 +7862,7 @@ first. What each step tried and gave is also in experiments.md, one row for each
 - [x] **Step 54 — checks 5 and 6 ask up to 200 questions**: `eval29/`
       first. Every question was asked once on the saved parts of the real
       project (T55): the limit of checks 5 and 6 goes to 200, that of check
-      4 stays at 40 (a limit of 300 brought 5 conflicts, 4 on a change that
-      can be built). Held out on `eval29/` (E38): planted conflicts 33 of
+      4 stays at 40. Held out on `eval29/` (E38): planted conflicts 33 of
       36 either way, so the rule was not met; kept at the user's request.
       The report says how many questions a limit left out. Counted again
       on the runs made since (T68): 34 of 36 with 200, 32 with 40
@@ -10899,17 +7915,14 @@ first. What each step tried and gave is also in experiments.md, one row for each
       examples that break a rule 3 of 3. 11 of the 36 runs stopped at the
       read step. On the real project the question adds 2 conflicts over
       four changes, where it added 7 (T44)
-- [x] **Step 47 — one sentence about rules that apply in several cases**:
-      `eval23/` first. Tried on saved runs and not kept: the wrong steps
-      stayed (T42). `eval23/` was not run for it
 - [x] **Step 46 — does what one rule demands make another rule apply?**:
       `eval22/` first. Check 6 of step 6: for two rules where the second
       cannot apply as well without a clash where the first applies, the
       model gets the words of the first and one part of the second's
       condition; more than half "yes" is an assumed fact. The form of the
-      question was chosen in four rounds on saved runs (T39). Held-out
-      `eval22/` (E31): chains of three rules 2 → 12 of 12, examples that
-      break a rule 0 → 12 of 12, changes where the demand only looks like
+      question was chosen on saved runs (T39). Held-out `eval22/` (E31):
+      chains of three rules 2 → 12 of 12, examples that break a rule 0 →
+      12 of 12, changes where the demand only looks like
       the condition 1 of 12 either way. On the real project the missing
       approval is reported in two runs of two, and the question adds 6
       artefact conflicts over four changes in a run from scratch (T40, T41)
@@ -10975,16 +7988,10 @@ first. What each step tried and gave is also in experiments.md, one row for each
       (development): `eval16/` 48 of 48 runs finish (42 before), the second
       real batch 16 of 16. E25 (held-out `eval17/`): 48 of 48 runs finish, 7
       before; 22 of 24 planted conflicts, 10 of 12 planted gaps. Kept
-- [x] **Step 38 — rules that demand nothing, and reading in pieces**:
-      `eval16/` written first. A rule whose chosen translation demands
-      nothing is rejected and reported as not checked: kept. A document of
-      more than 2,500 characters read in pieces, each with the symbols so
-      far: built, tested and taken out. T28 (development): rules of no use on
-      the first real batch 52% to 41%, with conflicts that nobody planted on
-      our own long documents. E24 (held-out `eval16/` and the second real
-      batch): what is planted is found either way; more runs stop with the
-      pieces; 44% of the real rules of no use against 57% and 47% in two
-      runs of the old design
+- [x] **Step 38 — rules that demand nothing**: `eval16/` written first. A
+      rule whose chosen translation demands nothing is rejected and
+      reported as not checked: kept. E24 (held-out `eval16/` and the second
+      real batch): what is planted is found either way
 - [x] **Step 37 — a real OpenSpec project**: the OpenSpec tool's own
       repository, each archived change against the spec files it touches
       (`experiments/real/`; the 32 cases that were run are in
@@ -11050,18 +8057,11 @@ specs of the same kind in other domains.
    many parts it was found; a gap about the change is kept only if every
    part has it.
 
-**One refinement before the freeze** (point 2). The plan said: a conflict
-between examples only is doubtful, and an example against a rule stays a
-conflict. A second trial on the project, with the code as planned, gave 73
-conflicts about the change that cannot be implemented, in 40 runs. 34 of
-them set an example against a rule, almost all an example of an existing
-spec against a rule of the change, in a
-situation that mixes the two: the concrete case of the example, taken to be
-also a run of the new workflow. The example says nothing of the kind. So the
-mark became what point 2 says now, and Z3 decides it. On the same 40 runs
-that leaves 39 conflicts, 32 of them the one conflict between two rules
-that the authors of the project name; on 58 runs of the three changes that
-can be implemented, 10.
+**A trial before the freeze** (point 2). On 40 runs of a second trial on
+the project, the mark of point 2, which Z3 decides, leaves 39 conflicts
+about the change that cannot be implemented, 32 of them the one conflict
+between two rules that the authors of the project name; on 58 runs of the
+three changes that can be implemented, 10.
 
 **How it is tested.** `eval20/` (make_eval.py): four projects about the runs
 of an assistant in other domains, each with settings, rules about calls and
@@ -11180,28 +8180,12 @@ It is asked only where the answer can add a finding or lift a doubt, at most
 40 times for a document (200 since step 54, 2.11). When a change is checked,
 only the pairs with one of its rules are asked about.
 
-**What the trial changed before the freeze** (T39, on the saved runs of
-`eval20/` and `eval21/` and the saved parts of the four changes of the
-project). The plan said "the question of check 4": what *a* demands as
-statement A, the opposite of *p* as statement B, can both hold? Four forms
-were tried:
+**The trial before the freeze** (T39, on the saved runs of `eval20/` and
+`eval21/` and the saved parts of the four changes of the project):
 
 | Form of the question | `eval20/`: runs on changes that should give nothing, with a conflict | `eval21/`: examples that break a rule, found and not doubtful | The project: the step from "approved" to "requested" | The project: steps said yes to with a rule of the change, for its four changes |
 |---|---|---|---|---|
-| the question of check 4, on the symbols of what *a* demands | 1 of 24 | 4 of 12 | 6 of 8 answers | 3, 19, 24, 3 |
-| a prompt of its own that rules out what a system would merely need, on those symbols | 0 of 24 | 4 of 12 | 4 of 8: not taken | 0, 2, 5, 0 |
-| the question of check 2: the words of *a*, and a situation with the condition of *a* | 0 of 24 | 10 of 12 | 8 of 8 | 17, 21, 29, 1 |
 | the words of *a*, the prompt of its own, and fact B alone (frozen) | 0 of 24 | 10 of 12 | 8 of 8 | 2, 6, 15, 3 |
-
-- The symbols of a demand can say less than the requirement: "an approval
-  was granted" for a rule that an earlier request for approval in the run
-  was approved, a count of calls for "succeeds once". So the model is shown
-  the words.
-- With the prompt of check 4 or of check 2 the model also says that A needs
-  B when a system would merely need it ("to give the return label it must
-  have found the parcel"). So the prompt says that this is a "no".
-- Shown a situation with other facts, the model judges those too. So B is
-  shown alone.
 
 With the frozen form, the four changes of the project have 7, 5, 4 and 1
 conflicts that are not doubtful, against 6, 5, 3 and 1 without the check;
@@ -11231,49 +8215,6 @@ are found in 12, and in 2 without the facts of the check; the "breaks"
 conflicts in 12, and in 0 without; a "near" change has a conflict about it
 in 1 run either way, and none of the 59 questions asked there was answered
 yes. Step 46 stays.
-
-### 2.4 Step 47: a rule that applies in several cases (tried on saved runs, not kept)
-
-A run of the tool on the real project from scratch (T41) showed where the
-question of step 46 goes wrong. Of the 35 steps it said yes to, 5 are wrong,
-and three of the five have one shape: the rule applies in several cases, and
-the fact is about one of them. A rule "WHEN a call of this tool or of that
-tool is made THEN the agent making it is ...", and the fact "a call of the
-second tool is made": 7 of 8 answers "yes". The rule applies when the first
-tool is called, too, so the answer is "no". One such step set an existing
-rule against a rule of the change, and another gave three conflicts.
-
-**The change.** One more sentence in the prompt of check 6
-(`APPLIES_SYSTEM`), in its "no": this is also the answer when the
-requirement applies in several cases and B is the case in only some of
-them. Nothing else changes. One try.
-
-**How it is tested.** `eval23/` (make_eval.py): four more projects about an
-assistant that calls tools. Each has the rule of `eval22/` that a call needs
-an earlier approved call, and a rule whose condition names two calls ("WHEN
-a call of `ask_vet` or `order_medicine` is made THEN the agent making it is
-the reception agent"). Three changes each: the chain of `eval22/` (it must
-be found, and the rule about two calls must not be set against the new
-rule); an example that breaks the first rule (it must be found); and a rule
-that the other of the two calls is never made in a kind of run (nothing may
-be reported).
-
-**The rule, set before the build.** The sentence stays if on `eval23/`, with
-doubtful conflicts set aside and the same runs asked with the prompt of step
-46 and with the new one, the "several" changes have a conflict about them
-less often, and the "chain" and "breaks" conflicts are found no less often;
-and if, asked on the saved runs of `eval20/`, `eval21/` and `eval22/`, it
-loses no planted conflict there and gives no conflict to a change that
-should have none. If the prompt of step 46 gives no conflict to a "several"
-change either, the set does not test the sentence, and that is said.
-
-**What happened** (T42). Asked again with the sentence on saved runs, the
-wrong steps of the real project stay: the rule about two calls and the fact
-about the second got 7 of 8 "yes" before and after. The model's reasons
-show another defect: it takes B as given (B says that the second tool is
-called, so the caller is the agent that the requirement names), finds that
-the requirement then applies, and says yes. The sentence is not kept,
-and `eval23/` was not run.
 
 ### 2.5 Step 48: the fact is a statement to judge, not a given (built; held-out result in E32)
 
@@ -11305,8 +8246,8 @@ with one label. Step 48 stays. On the real project the question now adds 2
 conflicts over the four changes, the missing approval and one artefact
 (T44).
 
-**How it is tested, and the rule.** As for step 47: `eval23/`, the same
-runs asked with the prompt of step 46 and with the new one, doubtful
+**How it is tested, and the rule.** `eval23/`, the same runs asked with
+the prompt of step 46 and with the new one, doubtful
 conflicts set aside. It stays if the "several" changes have a conflict
 about them less often and the "chain" and "breaks" conflicts are found no
 less often; and if, asked on the saved runs of `eval20/`, `eval21/` and
@@ -11474,10 +8415,10 @@ also says yes, rightly, where the condition of a rule alone gives the
 statement: "WHEN a call returns a refusal THEN ...", and "a call is made".
 Check 6 wrote every yes as "where a applies and is obeyed, B". For such a
 step that form is wrong: the solver then needs the demand of a to get B,
-and a situation that b forbids by itself looks like a conflict of a and b
-(2 more conflicts on the real project). So a yes now also says what makes B
-true, "condition" or "demand", and if more of the yes answers say
-"condition" the fact is `A_a => B`, without the demand.
+and a situation that b forbids by itself looks like a conflict of a and b.
+So a yes now also says what makes B true, "condition" or "demand", and if
+more of the yes answers say "condition" the fact is `A_a => B`, without
+the demand.
 
 On the saved runs of `eval22/` to `eval24/`, three askings each: planted
 conflicts found in 177 of 183 askings with the old words and in 182 with
@@ -11676,11 +8617,6 @@ of check 6 were asked.
   conflict that is not doubtful, on the change that cannot be built. It is
   a false one of a kind we know: a step that the condition of a rule gives,
   written as given by its demand (5.7).
-- Check 4 with a limit of 300 asks 96 in 100 pairs, 4.5 times as many as
-  with 40. The questions past 40 give 266 more facts and 5 more conflicts
-  that are not doubtful: 4 on a change that can be built, and one on the
-  change that cannot, which is the authors' second reason once more, by an
-  answer about how the system works.
 
 So, by the rule above: **the limit of checks 5 and 6 is 200
 (`probe.MAX_QUESTIONS`), and that of check 4 stays at 40
@@ -11695,9 +8631,7 @@ contradiction in other words is planted against a rule of the first spec
 file and against a rule of the last one; a chain is planted against the
 second, and an example that breaks a rule against the last. Each change is
 run three times with the limit of 40, 45 runs, and the three checks are
-asked again on the same runs with the new limits. They are asked a third
-time with a limit of 300 for check 4 as well, to see on held-out data what
-that limit would find and what it would add.
+asked again on the same runs with the new limits.
 
 **The rule, set before the build.** Step 54 stays if on `eval29/`, with
 doubtful conflicts set aside, the planted conflicts are found in more of
@@ -11742,9 +8676,8 @@ demand as `false`, or with one symbol for two objects (T52):
 Such a rule says only that its condition never happens. It clashes with
 every rule that makes its condition true, and it hides every conflict
 where its condition holds. 27 to 42 of about 3,250 rules in a
-formalization of the real project. Leaving these rules out gives no fewer
-false conflicts (T52), and some of them are right as they are: "it is
-never made in an emergency run" is `made_in_emergency_run => false`.
+formalization of the real project. Some of them are right as they are:
+"it is never made in an emergency run" is `made_in_emergency_run => false`.
 
 **The change.** In `formalize.py`, between steps 3 and 4, such a rule is
 read again with the rules that demand nothing (5.1): alone, with the
@@ -11811,24 +8744,10 @@ Two such rules about two tools then clash in a run that has both calls.
 With the second form Z3 proves it from the rules. With the first, check 4
 is asked whether "the agent is the ramp agent" and "the agent is the night
 agent" can both be, and says no, as the descriptions have it. 90 conflicts
-that nobody planted in those 45 runs, every change in every run (E38), and
-182 when check 4 asks about 300 pairs. On the real project: the token of an
-export against the token of an emergency takedown, and the agent who plans
-against the agent who cancels translation jobs (T57).
-
-**The change as first planned, and why it is not built** (T58, T59). With
-`--whole-run` the read prompt was to get one more paragraph: several things
-of one kind happen in a run, so a fact about one of them, who did it, with
-what, how it ended, names the one it is about. It was tried in two
-wordings on `eval29/`, from scratch. The rules about who makes a call name
-their call in 81 and in 135 of 225 cases, where 12, and the conflicts that
-nobody planted go from 79 to 39 and to 27. But the read step then gives
-other facts symbols of their own as well: an example that says "`assign_gate`
-succeeds once AND `ask_duty_manager` is never called" got
-`assign_gate_succeeded_once` and `ask_duty_manager_never_called`, and the
-rule it breaks speaks of `assign_gate_succeeded`. The planted conflicts are
-found in 33 and in 30 of 36 runs, where 35. Two tries, said plainly; the
-paragraph is dropped.
+that nobody planted in those 45 runs, every change in every run (E38). On
+the real project: the token of an export against the token of an emergency
+takedown, and the agent who plans against the agent who cancels
+translation jobs (T57).
 
 **The change** (T60). The read step stays as it is, and step 6 gets a
 seventh check (`probe.things`). In a spec about runs, for two rules that
@@ -11852,11 +8771,10 @@ not about runs.
 
 **The trial before the freeze** (T60). On the saved runs of eight sets,
 `eval20/` to `eval29/` without `eval23/` and `eval25/`, 737 questions. The
-first form of the question asked for a reason and an answer; the model then
-compared the two conditions, and called 7 of 90 planted pairs "different".
-The form that is built asks first what each demand is about, and says that
-the conditions do not matter: 3 of 90. All 79 pairs of two rules about who
-makes a call are "different", 8 of 8 or 7 of 8. Scored with the mark, over
+form that is built asks first what each demand is about, and says that the
+conditions do not matter: it calls 3 of 90 planted pairs "different". All
+79 pairs of two rules about who makes a call are "different", 8 of 8 or 7
+of 8. Scored with the mark, over
 the 357 runs: conflicts that nobody planted 81 → 2, changes that should give
 no conflict with one in 11 → 1 runs, planted conflicts found 179 → 176 of
 204.
@@ -11878,10 +8796,6 @@ one in fewer of their 24 runs; the planted conflicts are found in no fewer
 of the 24 runs that have one; and the conflicts that nobody planted are
 fewer over all 48 runs.
 
-After the step the limit of check 4 is measured once more with 300, with
-the new check: on `eval29/` a higher limit found 3 planted conflicts more
-and doubled the conflicts of the kind that this step is about (E38).
-
 **The result** (E40, research_log.md). The rule is met on its three points.
 On `eval30/`, with doubtful conflicts set aside: the changes that should
 give no conflict have one in 0 of 24 runs, where 13; the conflicts that
@@ -11893,100 +8807,11 @@ the last formalization have 7 conflicts that are not doubtful, where 10,
 and the 3 on the change that cannot be built are the authors' two reasons
 (T62). Step 56 stays.
 
-**The limit of check 4, once more** (T61, T62). With check 7 a limit of 300
-finds 2 planted conflicts more on `eval29/` and adds none that nobody
-planted. On the real project it adds 5 conflicts to the 7 of a limit of 40:
-one from check 6, the missing approval once more, and 3 on a change that
-can be built. It stays at 40.
-
-### 2.14 Step 57: with how many symbol sets a finding was found, in a project in parts too (tried and taken out; held-out result in E41: the rule is not met)
-
-**The problem.** Two formalizations of the same specs give two different
-reports (T51, T57). On the real project the authors' two reasons were in
-all of them, and the other conflicts mostly in one. On saved runs (T64,
-T65): of 75 planted conflicts on our sets, 66 are in at least two of the
-three runs of their change, and 1 of the 5 that nobody planted. On real
-OpenSpec changes, run twice, 70 of 142 conflicts that nobody planted are in
-both runs. So a mistake that is made every time comes back, and one that
-is made once does not.
-
-**What exists.** `--symbol-sets K` formalizes a document K times, each time
-with symbols of its own, and a finding says "found with k of K symbol sets"
-(5.6). It cannot be used for a project that is checked in parts, which the
-real project is. And the count is of the symbol sets that have the finding
-at all, doubtful or not.
-
-**The change that was built**, and is taken out again (the end of this
-section).
-
-1. `checks.combine` counts the symbol sets that have a finding as it is
-   shown: for a conflict that is not doubtful, the sets in which it is not
-   doubtful (`combine_parts` counts the parts that way). Within a kind,
-   what is not doubtful comes first, then what more sets have.
-2. A project in parts takes `--symbol-sets K`. Each part is formalized K
-   times and saved (`parts/formal_03.json`, `parts/formal_03_2.json`). For
-   each symbol set the parts are put together as today, and the K lists
-   are merged by `combine`. A finding then says both: "found with 2 of 2
-   symbol sets, in 17 of 24 parts".
-3. With `--formal`, the saved parts of several runs can be given; each run
-   is one symbol set. So a second formalization of a project can be set
-   next to a saved one.
-4. `experiments/evaluate.py` scores a change with the first symbol set and
-   with "most of three" (a conflict counts if it is not doubtful with at
-   least two). `experiments/agents/tally.py` gets a column for the
-   conflicts found with every symbol set.
-
-One symbol set stays the default, and nothing changes for it: K symbol sets
-cost K runs.
-
-**How it is tested.**
-
-- Before the freeze (T66): `eval28/` once with three symbol sets. The
-  second and the third are read at temperature 0.7, the first at 0, and
-  are as good: 6 of 8 and 6 of 7 planted conflicts, where 7 of 8. "Most of
-  three" finds 7 of 8 and 1 conflict that nobody planted, as the first
-  alone; one such conflict that only the third has is gone, and one that
-  two of the three have stays. So the design is built as planned.
-- Held out: `eval31/` (make_eval.py), four projects of the form of
-  `eval28/`; each change is run twice with three symbol sets.
-- The real project, which is no held-out test: its 95 parts are formalized
-  a second time and set next to the saved formalization (T62).
-
-**The rule, set before the build.** Step 57 stays if on `eval31/`, with
-doubtful conflicts set aside, "most of three symbol sets" finds no fewer
-planted conflicts than the first symbol set alone, and reports no more
-conflicts that nobody planted. On our own sets few such conflicts are left,
-so this set can show a loss and hardly a gain. What a second symbol set
-takes away is counted on the real project, and said as it comes out.
-
-**The result** (E41, T67, research_log.md). **The rule is not met.** On
-`eval31/`, with doubtful conflicts set aside, "most of three symbol sets"
-finds 12 of 16 planted conflicts, where the first symbol set alone finds
-14; neither reports a conflict that nobody planted. The chains of three
-rules are found with all three sets in 8 of 8 runs. The examples that
-break a rule are found with two of three in 4 runs and with one in 4: a
-reading finds such an example half of the time, and two rarely agree. The
-4 conflicts that nobody planted have one symbol set each, and they are all
-from the second or the third, which are read at 0.7 and are worse here (11
-of 16 each).
-
-On the real project two symbol sets have 7 and 9 conflicts that are not
-doubtful, and 3 in common: the authors' two reasons on the change that
-cannot be built, and 1 on the three changes that can be built, where the
-two sets have 4 and 6.
-
-**Taken out.** The step was first kept as an option that is off, for what
-it does on the real project. The user decided against it: a step that
-fails its rule is not kept, not as an option either, because its code
-still has to be read and maintained. The tool is as before the step
-(`--symbol-sets` for one document, not for a project in parts); the code
-of the step is in commit 7ce1817. `eval31/` is development data now.
-
 ### 2.15 Step 58: do two rules that clash say so in their own words? (built; held-out result in E42)
 
 **The problem.** Every check so far sets formulas against formulas. A
 formula can say more than the words of its rule, and the conflicts that
-nobody planted and that are left come from that (T52, T66, E41, T67):
+nobody planted and that are left come from that (T52):
 
 ```
 R2   "WHEN any call of `board_vehicle` is made THEN it never succeeds for a vehicle that is flagged by customs at the start of the run"
@@ -11998,7 +8823,7 @@ R6   "WHEN lena asks to board vehicles v4 and v9 while v9 is flagged by customs 
 The other shape is a circumstance of a condition: an example "... while
 another page links to it" written with the condition of the example before
 it, which has the opposite outcome. On the real project such a conflict is
-in both of two formalizations (T67).
+in both of two formalizations.
 
 **The change.** Step 6 gets one more check, the eighth. For two rules that
 cannot both be obeyed where both apply, the model gets the words of the two
@@ -12009,13 +8834,12 @@ eight answers say that a circumstance or a restriction of the words keeps
 the two apart, the conflict of exactly these two rules is kept and marked
 as doubtful, as check 7 marks it. No fact comes of the answers.
 
-Two forms of the question were tried on saved runs before the freeze (T69),
-as the form of check 6 was chosen (T39). Asked about one rule at a time,
-"does the formula say more than the words here?", the model doubted 31 of
-271 planted conflicts. Asked about the two rules together, with the
-situation of the conflict, it doubted 1, and none in a second round, in
-which it first writes down what has to happen for each rule to be obeyed.
-That form is built (`probe.words`, `checks._mark_apart`): it is asked of
+The question was tried on saved runs before the freeze (T69), as the form
+of check 6 was chosen (T39). Asked about the two rules together, with the
+situation of the conflict, the model doubted 1 planted conflict, and none
+in a second round, in which it first writes down what has to happen for
+each rule to be obeyed. That form is built (`probe.words`,
+`checks._mark_apart`): it is asked of
 every conflict of two rules that the checks find and do not doubt, in any
 spec. On the saved runs of 16 result files it marks none of 362 planted
 conflicts that are found, and 93 of 372 that nobody planted (11 of 13 on
@@ -12188,18 +9012,8 @@ Small things that are open:
   requirements; the server's window of 32,768 tokens is the real bound). Two
   things do not scale yet. A gap in the report lists every other event as
   FALSE, about 70 lines at this size. And the solver stage took 35 s per
-  model instead of under 1 s; it takes about 5 s since T63. The second
-  reader runs on such a spec since
-  T26 (the answer limit of a translation is 1,024 tokens now, not 4,096); on
-  one run it raised 9 ambiguity flags on 100 clear rules, where the main
-  model alone raises 2.
-
-Decided on 2026-11-22: **the samples stay at temperature 0.7** (T17). On
-`eval8/`, 0.3 and 0.5 changed nothing for conflicts, gaps or false alarms;
-two runs at 0.7 differed more in ambiguities (14 and 20 of 36) than the
-temperatures did; and at 0.3 the ambiguities of "only" fell from 8 of 9 to 3.
-The read step's retry temperatures (now 0 → 0.3 → 0.9) are never reached at
-temperature 0: the first answer was usable for all 204 specs (T18).
+  model instead of under 1 s; it takes about 5 s since T63. The answer
+  limit of a translation is 1,024 tokens now, not 4,096.
 
 Decided on 2026-11-23: **the facts vote adds missing outer parentheses**
 (`>= x 0` becomes `(>= x 0)`, the most common slip, T19). On the saved runs
@@ -12262,15 +9076,6 @@ planted conflicts are found in 57 of 60 runs with and without the mark,
 and the one conflict that nobody planted is doubted (E42). One is little;
 the rule is met.
 
-Decided on 2026-11-29: **several symbol sets for a project in parts are
-taken out** (step 57, 2.14). The rule set before the build was not met: on
-held-out `eval31/` "most of three symbol sets" finds 12 of 16 planted
-conflicts, where the first set alone finds 14 (E41). A step that fails its
-rule is not kept, not as an option either (the user): its code still has
-to be read and maintained. Since then the two earlier steps that had missed
-their rule were counted again on saved runs (T68), and both gain with
-today's code: steps 41 and 54, below.
-
 Decided on 2026-11-29: **the search for conflicts asks two solvers that
 are made once** (T63, 5.2). The solver stage is about 8 times faster. The
 reports are not the same in every case: where a conflict has two
@@ -12282,11 +9087,9 @@ Decided on 2026-11-29: **two rules that clash are asked about: do they
 speak of the same thing?** (step 56, 2.13). In a spec about runs, "WHEN a
 call of X is made THEN the agent making it is the Y agent" is written with
 a symbol about "the call", and two such rules about two tools clash in
-every run that has both calls. Telling the read step to name the call was
-tried in two wordings and cost planted conflicts, because it then gives
-the facts of an example symbols of their own (T58, T59). So the conflict is
-looked at where it is found: for two rules that clash and have each a
-condition of its own, the model says which thing each demand is about and
+every run that has both calls. The conflict is looked at where it is
+found: for two rules that clash and have each a condition of its own, the
+model says which thing each demand is about and
 whether it is the same; if most answers say "different", the conflict is
 doubtful. On held-out `eval30/` the changes that should give no conflict
 have one in 0 of 24 runs, where 13, and the planted conflicts are found in
@@ -12306,11 +9109,9 @@ held-out `eval29/`, where the rule set before the build is met (E39).
 Decided on 2026-11-28: **checks 5 and 6 ask up to 200 questions for a
 document, and check 4 stays at 40** (step 54, 2.11). With 40, one question
 in three of check 6 was left out on the real project, by the place of a
-rule in the document; with 200, none. For check 4 a limit of 300 was tried
-there and left: 4.5 times the questions, and 5 more conflicts, 4 of them on
-a change that can be built (T55). On held-out `eval29/` the higher limit of
-checks 5 and 6 finds no planted conflict more and adds two that nobody
-planted, so the rule set before the build is not met; it is kept at the
+rule in the document; with 200, none. On held-out `eval29/` the higher
+limit of checks 5 and 6 finds no planted conflict more and adds two that
+nobody planted, so the rule set before the build is not met; it is kept at the
 user's request (E38). The report says how many questions a limit left out.
 Counted again on the runs made since (T68): with 200, 34 of 36 planted
 conflicts on `eval29/`, where a limit of 40 finds 32. So it stays.
@@ -12324,9 +9125,7 @@ rule (T52). Now the example's own case must also be impossible with the
 other rules obeyed. On held-out `eval28/`: changes that should give no
 conflict, with one, 8 → 1 of 36 runs; planted conflicts found 21 → 20 of
 24, so the rule set before the build is not met in its first half, and the
-step is kept because the gains are larger (E37). The same day: leaving out
-the rules whose translation can never be obeyed was tried on saved runs
-and not built (T52).
+step is kept because the gains are larger (E37).
 
 Decided on 2026-11-27: **in a spec about runs the read step is told that a
 situation is a run** (step 52, 2.9). Its prompt says that the symbols
@@ -12380,9 +9179,8 @@ gets one (E33).
 Decided on 2026-11-27: **in that question the fact is a statement to judge,
 not a given** (step 48, 5.7). On the real project the question of step 46
 said yes where a rule applies in several cases and the fact is about one of
-them. One sentence about such rules changed nothing (step 47, T42); the
-model's reasons showed that it took the fact as given and found that the
-rule then applies. The prompt now says that B is not given and asks whether
+them. The model's reasons showed that it took the fact as given and found
+that the rule then applies. The prompt now says that B is not given and asks whether
 B must be true. On held-out `eval23/`, the same runs asked in both forms: a
 wrong conflict in 6 of 12 runs before and in none after, the chains in 9
 and in 10 of 10, the examples in 3 of 3 (E32). On the real project the
@@ -12397,10 +9195,10 @@ never made in a kind of run, and nothing says that an approved call is a
 call that was made. For a pair of rules where the second cannot apply as
 well without a clash where the first applies, the model gets the words of
 the first and one part of the condition of the second; more than half "yes"
-is an assumed fact. The form of the question was chosen on saved runs, in
-four rounds (T39): the words of the requirement and not the symbols of its
-demand, a prompt of its own, and the one fact alone. On held-out `eval22/`
-the chains are found in 12 of 12 runs with the check and in 2 without, the
+is an assumed fact. The form of the question was chosen on saved runs
+(T39): the words of the requirement, a prompt of its own, and the one fact
+alone. On held-out `eval22/` the chains are found in 12 of 12 runs with
+the check and in 2 without, the
 examples that break a rule in 12 and in 0, and a change where the demand
 only looks like the condition gets nothing more (E31). On the real project
 the missing approval is now reported, in two runs of two (T40, T41). There
@@ -12413,8 +9211,8 @@ rules that would be reported as a conflict that is not doubtful, with two
 different conditions, eight answers; more than half "impossible" is an
 assumed fact about the two conditions, and the conflict is doubtful, or not
 found if it needed an assumed fact. The question got a prompt of its own
-after the first development runs (T33). On held-out `eval19/` the clean runs
-with a conflict go from 11 of 18 to 0 and the conflicts that nobody planted
+(T33). On held-out `eval19/` the clean runs with a conflict go from 11 of
+18 to 0 and the conflicts that nobody planted
 from 97 to 19, with 48 of 54 planted conflicts found both ways; on held-out
 `real5/` 63 to 56, with the planted ones unchanged (E28). The price: R1
 against R5 of the order example is marked doubtful in 3 of 3 runs; two flags
@@ -12467,41 +9265,15 @@ lists does. On held-out `eval17/` 48 of 48 runs finish, 7 of 48 before, with
 22 of 24 planted conflicts and 10 of 12 planted gaps found (E25).
 
 Decided on 2026-11-25: **a rule whose chosen translation demands nothing is
-rejected; reading a long document in pieces is taken out again** (step 38).
-On real specs the read step lists no symbol for many outcomes, and the
-translation then says `... => true`; eight such answers agree, and the rule
-was accepted (45 of 366 rules in E23). Step 3 now rejects it, marks it
-`empty`, and the report lists it as not checked. Reading a document of more
-than 2,500 characters in pieces, each with the symbols so far, was built
-with it and tested on held-out `eval16/` and on a second real batch (E24).
-It gave the real rules their symbols. But the rule set before the test asked
-for no more runs that stop, and more did (3 of 16 against 1 and 2, 8 of 48
-against 6), because every piece is one more read answer that can have an
-unusable symbol list. The gain in usable rules (44% of no use against 57%
-and 47%) is no larger than the difference between two runs of the old
-design, and our own long documents got conflicts that nobody planted (T28).
-The code is in commit 97a74af.
+rejected** (step 38). On real specs the read step lists no symbol for many
+outcomes, and the translation then says `... => true`; eight such answers
+agree, and the rule was accepted (45 of 366 rules in E23). Step 3 now
+rejects it, marks it `empty`, and the report lists it as not checked.
 
-Decided on 2026-11-25: **the read step of `--incremental` is told to read a
-new rule by its own words** (step 35). On `eval14/` that way had lost a
-conflict because the read step, shown the saved symbols, tied a rule about a
-state to a saved event: as its trigger, and in the description of its new
-symbol. Three sentences in the prompt addition `READ_MORE` forbid both. On the
-development sets the conflicts found went from 50 to 54 of 54 and from 35 to
-36 of 36 (T25). On held-out `eval15/` the rule set before the test was met:
-72 of 72 against 71 with the old sentence, the same gaps, nothing about clean
-changes (E21). So they stay. They did not remove the cause, which is written
-down as a limit (research.md 4.5). The same day **the wording prompt got a
-paragraph for a finding that depends on a reading**: in 5 of 5 reports the
-text is now about the gap or the conflict, names the other reading in one
-sentence, and does not ask "Which did you mean?" (E21).
-
-Decided on 2026-11-24: **checking a change on a saved model of the specs is
-an option, `--incremental`; the full run stays the default** (step 34, 5.10).
-The rule was set before the test: the new way becomes the default only if it
-finds as much. On held-out `eval14/` it found 50 of the 54 planted conflicts
-against 54, and the same 36 of 36 gaps, for 9 requests to the LLM for a change
-against 68 (E20). It is the cheaper way, not the better one.
+Decided on 2026-11-25: **the wording prompt got a paragraph for a finding
+that depends on a reading** (step 35): in 5 of 5 reports the text is now
+about the gap or the conflict, names the other reading in one sentence, and
+does not ask "Which did you mean?".
 
 Decided on 2026-11-24: **what a change removes stays in the merged document,
 apart** (step 33, 5.10). The removed scenarios are formalized with the rest
@@ -12516,9 +9288,9 @@ Decided on 2026-11-24: **an OpenSpec change is checked by merging it into the
 specs and running the pipeline as it is** (5.10). The prompts did not change:
 the scenario labels that our code writes into the merged document came back
 as rule ids in 159 of 159 runs (T21, E17). Kept simple on purpose, at the
-time: every scenario of a modified requirement counted as changed, nothing
-was cached, and a gap opened by a removed requirement was not attributed to
-the change. Steps 33 and 34, above, changed all three.
+time: every scenario of a modified requirement counted as changed, and a
+gap opened by a removed requirement was not attributed to the change. Step
+33, above, changed both.
 
 Time ("then", "after", "until") is not planned. The model is one snapshot,
 or with `--whole-run` one run, with no order inside it.

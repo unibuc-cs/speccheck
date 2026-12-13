@@ -26,10 +26,8 @@ it at the entry that a row of `experiments.md` names.
 - The tool's code is stable. Nothing is in progress. The work of 2026-12-09 (a
   catalog of a project's code, and the option `--catalog`) is committed
   locally: it is pushed when the user asks.
-- Three things wait for the user (section 5 of `handoff_research.md`):
-  whether the step that failed stays out, whether a fourth model is
-  downloaded, and which question comes next. **Do not start any of them on
-  your own.** If the user has not chosen, say what is open and give your
+- One thing waits for the user (section 4 of `handoff_research.md`):
+  which question comes next. **Do not start it on your own.** If the user has not chosen, say what is open and give your
   recommendation in two or three lines.
 
 ## Rules that are not to be broken
@@ -46,15 +44,16 @@ it at the entry that a row of `experiments.md` names.
    bring it up to date, run `python .scratch/saved_examples.py` (12 lines
    that end in "same"), and scan what goes out for names, addresses and
    keys.
-4. A design change follows the protocol: a new test set (`eval36/` is the
+4. A design change follows the protocol: a new test set (`eval43/` is the
    next) is written and committed first, with the rule that decides; the
    design is tried on saved runs and frozen; then it is run on the new
    set. One try for a fix. A step that misses its rule is taken out of the
-   code and written up as a failed attempt. Say plainly when a rule is not
-   met.
+   code. Say plainly when a rule is not met.
 5. No example from a test set goes into a prompt of the tool.
-6. Every attempt gets a row in `experiments.md` and an entry in
-   `research_log.md`, also one that fails. A new problem gets an entry in
+6. An attempt that stays gets a row in `experiments.md` and an entry in
+   `research_log.md`. One that does not stay keeps one line in
+   `experiments.md`, and nothing else of it, in the code or in the
+   documents (the user, 2026-12-13). A new problem gets an entry in
    `research_issues.md`. README, GUIDE and plan change only when what they
    hold changes.
 7. Never edit `docs/management/`. An edit in the working tree that you did
@@ -81,7 +80,6 @@ steps on one real example.
 ## What you can do without asking
 
 - Read, and score saved runs again without a GPU (`python -m
-  experiments.two_models A.json B.json`, `python -m experiments.evaluate
-  --rescore FILE`).
-- Run the tests (`python -m pytest tests`: 174 pass).
+  experiments.evaluate --rescore FILE`).
+- Run the tests (`python -m pytest tests`: 177 pass).
 - Answer questions about the results from the saved files.

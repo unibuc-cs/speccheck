@@ -63,7 +63,6 @@ In PowerShell the last line is `$env:OPENAI_API_KEY = "<the key>"`.
 
 ```
 python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1
-python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --symbol-sets 3     # each finding says with how many of 3 symbol sets it was found (about a minute for 5 rules)
 python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --out some/folder   # the default is the folder of the spec
 ```
 
@@ -74,14 +73,9 @@ System SHALL ...") or in OpenSpec's (`### Requirement` / `#### Scenario`).
 
 ```
 python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1
-python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1 --incremental
 ```
 
-The first is the full run: all the specs with the change applied. The second
-is cheaper and finds a little less. It formalizes the specs once, keeps them
-in `openspec/.speccheck/base.json`, and formalizes only the new scenarios of
-each change. It cannot be combined with `--symbol-sets`, `--second-base-url`,
-`--review` or `--against`.
+All the specs are checked with the change applied.
 
 **Specs about the runs of an agent.** For an assistant that calls tools, with
 rules about what a whole run may contain ("WHEN a call of `ship_parcel`
@@ -100,9 +94,7 @@ is checked in parts, without an option: one document for each spec file that
 the change does not touch, holding that file and the files of the change. The
 parts are formalized at the same time and give one report, in which a finding
 among the rules of the change says in how many parts it was found, and what
-is not doubtful comes first. Not with `--symbol-sets`, `--second-base-url` or
-`--review`. `--incremental` does not split a project: its saved model holds
-all the specs, which must fit one document.
+is not doubtful comes first. Not with `--review`.
 
 **A change against the code.** With a catalog of the project's code (section
 7 says how one is made), each rule of the change is also held against the
@@ -132,16 +124,12 @@ tool that a rule needs, and a change that means to give it has to name
 it.
 
 The main model does this check too, and writes the facts of a catalog
-(section 7). It was measured against the fourth model on two sets
-(experiments.md 8.14 to 8.16): the main model reports 54 and 52 of 65
-planted scenarios, and a change that should have no finding has one in 3
-of 80 and 6 of 40 runs. The fourth model (section 7, port 18203), which
-the check was first built with, reports 44 and 36, with 2 of 80 and 4 of
-40, in about a third of the time: name its port to use it instead. With
-the four repairs of experiments.md 8.17 to 8.20, which were measured with
-the main model only, it reports 63 of 65 on the second set and 63 of 80
-on a third, with a finding on a change that should have none in 1 of 40
-and 3 of 55 runs.
+(section 7). On two sets (experiments.md 8.14 and 8.16) it reports 54 and
+52 of 65 planted scenarios, and a change that should have no finding has
+one in 3 of 80 and 6 of 40 runs. With the four repairs of experiments.md
+8.17 to 8.20 it reports 63 of 65 on the second set and 63 of 80 on a
+third, with a finding on a change that should have none in 1 of 40 and 3
+of 55 runs.
 GUIDE.md 5.3 follows one line of the code to a finding.
 
 ## 6. What comes out
@@ -164,53 +152,7 @@ python -m speccheck --change path/to/openspec/changes/<name> --formal out/parts/
 | `--samples N` | answers drawn for each rule and for the assumed facts (default 8) |
 | `--temperature T` | variety of those answers (default 0.7) |
 | `--model NAME` | the model to ask (default: the one the server offers) |
-| `--second-base-url URL` | a second model translates every rule again; finds more ambiguities |
 | `--review` | also let the LLM review the text (off by default, not part of the formal check) |
-
-The second model has a server of its own, on port 18201:
-
-```
-cd ~/speccheck && sbatch --time=00:40:00 serve_second.sbatch                    # on the cluster
-ssh -N -L 18201:hpc-nodegpu01:18201 <user>@hpc-ctrl01.acc-ub.local
-python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --second-base-url http://localhost:18201/v1
-```
-
-To let that model do every step in Qwen's place (experiment E44), its
-server needs a longer window, and the answer of the read step must fit into
-it (`READ_MAX_TOKENS = 8192` in `speccheck/formalize.py`, in the copy of
-the code that the run is made from):
-
-```
-cd ~/speccheck && sbatch --time=04:00:00 --export=ALL,MAX_MODEL_LEN=16384 serve_second.sbatch
-python -m speccheck path/to/spec.md --base-url http://localhost:18201/v1
-```
-
-A third model, `openai/gpt-oss-120b`, did every step in experiment E45. It
-has a server script of its own (port 18202), and `serve_direct.sh` can
-start it outside the queue. Nothing in the code changes for it:
-
-```
-cd ~/speccheck && sbatch --time=04:00:00 serve_third.sbatch                        # on the cluster
-ssh -N -L 18202:hpc-nodegpu01:18202 <user>@hpc-ctrl01.acc-ub.local
-python -m speccheck path/to/spec.md --base-url http://localhost:18202/v1
-
-MODEL=openai/gpt-oss-120b GPU_MEMORY=0.92 GPUS=0,1 nohup bash serve_direct.sh > serve_direct.log 2>&1 &    # without a queue
-```
-
-A fourth model, `Qwen/Qwen4-35B-A3B-FP8`, did every step in experiment E47.
-The check against the code (section 5) and the catalog of a project's code
-(below) were first built with it, and it does both in about a third of the
-main model's time, with fewer findings. It needs a newer vLLM
-than the other servers, so it has an environment of its own, which
-`setup_qwen4.sh` makes once (the installation and a download of 60 GB). Its
-server is on port 18203 and switches the model's thinking off:
-
-```
-bash setup_qwen4.sh                                  # once; on a login node without a GPU: BACKEND=cu132 bash setup_qwen4.sh
-cd ~/speccheck && sbatch --gres=gpu:1 serve_fourth.sbatch                          # on the cluster; ready in about 3 minutes
-ssh -N -L 18203:hpc-nodegpu01:18203 <user>@hpc-ctrl01.acc-ub.local
-python -m speccheck path/to/spec.md --base-url http://localhost:18203/v1
-```
 
 **The catalog of a project's code.** One JSON file with the names that the
 code declares (tools, agents, skills, settings), how they are connected,
@@ -230,7 +172,7 @@ one keeps every fact whose comment still stands, with what the team has
 marked on it (`"status": "confirmed"`, or `"struck"` for a fact that is
 wrong and that the check is not to use). It reads only the files that
 changed, and prints the facts that it takes out and the new ones (here
-from a run with the fourth model):
+from an earlier run, when another model wrote the facts):
 
 ```
 593 facts: 575 kept, 18 new, 3 taken out because their lines changed, 4 because their words are gone. 3 of 58 files read by Qwen/Qwen4-35B-A3B-FP8
@@ -253,12 +195,9 @@ bash experiments/large_files.sh save     # after an evaluation: put the new raw 
 
 ```
 python -m experiments.make_eval eval20          # write a set again from the script (no LLM); all sets if none is named
-python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval18 --runs 3 --symbol-sets 1 --name my_run
-python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval15 --runs 3 --symbol-sets 1 --name my_run_incremental --incremental
-python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval20 --runs 3 --symbol-sets 1 --name my_run_agents --whole-run --examples "^Example:"    # specs about the runs of an agent
+python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval18 --runs 3 --name my_run
+python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval20 --runs 3 --name my_run_agents --whole-run --examples "^Example:"    # specs about the runs of an agent
 python -m experiments.evaluate --rescore experiments/results/my_run.json          # score saved runs again, no LLM
-python -m experiments.two_models experiments/results/E44_eval12_qwen.json experiments/results/E44_eval12_next70b.json    # one set run with two models, in one table (no LLM)
-python -m experiments.evaluate --rescore experiments/results/my_run.json --second-base-url http://localhost:18201/v1    # add the second model to saved runs
 python -m experiments.evaluate --rescore experiments/results/my_run.json --conditions-base-url http://localhost:18200/v1 --name my_run_conditions    # ask the question about two conditions on saved runs that were made without it
 python -m experiments.evaluate --rescore experiments/results/my_run.json --applies-base-url http://localhost:18200/v1 --name my_run_applies    # the same for the question whether what one rule demands makes another rule apply
 python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-base-url http://localhost:18200/v1 --name my_run_outcomes    # the same for the question about two outcomes
@@ -285,7 +224,7 @@ The changes of the OpenSpec tool's own repository (`experiments/sets/real1`
 to `real5`) are run the same way, once each, and read with two more scripts:
 
 ```
-python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/real2 --runs 1 --symbol-sets 1 --name my_real_run
+python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/real2 --runs 1 --name my_real_run
 python -m experiments.real.tally experiments/results/my_real_run.json            # what the conflicts about the changes rest on
 python -m experiments.real.translations experiments/results/my_real_run.json     # how many rules got an agreed translation, and why not
 ```
@@ -333,8 +272,7 @@ python -m experiments.agents.tally $T experiments/TestingAgents
 ```
 
 Against one spec file the check against the code takes 7 minutes on two
-GPUs (2 minutes on one with the fourth model). The catalog of the test set
-`eval35/`, whose facts the fourth model wrote, works as well:
+GPUs. The catalog of the test set `eval35/` works as well:
 
 ```
 python -m speccheck --change $T/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-0214*"         --catalog experiments/sets/eval35/contentops/catalog.json --base-url http://localhost:18200/v1 --out out/agents/takedown

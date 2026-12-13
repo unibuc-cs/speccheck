@@ -325,9 +325,8 @@ a finding:
 | a sentence has two meanings, and the model silently picks one | "reaches 5": exactly 5, or 5 or more? | the ambiguity check (3.1) | an **Ambiguity**: a question to the author |
 | two rules say opposite things in different words, and Z3 sees two unrelated symbols | "grant access" and "deny access" | assumed facts: voted, links, and questions about two outcomes (3.2) | "Conflict (**if the assumed facts hold**)" |
 | a finding appears that is not real: the logic is one snapshot, an example is read as a rule, two things are taken for one, or a formula says more than its rule | two events "at the same moment"; "it never succeeds for a load that is marked" written as "it never succeeds" | the doubtful mark, for one of five reasons (3.3 and 5.1) | "Conflict (**doubtful**: ...)" |
-| another run picks other symbols, and gives other findings | a conflict found in one run and missed in the next | several symbol sets (3.4) | "**found with 3 of 3** symbol sets" |
 
-The next four sections take them one by one.
+The next three sections take them one by one.
 
 ### 3.1 Does a rule have only one meaning?
 
@@ -347,7 +346,7 @@ account *not* locked. Reading A is obeyed there, because it says nothing about
 the situation are needed: at 5 attempts the two readings agree, and a locked
 account obeys both.
 
-Left alone, the model picks one reading and says nothing. The tool has three
+Left alone, the model picks one reading and says nothing. The tool has two
 ways to notice that there are two.
 
 1. **Sample.** The model translates the rule eight times, independently, and
@@ -377,13 +376,6 @@ ways to notice that there are two.
    Our translation stands only if it gets more than half of the answers. Here
    "exactly 5" got one answer and "5 or more" got six, so the rule is reported
    as ambiguous. This step is in `probe.py`.
-
-3. **A second model (optional).** A model from another family translates the
-   same rule eight times, and our code counts, with Z3, how many of these
-   translations mean the same as ours. If half or fewer do, the rule is
-   reported as ambiguous. The idea: two different readers translate a clear
-   sentence the same way, so when they differ, the sentence is probably the
-   reason.
 
 **When the translations differ only in their symbols, they vote.** Not every
 split is two readings. For a real rule the list of symbols often has a
@@ -455,7 +447,7 @@ is not rejected for it, because some rules are right that way ("it is never
 made in an emergency run"). It goes through steps 2 to 4 above, and keeps
 its first translation unless the new one is accepted and can be obeyed.
 
-The three ways together, as a diagram:
+The two ways together, as a diagram:
 
 ```mermaid
 flowchart TD
@@ -466,12 +458,10 @@ flowchart TD
     Q1 -- "8, or 7/1" --> P["the LLM is asked:<br/>what else could these words mean?"]
     Q1 -- "6/2 or 5/3" --> P2["the second group<br/>is the other reading"]
     P -- "another reading" --> Q2{"8 answers about the situation<br/>where the readings differ:<br/>does our translation get<br/>more than half?"}
-    P -- "none that differs" --> Q3
+    P -- "none that differs" --> OK
     P2 --> Q2
     Q2 -- "no" --> AMB["AMBIGUOUS<br/>a question to the author"]
-    Q2 -- "yes" --> Q3{"optional second model:<br/>do more than half of its<br/>8 translations mean the same?"}
-    Q3 -- "no" --> AMB
-    Q3 -- "yes, or not used" --> OK["ACCEPTED<br/>one meaning"]
+    Q2 -- "yes" --> OK["ACCEPTED<br/>one meaning"]
 ```
 
 The report does not give a verdict on an ambiguity. It asks a question (this
@@ -569,10 +559,10 @@ situation it builds, the search asks its question twice:
 | search 2 | the situation, the rules and the assumed facts | no: access cannot be granted and denied at once | a **conflict**. The report says "if the assumed facts hold" and quotes the fact |
 
 Search 1 never sees the facts, so a fact can add a conflict and can never hide
-one. We learned this the hard way. Early in the project, seven of eight
-answers agreed that "an order cannot be both fulfilled and canceled". That is
-a business rule, not a fact about what the words mean, and at the time it made
-a real conflict in the order spec disappear.
+one. That matters: seven of eight answers can agree that "an order cannot be
+both fulfilled and canceled". That is a business rule, not a fact about what
+the words mean, and taken as true it would make a real conflict in the order
+spec disappear.
 
 #### Links
 
@@ -810,31 +800,9 @@ the reason. It is marked and not deleted because the mark is itself a guess:
 in the evaluation it also landed, a few times, on real conflicts that we had
 planted.
 
-### 3.4 Do the findings depend on the symbols?
+### 3.4 Recap
 
-Everything starts from the symbols that the model picks in its very first
-step, and it does not always pick the same ones. A conflict found in one run
-can be missed in the next, simply because the second run described the facts
-differently.
-
-The answer is to translate several times and count. With `--symbol-sets 3` the
-spec is formalized three times, each time with its own symbols, and every
-finding says how many of the three found it:
-
-> **3. Conflict (found with 3 of 3 symbol sets): Conflict between removal and retention**
-
-In the evaluation, the findings that most symbol sets agreed on were never wrong.
-A finding of one symbol set can still be right: on a later set, a quarter of
-the planted conflicts had one symbol set of three (E41). So the count is not
-a filter.
-
-The option is for one document. For a project that is checked in parts
-(5.2) the same count was tried and taken out: keeping what most of three
-symbol sets find lost planted conflicts (experiments.md 7.6).
-
-### 3.5 Recap
-
-Seven steps, run by `formalize.py`. Listed in a row they look arbitrary.
+Six steps, run by `formalize.py`. Listed in a row they look arbitrary.
 Now each one has a reason:
 
 | Step | What happens | Why it is there |
@@ -845,7 +813,6 @@ Now each one has a reason:
 | 4 facts | 8 answers propose facts, and they vote, with Z3 | 3.2 |
 | 5 links | a rule with a symbol of its own is said again in the other rules' terms | 3.2 |
 | 6 probe | nine kinds of simple question (`probe.py`): about one rule in a concrete situation, about two outcomes or two conditions, about two rules that clash, and about two numbers | 3.1, 3.2, 3.3 and 5.1 |
-| 7 second | optional: a second model translates every rule | 3.1 |
 
 ---
 
@@ -858,9 +825,7 @@ how much weight the finding carries:
 - "(if the assumed facts hold)" needs a guessed fact, which the report
   quotes (3.2);
 - "(doubtful: ...)" is proven, and probably not real (3.3);
-- "(depends on the reading of R4)" hangs on a rule that is unclear (3.1);
-- "(found with 2 of 3 symbol sets)" says how far it depends on the symbols
-  (3.4).
+- "(depends on the reading of R4)" hangs on a rule that is unclear (3.1).
 
 README.md has the table of every title, with what it means and how far to
 trust it ("How sure is a finding").
@@ -1001,102 +966,6 @@ removal would have opened nothing.
 If a change removes the only rule for an event, the question is not asked and
 nothing is reported. Nobody reacts to that event any more, and that was the
 point of the change.
-
-**Not starting from zero for every change.** As described so far, the merged
-document is formalized as a whole for every change. That is what gives the
-old and the new rules the same symbols, and without shared symbols Z3 sees no
-conflict (3.2). It also means that a change of one scenario costs as much as
-the whole project. With `--incremental` it goes another way:
-
-1. **The specs that exist are formalized once.** Their formal model is saved
-   next to them, in `openspec/.speccheck/base.json`, and made again only when
-   the specs change.
-2. **Our code writes down what is new in the change**: the added and the
-   reworded scenarios, labelled N1, N2, ... For the login example that is one
-   scenario, N1, "administrators are never locked out".
-3. **The model formalizes only that**, and it is shown the symbols of the
-   saved model first, with two more instructions. Use a listed symbol
-   wherever it fits, and add a new one only for a fact that has none. And
-   read each rule by its own words: a listed event is the trigger of a rule
-   only if the rule names it.
-4. **Our code puts the two together**: the saved rules, without the removed
-   and the reworded ones, plus the new rules. The checks, the selection and
-   the wording are the same as before.
-
-For the login example, this is everything the model is sent in step 3
-(`experiments/examples/auth_incremental`). The text of the four scenarios
-that exist is not in it:
-
-```
-Symbols of the system so far:
-- password_submitted: Bool, event - A user has submitted a password for authentication
-- password_correct: Bool - The submitted password matches the stored password for the account
-- access_granted: Bool - The system has granted access to the user
-- access_denied: Bool - The system has denied access to the user
-- failed_attempts_count: Int - The number of consecutive failed login attempts for the account
-- account_locked: Bool - The account is currently in a locked state
-
-Document:
-# auth Specification
-### Requirement: Administrator Access
-Administrators MUST always be able to reach the system.
-#### Scenario N1: Administrators are never locked out
-- **WHEN** the account belongs to an administrator
-- **THEN** the system does not lock the account
-```
-
-The six symbols are those of the saved model: the model chose these names
-itself when the specs were formalized. The document is `new.md`, which our
-code wrote in step 2. The model answers with the rule, and with the symbols it
-adds, here one:
-
-```
-rules:    N1  "WHEN the account belongs to an administrator THEN the system does not lock the account"
-symbols:  is_admin: Bool - The account belongs to an administrator
-```
-
-Then it translates N1 eight times, as every rule (3.1). All eight said
-`(=> is_admin (not account_locked))`: the new `is_admin`, and the
-`account_locked` that the lockout rule R3 already uses. Because the two rules
-share that symbol, the two questions of 2.3 find the conflict, for the pair R3
-and N1:
-
-| | What Z3 is given | Where our code takes it from | Z3 answers |
-|---|---|---|---|
-| question 1 | `(= failed_attempts_count 5)` and `is_admin` | the "when" part of R3, from the saved model, and that of N1, just translated | yes: 5 failed attempts on an administrator's account |
-| question 2 | the same, and all five rules | the four saved rules and N1 | no: `account_locked` would have to be true and false |
-
-```
-"type": "conflict", "rules": ["R3", "N1"], "about_change": true,
-"when": {"failed_attempts_count": 5, "is_admin": true}
-```
-
-N1 is a rule of the change, so the finding is about the change and goes into
-the report.
-
-Both ways were run on the same changes, 36 in each of two sets. This
-way asked the model a sixth to a seventh of what the full way asks. On the
-first set it found 50 of the 54 conflicts that the full way found; on the
-second, after one change to its prompt, all 72. So it is an option for when
-the cost matters, and the full way stays the default:
-
-| | Default | With `--incremental` |
-|---|---|---|
-| formalized for a change | all the specs, with the change applied | only its new scenarios |
-| requests to the model for a change | 68 | 9 to 11, after one full run for the specs |
-| planted conflicts found (`eval14`, then `eval15`) | 54 of 54, 72 of 72 | 50 of 54, 72 of 72 |
-| planted gaps found | 36 of 36, 18 of 18 | 36 of 36, 18 of 18 |
-
-Three things to know about the saved model:
-
-- It records what it was made from: the text of the specs, and the name of
-  the model. When either is different, it is made again by one full run. So
-  it is made again after a spec is edited, and after a change is archived
-  into the specs. Deleting the file forces it.
-- It therefore pays off when several changes are checked against the same
-  specs, or when one change is checked many times while it is written.
-- It cannot be combined with several symbol sets (3.4) or with the second
-  model (3.1).
 
 One more thing to know about the whole check: inside a requirement that a
 change rewrites, the scenarios are compared one by one. A scenario with the
@@ -1433,8 +1302,8 @@ checked in parts, and no option is needed:
 
 That count is worth reading. The rules of the change are translated once for
 each part, each time with other symbols, so a conflict that 17 of 24 parts
-find does not hang on the symbols, and one that a single part finds may
-(3.4). With `--against PATTERN` the change is checked only against the spec
+find does not hang on the symbols, and one that a single part finds may.
+With `--against PATTERN` the change is checked only against the spec
 files whose name matches; the report above is against the 24 spec files of
 the application, without the 9 of its test harness. What is lost in parts is
 a conflict that needs rules of three spec files, and the scenarios of part 2,
@@ -1767,10 +1636,10 @@ Two things to keep in mind when you read such a finding:
 - The proof starts from the catalog, and a model wrote the catalog. So the
   finding names what it rests on, and the fact behind it has its place in
   the code.
-- The seven answers of step 3 are there on purpose. Asked only "does the
-  code allow it?", the model also said "no" where the code merely does not
-  check something, and where the change itself adds what is missing. Given
-  an answer of its own for each of the two, it uses them.
+- The seven answers of step 3 are there on purpose. A plain "does the code
+  allow it?" would get a "no" also where the code merely does not check
+  something, and where the change itself adds what is missing. Given an
+  answer of its own for each of the two, the model uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
 right is in experiments.md, rows 8.7 to 8.28, and what it does not see in
@@ -1823,7 +1692,7 @@ Each is in one place:
 | What | Where |
 |---|---|
 | what the tool finds today, in five lines | [README.md](README.md), "Where the project stands" |
-| every idea that was tried, what came of it, and whether it stayed; the known limits | [experiments.md](experiments.md) |
+| every idea that stayed, with what came of it, one line for each that did not; the known limits | [experiments.md](experiments.md) |
 | the test sets, and one row for each experiment | [research.md](research.md) |
 | the problems in plain words, each with a real example | [research_issues.md](research_issues.md) |
 | what is next | [plan.md](plan.md), section 2 |
@@ -1844,8 +1713,9 @@ specs/order/report.md         the plain language     (stage 3)
 
 After that, `specs/auth_openspec/` has the ambiguity of 3.1 and the assumed
 fact of 3.2. For the `delete_property` example, open
-`experiments/examples/delete_property_links/`, a run with three symbol sets
-that shows the conflict of 3.2 and 3.4. Be aware that the run saved in
+`experiments/examples/delete_property_links/`, a saved run that shows the
+conflict of 3.2; its report has the proofs only, without the model's wording.
+Be aware that the run saved in
 `specs/delete_property/` is one of the runs that *miss* that conflict: its D4
 was translated in four different ways and rejected.
 
@@ -1857,7 +1727,7 @@ Then the documents:
 | [QUICKSTART.md](QUICKSTART.md) | from a clone to a report on your own specs | when you try it for the first time |
 | [commands.md](commands.md) | every command on one page | when you run it |
 | [plan.md](plan.md) | what is next; section 5 has the exact rule behind each decision, section 6 every JSON field | while you read the code |
-| [experiments.md](experiments.md) | everything that was tried, one row for each idea: what came of it, whether it stayed, what would have to be different before trying it again; the known limits | before you change the tool, so that a failed idea is not tried twice |
+| [experiments.md](experiments.md) | everything that was tried: a row for each idea that stayed, with what came of it, and one line for each that did not; the known limits | before you change the tool, so that a failed idea is not tried twice |
 | [research.md](research.md) | the test sets, and one row for each experiment | when you write about the results |
 | [research_issues.md](research_issues.md) | every problem we ran into, in plain words, each with a real example and its result | when you prepare a talk or a paper |
 | [research_log.md](research_log.md) | the archive: every experiment in the order it happened, and the plan of each step | only for writing the paper |
@@ -1870,14 +1740,14 @@ that section 2 described:
 |---|---|---|
 | `speccheck/llm.py` | 160 | one function, `ask`: a prompt goes in, N answers come out as JSON. `_send` under it leaves out what a hosted model of OpenAI refuses in a request |
 | `speccheck/logic.py` | 260 | `model` and `impossible`, the two questions for Z3 (1.2), and `same_meaning` |
-| `speccheck/checks.py` | 1,080 | `_search` forces rules to apply (2.3); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
-| `speccheck/formalize.py` | 1,180 | the seven steps of 3.5. The prompts at the top show what the LLM is asked. With `base`, `formalize` adds new rules to a formal model that exists (part 5) |
-| `speccheck/probe.py` | 1,600 | the nine kinds of question of step 6; `parts` asks whether one count is a part of another (5.1), and the others are: `question` asks about one rule in a concrete situation (3.1 and 3.2), with `_renamed` for the second question about a link (3.2); `outcomes` and `conditions` ask about two outcomes and two conditions (3.2, 3.3); `applies` about a chain, `things` and `words` about two rules that clash (5.1, 3.3) |
+| `speccheck/checks.py` | 1,000 | `_search` forces rules to apply (2.3); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
+| `speccheck/formalize.py` | 1,000 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
+| `speccheck/probe.py` | 1,570 | the nine kinds of question of step 6; `parts` asks whether one count is a part of another (5.1), and the others are: `question` asks about one rule in a concrete situation (3.1 and 3.2), with `_renamed` for the second question about a link (3.2); `outcomes` and `conditions` ask about two outcomes and two conditions (3.2, 3.3); `applies` about a chain, `things` and `words` about two rules that clash (5.1, 3.3) |
 | `speccheck/explain.py` | 470 | `evidence` writes the *Proven* lines; the wording prompt is above it |
-| `speccheck/cli.py` | 400 | the three stages, called one after the other |
-| `speccheck/change.py` | 600 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
+| `speccheck/cli.py` | 320 | the three stages, called one after the other |
+| `speccheck/change.py` | 550 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
 | `speccheck/catalog.py` | 330 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog; `update` keeps a catalog that is there: it reads only the files that changed and keeps a fact while the lines of its comment stand |
-| `speccheck/code_check.py` | 1,070 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range; `_unsure` finds a count that too few answers make and with which the rule could not be obeyed, to be asked again |
+| `speccheck/code_check.py` | 1,060 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range; `_unsure` finds a count that too few answers make and with which the rule could not be obeyed, to be asked again |
 
 About half of each file is comments, docstrings and prompts.
 
@@ -1899,12 +1769,10 @@ About half of each file is comments, docstrings and prompts.
 | link | an assumed fact that says one rule in the other rules' terms | "removed means not retained" |
 | event, trigger | something that happens at one moment; the event a rule reacts to | `order_submitted` |
 | doubtful | a proven conflict or gap that looks like an artefact | two events at once |
-| symbol set | the symbols of one formalization | `--symbol-sets 3` |
 | change | in an OpenSpec project, a folder with what is added, modified or removed in the specs | `specs/auth_change/openspec/changes/admin-never-locked` |
 | example | a scenario that describes one concrete case, not a rule for all cases; named by a pattern | "Example: the parcel was never delivered" (5.1) |
 | part | one document of a project that is too large for one: a spec file, and the files of the change | "found in 16 of 24 parts" (5.2) |
 | formal model | one `formal.json`: symbols, assumed facts and rules | `specs/order/formal.json` |
 | question | something small that the LLM is asked 8 times, after the translation; there are nine kinds | "can a payment be taken and refused in the same snapshot?" (3.2) |
-| second reader | optional: a second local model, of another family, translates every rule again; where it reads a rule otherwise, the rule is reported as ambiguous | `--second-model` (3.1) |
 | finding | one thing reported to the author: a conflict, a gap, an ambiguity or a scenario; with a catalog also a demand against the code | part 4 |
 | catalog | one JSON file with what the code of a project declares (names, connections) and what its comments say (facts); an option of the check of a change | `--catalog catalog.json` (5.3) |
