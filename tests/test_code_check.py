@@ -100,6 +100,7 @@ class FakeLLM:
             again = rule_id in self.counted
             self.calls.append(f"limits {rule_id}" + (" again" if again else ""))
             self.counted.setdefault(rule_id, user)
+            self.again_user = user if again else getattr(self, "again_user", "")
             assert schema["properties"]["limits"]["items"]["properties"]["limit"]["enum"] == ["beds.per_day"]
             return self.again if again else self.limits
         assert system == CODE_SYSTEM
@@ -360,19 +361,21 @@ def test_a_rule_with_its_own_fact_is_tried_at_the_ends_of_its_range():
     assert verdict == "against the code" and end == {"symbol": "dry_beds", "value": 6, "end": "largest"}
 
 
-def test_a_limit_that_too_few_answers_count_is_asked_about_again_alone():
+def test_a_limit_that_too_few_answers_count_is_asked_about_again():
     formal = model()
     formal["symbols"] += [{"name": name, "sort": "Int", "values": [], "description": name, "event": False}
                           for name in ("dry_beds", "watered")]
     formal["rules"].append(counting(6)[1])
     # 3 of the 8 answers count the waterings of up to 6 beds against the 4 of a day: too few to keep, and with
-    # their count the rule cannot be obeyed with 6 beds. Asked again about that limit alone, 5 of 8 count them.
+    # their count the rule cannot be obeyed with 6 beds. Asked again, with that limit named, 5 of 8 count them.
     few = [count("dry_beds")] * 3 + [{"limits": []}] * 5
     llm = FakeLLM([YES] * 8, limits=few, again=[count("dry_beds")] * 5 + [{"limits": []}] * 3)
     findings = against(llm, [formal], [{"R1", "R3"}], CATALOG)
     assert sorted(call for call in llm.calls if call.startswith("limits")) == ["limits R1", "limits R2", "limits R2 again"]
     assert [f["rules"] for f in findings] == [["R3"]] and findings[0]["code_facts"][0]["support"] == "5/8"
     assert formal["code_rules"][1]["asked_again"] == ["beds.per_day"] and "asked_again" not in formal["code_rules"][0]
+    assert "Above all: does the requirement make anything happen that beds.per_day counts?" in llm.again_user
+    assert "- beds.per_day (setting), value 4: beds watered in a day" in llm.again_user
     # Asked again, too few count it once more: nothing is found.
     llm = FakeLLM([YES] * 8, limits=few, again=[count("dry_beds")] * 4 + [{"limits": []}] * 4)
     assert against(llm, [formal], [{"R1", "R3"}], CATALOG) == []

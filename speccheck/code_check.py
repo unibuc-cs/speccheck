@@ -844,7 +844,8 @@ def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], values: dict[str,
          drain_chamber": the 8 answers count the calls against the caps of
          the two tools, 2 each, and 3 of them also against the pumps' 3
          moves, 4. Three is not most of 8, and with their count the rule
-         cannot be obeyed: the pumps' moves are asked about again, alone.
+         cannot be obeyed: the question is asked once more, with the pumps'
+         moves named above all.
     """
     compiled = vocab.rule(rule)
     kept = [vocab.parse(fact["formula"]) for fact in facts]
@@ -870,7 +871,7 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
              known: set[str] = frozenset(), counts: list[dict] = (), values: dict[str, int] | None = None,
              gets: dict[str, set[str]] | None = None, told: dict[str, dict[str, str]] | None = None,
              holders: dict[str, set[str]] | None = None, raised: set[str] = frozenset(),
-             alone: list[list[dict]] = (),
+             again: list[list[dict]] = (),
              ) -> tuple[str, list[dict], dict | None]:
     """What the solver says of one rule, given the model's answers about the code: (verdict, facts, end). Z3.
 
@@ -884,8 +885,8 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
     "nothing known"     the answers agree on nothing about its symbols
 
     counts  the model's answers about what the rule counts against the limits (_counts_of)
-    alone   for each limit that was asked about again, alone (_unsure), the
-            answers about it; each group is agreed on by itself
+    again   for each limit that was asked about again (_unsure), the answers'
+            entries for it; each group is agreed on by itself
     values  the limits that have a number: name -> number, and for a limit
             of `raised` the number that the change gives it
     gets, told, holders  what the change gives to the names that it alters,
@@ -896,7 +897,7 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
                          rule.get("text", ""), holders) for answer in answers]
     facts = _agreed_facts(vocab, answers, samples)
     if counts:
-        for group in [counts, *alone]:
+        for group in [counts, *again]:
             answers += [_counts_of(vocab, rule, answer, values, raised) for answer in group]
             facts += _agreed_facts(vocab, answers[-len(group):], samples) if group else []
         for number, fact in enumerate(facts, start=1):
@@ -1024,28 +1025,30 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
         formal["code_gives"] = [{"name": name, "thing": thing, "yes": support}
                                 for name, things in told.items() for thing, support in things.items()]
 
-    def judge(position: int, alone: list[list[dict]] = ()) -> tuple[str, list[dict], dict | None]:
+    def judge(position: int, again: list[list[dict]] = ()) -> tuple[str, list[dict], dict | None]:
         (_, vocab, rule, _), (_, answers, counts) = items[position], asked[position]
         return (_verdict(vocab, rule, answers, samples, changes, agents, set(new), known, counts, values, gets, told,
-                         holders, set(raised), alone) if answers else ("nothing known", [], None))
+                         holders, set(raised), again) if answers else ("nothing known", [], None))
 
     verdicts = [judge(position) for position in range(len(items))]
     # A limit that too few answers count, where with their count the rule cannot be obeyed, is asked about
-    # again, alone: 8 answers about that limit only, of which more than half have to count it as well
-    # (experiments.md 9.36).
+    # again: the same question, every limit shown, with that limit named above all; of the 8 answers more than
+    # half have to count it. Shown alone, a limit drew counts that belong to another: "12 steps of an agent"
+    # got the whole run of a change that raises the run's budget to 60 (experiments.md 9.36).
     again = [(position, limit) for position, (verdict, facts, _) in enumerate(verdicts)
              if verdict in ("fine", "nothing known") and asked[position][2]
              for limit in _unsure(items[position][1], items[position][2], asked[position][2], values, set(raised),
                                   facts)]
 
-    def ask_alone(pair: tuple) -> list[dict]:
+    def ask_again(pair: tuple) -> list[dict]:
         position, limit = pair
-        return llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(asked[position][0]) | {limit}, raised)}"
-                       f"\n\n{requirement(items[position])}", _limits_schema([limit]), samples=samples,
-                       temperature=temperature)
+        answers = llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(asked[position][0]) | set(values), raised)}"
+                          f"\n\n{requirement(items[position])}\n\nAbove all: does the requirement make anything happen "
+                          f"that {limit} counts?", _limits_schema(list(values)), samples=samples, temperature=temperature)
+        return [{"limits": [entry for entry in answer["limits"] if entry["limit"] == limit]} for answer in answers]
 
     with ThreadPoolExecutor(max_workers=32) as pool:  # LLM calls only; Z3 below
-        answered = list(pool.map(ask_alone, again))
+        answered = list(pool.map(ask_again, again))
     asked_again: dict[int, dict[str, list[dict]]] = {}
     for (position, limit), answers in zip(again, answered):
         asked_again.setdefault(position, {})[limit] = answers
