@@ -834,11 +834,43 @@ def _end_against(vocab: Vocabulary, compiled, formulas: list) -> dict | None:
     return None
 
 
+def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], values: dict[str, int], raised: set[str],
+            facts: list[dict]) -> list[str]:
+    """The limits that some of the answers count, too few for a count to be kept, where with that count and
+    the facts that were kept the rule cannot be obeyed. Z3.
+
+        "WHEN 2 boats go up one after another, each in a locking of its own
+         THEN the pumps make 2 successful calls of fill_chamber and 2 of
+         drain_chamber": the 8 answers count the calls against the caps of
+         the two tools, 2 each, and 3 of them also against the pumps' 3
+         moves, 4. Three is not most of 8, and with their count the rule
+         cannot be obeyed: the pumps' moves are asked about again, alone.
+    """
+    compiled = vocab.rule(rule)
+    kept = [vocab.parse(fact["formula"]) for fact in facts]
+    named = {limit for fact in facts for limit in fact.get("rests_on", [])}
+    counted: dict[str, set[str]] = {}
+    for answer in counts:
+        for fact in _counts_of(vocab, rule, answer, values, raised)["facts"]:
+            counted.setdefault(fact["rests_on"][0], set()).add(fact["formula"])
+    unsure = []
+    for limit, formulas in sorted(counted.items()):
+        if limit in named:
+            continue
+        for formula in sorted(formulas):
+            held = kept + [vocab.parse(formula)]
+            if vocab.impossible([compiled.antecedent, compiled.consequent] + held) or _end_against(vocab, compiled, held):
+                unsure.append(limit)
+                break
+    return unsure
+
+
 def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
              changes: set[str] = frozenset(), agents: set[str] = frozenset(), new: set[str] = frozenset(),
              known: set[str] = frozenset(), counts: list[dict] = (), values: dict[str, int] | None = None,
              gets: dict[str, set[str]] | None = None, told: dict[str, dict[str, str]] | None = None,
              holders: dict[str, set[str]] | None = None, raised: set[str] = frozenset(),
+             alone: list[list[dict]] = (),
              ) -> tuple[str, list[dict], dict | None]:
     """What the solver says of one rule, given the model's answers about the code: (verdict, facts, end). Z3.
 
@@ -852,6 +884,8 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
     "nothing known"     the answers agree on nothing about its symbols
 
     counts  the model's answers about what the rule counts against the limits (_counts_of)
+    alone   for each limit that was asked about again, alone (_unsure), the
+            answers about it; each group is agreed on by itself
     values  the limits that have a number: name -> number, and for a limit
             of `raised` the number that the change gives it
     gets, told, holders  what the change gives to the names that it alters,
@@ -862,8 +896,9 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
                          rule.get("text", ""), holders) for answer in answers]
     facts = _agreed_facts(vocab, answers, samples)
     if counts:
-        answers += [_counts_of(vocab, rule, answer, values, raised) for answer in counts]
-        facts += _agreed_facts(vocab, answers[-len(counts):], samples)
+        for group in [counts, *alone]:
+            answers += [_counts_of(vocab, rule, answer, values, raised) for answer in group]
+            facts += _agreed_facts(vocab, answers[-len(group):], samples) if group else []
         for number, fact in enumerate(facts, start=1):
             fact["id"] = f"F{number}"
     if not facts:
@@ -953,21 +988,23 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
                 items.append((index, vocab, rule,
                               vocab.symbols_in(compiled.antecedent) | vocab.symbols_in(compiled.consequent)))
 
-    def ask(item: tuple) -> tuple[list[str], list[dict], list[dict]]:
+    def requirement(item: tuple) -> str:
         index, _, rule, symbols = item
-        names = _ask_names(llm, rule, catalog, samples, temperature)
+        listing = _symbol_list([symbol for symbol in models[index]["symbols"] if symbol["name"] in symbols])
+        return f"The symbols:\n{listing}\n\nThe requirement:\n{rule['id']}: {rule['text']}"
+
+    def ask(item: tuple) -> tuple[list[str], list[dict], list[dict]]:
+        names = _ask_names(llm, item[2], catalog, samples, temperature)
         if not names:
             return [], [], []
-        listing = _symbol_list([symbol for symbol in models[index]["symbols"] if symbol["name"] in symbols])
-        requirement = f"The symbols:\n{listing}\n\nThe requirement:\n{rule['id']}: {rule['text']}"
         answers = llm.ask(CODE_SYSTEM, f"What the change alters in the code:\n{brought}\n\nWhat the code says:\n"
-                          f"{knowledge(catalog, set(names), raised)}\n\n{requirement}",
+                          f"{knowledge(catalog, set(names), raised)}\n\n{requirement(item)}",
                           _code_schema(names), samples=samples, temperature=temperature)
         # The calls are counted against every limit of the catalog, not only against the limits among the
         # rule's names: "the ledger makes 4 calls of each of three tools" is about the ledger, and its 6 moves
         # were never asked about (experiments.md 9.36).
         counts = llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(names) | set(values), raised)}"
-                         f"\n\n{requirement}", _limits_schema(list(values)), samples=samples,
+                         f"\n\n{requirement(item)}", _limits_schema(list(values)), samples=samples,
                          temperature=temperature) if values else []
         return names, answers, counts
 
@@ -986,13 +1023,40 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
         formal["code_alters"], formal["code_not_altered"], formal["code_rules"] = alters, others, []
         formal["code_gives"] = [{"name": name, "thing": thing, "yes": support}
                                 for name, things in told.items() for thing, support in things.items()]
+
+    def judge(position: int, alone: list[list[dict]] = ()) -> tuple[str, list[dict], dict | None]:
+        (_, vocab, rule, _), (_, answers, counts) = items[position], asked[position]
+        return (_verdict(vocab, rule, answers, samples, changes, agents, set(new), known, counts, values, gets, told,
+                         holders, set(raised), alone) if answers else ("nothing known", [], None))
+
+    verdicts = [judge(position) for position in range(len(items))]
+    # A limit that too few answers count, where with their count the rule cannot be obeyed, is asked about
+    # again, alone: 8 answers about that limit only, of which more than half have to count it as well
+    # (experiments.md 9.36).
+    again = [(position, limit) for position, (verdict, facts, _) in enumerate(verdicts)
+             if verdict in ("fine", "nothing known") and asked[position][2]
+             for limit in _unsure(items[position][1], items[position][2], asked[position][2], values, set(raised),
+                                  facts)]
+
+    def ask_alone(pair: tuple) -> list[dict]:
+        position, limit = pair
+        return llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(asked[position][0]) | {limit}, raised)}"
+                       f"\n\n{requirement(items[position])}", _limits_schema([limit]), samples=samples,
+                       temperature=temperature)
+
+    with ThreadPoolExecutor(max_workers=32) as pool:  # LLM calls only; Z3 below
+        answered = list(pool.map(ask_alone, again))
+    asked_again: dict[int, dict[str, list[dict]]] = {}
+    for (position, limit), answers in zip(again, answered):
+        asked_again.setdefault(position, {})[limit] = answers
+    for position, groups in asked_again.items():
+        verdicts[position] = judge(position, list(groups.values()))
     merged: dict[str, dict] = {}
-    for (index, vocab, rule, _), (names, answers, counts) in zip(items, asked):
-        verdict, facts, end = (_verdict(vocab, rule, answers, samples, changes, agents, set(new), known, counts, values,
-                                        gets, told, holders, set(raised)) if answers else ("nothing known", [], None))
+    for position, ((index, _, rule, _), (names, _, _), (verdict, facts, end)) in enumerate(zip(items, asked, verdicts)):
         at_end = {"at_end": end} if end else {}
+        again_for = {"asked_again": sorted(asked_again[position])} if position in asked_again else {}
         models[index]["code_rules"].append({"rule": rule["id"], "names": names, "facts": facts, "verdict": verdict,
-                                            **at_end})
+                                            **at_end, **again_for})
         if verdict == "against the code":
             finding = merged.setdefault(rule["id"], {"type": "code", "rules": [rule["id"]], "code_facts": facts,
                                                      "names": names, "model": index, "found": 0, **at_end})

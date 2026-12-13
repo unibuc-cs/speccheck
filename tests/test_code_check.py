@@ -69,12 +69,13 @@ class FakeLLM:
              of every other listed name all answers are that its code changes, with the words that were
              taken for the change altering it as the part of the code that is edited, and that it gets nothing
     gets     the things of the code that the change is said to give when it is asked about one (GIVES_SYSTEM)
+    again    the answers when the limits of a rule are asked about a second time
     """
 
     def __init__(self, pruning: list[dict], alters: list[dict] = (), limits: list[dict] = (), changes: dict = None,
-                 gets: tuple = ()):
+                 gets: tuple = (), again: list[dict] = ()):
         self.pruning, self.alters, self.limits, self.calls = pruning, list(alters), list(limits), []
-        self.changes, self.gets, self.counted = changes or {}, gets, {}
+        self.changes, self.gets, self.counted, self.again = changes or {}, gets, {}, list(again)
 
     def ask(self, system, user, schema, samples=1, temperature=0.0, max_tokens=4096):
         if system == ALTERS_SYSTEM:
@@ -96,10 +97,11 @@ class FakeLLM:
             names = ["trainee", "prune_hedge"] if rule_id == "R1" else ["trainee", "water_bed"]
             return [{"names": names + (["beds.per_day"] if "beds" in user.split("The requirement:")[1] else [])}] * samples
         if system == LIMITS_SYSTEM:
-            self.calls.append(f"limits {rule_id}")
-            self.counted[rule_id] = user
+            again = rule_id in self.counted
+            self.calls.append(f"limits {rule_id}" + (" again" if again else ""))
+            self.counted.setdefault(rule_id, user)
             assert schema["properties"]["limits"]["items"]["properties"]["limit"]["enum"] == ["beds.per_day"]
-            return self.limits
+            return self.again if again else self.limits
         assert system == CODE_SYSTEM
         self.calls.append(f"code {rule_id}")
         self.user = user if rule_id == "R1" else getattr(self, "user", "")
@@ -356,6 +358,27 @@ def test_a_rule_with_its_own_fact_is_tried_at_the_ends_of_its_range():
                           formula="(not (and (>= dry_beds 5) (= watered dry_beds)))")]}
     verdict, _, end = _verdict(vocab, rule, [own] * 8, 8)
     assert verdict == "against the code" and end == {"symbol": "dry_beds", "value": 6, "end": "largest"}
+
+
+def test_a_limit_that_too_few_answers_count_is_asked_about_again_alone():
+    formal = model()
+    formal["symbols"] += [{"name": name, "sort": "Int", "values": [], "description": name, "event": False}
+                          for name in ("dry_beds", "watered")]
+    formal["rules"].append(counting(6)[1])
+    # 3 of the 8 answers count the waterings of up to 6 beds against the 4 of a day: too few to keep, and with
+    # their count the rule cannot be obeyed with 6 beds. Asked again about that limit alone, 5 of 8 count them.
+    few = [count("dry_beds")] * 3 + [{"limits": []}] * 5
+    llm = FakeLLM([YES] * 8, limits=few, again=[count("dry_beds")] * 5 + [{"limits": []}] * 3)
+    findings = against(llm, [formal], [{"R1", "R3"}], CATALOG)
+    assert sorted(call for call in llm.calls if call.startswith("limits")) == ["limits R1", "limits R2", "limits R2 again"]
+    assert [f["rules"] for f in findings] == [["R3"]] and findings[0]["code_facts"][0]["support"] == "5/8"
+    assert formal["code_rules"][1]["asked_again"] == ["beds.per_day"] and "asked_again" not in formal["code_rules"][0]
+    # Asked again, too few count it once more: nothing is found.
+    llm = FakeLLM([YES] * 8, limits=few, again=[count("dry_beds")] * 4 + [{"limits": []}] * 4)
+    assert against(llm, [formal], [{"R1", "R3"}], CATALOG) == []
+    # A count with which the rule can be obeyed is not asked about again, however few give it.
+    llm = FakeLLM([YES] * 8, limits=[count("1")] * 3 + [{"limits": []}] * 5, again=[count("dry_beds")] * 8)
+    assert against(llm, [formal], [{"R1", "R3"}], CATALOG) == [] and "limits R2 again" not in llm.calls
 
 
 def test_against_counts_the_calls_of_every_rule_against_every_limit():
