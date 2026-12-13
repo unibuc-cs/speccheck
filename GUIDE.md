@@ -1749,6 +1749,18 @@ compare numbers well, so it is not asked to.
    says that the 12 are for all the times together. Where the code does
    not say, the count is left out: what the code does not say is not held
    against a change.
+5. A count is kept when more than half of the 8 answers make it. Where
+   fewer do, and with their count the rule could not be obeyed, our code
+   asks the question once more, with every limit shown as before and one
+   sentence more: "Above all: does the requirement make anything happen
+   that `moves.pumps` counts?" Of the new answers it takes only what they
+   say of that limit, and keeps the count if more than half make it. In a
+   change that raises the caps of filling and draining to 3, "WHEN 3
+   boats go up one after another in one passage, each in a locking of
+   its own THEN the pumps make 3 successful calls of `fill_chamber` and 3
+   of `drain_chamber`": every answer counted the calls against the two
+   caps, which they fit, and only 3 to 6 of 8 the 6 calls against the
+   pumps' 3 moves. Asked again, most do.
 
 Two things to keep in mind when you read such a finding:
 
@@ -1761,10 +1773,10 @@ Two things to keep in mind when you read such a finding:
   an answer of its own for each of the two, it uses them.
 
 This is an option: without `--catalog` nothing changes. How often it is
-right is in experiments.md, rows 8.7 to 8.26, and what it does not see in
-rows 9.26 to 9.38: a count that is a sum over two agents, for one, and a
-count against the moves of the one who makes the calls, which only about
-half of the model's answers make.
+right is in experiments.md, rows 8.7 to 8.28, and what it does not see in
+rows 9.26 to 9.39: a count that is a sum over two agents, for one, and a
+number that counts no calls, such as a toll, which the model may count
+against when step 5 names it.
 
 ---
 
@@ -1865,7 +1877,7 @@ that section 2 described:
 | `speccheck/cli.py` | 400 | the three stages, called one after the other |
 | `speccheck/change.py` | 600 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
 | `speccheck/catalog.py` | 330 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog; `update` keeps a catalog that is there: it reads only the files that changed and keeps a fact while the lines of its comment stand |
-| `speccheck/code_check.py` | 620 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range |
+| `speccheck/code_check.py` | 1,070 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range; `_unsure` finds a count that too few answers make and with which the rule could not be obeyed, to be asked again |
 
 About half of each file is comments, docstrings and prompts.
 

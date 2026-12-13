@@ -278,6 +278,14 @@ Each document has one job, and a fact is told in one of them:
       moves of the one who makes the calls, so the keeper's 6 red lights
       against its 5 moves are found in 2 runs of 5.
 
+      **And one more** (the user, 2026-12-13: "1. ok"; step 78, set
+      `eval42/`, E56). A count that too few of the 8 answers make, and
+      with which the rule could not be obeyed, is asked about again,
+      every limit shown and that one named. A scenario that goes over the
+      limit of the one who makes the calls is found on that limit in 58
+      runs of 60 where 49; it stays. Left: a toll, named so, is counted
+      against in 3 runs of 5 of a change that raises it (9.39).
+
    3. **Step 65, the catalog is kept, and not written anew.** The user
       wanted a file that "the team of developers can maintain over time
       with AI help". Today the model writes all facts again at each call,
@@ -339,7 +347,7 @@ Every attempt gets a row there, also one that fails.
 How a step is made:
 
 1. A new test set is written and committed first (the next one is
-   `eval42/`), with the rule that decides whether the step stays. No
+   `eval43/`), with the rule that decides whether the step stays. No
    example of a test set goes into a prompt.
 2. The design is tried on saved runs, then frozen.
 3. The frozen design is run on the new set. A step that misses its rule is

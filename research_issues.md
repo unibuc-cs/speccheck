@@ -1652,6 +1652,47 @@ cannot be built, for four reasons.
   against the 3 boats that one locking takes in 4 runs of 10: right about
   the scenario, wrong about why.
 
+### 65. Asking again where too few answers count
+
+- **The problem.** What a rule counts against the limits of the code is
+  asked 8 times, and a count is kept when more than half of the answers
+  make it. Only about half count the calls against the moves of the one
+  who makes them: for "WHEN the chamber is full and 6 boats wait below
+  the lock THEN the keeper makes 6 successful calls of `set_light`", 3 of
+  8 answers counted the 6 calls against the keeper's 5 moves. The count
+  was not kept, so the scenario was found in 2 runs of 5 (entry 64).
+- **What we did.** A new test set first, 24 changes with the rule that
+  decides: in half of them somebody makes more calls than their own moves
+  or steps allow, while the scenario names another limit; in the other
+  half every count fits, or a number counts no calls, such as a toll.
+  Then one step: where a count that too few answers make would leave the
+  rule impossible to obey, the question is asked once more, and the count
+  is kept if more than half of the new answers make it. The first form
+  showed that limit alone. On development data it gave a wrong finding in
+  every run of a change that raises the budget of the whole run to 60:
+  shown only "12 steps of an agent", the answers put the whole run on
+  it. The second form asks the first question again, every limit shown,
+  with one sentence more: "Above all: does the requirement make anything
+  happen that the keeper's moves count?" It replaced the first before the
+  test set was read.
+- **The result.** On the new set such a scenario is found, resting on the
+  right limit, in 58 runs of 60 where 49: 10 gains, 5 losses. Three of
+  the losses are a toll: the change raises the toll to 12, three boats
+  pay it, and asked "above all" about the toll, most answers counted the
+  36 against the 12. On the real project the batch of up to 60 pages
+  against the steps is found in 8 runs of 8 where 6, and the three
+  changes that can be built still have no finding.
+- **What it means.** The vote of 8 answers can be helped where its
+  minority would matter: one more question that names the limit makes
+  most answers look at it. Shown alone, a limit loses the others, and the
+  model puts on it what belongs to another. Named among all, it keeps
+  them, but the model finds something to count for any number that it is
+  pointed at, also a price.
+- **Still open.** (1) A number that counts no calls, named, can draw a
+  count: 3 runs of 30 on the new set (experiments.md 9.39). (2) "4 boats
+  go through in one passage, in two lockings" is still counted against
+  the 3 boats that one locking takes.
+
 ---
 
 ## I. Not solved

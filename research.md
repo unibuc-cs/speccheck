@@ -74,6 +74,10 @@ text is in the history, `git show 9d67ec4:research.md`.
   | `eval36/` | 29 changes on 2 projects, each with a catalog of its code: 18 on ContentOps and 11 on a second small project of our own with its code, the office of a canal lock | 9 changes that bring a new tool, agent or setting (nothing is to be reported), 6 that demand a thing which the code has and somebody may not use, 7 with a scenario whose steps go over a budget, and for each of the 7 the same scenario with numbers that fit | E50 |
   | `eval37/` | 21 changes on the 3 projects of `eval35/` and `eval36/`, whose code and catalogs are as they were; what is new is the words in which a change says, or does not say, what it changes in the code | 13 changes with a planted scenario that needs a tool or a right which somebody does not have: 5 say that the code stays as it is, 4 say nothing of the code, 4 give somebody another thing. And 8 that say that the code changes for their scenarios (nothing is to be reported) | E51 |
   | `eval38/` | 27 changes on the 3 projects of `eval35/` to `eval37/`, whose code and catalogs are as they were; each kind tests one of four repairs: a change that says nothing of the code, a limit raised far enough or not, a right given without the name of its tool, a rule that does not say who acts | 16 changes with a planted scenario against the code, 11 that should have no finding | E52 |
+  | `eval39/` | 30 changes on the 3 projects of `eval35/` to `eval38/`, checked on their specs alone, without the code | 22 changes with a scenario that contradicts, as written, one that the project has; 8 on the same subjects that contradict nothing | E53 |
+  | `eval40/` | 28 changes on the same 3 projects; each kind tests one of four repairs: a hand-over that the code forbids, in a change that says nothing of the code, also in words that could be taken for a part of the code; a limit raised next to another that is gone over; a rule that names somebody in its condition only | 19 changes with a planted scenario against the code, 9 that should have no finding | E54 |
+  | `eval41/` | 24 changes on the same 3 projects, whose scenarios go over a limit that their words do not name, or stay within every limit | 12 changes with a scenario over the moves or steps of somebody, 6 of them next to a raised limit; 12 that should have no finding: within every limit, a number that counts nothing of a limit, a limit raised far enough | E55 |
+  | `eval42/` | 24 changes on the same 3 projects, whose scenarios go over the limit of the one who makes the calls while they name another limit | 12 such scenarios, which count only where the finding rests on that limit; 12 that should have no finding: the calls at that limit or under it, or a number that counts no calls, such as a toll, the days of a loan, a load time | E56 |
   | `mixed/` | 1 change on one larger project, 39 scenarios in four spec files; the change adds, rewrites, removes and renames at once | 3 conflicts, 3 gaps | E22 (not held-out: no design was tuned on it) |
   | `size/` | 4 versions of one spec of 30 requirements | 2 conflicts, 1 gap | E13 |
   | `size2/` | 4 versions of one spec of 100 requirements | 2 conflicts, 1 gap | E14 (not held-out: no design was tuned on it) |
@@ -150,6 +154,7 @@ them into `experiments/results/`.
 | E53 | `eval39/`, held-out: a rule left out because its eight translations split is translated eight times more (step 72); checked on the specs alone, before and after the draw on the same formal models, with Qwen3.8 | 150 runs | the rules left out for a split go from 84 to 61 (the rule: a quarter fewer, met); the planted pair is found in 66 of 110 runs where 63, and the rules that came back bring 10 new contradictions, all wrong: 3 gains and 10 losses, so the rule is not met and the step is taken out |
 | E54 | `eval40/`, held-out: four more repairs of the check against the code (steps 73 to 76): a part of the code that a change edits must look like code; the new number of a limit is read as the change writes it; what a rule demands is its text after THEN; the question shows also who passes no work on; the code before and the frozen code on the same translations, with Qwen3.8 | 4 x 140 runs | a hand-over that the code forbids, in a change that says nothing of the code, reported in 50 of 50 runs where 36 (steps 73 and 76; 14 gains, no loss); the number of a raised limit: 2 gains and 2 losses, not met, taken out; the set does not show the fault of step 75, which is decided on development data (a wrong finding in 0 of 15 checks where 2). Over the 140 runs, with the three that stay, 15 gains and 1 loss. Step 73 checked alone: without it 15 gains and 4 losses. A scenario over a limit next to a raised one: 9 of 30 runs before and after |
 | E55 | `eval41/`, held-out: the question about what a rule counts shows every limit of the catalog, not only those among the rule's names (step 77); the code before and the frozen code on the same translations, with Qwen3.8 | 2 x 120 runs | a scenario that goes over a limit which its words do not name is reported in 52 of 60 runs where 10 (43 gains, 1 loss; the rule: 3 more gains than losses); the 60 runs that should have no finding have none, before and after. 48 of the 52 rest on the right limit; 4 on "3 boats in one locking" where the scenario says two lockings. On the real project the batch of up to 60 pages against the 40 steps of a run in 6 of 8 runs where 4, and no finding on the three changes that can be built in 32 |
+| E56 | `eval42/`, held-out: a count that too few of the 8 answers make, and with which the rule could not be obeyed, is asked about again, every limit shown and that one named (step 78); the code before and the frozen code on the same translations, with Qwen3.8 | 2 x 120 runs | a scenario that goes over the limit of the one who makes the calls, while it names another limit, is reported resting on that limit in 49 of 60 runs before and 58 after (10 gains, 1 loss; the rule: 3 more gains than losses); the 60 runs that should have no finding have one in 0 before and 4 after, 3 of them a toll that the question named. A first form, which showed that limit alone, was replaced on development data before the set was read. On the real project the batch of up to 60 pages in 8 of 8 runs where 6, and no finding on the three changes that can be built in 32 |
 
 The trials (T1 to T87; there is no T34) were run between these experiments,
 on data that had been seen. experiments.md names the trials behind each
@@ -197,16 +202,18 @@ E3).
    reports 106. Four repairs after that (E52) were measured with the main
    model only: on a fourth set it reports 63 of 80 planted scenarios, and
    on the third, with the same translations, 63 of 65 where 52. So were
-   the repairs after those (E54, E55): on a sixth set the main model
-   reports 52 of 60 scenarios that go over a limit, where 10 without the
-   last one.
+   the repairs after those (E54 to E56): on a sixth set the main model
+   reports 52 of 60 scenarios that go over a limit, where 10 without
+   step 77, and on a seventh 58 of 60 on the limit that they go over,
+   where 49 without the last step.
 2. **We wrote the specs that have a known answer, and planted the
    defects.** Twelve sets with 70 base specs (321 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs
    with conditions that exclude each other (30 versions), twenty-nine
    OpenSpec projects with 163 changes, fifty-five projects about an
    assistant that calls tools with 227 changes, and three projects with
-   their code, with 109 changes that are held against it.
+   their code, with 185 changes that are held against it and 30 that
+   are checked on their specs alone.
 3. **Two real projects, and neither is a clean test.** For the 69 changes
    of the OpenSpec tool's own repository no answer is known: we read 20 of
    the reported conflicts by hand. The project of an agent system has an
