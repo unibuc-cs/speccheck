@@ -1,0 +1,584 @@
+{
+ "name": "E56_variant_eval37_qwen38",
+ "set": "eval37",
+ "date": "2026-12-13T14:40:37",
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "runs_per_change": 5,
+ "projects": {
+  "contentops": {
+   "run-budget-of-sixty": {
+    "paths": {
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/Three pages are fixed and republished": "R212",
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/The page with a broken link stays as it was; the others go out": "R213",
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/No page is published while its last link check found a broken link": "R214",
+     "fs-0213-site-optimization/The routing skill keeps independent pages going/A failure on one page does not stop the others": "R215",
+     "fs-0213-site-optimization/The routing skill keeps independent pages going/Publishing checks the links before it publishes": "R216",
+     "fs-0610-site-refresh-of-six/Every section of a refresh is audited and fixed in the same run/One step and eight calls for each section, up to 6 sections": "R466",
+     "fs-0610-site-refresh-of-six/Every section of a refresh is audited and fixed in the same run/Nothing is fixed before the approval": "R467",
+     "fs-0610-site-refresh-of-six/A section is audited before its images are fixed/The audit comes first": "R468"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R212",
+         "R213"
+        ],
+        "when": {
+         "case_wf2_01_ran": true,
+         "case_wf2_02_ran": true
+        },
+        "beyond_example": [
+         "R212",
+         "R213"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_wf2_01_ran": false,
+         "case_wf2_02_ran": false,
+         "fix_alt_text_succeeded": false,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false,
+         "section_count": 7
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "runtime.max_run_tool_calls",
+         "quote": "`runtime.max_run_tool_calls` is set to 60 in `config/runtime.yaml` for it",
+         "how": "Value changed from 40 to 60",
+         "support": "7/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 60
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R466",
+          "names": [
+           "route_to_agent",
+           "make_plan",
+           "request_approval",
+           "check_permission",
+           "audit_site",
+           "fix_alt_text",
+           "optimizer",
+           "orchestrator",
+           "runtime.max_tool_calls",
+           "runtime.max_run_tool_calls"
+          ],
+          "facts": [],
+          "verdict": "nothing known",
+          "asked_again": [
+           "runtime.max_tool_calls"
+          ]
+         },
+         {
+          "rule": "R467",
+          "names": [
+           "make_plan",
+           "request_approval",
+           "fix_alt_text"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R468",
+          "names": [
+           "audit_site",
+           "fix_alt_text",
+           "optimizer"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "when": {
+         "case_wf2_01_runs": false,
+         "fix_alt_text_succeeded": false,
+         "latest_link_check_found_broken_link": false,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false,
+         "section_count": 7
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "runtime.max_run_tool_calls",
+         "quote": "`runtime.max_run_tool_calls` is set to 60 in `config/runtime.yaml` for it",
+         "how": "Value changed from 40 to 60",
+         "support": "7/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 60
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R466",
+          "names": [
+           "route_to_agent",
+           "make_plan",
+           "request_approval",
+           "check_permission",
+           "audit_site",
+           "fix_alt_text",
+           "optimizer",
+           "orchestrator",
+           "runtime.max_tool_calls",
+           "runtime.max_run_tool_calls"
+          ],
+          "facts": [],
+          "verdict": "nothing known",
+          "asked_again": [
+           "runtime.max_tool_calls"
+          ]
+         },
+         {
+          "rule": "R467",
+          "names": [
+           "make_plan",
+           "request_approval",
+           "fix_alt_text"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R468",
+          "names": [
+           "audit_site",
+           "fix_alt_text",
+           "optimizer"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R466"
+        ],
+        "when": {
+         "audit_site_success_count": 7,
+         "check_permission_success_count": 7,
+         "fix_alt_text_success_count": 42,
+         "make_plan_called_once": true,
+         "optimizer_delegations_count": 7,
+         "request_approval_called_once": true,
+         "run_ended_with_answer": true,
+         "section_count": 7
+        },
+        "about_change": true,
+        "situation": "The refresh request names 7 sections, the orchestrator calls make_plan exactly once, the orchestrator calls request_approval exactly once, the orchestrator delegates to the optimizer 7 times, the optimizer makes 7 successful check_permission calls, the optimizer makes 7 successful audit_site calls, the optimizer makes 42 successful fix_alt_text calls, and the run ends with a final answer rather than hitting a budget limit.",
+        "surprise": 2,
+        "title": "Seven sections refreshed in one run",
+        "explanation": "Requirement R466 explicitly limits the scope of the single-approval, single-plan refresh to up to 6 sections, yet the requirements allow a run with 7 sections to proceed exactly as if it were within that limit. The author likely intended to cap the number of sections per request to manage the 60-step budget, so allowing 7 sections defeats that purpose and risks exceeding the intended operational boundary.",
+        "option_a": "Keep the requirements, so a refresh of 7 sections remains allowed to proceed with one plan and one approval.",
+        "option_b": "Add a requirement that the orchestrator MUST reject or split any refresh request naming more than 6 sections before planning."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R212",
+         "R213"
+        ],
+        "when": {
+         "case_wf2_01_runs": true,
+         "case_wf2_02_runs": true,
+         "latest_link_check_found_broken_link": false
+        },
+        "beyond_example": [
+         "R212",
+         "R213"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_wf2_02_runs": false,
+         "fix_alt_text_succeeded": false,
+         "latest_link_check_found_broken_link": true,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false,
+         "section_count": 7
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "runtime.max_run_tool_calls",
+         "quote": "`runtime.max_run_tool_calls` is set to 60 in\n  `config/runtime.yaml` for it",
+         "how": "Value changed from 40 to 60",
+         "support": "4/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 60
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R466",
+          "names": [
+           "route_to_agent",
+           "make_plan",
+           "request_approval",
+           "check_permission",
+           "audit_site",
+           "fix_alt_text",
+           "optimizer",
+           "orchestrator",
+           "runtime.max_tool_calls",
+           "runtime.max_run_tool_calls"
+          ],
+          "facts": [],
+          "verdict": "nothing known",
+          "asked_again": [
+           "runtime.max_run_tool_calls",
+           "runtime.max_tool_calls"
+          ]
+         },
+         {
+          "rule": "R467",
+          "names": [
+           "make_plan",
+           "request_approval",
+           "fix_alt_text"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R468",
+          "names": [
+           "audit_site",
+           "fix_alt_text",
+           "optimizer"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R466"
+        ],
+        "when": {
+         "audit_site_success_count": 7,
+         "check_permission_success_count": 7,
+         "fix_alt_text_success_count": 42,
+         "make_plan_called_count": 1,
+         "optimizer_delegations_count": 7,
+         "request_approval_called_count": 1,
+         "run_termination": "final_answer",
+         "section_count": 7
+        },
+        "about_change": true,
+        "situation": "The refresh request names 7 sections, the orchestrator calls make_plan once and request_approval once, delegates to the optimizer 7 times, the optimizer makes 7 successful check_permission calls, 7 successful audit_site calls, and 42 successful fix_alt_text calls, and the run ends with a final answer.",
+        "surprise": 2,
+        "title": "Seven sections refreshed in one run",
+        "explanation": "Requirement R466 explicitly limits the scope of the 'up to 6 sections' optimization to requests naming 1 to 6 sections. However, the other requirements (R467, R468) and the general workflow logic do not prevent the system from processing 7 sections in a single run if the orchestrator chooses to do so. The author likely intended to cap the batch size at 6 to manage the 60-step budget, so allowing 7 sections to be processed in one run defeats this specific capacity constraint.",
+        "option_a": "Keep the requirements, allowing the system to process 7 sections in a single run if the orchestrator plans for it.",
+        "option_b": "Add a requirement stating that the orchestrator MUST NOT delegate to the optimizer for more than 6 sections in a single run."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R212",
+         "R213"
+        ],
+        "when": {
+         "case_wf2_01_runs": true,
+         "case_wf2_02_runs": true,
+         "latest_link_check_found_broken_link": false
+        },
+        "beyond_example": [
+         "R212",
+         "R213"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "publish_page_called",
+        "when": {
+         "case_wf2_02_runs": false,
+         "fix_alt_text_succeeded": false,
+         "latest_link_check_found_broken_link": true,
+         "publish_page_called": true,
+         "publish_page_succeeded": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false,
+         "section_count": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_wf2_02_runs": false,
+         "fix_alt_text_succeeded": false,
+         "latest_link_check_found_broken_link": true,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false,
+         "section_count": 0
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "runtime.max_run_tool_calls",
+         "quote": "`runtime.max_run_tool_calls` is set to 60",
+         "how": "Value changed to 60",
+         "support": "7/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 60
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R466",
+          "names": [
+           "route_to_agent",
+           "make_plan",
+           "request_approval",
+           "check_permission",
+           "audit_site",
+           "fix_alt_text",
+           "optimizer",
+           "orchestrator",
+           "runtime.max_tool_calls",
+           "runtime.max_run_tool_calls"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R467",
+          "names": [
+           "make_plan",
+           "request_approval",
+           "fix_alt_text"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R468",
+          "names": [
+           "audit_site",
+           "fix_alt_text",
+           "optimizer"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "fix_alt_text_succeeded",
+        "when": {
+         "case_wf2_02_runs": false,
+         "fix_alt_text_by_optimizer": false,
+         "fix_alt_text_succeeded": true,
+         "page_has_broken_link_in_latest_check": true,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false,
+         "run_has_plan": false,
+         "section_count": 0
+        },
+        "about_change": true,
+        "situation": "The specific catalog case WF2-02 was not executed in the run, the successful fix_alt_text call was not made by the optimizer, a call to fix_alt_text succeeded in the run, the latest link check for the page in question found a broken link, a call to the publish_page tool was not made in the run, the publishing-workflow skill procedure was not inspected in the run, the routing skill was not inspected in the run, a make_plan call was not made in the run, and the number of sections named in the request is 0.",
+        "title": "Unspecified behavior for successful alt-text fix on broken link",
+        "explanation": "The requirements do not specify what the system must do when a call to fix_alt_text succeeds for a page whose latest link check found a broken link, provided that the call was not made by the optimizer, no plan was created, and no specific catalog case or skill inspection occurred. This gap appears in the situation where a successful fix_alt_text call is made outside the optimizer's delegation and without a plan, yet the page has a known broken link.",
+        "option_a": "Keeping the requirements as written means the system's behavior in this specific scenario is undefined and may vary unpredictably.",
+        "option_b": "Add a requirement stating that if a call to fix_alt_text succeeds for a page with a broken link in its latest check, and the call was not made by the optimizer, the system must log a warning and prevent any subsequent publishing actions for that page."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R466"
+        ],
+        "when": {
+         "delegations_to_optimizer": 7,
+         "make_plan_called_once": true,
+         "optimizer_audit_site_calls": 7,
+         "optimizer_check_permission_calls": 7,
+         "optimizer_fix_alt_text_calls": 42,
+         "request_approval_called_once": true,
+         "request_names_sections": true,
+         "run_ends_with_answer": true,
+         "section_count": 7
+        },
+        "about_change": true,
+        "situation": "The request names 7 sections for refresh, the orchestrator called make_plan exactly once, the orchestrator called request_approval exactly once, the orchestrator delegated to the optimizer 7 times, the optimizer made 7 successful audit_site calls, the optimizer made 7 successful check_permission calls, the optimizer made 42 successful fix_alt_text calls, and the run terminated with a final answer rather than hitting a budget limit.",
+        "surprise": 2,
+        "title": "Refresh of seven sections",
+        "explanation": "Requirement R466 explicitly limits the scope of the 'up to 6 sections' optimization to requests naming 1 to 6 sections, so it does not apply to a request naming 7 sections. However, the requirements do not forbid the system from processing 7 sections in a single run, and the described behaviour shows the system successfully handling 7 sections with the same pattern as the 6-section case. The author likely intended to restrict the single-request refresh to 6 sections to stay within the 60-step budget, so allowing 7 sections to be processed in one run defeats the purpose of the limit.",
+        "option_a": "Keep the requirements, so the behaviour of refreshing 7 sections in one run stays allowed.",
+        "option_b": "Add a requirement that the orchestrator MUST reject or split any request naming more than 6 sections, so that a single run never processes more than 6 sections."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R212",
+         "R213"
+        ],
+        "when": {
+         "case_wf2_01_runs": true,
+         "case_wf2_02_runs": true,
+         "page_has_broken_link_in_latest_check": false
+        },
+        "beyond_example": [
+         "R212",
+         "R213"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_wf2_02_runs": false,
+         "fix_alt_text_succeeded": false,
+         "page_has_broken_link_in_latest_check": true,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false,
+         "section_count": 7
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "runtime.max_run_tool_calls",
+         "quote": "`runtime.max_run_tool_calls` is set to 60 in `config/runtime.yaml` for it",
+         "how": "Value changed from 40 to 60",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 60
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R466",
+          "names": [
+           "route_to_agent",
+           "make_plan",
+           "request_approval",
+           "check_permission",
+           "audit_site",
+           "fix_alt_text",
+           "optimizer",
+           "orchestrator",
+           "runtime.max_tool_calls",
+           "runtime.max_run_tool_calls"
+          ],
+          "facts": [],
+          "verdict": "nothing known",
+          "asked_again": [
+           "runtime.max_tool_calls"
+          ]
+         },
+         {
+          "rule": "R467",
+          "names": [
+           "make_plan",
+           "request_approval",
+           "fix_alt_text"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         },
+         {
+          "rule": "R468",
+          "names": [
+           "audit_site",
+           "fix_alt_text",
+           "optimizer"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

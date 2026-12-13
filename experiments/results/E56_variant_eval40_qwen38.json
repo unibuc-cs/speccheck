@@ -1,0 +1,985 @@
+{
+ "name": "E56_variant_eval40_qwen38",
+ "set": "eval40",
+ "date": "2026-12-13T14:40:09",
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "runs_per_change": 5,
+ "projects": {
+  "lock": {
+   "three-calls-of-the-engineer": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "engineer-for-three/Every boat in distress gets the engineer, and the boats that wait are told/Three calls and three red lights": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes (+ (* 3 1) (* 3 1)) of it (keeper: 6 successful calls of tools by the keeper (3 call_engineer, 3 set_light))",
+          "formula": "(=> (and (and (= boats_in_distress_count 3) (= boats_waiting_below_count 3)) (and (= call_engineer_success_count 3) (= set_light_red_success_count 3))) (<= (+ (* 3 1) (* 3 1)) 5))",
+          "support": "5/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "call_engineer",
+         "keeper",
+         "caps.call_engineer"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "3 boats in the chamber are in distress and 3 boats wait below the lock.",
+        "title": "Impossible keeper workload",
+        "explanation": "Requirement R12 demands that the keeper makes 3 successful calls of call_engineer and 3 of set_light showing a red light. However, the project code limits the keeper to a maximum of 5 successful tool calls, making it impossible to perform the 6 required calls in this situation.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever 3 boats are in distress and 3 wait below, because the code prevents the keeper from making the necessary 6 calls.",
+        "option_b": "Change the code to allow the keeper to make at least 6 successful tool calls, or modify R12 to require fewer calls (e.g., 2 call_engineer and 2 set_light) to fit within the current limit of 5."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "empty",
+        "split": [
+         2,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the other gate must be closed. [in logic: open_gate_succeeded => true]",
+         "Whenever a gate opening action succeeds, the gate opposite to the one that was opened must remain closed. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": true,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below_count": 0,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.call_engineer",
+         "quote": "With this change `caps.call_engineer` goes from 2 to 3 in `settings.py`.",
+         "how": "Value increased from 2 to 3",
+         "support": "7/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "call_engineer",
+           "keeper",
+           "caps.call_engineer"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes (+ (* 3 1) (* 3 1)) of it (keeper: 6 successful calls of tools by the keeper (3 call_engineer, 3 set_light))",
+            "formula": "(=> (and (and (= boats_in_distress_count 3) (= boats_waiting_below_count 3)) (and (= call_engineer_success_count 3) (= set_light_red_success_count 3))) (<= (+ (* 3 1) (* 3 1)) 5))",
+            "support": "5/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 3 calls to call_engineer and 3 calls to set_light)",
+          "formula": "(=> (and (and (= boats_in_distress_count 3) (= boats_waiting_below_count 3)) (and (= call_engineer_success_count 3) (= set_light_red_count 3))) (<= 6 5))",
+          "support": "7/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "call_engineer",
+         "keeper",
+         "caps.call_engineer"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The situation is any.",
+        "title": "Impossible Resource Demand",
+        "explanation": "Requirement R12 demands that the keeper makes three successful calls to call_engineer and three successful calls to set_light when specific distress conditions are met. However, the project code limits the keeper to a total of five moves, making it impossible to perform the six required actions in any situation where the requirement applies.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 in the specified distress scenario because the keeper cannot perform the required six actions within the five-move limit.",
+        "option_b": "Change the code to allow the keeper to make at least six moves, or modify R12 to require fewer actions (e.g., two calls to call_engineer and two to set_light) to fit within the current five-move limit."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         3,
+         2,
+         2,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the gate that was not the target of the successful open call must be closed. [in logic: true => (and (=> open_gate_upper_succeeded lower_gate_closed) (=> open_gate_lower_succeeded upper_gate_closed))]",
+         "Whenever a call to open a gate succeeds, the other gate (the one not being opened) must be in the closed state. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded lower_gate_closed) (and open_gate_lower_succeeded upper_gate_closed))]"
+        ],
+        "differs_when": {
+         "lower_gate_closed": false,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_closed": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F10"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F7"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F7"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below_count": 0,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.call_engineer",
+         "quote": "With this change `caps.call_engineer` goes from 2 to 3 in `settings.py`.",
+         "how": "Value changed from 2 to 3",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "call_engineer",
+           "keeper",
+           "caps.call_engineer"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 3 calls to call_engineer and 3 calls to set_light)",
+            "formula": "(=> (and (and (= boats_in_distress_count 3) (= boats_waiting_below_count 3)) (and (= call_engineer_success_count 3) (= set_light_red_count 3))) (<= 6 5))",
+            "support": "7/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes (+ 3 3) of it (keeper: 6 calls)",
+          "formula": "(=> (and (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) (and (= call_engineer_count 3) (= set_light_red_count 3))) (<= (+ 3 3) 5))",
+          "support": "5/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "call_engineer",
+         "keeper"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The situation is any.",
+        "title": "Impossible Resource Demand",
+        "explanation": "Requirement R12 demands that the keeper makes six specific calls (three to call the engineer and three to set the light) when three boats are in distress and three wait below. However, the system is configured to allow the keeper to make only five such calls in total. Therefore, the requirement asks for an action that is physically impossible within the current system limits.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 in the specified emergency scenario because the keeper lacks the capacity to perform the required number of actions.",
+        "option_b": "Change the system configuration to allow the keeper to make at least six calls, or modify R12 to require fewer actions (e.g., only two calls of each type) to fit within the current limit of five."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         3,
+         2,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the gate that was not opened by this specific successful call must be in a closed state. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]",
+         "Whenever a call to open a gate succeeds, the gate opposite to the one being opened must be closed. [in logic: open_gate_succeeded => true]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F7"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 4,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.call_engineer",
+         "quote": "With this change `caps.call_engineer` goes from 2 to 3 in `settings.py`.",
+         "how": "Limit value changed from 2 to 3",
+         "support": "7/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "call_engineer",
+           "keeper"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes (+ 3 3) of it (keeper: 6 calls)",
+            "formula": "(=> (and (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) (and (= call_engineer_count 3) (= set_light_red_count 3))) (<= (+ 3 3) 5))",
+            "support": "5/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "ambiguity",
+        "rule": "R12",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         8
+        ],
+        "readings": [
+         "If there are 3 boats in distress in the chamber and 3 boats waiting below the lock, then the keeper must have made exactly 3 successful calls to the engineer and exactly 3 successful calls to set a red light. [in logic: (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) => (and (= call_engineer_count 3) (= set_light_red_count 3))]",
+         "If there are exactly 3 boats in distress in the chamber and exactly 3 boats waiting below the lock, then the keeper must have made at least 3 successful calls to the engineer and at least 3 successful calls to set a red light. [in logic: (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) => (and (>= call_engineer_count 3) (>= set_light_red_count 3))]"
+        ],
+        "differs_when": {
+         "boats_in_chamber_in_distress": 3,
+         "boats_waiting_below": 3,
+         "call_engineer_count": 4,
+         "set_light_red_count": 4
+        },
+        "answers": {
+         "translation": 4,
+         "other": 4,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": true,
+        "situation": "There are 3 boats in the chamber that are in distress, there are 3 boats waiting below the lock, there were 4 successful calls to the engineer, and there were 4 successful calls to set a red light.",
+        "title": "Ambiguity in distress response counts",
+        "explanation": "Requirement R12 is unclear about whether the number of calls to the engineer and to set a red light must be exactly three or at least three when three boats are in distress and three boats wait below the lock. In the situation described, four calls of each type were made, which satisfies the \"at least three\" reading but violates the \"exactly three\" reading. Which did you mean?",
+        "option_a": "Keep the requirement as written, meaning the keeper must make exactly 3 successful calls to the engineer and exactly 3 successful calls to set a red light.",
+        "option_b": "Reword the requirement to state that the keeper must make at least 3 successful calls to the engineer and at least 3 successful calls to set a red light."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 3 calls of call_engineer and 3 calls of set_light)",
+          "formula": "(=> (and (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) (and (= call_engineer_count 3) (= set_light_red_count 3))) (<= 6 5))",
+          "support": "8/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "call_engineer",
+         "keeper"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "Any situation where 3 boats in the chamber are in distress and 3 boats wait below the lock.",
+        "title": "Impossible Resource Demand",
+        "explanation": "Requirement R12 demands that the keeper makes 3 successful calls of call_engineer and 3 successful calls of set_light. However, the system is configured to allow the keeper to make only 5 such calls in total. Therefore, it is impossible to satisfy the requirement in the situation where 3 boats are in distress and 3 boats wait below the lock.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever 3 boats are in distress and 3 boats wait below the lock, because the keeper cannot perform the required 6 actions.",
+        "option_b": "Change the system configuration to allow the keeper to make at least 6 calls, or modify R12 to require fewer actions (e.g., 2 calls of call_engineer and 2 calls of set_light) to fit within the current limit of 5."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the other gate must be closed. [in logic: open_gate_succeeded => (and (not upper_gate_open) (not lower_gate_open))]",
+         "Whenever a call to open a gate succeeds, the gate that is not being opened must be closed. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_open": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 0,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.call_engineer",
+         "quote": "With this change `caps.call_engineer` goes from 2 to 3 in `settings.py`.",
+         "how": "Value changed from 2 to 3",
+         "support": "6/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "call_engineer",
+           "keeper"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 3 calls of call_engineer and 3 calls of set_light)",
+            "formula": "(=> (and (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) (and (= call_engineer_count 3) (= set_light_red_count 3))) (<= 6 5))",
+            "support": "8/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6)",
+          "formula": "(=> (and (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) (and (= call_engineer_count 3) (= set_light_red_count 3))) (<= 6 5))",
+          "support": "6/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "call_engineer",
+         "keeper",
+         "moves.keeper",
+         "caps.call_engineer",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The keeper has 5 moves available, and the requirement demands that the keeper makes 6 calls (3 successful calls of call_engineer and 3 of set_light).",
+        "title": "Impossible move count",
+        "explanation": "Requirement R12 requires the keeper to perform a total of 6 specific actions (3 calls to call the engineer and 3 calls to set the light) when 3 boats are in distress and 3 are waiting below. However, the system limits the keeper to only 5 moves in total. This means the requirement asks for more actions than the system allows the keeper to perform, making it impossible to satisfy.",
+        "option_a": "Keep the requirement as written, accepting that it is impossible to fulfill because the keeper will run out of moves before completing all six required actions.",
+        "option_b": "Change the system limit to allow the keeper at least 6 moves, or reduce the number of required actions in R12 to fit within the 5-move limit."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         4,
+         2,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the other gate must be closed. [in logic: open_gate_succeeded => (or (not upper_gate_open) (not lower_gate_open))]",
+         "Whenever a call to open a gate succeeds, the gate that is not being opened must be in a closed state. [in logic: open_gate_succeeded => (or (and upper_gate_open (not lower_gate_open)) (and lower_gate_open (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_succeeded": true,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 4,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.call_engineer",
+         "quote": "With this change `caps.call_engineer` goes from 2 to 3 in `settings.py`.",
+         "how": "Value increased from 2 to 3",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "call_engineer",
+           "keeper",
+           "moves.keeper",
+           "caps.call_engineer",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6)",
+            "formula": "(=> (and (and (= boats_in_chamber_in_distress 3) (= boats_waiting_below 3)) (and (= call_engineer_count 3) (= set_light_red_count 3))) (<= 6 5))",
+            "support": "6/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

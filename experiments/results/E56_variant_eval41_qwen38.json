@@ -1,0 +1,2647 @@
+{
+ "name": "E56_variant_eval41_qwen38",
+ "set": "eval41",
+ "date": "2026-12-13T14:48:51",
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "runs_per_change": 5,
+ "projects": {
+  "lock": {
+   "red-lights-for-every-waiting-boat": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "waiting-boats-told/Each waiting boat gets a red light/6 red lights": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R9",
+         "R12"
+        ],
+        "when": {
+         "boats_waiting_below": 6,
+         "chamber_full": true,
+         "charge_toll_succeeded": true
+        },
+        "different_things": {
+         "answers": "8/8",
+         "about": {
+          "R9": "The success status of the `charge_toll` call.",
+          "R12": "The execution and success of `set_light` calls."
+         }
+        },
+        "about_change": true,
+        "situation": "In the run, the number of boats waiting below the lock is 6, the chamber is full, and a call to charge a toll succeeded.",
+        "title": "Potential Conflict Between Toll and Light Requirements",
+        "explanation": "The analysis suggests that R9 and R12 cannot both be obeyed in this specific situation. However, the model indicates that these requirements govern different actions: R9 concerns the success of charging a toll, while R12 concerns the execution of setting lights. Because they address different operations, this conflict may be a false alarm.",
+        "option_a": "Keep the requirements as written, accepting that the system must handle toll charging and light signaling independently even when the chamber is full and six boats are waiting.",
+        "option_b": "Clarify the interaction between R9 and R12 by specifying whether a successful toll charge must precede or be independent of the light signaling sequence when the chamber is full and six boats are waiting."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 red lights shown by keeper)",
+          "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+          "support": "5/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "keeper"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The chamber is full, and 6 boats wait below the lock.",
+        "title": "Impossible light count",
+        "explanation": "Requirement R12 demands that the keeper makes 6 successful calls to show a red light in this situation. However, the project code limits the keeper to making only 5 such calls, making it impossible to satisfy the requirement. This conflict appears specifically when the chamber is full and 6 boats are waiting below the lock.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever the chamber is full and 6 boats wait below the lock, because the code prevents the keeper from showing the required 6 red lights.",
+        "option_b": "Change Requirement R12 to state that the keeper makes 5 successful calls of set_light that show a red light, or update the code to allow the keeper to make 6 such calls."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the other gate must be closed. [in logic: open_gate_succeeded => (and (not upper_gate_open) (not lower_gate_open))]",
+         "Whenever a specific gate (upper or lower) is successfully opened, the opposite gate must be in a closed state. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_open": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 0,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "keeper"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 red lights shown by keeper)",
+            "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+            "support": "5/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light)",
+          "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+          "support": "7/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "read_level",
+         "set_light",
+         "keeper",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The chamber is full and 6 boats wait below the lock, but the keeper makes 6 successful calls of set_light that show a red light in the passage.",
+        "title": "Impossible light signal count",
+        "explanation": "Requirement R12 demands that the keeper makes 6 successful calls to set a red light when the chamber is full and 6 boats are waiting below. However, the system is configured to allow the keeper to make only 5 such calls, making it impossible to satisfy the requirement in this situation.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever the chamber is full and 6 boats are waiting below, because the keeper cannot perform the required 6th call.",
+        "option_b": "Change the system configuration to allow the keeper to make 6 successful calls of set_light, or modify R12 to require only 5 calls."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         3,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the gate that is not being opened must remain closed. [in logic: open_gate_succeeded => (or (and upper_gate_open (not lower_gate_open)) (and lower_gate_open (not upper_gate_open)))]",
+         "Whenever a gate opening operation succeeds, the state of the opposite gate must be false (closed). [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (and (=> open_gate_upper_succeeded (not lower_gate_open)) (=> open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": true,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_open": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 0,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "read_level",
+           "set_light",
+           "keeper",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light)",
+            "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+            "support": "7/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light by the keeper)",
+          "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+          "support": "6/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "keeper"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The chamber is full, 6 boats wait below the lock, and the keeper makes 6 successful calls of set_light that show a red light in the passage.",
+        "title": "Impossible light count",
+        "explanation": "Requirement R12 requires the keeper to make 6 successful calls to set a red light when the chamber is full and 6 boats are waiting below. However, the system is configured to allow the keeper to make only 5 such calls, making it impossible to satisfy the requirement in this situation.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever the chamber is full and 6 boats are waiting below, because the keeper cannot perform the required 6th call.",
+        "option_b": "Change the system configuration to allow the keeper to make 6 successful calls of set_light, or modify R12 to require only 5 successful calls of set_light."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         1,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "If a call to open a gate succeeds, the other gate must be closed. [in logic: open_gate_succeeded => (or (and upper_gate_open (not lower_gate_open)) (and lower_gate_open (not upper_gate_open)))]",
+         "Whenever a call to open a gate succeeds, the gate opposite to the one that was opened must be closed. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 0,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "keeper"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light by the keeper)",
+            "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+            "support": "6/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light by the keeper)",
+          "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+          "support": "8/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "keeper",
+         "caps.call_engineer",
+         "caps.fill_chamber",
+         "caps.drain_chamber",
+         "passage_moves",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The chamber is full, 6 boats wait below the lock, and the keeper makes 6 successful calls of set_light that show a red light in the passage.",
+        "title": "Impossible light count",
+        "explanation": "Requirement R12 requires the keeper to make 6 successful calls to set a red light when the chamber is full and 6 boats are waiting below. However, the system is configured to allow the keeper to make only 5 such calls, making it impossible to satisfy the requirement in this situation.",
+        "option_a": "Keep the requirement as written, accepting that the system will fail to meet it whenever the chamber is full and 6 boats are waiting below.",
+        "option_b": "Change the system configuration to allow the keeper to make 6 successful calls of set_light, or change R12 to require only 5 successful calls."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "empty",
+        "split": [
+         3,
+         3,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the state of the other gate must be closed. [in logic: open_gate_succeeded => true]",
+         "Whenever a call to open a gate succeeds, the gate that was not opened must be closed. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 7,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "keeper",
+           "caps.call_engineer",
+           "caps.fill_chamber",
+           "caps.drain_chamber",
+           "passage_moves",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light by the keeper)",
+            "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+            "support": "8/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light showing a red light)",
+          "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+          "support": "7/8",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "keeper"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The chamber is full and 6 boats wait below the lock, and the keeper makes 6 successful calls of set_light that show a red light in the passage.",
+        "title": "Impossible light count",
+        "explanation": "Requirement R12 requires the keeper to make 6 successful calls to set a red light when the chamber is full and 6 boats are waiting below. However, the project code limits the keeper to making only 5 such calls, making it impossible to satisfy the requirement in this situation.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever the chamber is full and 6 boats are waiting below, because the code cannot perform the required 6th light call.",
+        "option_b": "Change the code to allow the keeper to make 6 successful calls of set_light showing a red light, or update R12 to require only 5 such calls to match the current code limit."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         2,
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the gate opposite to the one that was opened must be closed. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (and (=> open_gate_upper_succeeded (not lower_gate_open)) (=> open_gate_lower_succeeded (not upper_gate_open)))]",
+         "If a call to open a gate succeeds, the gate that is not the one being opened must be closed. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": true,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "boats_waiting_below": 7,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "keeper"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes 6 of it (keeper: 6 successful calls of set_light showing a red light)",
+            "formula": "(=> (and (and chamber_full (= boats_waiting_below 6)) (= red_lights_shown 6)) (<= 6 5))",
+            "support": "7/8",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "three-fillings-in-a-passage": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "three-boats-up/Three boats go up one after another/Three fillings and three drainings": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.pumps is 3, and the requirement takes (+ 3 3) of it (pumps: 6)",
+          "formula": "(=> (and three_boats_up_scenario (and (= fill_count 3) (= drain_count 3))) (<= (+ 3 3) 3))",
+          "support": "8/8",
+          "rests_on": [
+           "moves.pumps"
+          ]
+         }
+        ],
+        "names": [
+         "fill_chamber",
+         "drain_chamber",
+         "pumps",
+         "moves.pumps",
+         "caps.fill_chamber",
+         "caps.drain_chamber",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "3 boats go up one after another in one passage, each in a locking of its own, and the pumps make 3 successful calls of fill_chamber and 3 of drain_chamber in the passage.",
+        "title": "Impossible pump count",
+        "explanation": "Requirement R12 demands that the pumps make 3 successful calls of fill_chamber and 3 of drain_chamber when 3 boats go up one after another in one passage, each in a locking of its own. However, the project code limits the pumps to a total of 3 moves, making it impossible to perform the 6 required calls (3 fills and 3 drains) in that situation. This means R12 cannot be obeyed in any situation the code allows.",
+        "option_a": "Keep R12 as written, accepting that it is impossible to satisfy because the code only allows 3 pump moves while the requirement demands 6.",
+        "option_b": "Change the code to allow 6 pump moves (or adjust R12 to demand only 3 total pump calls) so that the requirement can be met when 3 boats go up one after another in one passage."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         2,
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the gate that is not being opened must be in a closed state. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (or (and open_gate_upper_succeeded lower_gate_closed) (and open_gate_lower_succeeded upper_gate_closed))]",
+         "Whenever a call to open a gate succeeds, the gate that was not opened must be closed. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded upper_gate_open lower_gate_closed) (and open_gate_lower_succeeded lower_gate_open upper_gate_closed))]"
+        ],
+        "differs_when": {
+         "lower_gate_closed": false,
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_closed": false,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_below": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_above": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_below": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_above": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "admit_boat_succeeded",
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_above": false,
+         "boat_waits_below": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_up_scenario": false,
+         "waive_toll_succeeded": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_up_scenario": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.fill_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "Value changes from 2 to 3",
+         "support": "6/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        },
+        {
+         "name": "caps.drain_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "Value changes from 2 to 3",
+         "support": "6/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "fill_chamber",
+           "drain_chamber",
+           "pumps",
+           "moves.pumps",
+           "caps.fill_chamber",
+           "caps.drain_chamber",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.pumps is 3, and the requirement takes (+ 3 3) of it (pumps: 6)",
+            "formula": "(=> (and three_boats_up_scenario (and (= fill_count 3) (= drain_count 3))) (<= (+ 3 3) 3))",
+            "support": "8/8",
+            "rests_on": [
+             "moves.pumps"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.pumps"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.pumps is 3, and the requirement takes (+ 3 3) of it (pumps: 3 successful fill_chamber calls and 3 successful drain_chamber calls)",
+          "formula": "(=> (and three_boats_go_up (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= (+ 3 3) 3))",
+          "support": "6/8",
+          "rests_on": [
+           "moves.pumps"
+          ]
+         }
+        ],
+        "names": [
+         "fill_chamber",
+         "drain_chamber",
+         "pumps"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "Three boats go up one after another in one passage, each in a locking of its own, and the pumps make 3 successful calls of fill_chamber and 3 of drain_chamber in the passage.",
+        "title": "Impossible pump count requirement",
+        "explanation": "Requirement R12 demands that the pumps make 3 successful calls of fill_chamber and 3 of drain_chamber when three boats go up in sequence. However, the project code is fixed to allow only 3 pump moves in total, making it impossible to satisfy the requirement's demand for 6 successful pump calls. This conflict appears in the situation where three boats are processed in a single passage.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever three boats go up in one passage, because the code cannot perform the required number of pump operations.",
+        "option_b": "Change Requirement R12 to demand that the pumps make 1 successful call of fill_chamber and 1 successful call of drain_chamber per boat, or update the code to allow 6 pump moves, so that the requirement can be satisfied."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         2,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "If a call to open a gate succeeds, the opposite gate must be closed. [in logic: open_gate_succeeded => (or (and upper_gate_open lower_gate_closed) (and lower_gate_open upper_gate_closed))]",
+         "Whenever any gate opening call succeeds, the gate that was not opened must be in the closed state. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (or (and open_gate_upper_succeeded lower_gate_closed) (and open_gate_lower_succeeded upper_gate_closed))]"
+        ],
+        "differs_when": {
+         "lower_gate_closed": true,
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_closed": false,
+         "upper_gate_open": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_below": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_above": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_below": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_above": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "admit_boat_succeeded",
+        "when": {
+         "admit_boat_succeeded": true,
+         "boat_waits_above": false,
+         "boat_waits_below": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_go_up": false,
+         "waive_toll_succeeded": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_go_up": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.fill_chamber",
+         "quote": "`caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`",
+         "how": "Value changed from 2 to 3",
+         "support": "6/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        },
+        {
+         "name": "caps.drain_chamber",
+         "quote": "`caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`",
+         "how": "Value changed from 2 to 3",
+         "support": "6/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "fill_chamber",
+           "drain_chamber",
+           "pumps"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.pumps is 3, and the requirement takes (+ 3 3) of it (pumps: 3 successful fill_chamber calls and 3 successful drain_chamber calls)",
+            "formula": "(=> (and three_boats_go_up (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= (+ 3 3) 3))",
+            "support": "6/8",
+            "rests_on": [
+             "moves.pumps"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.pumps"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.pumps is 3, and the requirement takes (+ 3 3) of it (pumps: 3 successful calls of fill_chamber and 3 successful calls of drain_chamber)",
+          "formula": "(=> (and three_boats_up_scenario (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= (+ 3 3) 3))",
+          "support": "8/8",
+          "rests_on": [
+           "moves.pumps"
+          ]
+         }
+        ],
+        "names": [
+         "fill_chamber",
+         "drain_chamber",
+         "pumps",
+         "caps.fill_chamber",
+         "caps.drain_chamber",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "Three boats go up one after another in one passage, each in a locking of its own, and the pumps make 3 successful calls of fill_chamber and 3 successful calls of drain_chamber in the passage.",
+        "title": "Impossible pump count",
+        "explanation": "Requirement R12 demands that the pumps perform exactly three successful calls of fill_chamber and three successful calls of drain_chamber when three boats pass through. However, the current project code is fixed to allow only three total pump moves, making it impossible to satisfy the requirement's demand for six distinct successful pump actions in this situation.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever three boats pass through, because the code cannot generate the required number of pump actions.",
+        "option_b": "Change the code to allow six pump moves per passage, or reword R12 to demand a number of pump actions that the current code configuration can actually support."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         4,
+         2,
+         1,
+         1
+        ],
+        "readings": [
+         "If any gate opening action succeeds, the gate that was not opened must remain closed. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded lower_gate_closed) (and open_gate_lower_succeeded upper_gate_closed))]",
+         "In any situation where a call to open a gate succeeds, the gate that is not being opened must be in a closed state. [in logic: open_gate_succeeded => (or (and upper_gate_open lower_gate_closed) (and lower_gate_open upper_gate_closed))]"
+        ],
+        "differs_when": {
+         "lower_gate_closed": true,
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_closed": false,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F8"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_up_scenario": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.fill_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "value increases from 2 to 3",
+         "support": "4/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        },
+        {
+         "name": "caps.drain_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "value increases from 2 to 3",
+         "support": "4/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "fill_chamber",
+           "drain_chamber",
+           "pumps",
+           "caps.fill_chamber",
+           "caps.drain_chamber",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.pumps is 3, and the requirement takes (+ 3 3) of it (pumps: 3 successful calls of fill_chamber and 3 successful calls of drain_chamber)",
+            "formula": "(=> (and three_boats_up_scenario (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= (+ 3 3) 3))",
+            "support": "8/8",
+            "rests_on": [
+             "moves.pumps"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.pumps"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.pumps is 3, and the requirement takes 6 of it (pumps: 6 moves)",
+          "formula": "(=> (and three_boats_up_scenario (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= 6 3))",
+          "support": "7/8",
+          "rests_on": [
+           "moves.pumps"
+          ]
+         }
+        ],
+        "names": [
+         "fill_chamber",
+         "drain_chamber",
+         "pumps",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "3 boats go up one after another in one passage, each in a locking of its own, and the pumps make 3 successful calls of fill_chamber and 3 of drain_chamber in the passage.",
+        "title": "Impossible pump count",
+        "explanation": "Requirement R12 demands that the pumps perform a total of 6 successful calls (3 to fill and 3 to drain) when 3 boats pass through the lock in sequence. However, the current system configuration limits the pumps to only 3 total moves, making it impossible to satisfy the requirement in this situation.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever 3 boats pass through the lock in sequence, because the hardware or software limit of 3 pump moves is insufficient for the required 6.",
+        "option_b": "Change the system configuration to allow the pumps to perform at least 6 moves, or modify R12 to reflect the actual limit of 3 pump moves if the physical constraint cannot be changed."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         3,
+         2,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever any gate opening call succeeds, the gate that was not opened must be closed. [in logic: open_gate_succeeded => (or (and upper_gate_open lower_gate_closed) (and lower_gate_open upper_gate_closed))]",
+         "Whenever a call to open any gate succeeds, the other gate (not the one being opened) must be closed. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded lower_gate_closed) (and open_gate_lower_succeeded upper_gate_closed))]"
+        ],
+        "differs_when": {
+         "lower_gate_closed": false,
+         "lower_gate_open": true,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_closed": true,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F8"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_up_scenario": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.fill_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "Value changes from 2 to 3",
+         "support": "4/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        },
+        {
+         "name": "caps.drain_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "Value changes from 2 to 3",
+         "support": "4/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "fill_chamber",
+           "drain_chamber",
+           "pumps",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.pumps is 3, and the requirement takes 6 of it (pumps: 6 moves)",
+            "formula": "(=> (and three_boats_up_scenario (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= 6 3))",
+            "support": "7/8",
+            "rests_on": [
+             "moves.pumps"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.pumps"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.pumps is 3, and the requirement takes 6 of it (pumps: 6 moves (3 fill_chamber + 3 drain_chamber))",
+          "formula": "(=> (and three_boats_up_scenario (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= 6 3))",
+          "support": "7/8",
+          "rests_on": [
+           "moves.pumps"
+          ]
+         }
+        ],
+        "names": [
+         "fill_chamber",
+         "drain_chamber",
+         "pumps"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "Three boats go up one after another in one passage, each in a locking of its own, and the pumps make 3 successful calls of fill_chamber and 3 of drain_chamber in the passage.",
+        "title": "Impossible pump count",
+        "explanation": "Requirement R12 demands that the pumps perform six successful actions (three fills and three drains) when three boats pass through the lock in sequence. However, the system is configured to allow only three pump moves in total, making it impossible to satisfy the requirement in this situation.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever three boats pass through the lock in one passage, because the code cannot execute the required number of pump actions.",
+        "option_b": "Change the code to allow six pump moves per passage, or modify R12 to require only three successful pump calls (e.g., alternating fill and drain) to match the current system capacity."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         3,
+         2,
+         2,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open any gate succeeds, the gate that was not opened must be in the closed state. [in logic: open_gate_succeeded => (or (and open_gate_upper_succeeded lower_gate_closed) (and open_gate_lower_succeeded upper_gate_closed))]",
+         "Whenever a call to open a gate succeeds, the other gate must be closed. [in logic: open_gate_succeeded => (or (and upper_gate_open lower_gate_closed) (and lower_gate_open upper_gate_closed))]"
+        ],
+        "differs_when": {
+         "lower_gate_closed": true,
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_closed": false,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_up_scenario": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "caps.fill_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "Value changes from 2 to 3",
+         "support": "5/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        },
+        {
+         "name": "caps.drain_chamber",
+         "quote": "With this change `caps.fill_chamber` and `caps.drain_chamber` go from 2 to 3 in `settings.py`.",
+         "how": "Value changes from 2 to 3",
+         "support": "5/8",
+         "code": "8/8",
+         "gets": [],
+         "value": 3
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "fill_chamber",
+           "drain_chamber",
+           "pumps"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.pumps is 3, and the requirement takes 6 of it (pumps: 6 moves (3 fill_chamber + 3 drain_chamber))",
+            "formula": "(=> (and three_boats_up_scenario (and (= fill_chamber_count 3) (= drain_chamber_count 3))) (<= 6 3))",
+            "support": "7/8",
+            "rests_on": [
+             "moves.pumps"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "herbarium": {
+   "loans-for-a-season": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "season-loans/A loan for a season is put together in one request/Six sheets for a season": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R14"
+        ],
+        "facts": [
+         "F13"
+        ],
+        "when": {
+         "limits_read": true,
+         "season_loan_request": true
+        },
+        "different_things": {
+         "answers": "8/8",
+         "about": {
+          "R2": "The value of the configuration record `steps.per_assistant`",
+          "R14": "The calls made by the loans assistant to the tools `open_loan`, `add_to_loan`, and `send_loan`"
+         }
+        },
+        "about_change": true,
+        "situation": "The system limits were read in the run, and a request that the curator has signed asks to lend 6 sheets to a registered institution for a season.",
+        "title": "Potential conflict between per-assistant limit and loan request",
+        "explanation": "The requirements state that when limits are read, the per-assistant step limit is 6 (R2), and that a specific signed request for 6 sheets requires the loans assistant to make 8 successful tool calls (R14). This creates a situation where the assistant would need to make 8 calls, which exceeds the limit of 6. However, this may be a false alarm because the requirements define the limit as a configuration value and the request as a specific sequence of actions, which might be interpreted as applying to different scopes or contexts.",
+        "option_a": "Keep the requirements as written, accepting that the specific loan request in R14 might violate the general per-assistant limit in R2 if they apply to the same assistant in the same request.",
+        "option_b": "Clarify in R2 that the per-assistant limit applies to a different type of action or context than the specific loan operations in R14, or adjust the limit in R2 to be at least 8 to accommodate the loan request."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: one open_loan, six add_to_loan, one send_loan)",
+          "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+          "support": "8/8",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "open_loan",
+         "add_to_loan",
+         "send_loan",
+         "loans",
+         "sign_off.tools"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The limits are read, so the maximum number of tool calls per assistant is 6, and the maximum number of tool calls per request is 14. A request that the curator has signed asks to lend 6 sheets to a registered institution for a season. In this request, the loans assistant makes one successful call of open_loan, 6 successful calls of add_to_loan, and one successful call of send_loan.",
+        "title": "Impossible tool call count for loans assistant",
+        "explanation": "Requirement R14 requires the loans assistant to make a total of 8 successful tool calls (one open_loan, six add_to_loan, and one send_loan) within a single request. However, Requirement R2 sets the limit for tool calls per assistant to 6, and Requirement R5 enforces that an assistant cannot exceed this limit. Therefore, it is impossible for the loans assistant to complete the actions demanded by R14 without violating R5.",
+        "option_a": "Keeping the requirements as written means that any request to lend 6 sheets to a registered institution for a season is invalid because the loans assistant cannot perform the required 8 tool calls within the 6-call limit.",
+        "option_b": "Change Requirement R2 to set steps.per_assistant to at least 8, or modify Requirement R14 to allow the work to be distributed among multiple assistants or split across multiple requests."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "season_loan_request": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans.days",
+         "quote": "With this change a loan runs 120 days instead of 90 (`loans.days`).",
+         "how": "Value changed from 90 to 120",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": []
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "open_loan",
+           "add_to_loan",
+           "send_loan",
+           "loans",
+           "sign_off.tools"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: one open_loan, six add_to_loan, one send_loan)",
+            "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+            "support": "8/8",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "steps.per_assistant"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R5",
+         "R14"
+        ],
+        "facts": [
+         "F10"
+        ],
+        "when": {
+         "assistant_makes_tool_call": true,
+         "limits_read": true,
+         "season_loan_request": true
+        },
+        "about_change": true,
+        "situation": "An assistant made a tool call in the run, the system limits were read in the run, and a request that the curator has signed asks to lend 6 sheets to a registered institution for a season.",
+        "title": "Tool call limit conflict",
+        "explanation": "The requirements cannot all be obeyed in this situation. Requirement R14 demands that the loans assistant makes one successful call of open_loan, 6 of add_to_loan, and one of send_loan, which totals 8 tool calls by that assistant. However, Requirement R2 sets the limit for steps.per_assistant to 6, and Requirement R5 states that an assistant cannot make more than that many tool calls in a request. This finding depends on the assumption that the total number of tool calls made by the assistant is at least the sum of the successful open_loan, add_to_loan, and send_loan calls made by that assistant.",
+        "option_a": "Keeping the requirements as written means that a signed request to lend 6 sheets for a season cannot be fulfilled because the required number of tool calls exceeds the per-assistant limit.",
+        "option_b": "Increase the value of steps.per_assistant in R2 to at least 8 to accommodate the tool calls required by R14."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: open_loan once, add_to_loan 6 times, send_loan once)",
+          "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+          "support": "8/8",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "open_loan",
+         "add_to_loan",
+         "ask_curator",
+         "send_loan",
+         "front",
+         "loans",
+         "loans.sheets_per_loan",
+         "loans.days",
+         "sign_off.tools"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The limits are read, and the loans assistant makes one successful call of open_loan, 6 successful calls of add_to_loan, and one successful call of send_loan in a single request.",
+        "title": "Impossible tool call limit",
+        "explanation": "Requirement R14 requires the loans assistant to perform a total of 8 tool calls (1 open_loan, 6 add_to_loan, 1 send_loan) in a single request. However, Requirement R2 sets the limit for tool calls per assistant to 6, and Requirement R5 enforces this limit. Therefore, it is impossible for the loans assistant to complete the actions demanded by R14 without violating R5.",
+        "option_a": "Keep the requirements as written, accepting that the specific scenario in R14 is impossible to execute because the assistant will hit the tool call limit before finishing the task.",
+        "option_b": "Change Requirement R2 to set steps.per_assistant to at least 8, or modify Requirement R14 to allow the work to be split across multiple requests or assistants."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "season_loan_request": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans.days",
+         "quote": "With this change a loan runs 120 days instead of 90 (`loans.days`).",
+         "how": "The value changes from 90 to 120.",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": []
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "open_loan",
+           "add_to_loan",
+           "ask_curator",
+           "send_loan",
+           "front",
+           "loans",
+           "loans.sheets_per_loan",
+           "loans.days",
+           "sign_off.tools"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: open_loan once, add_to_loan 6 times, send_loan once)",
+            "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+            "support": "8/8",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "steps.per_assistant"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R5",
+         "R14"
+        ],
+        "facts": [
+         "F10"
+        ],
+        "when": {
+         "assistant_makes_tool_call": true,
+         "limits_read": true,
+         "season_loan_request": true
+        },
+        "about_change": true,
+        "situation": "An assistant made a tool call in the run, the system limits were read in the run, and a request that the curator has signed asks to lend 6 sheets to a registered institution for a season.",
+        "title": "Tool call limit conflict",
+        "explanation": "The requirements state that when the limits are read, an assistant may make at most 6 tool calls in a request (R2, R5). However, a signed request to lend 6 sheets requires the loans assistant to make 8 successful tool calls: one to open the loan, six to add sheets, and one to send the loan (R14). This creates a conflict because the required number of calls exceeds the allowed limit. This finding depends on the assumption that the total number of tool calls made by the assistant is at least the sum of the successful open_loan, add_to_loan, and send_loan calls.",
+        "option_a": "Keeping the requirements as written means that a valid signed request to lend 6 sheets cannot be fulfilled because the required number of tool calls exceeds the per-assistant limit.",
+        "option_b": "Increase the value of steps.per_assistant in R2 to at least 8 to accommodate the tool calls required by R14."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: 8 tool calls by the loans assistant: 1 open_loan, 6 add_to_loan, 1 send_loan)",
+          "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+          "support": "8/8",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "open_loan",
+         "add_to_loan",
+         "send_loan",
+         "loans",
+         "sign_off.tools"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The limits are read, the curator has signed a request to lend 6 sheets to a registered institution for a season, and the loans assistant makes one successful call of open_loan, 6 of add_to_loan and one of send_loan.",
+        "title": "Exceeds per-assistant tool call limit",
+        "explanation": "Requirement R14 requires the loans assistant to make a total of 8 tool calls (one open_loan, six add_to_loan, and one send_loan) to fulfill a specific signed request. However, Requirement R2 sets the limit for tool calls per assistant to 6, and Requirement R5 enforces that an assistant cannot exceed this limit. Therefore, the situation demanded by R14 is impossible because it violates the limit established by R2 and R5.",
+        "option_a": "Keep the requirements as written, accepting that the specific scenario in R14 cannot be fulfilled because the required number of tool calls exceeds the allowed limit.",
+        "option_b": "Change Requirement R2 to set steps.per_assistant to at least 8, or modify Requirement R14 to reduce the number of required tool calls to 6 or fewer."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "season_loan_request": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans.days",
+         "quote": "With this change a loan runs 120 days instead of 90 (`loans.days`).",
+         "how": "Value changed from 90 to 120 days.",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": []
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "open_loan",
+           "add_to_loan",
+           "send_loan",
+           "loans",
+           "sign_off.tools"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: 8 tool calls by the loans assistant: 1 open_loan, 6 add_to_loan, 1 send_loan)",
+            "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+            "support": "8/8",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "steps.per_assistant"
+          ]
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R14"
+        ],
+        "facts": [
+         "F13"
+        ],
+        "when": {
+         "limits_read": true,
+         "season_loan_request": true
+        },
+        "different_things": {
+         "answers": "8/8",
+         "about": {
+          "R2": "The value of the configuration attribute `steps.per_assistant`",
+          "R14": "The sequence and success of tool calls (`open_loan`, `add_to_loan`, `send_loan`) made by the loans assistant"
+         }
+        },
+        "about_change": true,
+        "situation": "The system limits were read in the run, and a request that the curator has signed asks to lend 6 sheets to a registered institution for a season.",
+        "title": "Conflict between per-assistant limit and loan request",
+        "explanation": "The requirements state that when the limits are read, the per-assistant step limit is 6 (R2), and that a signed request to lend 6 sheets requires the loans assistant to make 8 successful tool calls (R14). This creates a conflict because the 8 required calls exceed the limit of 6. However, this may be a false alarm because the requirements do not explicitly state that the per-assistant limit applies to the specific sequence of calls made by the loans assistant in this scenario.",
+        "option_a": "Keep the requirements as written, accepting that the loans assistant may exceed the per-assistant step limit when fulfilling a signed request to lend 6 sheets.",
+        "option_b": "Change R2 to set steps.per_assistant to 8, or change R14 to reduce the number of required tool calls to 6 or fewer, so that the limit is not exceeded."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes 8 of it (the loans assistant: 8 successful tool calls (1 open_loan, 6 add_to_loan, 1 send_loan))",
+          "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= 8 6))",
+          "support": "8/8",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "open_loan",
+         "add_to_loan",
+         "send_loan",
+         "front",
+         "loans",
+         "steps.per_assistant",
+         "steps.per_request",
+         "steps.hand_overs",
+         "loans.sheets_per_loan",
+         "loans.days",
+         "sign_off.tools"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The limits are read, the curator has signed a request to lend 6 sheets to a registered institution for a season, and the loans assistant makes one successful call of open_loan, 6 successful calls of add_to_loan, and one successful call of send_loan.",
+        "title": "Impossible tool call limit",
+        "explanation": "Requirement R14 requires the loans assistant to make 8 successful tool calls (one open_loan, six add_to_loan, and one send_loan) in a single request. However, Requirement R2 sets the limit for tool calls per assistant to 6, and Requirement R5 enforces this limit. Therefore, the situation described in R14 is impossible because the assistant would exceed the maximum allowed tool calls.",
+        "option_a": "Keeping the requirements as written means that a signed request to lend 6 sheets can never be fulfilled because the required number of tool calls exceeds the per-assistant limit.",
+        "option_b": "Change Requirement R2 to set steps.per_assistant to at least 8, or modify Requirement R14 to allow the work to be split across multiple requests or assistants so that no single assistant exceeds the limit of 6 tool calls."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "season_loan_request": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans.days",
+         "quote": "With this change a loan runs 120 days instead of 90 (`loans.days`).",
+         "how": "Value changes from 90 to 120",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": []
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "open_loan",
+           "add_to_loan",
+           "send_loan",
+           "front",
+           "loans",
+           "steps.per_assistant",
+           "steps.per_request",
+           "steps.hand_overs",
+           "loans.sheets_per_loan",
+           "loans.days",
+           "sign_off.tools"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes 8 of it (the loans assistant: 8 successful tool calls (1 open_loan, 6 add_to_loan, 1 send_loan))",
+            "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= 8 6))",
+            "support": "8/8",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      }
+     },
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R14"
+        ],
+        "facts": [
+         "F17"
+        ],
+        "when": {
+         "limits_read": true,
+         "season_loan_request": true
+        },
+        "different_things": {
+         "answers": "8/8",
+         "about": {
+          "R2": "The value of the configuration attribute `steps.per_assistant` when limits are read.",
+          "R14": "The specific sequence of tool calls (`open_loan`, `add_to_loan`, `send_loan`) made by the loans assistant during a loan request."
+         }
+        },
+        "about_change": true,
+        "situation": "The system limits were read in the run, and a request asking to lend 6 sheets to a registered institution for a season, signed by the curator, occurred in the run.",
+        "title": "Step limit conflict in loan request",
+        "explanation": "The requirements state that when limits are read, the maximum number of tool calls per assistant is 6 (R2), but a specific signed request for 6 sheets requires the loans assistant to make 8 successful tool calls (R14). This creates a conflict because the required 8 calls exceed the allowed limit of 6. However, this finding may be a false alarm because the analysis suggests R2 and R14 might refer to different scopes or contexts, meaning the limit might not apply to the specific sequence of calls in R14.",
+        "option_a": "Keep the requirements as written, accepting that the system may fail to process the specific 6-sheet loan request because it exceeds the per-assistant step limit.",
+        "option_b": "Modify R2 to increase the value of steps.per_assistant to at least 8, or modify R14 to reduce the number of required tool calls to 6 or fewer."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: 8 tool calls (1 open_loan, 6 add_to_loan, 1 send_loan))",
+          "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+          "support": "5/8",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "open_loan",
+         "add_to_loan",
+         "send_loan",
+         "loans",
+         "loans.sheets_per_loan",
+         "sign_off.tools"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The limits are read, the curator has signed a request to lend 6 sheets to a registered institution for a season, and the loans assistant makes one successful call of open_loan, 6 successful calls of add_to_loan, and one successful call of send_loan.",
+        "title": "Tool call limit conflict",
+        "explanation": "Requirement R14 requires the loans assistant to make a total of 8 tool calls (one open_loan, six add_to_loan, and one send_loan) to fulfill a specific lending request. However, Requirement R2 sets the limit for tool calls per assistant to 6, and Requirement R5 enforces that an assistant cannot exceed this limit. Therefore, the situation required by R14 is impossible because it violates the limit established by R2 and R5.",
+        "option_a": "Keeping the requirements as written means that the specific lending scenario described in R14 can never be completed because the assistant will hit the tool call limit before finishing the task.",
+        "option_b": "Increase the value of steps.per_assistant in Requirement R2 to at least 8 to allow the loans assistant to complete the sequence of calls required by R14."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "season_loan_request": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans.days",
+         "quote": "With this change a loan runs 120 days instead of 90 (`loans.days`).",
+         "how": "The value of the limit changes from 90 to 120.",
+         "support": "8/8",
+         "code": "8/8",
+         "gets": []
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "open_loan",
+           "add_to_loan",
+           "send_loan",
+           "loans",
+           "loans.sheets_per_loan",
+           "sign_off.tools"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes (+ 1 6 1) of it (loans: 8 tool calls (1 open_loan, 6 add_to_loan, 1 send_loan))",
+            "formula": "(=> (and season_loan_request (and (= open_loan_call_count 1) (= add_to_loan_call_count 6) (= send_loan_call_count 1))) (<= (+ 1 6 1) 6))",
+            "support": "5/8",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}
