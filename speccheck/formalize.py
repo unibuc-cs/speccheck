@@ -1,6 +1,6 @@
 """formalize.py: stage 1, from spec text to formal.json. LLM + Z3.
 
-Seven steps (the last one optional). Z3 only answers questions about
+Six steps. Z3 only answers questions about
 formulas ("can any situation tell these two apart?"); the grouping, voting
 and counting below is done by this file:
 
@@ -54,18 +54,6 @@ and counting below is done by this file:
                 whole numbers: is one count a part of the other? If so,
                 that is an assumed fact (asked before the questions about
                 two rules).
-    7. second   optional: a second model, of another family, translates every
-                rule N times as in step 2. For each answer Z3 is asked whether
-                it means the same as the translation; if no more than half
-                do, the rule is ambiguous (example: second_reading).
-
-`formalize` does this once. `formalize_sets` does it K times, each time with
-its own symbols, so that findings can be checked against that choice.
-
-`formalize` can also add to a formal model that exists (its `base`): only the
-rules of the new document go through the steps, and the read step is told to
-use the symbols the model has. `speccheck --change --incremental` uses this,
-so that a change does not cost a run over all the specs.
 
 The prompts below are generic: nothing in this file is about any one spec.
 """
@@ -98,13 +86,10 @@ HIGH_ENTROPY = 1.0
 # requirements. On a server with a smaller window, lower it.
 READ_MAX_TOKENS = 24576
 
-# The longest answer allowed for one translation of one rule (steps 2, 5 and
-# 7). Such an answer is one sentence and two formulas: the longest of the
-# 99,452 saved in experiments/results/ has 652 characters, about 200 tokens.
-# The default of llm.ask, 4096, reserves room that is never used, and on the
-# second model's server (--max-model-len 6144, serve_second.sbatch) that room
-# is missing for the prompt: for a spec of 100 requirements the list of
-# symbols alone makes a prompt of 4,234 tokens (E14).
+# The longest answer allowed for one translation of one rule (steps 2 and 5).
+# Such an answer is one sentence and two formulas: the longest of the 99,452
+# saved in experiments/results/ has 652 characters, about 200 tokens. The
+# default of llm.ask, 4096, reserves room that is never used.
 TRANSLATE_MAX_TOKENS = 1024
 
 # ---------------------------------------------------------------- step 1: read
@@ -152,15 +137,15 @@ example "disable" may mean switched off, or merely hidden), declare a symbol \
 for each of those facts so the difference can be expressed.
 - description: one phrase that pins the meaning down."""
 
-# Added to READ_SYSTEM when the document adds to a system that has a formal
-# model already (formalize with `base`). The user message then starts with
-# the symbols of that model.
+# Added to READ_SYSTEM when rules are read with symbols that exist already:
+# the second read of the rules that lack a symbol (_read_again, which adds
+# READ_AGAIN after it). The user message then starts with those symbols.
 #
 # Its second paragraph is there because the list invites the model to tie a
-# new rule to an event of the list that the rule does not name (E20). For
-# "WHEN a person is younger than 17 THEN ..." it gave the listed event "a
-# person registers" as trigger, and described its new symbol as "the age of
-# the person attempting to register". The translations, which are shown the
+# rule to an event of the list that the rule does not name. For "WHEN a
+# person is younger than 17 THEN ..." it gave the listed event "a person
+# registers" as trigger, and described its new symbol as "the age of the
+# person attempting to register". The translations, which are shown the
 # descriptions, then disagreed on whether the event belongs to the condition,
 # and the rule was rejected.
 READ_MORE = """
@@ -332,9 +317,6 @@ FACTS_SCHEMA = {
     "additionalProperties": False,
 }
 
-# Temperature of the read step for the extra symbol sets (see formalize_sets).
-SET_TEMPERATURE = 0.7
-
 # --------------------------------------------------------------- step 5: links
 
 # Added to FORMALIZE_SYSTEM when a rule is translated again without the
@@ -347,29 +329,16 @@ they cannot express it at all, answer with consequent: none"""
 
 
 def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0.7,
-              read_temperature: float = 0.0, keep_samples: bool = False,
-              second: LLM | None = None, base: dict | None = None,
-              whole_run: bool = False, first: set | None = None) -> dict:
+              keep_samples: bool = False, whole_run: bool = False, first: set | None = None) -> dict:
     """Turn a requirements document into a formal.json dict.
 
     samples           answers drawn per rule (for the ambiguity check) and for
                       the domain facts (for the majority vote)
     temperature       variety of those answers
-    read_temperature  variety of the read step. 0 asks for the most likely
-                      rules and symbols; the experiments raise it to see how
-                      much the findings depend on the choice of symbols.
     keep_samples      also store every raw LLM answer: under "samples" in each
                       rule and under "fact_samples". The checks ignore them.
                       The experiments use this so that the clustering and the
                       vote can be redone later without a GPU.
-    second            a second model for step 7, or None to skip it
-    base              a formal model that the document adds to, or None. With
-                      a base, only the rules of the document are formalized:
-                      read with the symbols of the base (plus those the read
-                      step adds), translated, linked and questioned. Returned
-                      is the base with the new symbols, facts and rules added
-                      at the end. The rules of the base are not asked about
-                      again, and step 7 is skipped.
     whole_run         the rules are about a whole run of the system, in which
                       several things happen, not about one moment. The model
                       gets "situation": "run": two rules that react to two
@@ -379,13 +348,9 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     first             ids of rules whose pairs step 6 asks about first (the
                       rules of a change, which come last in a long document)
     """
-    old_symbols = base["symbols"] if base else []
-    old_rules = base["rules"] if base else []
-    rules, symbols = _read(llm, spec_text, read_temperature, old_symbols, whole_run=whole_run)
+    rules, symbols = _read(llm, spec_text, whole_run=whole_run)
     vocab = Vocabulary(symbols)
     shown = _symbol_list(symbols)
-    # With a base whose symbols are enough, the facts are those of the base.
-    ask_facts = not base or len(symbols) > len(old_symbols)
 
     # Steps 2 and 4 ask the LLM. Each call asks for `samples` (8) answers. The
     # threads only wait for replies, so that up to 16 requests (128 answers, the
@@ -393,11 +358,10 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     # on its GPUs. The facts question sees only the symbols, not the
     # requirements, so that it cannot simply repeat a requirement as a "fact".
     with ThreadPoolExecutor(max_workers=16) as pool:
-        fact_call = pool.submit(llm.ask, FACTS_SYSTEM, f"Symbols:\n{shown}",
-                                FACTS_SCHEMA, samples, temperature) if ask_facts else None
+        fact_call = pool.submit(llm.ask, FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
         answers_per_rule = list(pool.map(
             lambda rule: _translate(llm, shown, rule, samples, temperature), rules))
-        fact_answers = fact_call.result() if fact_call else []
+        fact_answers = fact_call.result()
 
     # The Z3 work (step 3 and the vote of step 4) runs here, after the threads
     # are done: Z3 must not be used from several threads at the same time.
@@ -414,7 +378,7 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     again = [index for index, rule in enumerate(formal_rules)
              if rule.get("demand_nothing") or rule.get("never_obeyed")]
     broken = [rules[index]["id"] for index in again if formal_rules[index].get("never_obeyed")]
-    offered = _read_again(llm, [rules[index] for index in again], symbols, read_temperature, whole_run)
+    offered = _read_again(llm, [rules[index] for index in again], symbols, whole_run)
     other_answers = {}  # index of a rule -> the eight answers that its translation does not come from
     added = []
     if offered:
@@ -436,14 +400,11 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
         vocab, shown = Vocabulary(symbols), _symbol_list(symbols)
         fact_answers = llm.ask(FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
     background = _agreed_facts(vocab, fact_answers, samples)
-    if base:
-        background = _more_facts(vocab, base["background"], background)
 
     # Step 5: a rule whose outcome is written with symbols that no other rule
     # uses is translated once more, with the outcomes of the other rules
-    # instead (see _symbols_to_hide and _links). With a base, the other rules
-    # include those of the base, and only the new rules are translated again.
-    hidden = _symbols_to_hide(vocab, old_rules + formal_rules)
+    # instead (see _symbols_to_hide and _links).
+    hidden = _symbols_to_hide(vocab, formal_rules)
     to_restate = [rule for rule in formal_rules if rule["id"] in hidden]
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only, again
         restatements = list(pool.map(
@@ -453,7 +414,6 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     background += _links(vocab, to_restate, hidden, restatements, samples, background)
 
     formal = {
-        **(base or {}),
         **({"situation": "run"} if whole_run else {}),
         # The rules that were read a second time, and the symbols that stayed;
         # those of them whose translation could never be obeyed (step 55).
@@ -464,35 +424,30 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
         # Assumed domain facts. checks.py uses them only to find more conflicts.
         # The list can be edited by hand: each entry needs id, text and formula.
         "background": background,
-        "rules": old_rules + formal_rules,
+        "rules": formal_rules,
     }
-    # With a base, steps 6 and 7 are about the new rules only.
-    new = {rule["id"] for rule in formal_rules} if base else None
     # Step 6 (probe.py) adds "probes" to the rules, and a "check" to the links
     # and to the facts it tests.
-    question(llm, formal, vocab, shown, temperature, keep_samples, only=new)
+    question(llm, formal, vocab, shown, temperature, keep_samples)
     # Its ninth check, asked before those about two rules, adds assumed facts
     # that say which count is a part of which ("about": "parts").
-    parts(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
+    parts(llm, formal, vocab, temperature, keep_samples, first=first)
     # Its fourth check adds assumed facts about pairs of outcomes ("between").
-    outcomes(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
+    outcomes(llm, formal, vocab, temperature, keep_samples, first=first)
     # Its fifth check adds assumed facts about the conditions of two rules that
     # clash ("between", with "about": "conditions").
-    conditions(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
+    conditions(llm, formal, vocab, temperature, keep_samples, first=first)
     # Its sixth check adds assumed facts that say where what one rule demands
     # makes another rule apply ("between", with "about": "applies").
-    applies(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
+    applies(llm, formal, vocab, temperature, keep_samples, first=first)
     # Its seventh check asks, in a spec about runs, whether two rules that clash
     # and have each a condition of its own speak of the same thing
     # ("thing_pairs"). No fact comes of it; checks.py marks the conflict.
-    things(llm, formal, vocab, temperature, keep_samples, only=new, first=first)
+    things(llm, formal, vocab, temperature, keep_samples, first=first)
     # Its eighth check asks, about each conflict of two rules that the checks
     # find in the model as it is now, whether the two clash as they are
     # written ("word_pairs"). No fact comes of it; checks.py marks the conflict.
-    words(llm, formal, temperature, keep_samples, only=new, first=first)
-    # Step 7 (optional) adds "second" to the rules.
-    if second is not None and not base:
-        second_reading(second, formal, samples, temperature, keep_samples)
+    words(llm, formal, temperature, keep_samples, first=first)
 
     if keep_samples:
         for rule, answers in zip(formal_rules, answers_per_rule):
@@ -504,50 +459,16 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
             formal_rules[index]["first_samples" if formal_rules[index].get("reread") else "reread_samples"] = answers
         for rule, answers in zip(to_restate, restatements):
             rule["restated_samples"] = answers
-        # The answers of a second facts question are kept apart: the vote of
-        # the base can then still be redone from "fact_samples" alone.
-        formal["added_fact_samples" if base else "fact_samples"] = fact_answers
+        formal["fact_samples"] = fact_answers
     return formal
-
-
-def formalize_sets(llm: LLM, spec_text: str, sets: int, samples: int = 8,
-                   temperature: float = 0.7, keep_samples: bool = False,
-                   second: LLM | None = None, whole_run: bool = False,
-                   first: set | None = None) -> list[dict]:
-    """Formalize the same document `sets` times, each time with its own symbols.
-
-    The read step chooses the symbols, and the findings follow from that
-    choice. Formalizing several times shows which findings depend on it
-    (checks.combine counts them).
-
-    The first model is the usual one (read step at temperature 0). The others
-    use SET_TEMPERATURE, so the model picks different symbols. All models must
-    list the same rules: one that splits the document differently is dropped,
-    and the rule ids of the first model are used everywhere.
-
-    Returns the formal models, at least one, at most `sets`.
-    """
-    usual = formalize(llm, spec_text, samples, temperature, 0.0, keep_samples, second,
-                      whole_run=whole_run, first=first)
-    models = [usual]
-    for _ in range(sets - 1):
-        model = formalize(llm, spec_text, samples, temperature, SET_TEMPERATURE, keep_samples, second,
-                          whole_run=whole_run, first=first)
-        if len(model["rules"]) != len(usual["rules"]):
-            continue  # a different list of rules: its findings could not be matched
-        for rule, reference in zip(model["rules"], usual["rules"]):
-            rule["id"] = reference["id"]
-        models.append(model)
-    return models
 
 
 def _translate(llm: LLM, symbol_list: str, rule: dict, samples: int, temperature: float,
                system: str = FORMALIZE_SYSTEM) -> list[dict]:
     """Ask a model to translate one rule into logic, `samples` times.
 
-    This is the one question behind steps 2, 5 and 7. Step 5 shows fewer
-    symbols and adds RESTATE_NOTE to the instructions; step 7 puts the very
-    same question to the second model.
+    This is the one question behind steps 2 and 5. Step 5 shows fewer
+    symbols and adds RESTATE_NOTE to the instructions.
 
     symbol_list  the symbols the model may use, as _symbol_list writes them
     """
@@ -570,22 +491,19 @@ def _symbol_list(symbols: list[dict], hidden: set = frozenset()) -> str:
     )
 
 
-def _read(llm: LLM, spec_text: str, first_temperature: float,
-          existing: list[dict] = (), again: bool = False,
+def _read(llm: LLM, spec_text: str, existing: list[dict] = (),
           whole_run: bool = False) -> tuple[list[dict], list[dict]]:
     """Step 1: extract the rules and the symbols, retrying if the symbols are unusable.
 
-    existing  the symbols of a formal model that the document adds to. The
-              model is shown them and asked to use them (READ_MORE). Returned
-              are the rules of the document, and all symbols: the existing
-              ones first, then those the model added.
-    again     the document holds rules that were read before and lack a
-              symbol (READ_AGAIN, see _read_again)
+    existing  the symbols so far, for the second read of the rules that lack
+              a symbol (_read_again). The model is shown them and asked to
+              use them (READ_MORE, READ_AGAIN). Returned are the rules of the
+              document, and all symbols: the existing ones first, then those
+              the model added.
     whole_run the rules are about whole runs: the symbols are to be described
               as facts about a run, not about a moment (READ_RUN)
     """
-    system = (READ_SYSTEM + (READ_RUN if whole_run else "") + (READ_MORE if existing else "")
-              + (READ_AGAIN if again else ""))
+    system = READ_SYSTEM + (READ_RUN if whole_run else "") + (READ_MORE + READ_AGAIN if existing else "")
     user = (f"Symbols of the system so far:\n{_symbol_list(existing)}\n\nDocument:\n{spec_text}"
             if existing else spec_text)
     known = {symbol["name"] for symbol in existing}
@@ -594,7 +512,7 @@ def _read(llm: LLM, spec_text: str, first_temperature: float,
     # names), ask again with more randomness to get a different one: a little
     # first, then a lot. At temperature 0 the first answer was usable for all
     # 204 specs of eval to eval8 and specs/ (T18), so the retry is rare.
-    for temperature in (first_temperature, 0.3, 0.9):
+    for temperature in (0.0, 0.3, 0.9):
         answers = llm.ask(system, user, READ_SCHEMA, temperature=temperature,
                           max_tokens=READ_MAX_TOKENS)
         if not answers:
@@ -644,8 +562,7 @@ def _once(rules: list[dict]) -> list[dict]:
     return list(kept.values())
 
 
-def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], temperature: float,
-                whole_run: bool = False) -> list[dict]:
+def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], whole_run: bool = False) -> list[dict]:
     """Ask the LLM for symbols missing from the supplied rules' outcomes.
 
     A missing symbol can cause a translation to demand only `true`.
@@ -665,7 +582,7 @@ def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], temperature: f
         return []
     document = "\n".join(f"{rule['id']}: {rule['text']}" for rule in rules)
     try:
-        _, longer = _read(llm, document, temperature, symbols, again=True, whole_run=whole_run)
+        _, longer = _read(llm, document, symbols, whole_run=whole_run)
     except RuntimeError:
         return []
     return longer[len(symbols):]
@@ -814,15 +731,13 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
     return result
 
 
-def _group_by_meaning(vocab: Vocabulary, answers: list[dict], given: list = (),
-                      allowed=None) -> list[list[tuple[dict, Rule]]]:
-    """Group translations by meaning: steps 3, 5 and 7 all count them this way.
+def _group_by_meaning(vocab: Vocabulary, answers: list[dict], allowed=None) -> list[list[tuple[dict, Rule]]]:
+    """Group translations by meaning: steps 3 and 5 both count them this way.
 
     Each group is a list of (answer, compiled rule) that mean the same, in the
     order the answers came. An answer that cannot be compiled (an unknown
     symbol, a malformed formula, "none") does not count.
 
-    given    what the comparison may take as true (step 7: the required events)
     allowed  a test a compiled answer must pass to count (step 5: no hidden symbol)
     """
     groups: list[list[tuple[dict, Rule]]] = []
@@ -834,7 +749,7 @@ def _group_by_meaning(vocab: Vocabulary, answers: list[dict], given: list = (),
         if allowed is not None and not allowed(compiled):
             continue
         for group in groups:
-            if vocab.same_meaning(group[0][1], compiled, given):
+            if vocab.same_meaning(group[0][1], compiled):
                 group.append((answer, compiled))
                 break
         else:
@@ -998,24 +913,6 @@ def _agreed_facts(vocab: Vocabulary, answers: list[dict], asked: int,
 # ---------------------------------------------------------------- step 5: links
 
 
-def _more_facts(vocab: Vocabulary, known: list[dict], voted: list[dict]) -> list[dict]:
-    """The facts of a base model, and after them the newly voted facts that say something new.
-
-    A voted fact is left out when the facts of the base imply it or contradict
-    it (those that step 6 rejected do not count). The others get the next ids.
-    """
-    formulas = [vocab.parse(fact["formula"]) for fact in known
-                if fact.get("check", {}).get("verdict") != "rejected"]
-    facts = list(known)
-    for fact in voted:
-        formula = vocab.parse(fact["formula"])
-        if vocab.implies(formulas, formula) or vocab.impossible(formulas + [formula]):
-            continue
-        formulas.append(formula)
-        facts.append({**fact, "id": f"F{len(facts) + 1}"})
-    return facts
-
-
 def _symbols_to_hide(vocab: Vocabulary, formal_rules: list[dict]) -> dict[str, set[str]]:
     """Which rules are translated again in step 5, and without which symbols.
 
@@ -1098,83 +995,3 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
             "consequent": answer["consequent"],
         })
     return links
-
-
-# ------------------------------------------------------- step 7: second reader
-
-
-def second_reading(llm: LLM, formal: dict, samples: int = 8, temperature: float = 0.7,
-                   keep_samples: bool = False) -> None:
-    """Step 7 (optional): a second model translates every rule, and Z3 compares.
-
-    llm     the second model, of another family than the one that made `formal`
-    formal  the formal model, changed in place
-
-    The 8 samples of step 2 come from one model, which makes the same choice
-    again and again, also where a reader would hesitate (experiments.md 9.3). A
-    second model is an independent reader. It gets exactly the prompt of
-    step 2: the same symbols and the same requirement, 8 times. The
-    translation is confirmed when more than half of its 8 answers mean the
-    same (the majority rule of facts, links and questions). Example:
-
-        requirement   "WHEN a comment has been reported three times THEN hide it"
-        translation   (= report_count 3) => comment_hidden    main model, 8 of 8
-        second model  (>= report_count 3) => comment_hidden   5 of its 8 answers
-                      (= report_count 3) => comment_hidden    3 of its 8 answers
-        verdict       not confirmed (3 of 8): the rule is ambiguous
-
-    Adds rule["second"] to every rule that has a translation (see
-    judge_second); checks.settled() turns "not confirmed" into an ambiguity.
-    """
-    shown = _symbol_list(formal["symbols"])
-    rules = [rule for rule in formal["rules"] if rule.get("status") != "rejected"]
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only; Z3 below
-        answers_per_rule = list(pool.map(
-            lambda rule: _translate(llm, shown, rule, samples, temperature), rules))
-
-    vocab = Vocabulary(formal["symbols"])
-    for rule, answers in zip(rules, answers_per_rule):
-        rule["second"] = judge_second(vocab, rule, answers, samples)
-        if keep_samples:
-            rule["second"]["samples"] = answers
-
-
-def judge_second(vocab: Vocabulary, rule: dict, answers: list[dict], asked: int) -> dict:
-    """Step 7, the Z3 part: does the second model confirm the translation of `rule`?
-
-    answers  the second model's translations of the rule
-    asked    how many were requested (an unusable answer counts as not confirming)
-
-    Returns the "second" entry of the rule:
-
-        {"support": "3/8",      how many of its answers mean the same as the translation
-         "confirms": False,     more than half of them?
-         "reading", "antecedent", "consequent",   its most common OTHER reading, if any
-         "differs_when": {...}}                   a situation where that one and the
-                                                  translation differ
-
-    The answers are compared only where the events that the translation's
-    condition requires happen. Whether a model also writes the event into
-    the rule is a detail of modelling, not a reading of the words:
-
-        "WHEN a courier fails to deliver an order for the second time THEN ..."
-        translation   (and delivery_failed (= failed_deliveries 2)) => ...
-        answer        (= failed_deliveries 2) => ...        the same, once delivery_failed happens
-    """
-    translation = vocab.rule(rule)
-    required = [vocab.variables[name] for name in sorted(vocab.events)
-                if vocab.implies([translation.antecedent], vocab.variables[name])]
-
-    same, others = 0, []  # answers that mean the translation; groups of other readings
-    for group in _group_by_meaning(vocab, answers, required):
-        if vocab.same_meaning(translation, group[0][1], required):
-            same += len(group)
-        else:
-            others.append(group)
-
-    second = {"support": f"{same}/{asked}", "confirms": same > MAJORITY * asked}
-    if others:
-        answer, compiled = _simplest(max(others, key=len))
-        second.update({key: answer[key] for key in ("reading", "antecedent", "consequent")})
-        second["differs_when"] = vocab.difference(translation, compiled, required)
-    return second

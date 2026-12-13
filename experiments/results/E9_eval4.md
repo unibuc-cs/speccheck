@@ -1,20 +1,16 @@
-# Evaluation (3 runs per spec, 1 symbol sets per run, model Qwen/Qwen3.8-27B-FP8, 2026-11-18T16:00:58)
+# Evaluation (3 runs per spec, model Qwen/Qwen3.8-27B-FP8, 2026-11-18T16:00:58)
 
-24 specs, 72 runs scored; second reader: thelamapi/next-70b.
+24 specs, 72 runs scored.
 
 ## By configuration
 
 | Configuration | Planted conflicts found | direct | overlap | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags on clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|---|
-| default (1 symbol set) | 21/21 | 9/9 | 12/12 | 6/18 | 29 | 14/36 | 7 | 22 |
+| default | 21/21 | 9/9 | 12/12 | 6/18 | 29 | 14/36 | 7 | 22 |
 | doubtful conflicts set aside | 21/21 | 9/9 | 12/12 | 0/18 | 1 | 14/36 | 7 | 22 |
 | without step 6 (no questions, nothing checked) | 21/21 | 9/9 | 12/12 | 6/18 | 27 | 19/36 | 12 | 44 |
 | without step 6, doubtful set aside | 21/21 | 9/9 | 12/12 | 0/18 | 2 | 19/36 | 12 | 44 |
 | without checks of links and facts | 21/21 | 9/9 | 12/12 | 6/18 | 27 | 14/36 | 7 | 22 |
-| translation needs 7 of 8 answers | 21/21 | 9/9 | 12/12 | 6/18 | 29 | 16/36 | 18 | 62 |
-| second reader | 21/21 | 9/9 | 12/12 | 6/18 | 29 | 30/36 | 15 | 59 |
-| second reader, without step 6 | 21/21 | 9/9 | 12/12 | 6/18 | 27 | 29/36 | 16 | 72 |
-| second reader, 7 of 8 answers | 21/21 | 9/9 | 12/12 | 6/18 | 29 | 30/36 | 25 | 91 |
 | without assumed facts and links | 18/21 | 6/9 | 12/12 | 1/18 | 8 | 14/36 | 7 | 22 |
 | pairs of rules only | 21/21 | 9/9 | 12/12 | 6/18 | 29 | 14/36 | 7 | 22 |
 
@@ -22,28 +18,24 @@
 
 | Configuration | and/or | boundary | if | only |
 |---|---|---|---|---|
-| default (1 symbol set) | 4/9 | 3/9 | 2/9 | 5/9 |
+| default | 4/9 | 3/9 | 2/9 | 5/9 |
 | without step 6 (no questions, nothing checked) | 4/9 | 2/9 | 4/9 | 9/9 |
-| translation needs 7 of 8 answers | 6/9 | 3/9 | 2/9 | 5/9 |
-| second reader | 6/9 | 6/9 | 9/9 | 9/9 |
-| second reader, without step 6 | 6/9 | 5/9 | 9/9 | 9/9 |
-| second reader, 7 of 8 answers | 6/9 | 6/9 | 9/9 | 9/9 |
 
-## Ambiguity flags and the other reading (default (1 symbol set))
+## Ambiguity flags and the other reading (default)
 
 | Ambiguity flags | All | The other reading changes a conflict | Only a gap | Nothing |
 |---|---|---|---|---|
 | planted | 11 | 1 | 3 | 7 |
 | other | 13 | 0 | 5 | 8 |
 
-## Gaps (default (1 symbol set))
+## Gaps (default)
 
 | Gap search | Planted gaps found | Clean runs with a gap on a covered event | Gaps on clean specs, with an event | Gaps on clean specs, all |
 |---|---|---|---|---|
 | over all situations (as before step 26) | 0/0 | 0/0 | 0 | 54 |
 | once for each event | 0/0 | 0/0 | 27 | 45 |
 
-## By spec (default (1 symbol set))
+## By spec (default)
 
 | Spec | Runs | Expected conflicts found | Unexpected conflicts (rules: runs) | Ambiguity flags (rule: runs) |
 |---|---|---|---|---|

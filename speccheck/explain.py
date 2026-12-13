@@ -17,10 +17,9 @@ Four functions, used in this order:
     render     the Markdown report
 
 "models" below is the list of formal models of the document (formal.json
-dicts). There is one, unless several symbol sets were asked for; a finding
-then says in "model" which one its witness is written in. A change that is
-checked in parts (change.parts) has one model for each part, and a finding
-says in the same way which part it is from.
+dicts). There is one, unless a change is checked in parts (change.parts):
+then there is one model for each part, and a finding says in "model" which
+part its situation is written in.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -268,11 +267,6 @@ def evidence(finding: dict, formal: dict) -> str:
                 f"readings and the situation below, and asked whether the words decide "
                 f"between them, the answers were: {answers['translation']} for reading 1, "
                 f"{answers['other']} for reading 2, {answers['either']} 'either'.")
-    elif finding.get("found_by") == "models":
-        text = (f"Requirement {finding['rule']} has no single clear meaning. Two independent "
-                f"models read it differently: only {finding['second_support']} translations by "
-                f"the second model mean the same as reading 1; reading 2 is its most common "
-                f"other reading.")
     else:
         split = "/".join(str(n) for n in finding.get("split", [])) or "none usable"
         text = (f"Requirement {finding['rule']} has no single clear meaning "
@@ -355,7 +349,7 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
     note   lines to put under the summary line (the check of a change says
            there which findings it shows, see change.report_lines)
     parts  the models are those of the parts of one large project
-           (change.parts), not symbol sets of one document
+           (change.parts)
     """
     solver = [f for f in findings if f["type"] != "review"]
     notes = [f for f in findings if f["type"] == "review"]
@@ -371,7 +365,7 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         f"# Requirements analysis: {title}",
         "",
         f"{len({rule['id'] for model in models for rule in model['rules']})} requirements analysed"
-        + (f" in {len(models)} part(s)" if parts else f" with {len(models)} symbol sets" if len(models) > 1 else "")
+        + (f" in {len(models)} part(s)" if parts else "")
         + f": {counts['conflict']} conflict(s)"
         + (f" ({doubtful['conflict']} doubtful)" if doubtful["conflict"] else "")
         + f", {counts['gap']} gap(s)"
@@ -439,9 +433,6 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
             remarks.append(f"opened by removing {', '.join(finding['opened_by'])}")
         if finding.get("depends_on_reading"):
             remarks.append(f"depends on the reading of {', '.join(finding['depends_on_reading'])}")
-        if "support" in finding:  # several symbol sets were used
-            found, total = finding["support"].split("/")
-            remarks.append(f"found with {found} of {total} symbol sets")
         if "parts" in finding:  # a large project, checked in parts
             found, total = finding["parts"].split("/")
             remarks.append(f"found in {found} of {total} parts")

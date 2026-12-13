@@ -41,12 +41,11 @@ from speccheck.formalize import formalize
 from speccheck.llm import LLM
 from speccheck.refine import refine
 
-# The settings compared: (label, samples per rule, temperature, read temperature).
+# The settings compared: (label, samples per rule, temperature).
 SETTINGS = [
-    ("1 greedy translation",          1, 0.0, 0.0),  # no sampling: ambiguity cannot be seen
-    ("8 samples, T=0.7 (default)",    8, 0.7, 0.0),
-    ("8 samples, T=1.0",              8, 1.0, 0.0),
-    ("8 samples, symbols also vary",  8, 0.7, 0.7),  # a different symbol list on each run
+    ("1 greedy translation",          1, 0.0),  # no sampling: ambiguity cannot be seen
+    ("8 samples, T=0.7 (default)",    8, 0.7),
+    ("8 samples, T=1.0",              8, 1.0),
 ]
 
 # Files that speccheck itself writes next to a spec; never the spec.
@@ -56,17 +55,16 @@ OUTPUT_FILES = ("report.md", "refined.md")
 def one_run(job: tuple) -> dict:
     """Run the LLM steps on one spec once.
 
-    job = (base_url, review, spec_text, samples, temperature, read_temperature).
+    job = (base_url, review, spec_text, samples, temperature).
     Returns {"formal": ...} (plus "review" when asked for) or {"error": ...}.
     Runs in a worker process, so it opens its own connection to the server.
     """
-    base_url, review, spec_text, samples, temperature, read_temperature = job
+    base_url, review, spec_text, samples, temperature = job
     try:
         llm = LLM(base_url)
         # keep_samples: the raw LLM answers are saved too, so the clustering and
         # the vote on facts can be studied later without asking the LLM again.
-        result = {"formal": formalize(llm, spec_text, samples, temperature, read_temperature,
-                                      keep_samples=True)}
+        result = {"formal": formalize(llm, spec_text, samples, temperature, keep_samples=True)}
         if review:
             # The review does not depend on the settings: it is one call at
             # temperature 0. Repeating it shows how much it varies on its own.
@@ -160,10 +158,13 @@ def tables(data: dict) -> str:
         "| Review notes per run |",
         "|---|---|---|---|---|---|",
     ]
+    # The settings of the saved file, in their order: E1 and E2 have a fourth, in which the
+    # read step drew other symbols on each run, which the code no longer has.
+    labels = list(dict.fromkeys(run["setting"] for run in data["runs"]))
     for name, spec in data["specs"].items():
         expected = {tuple(sorted(conflict)) for conflict in spec["expected"]}
-        for setting in SETTINGS:
-            runs = [r for r in data["runs"] if r["spec"] == name and r["setting"] == setting[0]]
+        for label in labels:
+            runs = [r for r in data["runs"] if r["spec"] == name and r["setting"] == label]
             ok = [score(r) for r in runs if "formal" in r]
             total = f"/{len(runs)}"
             # The facts may only add conflicts. Stop loudly if that is ever broken.
@@ -173,7 +174,7 @@ def tables(data: dict) -> str:
                 return text if has_review else "n/a"
 
             conflicts.append(
-                f"| {name} | {setting[0]} "
+                f"| {name} | {label} "
                 f"| {sum(expected <= r['alone'] for r in ok)}{total} "
                 f"| {sum(expected <= r['with_facts'] for r in ok)}{total} "
                 f"| {review_cell(str(sum(expected <= r['review'] for r in ok)) + total)} "
@@ -182,7 +183,7 @@ def tables(data: dict) -> str:
                 f"| {review_cell(str(sum(bool(r['review'] - expected) for r in ok)))} |"
             )
             details.append(
-                f"| {name} | {setting[0]} "
+                f"| {name} | {label} "
                 f"| {counted((r['facts'] for r in ok), 'fact(s)')} "
                 f"| {counted((r['gaps'] for r in ok), 'gap(s)')} | "
                 + (", ".join(f"rule {rule}: {count}" for rule, count in

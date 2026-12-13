@@ -1,4 +1,4 @@
-# Evaluation (2 runs per spec, 1 symbol sets per run, temperature 0.7, model Qwen/Qwen3.8-27B-FP8, 2026-11-25T20:50:18)
+# Evaluation (2 runs per spec, temperature 0.7, model Qwen/Qwen3.8-27B-FP8, 2026-11-25T20:50:18)
 
 24 specs, 40 runs scored, 8 failed.
 
@@ -6,26 +6,25 @@
 
 | Configuration | Planted conflicts found | direct | overlap | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags on clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|---|
-| default (1 symbol set) | 19/20 | 9/10 | 10/10 | 7/10 | 83 | 0/0 | 2 | 16 |
+| default | 19/20 | 9/10 | 10/10 | 7/10 | 83 | 0/0 | 2 | 16 |
 | doubtful conflicts set aside | 15/20 | 9/10 | 6/10 | 3/10 | 38 | 0/0 | 2 | 16 |
 | without step 6 (no questions, nothing checked) | 19/20 | 9/10 | 10/10 | 7/10 | 84 | 0/0 | 3 | 20 |
 | without step 6, doubtful set aside | 15/20 | 9/10 | 6/10 | 3/10 | 38 | 0/0 | 3 | 20 |
 | without checks of links and facts | 19/20 | 9/10 | 10/10 | 7/10 | 84 | 0/0 | 2 | 16 |
-| translation needs 7 of 8 answers | 19/20 | 9/10 | 10/10 | 7/10 | 83 | 0/0 | 9 | 43 |
 | without assumed facts and links | 10/20 | 0/10 | 10/10 | 2/10 | 16 | 0/0 | 2 | 16 |
 | facts vote without the parentheses repair | 18/20 | 8/10 | 10/10 | 7/10 | 84 | 0/0 | 2 | 16 |
 | without the questions about outcomes | 14/20 | 4/10 | 10/10 | 4/10 | 39 | 0/0 | 2 | 16 |
 | without the questions about outcomes, doubtful set aside | 10/20 | 4/10 | 6/10 | 0/10 | 0 | 0/0 | 2 | 16 |
 | pairs of rules only | 19/20 | 9/10 | 10/10 | 7/10 | 83 | 0/0 | 2 | 16 |
 
-## Ambiguity flags and the other reading (default (1 symbol set))
+## Ambiguity flags and the other reading (default)
 
 | Ambiguity flags | All | The other reading changes a conflict | Only a gap | Nothing |
 |---|---|---|---|---|
 | planted | 0 | 0 | 0 | 0 |
 | other | 9 | 2 | 1 | 6 |
 
-## Gaps (default (1 symbol set))
+## Gaps (default)
 
 | Gap search | Planted gaps found | Clean runs with a gap on a covered event | Gaps on clean specs, with an event | Gaps on clean specs, all |
 |---|---|---|---|---|
@@ -33,7 +32,7 @@
 | once for each event | 10/10 | 2/10 | 12 | 22 |
 | once for each event, doubtful set aside | 10/10 | 2/10 | 12 | 22 |
 
-## By spec (default (1 symbol set))
+## By spec (default)
 
 | Spec | Runs | Expected conflicts found | Unexpected conflicts (rules: runs) | Ambiguity flags (rule: runs) |
 |---|---|---|---|---|

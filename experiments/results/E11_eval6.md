@@ -1,4 +1,4 @@
-# Evaluation (3 runs per spec, 1 symbol sets per run, model Qwen/Qwen3.8-27B-FP8, 2026-11-19T10:12:31)
+# Evaluation (3 runs per spec, model Qwen/Qwen3.8-27B-FP8, 2026-11-19T10:12:31)
 
 24 specs, 72 runs scored.
 
@@ -6,12 +6,11 @@
 
 | Configuration | Planted conflicts found | direct | overlap | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags on clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|---|
-| default (1 symbol set) | 15/18 | 3/6 | 12/12 | 8/18 | 25 | 19/36 | 2 | 14 |
+| default | 15/18 | 3/6 | 12/12 | 8/18 | 25 | 19/36 | 2 | 14 |
 | doubtful conflicts set aside | 15/18 | 3/6 | 12/12 | 0/18 | 0 | 19/36 | 2 | 14 |
 | without step 6 (no questions, nothing checked) | 15/18 | 3/6 | 12/12 | 9/18 | 33 | 16/36 | 5 | 22 |
 | without step 6, doubtful set aside | 15/18 | 3/6 | 12/12 | 0/18 | 0 | 16/36 | 5 | 22 |
 | without checks of links and facts | 15/18 | 3/6 | 12/12 | 9/18 | 33 | 19/36 | 2 | 14 |
-| translation needs 7 of 8 answers | 15/18 | 3/6 | 12/12 | 8/18 | 25 | 30/36 | 12 | 43 |
 | without assumed facts and links | 12/18 | 3/6 | 9/12 | 0/18 | 0 | 19/36 | 2 | 14 |
 | pairs of rules only | 15/18 | 3/6 | 12/12 | 8/18 | 25 | 19/36 | 2 | 14 |
 
@@ -19,25 +18,24 @@
 
 | Configuration | and/or | boundary | if | only |
 |---|---|---|---|---|
-| default (1 symbol set) | 4/9 | 7/9 | 3/9 | 5/9 |
+| default | 4/9 | 7/9 | 3/9 | 5/9 |
 | without step 6 (no questions, nothing checked) | 3/9 | 6/9 | 1/9 | 6/9 |
-| translation needs 7 of 8 answers | 9/9 | 8/9 | 7/9 | 6/9 |
 
-## Ambiguity flags and the other reading (default (1 symbol set))
+## Ambiguity flags and the other reading (default)
 
 | Ambiguity flags | All | The other reading changes a conflict | Only a gap | Nothing |
 |---|---|---|---|---|
 | planted | 15 | 0 | 5 | 10 |
 | other | 9 | 1 | 5 | 3 |
 
-## Gaps (default (1 symbol set))
+## Gaps (default)
 
 | Gap search | Planted gaps found | Clean runs with a gap on a covered event | Gaps on clean specs, with an event | Gaps on clean specs, all |
 |---|---|---|---|---|
 | over all situations (as before step 26) | 0/0 | 0/0 | 0 | 50 |
 | once for each event | 0/0 | 0/0 | 31 | 49 |
 
-## By spec (default (1 symbol set))
+## By spec (default)
 
 | Spec | Runs | Expected conflicts found | Unexpected conflicts (rules: runs) | Ambiguity flags (rule: runs) |
 |---|---|---|---|---|

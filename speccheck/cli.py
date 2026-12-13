@@ -21,21 +21,6 @@ Options that change what is done:
                       ("about_change"), and the others are not worded.
                       merged.md and formal.json also hold what the change
                       removes (labels X1, X2, ...); the checks leave it out.
-    --incremental     with --change: the cheaper way, off by default. The
-                      specs that exist are formalized once, and that formal
-                      model is kept in openspec/.speccheck/base.json. For
-                      the change, only its new scenarios are formalized
-                      (written as new.md, not merged.md), with the symbols
-                      of that model. A change then costs about a seventh of
-                      a full run, and a change that only removes costs
-                      nothing before the wording. It finds a little less: on
-                      the held-out eval14, 50 of the 54 planted conflicts
-                      that the full run found (research_log.md, E20).
-                      The saved model is made again, by one full run, when
-                      the text of the specs has changed (so also after a
-                      change was archived into them) or when another model
-                      is used. Delete the file to force that. Not with
-                      --symbol-sets, --second-base-url or --review.
     --whole-run       the rules are about a whole run of the system, in which
                       several things happen one after the other (an agent
                       that calls tools: "WHEN a call of ship_parcel succeeds
@@ -62,23 +47,14 @@ the change touches. The documents and formal models of the parts are written
 into parts/ (merged_01.md, formal_01.json, ...), the parts are formalized at
 the same time, and one report is written. A finding among the rules of the
 change says in how many parts it was found as it is shown, and what is not
-doubtful comes first. Not with --symbol-sets, --second-base-url or --review;
-scenarios are not looked for. --incremental does not split a project: it
-keeps one model of all the specs, which must fit one document.
+doubtful comes first. Not with --review; scenarios are not looked for.
 
-    --symbol-sets K   formalize K times, each time with its own symbols. Every
-                      finding then says with how many of the K sets it was
-                      found. The extra models are saved as formal_2.json ...
     --formal FILE...  no formalization: reuse saved formal model(s). A name
                       with * in it stands for every file it matches. With
                       --change, each document takes the saved models that
                       hold its rules, so the models of the parts of a large
                       project can all be given, in any order, also when
                       --against selects fewer spec files than were formalized.
-    --second-base-url URL
-                      a second model, of another family, translates every
-                      rule again (formalize step 7); where its reading differs,
-                      the rule is reported as ambiguous. Off by default.
     --reasoning EFFORT
                       how much the model is to think before each answer, in
                       the server's words: none, low, medium, high. Without
@@ -93,19 +69,18 @@ keeps one model of all the specs, which must fit one document.
 
 import argparse
 import glob
-import hashlib
 import json
 import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from .change import (Merged, about_change, after_model, base_document, changed_rules, combine_parts, merge, parts,
-                     report_lines, with_examples)
-from .checks import analyze, combine, find_scenarios
+from .change import (Merged, about_change, after_model, changed_rules, combine_parts, merge, parts, report_lines,
+                     with_examples)
+from .checks import analyze, find_scenarios
 from .code_check import against, capabilities, new_names, said
 from .explain import explain, judge, render
-from .formalize import formalize, formalize_sets
+from .formalize import formalize
 from .llm import LLM
 from .refine import confirm, refine, refined_text
 
@@ -114,10 +89,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="speccheck", description="Check a requirements spec for conflicts, gaps and ambiguities.")
     parser.add_argument("spec", type=Path, nargs="?", help="the requirements document (Markdown or plain text)")
     parser.add_argument("--change", type=Path, help="an OpenSpec change folder (openspec/changes/NAME) to check against the specs that exist")
-    parser.add_argument("--incremental", action="store_true",
-                        help="with --change: the cheaper way, off by default. The specs that exist are formalized "
-                             "once and kept in openspec/.speccheck/base.json; for the change, only its new "
-                             "scenarios are formalized. Finds a little less than the full run (experiments.md 7.3)")
     parser.add_argument("--base-url", help="OpenAI-compatible server, e.g. http://localhost:18200/v1")
     parser.add_argument("--model", help="model name (default: the model the server offers)")
     parser.add_argument("--reasoning", metavar="EFFORT",
@@ -125,9 +96,7 @@ def main() -> None:
                              "(default: nothing is said to a local server, none to a hosted model of OpenAI)")
     parser.add_argument("--samples", type=int, default=8, help="answers drawn per rule and for the domain facts")
     parser.add_argument("--temperature", type=float, default=0.7, help="variety of those answers")
-    parser.add_argument("--symbol-sets", type=int, default=1, help="formalize this many times, each with its own symbols")
     parser.add_argument("--formal", type=Path, nargs="+", help="reuse these formal model files instead of asking the LLM")
-    parser.add_argument("--second-base-url", help="a second model's server: it translates every rule again (off by default)")
     parser.add_argument("--out", type=Path, help="output folder (default: the spec's folder)")
     parser.add_argument("--review", action="store_true", help="also let the LLM review the text (off by default)")
     parser.add_argument("--whole-run", action="store_true",
@@ -148,32 +117,23 @@ def main() -> None:
 
     if bool(args.spec) == bool(args.change):
         parser.error("give a spec file, or --change with an OpenSpec change folder")
-    if args.incremental and not args.change:
-        parser.error("--incremental goes with --change")
-    if args.incremental and (args.symbol_sets > 1 or args.second_base_url or args.review):
-        parser.error("--incremental cannot be combined with --symbol-sets, --second-base-url or --review: "
-                     "it formalizes only the new scenarios of the change, once")
     if (args.examples or args.against) and not args.change:
         parser.error("--examples and --against go with --change")
     if args.catalog and not (args.change and args.base_url):
         parser.error("--catalog goes with --change, and it needs the LLM: give --base-url")
-    if args.incremental and args.against:
-        parser.error("--incremental cannot be combined with --against: it uses the saved model of all the specs")
     pieces = []  # a project too large for one document: the document of each part (change.parts)
     if args.change:
         try:
             re.compile(args.examples or "")
         except re.error as error:
             parser.error(f"--examples: '{args.examples}' is not a regular expression ({error})")
-        # The specs with the change applied, as one document with labelled
-        # scenarios; with --incremental, only the new scenarios of the change.
-        groups = [None] if args.incremental else parts(args.change, args.against)
-        merged = merge(args.change, on_base=args.incremental, examples=args.examples,
-                       only=None if args.incremental else set().union(*groups))
+        # The specs with the change applied, as one document with labelled scenarios.
+        groups = parts(args.change, args.against)
+        merged = merge(args.change, examples=args.examples, only=set().union(*groups))
         if len(groups) > 1:
-            if args.symbol_sets > 1 or args.second_base_url or args.review:
+            if args.review:
                 parser.error(f"the specs have {len(merged.scenarios)} scenarios, so the change is checked in "
-                             f"{len(groups)} parts: not with --symbol-sets, --second-base-url or --review")
+                             f"{len(groups)} parts: not with --review")
             pieces = [merge(args.change, only=group, examples=args.examples) for group in groups]
         spec_text, title, out = merged.text, args.change.name, args.out or args.change
     else:
@@ -183,7 +143,7 @@ def main() -> None:
         out = args.out or args.spec.parent
     out.mkdir(parents=True, exist_ok=True)
     if merged:
-        (out / ("new.md" if args.incremental else "merged.md")).write_text(spec_text, encoding="utf-8")
+        (out / "merged.md").write_text(spec_text, encoding="utf-8")
     llm = LLM(args.base_url, args.model, args.reasoning) if args.base_url else None
     if args.review and not llm:
         parser.error("--review needs the LLM: give --base-url")
@@ -192,8 +152,8 @@ def main() -> None:
              if scenario["status"] in ("added", "modified")} if merged else None
 
     # Stage 1: text -> logic. Either ask the LLM, or load saved results.
-    # `models` is a list: one formal model per symbol set (usually one), or
-    # one for each part of a large project.
+    # `models` is a list: one formal model, or one for each part of a large
+    # project.
     if args.formal:
         # A pattern is expanded here, because not every shell does it.
         files = [name for given in map(str, args.formal)
@@ -214,9 +174,11 @@ def main() -> None:
                 models = [(of(piece) or [{"error": "no saved formal model of this part was given"}])[0]
                           for piece in pieces]
             else:
-                models = of(merged)
+                models = of(merged)[:1]
                 if not models:
                     parser.error("--formal: none of the saved formal models holds the rules of this document")
+        else:
+            models = models[:1]
     elif llm and pieces:
         (out / "parts").mkdir(exist_ok=True)
         print(f"speccheck: {len(merged.scenarios)} scenarios, too many for one document; "
@@ -231,19 +193,9 @@ def main() -> None:
                 (out / "parts" / f"merged_{number:02}.md").write_text(pieces[number - 1].text, encoding="utf-8")
                 _save(out / "parts" / f"formal_{number:02}.json", model)
                 models.append(model)
-    elif llm and args.incremental:
-        # The saved model of the specs that exist, with the new scenarios of
-        # the change added to it. A change that only removes adds nothing.
-        base = _base_model(llm, args.change.parent.parent, args.samples, args.temperature, args.whole_run)
-        models = [formalize(llm, spec_text, args.samples, args.temperature, base=base,
-                            whole_run=args.whole_run, first=first) if spec_text else base]
-        _save(out / "formal.json", models[0])
     elif llm:
-        second = LLM(args.second_base_url) if args.second_base_url else None
-        models = formalize_sets(llm, spec_text, args.symbol_sets, args.samples, args.temperature,
-                                second=second, whole_run=args.whole_run, first=first)
-        for number, model in enumerate(models, start=1):
-            _save(out / ("formal.json" if number == 1 else f"formal_{number}.json"), model)
+        models = [formalize(llm, spec_text, args.samples, args.temperature, whole_run=args.whole_run, first=first)]
+        _save(out / "formal.json", models[0])
     else:
         parser.error("give --base-url (to formalize with the LLM) or --formal (to reuse a formal.json)")
 
@@ -268,15 +220,13 @@ def main() -> None:
         models = [with_examples(after_model(model, document), document)
                   for model, document in zip(models, documents)]
 
-    # Stage 2: logic -> findings. Z3 only. Each model is checked by itself;
-    # `combine` merges the results and counts how many models agree. For a
-    # project in parts, combine_parts does that, and no scenarios are looked
-    # for: a scenario is a consequence of a whole document.
+    # Stage 2: logic -> findings. Z3 only. For a project in parts, each part
+    # is checked by itself and combine_parts merges the results; no scenarios
+    # are looked for: a scenario is a consequence of a whole document.
     if pieces:
         findings, scenarios = combine_parts([analyze(model) for model in models], models, changed), []
     else:
-        findings = combine([analyze(model) for model in models])
-        scenarios = combine([find_scenarios(model) for model in models])
+        findings, scenarios = analyze(models[0]), find_scenarios(models[0])
 
     # A change: only the findings that involve one of its rules go on to stage
     # 3. `others` are those among the requirements that existed before.
@@ -296,8 +246,6 @@ def main() -> None:
                                 new_names(args.change, catalog), capabilities(args.change))
         for finding in code_findings:
             finding["about_change"] = True
-            if not pieces and "parts" in finding:  # several symbol sets of one document, not parts of a project
-                finding["support"] = finding.pop("parts")
         findings += code_findings
         _save(out / "code_rules.json", {"alters": models[0]["code_alters"],
                                         "not_altered": models[0]["code_not_altered"],
@@ -358,35 +306,6 @@ def _formalize_part(job: tuple) -> dict:
         except Exception as error:  # one part must not stop the others
             reason = str(error)
     return {"error": reason}
-
-
-def _base_model(llm: LLM, openspec_dir: Path, samples: int, temperature: float, whole_run: bool = False) -> dict:
-    """The formal model of the specs that exist (openspec/specs), made once and then kept.
-
-    It is saved in openspec/.speccheck/base.json with what it was made from:
-    a fingerprint of the specs (of their labelled text) and the name of the
-    model. It is used as long as both are the same, and made again, by one
-    full run, when one of them is not: the specs were edited, a change was
-    archived into them, or another model is asked. Which of the two happened
-    is said on the error stream, since it decides what the run costs. A model
-    made for moments is not used for whole runs (--whole-run), nor the other
-    way round.
-    """
-    document = base_document(openspec_dir / "specs")
-    fingerprint = hashlib.sha256(document.text.encode("utf-8")).hexdigest()
-    saved = openspec_dir / ".speccheck" / "base.json"
-    if saved.exists():
-        kept = json.loads(saved.read_text(encoding="utf-8"))
-        if (kept.get("fingerprint") == fingerprint and kept.get("model") == llm.model
-                and (kept["formal"].get("situation") == "run") == whole_run):
-            print(f"speccheck: using the saved model of the specs ({saved})", file=sys.stderr)
-            return kept["formal"]
-    print(f"speccheck: formalizing the specs that exist; their model is saved in {saved}", file=sys.stderr)
-    formal = formalize(llm, document.text, samples, temperature, whole_run=whole_run)
-    changed_rules(formal, document)  # stops here if a scenario label did not come back
-    saved.parent.mkdir(exist_ok=True)
-    _save(saved, {"fingerprint": fingerprint, "model": llm.model, "formal": formal})
-    return formal
 
 
 def _save(path: Path, data) -> None:

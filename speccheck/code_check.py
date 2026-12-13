@@ -123,13 +123,11 @@ demands about. If it says that something stays as it is, or that nothing of \
 a kind changes, those names are not altered. A name that is new with the \
 change is not in the list of names: leave it out."""
 
-# One question about all names gives a list that is too long with one of the
-# two models. Qwen3.8 listed a name in 59 of 145 runs of eval36 where Qwen4
-# listed one in 17, mostly from a sentence about what somebody does ("the
-# insights agent reads the page"), and a rule about a listed name is not held
-# against the code: 20 of 30 planted demands were missed that way (T84). So
-# each listed name is asked about again, alone, with the three things that a
-# sentence about it can be.
+# One question about all names gives a list that is too long: Qwen3.8 lists a
+# name mostly from a sentence about what somebody does ("the insights agent
+# reads the page"), and a rule about a listed name is not held against the
+# code (experiments.md, 9.30). So each listed name is asked about again,
+# alone, with the three things that a sentence about it can be.
 CHANGES_SYSTEM = """\
 You are given what a change to a software system says of itself, and one \
 name that the code of the system declares. The change was read as altering \
@@ -214,22 +212,10 @@ requirement demands.
 Give each name exactly as the list has it."""
 
 # The model is asked what the rule needs, thing by thing, and of each what
-# the code says of it. Four other forms of the question were tried on the
-# real project's changes (2026-12-09):
-# - a list of what the code fixes: an empty list in 7 answers of 8;
-# - symbol by symbol: it wrote that only the orchestrator has the tool that
-#   delegates and still that the code "fixes nothing", because it took the
-#   question for "does the code make this happen";
-# - the things needed, then a list of formulas: the right reason in 6
-#   answers of 8, and in 2 of them a formula with names of its own
-#   ("has_tool publishing route_to_agent"), which cannot be used. So each
-#   thing now names the symbol that says it, and (not symbol) is taken when
-#   its formula cannot be read;
-# - each thing "allowed: yes, no or not said": on the three changes that
-#   can be built, 7 rules were found against the code, each for something
-#   that the change itself adds ("the skill has no such step"), although the
-#   question said that this is no "no". So what the change alters is now
-#   asked first, once, and a thing that rests on it is left out by the tool.
+# the code says of it. Each thing names the symbol that says it, and (not
+# symbol) is taken when its formula cannot be read. What the change alters is
+# asked first, once, and a thing that rests on it is left out by the tool.
+# The forms of this question that did not work are in experiments.md, 8.7a.
 CODE_SYSTEM = """\
 You are given one requirement of a change to a software system, the symbols \
 that its formula is written in, what the change alters in the code, and \

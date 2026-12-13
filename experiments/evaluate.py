@@ -2,30 +2,24 @@
 
     python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval2 --name E7_eval2
     python -m experiments.evaluate --rescore experiments/results/E7_eval2.json
-    python -m experiments.evaluate --rescore experiments/results/E7_eval2.json --second-base-url http://localhost:18201/v1
     python -m experiments.evaluate --rescore experiments/results/E7_eval2.json --outcomes-base-url http://localhost:18200/v1 --name T22_eval2
     python -m experiments.evaluate --rescore experiments/results/E27_real4.json --conditions-base-url http://localhost:18200/v1 --name T33_real4
 
 The first form asks the LLM. Every spec folder under --specs is formalized
-`--runs` times; each run makes `--symbol-sets` formal models of the spec (the
-first with the usual symbols, the others with varied ones). `--temperature`
-is the variety of the 8 answers per rule, fact list, link and question
-(default 0.7); the read step of the first symbol set stays at 0. Everything is
-saved to experiments/results/<name>.json: the formal models with all raw answers, the
+`--runs` times, into one formal model each time. `--temperature` is the
+variety of the 8 answers per rule, fact list, link and question (default
+0.7); the read step stays at 0. Everything is saved to
+experiments/results/<name>.json: the formal models with all raw answers, the
 expected findings and the prompts.
 
-The third form adds formalize step 7 to saved runs: a second model translates
-every rule of every saved formal model again, and the file is saved with its
-answers. (The two models then never need the GPUs at the same time.)
-
-The fourth form adds the questions about pairs of outcomes (probe.py, check
+The third form adds the questions about pairs of outcomes (probe.py, check
 4) to saved runs that were made without them. The check comes last in step 6
 and needs only the formal model, so on saved runs it does what it would have
 done in the run itself. Only what it adds is saved, under the new name, in a
 small file that names the runs it belongs to; --rescore on that file loads
 both (see load).
 
-The fifth form does the same for the questions about the conditions of two
+The fourth form does the same for the questions about the conditions of two
 rules that clash (probe.py, check 5), which come after check 4.
 
 All forms then score the saved runs with the solver and write
@@ -53,11 +47,8 @@ A folder with an openspec/ folder in it is an OpenSpec project with one change
 cases are scored on their own (change_tables): only the findings that involve
 the change count, as in the report of `speccheck --change`.
 
-With --incremental such cases are run the other way (`speccheck --change
---incremental`): the specs of a project are formalized once for each run, and
-for each change only its new scenarios, on top of that model. The summary
-then also says what a change cost, in requests and tokens, so that the two
-ways can be compared.
+Saved runs made with older versions may hold several formal models per run;
+only the first is scored.
 """
 
 import argparse
@@ -69,44 +60,35 @@ from pathlib import Path
 
 from speccheck import formalize as formalize_module
 from speccheck import probe as probe_module
-from speccheck.change import Merged, about_change, after_model, base_document, changed_rules, merge, with_examples
-from speccheck.checks import analyze, combine, find_gaps, is_doubtful, settled
-from speccheck.formalize import formalize, formalize_sets, judge_second, second_reading
+from speccheck.change import Merged, about_change, after_model, changed_rules, merge, with_examples
+from speccheck.checks import analyze, find_gaps, is_doubtful, settled
+from speccheck.formalize import formalize
 from speccheck.llm import LLM
 from speccheck.logic import Vocabulary
 from speccheck.probe import applies, conditions, outcomes, things
 
 # How the check is run by default. Each configuration below changes some of it:
-#   sets         symbol sets used (the first n formal models of a run)
-#   rule         "any": a finding counts if found with at least one symbol set;
-#                "majority": only if found with more than half of them
 #   facts        use the assumed facts and links
 #   max_group    rules triggered together at most, when hunting conflicts
 #   questions    report the ambiguities found by questions (formalize step 6)
 #   link_checks  leave out the links and facts that step 6 rejected
-#   settle       share of the answers a translation needs to stand (step 6)
 #   doubtful     count the conflicts marked doubtful (False: set them aside)
-#   second       use the second reader (step 7); only if the runs have one
 #   repair       keep the facts that the vote kept thanks to the parentheses
 #                repair (False: see without_repair)
 #   outcomes     use the assumed facts of probe check 4, the questions about
 #                pairs of outcomes (False: leave them out)
-DEFAULT = {"sets": 1, "rule": "any", "facts": True, "max_group": 3,
-           "questions": True, "link_checks": True, "doubtful": True, "settle": 0.5,
-           "second": False, "repair": True, "outcomes": True, "conditions": True,
+DEFAULT = {"facts": True, "max_group": 3,
+           "questions": True, "link_checks": True, "doubtful": True,
+           "repair": True, "outcomes": True, "conditions": True,
            "whole_run": True, "examples": True, "renames": True, "every_example": True, "applies": True,
            "own_case": True, "things": True, "words": True, "parts": True, "ends": True}
 
 CONFIGURATIONS = [
-    ("default (1 symbol set)",               {}),
+    ("default",                              {}),
     ("doubtful conflicts set aside",         {"doubtful": False}),
     ("without step 6 (no questions, nothing checked)", {"questions": False, "link_checks": False}),
     ("without step 6, doubtful set aside",   {"questions": False, "link_checks": False, "doubtful": False}),
     ("without checks of links and facts",    {"link_checks": False}),
-    ("translation needs 7 of 8 answers",     {"settle": 0.75}),
-    ("second reader",                        {"second": True}),
-    ("second reader, without step 6",        {"second": True, "questions": False, "link_checks": False}),
-    ("second reader, 7 of 8 answers",        {"second": True, "settle": 0.75}),
     ("without assumed facts and links",      {"facts": False}),
     ("facts vote without the parentheses repair", {"repair": False}),
     ("without the questions about outcomes", {"outcomes": False}),
@@ -137,46 +119,33 @@ CONFIGURATIONS = [
     ("without the questions whether a rule applies", {"applies": False}),
     ("without the questions whether a rule applies, doubtful set aside", {"applies": False, "doubtful": False}),
     ("pairs of rules only",                  {"max_group": 2}),
-    ("3 symbol sets, found with any",        {"sets": 3}),
-    ("3 symbol sets, found with most",       {"sets": 3, "rule": "majority"}),
-    ("5 symbol sets, found with any",        {"sets": 5}),
-    ("5 symbol sets, found with most",       {"sets": 5, "rule": "majority"}),
 ]
 
 # Files that speccheck itself writes next to a spec; never the spec.
 OUTPUT_FILES = ("report.md", "refined.md")
-
-# Answers the second model gives per rule in step 7.
-SECOND_SAMPLES = 8
 
 # Answers per rule and per fact list in the runs (formalize's default).
 SAMPLES = 8
 
 
 def one_run(job: tuple) -> dict:
-    """Formalize one spec once, with several symbol sets.
+    """Formalize one spec once.
 
-    job = (base_url, spec, symbol_sets, temperature, base, whole_run); spec is
-    the entry that collect() made for this spec. base is a formal model to add
-    the spec to (--incremental), or None. whole_run: the rules are about whole
-    runs (--whole-run). Returns {"models": [...], "cost": ...} or
+    job = (base_url, spec, temperature, whole_run); spec is the entry that
+    collect() made for this spec. whole_run: the rules are about whole runs
+    (--whole-run). Returns {"models": [the formal model], "cost": ...} or
     {"error": ...}; cost is what the run asked of the LLM. Runs in a worker
     process.
     """
-    base_url, spec, symbol_sets, temperature, base, whole_run = job
+    base_url, spec, temperature, whole_run = job
     llm = LLM(base_url)
     # The rules of a change: step 6 asks about their pairs first.
     first = {label for label, scenario in spec["change"]["scenarios"].items()
              if scenario["status"] in ("added", "modified")} if "change" in spec else None
     try:
         # keep_samples: the raw LLM answers are saved too, for later study.
-        if base is None:
-            models = formalize_sets(llm, spec["text"], symbol_sets, temperature=temperature, keep_samples=True,
-                                    whole_run=whole_run, first=first)
-        else:  # a change that only removes adds nothing to the base
-            models = [formalize(llm, spec["text"], temperature=temperature, keep_samples=True, base=base,
-                                whole_run=whole_run, first=first)
-                      if spec["text"] else base]
+        models = [formalize(llm, spec["text"], temperature=temperature, keep_samples=True,
+                            whole_run=whole_run, first=first)]
     except Exception as error:  # a failed run is a result too, not a reason to stop the batch
         return {"error": str(error)}
     if "change" in spec:
@@ -195,75 +164,40 @@ def merged_of(spec: dict) -> Merged:
     return Merged(text=spec["text"], **spec["change"])
 
 
-def collect(base_url: str, specs_root: Path, runs: int, symbol_sets: int, temperature: float,
-            incremental: bool = False, whole_run: bool = False, examples: str | None = None) -> dict:
+def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
+            whole_run: bool = False, examples: str | None = None) -> dict:
     """Ask the LLM: formalize every spec under `specs_root`, `runs` times.
 
-    incremental  for the OpenSpec changes: formalize the specs of each project
-                 once for each run (its base), and each change on top of the
-                 base of its run. The cases of one project are the folders
-                 that share its specs.
     whole_run    the rules are about whole runs (`speccheck --whole-run`)
     examples     for the OpenSpec changes: the pattern of the scenarios that
                  are examples (`speccheck --examples`)
     """
     llm = LLM(base_url)
     specs = {}
-    documents = {}  # the labelled document of a project's specs -> that document (a Merged)
     for expected_file in sorted(specs_root.glob("*/expected.json")):
         folder = expected_file.parent
         expected = json.loads(expected_file.read_text())
         if (folder / "openspec").is_dir():  # an OpenSpec project with one change
             change_dir = next(path for path in sorted((folder / "openspec" / "changes").iterdir())
                               if path.is_dir())
-            merged = merge(change_dir, on_base=incremental, examples=examples)._asdict()
+            merged = merge(change_dir, examples=examples)._asdict()
             specs[folder.name] = {"text": merged.pop("text"), "change": merged, **expected}
-            if incremental:
-                document = base_document(folder / "openspec" / "specs")
-                documents[document.text] = document
-                specs[folder.name]["base"] = document.text
             continue
         spec_file = next(p for p in sorted(folder.glob("*.md")) if p.name not in OUTPUT_FILES)
         specs[folder.name] = {"text": spec_file.read_text(encoding="utf-8"), **expected}
 
-    jobs = [(name, run) for name in specs for run in range(runs)]
+    jobs = [name for name in specs for _ in range(runs)]
     with ProcessPoolExecutor(max_workers=32) as pool:
-        # First the bases: each project's specs, formalized `runs` times.
-        base_jobs = [(text, run) for text in documents for run in range(runs)]
-        base_specs = {text: {"text": text, "change": {k: v for k, v in document._asdict().items() if k != "text"}}
-                      for text, document in documents.items()}
-        bases = dict(zip(base_jobs, pool.map(one_run, [(base_url, base_specs[text], 1, temperature, None, whole_run)
-                                                       for text, _ in base_jobs])))
-
-        def base_of(name: str, run: int) -> dict | None:
-            made = bases.get((specs[name].get("base"), run))
-            return made["models"][0] if made and "models" in made else None
-
-        results = list(pool.map(one_run, [(base_url, specs[name], symbol_sets, temperature, base_of(name, run),
-                                           whole_run)
-                                          for name, run in jobs
-                                          if not incremental or "base" not in specs[name] or base_of(name, run)]))
-    if incremental:  # a change whose base could not be made has no run
-        made = iter(results)
-        results = [next(made) if "base" not in specs[name] or base_of(name, run)
-                   else {"error": "the specs of the project could not be formalized: "
-                                  + bases[specs[name]["base"], run].get("error", "")}
-                   for name, run in jobs]
-    jobs = [name for name, _ in jobs]
+        results = list(pool.map(one_run, [(base_url, specs[name], temperature, whole_run) for name in jobs]))
     return {
         "model": llm.model,
         "date": datetime.now().isoformat(timespec="seconds"),
         "runs_per_spec": runs,
-        "symbol_sets": symbol_sets,
         "temperature": temperature,
-        # How the changes were run, and what the bases cost (their formal
-        # models are part of the models of the changes).
-        "incremental": incremental,
         # Step 44: whole runs, and the pattern of the examples (the scenarios
         # that it matched have "example" in "specs").
         "whole_run": whole_run,
         "examples": examples,
-        "base_costs": [made.get("cost") for made in bases.values()],
         # The exact prompts, so the experiment can be understood after they change.
         "prompts": {"read": formalize_module.READ_SYSTEM,
                     "formalize": formalize_module.FORMALIZE_SYSTEM,
@@ -281,51 +215,6 @@ def collect(base_url: str, specs_root: Path, runs: int, symbol_sets: int, temper
         "specs": specs,
         "runs": [{"spec": name, **result} for name, result in zip(jobs, results)],
     }
-
-
-def rejudge_second(data: dict) -> None:
-    """Redo the Z3 part of step 7 on the saved answers of the second model.
-
-    Like the checks, the judgement is redone each time saved runs are scored,
-    so a change to formalize.judge_second needs no GPU.
-    """
-    for run in data["runs"]:
-        for model in run.get("models", []):
-            vocab = Vocabulary(model["symbols"])
-            for rule in model["rules"]:
-                answers = rule.get("second", {}).get("samples")
-                if answers is not None:
-                    rule["second"] = {**judge_second(vocab, rule, answers, SECOND_SAMPLES),
-                                      "samples": answers}
-
-
-def second_one(job: tuple) -> dict:
-    """Formalize step 7 on one saved formal model. Runs in a worker process.
-
-    job = (base_url, formal model). Returns the model with "second" in its rules,
-    or {"error": ...}.
-    """
-    base_url, model = job
-    try:
-        second_reading(LLM(base_url), model, samples=SECOND_SAMPLES, keep_samples=True)
-        return model
-    except Exception as error:  # one failed model is a result, not a reason to stop
-        return {"error": str(error)}
-
-
-def add_second_readings(data: dict, base_url: str) -> None:
-    """Formalize step 7 on every saved formal model, with the model at `base_url`."""
-    models = [model for run in data["runs"] for model in run.get("models", [])]
-    with ProcessPoolExecutor(max_workers=32) as pool:
-        done = list(pool.map(second_one, [(base_url, model) for model in models]))
-    failed = 0
-    for model, result in zip(models, done):
-        if "error" in result:
-            failed += 1
-        else:
-            model.update(result)
-    data["second_model"] = LLM(base_url).model
-    data["second_failed"] = failed
 
 
 def outcomes_one(job: tuple) -> dict:
@@ -552,8 +441,8 @@ def without_renames(model: dict) -> dict:
 
 
 def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
-    """The formal models of one run as a configuration uses them, and what the solver finds in them."""
-    models = run["models"][:config["sets"]]
+    """The formal model of one run as a configuration uses it (in a list), and what the solver finds in it."""
+    models = run["models"][:1]
     if not config["whole_run"]:  # a run read as one moment: two events in a conflict are doubtful again
         models = [{key: value for key, value in model.items() if key != "situation"} for model in models]
     if not config["renames"]:
@@ -575,12 +464,10 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "parts"]}
                   for model in models]
     # readings=False: only the counts are needed here (see reading_effects).
-    findings = combine([analyze(model, config["max_group"], questions=config["questions"],
-                                link_checks=config["link_checks"], settle=config["settle"],
-                                second=config["second"], readings=False,
-                                every_example=config["every_example"], own_case=config["own_case"],
-                                things=config["things"], words=config["words"], ends=config["ends"])
-                        for model in models])
+    findings = analyze(models[0], config["max_group"], questions=config["questions"],
+                       link_checks=config["link_checks"], readings=False,
+                       every_example=config["every_example"], own_case=config["own_case"],
+                       things=config["things"], words=config["words"], ends=config["ends"])
     return models, findings
 
 
@@ -597,24 +484,16 @@ def reported(run: dict, config: dict) -> tuple[set, set]:
     """
     models, findings = findings_of(run, config)
     number = {r["id"]: index for index, r in enumerate(models[0]["rules"], start=1)}
-
-    def counts(finding: dict) -> bool:
-        """Does this finding pass the configuration's rule ("any" / "majority")?"""
-        found = int(finding["support"].split("/")[0]) if "support" in finding else 1
-        return found * 2 > len(models) if config["rule"] == "majority" else True
-
     conflicts = {tuple(sorted(number[r] for r in f["rules"])) for f in findings
-                 if f["type"] == "conflict" and counts(f)
-                 and (config["doubtful"] or not is_doubtful(f))}
-    ambiguous = {number[f["rule"]] for f in findings if f["type"] == "ambiguity" and counts(f)}
+                 if f["type"] == "conflict" and (config["doubtful"] or not is_doubtful(f))}
+    ambiguous = {number[f["rule"]] for f in findings if f["type"] == "ambiguity"}
     return conflicts, ambiguous
 
 
 def reading_effects(data: dict) -> list[str]:
     """A table: how often does the other reading of a flagged rule change another finding?
 
-    For the default configuration and the first symbol set of every run. An
-    ambiguous rule is checked with its first reading; checks._try_other_readings
+    For the default configuration and every run. An ambiguous rule is checked with its first reading; checks._try_other_readings
     tries the other one and says what changes. Each flag is counted once, under
     the strongest change: a conflict (one appears or is gone), else a gap (a
     rule then applies in it), else nothing.
@@ -626,7 +505,7 @@ def reading_effects(data: dict) -> list[str]:
         model = run["models"][0]
         number = {rule["id"]: index for index, rule in enumerate(model["rules"], start=1)}
         planted = set(data["specs"][run["spec"]].get("ambiguous", []))
-        for finding in analyze(model, second=DEFAULT["second"]):
+        for finding in analyze(model):
             effect = finding.get("other_reading")
             if effect is not None:
                 what = ("conflict" if effect["removes"] or effect["adds"]
@@ -643,8 +522,7 @@ def reading_effects(data: dict) -> list[str]:
 def gap_scores(data: dict) -> list[str]:
     """A table: are the planted gaps found, and what else is reported as a gap?
 
-    For the default configuration and the first symbol set of every run. The
-    gaps are searched over all situations, as before step 26, and once for
+    For the default configuration and every run. The gaps are searched over all situations, as before step 26, and once for
     each event (checks.find_gaps), so that the two can be compared on the
     same runs; the last row leaves out the gaps that the assumed facts mark
     as doubtful.
@@ -676,8 +554,7 @@ def gap_scores(data: dict) -> list[str]:
                 continue
             spec, model = data["specs"][run["spec"]], run["models"][0]
             vocab = Vocabulary(model["symbols"])
-            decided = [settled(rule, DEFAULT["settle"], DEFAULT["questions"], DEFAULT["second"])
-                       for rule in model["rules"]]
+            decided = [settled(rule, DEFAULT["questions"]) for rule in model["rules"]]
             facts = {fact["id"]: vocab.parse(fact["formula"]) for fact in model.get("background", [])
                      if fact.get("check", {}).get("verdict") != "rejected"}
             gaps = find_gaps(vocab, [vocab.rule(rule) for rule in decided
@@ -703,7 +580,7 @@ def gap_scores(data: dict) -> list[str]:
 
 
 # The configurations under which a change is scored (labels as in CONFIGURATIONS).
-CHANGE_CONFIGURATIONS = ("default (1 symbol set)", "doubtful conflicts set aside",
+CHANGE_CONFIGURATIONS = ("default", "doubtful conflicts set aside",
                          "without the questions about conditions",
                          "without the questions about conditions, doubtful set aside",
                          "without assumed facts and links")
@@ -743,11 +620,11 @@ def change_run(spec: dict, run: dict, config: dict) -> dict:
     """
     merged = merged_of(spec)
     label = {f"{s['capability']}/{s['requirement']}/{s['scenario']}": name
-             for name, s in merged.scenarios.items() if s["status"] not in ("removed", "replaced")}
+             for name, s in merged.scenarios.items() if s["status"] != "removed"}
     # Which rules are the change's is read off the models as the LLM made them.
     # The checks then run without the rules that the change removes.
-    changed = [changed_rules(model, merged) for model in run["models"][:config["sets"]]]
-    after = [after_model(model, merged) for model in run["models"]]
+    changed = [changed_rules(run["models"][0], merged)]
+    after = [after_model(run["models"][0], merged)]
     if config["examples"]:  # the rules of the scenarios that are examples are marked
         after = [with_examples(model, merged) for model in after]
     models, findings = findings_of({**run, "models": after}, config)
@@ -886,9 +763,7 @@ def change_tables(data: dict) -> str:
                          for key, what in (("requests", "requests"), ("prompt_tokens", "tokens read"),
                                            ("completion_tokens", "tokens written"))) + f" ({len(costs)} runs)"
 
-    notes.append(f"- What a change cost the LLM, on average: {mean_cost([run.get('cost') for run in ok_runs])}."
-                 + (f" What the specs of a project cost, once for each run: {mean_cost(data.get('base_costs', []))}."
-                    if data.get("incremental") else ""))
+    notes.append(f"- What a change cost the LLM, on average: {mean_cost([run.get('cost') for run in ok_runs])}.")
 
     def names(groups) -> str:
         return ", ".join(sorted("[" + ", ".join(sorted(group, key=lambda r: (len(r), r))) + "]"
@@ -915,8 +790,7 @@ def change_tables(data: dict) -> str:
             + f" | {sum(len(result['left_out']) for result in runs)} |")
 
     return "\n".join([
-        *heading(data, "Evaluation of the change check"
-                       + (", the specs formalized once" if data.get("incremental") else "")),
+        *heading(data, "Evaluation of the change check"),
         "Only findings that involve the change count; see change_run in evaluate.py.",
         "",
         "## Conflicts, by configuration",
@@ -958,11 +832,10 @@ def heading(data: dict, what: str) -> list[str]:
     failed = len(data["runs"]) - scored
     return [
         # Files written before the option existed were all made at 0.7.
-        f"# {what} ({data['runs_per_spec']} runs per spec, {data['symbol_sets']} symbol sets per run, "
+        f"# {what} ({data['runs_per_spec']} runs per spec, "
         f"temperature {data.get('temperature', 0.7)}, model {data['model']}, {data['date']})",
         "",
-        f"{len(data['specs'])} specs, {scored} runs scored" + (f", {failed} failed" if failed else "")
-        + (f"; second reader: {data['second_model']}" if "second_model" in data else "") + ".",
+        f"{len(data['specs'])} specs, {scored} runs scored" + (f", {failed} failed" if failed else "") + ".",
         "",
     ]
 
@@ -981,10 +854,6 @@ def spec_tables(data: dict) -> str:
     ]
     for label, change in CONFIGURATIONS:
         config = {**DEFAULT, **change}
-        if config["sets"] > data.get("symbol_sets", 1):
-            continue  # the experiment did not make that many symbol sets
-        if config["second"] and "second_model" not in data:
-            continue  # no second reader was run on these runs
         found, total = Counter(), Counter()   # planted conflicts, by kind of spec
         false_alarm_runs = clean_runs = unexpected = 0
         ambiguity_found = ambiguity_total = clean_flags = other_flags = 0
@@ -1040,10 +909,8 @@ def spec_tables(data: dict) -> str:
     by_kind = ["| Configuration | " + " | ".join(kinds) + " |", "|---|" + "---|" * len(kinds)]
     for label_k, change in CONFIGURATIONS:
         config = {**DEFAULT, **change}
-        if change and (not {"questions", "settle", "second"} & change.keys() or "doubtful" in change):
+        if change and ("questions" not in change or "doubtful" in change):
             continue  # the same ambiguity findings as another row
-        if config["sets"] > data.get("symbol_sets", 1) or (config["second"] and "second_model" not in data):
-            continue
         found, total = Counter(), Counter()
         for run in ok_runs:
             spec = data["specs"][run["spec"]]
@@ -1079,12 +946,10 @@ def main() -> None:
     parser.add_argument("--base-url", help="ask the LLM at this OpenAI-compatible server")
     parser.add_argument("--specs", type=Path, default=Path("experiments/sets/eval7"), help="folder with one sub-folder per spec")
     parser.add_argument("--runs", type=int, default=3, help="repetitions per spec")
-    parser.add_argument("--symbol-sets", type=int, default=3, help="formal models made per run")
     parser.add_argument("--temperature", type=float, default=0.7,
                         help="variety of the 8 answers per rule, fact list, link and question")
     parser.add_argument("--name", default="evaluation", help="output name: experiments/results/<name>.json and .md")
     parser.add_argument("--rescore", type=Path, help="score the runs saved in this .json again (no LLM)")
-    parser.add_argument("--second-base-url", help="with --rescore: add step 7 with the second model at this server")
     parser.add_argument("--outcomes-base-url", help="with --rescore: add the questions about pairs of outcomes, "
                                                     "asked at this server, and save the runs under --name")
     parser.add_argument("--conditions-base-url", help="with --rescore: add the questions about the conditions of two "
@@ -1098,8 +963,6 @@ def main() -> None:
     parser.add_argument("--outcomes-again-base-url",
                         help="with --rescore: on runs that have them, ask the questions about two outcomes again, and "
                              "after them those about two conditions and whether a rule applies; save them under --name")
-    parser.add_argument("--incremental", action="store_true",
-                        help="OpenSpec changes: formalize the specs of a project once, and each change on top")
     parser.add_argument("--whole-run", action="store_true",
                         help="the rules are about whole runs of the system (speccheck --whole-run)")
     parser.add_argument("--examples", metavar="PATTERN",
@@ -1109,10 +972,6 @@ def main() -> None:
     if args.rescore:
         raw_file = args.rescore
         data = load(raw_file)
-        rejudge_second(data)
-        if args.second_base_url:
-            add_second_readings(data, args.second_base_url)
-            raw_file.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         for what, base_url in (("outcomes", args.outcomes_base_url), ("conditions", args.conditions_base_url),
                                ("applies", args.applies_base_url), ("again", args.outcomes_again_base_url),
                                ("things", args.things_base_url), ("words", args.words_base_url)):
@@ -1123,8 +982,7 @@ def main() -> None:
                                     encoding="utf-8")
     elif args.base_url:
         raw_file = Path("experiments/results") / f"{args.name}.json"
-        data = collect(args.base_url, args.specs, args.runs, args.symbol_sets, args.temperature,
-                       args.incremental, args.whole_run, args.examples)
+        data = collect(args.base_url, args.specs, args.runs, args.temperature, args.whole_run, args.examples)
         raw_file.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     else:
         parser.error("give --base-url (to run the evaluation) or --rescore (to score saved runs)")

@@ -54,7 +54,7 @@ def test_a_symbol_name_that_is_not_a_word_and_the_trigger_that_names_it():
                      "symbols": [symbol("dep-release-run", event=True), symbol("release_state", "Enum", ("live", "rolled back")),
                                  symbol("2nd_try")]}]
 
-    rules, symbols = _read(FakeLLM(), "the document", 0.0)
+    rules, symbols = _read(FakeLLM(), "the document")
     assert [s["name"] for s in symbols] == ["dep_release_run", "release_state", "s_2nd_try"]
     assert symbols[1]["values"] == ["live", "rolled_back"]
     assert [rule["trigger"] for rule in rules] == ["dep_release_run", ""]

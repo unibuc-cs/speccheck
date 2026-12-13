@@ -1,20 +1,16 @@
-# Evaluation (3 runs per spec, 1 symbol sets per run, model Qwen/Qwen3.8-27B-FP8, 2026-11-18T15:30:31)
+# Evaluation (3 runs per spec, model Qwen/Qwen3.8-27B-FP8, 2026-11-18T15:30:31)
 
-24 specs, 72 runs scored; second reader: thelamapi/next-70b.
+24 specs, 72 runs scored.
 
 ## By configuration
 
 | Configuration | Planted conflicts found | direct | overlap | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags on clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|---|
-| default (1 symbol set) | 13/21 | 9/9 | 4/12 | 5/18 | 66 | 18/36 | 5 | 20 |
+| default | 13/21 | 9/9 | 4/12 | 5/18 | 66 | 18/36 | 5 | 20 |
 | doubtful conflicts set aside | 13/21 | 9/9 | 4/12 | 0/18 | 2 | 18/36 | 5 | 20 |
 | without step 6 (no questions, links unchecked) | 13/21 | 9/9 | 4/12 | 8/18 | 74 | 16/36 | 10 | 37 |
 | without step 6, doubtful set aside | 13/21 | 9/9 | 4/12 | 0/18 | 2 | 16/36 | 10 | 37 |
 | without link checks | 13/21 | 9/9 | 4/12 | 8/18 | 74 | 18/36 | 5 | 20 |
-| translation needs 7 of 8 answers | 13/21 | 9/9 | 4/12 | 5/18 | 66 | 27/36 | 7 | 34 |
-| second reader | 13/21 | 9/9 | 4/12 | 5/18 | 66 | 28/36 | 17 | 57 |
-| second reader, without step 6 | 13/21 | 9/9 | 4/12 | 8/18 | 74 | 26/36 | 19 | 65 |
-| second reader, 7 of 8 answers | 13/21 | 9/9 | 4/12 | 5/18 | 66 | 33/36 | 18 | 69 |
 | without assumed facts and links | 7/21 | 6/9 | 1/12 | 0/18 | 1 | 18/36 | 5 | 20 |
 | pairs of rules only | 13/21 | 9/9 | 4/12 | 5/18 | 66 | 18/36 | 5 | 20 |
 
@@ -22,14 +18,10 @@
 
 | Configuration | and/or | boundary | if | only |
 |---|---|---|---|---|
-| default (1 symbol set) | 1/9 | 8/9 | 3/9 | 6/9 |
+| default | 1/9 | 8/9 | 3/9 | 6/9 |
 | without step 6 (no questions, links unchecked) | 0/9 | 9/9 | 1/9 | 6/9 |
-| translation needs 7 of 8 answers | 6/9 | 9/9 | 5/9 | 7/9 |
-| second reader | 1/9 | 9/9 | 9/9 | 9/9 |
-| second reader, without step 6 | 0/9 | 9/9 | 9/9 | 8/9 |
-| second reader, 7 of 8 answers | 6/9 | 9/9 | 9/9 | 9/9 |
 
-## By spec (default (1 symbol set))
+## By spec (default)
 
 | Spec | Runs | Expected conflicts found | Unexpected conflicts (rules: runs) | Ambiguity flags (rule: runs) |
 |---|---|---|---|---|

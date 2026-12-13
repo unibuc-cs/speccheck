@@ -191,20 +191,20 @@ class Vocabulary:
     # whole formulas, antecedent => consequent. So two that only split the
     # condition and the demand differently still count as the same.
 
-    def same_meaning(self, a: Rule, b: Rule, given=()) -> bool:
+    def same_meaning(self, a: Rule, b: Rule) -> bool:
         """True only when Z3 proved that no situation tells the two rules apart.
 
         "Tells apart" means: one rule allows the situation and the other
-        forbids it. `given` is what every situation looked at must satisfy.
+        forbids it.
         """
-        return self.impossible([z3.Xor(a.formula, b.formula), *given])
+        return self.impossible([z3.Xor(a.formula, b.formula)])
 
-    def difference(self, a: Rule, b: Rule, given=()) -> dict:
+    def difference(self, a: Rule, b: Rule) -> dict:
         """A situation that one rule allows and the other forbids, as a witness.
 
-        Returns {} when there is none (the two mean the same where `given` holds).
+        Returns {} when there is none (the two mean the same).
         """
-        model = self.model([z3.Xor(a.formula, b.formula), *given])
+        model = self.model([z3.Xor(a.formula, b.formula)])
         relevant = self.symbols_in(a.formula) | self.symbols_in(b.formula)
         return self.witness(model, relevant) if model is not None else {}
 

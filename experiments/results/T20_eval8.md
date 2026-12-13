@@ -1,4 +1,4 @@
-# Evaluation (3 runs per spec, 1 symbol sets per run, temperature 0.7, model Qwen/Qwen3.8-27B-FP8, 2026-11-23T15:58:59)
+# Evaluation (3 runs per spec, temperature 0.7, model Qwen/Qwen3.8-27B-FP8, 2026-11-23T15:58:59)
 
 30 specs, 90 runs scored.
 
@@ -6,12 +6,11 @@
 
 | Configuration | Planted conflicts found | direct | overlap | Clean runs with a false alarm | Unexpected conflicts | Planted ambiguities found | Ambiguity flags on clean specs | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|---|
-| default (1 symbol set) | 18/21 | 6/9 | 12/12 | 5/18 | 38 | 16/36 | 4 | 22 |
+| default | 18/21 | 6/9 | 12/12 | 5/18 | 38 | 16/36 | 4 | 22 |
 | doubtful conflicts set aside | 18/21 | 6/9 | 12/12 | 0/18 | 0 | 16/36 | 4 | 22 |
 | without step 6 (no questions, nothing checked) | 18/21 | 6/9 | 12/12 | 7/18 | 56 | 11/36 | 3 | 17 |
 | without step 6, doubtful set aside | 18/21 | 6/9 | 12/12 | 0/18 | 0 | 11/36 | 3 | 17 |
 | without checks of links and facts | 18/21 | 6/9 | 12/12 | 7/18 | 56 | 16/36 | 4 | 22 |
-| translation needs 7 of 8 answers | 18/21 | 6/9 | 12/12 | 5/18 | 38 | 20/36 | 6 | 41 |
 | without assumed facts and links | 9/21 | 3/9 | 6/12 | 2/18 | 6 | 16/36 | 4 | 22 |
 | facts vote without the parentheses repair | 18/21 | 6/9 | 12/12 | 5/18 | 38 | 16/36 | 4 | 22 |
 | pairs of rules only | 18/21 | 6/9 | 12/12 | 5/18 | 38 | 16/36 | 4 | 22 |
@@ -20,18 +19,17 @@
 
 | Configuration | and/or | boundary | if | only |
 |---|---|---|---|---|
-| default (1 symbol set) | 3/9 | 0/9 | 7/9 | 6/9 |
+| default | 3/9 | 0/9 | 7/9 | 6/9 |
 | without step 6 (no questions, nothing checked) | 0/9 | 1/9 | 1/9 | 9/9 |
-| translation needs 7 of 8 answers | 4/9 | 1/9 | 8/9 | 7/9 |
 
-## Ambiguity flags and the other reading (default (1 symbol set))
+## Ambiguity flags and the other reading (default)
 
 | Ambiguity flags | All | The other reading changes a conflict | Only a gap | Nothing |
 |---|---|---|---|---|
 | planted | 11 | 0 | 10 | 1 |
 | other | 15 | 0 | 8 | 7 |
 
-## Gaps (default (1 symbol set))
+## Gaps (default)
 
 | Gap search | Planted gaps found | Clean runs with a gap on a covered event | Gaps on clean specs, with an event | Gaps on clean specs, all |
 |---|---|---|---|---|
@@ -39,7 +37,7 @@
 | once for each event | 17/18 | 5/18 | 26 | 44 |
 | once for each event, doubtful set aside | 17/18 | 3/18 | 24 | 42 |
 
-## By spec (default (1 symbol set))
+## By spec (default)
 
 | Spec | Runs | Expected conflicts found | Unexpected conflicts (rules: runs) | Ambiguity flags (rule: runs) |
 |---|---|---|---|---|

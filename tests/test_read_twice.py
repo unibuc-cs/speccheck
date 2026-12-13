@@ -63,7 +63,7 @@ def test_the_read_step_gives_the_change_check_each_label_once():
                      "symbols": [symbol("confirm_order_succeeded"), symbol("ask_chef_called"), symbol("hire_waiters_called"),
                                  symbol("agent_is_order_agent")]}]
 
-    rules, _ = _read(FakeLLM(), "the document", 0.0)
+    rules, _ = _read(FakeLLM(), "the document")
     assert [(r["id"], r["trigger"]) for r in rules] == [("R1", "confirm_order_succeeded"), ("R2", ""),
                                                         ("R3", "hire_waiters_called")]
     scenarios = {"R1": {"status": "existing"}, "R2": {"status": "existing"}, "R3": {"status": "added"}}

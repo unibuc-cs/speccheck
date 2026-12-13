@@ -21,11 +21,10 @@ or gap that is gone with the other reading of an ambiguous rule says so in
 "depends_on_reading", and the ambiguity lists what its other reading changes
 in "other_reading" (see _try_other_readings).
 
-Three entry points:
+Two entry points:
 
     analyze         the defects of one formal.json: ambiguities, conflicts, gaps
     find_scenarios  behaviours one formal.json allows or forbids (not defects)
-    combine         merges the findings of several formal models of one document
 
 Every rule is an implication `antecedent => consequent`, so a rule only says
 something in the situations where its antecedent holds. Both checks below are
@@ -38,8 +37,7 @@ import z3
 
 from .logic import SOLVER_TIMEOUT_MS, Rule, Vocabulary
 
-# The share of the answers a translation needs to stand (see settled). The
-# experiments also try 0.75 ("at least 7 of 8").
+# The share of the answers a translation needs to stand (see settled).
 SETTLE = 0.5
 
 # At most this many distinct uncovered situations are reported (find_gaps).
@@ -55,8 +53,7 @@ def is_doubtful(finding: dict) -> bool:
 
 
 def analyze(formal: dict, max_group: int = 3, questions: bool = True,
-            link_checks: bool = True, settle: float = SETTLE, second: bool = True,
-            readings: bool = True, every_example: bool = True, own_case: bool = True,
+            link_checks: bool = True, readings: bool = True, every_example: bool = True, own_case: bool = True,
             things: bool = True, words: bool = True, ends: bool = True) -> list[dict]:
     """Run every check on one formal.json and return all findings.
 
@@ -64,8 +61,6 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
                  (1 = each rule alone, 2 = also every pair, 3 = also every triple).
     questions    use the answers of formalize step 6 (see settled)
     link_checks  leave out the links and facts that step 6 rejected
-    settle       share of the answers a translation needs to stand (see settled)
-    second       use the second reader of formalize step 7, if it ran (see settled)
     readings     say which findings depend on the reading of an ambiguous rule
                  (see _try_other_readings)
     every_example  every example of a conflict must describe its situation,
@@ -82,12 +77,12 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
                  each end of its range (see _Screen.end_that_clashes)
 
     The switches exist so that the experiments can score the same formal
-    models with and without steps 6 and 7, and can skip `readings` where only
-    the counts matter.
+    models with and without step 6, and can skip `readings` where only the
+    counts matter.
     """
     vocab = Vocabulary(formal["symbols"])
-    # Each rule with the status that steps 6 and 7 give it (see settled).
-    decided = [settled(rule, settle, questions, second) for rule in formal["rules"]]
+    # Each rule with the status that step 6 gives it (see settled).
+    decided = [settled(rule, questions) for rule in formal["rules"]]
     # Assumed facts, fact id -> formula (the "background" list of formal.json).
     # They are guesses of the LLM about what the symbols mean, so they may only
     # ADD conflicts, or cast doubt on a conflict or a gap.
@@ -255,40 +250,29 @@ def _mark_apart(formal: dict, conflicts: list[dict]) -> None:
 
 
 def weakness(finding: dict) -> tuple:
-    """Lower is stronger: not doubtful first, then proven from the rules alone (see combine)."""
+    """Lower is stronger: not doubtful first, then proven from the rules alone (see change.combine_parts)."""
     return (is_doubtful(finding), "facts" in finding)
 
 
 # ------------------------------------------------------------------- ambiguity
 
 
-def settled(rule: dict, settle: float = SETTLE, questions: bool = True, second: bool = True) -> dict:
-    """The rule with the status that steps 6 and 7 of formalize give it.
+def settled(rule: dict, questions: bool = True) -> dict:
+    """The rule with the status that step 6 of formalize gives it.
 
     questions  step 6, check 1 (probe.py): if the translation gets more than
-               `settle` of the answers about every other reading, it stands,
+               SETTLE of the answers about every other reading, it stands,
                also when its samples had split (the split was noise).
                Otherwise the words leave the choice open: ambiguous.
-    second     step 7 (formalize.second_reading): if a second model does not
-               confirm the translation (no more than half of its answers mean
-               the same), the rule is ambiguous ("found_by": "models"), unless
-               it already is. Its most common other reading is the alternative.
 
     An ambiguous rule is reported, and the author is asked which reading is meant.
     """
     if rule.get("status") == "rejected":
         return rule
-    decided = _answered(rule, settle) if questions else rule
-    other = rule.get("second", {})
-    if (second and other.get("confirms") is False and "reading" in other
-            and decided.get("status") == "accepted"):
-        decided = {**decided, "status": "ambiguous", "found_by": "models",
-                   "alternative": {key: other[key] for key in ("reading", "antecedent", "consequent")},
-                   "differs_when": other["differs_when"]}
-    return decided
+    return _answered(rule) if questions else rule
 
 
-def _answered(rule: dict, settle: float) -> dict:
+def _answered(rule: dict) -> dict:
     """The rule with the status that the answers of step 6, check 1, give it (see settled).
 
     Probes written by the first version of step 6 (experiments E6, E7) carry
@@ -303,7 +287,7 @@ def _answered(rule: dict, settle: float) -> dict:
             return probe["verdict"] == "confirmed"
         answers = probe["answers"]
         total = sum(answers.values())
-        return total == 0 or answers["translation"] > settle * total
+        return total == 0 or answers["translation"] > SETTLE * total
 
     open_ = [probe for probe in probes if not stands(probe)]
     if not open_:
@@ -321,8 +305,7 @@ def find_ambiguities(rules: list[dict]) -> list[dict]:
     rules  the rule dicts of formal.json, as settled() decided them.
 
     Each finding says in "found_by" how the rule was found: "samples" (its 8
-    translations split by meaning, step 3), "questions" (check 1 of step 6)
-    or "models" (a second model reads it otherwise, step 7).
+    translations split by meaning, step 3) or "questions" (check 1 of step 6).
     """
     def reading(translation: dict) -> str:
         """One interpretation: the model's sentence plus the exact logic.
@@ -353,8 +336,6 @@ def find_ambiguities(rules: list[dict]) -> list[dict]:
             finding["found_by"] = "empty"
         if "answers" in rule:  # how the answers to the questions fell
             finding["answers"] = rule["answers"]
-        if finding["found_by"] == "models":  # how many answers of the second model confirm
-            finding["second_support"] = rule["second"]["support"]
         findings.append(finding)
     return findings
 
@@ -1022,55 +1003,3 @@ def find_scenarios(formal: dict) -> list[dict]:
                                   "rules": [forbidder.id, other.id],
                                   "when": vocab.witness(situation, relevant)})
     return scenarios
-
-
-# ---------------------------------------------------------- several symbol sets
-
-
-def combine(findings_per_model: list[list[dict]]) -> list[dict]:
-    """Merge the findings of K formal models of the same document.
-
-    The choice of symbols is the fragile step of the formalization. So the
-    same document can be formalized K times with K symbol sets (same rules,
-    same rule ids). A finding that shows up with most symbol sets does not
-    depend on that choice; one that shows up with a single set does.
-
-    Findings are matched by what they are about: a conflict by its set of
-    rules, an ambiguity by its rule, a scenario by its verdict and rules.
-    Each merged finding gets:
-
-        "support"  e.g. "3/5": found with 3 of the 5 symbol sets
-        "model"    index of the formal model its witness is written in
-
-    Gaps cannot be matched (a gap is a situation over one model's own
-    symbols), so the gaps of the first model are kept as they are.
-    With a single model the findings come back unchanged.
-    """
-    total = len(findings_per_model)
-    if total == 1:
-        return findings_per_model[0]
-
-    merged: dict[tuple, dict] = {}   # key -> the finding shown for it
-    seen_in: dict[tuple, int] = {}   # key -> number of models that have it
-    for index, findings in enumerate(findings_per_model):
-        for finding in findings:
-            if finding["type"] == "gap":
-                if index == 0:
-                    merged[("gap", len(merged))] = {**finding, "model": 0}
-                continue
-            if finding["type"] == "ambiguity":
-                key = ("ambiguity", finding["rule"])
-            else:  # conflict or scenario
-                key = (finding["type"], finding.get("verdict"), frozenset(finding["rules"]))
-            seen_in[key] = seen_in.get(key, 0) + 1
-            # Show the first occurrence, unless a later one is stronger.
-            if key not in merged or weakness(finding) < weakness(merged[key]):
-                merged[key] = {**finding, "model": index}
-
-    for key, finding in merged.items():
-        if key in seen_in:
-            finding["support"] = f"{seen_in[key]}/{total}"
-    # Keep the usual order of types; within a type, best supported first.
-    order = {"ambiguity": 0, "conflict": 1, "gap": 2, "scenario": 3}
-    return sorted(merged.values(),
-                  key=lambda f: (order[f["type"]], -int(f.get("support", "0/1").split("/")[0])))

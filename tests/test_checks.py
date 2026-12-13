@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from speccheck.checks import _families, _Screen, analyze, combine, find_gaps, find_scenarios
+from speccheck.checks import _families, _Screen, analyze, find_gaps, find_scenarios
 from speccheck.formalize import _agreed_facts, _links, _symbols_to_hide
 from speccheck.logic import Vocabulary
 
@@ -278,25 +278,6 @@ def test_scenarios_list_what_the_rules_allow_and_rule_out():
     # Ruled out: a locked administrator account. A1 would apply, A3 makes it impossible.
     assert {"type": "scenario", "verdict": "rejected", "rules": ["A3", "A1"],
             "when": {"admin": True, "locked": True}} in scenarios
-
-
-def test_findings_of_several_symbol_sets_are_merged_and_counted():
-    conflict_ab = {"type": "conflict", "rules": ["A", "B"], "when": {"x": True}}
-    with_facts = {"type": "conflict", "rules": ["B", "A"], "facts": ["F1"], "when": {"y": True}}
-    conflict_cd = {"type": "conflict", "rules": ["C", "D"], "when": {"z": True}}
-    gap = {"type": "gap", "when": {"x": False}}
-
-    # One model: nothing changes.
-    assert combine([[conflict_ab, gap]]) == [conflict_ab, gap]
-
-    merged = combine([[with_facts, gap], [conflict_ab, conflict_cd, gap], [conflict_ab]])
-    assert merged == [
-        # Found with all 3 sets. The version proven without facts is shown (model 1).
-        {**conflict_ab, "model": 1, "support": "3/3"},
-        {**conflict_cd, "model": 1, "support": "1/3"},
-        # Gaps cannot be matched across symbol sets: those of the first model are kept.
-        {**gap, "model": 0},
-    ]
 
 
 def test_a_rule_restated_without_its_private_symbol_becomes_a_link():

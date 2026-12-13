@@ -120,13 +120,3 @@ def test_a_conflict_that_needs_an_assumed_fact_is_not_found_any_more():
     assert [f["rules"] for f in conflicts(model)] == [["R5", "R7"]]
     conditions(FakeLLM(["impossible"] * 8), model, Vocabulary(model["symbols"]), temperature=0.7)
     assert conflicts(model) == []
-
-
-def test_only_pairs_with_a_new_rule_are_asked_about_when_rules_are_added():
-    model = formal([WARN, NO_FILE])
-    model["condition_pairs"] = [{"rules": ["R1", "R2"], "answers": {}}]
-    llm = FakeLLM(["possible"] * 8)
-    conditions(llm, model, Vocabulary(model["symbols"]), temperature=0.7, only={"R9"})
-    assert llm.prompts == [] and model["condition_pairs"] == [{"rules": ["R1", "R2"], "answers": {}}]
-    conditions(llm, model, Vocabulary(model["symbols"]), temperature=0.7, only={"R7"})
-    assert len(llm.prompts) == 1 and [pair["rules"] for pair in model["condition_pairs"]] == [["R1", "R2"], ["R5", "R7"]]

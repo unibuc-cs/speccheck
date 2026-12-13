@@ -216,13 +216,6 @@ def test_answers_for_the_other_reading_make_the_rule_ambiguous():
     assert finding["found_by"] == "questions"
 
 
-def test_the_share_a_translation_needs_can_be_raised():
-    """6 of 8 answers for the translation: enough at the default, not at 7 of 8."""
-    rule = {**formal_with_one_rule()["rules"][0],
-            "probes": [{**AT_LEAST, "situations": [], "answers": {"translation": 6, "other": 0, "either": 2}}]}
-    assert settled(rule)["status"] == "accepted"
-    assert settled(rule, settle=0.75)["status"] == "ambiguous"
-
 
 def test_a_split_in_the_samples_is_settled_by_the_words():
     """The samples split between two readings; the question decides between them."""

@@ -166,11 +166,9 @@ ANSWERS = 8
 MAX_READINGS = 3
 # Check 4 asks about at most this many pairs of rules, the first ones in the
 # document (those with a rule of a change first). The six-rule specs of the
-# evaluation have 2 to 5 pairs each; a part of a real project has 200, and
-# with a limit of 300 it asks 4.5 times as much there. That was tried: it
-# added 5 conflicts to the reports of four changes, 4 of them to a change
-# that can be built (research_log.md, T55; with check 7, 3 of them, T62). So
-# this limit stays; the report says how many pairs it left out.
+# evaluation have 2 to 5 pairs each; a part of a real project has 200. A
+# higher limit did not help (experiments.md, 4.4); the report says how many
+# pairs it left out.
 MAX_PAIRS = 40
 # Checks 5 to 9 ask at most this many questions for a document. With 40,
 # one question in three of check 6 was left out in the parts of that
@@ -342,7 +340,7 @@ OUTCOMES_SCHEMA = {
 
 
 def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
-             temperature: float, keep_answers: bool = False, only: set | None = None) -> None:
+             temperature: float, keep_answers: bool = False) -> None:
     """Step 6: check 1 on the rules, check 2 on the links, check 3 on the facts of `formal`.
 
     formal        the formal model: "probes" are added to its rules, and a
@@ -350,18 +348,12 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     symbol_list   the symbols as shown to the model in the other steps
     keep_answers  also store every answer with its reason, and the readings
                   the model proposed (for the experiments)
-    only          the ids of the rules to ask about, or None for all. Used
-                  when rules were added to a model whose other rules have
-                  their answers already (formalize with `base`).
     """
-    def asked(rule_id: str) -> bool:
-        return only is None or rule_id in only
-
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     text_of = {rule["id"]: rule["text"] for rule in formal["rules"]}
-    agreed = [rule for rule in formal["rules"] if rule["status"] == "accepted" and asked(rule["id"])]
+    agreed = [rule for rule in formal["rules"] if rule["status"] == "accepted"]
     split = [rule for rule in formal["rules"]
-             if rule["status"] == "ambiguous" and "alternative" in rule and asked(rule["id"])]
+             if rule["status"] == "ambiguous" and "alternative" in rule]
     # formal["background"] holds both kinds of assumed facts. A voted fact
     # (step 4) has an id, a text and a formula. A link (step 5) has, besides,
     # "restates": the id of the rule it restates, and the agreed restatement
@@ -371,7 +363,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     #                      (not property_record_retained_in_db))",
     #      "antecedent": "deletion_confirmed",
     #      "consequent": "(not property_record_retained_in_db)", ...}
-    links = [fact for fact in formal["background"] if "restates" in fact and asked(fact["restates"])]
+    links = [fact for fact in formal["background"] if "restates" in fact]
     # Z3 picks only situations that the voted facts allow, so that they are
     # realistic (a record is not both removed and kept). The links are left
     # out: they are what check 2 tests. So are the facts of check 4
@@ -433,7 +425,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     voted_formulas = {fact_id: vocab.parse(fact["formula"]) for fact_id, fact in voted.items()}
     suspects: dict[str, dict] = {}  # fact id -> the first rule it contradicts
     for rule in formal["rules"]:
-        if rule.get("status") != "rejected" and asked(rule["id"]):
+        if rule.get("status") != "rejected":
             for fact_id in _contradicting_facts(vocab, vocab.rule(rule), voted_formulas):
                 suspects.setdefault(fact_id, rule)
     for fact_id, rule in suspects.items():
@@ -663,10 +655,9 @@ def _contradicting_facts(vocab: Vocabulary, rule, facts: dict) -> list[str]:
 
 
 # Check 5 asks about two conditions. Its prompt says more than that of check
-# 4 about what "impossible" may rest on. Asked with the prompt of check 4, the
-# model also called impossible what a well-behaved system would merely
-# prevent: "An out-of-service machine cannot accept a container insertion",
-# for a rule that says what the machine does when it is out of service (T33).
+# 4 about what "impossible" may rest on: what a well-behaved system would
+# merely prevent ("an out-of-service machine cannot accept a container") is
+# not impossible (experiments.md, 4.6).
 CONDITIONS_SYSTEM = """\
 You get two statements, A and B, about ONE snapshot of a software system and \
 its surroundings. Each is a list of facts, each marked TRUE or FALSE, or \
@@ -715,7 +706,7 @@ def _first(pairs: list[tuple], first: set | None) -> list[tuple]:
 
 
 def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-             keep_answers: bool = False, only: set | None = None, first: set | None = None) -> None:
+             keep_answers: bool = False, first: set | None = None) -> None:
     """Step 6, check 4: for rules that can apply together, can both get what they demand?
 
     Runs after the other checks, on the links and facts they left standing.
@@ -738,16 +729,13 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                               "formula": "(not (and payment_taken payment_refused))", ...}
 
     keep_answers  also store every answer with its reason (for the experiments)
-    only          ask only about pairs with one of these rules, and keep the
-                  pairs that the model has already (formalize with `base`)
     first         the rules whose pairs are asked about first. At most
                   MAX_PAIRS pairs are asked about; when a change is checked,
                   its rules come last in the document, and in a long one
                   they would not be reached
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    pairs = _first([pair for pair in _open_pairs(vocab, formal)
-                    if only is None or pair[0]["id"] in only or pair[1]["id"] in only], first)
+    pairs = _first(list(_open_pairs(vocab, formal)), first)
     if len(pairs) > MAX_PAIRS:
         formal["outcome_pairs_skipped"] = len(pairs) - MAX_PAIRS
         pairs = pairs[:MAX_PAIRS]
@@ -762,7 +750,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
 
-    formal["outcome_pairs"] = [] if only is None else list(formal.get("outcome_pairs", []))
+    formal["outcome_pairs"] = []
     for (first, second, _, _), answers in zip(pairs, replies):
         counts = Counter({choice: 0 for choice in OUTCOMES_SCHEMA["properties"]["answer"]["enum"]})
         counts.update(reply["answer"] for reply in answers)
@@ -784,7 +772,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
 
 
 def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-               keep_answers: bool = False, only: set | None = None, first: set | None = None) -> None:
+               keep_answers: bool = False, first: set | None = None) -> None:
     """Step 6, check 5: for two rules that clash, can their conditions both hold?
 
     Runs last, on all the facts that the other checks left or added. The
@@ -801,14 +789,11 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                                 "support": "7/8", "formula": "(not (and <condition of R5> <condition of R7>))", ...}
 
     keep_answers  also store every answer with its reason (for the experiments)
-    only          ask only about pairs with one of these rules, and keep the
-                  pairs that the model has already (formalize with `base`)
     first         the rules whose pairs are asked about first (see outcomes).
                   At most MAX_QUESTIONS pairs are asked about
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    pairs = _first([pair for pair in _clashing_pairs(vocab, formal)
-                    if only is None or pair[0]["id"] in only or pair[1]["id"] in only], first)
+    pairs = _first(list(_clashing_pairs(vocab, formal)), first)
     if len(pairs) > MAX_QUESTIONS:
         formal["condition_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
         pairs = pairs[:MAX_QUESTIONS]
@@ -823,7 +808,7 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
 
-    formal["condition_pairs"] = [] if only is None else list(formal.get("condition_pairs", []))
+    formal["condition_pairs"] = []
     for (first, second, _, _), answers in zip(pairs, replies):
         counts = Counter({choice: 0 for choice in OUTCOMES_SCHEMA["properties"]["answer"]["enum"]})
         counts.update(reply["answer"] for reply in answers)
@@ -895,43 +880,38 @@ APPLIES_SCHEMA = {
 
 
 def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-            keep_answers: bool = False, only: set | None = None, first: set | None = None) -> None:
+            keep_answers: bool = False, first: set | None = None) -> None:
     """Step 6, check 6: does what one rule demands make another rule apply?
 
     Runs last, on all the facts that the other checks left or added. The
     model gets the words of rule a and one part of the condition of rule b,
     as a statement B, and says whether B must be true wherever a applies and
     is obeyed. Six things in this were learned on saved runs
-    (research_log.md, T39, T42, T43, T47, T48):
+    (research_log.md, T39, T43, T47, T48; what did not work is in
+    experiments.md, 4.8, 4.9 and 4.10a):
 
     - the words of the requirement are shown, not the symbols of what it
       demands. The description of a symbol can say less than the requirement
       ("an approval was granted", for a rule that an earlier request for
       approval in the run was approved; a count of calls, for "succeeds once");
     - the prompt is its own (APPLIES_SYSTEM) and says that what a system
-      would need is not what the words say. Asked with the prompt of check 4
-      or of check 2, the model also answered "impossible" for "to give the
-      return label it must have found the parcel";
-    - B is shown alone. Shown with the condition of a as a situation, the
-      model judged those facts too, and called situations impossible for
-      reasons that had nothing to do with B;
-    - B is a statement to judge, and the prompt says that it is not given.
-      Shown as "Fact B", marked TRUE, the model took it as given where it is
-      one of the cases in which a applies ("a call of X or Y is made", and B
-      about Y), found that a then applies, and said yes;
+      would need is not what the words say ("to give the return label it
+      must have found the parcel" is no reason);
+    - B is shown alone, not with the condition of a as a situation, so that
+      the model judges B and nothing else;
+    - B is a statement to judge, and the prompt says that it is not given:
+      where B is one of the cases in which a applies ("a call of X or Y is
+      made", and B about Y), a given B makes a apply;
     - the prompt says which situations count: those in which the condition of
-      the requirement is the case and the system has done what it demands.
-      Told to "take any situation in which the requirement applies", some
-      answers took any run of a system that has the rule, also one in which
-      its condition is not met, and said no to a right step. Asked twice on
-      the same runs, such a step had 8 of 8 answers once and 3 of 8 the
-      second time (T47, T48);
+      the requirement is the case and the system has done what it demands,
+      not any run of a system that has the rule (T47, T48);
     - a "yes" also says what makes B true: what a demands, or the condition
       of a alone ("WHEN a call returns a refusal ...", and B "a call is
       made"). In the second case the fact is "condition of a => B". With the
       demand of a in it, a situation that b forbids by itself ("WHEN a call
       is made THEN the run is not an emergency run", in an emergency run in
-      which a call returns a refusal) was reported as a conflict of a and b.
+      which a call returns a refusal) would be reported as a conflict of a
+      and b.
 
     Adds to formal:
         "apply_pairs"  every question asked, with the count of its answers,
@@ -949,7 +929,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     a to b, and an example whose own demand makes a rule apply describes the
     situation of their conflict (checks._mark_examples).
 
-    keep_answers, only: as in `outcomes`. At most MAX_QUESTIONS questions.
+    keep_answers: as in `outcomes`. At most MAX_QUESTIONS questions.
     first  the rules of a change, when one is checked: only the pairs with
            one of them are asked about. The conflict that an answer adds is
            between the two rules of its pair, and a conflict among the rules
@@ -957,8 +937,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     pairs = [pair for pair in _bridge_pairs(vocab, formal)
-             if (only is None or pair[0]["id"] in only or pair[1]["id"] in only)
-             and (not first or pair[0]["id"] in first or pair[1]["id"] in first)]
+             if not first or pair[0]["id"] in first or pair[1]["id"] in first]
     if len(pairs) > MAX_QUESTIONS:
         formal["apply_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
         pairs = pairs[:MAX_QUESTIONS]
@@ -972,7 +951,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
 
-    formal["apply_pairs"] = [] if only is None else list(formal.get("apply_pairs", []))
+    formal["apply_pairs"] = []
     for (a, b, part), answers in zip(pairs, replies):
         counts = Counter({choice: 0 for choice in APPLIES_SCHEMA["properties"]["answer"]["enum"]})
         counts.update(reply["answer"] for reply in answers)
@@ -1041,7 +1020,7 @@ THINGS_SCHEMA = {
 
 
 def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-           keep_answers: bool = False, only: set | None = None, first: set | None = None) -> None:
+           keep_answers: bool = False, first: set | None = None) -> None:
     """Step 6, check 7: in a spec about runs, do two rules that clash speak of the same thing?
 
     Many calls are made in one run, and a rule about one of them is written
@@ -1056,16 +1035,14 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     ramp agent" and "... is the night agent", and says that they cannot both
     be. R3 and R33 then clash in every run that has both calls: 90 conflicts
     that nobody planted in 45 runs of a set with such a rule in every spec
-    file (research_log.md, E38). Telling the read step to name the call in
-    such a symbol was tried in two wordings; it also gave other facts symbols
-    of their own, and examples that break a rule were found less often (T58,
-    T59). So the model is asked here, with the words of the two rules: which
-    thing is each demand about, and is it the same thing? Two things in this
-    were learned on saved runs (T60):
+    file (research_log.md, E38). The read step cannot be told to name the
+    call in such a symbol (experiments.md, 1.10). So the model is asked
+    here, with the words of the two rules: which thing is each demand about,
+    and is it the same thing? Two things in this were learned on saved runs
+    (T60; experiments.md, 4.13):
 
-    - the model first names what each demand is about. Asked for a reason and
-      an answer only, it compared the two conditions ("different triggering
-      events") and said "different" of two demands about one call;
+    - the model first names what each demand is about, and only then
+      answers;
     - the prompt says that the conditions do not matter for the answer.
 
     Asked in a spec about runs only ("situation": "run"), of the pairs that
@@ -1082,13 +1059,12 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     rules of a pair as doubtful when more than half of the answers say
     "different" (checks._mark_different_things).
 
-    keep_answers, only, first: as in `applies`. At most MAX_QUESTIONS questions.
+    keep_answers, first: as in `applies`. At most MAX_QUESTIONS questions.
     """
     if formal.get("situation") != "run":
         return
     pairs = [pair for pair in _separate_pairs(vocab, formal)
-             if (only is None or pair[0]["id"] in only or pair[1]["id"] in only)
-             and (not first or pair[0]["id"] in first or pair[1]["id"] in first)]
+             if not first or pair[0]["id"] in first or pair[1]["id"] in first]
     if len(pairs) > MAX_QUESTIONS:
         formal["thing_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
         pairs = pairs[:MAX_QUESTIONS]
@@ -1101,7 +1077,7 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
 
-    formal["thing_pairs"] = [] if only is None else list(formal.get("thing_pairs", []))
+    formal["thing_pairs"] = []
     for (a, b), answers in zip(pairs, replies):
         counts = Counter({choice: 0 for choice in THINGS_SCHEMA["properties"]["answer"]["enum"]})
         counts.update(reply["answer"] for reply in answers)
@@ -1154,7 +1130,7 @@ PARTS_SCHEMA = {
 
 
 def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-          keep_answers: bool = False, only: set | None = None, first: set | None = None) -> None:
+          keep_answers: bool = False, first: set | None = None) -> None:
     """Step 6, check 9: is one count a part of another?
 
     Numbers can fail to fit where no rule says the opposite of another:
@@ -1187,7 +1163,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                       "apart"; a part that overlaps another gives a fact of
                       its own, (>= total part).
 
-    A rejected rule takes no part. keep_answers, only, first: as in `outcomes`;
+    A rejected rule takes no part. keep_answers, first: as in `outcomes`;
     a pair counts as a rule's when the rule uses one of its two numbers. At
     most MAX_QUESTIONS questions.
     """
@@ -1200,8 +1176,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             if z3.is_int(vocab.variables[name]):
                 used.setdefault(name, set()).add(data["id"])
     names = [s["name"] for s in formal["symbols"] if s["name"] in used]
-    pairs = [(a, b) for a, b in itertools.combinations(names, 2)
-             if only is None or (used[a] | used[b]) & only]
+    pairs = list(itertools.combinations(names, 2))
     if first:
         pairs.sort(key=lambda pair: not ((used[pair[0]] | used[pair[1]]) & first))
     if len(pairs) > MAX_QUESTIONS:
@@ -1217,7 +1192,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
 
-    formal["part_pairs"] = [] if only is None else list(formal.get("part_pairs", []))
+    formal["part_pairs"] = []
     for (a, b), answers in zip(pairs, replies):
         counts = Counter({choice: 0 for choice in PARTS_SCHEMA["properties"]["answer"]["enum"]})
         counts.update(reply["answer"] for reply in answers)
@@ -1324,7 +1299,7 @@ WORDS_SCHEMA = {
 
 
 def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False,
-          only: set | None = None, first: set | None = None) -> None:
+          first: set | None = None) -> None:
     """Step 6, check 8: does a conflict of two rules hold in the words of the two?
 
     Every other check sets formulas against formulas. A formula can say more
@@ -1369,14 +1344,13 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     of a record as doubtful when more than half of the answers say "apart"
     (checks._mark_apart).
 
-    keep_answers, only, first: as in `applies`. At most MAX_QUESTIONS questions.
+    keep_answers, first: as in `applies`. At most MAX_QUESTIONS questions.
     """
     by_id = {rule["id"]: rule for rule in formal["rules"]}
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     # words=False: asked again, the answers of an earlier asking do not decide what is asked.
     found = [finding for finding in analyze(formal, readings=False, words=False)
              if finding["type"] == "conflict" and len(finding["rules"]) == 2 and not is_doubtful(finding)
-             and (only is None or only & set(finding["rules"]))
              and (not first or first & set(finding["rules"]))]
     if len(found) > MAX_QUESTIONS:
         formal["word_pairs_skipped"] = len(found) - MAX_QUESTIONS
@@ -1392,7 +1366,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, found))
 
-    formal["word_pairs"] = [] if only is None else list(formal.get("word_pairs", []))
+    formal["word_pairs"] = []
     for finding, answers in zip(found, replies):
         counts = Counter({choice: 0 for choice in WORDS_SCHEMA["properties"]["answer"]["enum"]})
         counts.update(reply["answer"] for reply in answers)

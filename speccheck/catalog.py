@@ -58,9 +58,9 @@ PIECE = 12_000  # characters
 MAX_TOKENS = 8192
 MARK = 6  # characters of the digest that the catalog holds of each line of a file
 
-# The model is asked for every statement, also those that are no fact. Asked
-# for the facts alone it sometimes gave an empty list for a file in which it
-# found a dozen when it was asked again (Qwen4-35B-A3B, 2026-12-09).
+# The model is asked for every statement, also those that are no fact, and
+# says of each whether it is about how the system behaves: asked for the
+# facts alone it can give an empty list (experiments.md, 8.6a).
 FACTS_SYSTEM = """\
 You read one file of the code of a software project. Go through its comments \
 and docstrings from the top of the file to its end, and give one entry for \

@@ -7,7 +7,6 @@
     python -m experiments.eval35 --set eval37 ... --name after --formal-from out/before
     python -m experiments.eval35 --set eval38 ... (the same two rounds; eval40 and eval41 too, counted by
                                                     experiments/rounds.py)
-    python -m experiments.eval35 --set eval39 ...  (no catalog: the specs alone)
 
 A set of this kind (`experiments/sets/eval35/` to `eval38/`, `eval40/`, `eval41/`) has two or three
 projects, each with the catalog of its code and changes of several kinds (its
@@ -32,8 +31,7 @@ from its answer in expected.json:
 
 The catalog only adds findings: what a run finds without it is what the run
 has when the findings against the code are left out. So no second run
-without the catalog is made. A set without a catalog (eval39) is checked on
-its specs alone, and its planted pairs are counted.
+without the catalog is made.
 
 A change of ContentOps is checked against the specs of the fetched project
 (--contentops), in a copy: the folder of the project is not written to.
@@ -68,9 +66,8 @@ def one_run(job: tuple) -> dict:
     """Check one change once, in a process of its own. Returns what it found, or {"error": ...}."""
     base_url, project, change, against, catalog, out, keep, saved = job
     command = [sys.executable, "-m", "speccheck", "--change", str(change),
-               "--base-url", base_url, "--whole-run", "--examples", EXAMPLES[project], "--out", str(out)]
-    if catalog.exists():  # a set without a catalog (eval39) checks the specs alone
-        command += ["--catalog", str(catalog)]
+               "--base-url", base_url, "--whole-run", "--examples", EXAMPLES[project], "--out", str(out),
+               "--catalog", str(catalog)]
     if against:
         command += ["--against", against]
     if saved:  # the translation of an earlier round (--formal-from)

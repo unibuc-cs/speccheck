@@ -21,23 +21,21 @@ class FakeLLM:
 
 def test_a_spec_about_moments_is_read_as_before():
     llm = FakeLLM()
-    _read(llm, "the document", 0.0)
+    _read(llm, "the document")
     assert llm.systems == [READ_SYSTEM] and "whole runs" not in READ_SYSTEM
 
 
 def test_a_spec_about_runs_is_told_that_a_symbol_is_a_fact_about_the_run():
     llm = FakeLLM()
-    _read(llm, "the document", 0.0, whole_run=True)
+    _read(llm, "the document", whole_run=True)
     assert llm.systems == [READ_SYSTEM + READ_RUN]
     assert "a fact about the run as a whole" in READ_RUN and "is being sent" in READ_RUN
 
 
-def test_the_second_read_and_the_read_on_a_saved_model_are_told_too():
+def test_the_second_read_is_told_too():
     llm = FakeLLM()
     known = [symbol("join_group_succeeded")]
-    _read(llm, "the document", 0.0, known, whole_run=True)
-    _read_again(llm, [{"id": "R1", "text": "WHEN ..."}], known, 0.0, whole_run=True)
-    _read_again(llm, [{"id": "R1", "text": "WHEN ..."}], known, 0.0)
-    assert llm.systems == [READ_SYSTEM + READ_RUN + READ_MORE,
-                           READ_SYSTEM + READ_RUN + READ_MORE + READ_AGAIN,
+    _read_again(llm, [{"id": "R1", "text": "WHEN ..."}], known, whole_run=True)
+    _read_again(llm, [{"id": "R1", "text": "WHEN ..."}], known)
+    assert llm.systems == [READ_SYSTEM + READ_RUN + READ_MORE + READ_AGAIN,
                            READ_SYSTEM + READ_MORE + READ_AGAIN]

@@ -1,4 +1,4 @@
-# Evaluation (3 runs per spec, 3 symbol sets per run, model Qwen/Qwen3.8-27B-FP8, 2026-11-17T21:06:12)
+# Evaluation (3 runs per spec, model Qwen/Qwen3.8-27B-FP8, 2026-11-17T21:06:12)
 
 21 specs, 63 runs scored.
 
@@ -6,13 +6,11 @@
 
 | Configuration | Expected conflicts found | of which direct | overlap | Clean specs: runs with a false alarm | Unexpected conflicts, all specs | Planted ambiguities found | Other ambiguity flags |
 |---|---|---|---|---|---|---|---|
-| 1 symbol set (default) | 44/48 | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
-| 1 symbol set, without assumed facts | 27/48 | 10/21 | 17/27 | 0/18 | 2 | 2/9 | 7 |
-| 1 symbol set, pairs of rules only | 44/48 | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
-| 3 symbol sets, found with any | 48/48 | 21/21 | 27/27 | 1/18 | 3 | 5/9 | 21 |
-| 3 symbol sets, found with most | 43/48 | 20/21 | 23/27 | 0/18 | 0 | 0/9 | 7 |
+| default | 44/48 | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
+| without assumed facts | 27/48 | 10/21 | 17/27 | 0/18 | 2 | 2/9 | 7 |
+| pairs of rules only | 44/48 | 21/21 | 23/27 | 0/18 | 2 | 2/9 | 7 |
 
-## By spec (1 symbol set (default))
+## By spec (default)
 
 | Spec | Runs | Expected conflicts found | Unexpected conflicts (rules: runs) | Ambiguity flags (rule: runs) |
 |---|---|---|---|---|
