@@ -102,18 +102,25 @@ def labels(change: Path, against: str | None) -> dict[str, str]:
 def score(run: dict, expected: dict, paths: dict[str, str]) -> dict:
     """One run against the answer of its change.
 
-    planted  the planted scenario is reported as against the code (demand)
+    planted  the planted scenario is reported as against the code (demand); where the set names the limits
+             that it goes over ("limits", eval42), by a finding with a fact that rests on one of them
     code     the rules that the run reports as against the code
     pair     the planted pair is a contradiction that is not doubtful (plain)
     """
     if "error" in run:
         return {"planted": False, "code": [], "pair": False, "error": True}
-    code = sorted({rule for finding in run["findings"] if finding["type"] == "code" for rule in finding["rules"]})
-    wanted = {paths[planted["scenario"]] for planted in expected["code"]}
+    found = [finding for finding in run["findings"] if finding["type"] == "code"]
+    code = sorted({rule for finding in found for rule in finding["rules"]})
+
+    def reported(planted: dict) -> bool:
+        return any(paths[planted["scenario"]] in finding["rules"] and (
+            "limits" not in planted or any(set(fact.get("rests_on", [])) & set(planted["limits"])
+                                           for fact in finding["code_facts"])) for finding in found)
+
     pairs = [{paths[path] for path in pair} for pair in expected["conflicts"]]
     conflicts = [set(finding["rules"]) for finding in run["findings"]
                  if finding["type"] == "conflict" and not is_doubtful(finding)]
-    return {"planted": bool(wanted) and wanted <= set(code), "code": code,
+    return {"planted": bool(expected["code"]) and all(reported(planted) for planted in expected["code"]), "code": code,
             "pair": bool(pairs) and all(any(pair <= conflict for conflict in conflicts) for pair in pairs)}
 
 
@@ -163,7 +170,7 @@ def main() -> None:
     parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
     parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
-    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) to eval41")
+    parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) to eval42")
     parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
     parser.add_argument("--changes", nargs="*", help="only these changes of the set (to finish a round that was cut)")
     parser.add_argument("--name", default="eval35", help="output name: experiments/results/<name>.json and .md")

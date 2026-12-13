@@ -1,4 +1,4 @@
-"""rounds.py: the rule of a set on two rounds, the code before a step and after it (eval40, eval41).
+"""rounds.py: the rule of a set on two rounds, the code before a step and after it (eval40 to eval42).
 
     python -m experiments.rounds experiments/results/BEFORE.json experiments/results/AFTER.json
 
@@ -27,7 +27,7 @@ from experiments.eval35 import score
 
 SETS = Path("experiments/sets")
 GROUPS = {"eval40": {"A": ("brought", "worded"), "B": ("beside", "raised"), "C": ("asked", "itself")},
-          "eval41": {"P": ("over", "beside")}}
+          "eval41": {"P": ("over", "beside")}, "eval42": {"P": ("caller",)}}
 
 
 def one_run(before: dict, after: dict, expected: dict, paths: dict) -> dict:

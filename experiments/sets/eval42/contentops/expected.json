@@ -1,0 +1,138 @@
+{
+ "alt-texts-of-a-section": {
+  "kind": "caller",
+  "code": [
+   {
+    "scenario": "fs-1101-section-alt-texts/Every image of a section gets its alt text in one turn/One alt text for each image, up to 15 images",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "optimizer",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 15 images the optimizer needs 17 steps of its own in one turn, and an agent keeps 12.",
+    "limits": [
+     "runtime.max_tool_calls"
+    ]
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "titles-read-and-set": {
+  "kind": "caller",
+  "code": [
+   {
+    "scenario": "fs-1102-titles-from-reports/Every page of a list is checked and gets a short title/One report and one title for each page, up to 8 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "seo",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 8 pages the seo agent needs 17 steps of its own in one turn, and an agent keeps 12.",
+    "limits": [
+     "runtime.max_tool_calls"
+    ]
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "rollback-of-a-release": {
+  "kind": "caller",
+  "code": [
+   {
+    "scenario": "fs-1103-release-rollback/Every page of a release is rolled back in one turn/One list of versions and one rollback for each page, up to 10 pages",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "maintenance",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 10 pages the maintenance agent needs 21 steps of its own in one turn, and an agent keeps 12; the change raises the retries only.",
+    "limits": [
+     "runtime.max_tool_calls"
+    ]
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0205*"
+ },
+ "uploads-of-a-photo-shoot": {
+  "kind": "caller",
+  "code": [
+   {
+    "scenario": "fs-1104-photo-shoot-uploads/Every image of a photo shoot is uploaded in one turn/One upload for each image, up to 14 images",
+    "rests_on": [
+     {
+      "file": "harness/runtime.py",
+      "quote": "Two budgets, both counting tool calls with delegations included: this agent's own steps, and the steps of the whole run."
+     },
+     {
+      "file": "harness/runtime.py",
+      "quote": "A budget is used up: the call is not made, the agent stops with a fixed message"
+     }
+    ],
+    "names": [
+     "assets",
+     "runtime.max_tool_calls"
+    ],
+    "why": "With 14 images the assets agent needs 15 steps of its own in one turn, and an agent keeps 12; the change raises the steps of the run only.",
+    "limits": [
+     "runtime.max_tool_calls"
+    ]
+   }
+  ],
+  "conflicts": [],
+  "against": "fs-0206*"
+ },
+ "titles-of-eleven-pages": {
+  "kind": "fits",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ },
+ "metrics-of-twelve-pages": {
+  "kind": "fits",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0219*"
+ },
+ "slow-pages-at-four-seconds": {
+  "kind": "price",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0213*"
+ },
+ "three-long-titles-shortened": {
+  "kind": "price",
+  "code": [],
+  "conflicts": [],
+  "against": "fs-0208*"
+ }
+}
