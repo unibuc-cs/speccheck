@@ -1,6 +1,6 @@
 # speccheck: research hand-off
 
-Written on 2026-12-03. Quick, and only about the research: what is
+Up to date on 2026-12-14. Quick, and only about the research: what is
 measured, what is open, what to read. How to run things, the working rules
 in full and where the data is are in `handover.md`, next to this note.
 Every other file is named from the root of the repository.
@@ -10,7 +10,8 @@ Every other file is named from the root of the repository.
 - **The tool.** A local model (Qwen3.8-27B-FP8) writes each requirement of
   a spec as logic, the Z3 solver proves conflicts and gaps, and the model
   words the findings. It also checks an OpenSpec change against the specs
-  that exist.
+  that exist, and, with a catalog of the code of its project, against that
+  code.
 - **How a result is made.** We write specs with one planted defect each,
   so the right answer is known. A new test set is written and committed
   before the change it tests, together with the rule that decides whether
@@ -28,19 +29,18 @@ Every other file is named from the root of the repository.
 | real OpenSpec changes with a conflict planted in them | found in 46 of 52 runs |
 | conflicts that nobody planted, on real OpenSpec changes | 20 read by hand, none is a real contradiction |
 | a real project of an agent system, whose authors give four reasons why one change cannot be built | all four found by one command for each change: three as contradictions of the specs, the fourth, which stands in a clause that the tool does not read, against the code (`--catalog`); three wrong findings on that change, none on the three others (T87) |
-| a change that demands what the code of its project does not allow (an option, with a catalog of the code that a model wrote; measured with Qwen4) | a planted demand is reported in 36 of 60 runs; a false finding in 3 of 55 runs of changes that are fine |
+| a change that demands what the code of its project does not allow (`--catalog`, with a catalog whose facts the model wrote) | on the five newest sets, with the code as it is now: a planted demand is reported in 348 of 360 runs; a wrong finding in 9 of 260 runs of changes that should have none (E56) |
 | unclear rules | one model finds about half of them |
 
 ## 3. Open research questions
 
 1. **A second real project of an agent system**, as a test nobody has
    seen. The paper needs it. Ask the user before cloning one.
-2. **What the code allows** (E48, E49; `research_issues.md`, entries 49 to
-   52). A model writes down what the comments of the code say, and the
-   tool holds a change against it. Open: it cannot count steps against a
-   budget (3 of 15), it sees only what the catalog shows, and the problem
-   of the real project that it was planned for turned out to be announced
-   by the change itself.
+2. **What the code allows** (GUIDE.md 5.3). The model writes down what
+   the comments of the code say, and the tool holds a change against it.
+   Open: it sees only what the catalog shows (experiments.md 9.27), and a
+   number that counts no calls, such as a toll, draws a count when the
+   question names it (9.39).
 3. **Known limits that no step is planned for:** the logic has no time;
    two runs on the same specs give two reports; the fourth reason of the
    real project is not found in the specs, only against the code. The full list is section 9 of
@@ -49,10 +49,6 @@ Every other file is named from the root of the repository.
 ## 4. Waiting for the user
 
 - Which of the questions of section 3 comes next.
-
-(Until 2026-12-04 this list also named edits in `speccheck/formalize.py`
-that were in no commit. The user committed them, and the one slip among
-them, a stray space in the translation prompt, was taken out.)
 
 ## 5. What to read, in this order
 
@@ -66,10 +62,8 @@ them, a stray space in the translation prompt, was taken out.)
 
 ## 6. State of the repository
 
-- GitHub (`unibuc-cs/speccheck`, `main`) has everything up to 2026-12-06.
-  The commits of 2026-12-09 (knowledge of the code) are local, and are
-  pushed when the user asks.
+- The repository is `unibuc-cs/speccheck` on GitHub, branch `main`.
 - 177 tests pass, and the saved examples give the same findings offline.
-- New on 2026-12-04: the newest check of the real project is in the
-  repository, `experiments/TestingAgents/`. Its README gives the latest
-  result, where the rules come from and how the documents hang together.
+- The newest check of the real project is in
+  `experiments/TestingAgents/`. Its README gives the latest result, where
+  the rules come from and how the documents hang together.

@@ -61,7 +61,7 @@ we cannot, do we say so clearly?
 The same tool also checks a *change* against specs that already exist, which
 is how OpenSpec projects work. That is part 5.
 
-To give an idea of the size: about 6,500 lines of Python now, half of them comments
+To give an idea of the size: about 7,000 lines of Python, half of them comments
 and prompts, one local model (Qwen3.8, 27B), and results measured on more than
 400 versions of small specs and more than 500 changes. Part 6 says how we measure, and where
 the results are.
@@ -1139,11 +1139,9 @@ failed (experiments.md, section 4):
    applies when `ask_vet` is called, too. Asked "must B be true?", 8 of 8
    answers say no.
 5. Its prompt says which situations count: those in which the condition of
-   the rule is the case. It used to say "take any situation in which the
-   requirement applies". Some answers took that for any run of a system
-   that has the rule, also a run in which no check-in succeeds, where "the
-   requirement imposes no constraints". So the same question, asked twice
-   on the same run, got 8 of 8 "yes" once and 3 of 8 the second time.
+   the rule is the case, and not any run of a system that has the rule,
+   such as a run in which no check-in succeeds and "the requirement imposes
+   no constraints".
 6. A yes says what makes B true: what the rule demands, or its condition
    alone. "WHEN a call of `ask_manager` is refused THEN the answer says
    so": a call was made, whatever is answered. Such a yes is kept as a fact
@@ -1174,8 +1172,8 @@ an audit entry".
    same words: once with the trigger `order_lenses_called`, once with
    `order_frame_called`.
 3. The check of a change tells the rules of the change from the others by
-   their labels. With two rules labelled R2 it used to stop.
-4. Now our code keeps such copies, one label and the same words, as one
+   their labels, so two rules labelled R2 would stop it.
+4. So our code keeps such copies, one label and the same words, as one
    rule. Their triggers differ, so the rule has none.
 5. The translations never see the trigger. R2 becomes
    `(or order_lenses_called order_frame_called) => audit_entry_written`, and
@@ -1209,12 +1207,6 @@ R21   "WHEN a call of `open_weekend_shift` is made THEN the agent making it is t
 6. If more than half of the answers say "different", the conflict stays in
    the report and is marked: "doubtful: the two requirements speak of two
    different things".
-
-We first tried to tell the model, when it lists the symbols, to name the
-call in such a symbol. It then named everything: the facts of an example
-got symbols of their own, and examples that break a rule were found less
-often. So the symbols stay as they are, and the conflict is looked at where
-it is found.
 
 **Numbers that do not fit** (no option). A contradiction can sit in
 numbers, with no rule that says the opposite of another. In a mint project
@@ -1730,7 +1722,7 @@ Then the documents:
 | [experiments.md](experiments.md) | everything that was tried: a row for each idea that stayed, with what came of it, and one line for each that did not; the known limits | before you change the tool, so that a failed idea is not tried twice |
 | [research.md](research.md) | the test sets, and one row for each experiment | when you write about the results |
 | [research_issues.md](research_issues.md) | every problem we ran into, in plain words, each with a real example and its result | when you prepare a talk or a paper |
-| [research_log.md](research_log.md) | the archive: every experiment in the order it happened, and the plan of each step | only for writing the paper |
+| [research_log.md](research_log.md) | the archive: every experiment of what stayed, in the order it happened, and the list of steps | only for writing the paper |
 
 Then the code. README.md lists every file and folder ("Files"), the package
 in pipeline order. For a first reading it is easier to take `checks.py` before `formalize.py`, because it is the part
@@ -1738,16 +1730,16 @@ that section 2 described:
 
 | File | Lines | What to look for |
 |---|---|---|
-| `speccheck/llm.py` | 160 | one function, `ask`: a prompt goes in, N answers come out as JSON. `_send` under it leaves out what a hosted model of OpenAI refuses in a request |
+| `speccheck/llm.py` | 170 | one function, `ask`: a prompt goes in, N answers come out as JSON. `_send` under it leaves out what a hosted model of OpenAI refuses in a request |
 | `speccheck/logic.py` | 260 | `model` and `impossible`, the two questions for Z3 (1.2), and `same_meaning` |
-| `speccheck/checks.py` | 1,000 | `_search` forces rules to apply (2.3); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
-| `speccheck/formalize.py` | 1,000 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
+| `speccheck/checks.py` | 1,010 | `_search` forces rules to apply (2.3); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
+| `speccheck/formalize.py` | 1,010 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
 | `speccheck/probe.py` | 1,570 | the nine kinds of question of step 6; `parts` asks whether one count is a part of another (5.1), and the others are: `question` asks about one rule in a concrete situation (3.1 and 3.2), with `_renamed` for the second question about a link (3.2); `outcomes` and `conditions` ask about two outcomes and two conditions (3.2, 3.3); `applies` about a chain, `things` and `words` about two rules that clash (5.1, 3.3) |
-| `speccheck/explain.py` | 470 | `evidence` writes the *Proven* lines; the wording prompt is above it |
+| `speccheck/explain.py` | 460 | `evidence` writes the *Proven* lines; the wording prompt is above it |
 | `speccheck/cli.py` | 320 | the three stages, called one after the other |
 | `speccheck/change.py` | 550 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
 | `speccheck/catalog.py` | 330 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog; `update` keeps a catalog that is there: it reads only the files that changed and keeps a fact while the lines of its comment stand |
-| `speccheck/code_check.py` | 1,060 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range; `_unsure` finds a count that too few answers make and with which the rule could not be obeyed, to be asked again |
+| `speccheck/code_check.py` | 1,070 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range; `_unsure` finds a count that too few answers make and with which the rule could not be obeyed, to be asked again |
 
 About half of each file is comments, docstrings and prompts.
 

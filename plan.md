@@ -20,7 +20,7 @@ Each document has one job, and a fact is told in one of them:
 | [research_issues.md](research_issues.md) | every problem we ran into, in plain words, each with a real example |
 | [QUICKSTART.md](QUICKSTART.md) | for somebody who tries the tool: install, two examples without a GPU, what the model server must offer, the commands for one's own specs |
 | [commands.md](commands.md) | every command on one page, also those of our own work |
-| [research_log.md](research_log.md) | the archive: every experiment in detail, and the plan of each step as it was written. Not needed to understand the project |
+| [research_log.md](research_log.md) | the archive: every experiment of what stayed, in detail, and the list of steps. Not needed to understand the project |
 
 ---
 
@@ -29,7 +29,7 @@ Each document has one job, and a fact is told in one of them:
 | Goal | Status |
 |---|---|
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios; both examples of the Kiro blog are found by the solver |
-| **G2** Data-driven: any spec, any format | **Done for the prototype.** Kiro EARS and OpenSpec, with no change to code or prompts; a change checked against the specs that exist (5.10); specs about the runs of an agent system, and a project too large for one document, in parts (5.2, 5.10) |
+| **G2** Data-driven: any spec, any format | **Done for the prototype.** Kiro EARS and OpenSpec, with no change to code or prompts; a change checked against the specs that exist (5.10), and against the code of the project, through a catalog (5.11); specs about the runs of an agent system, and a project too large for one document, in parts (5.2, 5.10) |
 | **G3** Code and documents a person can read | **Done** for the current state: one job for each document (the table above) |
 | **G4** Research for a paper, on the local model | **Well under way.** 39 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system all four of its authors' reasons are found in one run, the fourth against the code (experiments.md 8.21). Still small: one real project of each kind |
 | **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
@@ -41,211 +41,8 @@ Each document has one job, and a fact is told in one of them:
 1. **For the paper: a second real project of an agent system** (G4). The
    four changes of the one real project of that kind have been read.
    Results are to be counted for each planted conflict: the runs of one
-   spec mostly agree, so more specs help more than more runs.
-
-2. **Knowledge of the code** (agreed with the user on 2026-12-09; the
-   project to work on is TestingTheAgents). The tool reads the specs and
-   nothing else. A change can ask for what the code as it is cannot do:
-   "a successful delegation from publishing to translation follows", where
-   only the orchestrator has the tool that delegates. The tool is to get
-   what the code declares and what its comments say, not what it
-   computes: the code is not formalized.
-
-   **The catalog.** One JSON file for a project, with its names (tools,
-   agents, settings), their connections (which agent has which tool), and
-   facts. Every entry says where it comes from, because the three sources
-   are trusted and kept up to date differently:
-
-   | Source | Example | Who writes it |
-   |---|---|---|
-   | declared in the code as data | "the publishing agent has these 8 tools"; "`runtime.max_run_tool_calls` is 40" | a script, each time anew. Never by hand |
-   | said in a comment or a docstring | "only an agent whose definition lists `route_to_agent` may delegate" | a model writes the first version, each fact with the comment it rests on and its place; the developers confirm |
-   | known to the developers only | what no comment says | the developers, with a model's help |
-
-   A fact also keeps a mark of the lines it was read from, so that the
-   tool can say "these lines changed: look at the fact again".
-
-   **Where it is used.** *One rule against the code*, a check of its own:
-   does the rule apply in a situation that the code allows, and can it be
-   obeyed there? A new kind of finding, with the fact and its place in the
-   code, and the remark that the code may be meant to change.
-
-   **The stages.** All four are done (2026-12-09).
-
-   1. Measured before anything was built (T78): the knowledge is in the
-      code and its comments, and the specs speak of it.
-   2. The format of the catalog and the test set `eval35/`
-      (experiments/sets/eval35/README.md), written before any design: 22
-      new changes to ContentOps, the application of TestingTheAgents, and
-      10 to a small project of our own, the desk of a herbarium (the
-      user: "add a small project but main should be testingtheagent real
-      project").
-   3. Step 61, the model writes the facts of a catalog
-      (`python -m speccheck.catalog`). No fact is written by hand (the
-      user: "do not leave hand written facts or others. use AI, the new
-      model to do that"). Its rule is met: a draft holds 9 or 10 of the
-      10 comments that the set needs, and of 112 facts read none is wrong
-      (E48).
-   4. Step 62, one rule of a change against the code (the option
-      `--catalog`). Its rule is met: a planted demand is reported in 36
-      of 60 runs, a change that is fine in 3 of 55, a change that says
-      what it alters in 5 of 30 (E49).
-
-   The runs were made with `Qwen/Qwen4-35B-A3B`, which the user asked
-   for. The default model of the tool is still Qwen3.8.
-
-   **The plan from here** (2026-12-09, in the evening; the user: "let's
-   create a solid plan and follow it"). The aim: a developer of the real
-   project runs one command on a change, with one model, and gets a report
-   that also knows the code and that can be believed. Three things stand
-   between today and that, and they are taken in this order.
-
-   1. **The check against the code is wrong in two known ways.** Each is
-      a step with a rule of its own. Both are tested on one new set,
-      `eval36/`, which is written first, with the rules
-      (experiments/sets/eval36/README.md).
-
-      - *Step 63, what a change brings with it.* A change says "The tool
-        `archive_page`, a write tool of the publishing agent, and the
-        function behind it do not exist yet", and its rule "the publishing
-        agent archives a draft" is reported in 5 runs of 5: the publishing
-        agent has no such tool (experiments.md 9.28). The code has no tool
-        of that name at all, so there is nothing in the code that the rule
-        could be against. The step: a thing that a rule needs, that the
-        catalog has no name for and that the change's own text names, is
-        taken as brought by the change. What must not be lost: "the seo
-        agent publishes the page" is still reported, because the tool that
-        publishes exists and the seo agent does not have it.
-      - *Step 64, our code does the counting.* "One call for each image,
-        up to 20", where an agent has 12 steps, is reported in 1 run of 5,
-        and the three changes of this kind in 3 runs of 15 (experiments.md
-        9.26). In most runs the model does not see the limit, and where it
-        writes it down rightly, "not 13 or more images and an answer", the
-        solver finds a situation with fewer images and calls the rule
-        fine. The step: the model says how many steps a rule takes and
-        which limit of the catalog counts them; the comparing is done by
-        the solver, also at the largest number that the rule allows.
-
-      **Done (E50): both rules are met, both steps stay.** On `eval36/`,
-      a change that brings a tool, an agent or a setting has a finding
-      against the code in 0 of 45 runs where it was 26, and a scenario
-      over a budget is reported in 24 of 35 runs where it was 7; a demand
-      of a thing that the code has in 25 of 30 (23), a scenario that fits
-      in 1 of 35 (4). What is left is experiments.md 9.26, 9.28 and 9.29:
-      a sum over two agents, for one, is found in 1 run of 5.
-
-   2. **One model for everything**, a measurement and no step. The checks
-      of the specs were developed with Qwen3.8, which finds 147 of 162
-      planted contradictions where Qwen4 finds 118; the check against the
-      code was measured with Qwen4 only. So a full check needs two model
-      servers today.
-
-      Qwen3.8 reads "with this change the pumps open the lower gate
-      themselves" as the change altering the pumps, and what a change
-      alters is not held against it.
-
-      **A step that takes that habit away was tried and stays (step 67,
-      E51).** The user asked for "another layer/heuristic" (2026-12-10).
-      Each name that the model lists as altered by a change is asked about again,
-      alone: does the change say that the code of this name changes, or
-      what happens from now on, or that it stays as it is? On `eval37/`,
-      written first (21 changes on the three projects, the same
-      translations before and after), Qwen3.8 reports the planted
-      scenario in 52 of 65 runs where 8, and Qwen4 in 36 where 24; a
-      change that says that the code changes has a finding in 6 of 40
-      runs where 11, and in 4 where 9. Its rule is met.
-
-      **Decided (2026-12-10): Qwen3.8 does everything.** The user's
-      rule: "if qwen 3.8 is better we use that, if no, we could possibly
-      use 2 models but the reasoning must be done about that". It is the
-      better one on what was measured, and the two things that were
-      still open are measured too (T86). The check finds as much with
-      catalogs whose facts Qwen3.8 wrote itself: on `eval37/` 54 of 65
-      planted scenarios where 52 with Qwen4's catalogs, 6 of 40 false
-      findings as before; on the counts of `eval36/` 27 of 35 where 25,
-      and 0 of 35 false. And a second model next to it would add 6
-      reported runs in 130, with 2 more false ones and a second server.
-
-      What the step leaves (experiments.md 9.31 to 9.34), each of which
-      would need a new set first: a change that says what somebody does
-      and nothing of the code, where it is also to be agreed what the
-      right answer is; a change that raises one of two limits; a name
-      that is altered without a word of what it gets; and a right that a
-      change gives without a name for it, which is why the hand-over of
-      the real change that cannot be built is now reported in about half
-      the runs.
-
-      **The four were repaired, one step each (steps 68 to 71, E52).**
-      The user: "let's continue only with 3.8 if better. Then let's fix
-      the things" (2026-12-10). `eval38/` was written first, with a rule
-      for each repair. On it, with Qwen3.8 and the same translations
-      before and after: a change that says nothing of the code is
-      reported in 25 of 30 runs where 9; a limit raised not far enough in
-      12 of 15 where 1, and one raised far enough has no finding; a tool
-      that the change does not give, also where the change names no tool
-      ("(the hand-over)"), in 18 of 20 where 8. Changes that should have
-      no finding have one in 3 of 55 runs where 1. On the real project the hand-over of the change that cannot be built is reported in 8 runs of 8, on the right fact, and the three changes that can be built have no finding in 32 runs. What is
-      left is experiments.md 9.35 to 9.38.
-
-      **Then the faults 9.35, 9.37 and 9.38, one repair each** (steps 73,
-      75 and 76, set `eval40/`, E54): they stay. A hand-over that the code
-      forbids, in a change that says nothing of the code, is reported in
-      50 runs of 50 where 36, mostly because the question now says also
-      who passes no work on ("care hands work over to: none"); a rule that
-      names somebody in its condition only is no longer held against them
-      (decided on development data: the set did not show it). Left: 9.36,
-      the count of a scenario goes to the limit that it names in words (9
-      runs of 30).
-
-      **Then one more** (the user, 2026-12-12: "ok, then try the idea
-      with all limits shown"; step 77, set `eval41/`, E55). The question
-      about what a rule counts now shows every limit of the code, not
-      only the limits among the rule's names. A scenario that goes over a
-      limit which its words do not name is reported in 52 runs of 60
-      where 10, and no run that should have no finding has one; it stays.
-      Left of 9.36: only about half of the answers count against the
-      moves of the one who makes the calls, so the keeper's 6 red lights
-      against its 5 moves are found in 2 runs of 5.
-
-      **And one more** (the user, 2026-12-13: "1. ok"; step 78, set
-      `eval42/`, E56). A count that too few of the 8 answers make, and
-      with which the rule could not be obeyed, is asked about again,
-      every limit shown and that one named. A scenario that goes over the
-      limit of the one who makes the calls is found on that limit in 58
-      runs of 60 where 49; it stays. Left: a toll, named so, is counted
-      against in 3 runs of 5 of a change that raises it (9.39).
-
-   3. **Step 65, the catalog is kept, and not written anew.** The user
-      wanted a file that "the team of developers can maintain over time
-      with AI help". Today the model writes all facts again at each call,
-      and nothing reads a fact's `status`. The step: after a change of the
-      code, the facts whose comment still stands are kept with what the
-      developers marked on them, the model is asked only about comments
-      that are new or changed, a fact whose comment is gone is taken out
-      and named, and the check leaves out a fact that a developer struck.
-      With it, what the script of a project has to read off the code: in
-      the herbarium the catalog did not show who may hand work over, and a
-      hand-over was judged wrongly in 7 runs of 10 (experiments.md 9.27).
-      Tried on the history of the real project's code, between two of its
-      commits. This is not a step with a model's judgement in it, so it
-      has tests and no test set.
-
-      **Done (T83), and it stays.** Between two commits of the real
-      project the model read 3 of 58 files again, 575 of 582 facts were
-      kept (the 12 marked ones with their mark), 7 were taken out and
-      named, and 18 are new, all on lines that the commits changed. With
-      who may hand work over written as connections, the hand-over of the
-      herbarium is reported in 3 runs of 5 where it was 0 (experiments.md
-      9.27 has the price).
-
-   Not in this plan, and why:
-
-   - *The fourth reason of the real project*, the hand-over that a clause
-     of a spec forbids. It is found against the code since step 70, which
-     no longer takes "(the hand-over)" in the change's list of files as
-     giving publishing the tool that delegates: in 24 of 24 documents of a
-     run from scratch (experiments.md 8.19 and 8.21).
-   - *A second real project*: it needs the user's yes first.
+   spec mostly agree, so more specs help more than more runs. A project is
+   cloned only with the user's yes.
 
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
@@ -738,8 +535,12 @@ ruled out   A_q and A_r  satisfiable,  but  A_q and A_r and C_r  unsatisfiable
   of two requirements (checks 4 to 8), or the descriptions of two numbers
   (check 9). It says what the words decide
 - each question is asked 8 times; the answers are counted
+- in the code each check is a function of `probe.py`, named next to its
+  heading below. `formalize` calls them in this order: `question` (checks 1
+  to 3), `parts` (9), `outcomes` (4), `conditions` (5), `applies` (6),
+  `things` (7), `words` (8)
 
-**Check 1: is the translation the only reading of the words?**
+**Check 1 (`probe.question`): is the translation the only reading of the words?**
 
 ```
 rule           "WHEN the number of failed attempts reaches 5 THEN lock the account"
@@ -755,7 +556,7 @@ question       Do the words decide which reading is meant?  A / B / either
   rule is reported as ambiguous
 - when the samples of step 3 split, their second group is the other reading
 
-**Check 2: does the rule demand what its link says?**
+**Check 2 (`probe.question`): does the rule demand what its link says?**
 
 ```
 link of D2     (confirmed and record_removed) => (not record_retained)      (5.3)
@@ -786,7 +587,7 @@ verdict        the link is used only if more than half say "impossible" here too
   swapped for another of the same kind; a link that says the demand in other
   terms ("removed" as "not retained") has the first question alone
 
-**Check 3: does a requirement agree with the facts that contradict it?**
+**Check 3 (`probe.question`): does a requirement agree with the facts that contradict it?**
 
 ```
 requirement    D4 "retain Property records in the database for audit purposes"
@@ -803,7 +604,7 @@ verdict        more than half say "contradicts" → the fact is left out
   does it
 - "more than half" against a voted fact: it already has a majority behind it
 
-**Check 4: can what two requirements demand both be the case?**
+**Check 4 (`probe.outcomes`): can what two requirements demand both be the case?**
 
 The first three checks are about one requirement. This one is about two, and
 it adds assumed facts. From `experiments/sets/eval7/canteen_overlap`:
@@ -847,7 +648,7 @@ conflict    C1 and C6, "if the assumed facts hold"                    (5.3, run 
   says how many pairs the limit left out
 - what it finds and what it costs: experiments.md 4.1
 
-**Check 5: can the conditions of two rules that clash both hold?** (step 42)
+**Check 5 (`probe.conditions`): can the conditions of two rules that clash both hold?** (step 42)
 
 - asked after check 4, for every pair of rules *a*, *b* that would be
   reported as a conflict that is not doubtful, and whose conditions differ:
@@ -892,7 +693,7 @@ wrong answers of check 4 had two shapes (T46), and the prompt names both:
 - the second question about a link that only renames (check 2, above) uses
   the same prompt
 
-**Check 6: does what one rule demands make another rule apply?** (step 46)
+**Check 6 (`probe.applies`): does what one rule demands make another rule apply?** (step 46)
 
 The other checks compare what two rules demand, or their two conditions. A
 contradiction can also be a chain. From `experiments/examples/hotel_chain`,
@@ -971,7 +772,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   the real project; with 200, none in the trial (T55) and 15 of 2,719 in
   the run after it (T57)
 
-**Check 7: do two rules that clash speak of the same thing?** (step 56,
+**Check 7 (`probe.things`): do two rules that clash speak of the same thing?** (step 56,
 `probe.things`; only in a spec about runs)
 
 - many calls are made in a run, and a rule about one of them is written
@@ -1003,7 +804,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   of its rules. One question for a change on `eval30/`, five for a part of
   the real project
 
-**Check 8: do two rules that clash say so in their own words?** (step 58,
+**Check 8 (`probe.words`): do two rules that clash say so in their own words?** (step 58,
 `probe.words`)
 
 - every other check sets formulas against formulas, and a formula can say
@@ -1035,7 +836,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   conflict that nobody planted doubted (E42)
 - less than one question for a run on `eval32/`
 
-**Check 9: is one count a part of another?** (step 59; asked before
+**Check 9 (`probe.parts`): is one count a part of another?** (step 59; asked before
 checks 4 to 8, whose findings its facts can change)
 
 - numbers can fail to fit where no rule says the opposite of another
@@ -1217,6 +1018,12 @@ gap       "Gap (opened by removing X1)", with the text of X1 under it
   when it is the sentence of a removed requirement
 - a delta that names a requirement which is not there, or adds one that is,
   is refused, as `openspec archive` refuses it
+
+### 5.11 Does a change ask for what the code cannot do? (`catalog.py`, `code_check.py`, `--catalog`)
+
+GUIDE.md 5.3 tells this check with its rules, step by step on one real
+change: how the code becomes a catalog, what the model is asked about each
+rule of a change, and when Z3 reports a finding against the code.
 
 ---
 

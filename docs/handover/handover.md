@@ -1,56 +1,34 @@
 # speccheck: where we are and what is next
 
-Written on 2026-12-03 and brought up to date on 2026-12-04, to start a new
-working session from. It holds only what a session needs at its start;
-everything else has a file of its own (section 2). The three hand-over
-notes are in `docs/handover/`; every other file is named from the root of
-the repository.
+Up to date on 2026-12-14, to start a new working session from. It holds
+only what a session needs at its start; everything else has a file of its
+own (section 2). The three hand-over notes are in `docs/handover/`; every
+other file is named from the root of the repository.
 
 ## 1. State
 
-- GitHub (`unibuc-cs/speccheck`; named `spelcheck` until 2026-12-06, and
-  the old address still leads there) has everything.
-  The large files are there on a ref of their own, not on `main`
-  (section 6).
-- New on 2026-12-04: the newest check of the real project is in the
-  repository, in `experiments/TestingAgents/` (T74). Until then its texts
-  were kept out; the user asked for them to be in.
-- Also on 2026-12-04: `QUICKSTART.md`, the page for somebody outside the
-  project who tries the tool. Every command of it was run from a fresh
-  clone, and the four changes of the real project were checked from
-  scratch by its command; that run is what the folder holds now (T75).
-- The same day, on the user's word: the repository got the MIT licence
-  (`LICENSE`), these notes moved to `docs/handover/`, and the large files
-  went out of the history of `main`, which was written again for it. So
-  every commit has a new hash (section 6).
-- New on 2026-12-05: the tool can also run on a hosted model of OpenAI
-  (`--base-url https://api.openai.com/v1 --model gpt-6-luna`, the key in
-  `.env`, which git ignores; QUICKSTART.md, step 3; `research_log.md`,
-  T76). `--reasoning low` lets the model think. It was tried with our own
-  model behind a stand-in that refuses requests as OpenAI does
-  (`.scratch/like_openai.py`). Against OpenAI itself `gpt-6-luna`
-  answered the first 22 requests of the order spec; then the account was
-  stopped, because **it has no credits** (50 requests a day for that
-  model, none for `gpt-6.2-sol`). When it has: `PYTHONPATH=. uv run
-  --env-file .env python .scratch/with_cost.py specs/order/requirements.md
-  --base-url https://api.openai.com/v1 --model gpt-6-luna --out
-  out/order_openai` also prints what the run was billed for, and
-  `.scratch/probe_model.py gpt-6.2-sol low 8` how much that model thinks
-  for one answer. Then bring QUICKSTART.md, experiments.md 1.17 and T76 up
-  to date. What the real project would cost is in T76: about $9 with
-  `gpt-6-luna`, $600 to $1,500 with `gpt-6.2-sol`. The user decided on
-  2026-12-05 to leave it at this: the way to OpenAI is there and written
-  down, and no run on a hosted model is planned. Do not start one unless
-  they ask.
-- New on 2026-12-09: **knowledge of the code** (section 4). The model
-  writes the facts of a catalog of a project's code (`python -m
-  speccheck.catalog`, E48), and the tool has an option `--catalog` that
-  holds a change against such a catalog (E49). Both steps met the rule set
-  before them.
+- The repository is `unibuc-cs/speccheck` on GitHub, branch `main`. The
+  large files are there on a ref of their own, not on `main` (section 6).
+- The tool checks a spec, an OpenSpec change against the specs that exist
+  (`--change`), and a change against the code of its project, through a
+  catalog of that code (`--catalog`, GUIDE.md 5.3). One model, Qwen3.8,
+  does every step, also the facts of a catalog (experiments.md 8.16).
+- The newest check of the real project is in `experiments/TestingAgents/`:
+  its four changes, each by one command from a fresh clone, with
+  `--catalog` (T87; section 3).
+- `QUICKSTART.md` is the page for somebody outside the project who tries
+  the tool. Each of its commands was run from a fresh clone (T75, T87).
+- The tool can also reach a hosted model of OpenAI (`--base-url
+  https://api.openai.com/v1 --model gpt-6-luna`, the key in `.env`, which
+  git ignores; QUICKSTART.md, step 3; T76). On 2026-12-05 the account had
+  no credits, and the user decided that no run on a hosted model is
+  planned: do not start one unless they ask. For such a run, `PYTHONPATH=.
+  uv run --env-file .env python .scratch/with_cost.py
+  specs/order/requirements.md --base-url https://api.openai.com/v1 --model
+  gpt-6-luna --out out/order_openai` also prints what it was billed for.
+  Then bring QUICKSTART.md, experiments.md 1.17 and T76 up to date.
 - 177 tests pass, and the saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
-- Nothing is left uncommitted. The commits of 2026-12-09 are local: they
-  are pushed when the user asks.
 
 ## 2. Read first
 
@@ -61,7 +39,7 @@ the repository.
 | `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75; the command for the real project, with `--catalog`, again in T87) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem |
-| `research_log.md` | the archive: the experiments and trials of what stayed, the list of steps, the plan of each step from 44 on |
+| `research_log.md` | the archive: the experiments and trials of what stayed, and the list of steps |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
@@ -97,18 +75,6 @@ scratch since.
 
 ## 4. What is next
 
-**Done on 2026-12-09: knowledge of the code** (plan.md, section 2, item 2;
-GUIDE.md 5.3). A project gets a catalog, one JSON file with the names that
-its code declares, their connections, and facts from its comments. The
-model writes the facts, never a person (the user's word). With `--catalog`
-the tool reports a rule of a change that demands what the code as it is
-does not allow, unless the change says that it alters that part. On the
-test set `eval35` a planted demand is reported in 36 of 60 runs, with a
-false finding in 3 of 55 runs of changes that are fine. On the real project
-it reports nothing: the change that cannot be built announces its
-hand-over, so that is not against the code. What is open there is in
-plan.md, under "What is open here"; none of it is agreed.
-
 1. **For the paper**: a second real project of an agent system, as a
    test nobody has seen. Ask before cloning one.
 2. **Push, when asked.** Before every push: read README.md in full and
@@ -120,10 +86,9 @@ The next new set is `eval43`.
 
 ## 5. Working rules
 
-- Every LLM call of an experiment goes to the local model. Since 2026-12-05
-  the tool can also reach a hosted model of OpenAI (QUICKSTART.md, step 3;
-  the user's key is in `.env`, which git ignores). Such a run sends the text
-  of a spec out and costs money: make one only when the user asks for it.
+- Every LLM call of an experiment goes to the local model. A run on the
+  hosted model of OpenAI (section 1) sends the text of a spec out and costs
+  money: make one only when the user asks for it.
 - A new set is committed before a design change, with the rule that decides
   whether the change stays. No example from a test set goes into a prompt.
 - The protocol: the set, the frozen design, the run on the new set, the
@@ -155,10 +120,9 @@ The next new set is `eval43`.
 
 ## 6. Where the data of the real project is, and what is not in git
 
-- **On no branch since 2026-12-04: the large files.** The raw runs of the
-  experiments (`experiments/results/*.json`, 245 files, 1.3 GB) and the 7
-  zip files of `docs/management/` (324 MB) made a clone 1.7 GB. Git ignores
-  them now. They are on GitHub on a ref of their own,
+- **The large files are on no branch.** The raw runs of the experiments
+  (`experiments/results/*.json`) and the zip files of `docs/management/`
+  are ignored by git. They are on GitHub on a ref of their own,
   `refs/data/large-files`, which a clone does not fetch.
   `bash experiments/large_files.sh load` brings them back, and `save` puts
   new ones there: **run `save` after every evaluation**, or its raw runs
@@ -166,54 +130,22 @@ The next new set is `eval43`.
   on `main`. Scoring saved runs again, which is how a clean-up is checked,
   reads the local files.
 - **The history of `main` was written again on 2026-12-04**, without those
-  files, and pushed over the old one. Every commit kept its text and its
-  date and got a new hash. The documents name the new hashes;
-  `docs/handover/commits_2026-12-04.txt` lists the old one next to the new
-  one for every commit. The files under `docs/management/` were not
-  edited, so a hash named there is an old one. A clone made before that
-  day must be made again.
-- **In git since 2026-12-04, the newest check of the four changes of the
-  real project**: `experiments/TestingAgents/`. For each change: the rules
-  (`merged.md`), the documents sent to the model and what came back
-  (`parts/`), and the newest report. It is a copy of `t75`, named below. A
-  new result on the project replaces what is there; the earlier ones are
-  told in `research_log.md` only.
-- **The clone of the real project and the earlier runs on it**:
-  `.scratch/tta/`.
-  - `../t87/`: the newest run (T87), from fresh clones of both
-    repositories, with its logs; `../t87v/`: the command of QUICKSTART.md
-    run once more as it is written; `../t87/offline/`: the reports made
-    again without a model.
-  - `t75`: the four changes from scratch by one command each, with the
-    logs of the run (T75). `t75_offline`: its reports made again without a
-    model. `.scratch/session4.sh` and `.scratch/logs65/` ran it, from a
-    fresh clone.
-  - `fresh55`: the run from scratch before it, parts and reports.
-  - `out56`, `out58`, `out59`: the same parts with the questions of steps
-    56, 58 and 59 added; `t70_final` holds the reports made from them (7
-    contradictions), which the folder held until T75.
-  - `second58`, `t69_second`: a second reading of the project.
-  - Reports are made again from saved parts, without a model:
-    `.scratch/tta/offline_reports.sh PARTS OUT`.
-- **The data of a trial**: `.scratch/parts_trial1.json` (T70). It holds
-  texts of the real project, which is why it has no file in
-  `experiments/results/`.
+  files. Every commit kept its text and its date and got a new hash. The
+  documents name the new hashes; a hash under `docs/management/` is an old
+  one, and `docs/handover/commits_2026-12-04.txt` lists the old one next
+  to the new one for every commit.
+- **The newest check of the four changes of the real project**:
+  `experiments/TestingAgents/`. For each change: the rules (`merged.md`),
+  the documents sent to the model and what came back (`parts/`), and the
+  report. A new result replaces what is there; the earlier ones are told
+  in `research_log.md` only.
+- **The clone of the real project**: `.scratch/tta/`. The run of T87, from
+  fresh clones of both repositories, with its logs: `.scratch/t87/`; its
+  reports made again without a model: `.scratch/t87/offline/`; the command
+  of QUICKSTART.md run once more as it is written: `.scratch/t87v/`.
+  Reports are made again from saved parts, without a model:
+  `.scratch/tta/offline_reports.sh PARTS OUT`.
 - **`.scratch/session3.sh`** starts a model server on one of the two
   machines, runs a plan and stops the server.
 - **`.scratch/saved_examples.py`** runs the saved examples that README
   quotes, offline.
-
-## 7. The user's own edits in the code (commit `b004150`)
-
-They were made outside the working sessions, and were committed by the
-user on 2026-12-04:
-
-- `speccheck/formalize.py`: docstrings and comments rewritten; the function
-  `_vote` renamed to `_try_symbol_vote`, with a line in `tests/test_vote.py`
-  and two in `research_log.md` that follow the rename. The tests pass with
-  it.
-- That commit also carried one stray space after a backslash in the
-  translation prompt, which put a backslash and a line break into the
-  prompt. It was taken out the same day. Every prompt of the file is again,
-  word for word, that of commit `821b977`, which the experiments ran with
-  (`python .scratch/prompts_same.py 821b977 speccheck/formalize.py`).

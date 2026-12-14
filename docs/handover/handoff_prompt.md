@@ -23,17 +23,16 @@ it at the entry that a row of `experiments.md` names.
 
 ## What is decided, and what is not
 
-- The tool's code is stable. Nothing is in progress. The work of 2026-12-09 (a
-  catalog of a project's code, and the option `--catalog`) is committed
-  locally: it is pushed when the user asks.
+- The tool's code is stable, and nothing is in progress.
 - One thing waits for the user (section 4 of `handoff_research.md`):
-  which question comes next. **Do not start it on your own.** If the user has not chosen, say what is open and give your
-  recommendation in two or three lines.
+  which question comes next. **Do not start it on your own.** If the user
+  has not chosen, say what is open and give your recommendation in two or
+  three lines.
 
 ## Rules that are not to be broken
 
 1. Every call to a model goes to a local model on the user's GPUs. The one
-   exception, since 2026-12-05: a run on a hosted model of OpenAI
+   exception: a run on a hosted model of OpenAI
    (QUICKSTART.md, step 3), and only when the user asks for it, because it
    sends the text of a spec out and is billed to the user's key. Never
    print, copy or commit the key (`.env`).
@@ -41,7 +40,7 @@ it at the entry that a row of `experiments.md` names.
    name, the source and the size when you ask.
 3. Commit or push only when the user asks. Commit messages carry no
    attribution to an AI. Before every push: read `README.md` in full and
-   bring it up to date, run `python .scratch/saved_examples.py` (12 lines
+   bring it up to date, run `python .scratch/saved_examples.py` (13 lines
    that end in "same"), and scan what goes out for names, addresses and
    keys.
 4. A design change follows the protocol: a new test set (`eval43/` is the

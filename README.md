@@ -213,11 +213,11 @@ smallest set that still clashes. Where a condition leaves a number open
 largest and at its smallest value (GUIDE.md 5.1). The first three findings
 above are the ones the Kiro blog reports for this spec.
 
-These files were saved before the model was asked about the conditions of
-two rules that clash ([How sure is a finding](#how-sure-is-a-finding)). A
-run made today finds the same, and marks the second conflict, R1 against R5,
-as doubtful: the model holds that an order which is canceled and refunded
-cannot be one that is being submitted (experiments.md 4.5).
+These saved files do not have the question about the conditions of two
+rules that clash ([How sure is a finding](#how-sure-is-a-finding)). A run of
+the tool finds the same, and marks the second conflict, R1 against R5, as
+doubtful: the model holds that an order which is canceled and refunded cannot
+be one that is being submitted (experiments.md 4.5).
 
 ### Stage 3: the LLM says it in plain language (`report.md`)
 
@@ -379,7 +379,7 @@ what to look for in each of its files.
 | `experiments/agents/` | speccheck on a real project of an agent system, TestingTheAgents: how it is run, the script that puts its reports into one table, and the script that reads the names and connections of its catalog off the code (`catalog.py`) |
 | `experiments/TestingAgents/` | the newest check of the four changes of that project: for each change its rules in one text, the documents it was checked in, the model's answers, what the check against the code asked, and the report; and the catalog of the application's code that the check used. Its README says where the rules come from, how the documents hang together, and which finding is which of the authors' reasons |
 | `docs/handover/` | three notes for whoever takes the work over: where it stands, what is open, the working rules |
-| `experiments/stability.py` | the earlier experiments |
+| `experiments/stability.py` | the first experiments (E1 to E3): each spec formalized many times under several settings, counting how often the expected conflicts are found |
 | `experiments/examples/` | saved runs referred to above and in research_log.md |
 | `docs/management/` | a paper and a slide deck about the project, with their LaTeX sources, the evidence files behind their numbers, two snapshots of the source they describe, and the packaged editions (`speccheck-management-*.zip`, about 60 MB each). The zip files come with `experiments/large_files.sh load`. Start with its own README |
 

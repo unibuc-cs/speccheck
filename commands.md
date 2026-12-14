@@ -171,14 +171,9 @@ After the code has changed, call the same two commands again. The second
 one keeps every fact whose comment still stands, with what the team has
 marked on it (`"status": "confirmed"`, or `"struck"` for a fact that is
 wrong and that the check is not to use). It reads only the files that
-changed, and prints the facts that it takes out and the new ones (here
-from an earlier run, when another model wrote the facts):
-
-```
-593 facts: 575 kept, 18 new, 3 taken out because their lines changed, 4 because their words are gone. 3 of 58 files read by Qwen/Qwen4-35B-A3B-FP8
-gone     F166 (harness/runtime.py:180, proposed): A route_to_agent call with an unknown target, a non-object context, or a chain already at the depth limit gets an error result instead of running the target agent.
-new      F597 (harness/runtime.py:188): A delegation the agent may not make, an unknown target, arguments or a context that are not an object, or a chain already at the depth limit gets an error result instead of running the target agent.
-```
+changed. It prints how many facts it kept, took out and added, and then one
+line for each fact that it took out (`gone`, `changed`) and for each new one
+(`new`), with its id, its place in the code and its sentence.
 
 ## 8. Run an evaluation
 
@@ -242,7 +237,8 @@ T=../TestingTheAgents/trace-eval/openspec/changes
 
 # 1. every change against the 24 spec files of the application, in parts, and against the code: 54 minutes for the first change alone on two GPUs, 153 to 177 for the four at once
 for change in $T/add-*; do
-    python -m speccheck --change $change --whole-run --examples "^use: scenario$" --against "fs-*"         --catalog experiments/TestingAgents/catalog.json --base-url http://localhost:18200/v1 --out out/agents/$(basename $change)
+    python -m speccheck --change $change --whole-run --examples "^use: scenario$" --against "fs-*" \
+        --catalog experiments/TestingAgents/catalog.json --base-url http://localhost:18200/v1 --out out/agents/$(basename $change)
 done
 
 # 2. one table for the four changes
@@ -266,7 +262,9 @@ model:
 
 ```
 for change in $T/add-*; do
-    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*"         --formal "experiments/TestingAgents/$(basename $change)/parts/formal_*.json"         --out out/agents/$(basename $change)
+    python -m speccheck --change $change --examples "^use: scenario$" --against "fs-*" \
+        --formal "experiments/TestingAgents/$(basename $change)/parts/formal_*.json" \
+        --out out/agents/$(basename $change)
 done
 python -m experiments.agents.tally $T experiments/TestingAgents
 ```
@@ -275,7 +273,8 @@ Against one spec file the check against the code takes 7 minutes on two
 GPUs. The catalog of the test set `eval35/` works as well:
 
 ```
-python -m speccheck --change $T/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-0214*"         --catalog experiments/sets/eval35/contentops/catalog.json --base-url http://localhost:18200/v1 --out out/agents/takedown
+python -m speccheck --change $T/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-0214*" \
+    --catalog experiments/sets/eval35/contentops/catalog.json --base-url http://localhost:18200/v1 --out out/agents/takedown
 ```
 
 ## 10. When you are done

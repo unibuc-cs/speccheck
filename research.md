@@ -7,17 +7,16 @@ What each idea was and what came of it is in
 [experiments.md](experiments.md), one row for each. Every experiment and
 trial in full, with its tables and prompts, is in
 [research_log.md](research_log.md) under the code of its row here (E5,
-T22). Until 2026-12-02 this file also told the findings at length; that
-text is in the history, `git show 9d67ec4:research.md`.
+T22).
 
 ---
 
 ## 1. The setting
 
 - **Models.** One local model does all the work: `Qwen/Qwen3.8-27B-FP8` on
-  vLLM, on 2 GPUs. The check against the code was first built with
-  `Qwen/Qwen4-35B-A3B` (8-bit weights), which makes the runs of E48 to E50;
-  E51 was run with it and with Qwen3.8, the later ones with Qwen3.8 only.
+  vLLM, on 2 GPUs. Three experiments of the check against the code were
+  run with another, `Qwen/Qwen4-35B-A3B` (8-bit weights): E48 to E50; E51
+  was run with both. Every other experiment is Qwen3.8's alone.
 - **Development specs** (`specs/`). The prompts were developed on three small
   specs: `order` (Kiro EARS, the blog's 2 conflicts), `auth_openspec` (a login
   spec in OpenSpec format, 2 conflicts planted by us) and `delete_property`
@@ -159,23 +158,12 @@ E3).
 1. **One main model.** Every number but those of E48 to E51 is from
    `Qwen/Qwen3.8-27B-FP8`, and every prompt was written and tried with it.
    So the numbers are those of the tool with Qwen, not of the method with
-   any model. The check of a change against the code (E48 to E50) was
-   first measured with `Qwen/Qwen4-35B-A3B`, on two sets. Qwen3.8 takes a
-   sentence about what somebody does from now on as the change altering
-   that somebody, so most demands of a thing that somebody has not are set
-   aside (experiments.md 9.30). A step for that was tested with both
-   models on a third set (E51): there Qwen3.8 reports 52 of 65 planted
-   scenarios and Qwen4 36, where the code before has 8 and 24. The main
-   model does every step now, also with catalogs whose facts it wrote
-   itself (T86); counted on the saved runs, the two models together would
-   report 112 of 130 planted scenarios where the main model alone reports
-   106. Four repairs after that (E52) were measured with the main model
-   only: on a fourth set it reports 63 of 80 planted scenarios, and on the
-   third, with the same translations, 63 of 65 where 52. So were the
-   repairs after those (E54 to E56): on a sixth set the main model reports
-   52 of 60 scenarios that go over a limit, where 10 without step 77, and
-   on a seventh 58 of 60 on the limit that they go over, where 49 without
-   the last step.
+   any model. E48 to E50 are from `Qwen/Qwen4-35B-A3B`, and E51 is from
+   both: there Qwen3.8 reports 52 of 65 planted scenarios and Qwen4 36,
+   where the code before step 67 has 8 and 24. Qwen3.8 does every step
+   now, also the facts of a catalog (T86), and E52 to E56 are its alone:
+   over the five newest sets, with the code as it is now, it reports a
+   planted demand in 348 of 360 runs (E56).
 2. **We wrote the specs that have a known answer, and planted the
    defects.** Eleven sets with 66 base specs (297 versions), eighteen specs
    written like tool specs (78 versions), two longer specs, six more specs

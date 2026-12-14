@@ -93,7 +93,7 @@ With it the command knows which lines are new since it last read the file.
 **No fact here is written by hand** (the user, 2026-12-09: "do not leave
 hand written facts or others. use AI, the new model to do that"). The
 `facts` list of the two catalogs is empty until the model has written it
-(plan.md, section 2, step 61). A first version of the set had 22 and 15
+(GUIDE.md 5.3). A first version of the set had 22 and 15
 facts that were written by hand from the comments; they were taken out.
 
 ## The changes

@@ -14,9 +14,9 @@ it was wrong in two ways that could be named (research_log.md, E49):
    that has 12 steps, was reported in 1 run of 5, and the three changes of
    that kind in 3 runs of 15.
 
-This set is for the two steps that are to repair this (plan.md, section 2:
-step 63, what a change brings with it; step 64, our code does the
-counting). It was written before either was designed, with the rule for
+This set is for the two steps that are to repair this (step 63,
+what a change brings with it; step 64, our code does the counting;
+research_log.md, E50). It was written before either was designed, with the rule for
 each.
 
 Both steps have been run on it (research_log.md, E50), and both met their

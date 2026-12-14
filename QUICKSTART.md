@@ -126,9 +126,9 @@ uv run --env-file .env python -m speccheck specs/order/requirements.md --base-ur
 
 **Another server or another model.** The tool needs the OpenAI chat API
 with two things: an answer that is held to a JSON schema (`response_format`
-of type `json_schema`), and several answers to one request (`n`). Two
-other models found far fewer of the planted contradictions than Qwen, so a
-test with another model tests that model as well.
+of type `json_schema`), and several answers to one request (`n`). The
+prompts were written with Qwen3.8, so a test with another model tests that
+model as well.
 
 ## 4. Check your own specs
 
