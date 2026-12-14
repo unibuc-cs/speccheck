@@ -8,19 +8,22 @@
 The first form asks the LLM. Every spec folder under --specs is formalized
 `--runs` times, into one formal model each time. `--temperature` is the
 variety of the 8 answers per rule, fact list, link and question (default
-0.7); the read step stays at 0. Everything is saved to
+0.7); formalize._read stays at 0. Everything is saved to
 experiments/results/<name>.json: the formal models with all raw answers, the
 expected findings and the prompts.
 
-The third form adds the questions about pairs of outcomes (probe.py, check
-4) to saved runs that were made without them. The check comes last in step 6
-and needs only the formal model, so on saved runs it does what it would have
-done in the run itself. Only what it adds is saved, under the new name, in a
-small file that names the runs it belongs to; --rescore on that file loads
-both (see load).
-
-The fourth form does the same for the questions about the conditions of two
-rules that clash (probe.py, check 5), which come after check 4.
+The third and fourth forms add questions of probe.py to saved runs that
+were made without them: --outcomes-base-url those about pairs of outcomes
+(probe.outcomes), --conditions-base-url those about the conditions of two
+rules that clash (probe.conditions), and --applies-base-url,
+--things-base-url and --words-base-url those of probe.applies, probe.things
+and probe.words. --outcomes-again-base-url asks the first three again on
+runs that have them, to compare two prompts on the same runs. The questions
+need only the formal model, so on saved runs they do what they would have
+done in the run itself, as long as the run has nothing that formalize asks
+after them (see add_outcomes). Only what they add is saved, under the new
+name, in a small file that names the runs it belongs to; --rescore on that
+file loads both (see load).
 
 All forms then score the saved runs with the solver and write
 experiments/results/<name>.md. No GPU is needed for that, so the same runs can be
@@ -47,8 +50,8 @@ A folder with an openspec/ folder in it is an OpenSpec project with one change
 cases are scored on their own (change_tables): only the findings that involve
 the change count, as in the report of `speccheck --change`.
 
-Saved runs made with older versions may hold several formal models per run;
-only the first is scored.
+Only the first formal model of a saved run is scored (a few saved runs hold
+more than one).
 """
 
 import argparse
@@ -68,15 +71,29 @@ from speccheck.logic import Vocabulary
 from speccheck.probe import applies, conditions, outcomes, things
 
 # How the check is run by default. Each configuration below changes some of it:
-#   facts        use the assumed facts and links
-#   max_group    rules triggered together at most, when hunting conflicts
-#   questions    report the ambiguities found by questions (formalize step 6)
-#   link_checks  leave out the links and facts that step 6 rejected
-#   doubtful     count the conflicts marked doubtful (False: set them aside)
-#   repair       keep the facts that the vote kept thanks to the parentheses
-#                repair (False: see without_repair)
-#   outcomes     use the assumed facts of probe check 4, the questions about
-#                pairs of outcomes (False: leave them out)
+#   facts          use the assumed facts and links
+#   max_group      rules triggered together at most, when hunting conflicts
+#   questions      report the ambiguities found by probe.question
+#   link_checks    leave out the links and facts that probe.question rejected
+#   doubtful       count the conflicts marked doubtful (False: set them aside)
+#   repair         keep the facts that the vote kept thanks to the parentheses
+#                  repair (False: see without_repair)
+#   outcomes       use the assumed facts of probe.outcomes (False: leave them
+#                  out, and those of conditions and applies with them; see
+#                  findings_of)
+#   conditions, applies, parts
+#                  use the assumed facts of probe.conditions, probe.applies,
+#                  probe.parts
+#   things, words  use the answers of probe.things and probe.words (checks.analyze)
+#   ends           try a number at each end of its range (checks.analyze)
+#   whole_run      read a run made with --whole-run as a whole run (False: as one moment)
+#   examples       mark the examples of a change (--examples; False: read them as rules)
+#   renames        use the answers about links that only rename (False: see without_renames)
+#   every_example, own_case
+#                  the two tests for examples (checks.analyze, checks._mark_examples)
+# Some labels and comments below name a step. "step 6" is the sixth step of
+# formalize: the questions of probe.py. A higher number is one of the design
+# steps listed at the end of research_log.md.
 DEFAULT = {"facts": True, "max_group": 3,
            "questions": True, "link_checks": True, "doubtful": True,
            "repair": True, "outcomes": True, "conditions": True,
@@ -100,22 +117,22 @@ CONFIGURATIONS = [
     ("a run read as one moment, doubtful set aside", {"whole_run": False, "doubtful": False}),
     ("examples read as rules, doubtful set aside", {"examples": False, "doubtful": False}),
     ("links that only rename not asked about, doubtful set aside", {"renames": False, "doubtful": False}),
-    # Step 45: the mark for examples as it was in step 44.
+    # Step 45 (every_example): the mark for examples as it was in step 44.
     ("one example of a conflict is enough, doubtful set aside", {"every_example": False, "doubtful": False}),
-    # Step 53: the mark for examples as it was in step 45.
+    # Step 53 (own_case): the mark for examples as it was in step 45.
     ("an example need not exclude the other rules, doubtful set aside", {"own_case": False, "doubtful": False}),
-    # Step 56: without the answers of check 7 (in runs made with it, or to which it was added).
+    # Step 56: without the answers of probe.things (in runs made with it, or to which it was added).
     ("without the question whether two rules speak of the same thing, doubtful set aside",
      {"things": False, "doubtful": False}),
-    # Step 58: without the answers of check 8 (in runs made with it, or to which it was added).
+    # Step 58: without the answers of probe.words (in runs made with it, or to which it was added).
     ("without the question whether two rules clash as they are written, doubtful set aside",
      {"words": False, "doubtful": False}),
-    # Step 59: without the facts of check 9, and without the search at the ends of a range.
+    # Step 59: without the facts of probe.parts, and without the search at the ends of a range.
     ("without the question whether one count is a part of another, doubtful set aside",
      {"parts": False, "doubtful": False}),
     ("without the ends of a range, doubtful set aside", {"ends": False, "doubtful": False}),
     ("without both of step 59, doubtful set aside", {"parts": False, "ends": False, "doubtful": False}),
-    # Step 46: without the facts of check 6 (in runs made with it, or to which it was added).
+    # Step 46: without the facts of probe.applies (in runs made with it, or to which it was added).
     ("without the questions whether a rule applies", {"applies": False}),
     ("without the questions whether a rule applies, doubtful set aside", {"applies": False, "doubtful": False}),
     ("pairs of rules only",                  {"max_group": 2}),
@@ -139,7 +156,7 @@ def one_run(job: tuple) -> dict:
     """
     base_url, spec, temperature, whole_run = job
     llm = LLM(base_url)
-    # The rules of a change: step 6 asks about their pairs first.
+    # The rules of a change: the questions of probe.py take their pairs first.
     first = {label for label, scenario in spec["change"]["scenarios"].items()
              if scenario["status"] in ("added", "modified")} if "change" in spec else None
     try:
@@ -218,7 +235,7 @@ def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
 
 
 def outcomes_one(job: tuple) -> dict:
-    """Probe check 4 on one saved formal model. Runs in a worker process.
+    """probe.outcomes on one saved formal model. Runs in a worker process.
 
     job = (base_url, formal model, temperature, the rules of the change or
     None). Returns the model with its "outcome_pairs" and the facts they
@@ -233,7 +250,7 @@ def outcomes_one(job: tuple) -> dict:
 
 
 def conditions_one(job: tuple) -> dict:
-    """Probe check 5 on one saved formal model, as outcomes_one does check 4."""
+    """probe.conditions on one saved formal model, as outcomes_one does probe.outcomes."""
     base_url, model, temperature, _ = job
     try:
         conditions(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True)
@@ -243,10 +260,11 @@ def conditions_one(job: tuple) -> dict:
 
 
 def again_one(job: tuple) -> dict:
-    """Ask checks 4, 5 and 6 again on one saved formal model that has them, in the order of formalize.
+    """Ask probe.outcomes, probe.conditions and probe.applies again on one saved formal model that has them.
 
-    Check 5 and check 6 choose their pairs with the facts of check 4, so the
-    three go together: their facts and pairs are dropped first (_without_pairs).
+    They are asked in the order of formalize. conditions and applies choose
+    their pairs with the facts of outcomes, so the three go together: their
+    facts and pairs are dropped first (_without_pairs).
     job = (base_url, formal model, temperature, the rules of the change or None).
     """
     base_url, model, temperature, first = job
@@ -262,7 +280,7 @@ def again_one(job: tuple) -> dict:
 
 
 def applies_one(job: tuple) -> dict:
-    """Probe check 6 on one saved formal model, as outcomes_one does check 4; job[3]: the rules of the change."""
+    """probe.applies on one saved formal model, as outcomes_one does probe.outcomes; job[3]: the rules of the change."""
     base_url, model, temperature, first = job
     try:
         applies(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first)
@@ -272,7 +290,7 @@ def applies_one(job: tuple) -> dict:
 
 
 def things_one(job: tuple) -> dict:
-    """Probe check 7 on one saved formal model, as applies_one does check 6; job[3]: the rules of the change."""
+    """probe.things on one saved formal model, as applies_one does probe.applies; job[3]: the rules of the change."""
     base_url, model, temperature, first = job
     try:
         things(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first)
@@ -282,7 +300,7 @@ def things_one(job: tuple) -> dict:
 
 
 def words_one(job: tuple) -> dict:
-    """Probe check 8 on one saved formal model, as things_one does check 7; job[3]: the rules of the change."""
+    """probe.words on one saved formal model, as things_one does probe.things; job[3]: the rules of the change."""
     base_url, model, temperature, first = job
     try:
         probe_module.words(LLM(base_url), model, temperature, keep_answers=True, first=first)
@@ -292,16 +310,17 @@ def words_one(job: tuple) -> dict:
 
 
 def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
-    """Probe check 4 (or 5 or 6, with what="conditions" or "applies") on every saved formal model, with the
-    model at `base_url`.
+    """probe.outcomes on every saved formal model, with the model at `base_url`; or, with `what`,
+    probe.conditions, probe.applies, probe.things or probe.words.
 
-    The runs must have been made without the check: afterwards, every fact
-    with "between" (check 5: with "about": "conditions"; check 6: with
-    "about": "applies") counts as added by this call (see additions).
-    Check 6 can also be asked again, on runs that have it: it is the last
-    step, so its earlier answers are dropped first and nothing else changes.
-    With what="again" the three checks are asked again on runs that have
-    them (again_one): to compare two prompts of check 4 on the same runs.
+    The runs must have been made without these questions: afterwards, every
+    fact with "between" (of conditions: with "about": "conditions"; of
+    applies: with "about": "applies") counts as added by this call (see
+    additions). applies, things and words can also be asked again, on runs
+    that have them: their earlier answers are dropped first, and what
+    formalize asks after them is not asked again. With what="again"
+    outcomes, conditions and applies are asked again on runs that have them
+    (again_one): to compare two prompts of outcomes on the same runs.
     """
     def changed(run: dict) -> set | None:
         """The rules that the change of this run added or modified (None for a plain spec)."""
@@ -316,10 +335,10 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
             _without_applies(model)
         elif what == "again":
             _without_pairs(model)
-        elif what == "things":  # check 7 gives no fact: asked again, its answers stand for the earlier ones
+        elif what == "things":  # probe.things gives no fact: asked again, its answers stand for the earlier ones
             model.pop("thing_pairs", None)
             model.pop("thing_pairs_skipped", None)
-        elif what == "words":  # check 8 neither
+        elif what == "words":  # probe.words neither
             model.pop("word_pairs", None)
             model.pop("word_pairs_skipped", None)
     temperature = data.get("temperature", 0.7)
@@ -346,7 +365,7 @@ PAIR_LISTS = ("outcome_pairs", "condition_pairs", "apply_pairs")
 
 
 def _without_pairs(model: dict) -> None:
-    """Take the questions of checks 4, 5 and 6 and their facts out of a formal model, in place."""
+    """Take the questions of probe.outcomes, probe.conditions and probe.applies and their facts out of a model, in place."""
     model["background"] = [fact for fact in model["background"] if "between" not in fact]
     for name in PAIR_LISTS:
         model.pop(name, None)
@@ -354,7 +373,7 @@ def _without_pairs(model: dict) -> None:
 
 
 def _without_applies(model: dict) -> None:
-    """Take the questions of check 6 and their facts out of a formal model, in place."""
+    """Take the questions of probe.applies and their facts out of a formal model, in place."""
     model["background"] = [fact for fact in model["background"] if fact.get("about") != "applies"]
     model.pop("apply_pairs", None)
     model.pop("apply_pairs_skipped", None)
@@ -366,7 +385,7 @@ def additions(data: dict, source: Path, what: str = "outcomes") -> dict:
         {"outcomes": "outcome_pairs", "conditions": "condition_pairs", "applies": "apply_pairs",
          "things": "thing_pairs", "words": "word_pairs"}[what],)
     added = ((lambda fact: "between" in fact) if what in ("outcomes", "again")
-             else (lambda fact: False) if what in ("things", "words")  # checks 7 and 8 give no fact
+             else (lambda fact: False) if what in ("things", "words")  # probe.things and probe.words give no fact
              else (lambda fact: fact.get("about") == what))
     prompts = ("outcomes", "conditions", "applies") if what == "again" else (what,)
     return {
@@ -376,7 +395,8 @@ def additions(data: dict, source: Path, what: str = "outcomes") -> dict:
         "prompts": {name: data["prompts"][name] for name in prompts},
         # For each run, for each of its formal models: the pairs asked about
         # (with every answer) and the assumed facts they gave. With "again",
-        # these stand for the pairs and facts of the three checks in the source.
+        # these stand for the pairs and facts of outcomes, conditions and
+        # applies in the source.
         "added": [[{**{name: model[name] for name in lists + tuple(f"{n}_skipped" for n in lists) if name in model},
                     **({name: [] for name in lists[:1] if name not in model}),
                     "facts": [fact for fact in model["background"] if added(fact)]}
@@ -392,9 +412,9 @@ def load(raw_file: Path) -> dict:
     runs = load(Path(data["source"]))  # the source may be such a file too
     for run, models in zip(runs["runs"], data["added"]):
         for model, added in zip(run.get("models", []), models):
-            if "again_added" in data:   # checks 4 to 6 asked again: these stand for the earlier ones
+            if "again_added" in data:   # outcomes, conditions, applies asked again: these stand for the earlier ones
                 _without_pairs(model)
-            elif "apply_pairs" in added:  # check 6, perhaps asked again: these answers stand for the earlier ones
+            elif "apply_pairs" in added:  # applies, perhaps asked again: these answers stand for the earlier ones
                 _without_applies(model)
             model["background"] = model["background"] + added["facts"]
             model.update({key: value for key, value in added.items() if key != "facts"})
@@ -403,12 +423,15 @@ def load(raw_file: Path) -> dict:
 
 
 def without_repair(model: dict) -> dict:
-    """The model as if the facts vote had not repaired any formula (T19).
+    """The model as if the facts vote had not repaired any formula.
 
-    A voted fact stays only if the vote without the repair, on the same saved
-    answers, kept it or something that implies it; the links all stay. Step 6
-    ran with all the facts, so this is close to a run without the repair, not
-    exactly one. On runs made before the repair nothing changes.
+    The repair (formalize._fact_formula) gives a formula of an answer its
+    missing outer parentheses. A voted fact stays only if the vote without
+    the repair (formalize._agreed_facts), on the same saved answers, kept it
+    or something that implies it; the links all stay. The questions of
+    probe.py ran with all the facts, so this is close to a run without the
+    repair, not exactly one. A run without the saved answers of the facts
+    vote is left as it is.
     """
     if "fact_samples" not in model:
         return model
@@ -451,16 +474,18 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
         models = [{**model, "background": []} for model in models]
     if not config["repair"]:
         models = [without_repair(model) for model in models]
-    if not config["outcomes"]:  # the facts of probe checks 4 and 5 have "between"
+    # The facts of probe.outcomes have "between". So do those of probe.conditions and probe.applies, which
+    # choose their pairs with the facts of outcomes (again_one): without outcomes they go too.
+    if not config["outcomes"]:
         models = [{**model, "background": [fact for fact in model["background"] if "between" not in fact]}
                   for model in models]
-    if not config["conditions"]:  # those of check 5 also have "about": "conditions"
+    if not config["conditions"]:  # those of probe.conditions also have "about": "conditions"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "conditions"]}
                   for model in models]
-    if not config["applies"]:  # those of check 6 have "about": "applies"
+    if not config["applies"]:  # those of probe.applies have "about": "applies"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "applies"]}
                   for model in models]
-    if not config["parts"]:  # those of check 9 have "about": "parts"
+    if not config["parts"]:  # those of probe.parts have "about": "parts"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "parts"]}
                   for model in models]
     # readings=False: only the counts are needed here (see reading_effects).
@@ -493,9 +518,10 @@ def reported(run: dict, config: dict) -> tuple[set, set]:
 def reading_effects(data: dict) -> list[str]:
     """A table: how often does the other reading of a flagged rule change another finding?
 
-    For the default configuration and every run. An ambiguous rule is checked with its first reading; checks._try_other_readings
-    tries the other one and says what changes. Each flag is counted once, under
-    the strongest change: a conflict (one appears or is gone), else a gap (a
+    For the default configuration and every run. An ambiguous rule is
+    checked with its first reading; checks._try_other_readings tries the
+    other one and says what changes. Each flag is counted once, under the
+    strongest change: a conflict (one appears or is gone), else a gap (a
     rule then applies in it), else nothing.
     """
     counts = Counter()  # (planted or not, what changes) -> flags
@@ -522,15 +548,15 @@ def reading_effects(data: dict) -> list[str]:
 def gap_scores(data: dict) -> list[str]:
     """A table: are the planted gaps found, and what else is reported as a gap?
 
-    For the default configuration and every run. The gaps are searched over all situations, as before step 26, and once for
-    each event (checks.find_gaps), so that the two can be compared on the
-    same runs; the last row leaves out the gaps that the assumed facts mark
-    as doubtful.
+    For the default configuration and every run. The gaps are searched over
+    all situations, and once for each event (step 26, checks.find_gaps), so
+    that the two can be compared on the same runs; the last row leaves out
+    the gaps that the assumed facts mark as doubtful.
 
     A planted gap names a requirement by its number: its other case was
     removed from the spec (make_eval.py, "gap" versions). It counts as found
     when a reported gap is a situation in which the event of that requirement
-    happens: the event the read step named as its trigger, or an event in its
+    happens: the event formalize._read named as its trigger, or an event in its
     condition. The same test on the "covered" requirements of a clean spec
     gives the false alarms: there both cases are covered.
     """
@@ -544,7 +570,7 @@ def gap_scores(data: dict) -> list[str]:
              "| Gaps on clean specs, with an event | Gaps on clean specs, all |",
              "|---|---|---|---|---|"]
     # by_event: the search of step 26; aside: leave out the gaps that the
-    # assumed facts mark as doubtful (the facts that step 6 rejected not used).
+    # assumed facts mark as doubtful (the facts that probe.question rejected not used).
     for label, by_event, aside in (("over all situations (as before step 26)", False, False),
                                    ("once for each event", True, False),
                                    ("once for each event, doubtful set aside", True, True)):
@@ -831,7 +857,7 @@ def heading(data: dict, what: str) -> list[str]:
     scored = sum("models" in run for run in data["runs"])
     failed = len(data["runs"]) - scored
     return [
-        # Files written before the option existed were all made at 0.7.
+        # A file without a temperature was made at 0.7.
         f"# {what} ({data['runs_per_spec']} runs per spec, "
         f"temperature {data.get('temperature', 0.7)}, model {data['model']}, {data['date']})",
         "",

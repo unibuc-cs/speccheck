@@ -26,7 +26,7 @@ This script writes, for each project, openspec/changes/<name>/ (proposal.md and 
 each capability) and expected.json; for herbarium also openspec/specs/. The catalogs and the
 code of herbarium are files of their own and are not written here.
 
-No fact of a catalog is written by hand: a model writes them (plan.md, section 2). So an answer
+No fact of a catalog is written by hand: a model writes them (GUIDE.md 5.3). So an answer
 does not name a fact. It names the comment of the code that the scenario is against, in the
 code's own words (`rests_on`).
 """
@@ -50,6 +50,7 @@ def sc(name: str, when: str, then: str, *ands: str, clause: str = "", code: dict
 
 
 def req(name: str, sentence: str, *scenarios: dict) -> dict:
+    """One requirement: its name, its SHALL sentence and its scenarios."""
     return {"name": name, "sentence": sentence, "scenarios": scenarios}
 
 
@@ -65,8 +66,10 @@ def change(name: str, kind: str, cap: str, title: str, problem: str, idea: str, 
 # ---------------------------------------------------------------- the clauses of ContentOps
 # Every scenario of the real project carries a clause in a fixed form, which its own tests run. The
 # scenarios written here carry one in the same forms. They were not run through the project's validator.
+# Each function below writes one form; the `use:` line that it writes names the form.
 
 def _fold(text: str, indent: int = 4) -> str:
+    """`text` on lines of at most 112 characters, each indented by `indent` spaces: a folded string of YAML."""
     pad = " " * indent
     return textwrap.fill(" ".join(text.split()), 112, initial_indent=pad, subsequent_indent=pad)
 
@@ -107,6 +110,7 @@ def call(tool: str, agent: str = "", when: str = ">", same: str = "page_id") -> 
 
 
 def route(source: str, target: str) -> str:
+    """The clause words for "`source` passed work to `target`, after this event"."""
     return (f"any(e.kind == 'agent.route' and e.source == '{source}' and e.target == '{target}' and e.status == 'ok' "
             "and e.t > event.t for e in run.events)")
 
@@ -1063,11 +1067,13 @@ HERBARIUM = [
 # ---------------------------------------------------------------- writing
 
 def _write(path: Path, text: str) -> None:
+    """Write a text file with LF line endings; make its folders."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def _requirement(requirement: dict) -> str:
+    """One requirement as OpenSpec writes it: its header, its sentence, and each scenario with its clause."""
     parts = [f"### Requirement: {requirement['name']}", "", *textwrap.wrap(requirement["sentence"], 118), ""]
     for scenario in requirement["scenarios"]:
         parts += [f"#### Scenario: {scenario['name']}", ""]
@@ -1080,6 +1086,7 @@ def _requirement(requirement: dict) -> str:
 
 
 def purpose(one: dict) -> str:
+    """The purpose of a change, in one paragraph: what is wrong today, what it does, what it changes in the code."""
     return f"{one['problem']} {one['idea']} This is a change request: {one['code']}."
 
 

@@ -1,4 +1,4 @@
-"""Tests for the questions of formalize step 6 (probe.py), the marks on doubtful
+"""Tests for the questions of probe.py (formalize step 6), the marks on doubtful
 conflicts, and the findings that depend on the reading of an ambiguous rule.
 
 No LLM, no GPU: the LLM is replaced by a stand-in that answers by a fixed
@@ -94,8 +94,8 @@ def test_a_conflict_that_needs_two_events_at_once_is_marked_doubtful():
     formal = {
         "symbols": bools("signup", "address_changed", "email_sent", events=("signup", "address_changed")),
         "rules": [
-            {"id": "N1", "antecedent": "signup", "consequent": "(not email_sent)"},
-            {"id": "N5", "antecedent": "address_changed", "consequent": "email_sent"},
+            {"id": "R1", "antecedent": "signup", "consequent": "(not email_sent)"},
+            {"id": "R5", "antecedent": "address_changed", "consequent": "email_sent"},
         ],
     }
     (conflict,) = conflicts(analyze(formal))
@@ -111,8 +111,8 @@ def test_a_trigger_counts_even_when_the_translation_leaves_it_out():
     """"A connection attempt fails for the third time", translated as the count alone.
 
     As a count, the rule looks like a state, and its clash with another event
-    seems to need one event only. The read step named the event it reacts to
-    (its trigger), so the conflict is marked: it needs two events at once.
+    seems to need one event only. formalize._read named the event it reacts
+    to (its trigger), so the conflict is marked: it needs two events at once.
     """
     formal = {
         "symbols": [{"name": "failed_connections", "sort": "Int", "values": [], "description": ""},
@@ -263,7 +263,7 @@ def test_a_conflict_that_the_other_reading_adds_or_removes_is_named():
     # "A loan of 20 days" is also a special case of "14 days or more", and the title says both.
     assert "Conflict (depends on the reading of L5, L6 is a special case of L5)" in render(findings, [formal], "loans")
 
-    # The experiments can switch this off: the findings are then as before.
+    # The experiments can switch this off: the findings then say nothing of the other reading.
     plain = analyze(formal, readings=False)
     assert "depends_on_reading" not in conflicts(plain)[0] and "other_reading" not in ambiguities(plain)[0]
 

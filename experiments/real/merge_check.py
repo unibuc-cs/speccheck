@@ -10,7 +10,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from speccheck.change import base_document, merge
+from speccheck.change import _document, _load, merge
+
+
+def as_they_are(specs_dir: Path):
+    """The specs of a folder as one labelled document, with no change applied."""
+    return _document(_load(specs_dir), "")
 
 root = Path(sys.argv[1])
 cases = json.loads((root / "cases.json").read_text(encoding="utf-8"))
@@ -21,7 +26,7 @@ for case in cases:
     folder = root / case["case"]
     row = {"case": case["case"], "capabilities": len(case["capabilities"])}
     try:
-        row["before"] = len(base_document(folder / "openspec" / "specs").scenarios) if any((folder / "openspec" / "specs").iterdir()) else 0
+        row["before"] = len(as_they_are(folder / "openspec" / "specs").scenarios) if any((folder / "openspec" / "specs").iterdir()) else 0
         merged = merge(folder / "openspec" / "changes" / case["name"])
     except Exception as error:  # a file our parser or merge does not accept
         row["error"] = f"{type(error).__name__}: {error}"[:160]
@@ -34,7 +39,7 @@ for case in cases:
     ours = {(s["capability"], s["requirement"], s["scenario"]) for s in merged.scenarios.values() if s["status"] != "removed"}
     if (folder / "after").exists() and any((folder / "after").iterdir()):
         try:
-            after = base_document(folder / "after")
+            after = as_they_are(folder / "after")
             theirs = {(s["capability"], s["requirement"], s["scenario"]) for s in after.scenarios.values()}
             row["same_as_archive"] = ours == theirs
             row["only_ours"], row["only_theirs"] = len(ours - theirs), len(theirs - ours)

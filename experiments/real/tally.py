@@ -1,4 +1,11 @@
-"""What the conflicts about the real changes rest on, and the ones proven from the rules alone."""
+"""What the conflicts about the real changes rest on, and the ones proven from the rules alone.
+
+    python -m experiments.real.tally experiments/results/E23_real_batch1.json
+
+Of every run only the findings that involve the change count, as in `speccheck --change`. Printed: what
+the conflicts rest on, how many changes have a conflict, a gap or an ambiguity about them, every conflict
+proven from the rules alone with its rules and their formulas, and every gap.
+"""
 import json, sys
 from collections import Counter
 from experiments.evaluate import DEFAULT, findings_of, merged_of
@@ -22,6 +29,8 @@ for run in data["runs"]:
     for f in mine:
         c[f["type"]] += 1
         if f["type"] == "conflict":
+            # A fact is a link (formalize._links), a fact of a question about two rules (probe.outcomes,
+            # probe.conditions, probe.applies: it has "between"), or a voted fact (formalize._agreed_facts).
             kinds = {"link" if "restates" in facts[i] else "pair question" if "between" in facts[i] else "voted fact" for i in f.get("facts", [])}
             rest[" + ".join(sorted(kinds)) or "the rules alone"] += 1
             if not f.get("facts"):

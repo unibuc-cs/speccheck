@@ -1,4 +1,4 @@
-"""Write experiments/sets/eval38: what a change gives, in words that step 67 does not read right.
+"""Write experiments/sets/eval38: what a change gives, in words that code_check.confirmed does not read right.
 
     python -m experiments.make_eval38 [the code folder of ContentOps, traceeval/sut]
 
@@ -388,6 +388,7 @@ LOCK = [
 # ---------------------------------------------------------------- the herbarium: 9 changes
 
 def own(names: list, why: str) -> dict:
+    """A planted scenario of the herbarium against the comment that an assistant uses only the tools of its own list."""
     return planted([OWN_TOOLS], names, why)
 
 

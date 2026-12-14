@@ -51,6 +51,7 @@ def change(name: str, kind: str, cap: str, title: str, problem: str, idea: str, 
 
 
 def planted(rests_on: list, names: list, why: str) -> dict:
+    """What a planted scenario is against: the comments of the code (file, quote), the names of the catalog, and why."""
     return {"rests_on": rests_on, "names": names, "why": why}
 
 
@@ -790,6 +791,7 @@ LOCK = [
 # ---------------------------------------------------------------- writing
 
 def purpose(one: dict) -> str:
+    """The purpose of a change, in one paragraph: what is wrong today, what it does, and what it says of the code."""
     return f"{one['problem']} {one['idea']}" + (f" This is a change request: {one['code']}." if one["code"] else "")
 
 

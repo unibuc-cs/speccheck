@@ -58,9 +58,8 @@ PIECE = 12_000  # characters
 MAX_TOKENS = 8192
 MARK = 6  # characters of the digest that the catalog holds of each line of a file
 
-# The model is asked for every statement, also those that are no fact, and
-# says of each whether it is about how the system behaves: asked for the
-# facts alone it can give an empty list (experiments.md, 8.6a).
+# The model goes through every statement of the comments, also those that
+# are no fact, and says of each whether it is about how the system behaves.
 FACTS_SYSTEM = """\
 You read one file of the code of a software project. Go through its comments \
 and docstrings from the top of the file to its end, and give one entry for \
@@ -223,6 +222,7 @@ def _marks(text: str) -> list[str]:
 
 
 def _file(fact: dict) -> str:
+    """The file that a fact's words are in: its "source" is `file:line`."""
     return fact["source"].rsplit(":", 1)[0]
 
 
@@ -252,8 +252,10 @@ def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dic
     texts = {path.relative_to(code).as_posix(): path.read_text(encoding="utf-8")
              for path in sorted(code.rglob("*")) if path.is_file() and path.suffix in SUFFIXES}
     marks = {file: _marks(text) for file, text in texts.items()}
+    # The digests of the lines of each file at its last reading (catalog["files"]).
     seen = {file: {record[at:at + MARK] for at in range(0, len(record), MARK)}
             for file, record in catalog.get("files", {}).items()}
+    # The files that are new or have changed since then: the model reads these.
     read = {file for file in texts if "".join(marks[file]) != catalog.get("files", {}).get(file)}
     # The lines of each file to read that were not there at its last reading, counted from 1.
     fresh = {file: {number for number, mark in enumerate(marks[file], 1) if mark not in seen.get(file, ())}

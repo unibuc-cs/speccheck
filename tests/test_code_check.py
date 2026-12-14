@@ -227,8 +227,8 @@ def test_a_name_is_altered_only_if_the_change_says_what_it_does_to_the_code():
     # The name itself is a part of the code where the change writes it as code.
     tool = {"name": "water_bed", "quote": "`water_bed` waits for the frost to pass.", "how": "waits", "support": "8/8"}
     assert kept(*[code_changes(edited="`water_bed`")] * 8, entry=tool)
-    # Words of the change that say who does what are no part of the code (experiments.md 9.35): "the trainee
-    # keeps", a sentence of the change. Unless the words that the answer quotes write a part as code.
+    # Words of the change that say who does what are no part of the code: "the trainee keeps", a sentence
+    # of the change. Unless the words that the answer quotes write a part as code.
     assert not kept(*[code_changes(edited="The trainee keeps the hedges short")] * 8)
     assert not kept(*[code_changes(edited="the frost")] * 8)
     assert kept(*[code_changes(edited="the frost", words="`water_bed` waits for the frost to pass.")] * 8)
@@ -391,8 +391,8 @@ def test_against_counts_the_calls_of_every_rule_against_every_limit():
     formal["rules"].append(counting(6)[1])
     llm = FakeLLM([YES] * 8, limits=[count("dry_beds")] * 8)
     findings = against(llm, [formal], [{"R1", "R3"}], CATALOG)
-    # R1, about pruning, does not name the limit of beds, and its calls are counted against it all the same
-    # (experiments.md 9.36): the limit is shown with its number.
+    # R1, about pruning, does not name the limit of beds, and its calls are counted against it all the same:
+    # every limit is shown with its number.
     assert [call for call in llm.calls if call.startswith("limits")] == ["limits R1", "limits R2"]
     assert "- beds.per_day (setting), value 4: beds watered in a day" in llm.counted["R1"]
     assert [(f["rules"], f["at_end"]) for f in findings] == [(["R3"], {"symbol": "dry_beds", "value": 6, "end": "largest"})]
@@ -557,7 +557,7 @@ def test_the_names_of_one_kind_are_shown_with_their_values():
 
 def test_one_who_passes_no_work_on_is_shown_so():
     # Work passes between agents: the gardener passes it to the trainee. That the trainee passes it to nobody
-    # is said, not only that "passes work to trainee: only gardener" (experiments.md 9.38).
+    # is said, not only that "passes work to trainee: only gardener".
     catalog = {**CATALOG, "connections": CATALOG["connections"] + [
         {"from": "gardener", "link": "passes work to", "to": "trainee", "source": "agents/gardener.yaml"}]}
     text = knowledge(catalog, {"trainee", "gardener"})

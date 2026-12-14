@@ -17,7 +17,8 @@ from dataclasses import dataclass
 import z3
 
 # A symbol name must be a plain identifier. This keeps LLM-invented names from
-# clashing with SMT-LIB syntax or with the internal names used in checks.py.
+# clashing with SMT-LIB syntax, or with the switches that
+# checks._minimal_conflict names "rule:R2" and "fact:F1".
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 # Z3 gives up on a single question after this many milliseconds. Specs produce
@@ -52,10 +53,10 @@ class Rule:
     id: str                 # the rule's label in the spec, e.g. "R2"
     antecedent: z3.BoolRef  # WHEN / WHILE / IF part: the situations the rule applies to
     consequent: z3.BoolRef  # SHALL part: what must be true in those situations
-    # The name of the event the rule reacts to, as the read step named it
+    # The name of the event the rule reacts to, as formalize._read named it
     # ("trigger"); "" when it reacts to no event; None when the formal model
-    # was made before the read step named triggers. Used only to see whether a
-    # conflict needs two events at once.
+    # has no triggers (the saved examples in specs/). Used only to see whether
+    # a conflict needs two events at once (checks._simultaneous_events).
     trigger: str | None = None
 
     @property
@@ -161,8 +162,9 @@ class Vocabulary:
         return events
 
     # ---------------------------------------------------------------- questions
-    # Z3 answers sat, unsat or unknown. The two methods below each commit to one
-    # definite answer, so "unknown" can never be reported as a finding.
+    # Z3 answers sat, unsat or unknown. `model` and `impossible` count "unknown"
+    # as no: `model` returns None, `impossible` returns False. So a question
+    # that Z3 gave up on can never be reported as a finding.
 
     def solver(self, formulas) -> z3.Solver:
         """A Z3 solver that holds the given formulas. Every question goes through one."""

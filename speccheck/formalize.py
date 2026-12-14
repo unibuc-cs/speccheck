@@ -1,24 +1,26 @@
 """formalize.py: stage 1, from spec text to formal.json. LLM + Z3.
 
-Six steps. Z3 only answers questions about
-formulas ("can any situation tell these two apart?"); the grouping, voting
-and counting below is done by this file:
+Six steps. Z3 only answers questions about formulas ("can any situation
+tell these two apart?"); the grouping, voting and counting below is done by
+this file:
 
     1. read     one LLM call lists the atomic rules of the document, with the
                 event each one reacts to (its trigger), and the symbols
-                (variables) needed to express them.
-    2. sample   each rule is translated to logic N times, independently.
+                (variables) needed to express them (_read).
+    2. sample   each rule is translated to logic N times, independently
+                (_translate).
     3. cluster  the N translations are put in groups that mean the same: two
                 go together when Z3 proves that no situation tells them apart.
                 If they (nearly) all mean the same, the rule is accepted. If
                 they split into two camps, the rule is ambiguous, and the
-                second camp is the other reading that step 6 asks about. If
+                second camp is the other reading that probe.question asks
+                about. If
                 they scatter, the rule is rejected as too unclear. Where
                 the translations differ only in which symbols they use, they
                 vote first, and the rule is accepted with what more than
-                half of them entail (_try_symbol_vote). A rule is also rejected, and
-                marked "empty", if the chosen translation demands nothing
-                (_judge).
+                half of them entail (_try_symbol_vote). A rule is also
+                rejected, and marked "empty", if the chosen translation
+                demands nothing (_judge).
                 A rule that is not accepted, and of which a translation
                 demands nothing, lacks a symbol for what it demands. Such
                 rules are read once more, alone, for the symbols they lack,
@@ -30,30 +32,36 @@ and counting below is done by this file:
     4. facts    the LLM is asked N times which domain facts connect the
                 symbols ("a door cannot be open and closed"). A fact is kept
                 when Z3 proves that it follows from more than half of the N
-                answers.
+                answers (_agreed_facts).
     5. links    a rule whose outcome has a symbol that no other rule uses
                 ("remove the record") is translated N more times, with only
                 the outcomes of the other rules ("the record is retained").
                 If most answers agree ("not retained"), that meaning becomes
                 an assumed fact, a "link" (example: _links).
-    6. probe    nine checks by simple questions (probe.py). About one
-                requirement: is the translation the only reading of the
-                words? does the rule demand what its link claims? does it
-                agree with the facts that make it impossible to obey? About
-                two rules that can apply together: can what they demand both
-                be the case? If not, that is one more assumed fact. And
-                about two rules that clash: can their conditions both hold?
-                If not, that is an assumed fact too, and the clash is
-                doubtful. Does what one rule demands make another rule
-                apply? If so, that is an assumed fact. And in a spec about
-                runs, about two rules that clash and have each a condition
-                of its own: is what they demand about the same thing? If
-                not, the clash is doubtful. And about a conflict of two
-                rules that the checks find: do the two clash as they are
-                written? If not, the conflict is doubtful. And about two
-                whole numbers: is one count a part of the other? If so,
-                that is an assumed fact (asked before the questions about
-                two rules).
+    6. probe    simple questions about concrete situations, each answered
+                8 times; what most answers say counts. In the order asked:
+                probe.question    about one requirement: is the translation
+                                  the only reading of its words? does the
+                                  rule demand what its link claims? does it
+                                  agree with the facts that make it
+                                  impossible to obey?
+                probe.parts       about two whole numbers: is one count a
+                                  part of the other? If so, an assumed fact.
+                probe.outcomes    about two rules that can apply together:
+                                  can what they demand both be the case? If
+                                  not, an assumed fact.
+                probe.conditions  about two rules that clash: can their
+                                  conditions both hold? If not, an assumed
+                                  fact, and the clash is doubtful.
+                probe.applies     does what one rule demands make another
+                                  rule apply? If so, an assumed fact.
+                probe.things      in a spec about runs, about two rules that
+                                  clash and have each a condition of its
+                                  own: is what they demand about the same
+                                  thing? If not, the clash is doubtful.
+                probe.words       about a conflict of two rules that the
+                                  checks find: do the two clash as they are
+                                  written? If not, the conflict is doubtful.
 
 The prompts below are generic: nothing in this file is about any one spec.
 """
@@ -75,9 +83,9 @@ from .probe import MAJORITY, applies, conditions, outcomes, parts, question, thi
 LOW_ENTROPY = 0.4
 HIGH_ENTROPY = 1.0
 
-# The read step copies every requirement word for word and lists every symbol,
-# so its answer grows with the document. For the 100-requirement spec in
-# experiments/sets/size2 it is 16,799 tokens, about 170 per requirement (E14).
+# _read has the model copy every requirement word for word and list every
+# symbol, so its answer grows with the document. For the 100-requirement spec in
+# experiments/sets/size2 it is 16,799 tokens, about 170 per requirement.
 # An answer that is cut off is not valid JSON, and the whole run fails.
 # The server sets the upper bound: the prompt and the answer together must fit
 # in its context window (--max-model-len 32768 in experiments/slurm/serve.sbatch),
@@ -86,7 +94,8 @@ HIGH_ENTROPY = 1.0
 # requirements. On a server with a smaller window, lower it.
 READ_MAX_TOKENS = 24576
 
-# The longest answer allowed for one translation of one rule (steps 2 and 5).
+# The longest answer allowed for one translation of one rule (_translate, for
+# steps 2 and 5).
 # Such an answer is one sentence and two formulas: the longest of the 99,452
 # saved in experiments/results/ has 652 characters, about 200 tokens. The
 # default of llm.ask, 4096, reserves room that is never used.
@@ -178,11 +187,11 @@ symbol for every fact that no listed symbol stands for."""
 # whole_run). The prompt says that the symbols "describe one snapshot of the
 # system: what is the case or is happening", and the model then often
 # describes a symbol as a moment: "a call to ask_astronomer is being made".
-# The questions of step 6 are about a run. Asked whether a rule that demands
+# The questions of probe.py are about a run. Asked whether a rule that demands
 # an earlier approved call makes that statement true, the model said no: "a
 # past approved call does not imply that a call is currently in progress"
 # (0 of 8 answers, and 8 of 8 where the description says "has been made in
-# the current run"; research_log.md, T49).
+# the current run").
 READ_RUN = """
 
 This document is about whole runs of the system. One situation is one run, \
@@ -332,8 +341,9 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
               keep_samples: bool = False, whole_run: bool = False, first: set | None = None) -> dict:
     """Turn a requirements document into a formal.json dict.
 
-    samples           answers drawn per rule (for the ambiguity check) and for
-                      the domain facts (for the majority vote)
+    samples           answers drawn per rule (step 3 compares them to find a
+                      second reading) and for the domain facts (for the
+                      majority vote of step 4)
     temperature       variety of those answers
     keep_samples      also store every raw LLM answer: under "samples" in each
                       rule and under "fact_samples". The checks ignore them.
@@ -342,11 +352,12 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     whole_run         the rules are about a whole run of the system, in which
                       several things happen, not about one moment. The model
                       gets "situation": "run": two rules that react to two
-                      different happenings are then asked about in step 6
+                      different happenings are then asked about by probe.py
                       like any two rules, and checks.py does not doubt a
                       conflict between them
-    first             ids of rules whose pairs step 6 asks about first (the
-                      rules of a change, which come last in a long document)
+    first             ids of rules whose pairs the questions of probe.py take
+                      first (the rules of a change, which come last in a long
+                      document)
     """
     rules, symbols = _read(llm, spec_text, whole_run=whole_run)
     vocab = Vocabulary(symbols)
@@ -415,8 +426,8 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
 
     formal = {
         **({"situation": "run"} if whole_run else {}),
-        # The rules that were read a second time, and the symbols that stayed;
-        # those of them whose translation could never be obeyed (step 55).
+        # The rules that were read a second time, the symbols that stayed, and
+        # those of the rules whose translation could never be obeyed (_judge).
         **({"reread": {"rules": [rules[index]["id"] for index in again],
                        "symbols": [symbol["name"] for symbol in added],
                        **({"never_obeyed": broken} if broken else {})}} if again else {}),
@@ -426,27 +437,28 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
         "background": background,
         "rules": formal_rules,
     }
-    # Step 6 (probe.py) adds "probes" to the rules, and a "check" to the links
-    # and to the facts it tests.
+    # Step 6 (probe.py). `question` adds "probes" to the rules, and a "check"
+    # to the links and to the facts it tests.
     question(llm, formal, vocab, shown, temperature, keep_samples)
-    # Its ninth check, asked before those about two rules, adds assumed facts
-    # that say which count is a part of which ("about": "parts").
+    # Assumed facts that say which count is a part of which ("about": "parts").
+    # Asked before the questions about two rules, since its facts can change
+    # what those find.
     parts(llm, formal, vocab, temperature, keep_samples, first=first)
-    # Its fourth check adds assumed facts about pairs of outcomes ("between").
+    # Assumed facts about the outcomes of two rules ("between").
     outcomes(llm, formal, vocab, temperature, keep_samples, first=first)
-    # Its fifth check adds assumed facts about the conditions of two rules that
-    # clash ("between", with "about": "conditions").
+    # Assumed facts about the conditions of two rules that clash ("between",
+    # with "about": "conditions").
     conditions(llm, formal, vocab, temperature, keep_samples, first=first)
-    # Its sixth check adds assumed facts that say where what one rule demands
-    # makes another rule apply ("between", with "about": "applies").
+    # Assumed facts that say where what one rule demands makes another rule
+    # apply ("between", with "about": "applies").
     applies(llm, formal, vocab, temperature, keep_samples, first=first)
-    # Its seventh check asks, in a spec about runs, whether two rules that clash
-    # and have each a condition of its own speak of the same thing
-    # ("thing_pairs"). No fact comes of it; checks.py marks the conflict.
+    # In a spec about runs: do two rules that clash, each with a condition of
+    # its own, speak of the same thing ("thing_pairs")? No fact comes of it;
+    # checks.py marks the conflict doubtful where they do not.
     things(llm, formal, vocab, temperature, keep_samples, first=first)
-    # Its eighth check asks, about each conflict of two rules that the checks
-    # find in the model as it is now, whether the two clash as they are
-    # written ("word_pairs"). No fact comes of it; checks.py marks the conflict.
+    # About each conflict of two rules that the checks find in the model as it
+    # is now: do the two clash as they are written ("word_pairs")? No fact
+    # comes of it; checks.py marks the conflict doubtful where they do not.
     words(llm, formal, temperature, keep_samples, first=first)
 
     if keep_samples:
@@ -511,7 +523,7 @@ def _read(llm: LLM, spec_text: str, existing: list[dict] = (),
     # If the symbol list of the first answer is broken (duplicate or illegal
     # names), ask again with more randomness to get a different one: a little
     # first, then a lot. At temperature 0 the first answer was usable for all
-    # 204 specs of eval to eval8 and specs/ (T18), so the retry is rare.
+    # 204 specs of eval to eval8 and specs/, so the retry is rare.
     for temperature in (0.0, 0.3, 0.9):
         answers = llm.ask(system, user, READ_SCHEMA, temperature=temperature,
                           max_tokens=READ_MAX_TOKENS)
@@ -539,14 +551,14 @@ def _once(rules: list[dict]) -> list[dict]:
         "WHEN a call of ask_chef or hire_waiters is made THEN the agent making it is the order agent"
 
     comes back once for each event: the same id, the same words, and the
-    trigger ask_chef_called in one copy and hire_waiters_called in the other
-    (research_log.md, T45). That is one rule, and two rules with one id would
-    stop the check of a change, which tells the rules apart by their labels.
+    trigger ask_chef_called in one copy and hire_waiters_called in the other.
+    That is one rule, and two rules with one id would stop the check of a
+    change (change.py), which tells the rules apart by their labels.
 
     The first copy is kept. Its trigger is the one that the copies share; if
     they name different events it is "": the rule reacts to no single event.
-    Its condition names them all, and the gap search and the questions of
-    step 6 take a rule's events from its condition as well. What "" costs:
+    Its condition names them all, and checks.find_gaps and probe.py take a
+    rule's events from its condition as well (Vocabulary.events_of). What "" costs:
     where a situation is one moment, a conflict between this rule and a rule
     about another event is not doubted as two events at once.
 
@@ -591,9 +603,9 @@ def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], whole_run: boo
 def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
     """Repair the slips in a symbol list that would end the run.
 
-    The read step is told that names are words in snake_case and that all
-    names are distinct. For something the document gives in quotes it often
-    keeps the document's spelling:
+    READ_SYSTEM tells the model that names are words in snake_case and that
+    all names are distinct. For something the document gives in quotes it
+    often keeps the document's spelling:
 
         job_status: Enum {queued, passed, timed out}     "timed out" is two words
         answer_status: Enum {200, 201, 409}              numbers
@@ -601,7 +613,7 @@ def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
         skills_dir: Enum {skills}                        one value: always the same
 
     Vocabulary refuses each of these, and after three such answers the run
-    ended: 24 of 179 runs on specs written like real ones (E24). So:
+    ended: 24 of 179 runs on specs written like real ones. So:
 
       - a name or a value that is not a word is made one. Every character
         that is not a letter, a digit or "_" becomes "_": timed_out. One that
@@ -676,7 +688,7 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
 
     A translation that can never be obeyed says only that the condition of
     the rule never happens. The model writes one where no symbol stands for
-    what the rule demands (research_log.md, T52):
+    what the rule demands:
 
         "WHEN a refund is paid THEN the order was delivered before the run"
             refund_paid => false                       no symbol for "was delivered before"
@@ -768,7 +780,8 @@ def _try_symbol_vote(vocab: Vocabulary, clusters: list[list[tuple[dict, Rule]]])
     All five support the first translation; only two support the second.
 
     Skip voting when the same symbols express different meanings, such as
-    count = 5 versus count >= 5: that disagreement needs an ambiguity check.
+    count = 5 versus count >= 5: that is a second reading of the words, and
+    the rule stays ambiguous.
     Among candidates with a majority, prefer one that implies the most other
     majority-supported candidates, then the one sampled most often.
 
@@ -840,7 +853,7 @@ def _fact_formula(vocab: Vocabulary, text: str, repair: bool = True) -> tuple[st
     """A sampled fact's formula, as text and in Z3. ValueError if it is unusable.
 
     The most common slip in the sampled facts is a formula without its outer
-    parentheses: ">= count 0" for "(>= count 0)", 3.4% of all facts (T19).
+    parentheses: ">= count 0" for "(>= count 0)", 3.4% of all facts.
     With `repair` such a formula gets its parentheses back. Other slips (an
     operator like "!=", a name that is not a symbol) are not repaired.
     """
@@ -978,9 +991,9 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
         answer, _ = _simplest(best)
         formula_text = f"(=> (and {answer['antecedent']} {rule['consequent']}) {answer['consequent']})"
         formula = vocab.parse(formula_text)
-        # A link is kept even when the voted facts already imply it: step 6
-        # may reject one of those facts (check 3), and the link must not go
-        # with it.
+        # A link is kept even when the voted facts already imply it:
+        # probe.question may take one of those facts out, and the link must
+        # not go with it.
         if vocab.impossible(kept + [formula]):
             continue  # contradicts the facts kept so far
         kept.append(formula)
@@ -990,7 +1003,7 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
             "formula": formula_text,
             "support": f"{len(best)}/{asked}",
             "restates": rule["id"],
-            # The agreed restatement itself; step 6 checks the link with it.
+            # The agreed restatement itself; probe.question checks the link with it.
             "antecedent": answer["antecedent"],
             "consequent": answer["consequent"],
         })

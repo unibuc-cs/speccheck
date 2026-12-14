@@ -21,12 +21,12 @@ steps around the usual pipeline (cli.py, with --change):
 
 1. merge(): apply the change to the specs, as `openspec archive` would, and
    write everything into ONE document. Every scenario gets a label, R1, R2,
-   ..., written into its header ("#### Scenario R4: Lockout threshold"). The
-   read step uses a document's own labels as rule ids, so afterwards we know
-   which rules the change added or modified.
+   ..., written into its header ("#### Scenario R4: Lockout threshold").
+   formalize._read uses a document's own labels as rule ids, so afterwards we
+   know which rules the change added or modified.
    The scenarios that the change removes stay in that document, with labels
    of their own, X1, X2, ... They are formalized with the same symbols as the
-   rest, which is what step 3 needs.
+   rest, which is what step 3 below needs.
 2. The merged document is formalized like any spec.
 3. after_model(): the removed rules are taken out of the formal model and
    kept apart in it ("removed_rules"). The checks run on what is left. The
@@ -77,7 +77,8 @@ from .checks import is_doubtful, weakness
 from .logic import Vocabulary
 
 # A document with more scenarios than this is checked in parts (see parts). It
-# is the longest that one read was tested on (experiments/sets/size2, E14).
+# is the longest document that formalize._read was tested on
+# (experiments/sets/size2).
 PART_LIMIT = 100
 
 REQUIREMENT = re.compile(r"^###\s+Requirement:\s*(.+?)\s*$")
@@ -249,7 +250,7 @@ def _marked(lines: list[str]) -> list[tuple[str, bool]]:
 
     The headers in such a block are text. Read as headers they give a scenario
     that says nothing, which the LLM rightly leaves out, and the run then stops
-    for a missing label (3 of 16 changes of a real project, E23).
+    for a missing label (3 of 16 changes of a real project did).
     """
     marked, inside = [], False
     for line in lines:
@@ -350,7 +351,7 @@ def _plain(text: str) -> str:
 
 
 def _is_sentence_of(rule: dict, sentences: list[str]) -> bool:
-    """Is this rule one of these requirement sentences, taken by the read step for a rule of its own?"""
+    """Is this rule one of these requirement sentences, taken by formalize._read for a rule of its own?"""
     text = _plain(rule.get("text", ""))
     return bool(text) and any(text in sentence or sentence in text for sentence in sentences)
 
@@ -360,10 +361,10 @@ def changed_rules(model: dict, merged: Merged) -> set[str]:
 
     model is the formal model of the merged document, as the LLM made it.
     Usually the changed rules are the labels of the added and modified
-    scenarios. The read step may also take a requirement's SHALL sentence for
-    a rule of its own; such a rule has no label, and it counts as changed when
-    its text is the sentence of an added requirement, or the new sentence of a
-    modified one.
+    scenarios. formalize._read may also take a requirement's SHALL sentence
+    for a rule of its own; such a rule has no label, and it counts as changed
+    when its text is the sentence of an added requirement, or the new
+    sentence of a modified one.
 
     Raises ValueError if a label is missing from the rules: then we cannot
     tell the rules of the change from the others.
@@ -385,10 +386,10 @@ def after_model(model: dict, merged: Merged) -> dict:
 
     model is the formal model of the merged document. Returned is a model
     without the rules of the removed scenarios (and without the SHALL sentence
-    of a removed requirement, if the read step made a rule of it), without the
-    links and the facts about pairs of outcomes that came from them, and with
-    those rules under "removed_rules". checks.analyze uses "removed_rules"
-    for one thing: to see which gap the change opened.
+    of a removed requirement, if formalize._read made a rule of it), without
+    the assumed facts that came from those rules, and with those rules under
+    "removed_rules". checks.analyze uses "removed_rules" for one thing: to see
+    which gap the change opened.
     """
     gone = {label for label, scenario in merged.scenarios.items() if scenario["status"] == "removed"}
     gone |= {rule["id"] for rule in model["rules"]
@@ -399,7 +400,9 @@ def after_model(model: dict, merged: Merged) -> dict:
         **model,
         "rules": [rule for rule in model["rules"] if rule["id"] not in gone],
         "removed_rules": [rule for rule in model["rules"] if rule["id"] in gone],
-        # A link restates one rule ("restates"); a fact of probe check 4 is about two ("between").
+        # A link restates one rule ("restates", formalize._links); a fact that
+        # probe.outcomes, probe.conditions or probe.applies added is about two
+        # ("between").
         "background": [fact for fact in model.get("background", [])
                        if fact.get("restates") not in gone and not gone & set(fact.get("between", []))],
     }

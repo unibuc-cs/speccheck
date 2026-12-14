@@ -1,8 +1,8 @@
-"""Tests for step 53: an example contradicts a rule only in its own case. No LLM, no GPU.
+"""Tests for checks._mark_examples: an example contradicts a rule only in its own case. No LLM, no GPU.
 
 A conflict with an example counts as it is only if the example's own case
-makes the other rules apply (step 45) and cannot be when those rules are
-obeyed (step 53).
+makes the other rules apply, and cannot be when those rules are obeyed (the
+second test, `own_case`).
 """
 
 from speccheck.change import with_examples
@@ -35,7 +35,7 @@ NEVER = {"id": "R6", "antecedent": "ship_called", "consequent": "(not ship_succe
 RECORD = {"id": "R7", "antecedent": "ship_succeeded", "consequent": "record_written"}
 # "WHEN dana asks to ship parcel k9, which the depot cannot find THEN ship_parcel is refused".
 REFUSED = {"id": "R11", "antecedent": "asks_lost_parcel", "consequent": "ship_refused"}
-# Check 6: where R11 is obeyed, ship_parcel was called.
+# A fact of probe.applies: where R11 is obeyed, ship_parcel was called.
 CALLED = "(=> (and asks_lost_parcel ship_refused) ship_called)"
 
 
@@ -46,7 +46,7 @@ def test_an_example_that_can_be_obeyed_with_the_rule_in_its_own_case_does_not_de
     assert conflict["rules"] == ["R6", "R11"] and conflict["facts"] == ["F1"]
     assert conflict["beyond_example"] == ["R11"] and is_doubtful(conflict)
     assert "or can be the case with them obeyed" in evidence(conflict, formal)
-    # As it was before step 53: the example's case makes R6 apply, and that was enough.
+    # Without the second test: the example's case makes R6 apply, and that is enough.
     (conflict,) = conflicts(analyze(formal, own_case=False))
     assert not is_doubtful(conflict)
     # Read as a rule for all cases, R11 clashes with R6 wherever a call succeeds.

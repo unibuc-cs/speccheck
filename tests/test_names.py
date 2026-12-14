@@ -1,4 +1,4 @@
-"""Tests for the repair of a symbol list that the read step made with names that are not words
+"""Tests for the repair of a symbol list that formalize._read made with names that are not words
 (formalize._usable). No LLM, no GPU.
 """
 

@@ -4,71 +4,83 @@ A change can demand something that no spec forbids and that the code, as it
 is, does not allow: "the seo agent publishes the page itself", where the
 definition of that agent does not list the tool that publishes, and the
 change says that no definition changes. The catalog of the project
-(catalog.py) says what the code allows. This check holds each rule of the
+(catalog.py) says what the code allows. `against` holds each rule of the
 change against it:
 
-1. The model reads what the change says of itself, and lists the names of
-   the catalog that the change says it alters: an agent that gets a tool, a
-   skill whose procedure changes. It copies the words that say so (8
-   answers; a name that a quarter of them give, with words that are in the
-   change, is taken). Each name of that list is then asked about on its
-   own: do the words of the change say that the code of this name changes,
-   or only what happens from now on? "With this change the pumps open the
-   lower gate themselves", in a change that opens no tool to another role,
-   says what the pumps do. A name stays if most of 8 answers say that its
-   code changes, and at least half of those say what the change does to the
-   code: what the name gets (`publish_page`, for an agent that gets that
-   tool), a new number for a limit, or the part of the code that is edited,
-   in words of the change ("`agents/seo.yaml`", "its definition"). "The
-   keeper now closes the gate behind the last boat itself", and not a word
-   about the code: the answers say that the keeper's code changes and name
-   no part of it, and the keeper is not altered. What the change alters is
-   not held against it. Of a name that gets things, that is those things:
-   an agent that gets one tool and is made to call another, which it does
-   not have, is a finding. Of a name that gets nothing by name, the model
-   is asked about each tool of the code that a rule needs from it: does the
-   change name this tool and give it to the name? "(the hand-over)" next
-   to the file of an agent does not give it the tool that delegates. Our
-   code lists the names that are new with the change: what its text writes
-   as code and the catalog does not have (`archive_page`, where the code
-   has no tool of that name). Somebody who lacks a new thing lacks nothing
-   that the code has, so that is not held against the change either.
-2. For each rule the model names the entries of the catalog that the rule
-   is about (8 answers; a name that a quarter of them give is taken).
-3. The model is given those names, their connections and the facts about
-   them. It says what has to happen for the rule to be obeyed, thing by
-   thing, and of each what the code says of it. For a thing that the code
-   makes impossible it gives the names of the code that do so and the
-   symbol of the rule that says the thing happens, and that gives a
-   formula: the symbol is never true. A thing that rests on a name of step
-   1 is left out (8 answers; a formula that most of them agree on is kept,
-   as for the assumed facts). So is a thing that somebody has no means for,
-   where the rule does not name them and another has the means: "the links
-   are rewritten", in a workflow of three agents, is not held against the
-   one of them that cannot rewrite links.
-4. Where a name of the rule is a limit with a number (12 steps for an agent
-   in one turn), the model says how many of what the limit counts the rule
-   takes when it is obeyed, as an expression: (+ 1 n) for one check and one
-   call for each of n images. It does not compare. The fact is "if the rule
-   is obeyed, that number is at most 12", with the 12 of the catalog, or
-   with the number that the change gives the limit ("raised from 12 to
-   16": 16; 8 answers, agreed on as in step 3). The model also says
-   whether work is
-   passed to the agent once or several times in the run; the count of an
-   agent that is given work several times is held against its limit only
-   where the code says that the limit is for all the times together. A
-   thing that the model itself calls over such a limit is left out: our
-   code does that comparing.
-5. The solver asks: is there a situation that the code allows in which the
-   rule applies? Can the rule be obeyed in one? If it applies and cannot be
-   obeyed, that is a finding: the rule demands what the code does not allow.
-   A rule that leaves a number open ("for any n from 1 to 20") is also
-   tried with the number at the two ends of what its condition allows: with
-   5 images it can be obeyed, and with 20 it cannot.
+1. What the change alters is not held against it, so that is asked first.
+   a. `altered`: the model reads what the change says of itself (`said`)
+      and lists the names of the catalog that the change says it alters:
+      an agent that gets a tool, a skill whose procedure changes. It copies
+      the words that say so (8 answers; a name that a quarter of them give,
+      with words that are in the change, is taken).
+   b. `confirmed`: each name of that list is asked about on its own: do the
+      words of the change say that the code of this name changes, or only
+      what happens from now on? "With this change the pumps open the lower
+      gate themselves", in a change that opens no tool to another role,
+      says what the pumps do. A name stays if most of 8 answers say that
+      its code changes, and at least half of those say what the change does
+      to the code: what the name gets (`publish_page`, for an agent that
+      gets that tool), a new number for a limit, or the part of the code
+      that is edited, in words of the change ("`agents/seo.yaml`", "its
+      definition"). "The keeper now closes the gate behind the last boat
+      itself", and not a word about the code: the answers say that the
+      keeper's code changes and name no part of it, and the keeper is not
+      altered.
+   c. `_covered`: of a name that gets things, only those things are not
+      held against the change: an agent that gets one tool and is made to
+      call another, which it does not have, is a finding. Of a name that
+      gets nothing by name, `gives` asks the model about each tool of the
+      code that a rule needs from it: does the change name this tool and
+      give it to the name? "(the hand-over)" next to the file of an agent
+      does not give it the tool that delegates.
+   d. `new_names`: our code lists the names that are new with the change:
+      what its text writes as code and the catalog does not have
+      (`archive_page`, where the code has no tool of that name). Somebody
+      who lacks a new thing lacks nothing that the code has, so that is not
+      held against the change either.
+2. `_ask_names`: for each rule the model names the entries of the catalog
+   that the rule is about (8 answers; a name that a quarter of them give is
+   taken).
+3. CODE_SYSTEM and `_facts_of`: the model is given those names, their
+   connections and the facts about them (`knowledge`). It says what has to
+   happen for the rule to be obeyed, thing by thing, and of each what the
+   code says of it. For a thing that the code makes impossible it gives the
+   names of the code that do so and the symbol of the rule that says the
+   thing happens, and that gives a formula: the symbol is never true. A
+   thing that rests on a name of step 1 is left out (8 answers; a formula
+   that most of them agree on is kept, by formalize._agreed_facts). So is a
+   thing that somebody has no means for, where the rule does not name them
+   and another has the means: "the links are rewritten", in a workflow of
+   three agents, is not held against the one of them that cannot rewrite
+   links.
+4. LIMITS_SYSTEM and `_counts_of`: the model is shown every limit of the
+   catalog that has a number (12 steps for an agent in one turn), not only
+   those among the rule's names. For each limit it says how many of what
+   the limit counts the rule takes when it is obeyed, as an expression:
+   (+ 1 n) for one check and one call for each of n images. It does not
+   compare. The fact is "if the rule is obeyed, that number is at most 12",
+   with the 12 of the catalog, or with the number that the change gives the
+   limit ("raised from 12 to 16": 16; 8 answers, agreed on as in step 3).
+   The model also says whether work is passed to the agent once or several
+   times in the run; the count of an agent that is given work several times
+   is held against its limit only where the code says that the limit is for
+   all the times together. A thing that the model itself calls over such a
+   limit in step 3 is left out there: our code does that comparing.
+   `_unsure`: a count that too few of the answers make, where with it the
+   rule cannot be obeyed, is asked about again: the same question, with
+   that limit named above all. The count is kept if more than half of the
+   new answers make it.
+5. `_verdict`: the solver asks: is there a situation that the code allows
+   in which the rule applies? Can the rule be obeyed in one? If it applies
+   and cannot be obeyed, that is a finding: the rule demands what the code
+   does not allow. A rule that leaves a number open ("for any n from 1 to
+   20") is also tried with the number at the two ends of what its condition
+   allows (`_end_against`): with 5 images it can be obeyed, and with 20 it
+   cannot.
 
 The formulas of the code are used for this question only. They are not
 added to the assumed facts: there one rule that cannot be obeyed would read
-as "the spec forbids this situation" and hide other findings (T78).
+as "the spec forbids this situation" and hide other findings.
 """
 
 import re
@@ -90,14 +102,13 @@ NAMES_SHARE = 0.25
 SAYS_LIMIT = 8000  # characters
 # What the code can say of a thing that a rule needs. Only the first three
 # make it impossible. The others are there so that the model has a place for
-# what is no finding: asked only "is it allowed?", it also said "no" where
+# what is no finding: asked only "is it allowed?", it also says "no" where
 # the code does not check something, and where the change itself brings it.
 IMPOSSIBLE = ["no means for it", "refuses it", "limit too low"]
 OTHER = ["allows it", "does not check it", "the change brings it", "not said"]
-# What can name a part of the code that a change edits: the name of a file, or one of the parts that the
-# question about a listed name gives (CHANGES_SYSTEM). Words that only say who does what are no such part:
-# "the insights agent" was taken for the part of the code that a change edits, of a change that says
-# nothing of the code (experiments.md 9.35).
+# What can name a part of the code that a change edits (_names_a_part): the name of a file, or one of the
+# parts that the question about a listed name gives (CHANGES_SYSTEM). Words that only say who does what are
+# no such part: "the insights agent" is not a part of the code, in a change that says nothing of the code.
 FILE_NAME = re.compile(r"[\w.-]+\.(?:py|ya?ml|md|toml|json|txt|cfg|ini)\b|[\w.-]+/[\w./-]+")
 CODE_PARTS = re.compile(r"\b(?:definitions?|tools|tables?|settings?|marks?|marked)\b", re.IGNORECASE)
 
@@ -123,11 +134,11 @@ demands about. If it says that something stays as it is, or that nothing of \
 a kind changes, those names are not altered. A name that is new with the \
 change is not in the list of names: leave it out."""
 
-# One question about all names gives a list that is too long: Qwen3.8 lists a
-# name mostly from a sentence about what somebody does ("the insights agent
-# reads the page"), and a rule about a listed name is not held against the
-# code (experiments.md, 9.30). So each listed name is asked about again,
-# alone, with the three things that a sentence about it can be.
+# One question about all names (ALTERS_SYSTEM, `altered`) gives a list that is
+# too long: Qwen3.8 lists a name mostly from a sentence about what somebody
+# does ("the insights agent reads the page"), and a rule about a listed name
+# is not held against the code. So `confirmed` asks about each listed name
+# again, alone, with the three things that a sentence about it can be.
 CHANGES_SYSTEM = """\
 You are given what a change to a software system says of itself, and one \
 name that the code of the system declares. The change was read as altering \
@@ -168,14 +179,15 @@ CHANGES_SCHEMA = {
     "additionalProperties": False,
 }
 
-# A name that the change alters and that gets nothing by name ("the file of
-# the agent (the hand-over)") had every demand about it set aside, also the
-# demand of a tool that the change does not give (experiments.md 9.33). So
-# where a rule needs a tool of the code from such a name, the model is asked
-# about that tool alone. A tool is given only where the change writes its
-# name: the real project's change that cannot be built lists the file of an
-# agent with "(the hand-over)", and its authors count that hand-over among
-# the reasons, because only the orchestrator has the tool that delegates.
+# Without this question, a name that the change alters and that gets nothing
+# by name ("the file of the agent (the hand-over)") would have every demand
+# about it set aside, also the demand of a tool that the change does not
+# give. So where a rule needs a tool of the code from such a name, `gives`
+# asks the model about that tool alone. A tool is given only where the
+# change writes its name: the real project's change that cannot be built
+# lists the file of an agent with "(the hand-over)", and its authors count
+# that hand-over among the reasons, because only the orchestrator has the
+# tool that delegates.
 # Asked whether words like these give the tool, the model said no in 8
 # answers of 8, also for a change that was reworded to mean it; so a "yes"
 # without the name would be ours, not the model's, and it is not taken.
@@ -213,9 +225,9 @@ Give each name exactly as the list has it."""
 
 # The model is asked what the rule needs, thing by thing, and of each what
 # the code says of it. Each thing names the symbol that says it, and (not
-# symbol) is taken when its formula cannot be read. What the change alters is
-# asked first, once, and a thing that rests on it is left out by the tool.
-# The forms of this question that did not work are in experiments.md, 8.7a.
+# symbol) is taken when its formula cannot be read (_facts_of). What the
+# change alters is asked first, once (`altered`, `confirmed`), and a thing
+# that rests on it is left out (_facts_of).
 CODE_SYSTEM = """\
 You are given one requirement of a change to a software system, the symbols \
 that its formula is written in, what the change alters in the code, and \
@@ -254,8 +266,8 @@ is no source for that, and neither is what would be sensible."""
 
 # The model is not asked whether a limit is kept. Asked that, in the question
 # above, it saw "one call for each image, up to 20" go over 12 steps in 1 run
-# of 5, and once took 38 steps for more than 40 (E49). It is asked for the
-# number that the limit counts, and our code compares.
+# of 5, and once took 38 steps for more than 40. It is asked for the number
+# that the limit counts, and our code compares (_counts_of).
 LIMITS_SYSTEM = """\
 You are given one requirement of a change to a software system, the symbols \
 that its formula is written in, and what the code of the system says: the \
@@ -587,7 +599,7 @@ def knowledge(catalog: dict, names: set[str], raised: dict[str, int] | None = No
     # Where work passes between names of one kind (an assistant hands work over to another), one of that
     # kind that passes nothing on is shown so: "care hands work over to: none". Without that line the model
     # read "hands work over to catalogue: only front" and still said that the code allows the care assistant
-    # to hand a sheet over to the catalogue assistant, in 4 to 7 answers of 8 (experiments.md 9.38).
+    # to hand a sheet over to the catalogue assistant, in 4 to 7 answers of 8.
     kinds: dict[str, set[str]] = {}
     for entry in catalog["names"]:
         kinds.setdefault(entry["name"], set()).add(entry["kind"])
@@ -988,8 +1000,8 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
                           f"{knowledge(catalog, set(names), raised)}\n\n{requirement(item)}",
                           _code_schema(names), samples=samples, temperature=temperature)
         # The calls are counted against every limit of the catalog, not only against the limits among the
-        # rule's names: "the ledger makes 4 calls of each of three tools" is about the ledger, and its 6 moves
-        # were never asked about (experiments.md 9.36).
+        # rule's names: "the ledger makes 4 calls of each of three tools" is about the ledger, and without
+        # this its 6 moves would never be asked about.
         counts = llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(names) | set(values), raised)}"
                          f"\n\n{requirement(item)}", _limits_schema(list(values)), samples=samples,
                          temperature=temperature) if values else []
@@ -1017,10 +1029,10 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
                          holders, set(raised), again) if answers else ("nothing known", [], None))
 
     verdicts = [judge(position) for position in range(len(items))]
-    # A limit that too few answers count, where with their count the rule cannot be obeyed, is asked about
-    # again: the same question, every limit shown, with that limit named above all; of the 8 answers more than
-    # half have to count it. Shown alone, a limit drew counts that belong to another: "12 steps of an agent"
-    # got the whole run of a change that raises the run's budget to 60 (experiments.md 9.36).
+    # A limit that too few answers count, where with their count the rule cannot be obeyed (_unsure), is asked
+    # about again: the same question, every limit shown, with that limit named above all; of the 8 answers more
+    # than half have to count it. Every limit is shown because a limit shown alone draws counts that belong to
+    # another: "12 steps of an agent" would get the whole run of a change that raises the run's budget to 60.
     again = [(position, limit) for position, (verdict, facts, _) in enumerate(verdicts)
              if verdict in ("fine", "nothing known") and asked[position][2]
              for limit in _unsure(items[position][1], items[position][2], asked[position][2], values, set(raised),

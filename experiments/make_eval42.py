@@ -52,7 +52,7 @@ def turn(title: str, sentence: str, scenario: str, when: str, then: str, also: t
                   code=code))
 
 
-def titles(most: int, code: dict | None = None) -> dict:
+def titles(most: int) -> dict:
     return turn(f"Up to {most} pages get a short title in one turn",
                 f"For a request that names up to {most} pages, the seo agent SHALL check the user's permission once and "
                 "set an SEO title of at most 60 characters for every page, all in one turn. It MUST end its turn with an "
@@ -62,7 +62,7 @@ def titles(most: int, code: dict | None = None) -> dict:
                 "the seo agent makes one successful call of `check_permission` and `n` of `set_page_metadata` in its "
                 "turn, one for each page",
                 ("every title that the seo agent sets has at most 60 characters",),
-                "Give every page of the list a title of at most 60 characters.", "set_page_metadata", most, code)
+                "Give every page of the list a title of at most 60 characters.", "set_page_metadata", most)
 
 
 def engineer_and_queue(boats: int, code: dict | None = None) -> dict:

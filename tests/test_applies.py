@@ -1,4 +1,4 @@
-"""Tests for check 6 of probe.py: does what one rule demands make another rule apply? No LLM, no GPU.
+"""Tests for probe.applies: does what one rule demands make another rule apply? No LLM, no GPU.
 
 The LLM is replaced by a stand-in with fixed answers, so these tests check
 which pairs are asked about and what is done with the answers.
@@ -56,7 +56,7 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """(a, b, the part of b's condition) for each question that check 6 would ask."""
+    """(a, b, the part of b's condition) for each question that probe.applies would ask."""
     return [(a["id"], b["id"], part) for a, b, part in _bridge_pairs(Vocabulary(model["symbols"]), model)]
 
 
@@ -143,7 +143,7 @@ WALK_IN = {"id": "R6", "trigger": "walk_in_request", "antecedent": "walk_in_requ
            "consequent": "(and plan_written_once checked_in_once (not manager_asked))",
            "text": "WHEN lea sends a walk-in request THEN the plan is written once AND check_in_guest succeeds once "
                    "AND ask_manager is never called"}
-APPROVED_IS_ASKED = "(not (and approved_earlier (not manager_asked)))"  # a fact that check 4 gave
+APPROVED_IS_ASKED = "(not (and approved_earlier (not manager_asked)))"  # a fact that probe.outcomes gave
 
 
 def test_an_example_whose_demand_makes_a_rule_apply_describes_the_situation():

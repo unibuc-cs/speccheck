@@ -1,7 +1,7 @@
-"""Tests for step 59: numbers that do not fit.
+"""Tests for numbers that do not fit.
 
 Two things: the conflict search tries the ends of a number that the conditions leave open
-(checks._Screen.end_that_clashes), and check 9 of probe.py asks whether one count is a part of another.
+(checks._Screen.end_that_clashes), and probe.parts asks whether one count is a part of another.
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
@@ -89,7 +89,7 @@ def test_two_counts_that_fit_alone_and_not_together_need_the_fact_about_the_tota
     assert conflicts(formal([BUDGET, SETTING, batch(15)], [TOTAL])) == []  # 30 steps fit in 40
 
 
-# ------------------------------------------------------------------- check 9
+# ------------------------------------------------------------------- probe.parts
 
 
 class FakeLLM:

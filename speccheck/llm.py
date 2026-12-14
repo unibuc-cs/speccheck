@@ -41,18 +41,18 @@ class LLM:
         # reasoning  how much the model is to think before it answers, in the
         #            server's words: "none", "low", "medium", "high". Without
         #            it a local server is told nothing (ours is started with
-        #            thinking off, QUICKSTART.md, step 3), and a hosted model
-        #            is told "none".
-        # The key comes from the OPENAI_API_KEY environment variable. Servers
-        # started without a key accept any value, hence the "none" default.
-        # timeout: the read step of a long document may write some 15,000
-        # tokens, which on a busy server can take longer than the client's
-        # default of 10 minutes; the client would then send the request again.
-        # The hosted API offers a hundred models, and each request costs money.
+        #            thinking off), and a hosted model is told "none".
         self.hosted = "api.openai.com" in base_url
+        # The hosted API offers a hundred models, and each request costs money,
+        # so the model is not left to chance there.
         if self.hosted and not model:
             raise SystemExit("give --model: the hosted API of OpenAI offers many models")
         self.reasoning = reasoning or ("none" if self.hosted else None)
+        # The key comes from the OPENAI_API_KEY environment variable. A server
+        # started without a key accepts any value, hence "none".
+        # timeout: for a long document `formalize._read` may write some 15,000
+        # tokens, which on a busy server can take longer than the client's
+        # default of 10 minutes; the client would then send the request again.
         # max_retries: the hosted API allows a number of requests a minute, and
         # the tool sends its prompts in bursts. A request that is turned away
         # for that waits and is sent again, more often than the client's 2.
@@ -62,8 +62,8 @@ class LLM:
         self.model = model or self.client.models.list().data[0].id
         # The parameters this server has refused so far (see REFUSABLE).
         self.refused: set[str] = set()
-        # What this connection has cost so far. The experiments compare two
-        # ways of checking a change by it. (`ask` is called from threads.)
+        # What this connection has cost so far; the evaluation reports it for
+        # each change. (`ask` is called from threads.)
         self.usage = {"requests": 0, "prompt_tokens": 0, "completion_tokens": 0}
         self._lock = threading.Lock()
 
@@ -77,10 +77,12 @@ class LLM:
                      while the model writes ("structured output")
         samples      how many independent answers to draw for the same prompt
         temperature  0 = the most likely answer; higher = more variety, which
-                     is what the ambiguity check needs. (On a server that
+                     `formalize` needs: it compares several translations of
+                     one rule to find a second reading. (On a server that
                      batches requests, 0 is still not perfectly repeatable.)
-        max_tokens   the longest answer allowed. Only the read step of a long
-                     document needs more than the default.
+        max_tokens   the longest answer allowed. `formalize._read`, which
+                     lists the rules and symbols of a whole document, asks
+                     for more than the default.
 
         Returns up to `samples` dicts. An answer that is not valid JSON (for
         example cut off by the length limit) is dropped.

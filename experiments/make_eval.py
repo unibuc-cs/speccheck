@@ -7,7 +7,9 @@ specs of eval9/ and eval10/ as projects with a change (see as_projects).
 
 An evaluation set measures the formal check on specs that were NOT used to
 develop the prompts. Each set is held-out until its results are read to
-design something; from then on it is development data:
+design something; from then on it is development data. Below, E4, T15 and
+the like are entries of research_log.md (E an experiment with a table, T a
+small trial), and a step is one of the design steps listed at its end:
 
     eval/    written 2026-11-17. Held-out in E4 and E5; development data since.
     eval2/   written 2026-11-18. Held-out in E7; development data since.
@@ -393,10 +395,10 @@ get one:
              was X-rayed at an earlier visit" does not say that `take_xray`
              is called). No conflict may be reported
 
-eval27/ (written 2026-11-27, after E35, in which the read step had described
-symbols as a moment, "a call to ask_astronomer is being made", in specs that
-are about whole runs, and a chain of three rules was then not found; before
-the read step is told that a situation is a run) has four more projects in
+eval27/ (written 2026-11-27, after E35, in which formalize._read had
+described symbols as a moment, "a call to ask_astronomer is being made", in
+specs that are about whole runs, and a chain of three rules was then not
+found; before formalize._read is told that a situation is a run) has four more projects in
 the form of eval26/, with the same four changes.
 
 eval28/ (written 2026-11-28, after the runs on a real project of that kind,
@@ -1598,7 +1600,7 @@ SPECS8 = {
 
 # A set of its own (size), written on 2026-11-20 together with eval8: one spec
 # of 30 requirements. All specs so far have 4 to 6. It shows what a larger
-# document does to the read step, to the solver stage and to the findings; it
+# document does to formalize._read, to the solver stage and to the findings; it
 # is not part of the eval8 numbers.
 SPECS_SIZE = {
     "campsite": {
@@ -1648,7 +1650,7 @@ SPECS_SIZE = {
 }
 
 # A second set for size (size2), written on 2026-11-22 before the run that
-# tests the larger answer limit of the read step (READ_MAX_TOKENS 8192 ->
+# tests the larger answer limit of formalize._read (READ_MAX_TOKENS 8192 ->
 # 24576): one spec of 100 requirements, a ferry line. The read answer for 30
 # requirements was about 4,000 to 5,000 tokens, so 100 requirements do not fit
 # in 8192. The versions are those of `size`: clean, a direct conflict, an

@@ -1,4 +1,4 @@
-"""Tests for a rule that the read step returns twice, once for each event it reacts to (formalize._once).
+"""Tests for a rule that formalize._read returns twice, once for each event it reacts to (formalize._once).
 No LLM, no GPU.
 """
 

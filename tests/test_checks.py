@@ -281,7 +281,7 @@ def test_scenarios_list_what_the_rules_allow_and_rule_out():
 
 
 def test_a_rule_restated_without_its_private_symbol_becomes_a_link():
-    """Step 5 of formalize.py, with hand-written "LLM answers".
+    """Step 5 of formalize.py (formalize._links), with hand-written "LLM answers".
 
     D2's outcome `removed` is used by no other rule, so nothing can clash with
     it. Translated again without that symbol, 6 of 8 answers say "not
@@ -385,7 +385,7 @@ def test_a_gap_the_facts_rule_out_is_marked_doubtful():
 
 
 def test_the_gap_search_over_all_situations_is_still_there():
-    """The experiments compare: by_event=False searches as before, in any situation."""
+    """The experiments compare the two searches: by_event=False looks over all situations, not once for each event."""
     formal = lockers(with_the_full_locker_rule=False)
     vocab = Vocabulary(formal["symbols"])
     gaps = find_gaps(vocab, [vocab.rule(rule) for rule in formal["rules"]], by_event=False)

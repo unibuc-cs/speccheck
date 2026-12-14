@@ -109,9 +109,9 @@ def refine(llm: LLM, spec_text: str, rules: list[dict]) -> list[dict]:
     """Ask the LLM to review the document. Returns the review notes.
 
     spec_text  the document as the user wrote it (it holds the goal / user story)
-    rules      its requirements as the read step listed them: {"id", "text"}.
+    rules      its requirements as formalize._read listed them: {"id", "text"}.
                They are passed along so the notes use the same ids as the
-               formal track.
+               formal analysis.
     """
     listing = "\n".join(f"{rule['id']}: {rule['text']}" for rule in rules)
     prompt = f"Document:\n{spec_text}\n\nRequirements:\n{listing}"

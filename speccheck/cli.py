@@ -27,8 +27,8 @@ Options that change what is done:
                       in a run with a plan THEN an earlier request_signoff
                       was approved"), not about one moment. Two rules that
                       react to two different happenings can then clash: the
-                      conflict is not marked doubtful, and step 6 asks about
-                      the pair like about any other.
+                      conflict is not marked doubtful, and probe.py asks
+                      about the pair like about any other.
     --examples PATTERN
                       with --change: a scenario whose text (its name and the
                       lines below it) matches the pattern is an example, one
@@ -39,6 +39,11 @@ Options that change what is done:
     --against PATTERN with --change: check the change only against the spec
                       files whose name matches ("billing-*"), besides the
                       files it touches.
+    --catalog FILE    with --change: the catalog of the project's code
+                      (catalog.py). Each rule of the change is also held
+                      against the code (code_check.py): does it demand what
+                      the code, as it is, does not allow? What was asked and
+                      found for every rule is written to code_rules.json.
 
 A project whose specs have more than 100 scenarios (change.PART_LIMIT) is too
 large for one document. Its change is checked in parts: one document for
@@ -147,7 +152,7 @@ def main() -> None:
     llm = LLM(args.base_url, args.model, args.reasoning) if args.base_url else None
     if args.review and not llm:
         parser.error("--review needs the LLM: give --base-url")
-    # The rules of the change: step 6 asks about their pairs first.
+    # The rules of the change: the questions of probe.py take their pairs first.
     first = {label for label, scenario in merged.scenarios.items()
              if scenario["status"] in ("added", "modified")} if merged else None
 

@@ -16,10 +16,9 @@ is likely a false alarm is kept but marked doubtful, with "doubted_by" (see
 find_conflicts), "simultaneous_events" (see _simultaneous_events),
 "beyond_example" (see _mark_examples), "different_things" (see
 _mark_different_things) or "apart_in_words" (see _mark_apart); is_doubtful
-tests the five. A conflict
-or gap that is gone with the other reading of an ambiguous rule says so in
-"depends_on_reading", and the ambiguity lists what its other reading changes
-in "other_reading" (see _try_other_readings).
+tests the five. A conflict or gap that is gone with the other reading of an
+ambiguous rule says so in "depends_on_reading", and the ambiguity lists what
+its other reading changes in "other_reading" (see _try_other_readings).
 
 Two entry points:
 
@@ -59,29 +58,30 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
 
     max_group    how many rules may be triggered together when hunting conflicts
                  (1 = each rule alone, 2 = also every pair, 3 = also every triple).
-    questions    use the answers of formalize step 6 (see settled)
-    link_checks  leave out the links and facts that step 6 rejected
+    questions    use the answers of probe.question about other readings (see
+                 settled)
+    link_checks  leave out the links and facts that probe.question rejected
     readings     say which findings depend on the reading of an ambiguous rule
                  (see _try_other_readings)
     every_example  every example of a conflict must describe its situation,
                  not one of them (see _mark_examples)
     own_case     an example describes the situation of a conflict only if its
                  own case cannot be with the other rules obeyed (the same)
-    things       use the answers of step 6, check 7: a conflict of two rules
+    things       use the answers of probe.things: a conflict of two rules
                  whose demands are about two different things is doubtful
                  (see _mark_different_things)
-    words        use the answers of step 6, check 8: a conflict of two rules
+    words        use the answers of probe.words: a conflict of two rules
                  that do not clash as they are written is doubtful (see
                  _mark_apart)
     ends         try a group of rules also with a number of its conditions at
                  each end of its range (see _Screen.end_that_clashes)
 
     The switches exist so that the experiments can score the same formal
-    models with and without step 6, and can skip `readings` where only the
-    counts matter.
+    models with and without the answers of probe.py, and can skip `readings`
+    where only the counts matter.
     """
     vocab = Vocabulary(formal["symbols"])
-    # Each rule with the status that step 6 gives it (see settled).
+    # Each rule with the status that the answers of probe.question give it (see settled).
     decided = [settled(rule, questions) for rule in formal["rules"]]
     # Assumed facts, fact id -> formula (the "background" list of formal.json).
     # They are guesses of the LLM about what the symbols mean, so they may only
@@ -120,10 +120,9 @@ def _mark_examples(vocab: Vocabulary, rules: list[Rule], facts: dict, conflicts:
 
     examples  the ids of the rules that are examples ("example": true in the
               formal model, set from `speccheck --examples`)
-    every     every example of a conflict must describe its situation. False:
-              one is enough, as it was before step 45 (for the experiments)
-    own_case  the second test below. False: the first test alone, as it was
-              before step 53 (for the experiments)
+    every     every example of a conflict must describe its situation. False
+              (for the evaluation, which measures the test so): one is enough
+    own_case  the second test below. False (the same): the first test alone
 
     An example describes one concrete case, not a rule for all cases:
 
@@ -193,8 +192,8 @@ def _mark_examples(vocab: Vocabulary, rules: list[Rule], facts: dict, conflicts:
 def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
     """Mark the conflicts of two rules that speak of two different things ("different_things").
 
-    In a spec about runs, step 6, check 7 (probe.things) asks about two rules
-    that clash where both apply and have each a condition of its own:
+    In a spec about runs, probe.things asks about two rules that clash where
+    both apply and have each a condition of its own:
 
         R3   "WHEN a call of ask_ramp_chief or call_tug is made THEN the agent making it is the ramp agent"
         R33  "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
@@ -223,8 +222,8 @@ def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
 def _mark_apart(formal: dict, conflicts: list[dict]) -> None:
     """Mark the conflicts of two rules that do not clash as they are written ("apart_in_words").
 
-    Step 6, check 8 (probe.words) asks about each conflict of two rules, with
-    the words of the two and the situation of the conflict:
+    probe.words asks about each conflict of two rules, with the words of the
+    two and the situation of the conflict:
 
         R2   "WHEN any call of board_vehicle is made THEN it never succeeds for a vehicle
               that is flagged by customs at the start of the run"
@@ -258,12 +257,12 @@ def weakness(finding: dict) -> tuple:
 
 
 def settled(rule: dict, questions: bool = True) -> dict:
-    """The rule with the status that step 6 of formalize gives it.
+    """The rule with the status that the answers of probe.question give it.
 
-    questions  step 6, check 1 (probe.py): if the translation gets more than
-               SETTLE of the answers about every other reading, it stands,
-               also when its samples had split (the split was noise).
-               Otherwise the words leave the choice open: ambiguous.
+    questions  use those answers: if the translation gets more than SETTLE of
+               the answers about every other reading, it stands, also when
+               its samples had split (the split was noise). Otherwise the
+               words leave the choice open: ambiguous.
 
     An ambiguous rule is reported, and the author is asked which reading is meant.
     """
@@ -273,17 +272,18 @@ def settled(rule: dict, questions: bool = True) -> dict:
 
 
 def _answered(rule: dict) -> dict:
-    """The rule with the status that the answers of step 6, check 1, give it (see settled).
+    """The rule with the status that the answers of probe.question give it (see settled).
 
-    Probes written by the first version of step 6 (experiments E6, E7) carry
-    their own verdict ("confirmed" or "ambiguous"), which is used as it is.
+    Probes saved in an older form, in the raw runs of experiments E6 and E7,
+    carry their own verdict ("confirmed" or "ambiguous"), which is used as it
+    is.
     """
     probes = rule.get("probes", [])
     if not probes:
         return rule
 
     def stands(probe: dict) -> bool:
-        if "verdict" in probe:  # the first version of the questions
+        if "verdict" in probe:  # the older form (E6, E7)
             return probe["verdict"] == "confirmed"
         answers = probe["answers"]
         total = sum(answers.values())
@@ -305,7 +305,8 @@ def find_ambiguities(rules: list[dict]) -> list[dict]:
     rules  the rule dicts of formal.json, as settled() decided them.
 
     Each finding says in "found_by" how the rule was found: "samples" (its 8
-    translations split by meaning, step 3) or "questions" (check 1 of step 6).
+    translations split by meaning, formalize._judge) or "questions" (the
+    answers of probe.question).
     """
     def reading(translation: dict) -> str:
         """One interpretation: the model's sentence plus the exact logic.
@@ -428,8 +429,8 @@ def find_conflicts(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group:
 
     The facts are guesses of the LLM, so this order matters: a fact can add a
     finding (which then lists the facts it depends on), but it can never remove
-    a finding of run 1. An earlier version used the facts as hard truths in a
-    single run, and one wrong fact made a real conflict disappear.
+    a finding of run 1. Taken as hard truths in a single run, one wrong fact
+    would make a real conflict disappear.
 
     What the facts may do to a finding of run 1 is cast doubt on it. If they
     say the situation of the conflict cannot happen, the finding stays and
@@ -569,11 +570,11 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
             if excluded:
                 finding["doubted_by"] = excluded[1]
             # Does the conflict need two different events at the same moment?
-            # When the read step named the event each rule reacts to (its
-            # trigger), that is the question for the rules that clash (not for
-            # the group that found the situation, which may hold more rules).
-            # Formal models made before then only have the events in the
-            # antecedents (_simultaneous_events).
+            # That is asked of the events that the rules that clash react to,
+            # their triggers (not of the group that found the situation, which
+            # may hold more rules). A formal model whose rules have no trigger,
+            # like the saved examples in specs/, has its events in the
+            # antecedents only (_simultaneous_events).
             clashing = [rule for rule in rules if rule.id in culprit_rules]
             if all(rule.trigger is not None for rule in clashing):
                 events = sorted({rule.trigger for rule in clashing if rule.trigger})
@@ -613,7 +614,7 @@ class _Screen:
     Where a conflict has two explanations of the same size, Z3 names one of
     them, and which one depends on what its context was asked before. So the
     thousands of questions asked here are kept out of the context in which
-    _search explains the few conflicts (research_log.md T63).
+    _search explains the few conflicts.
     """
 
     def __init__(self, rules: list[Rule], given: list):
@@ -735,8 +736,8 @@ def _families(vocab: Vocabulary, rules: list[Rule], facts: dict) -> dict[int, in
 def _simultaneous_events(vocab: Vocabulary, forced: list) -> list[str]:
     """The events a conflict needs at the same moment, if it needs two or more.
 
-    For formal models without triggers (made before the read step named
-    them): the events are found in the antecedents. forced is what the
+    For a formal model whose rules have no trigger (the saved examples in
+    specs/): the events are found in the antecedents. forced is what the
     conflict's situation must satisfy (the facts and the antecedents).
 
     Symbols marked "event" in formal.json are things that happen at one moment
@@ -816,7 +817,7 @@ def find_gaps(vocab: Vocabulary, rules: list[Rule], by_event: bool = True,
 
     Nearly every spec has the gap "nothing is happening", and it says little.
     The useful gaps are those in which something happens. So when the rules
-    react to events (formalize step 1 marks them), the question is asked once
+    react to events (formalize._read marks them), the question is asked once
     for each event, with no other event at the same moment:
 
         rules    "WHEN a courier scans a parcel AND a compartment is free THEN ..."
@@ -828,9 +829,9 @@ def find_gaps(vocab: Vocabulary, rules: list[Rule], by_event: bool = True,
     That gives at most one gap for each event. After them comes one gap in
     which no event happens, marked "quiet": True.
 
-    Without events to go by (a formal model made before they were marked, or
-    rules that react to states only), and with by_event=False (the experiments
-    compare the two), the search is over all situations, at most MAX_GAPS gaps.
+    Without events to go by (no symbol is marked as one, or the rules react to
+    states only), and with by_event=False (for the evaluation), the search is
+    over all situations, at most MAX_GAPS gaps.
 
     doubt  the assumed domain facts (id -> formula). As with conflicts, they
            never remove a gap, they can only cast doubt on one. Example:
@@ -919,8 +920,8 @@ def find_gaps(vocab: Vocabulary, rules: list[Rule], by_event: bool = True,
     reacted_to = sorted({rule.trigger for rule in conditional if rule.trigger}
                         | (vocab.events & relevant))
     if not by_event or not reacted_to:
-        # Up to MAX_GAPS gaps, found as before; each one whose situations the
-        # facts all rule out is marked.
+        # Up to MAX_GAPS gaps over all situations; each one whose situations
+        # the facts all rule out is marked.
         gaps = search([], MAX_GAPS)
         for gap in gaps:
             facts = doubted(vocab.assignment(gap["when"]))

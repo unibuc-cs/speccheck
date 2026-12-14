@@ -1,4 +1,4 @@
-"""Tests for check 8 of probe.py: does a conflict of two rules hold in the words of the two?
+"""Tests for probe.words: does a conflict of two rules hold in the words of the two?
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
@@ -58,7 +58,7 @@ def test_a_conflict_of_two_rules_is_asked_about_and_is_doubtful_if_the_words_kee
     assert ("the model says that they do not (8/8 answers): v4 is not flagged, so boarding it obeys both"
             in evidence(conflict, model))
     assert "doubtful: as they are written, the two requirements do not clash" in render([conflict], [model], "t")
-    # Without the answers of check 8, as it was before step 58.
+    # Without the answers of probe.words.
     (conflict,) = conflicts(model, words=False)
     assert not is_doubtful(conflict)
 

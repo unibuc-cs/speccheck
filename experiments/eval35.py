@@ -5,12 +5,12 @@
     python -m experiments.eval35 --set eval36 --base-url ... --contentops ... --name my_run
     python -m experiments.eval35 --set eval37 ... --name before --keep out/before
     python -m experiments.eval35 --set eval37 ... --name after --formal-from out/before
-    python -m experiments.eval35 --set eval38 ... (the same two rounds; eval40 and eval41 too, counted by
+    python -m experiments.eval35 --set eval38 ... (the same two rounds; eval40 to eval42 too, counted by
                                                     experiments/rounds.py)
 
-A set of this kind (`experiments/sets/eval35/` to `eval38/`, `eval40/`, `eval41/`) has two or three
-projects, each with the catalog of its code and changes of several kinds (its
-README).
+A set of this kind (`experiments/sets/eval35/` to `eval38/`, and `eval40/` to `eval42/`) has two or
+three projects, each with the catalog of its code and changes of several kinds (its README names
+them).
 Every change is checked RUNS times by the tool's own command, with the catalog:
 
     python -m speccheck --change <change> --catalog <catalog> --whole-run --examples <pattern> [--against <one spec file>]
@@ -19,15 +19,13 @@ The first form runs the checks and saves, for every run, its findings and
 what the check against the code asked and found, to
 experiments/results/<name>.json. Both forms then count and write the table
 to experiments/results/<name>.md. What is counted for a change follows
-from its answer in expected.json:
+from its answer in expected.json (see score):
 
-    a planted scenario (`demand`, `over`; in eval37 `does`, `silent`, `partly`;
-    in eval38 `silent`, `unnamed`, `other`, `short`, `beside`)
-                                                it is reported as against the code
-    a planted pair (`plain`)                    it is found as a contradiction that is not doubtful
-    neither (`fine`, `alters`, `brings`, `within`; in eval37 `gives`;
-    in eval38 `files`, `right`, `raised`, `nobody`)
-                                                the runs with a finding against the code: none is right
+    a planted scenario ("code")    it is reported as against the code; where the answer names
+                                   the limits that it goes over ("limits", eval42), by a
+                                   finding with a fact that rests on one of them
+    a planted pair ("conflicts")   it is found as a contradiction that is not doubtful
+    neither                        the runs with a finding against the code: none is right
 
 The catalog only adds findings: what a run finds without it is what the run
 has when the findings against the code are left out. So no second run

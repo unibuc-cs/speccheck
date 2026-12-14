@@ -1,4 +1,5 @@
-"""Tests for asking checks 4 to 6 again on saved runs (experiments.evaluate: _without_pairs, additions, load).
+"""Tests for asking probe.outcomes, probe.conditions and probe.applies again on saved runs
+(experiments.evaluate: _without_pairs, additions, load).
 No LLM, no GPU.
 """
 
@@ -40,8 +41,8 @@ def test_answers_that_were_asked_again_stand_for_the_earlier_ones(tmp_path):
             "runs": [{"spec": "one", "models": [model()]}, {"spec": "two", "error": "stopped"}]}
     source.write_text(json.dumps(data), encoding="utf-8")
 
-    # What again_one leaves in a model: the three checks asked again. Here check 4 says "possible" now,
-    # so check 5 had no pair to ask about, and check 6 gave its fact again.
+    # What again_one leaves in a model: the three questions asked again. Here outcomes says "possible" now,
+    # so conditions had no pair to ask about, and applies gave its fact again.
     asked = data["runs"][0]["models"][0]
     _without_pairs(asked)
     asked["outcome_pairs"] = [{"rules": ["R1", "R2"], "answers": {"possible": 8, "impossible": 0, "unclear": 0}}]

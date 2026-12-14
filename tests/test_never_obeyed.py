@@ -1,4 +1,4 @@
-"""Tests for step 55: a rule whose translation can never be obeyed is read again (formalize._judge, _read_again).
+"""Tests for a rule whose translation can never be obeyed: it is read again (formalize._judge, _read_again).
 
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
@@ -44,7 +44,7 @@ class FakeLLM:
             self.calls.append(f"{'translate' if system == FORMALIZE_SYSTEM else 'restate'} {rule_id}")
             if rule_id == "R1":
                 return [translation("alarm_sounds")] * samples
-            if system != FORMALIZE_SYSTEM:  # step 5, R2 in the words of the other rules: it says nothing of them
+            if system != FORMALIZE_SYSTEM:  # formalize._links: R2 in the words of the other rules says nothing of them
                 return [translation("true")] * samples
             return [translation(self.window if "window_was_closed" in user else "false")] * samples
         if system == FACTS_SYSTEM:
@@ -66,7 +66,7 @@ def test_a_translation_that_can_never_be_obeyed_is_marked_and_not_rejected():
     # One symbol for two things: "crate c1 is loaded AND crate c2 is not loaded".
     assert _judge(vocab, [translation("(and crate_loaded (not crate_loaded))")] * 8)["never_obeyed"]
     assert "never_obeyed" not in _judge(vocab, [translation("crate_loaded")] * 8)
-    # A rule that never applies is not such a rule, and one that demands nothing is "empty" as before.
+    # A rule that never applies is not such a rule, and one that demands nothing is "empty" (test_empty.py).
     never = {"reading": "", "antecedent": "(and door_opened (not door_opened))", "consequent": "false"}
     assert "never_obeyed" not in _judge(vocab, [never] * 8)
     assert _judge(vocab, [translation("true")] * 8)["empty"]

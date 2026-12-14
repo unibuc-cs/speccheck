@@ -12,7 +12,8 @@ The project is cloned outside the repository's tracked files and only read:
 
 A real project is too large to formalize as one document (44 spec files here),
 so each change is checked against the spec files it touches, as they were in
-the commit before the change was archived. research_log.md, E23, T27 and E24.
+the commit before the change was archived. The runs on these changes are E23,
+T27 and E24 of research_log.md.
 
 The three batches that were run are kept in experiments/sets/real1 to real3,
 with the licence of the project they come from; they can be run from there:

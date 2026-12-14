@@ -405,6 +405,7 @@ LOCK = [
 
 
 def own(names: list, why: str) -> dict:
+    """A planted scenario of the herbarium against the comment that an assistant uses only the tools of its own list."""
     return planted([OWN_TOOLS], names, why)
 
 
@@ -499,6 +500,7 @@ HERBARIUM = [
 # ---------------------------------------------------------------- writing
 
 def purpose(one: dict) -> str:
+    """The purpose of a change, in one paragraph: what is wrong today, what it does, and what it says of the code."""
     return " ".join(part for part in (one["problem"], one["idea"], one["code"]) if part)
 
 

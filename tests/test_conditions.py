@@ -1,5 +1,5 @@
-"""Tests for check 5 of probe.py: the question whether the conditions of two rules that clash
-can both hold. No LLM, no GPU.
+"""Tests for probe.conditions: the question whether the conditions of two rules that clash can
+both hold. No LLM, no GPU.
 
 The LLM is replaced by a stand-in with fixed answers, so these tests check
 which pairs are asked about and what is done with the answers.
@@ -45,7 +45,7 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """The ids of the pairs that check 5 would ask about."""
+    """The ids of the pairs that probe.conditions would ask about."""
     return [(first["id"], second["id"]) for first, second, _, _ in _clashing_pairs(Vocabulary(model["symbols"]), model)]
 
 
@@ -114,7 +114,7 @@ def test_without_a_majority_the_conflict_stays_as_it_is():
 
 
 def test_a_conflict_that_needs_an_assumed_fact_is_not_found_any_more():
-    # The two outcomes are written with two symbols; a fact of check 4 says that they exclude each other.
+    # The two outcomes are written with two symbols; a fact of probe.outcomes says that they exclude each other.
     summary = {**NO_FILE, "consequent": "summary_shown"}
     model = formal([WARN, summary], ["(not (and warning_shown summary_shown))"])
     assert [f["rules"] for f in conflicts(model)] == [["R5", "R7"]]

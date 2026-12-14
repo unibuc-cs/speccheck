@@ -1,4 +1,4 @@
-"""Tests for check 7 of probe.py: in a spec about runs, do two rules that clash speak of the same thing?
+"""Tests for probe.things: in a spec about runs, do two rules that clash speak of the same thing?
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
@@ -9,7 +9,7 @@ from speccheck.probe import THINGS_SYSTEM, _separate_pairs, things
 
 NAMES = ("ask_chief_made", "open_shift_made", "night_run", "agent_is_ramp_agent", "agent_is_night_agent",
          "agent_is_relief_agent")
-# What check 4 says of the symbols: "the agent making the call" is one agent.
+# What probe.outcomes says of the symbols: "the agent making the call" is one agent.
 ONE_AGENT = ["(not (and agent_is_ramp_agent agent_is_night_agent))", "(not (and agent_is_ramp_agent agent_is_relief_agent))"]
 
 RAMP = {"id": "R3", "antecedent": "ask_chief_made", "consequent": "agent_is_ramp_agent",
@@ -60,7 +60,7 @@ def test_two_rules_about_two_calls_are_asked_about_and_their_conflict_is_doubtfu
     assert ("they speak of two different things (8/8 answers): R3 about who makes a call of ask_ramp_chief; "
             "R33 about who makes a call of open_night_shift.") in evidence(conflict, model)
     assert "doubtful: the two requirements speak of two different things" in render([conflict], [model], "t")
-    # Without the answers of check 7, as it was before step 56.
+    # Without the answers of probe.things.
     (conflict,) = conflicts(model, things=False)
     assert not is_doubtful(conflict)
 

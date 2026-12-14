@@ -132,7 +132,7 @@ def score(run: dict) -> dict:
     return {
         "alone": groups(analyze({**formal, "background": []}), is_conflict),  # facts switched off
         "with_facts": groups(findings, is_conflict),
-        # Contradictions named by the review (absent in files older than the review).
+        # Contradictions named by the review (absent in files made without it).
         "review": groups(run.get("review", []), lambda note: note["kind"] == "contradiction"),
         "notes": len(run.get("review", [])),
         "facts": len(formal.get("background", [])),
@@ -158,8 +158,8 @@ def tables(data: dict) -> str:
         "| Review notes per run |",
         "|---|---|---|---|---|---|",
     ]
-    # The settings of the saved file, in their order: E1 and E2 have a fourth, in which the
-    # read step drew other symbols on each run, which the code no longer has.
+    # The settings that the saved file holds, in their order: they can be more than
+    # SETTINGS lists (the saved runs of E1 and E2 have four).
     labels = list(dict.fromkeys(run["setting"] for run in data["runs"]))
     for name, spec in data["specs"].items():
         expected = {tuple(sorted(conflict)) for conflict in spec["expected"]}

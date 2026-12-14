@@ -1,4 +1,4 @@
-"""Tests for check 4 of probe.py: the questions about pairs of outcomes. No LLM, no GPU.
+"""Tests for probe.outcomes: the questions about pairs of outcomes. No LLM, no GPU.
 
 The LLM is replaced by a stand-in with fixed answers, so these tests check
 which pairs are asked about and what is done with the answers.
@@ -43,7 +43,7 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """The ids of the pairs that check 4 would ask about."""
+    """The ids of the pairs that probe.outcomes would ask about."""
     return [(first["id"], second["id"]) for first, second, _, _ in _open_pairs(Vocabulary(model["symbols"]), model)]
 
 

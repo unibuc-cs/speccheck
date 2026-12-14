@@ -22,7 +22,7 @@ def test_translations_that_differ_in_symbols_vote_for_what_they_share():
                                    (2, "move_succeeds", "(and message_shown summary_shown)"),
                                    (1, "move_succeeds", "(and message_shown specs_updated)"),
                                    (1, "move_succeeds", "(and message_shown specs_updated summary_shown)")))
-    # Four meanings, which used to be "rejected". All seven entail the first one.
+    # Four meanings: without the vote the rule would be "rejected". All seven entail the first one.
     assert judged["clusters"] == [3, 2, 1, 1]
     assert (judged["status"], judged["consequent"], judged["voted"]) == ("accepted", "message_shown", "7/7")
     assert "alternative" not in judged

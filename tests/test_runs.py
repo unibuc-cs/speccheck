@@ -1,4 +1,4 @@
-"""Tests for step 44: specs about the whole runs of an agent system. No LLM, no GPU.
+"""Tests for specs about the whole runs of an agent system (`--whole-run`). No LLM, no GPU.
 
 Five things: a situation can be a whole run, a scenario can be an example,
 a link that only renames is asked about with both symbols in view, the pairs
@@ -318,7 +318,7 @@ def test_an_example_and_a_variant_of_it_are_two_cases():
     # The variant makes the first example apply, but the first does not say what the variant adds.
     assert conflict["beyond_example"] == ["R2"] and is_doubtful(conflict)
     assert "R2 is an example, one concrete case, and what it describes" in evidence(conflict, marked)
-    # As it was before step 45: one example that describes the situation was enough.
+    # With every_example=False one example that describes the situation is enough.
     (conflict,) = conflicts(analyze(marked, every_example=False))
     assert not is_doubtful(conflict) and conflict["special_case"] == {"general": "R2", "special": "R4"}
     # The first one as a rule for all cases: the variant is an example that breaks it.

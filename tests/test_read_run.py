@@ -1,4 +1,4 @@
-"""Tests for the read step of a spec about whole runs (formalize.READ_RUN). No LLM, no GPU."""
+"""Tests for formalize._read on a spec about whole runs (formalize.READ_RUN). No LLM, no GPU."""
 
 from speccheck.formalize import READ_AGAIN, READ_MORE, READ_RUN, READ_SYSTEM, _read, _read_again
 

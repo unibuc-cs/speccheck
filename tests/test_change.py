@@ -222,7 +222,7 @@ def test_only_the_findings_that_involve_the_change_are_selected():
 
 
 def test_rules_without_a_label():
-    """The read step may turn a requirement's SHALL sentence into a rule of its own."""
+    """formalize._read may turn a requirement's SHALL sentence into a rule of its own."""
     merged = merge(AUTH)
     model = json.loads((ROOT / "specs" / "auth_openspec" / "formal.json").read_text(encoding="utf-8"))
     extra = {"antecedent": "true", "consequent": "true"}

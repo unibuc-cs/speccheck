@@ -2,13 +2,14 @@
 
 Why: earlier steps keep whatever most of 8 LLM answers say. But 8 answers
 from the same model often repeat the same mistake. So here the LLM gets a
-different, simpler question: about ONE requirement at a time (checks 1 to
-3), about two (checks 4 to 8), or about two numbers of the formal model
-(check 9).
+different, simpler question: about ONE requirement at a time, about two, or
+about two numbers of the formal model. Each question is asked 8 times and
+the answers are counted. formalize.formalize calls the functions below in
+this order.
 
-Nine checks. Each question is asked 8 times and the answers are counted.
+`question` asks three things about one requirement.
 
-1. Does the requirement really mean what we translated?
+  Does the requirement really mean what we translated?
 
      "WHEN the failed attempts reach 5, lock the account"
      our translation:          exactly 5 attempts
@@ -18,25 +19,37 @@ Nine checks. Each question is asked 8 times and the answers are counted.
      result:    if our translation gets half of the answers or fewer, the
                 requirement is reported as ambiguous.
 
-2. Does the requirement really say what a link claims?
+  Does the requirement really say what a link claims?
 
-     A link is an extra fact made in step 5, e.g. "removing the record
-     means it is no longer kept in the database".
+     A link is an assumed fact that formalize._links makes, e.g. "removing
+     the record means it is no longer kept in the database".
      question:  "The owner confirmed deletion, and the record is still in
                  the database. Does the requirement allow that?"
      result:    if most answers say no ("impossible"), the link is kept;
                 otherwise it is dropped.
 
-3. Does the requirement agree with a fact that contradicts it?
+  Does the requirement agree with a fact that contradicts it?
 
-     A fact is a general truth voted in step 4. Some facts make a
-     requirement impossible to obey, e.g. the fact "a deleted record is
-     removed" against the requirement "keep deleted records for audits".
+     A fact is a general truth that formalize._agreed_facts kept. Some facts
+     make a requirement impossible to obey, e.g. the fact "a deleted record
+     is removed" against the requirement "keep deleted records for audits".
      Only such facts are asked about.
      question:  "Does the requirement agree with this fact?"
      result:    if most answers say "contradicts", the fact is dropped.
 
-4. Can what two requirements demand both be the case?  (outcomes, below)
+`parts`: is one count a part of another?
+
+     "The steps of a run are at most 40" and "water_tray succeeds n times,
+     and the work is handed over n times, for any n from 1 to 30" do not
+     fit, and to Z3 the steps, the calls and the hand-overs are three
+     numbers with nothing between them. The model gets the two
+     descriptions. If most answers say that everything one counts is also
+     counted by the other, that is an assumed fact: the total is at least
+     its part, or at least the sum of two parts of which nothing is counted
+     by both. Asked before the questions about two rules below, since its
+     facts can change what they find.
+
+`outcomes`: can what two requirements demand both be the case?
 
      Two rules that can apply in the same situation, written with different
      symbols: "take the price from the balance" became payment_taken, and
@@ -49,7 +62,7 @@ Nine checks. Each question is asked 8 times and the answers are counted.
                 assumed fact it can only add a conflict, and the report
                 quotes it.
 
-5. Can the conditions of two requirements that clash both hold?  (conditions, below)
+`conditions`: can the conditions of two requirements that clash both hold?
 
      Two rules that clash only in a situation that cannot happen: "WHEN
      tasks.md does not exist THEN proceed without a warning" and "WHEN the
@@ -66,70 +79,58 @@ Nine checks. Each question is asked 8 times and the answers are counted.
                 report, marked doubtful; one that needs an assumed fact is
                 not found any more (checks.find_conflicts).
 
-    Check 6     for two rules a and b: does what a demands make b apply?
-                The other checks compare what two rules demand, or their two
-                conditions. A contradiction can also be a chain:
+`applies`: for two rules a and b, does what a demands make b apply?
 
-                    R1  "WHEN a call of check_in_guest succeeds in a run with a plan
-                         THEN an earlier call of ask_manager in the run was approved"
-                    R4  "WHEN a call of ask_manager is made THEN the run is not a late-arrival run"
-                    R5  "WHEN a call of check_in_guest succeeds in a late-arrival run THEN ..."
+     The other questions compare what two rules demand, or their two
+     conditions. A contradiction can also be a chain:
 
-                In a late-arrival run with a plan in which a guest is checked
-                in, R1 demands an approved call, and R4 says that no such
-                call is made there. No two of the three clash by themselves:
-                nothing says that an approved call is a call that was made.
-                So the model is asked, with the words of R1: "Where this
-                requirement applies and is obeyed, is this the case: a call
-                of ask_manager is made?" If most answers say "yes", it is an
-                assumed fact, and Z3 finds the conflict of R1 and R4 with
-                it. Asked only where the answer can add a finding (see
-                `applies`).
+         R1  "WHEN a call of check_in_guest succeeds in a run with a plan
+              THEN an earlier call of ask_manager in the run was approved"
+         R4  "WHEN a call of ask_manager is made THEN the run is not a late-arrival run"
+         R5  "WHEN a call of check_in_guest succeeds in a late-arrival run THEN ..."
 
-    Check 7     in a spec about runs, for two rules that clash and have each
-                a condition of its own: are what they demand about the same
-                thing? "WHEN a call of ask_ramp_chief is made THEN the agent
-                making it is the ramp agent" and "WHEN a call of
-                open_night_shift is made THEN the agent making it is the
-                night agent" speak of two calls, and "the agent making it"
-                became one fact about the run. If most answers say
-                "different", the conflict of the two is doubtful (see
-                `things`).
+     In a late-arrival run with a plan in which a guest is checked in, R1
+     demands an approved call, and R4 says that no such call is made there.
+     No two of the three clash by themselves: nothing says that an approved
+     call is a call that was made. So the model is asked, with the words of
+     R1: "Where this requirement applies and is obeyed, is this the case: a
+     call of ask_manager is made?" If most answers say "yes", it is an
+     assumed fact, and Z3 finds the conflict of R1 and R4 with it. Asked
+     only where the answer can add a finding (_bridge_pairs).
 
-    Check 8     for a conflict of two rules that is found: do the two clash
-                as they are written? A formula can say more than the words
-                of its rule: "it never succeeds for a vehicle that is
-                flagged" written as "it never succeeds", or an example "...
-                while the ramp is closed" written with the condition of the
-                example before it. The model gets the words of the two rules
-                and the situation of the conflict. If most answers say that
-                the words keep the two apart, the conflict is doubtful (see
-                `words`).
+`things`: in a spec about runs, for two rules that clash and have each a
+condition of its own, are what they demand about the same thing?
 
-    Check 9     for two whole numbers that the rules use: is one count a
-                part of the other? "The steps of a run are at most 40" and
-                "water_tray succeeds n times, and the work is handed over n
-                times, for any n from 1 to 30" do not fit, and to Z3 the
-                steps, the calls and the hand-overs are three numbers with
-                nothing between them. The model gets the two descriptions.
-                If most answers say that everything one counts is also
-                counted by the other, that is an assumed fact: the total is
-                at least its part, or at least the sum of two parts of which
-                nothing is counted by both. It is asked before checks 4 to
-                8, whose findings its facts can change (see `parts`).
+     "WHEN a call of ask_ramp_chief is made THEN the agent making it is the
+     ramp agent" and "WHEN a call of open_night_shift is made THEN the agent
+     making it is the night agent" speak of two calls, and "the agent making
+     it" became one fact about the run. If most answers say "different", the
+     conflict of the two is doubtful.
+
+`words`: for a conflict of two rules that is found, do the two clash as
+they are written?
+
+     A formula can say more than the words of its rule: "it never succeeds
+     for a vehicle that is flagged" written as "it never succeeds", or an
+     example "... while the ramp is closed" written with the condition of
+     the example before it. The model gets the words of the two rules and
+     the situation of the conflict. If most answers say that the words keep
+     the two apart, the conflict is doubtful.
 
 In formal.json the answers end up under "probes" (in a rule), "check" (in a
 link or a fact), "outcome_pairs", "condition_pairs", "apply_pairs",
-"thing_pairs", "word_pairs" and "part_pairs"; a fact of checks 4 to 6 has
-"between", one of check 5 also "about": "conditions", one of check 6
-"about": "applies", and one of check 9 "about": "parts".
+"thing_pairs", "word_pairs" and "part_pairs". A fact added by `outcomes`,
+`conditions` or `applies` has "between" (its two rules); one of `conditions`
+also has "about": "conditions", one of `applies` "about": "applies", and
+one of `parts` "about": "parts".
 
 A spec about an agent that calls tools has rules about a whole run ("WHEN a
 call of ship_parcel succeeds in a run with a plan THEN an earlier
 request_signoff was approved"). When the formal model says so
-("situation": "run", set by `formalize(whole_run=True)`), checks 4 and 5 also
-ask about two rules that react to two different happenings, since both can
-be in one run, and their prompts say "run" where they say "snapshot" (_about).
+("situation": "run", set by `formalize(whole_run=True)`), `outcomes` and
+`conditions` also ask about two rules that react to two different
+happenings, since both can be in one run, and the prompts that speak of a
+snapshot speak of a run (_about).
 """
 
 from collections import Counter
@@ -146,34 +147,36 @@ from .logic import Vocabulary, describe
 
 
 class Question(NamedTuple):
-    """One question of step 6, and where its answers are stored."""
+    """One question that `question` asks, and where its answers are stored."""
 
-    system: str                # the instructions: QUESTION_SYSTEM (check 1) or LINK_SYSTEM (check 2)
+    # The instructions: QUESTION_SYSTEM (another reading), LINK_SYSTEM (a link),
+    # OUTCOMES_SYSTEM (a link that only renames, see _renamed) or FACT_SYSTEM (a fact).
+    system: str
     schema: dict               # the form of the answer
     prompt: str                # the requirement, the readings or the situation, as the LLM sees them
     answers: int               # how many answers to draw
-    record: dict               # where the answers go: a situation of check 1, or a link's "check"
-    translation_first: bool | None  # check 1: is the translation shown as reading A? (check 2: None)
+    # Where the answers go: a situation of another reading, or the "check" of a link or a fact.
+    record: dict
+    translation_first: bool | None  # for a reading: is the translation shown as reading A? (otherwise None)
 
 
-# The majority rule of the whole pipeline: a voted fact, a link, a second
-# reader's confirmation each need more than this share of the answers
-# (formalize.py uses it too).
+# The majority rule of the whole pipeline: a voted fact, a link, and each
+# answer that the questions of this file count need more than this share of
+# the answers (formalize.py uses it too).
 MAJORITY = 0.5
 # Answers drawn per reading or link, spread over its situations (and orders).
 ANSWERS = 8
 # At most this many other readings are tried per rule.
 MAX_READINGS = 3
-# Check 4 asks about at most this many pairs of rules, the first ones in the
+# `outcomes` asks about at most this many pairs of rules, the first ones in the
 # document (those with a rule of a change first). The six-rule specs of the
-# evaluation have 2 to 5 pairs each; a part of a real project has 200. A
-# higher limit did not help (experiments.md, 4.4); the report says how many
-# pairs it left out.
+# evaluation have 2 to 5 pairs each; a part of a real project has 200. The
+# report says how many pairs it left out.
 MAX_PAIRS = 40
-# Checks 5 to 9 ask at most this many questions for a document. With 40,
-# one question in three of check 6 was left out in the parts of that
-# project, by the place of a rule in the document; with 200, none (T55).
-# Only check 6 has reached it.
+# `parts`, `conditions`, `applies`, `things` and `words` each ask at most this
+# many questions for a document. With 40, `applies` left out one question in
+# three in the parts of that project, by the place of a rule in the document;
+# with 200, none. Only `applies` has reached it.
 MAX_QUESTIONS = 200
 
 READINGS_SYSTEM = """\
@@ -341,10 +344,14 @@ OUTCOMES_SCHEMA = {
 
 def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
              temperature: float, keep_answers: bool = False) -> None:
-    """Step 6: check 1 on the rules, check 2 on the links, check 3 on the facts of `formal`.
+    """Three questions about one requirement (see the top of this file).
+
+    For each rule: is its translation the only reading of its words? For each
+    link: does the rule demand what the link claims? For each voted fact that
+    makes a rule impossible to obey: does the rule agree with it?
 
     formal        the formal model: "probes" are added to its rules, and a
-                  "check" to its links and to the facts that check 3 tests
+                  "check" to its links and to the voted facts it asks about
     symbol_list   the symbols as shown to the model in the other steps
     keep_answers  also store every answer with its reason, and the readings
                   the model proposed (for the experiments)
@@ -355,9 +362,10 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     split = [rule for rule in formal["rules"]
              if rule["status"] == "ambiguous" and "alternative" in rule]
     # formal["background"] holds both kinds of assumed facts. A voted fact
-    # (step 4) has an id, a text and a formula. A link (step 5) has, besides,
-    # "restates": the id of the rule it restates, and the agreed restatement
-    # itself, which check 2 needs:
+    # (formalize._agreed_facts) has an id, a text and a formula. A link
+    # (formalize._links) has, besides, "restates": the id of the rule it
+    # restates, and the agreed restatement itself, which the question about a
+    # link needs:
     #     {"id": "F1", "restates": "D2",
     #      "formula": "(=> (and deletion_confirmed property_record_removed)
     #                      (not property_record_retained_in_db))",
@@ -366,14 +374,12 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     links = [fact for fact in formal["background"] if "restates" in fact]
     # Z3 picks only situations that the voted facts allow, so that they are
     # realistic (a record is not both removed and kept). The links are left
-    # out: they are what check 2 tests. So are the facts of check 4
-    # ("between"), which a base model may have.
-    voted = {fact["id"]: fact for fact in formal["background"]
-             if "restates" not in fact and "between" not in fact}
+    # out: they are what the question about a link tests.
+    voted = {fact["id"]: fact for fact in formal["background"] if "restates" not in fact}
     facts = [vocab.parse(fact["formula"]) for fact in voted.values()]
 
-    # Check 1, the LLM: other readings of the rules whose samples agreed. (For a
-    # rule whose samples split, the other reading is the second group.)
+    # Other readings, from the LLM, of the rules whose translations agreed. (For
+    # a rule whose translations split, the other reading is the second group.)
     def readings_of(rule: dict) -> list[dict]:
         prompt = (f"Symbols:\n{symbol_list}\n\nRequirement {rule['id']}:\n{rule['text']}\n\n"
                   f"Its reading so far: {rule['reading']}\n"
@@ -384,8 +390,8 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     with ThreadPoolExecutor(max_workers=16) as pool:
         proposals = list(pool.map(readings_of, agreed))
 
-    # Checks 1 and 2, with Z3: drop the readings that mean the same as the
-    # translation, and pick the situations to ask about.
+    # With Z3: drop the readings that mean the same as the translation, and
+    # pick the situations to ask about.
     for rule, proposed in zip(agreed, proposals):
         rule["probes"] = _other_readings(vocab, rule, proposed, facts, same_symbols=True)
         if keep_answers:
@@ -421,7 +427,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
                       f"Statement B:\n{describe(other, descriptions)}")
             questions.append(Question(_about(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA, prompt, ANSWERS,
                                       record=link["check"]["renames"], translation_first=None))
-    # Check 3, Z3: the voted facts that make a requirement impossible to obey.
+    # With Z3: the voted facts that make a requirement impossible to obey.
     voted_formulas = {fact_id: vocab.parse(fact["formula"]) for fact_id, fact in voted.items()}
     suspects: dict[str, dict] = {}  # fact id -> the first rule it contradicts
     for rule in formal["rules"]:
@@ -434,7 +440,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
         questions.append(Question(FACT_SYSTEM, FACT_SCHEMA, prompt, ANSWERS,
                                   record=voted[fact_id]["check"], translation_first=None))
 
-    # All three checks: ask every question at once.
+    # Ask the questions of all three kinds at once.
     def ask(question: Question) -> list[dict]:
         return llm.ask(question.system, question.prompt, question.schema, question.answers, temperature)
 
@@ -472,7 +478,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
 
 def _other_readings(vocab: Vocabulary, rule: dict, proposed: list[dict], facts: list,
                     same_symbols: bool) -> list[dict]:
-    """Check 1: the readings that differ from the translation, and their situations.
+    """The readings that differ from the translation, and their situations.
 
     same_symbols  keep only readings over the translation's own symbols. Used
                   for readings the model proposes: one with other symbols
@@ -515,7 +521,7 @@ def _other_readings(vocab: Vocabulary, rule: dict, proposed: list[dict], facts: 
 
 def _pair_prompt(rule: dict, probe: dict, situation: dict, translation_first: bool,
                  descriptions: dict) -> str:
-    """Check 1: the question about one situation (requirement, readings A and B, facts)."""
+    """The question about another reading in one situation (requirement, readings A and B, facts)."""
     says = situation["translation_says"]
     translation = (rule["reading"], rule["antecedent"], rule["consequent"], says)
     other = (probe["reading"], probe["antecedent"], probe["consequent"],
@@ -532,9 +538,10 @@ def _pair_prompt(rule: dict, probe: dict, situation: dict, translation_first: bo
 
 
 def _link_situation(vocab: Vocabulary, link: dict, facts: list) -> dict | None:
-    """Check 2: a situation in which the rule applies and the link's claim is false.
+    """A situation in which the rule applies and the link's claim is false.
 
-    For D2: deletion_confirmed = TRUE, property_record_retained_in_db = TRUE.
+    For the link of D2 shown in `question`: deletion_confirmed = TRUE,
+    property_record_retained_in_db = TRUE.
     The situation uses only the symbols of the restatement that the link keeps
     ("antecedent", "consequent"), not D2's own symbol property_record_removed:
     that symbol's description ("removed from the active data set") is the
@@ -554,16 +561,16 @@ def _link_situation(vocab: Vocabulary, link: dict, facts: list) -> dict | None:
 def _renamed(vocab: Vocabulary, rule: dict, link: dict) -> tuple[dict, dict] | None:
     """Is the link the rule's own demand, moved to another symbol? Then: a case of the two apart.
 
-    Step 5 hides the symbol with which a rule says what it demands, and the
-    model writes the demand with the symbols of the other rules. That finds
-    two names for one thing. It also happens that the model takes the nearest
-    name for another thing:
+    For a link, formalize hides the symbol with which a rule says what it
+    demands (_symbols_to_hide), and the model writes the demand with the
+    symbols of the other rules. That finds two names for one thing. It also
+    happens that the model takes the nearest name for another thing:
 
         rule    "... `shipping.max_parcels` is the integer 20"   (= shipping_max_parcels 20)
         link    the same demand, for the limit of a batch        (= shipping_max_batch_parcels 20)
 
-    Check 2 confirms such a link, because its question does not show the
-    rule's own symbol: the model takes the one it sees for the one in the
+    The question about a link confirms such a link, because it does not show
+    the rule's own symbol: the model takes the one it sees for the one in the
     requirement. So when the restatement is the rule's own demand with one
     symbol swapped for another of its kind, a second question shows both:
 
@@ -601,7 +608,7 @@ def _renamed(vocab: Vocabulary, rule: dict, link: dict) -> tuple[dict, dict] | N
 
 
 def _decide_reading(probe: dict, keep_answers: bool) -> None:
-    """Check 1: count the answers about one other reading (checks.settled decides)."""
+    """Count the answers about one other reading (checks.settled decides)."""
     counts = {"translation": 0, "other": 0, "either": 0}
     for situation in probe["situations"]:
         for translation_first, replies in situation.pop("replies", []):
@@ -620,7 +627,7 @@ def _decide_reading(probe: dict, keep_answers: bool) -> None:
 
 
 def _count(check: dict, schema: dict, keep_answers: bool) -> dict:
-    """Checks 2 and 3: count the answers to one question, by answer, and store them."""
+    """Count the answers to one question about a link or a fact, by answer, and store them."""
     replies = [reply for _, answers in check.pop("replies", []) for reply in answers]
     counts = {choice: 0 for choice in schema["properties"]["answer"]["enum"]}
     for reply in replies:
@@ -632,7 +639,7 @@ def _count(check: dict, schema: dict, keep_answers: bool) -> dict:
 
 
 def _contradicting_facts(vocab: Vocabulary, rule, facts: dict) -> list[str]:
-    """Check 3: the smallest set of facts that makes `rule` impossible to obey.
+    """The smallest set of voted facts that makes `rule` impossible to obey.
 
     facts  fact id -> formula (the voted facts)
 
@@ -651,13 +658,13 @@ def _contradicting_facts(vocab: Vocabulary, rule, facts: dict) -> list[str]:
     return needed
 
 
-# ------------------------------------------------------------------- check 4
+# ------------------------------------------- two rules: outcomes, conditions, applies
 
 
-# Check 5 asks about two conditions. Its prompt says more than that of check
-# 4 about what "impossible" may rest on: what a well-behaved system would
+# `conditions` asks about two conditions. Its prompt says more than
+# OUTCOMES_SYSTEM, that of `outcomes`, about what "impossible" may rest on: what a well-behaved system would
 # merely prevent ("an out-of-service machine cannot accept a container") is
-# not impossible (experiments.md, 4.6).
+# not impossible.
 CONDITIONS_SYSTEM = """\
 You get two statements, A and B, about ONE snapshot of a software system and \
 its surroundings. Each is a list of facts, each marked TRUE or FALSE, or \
@@ -707,15 +714,16 @@ def _first(pairs: list[tuple], first: set | None) -> list[tuple]:
 
 def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
              keep_answers: bool = False, first: set | None = None) -> None:
-    """Step 6, check 4: for rules that can apply together, can both get what they demand?
+    """For rules that can apply together, can both get what they demand?
 
-    Runs after the other checks, on the links and facts they left standing.
-    The model sees only the two outcomes, as facts with their descriptions,
-    not the requirements: like the facts question of step 4, it is asked what
-    the symbols mean, not what the system should do.
+    Runs after `question` and `parts`, on the links and facts they left
+    standing. The model sees only the two outcomes, as facts with their
+    descriptions, not the requirements: like formalize's question about
+    domain facts, it is asked what the symbols mean, not what the system
+    should do.
 
-    The prompt says what does not make two outcomes impossible (step 50). On
-    a real project the wrong answers had two shapes (research_log.md, T46).
+    The prompt says what does not make two outcomes impossible. On a real
+    project the wrong answers had two shapes.
     The model said how a system works: "a request that is refused generates
     an audit event, so the audit log cannot be empty". Or it took statements
     about two things for statements about one: "a run cannot have zero tool
@@ -773,13 +781,14 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
 
 def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                keep_answers: bool = False, first: set | None = None) -> None:
-    """Step 6, check 5: for two rules that clash, can their conditions both hold?
+    """For two rules that clash, can their conditions both hold?
 
-    Runs last, on all the facts that the other checks left or added. The
-    model sees the two conditions as facts with their descriptions, without
-    what the two conditions say alike, and not the requirements. The question
-    is that of check 4, two statements about one snapshot, with a prompt of
-    its own (CONDITIONS_SYSTEM) and the same form of answer.
+    Runs after `outcomes`, on all the facts that the questions before it left
+    or added. The model sees the two conditions as facts with their
+    descriptions, without what the two conditions say alike, and not the
+    requirements. The question is that of `outcomes`, two statements about
+    one snapshot, with a prompt of its own (CONDITIONS_SYSTEM) and the same
+    form of answer.
 
     Adds to formal:
         "condition_pairs"  every pair asked about, with the count of its answers
@@ -881,14 +890,13 @@ APPLIES_SCHEMA = {
 
 def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             keep_answers: bool = False, first: set | None = None) -> None:
-    """Step 6, check 6: does what one rule demands make another rule apply?
+    """Does what one rule demands make another rule apply?
 
-    Runs last, on all the facts that the other checks left or added. The
-    model gets the words of rule a and one part of the condition of rule b,
-    as a statement B, and says whether B must be true wherever a applies and
-    is obeyed. Six things in this were learned on saved runs
-    (research_log.md, T39, T43, T47, T48; what did not work is in
-    experiments.md, 4.8, 4.9 and 4.10a):
+    Runs after `conditions`, on all the facts that the questions before it
+    left or added. The model gets the words of rule a and one part of the
+    condition of rule b, as a statement B, and says whether B must be true
+    wherever a applies and is obeyed. Six things in it were found on saved
+    runs:
 
     - the words of the requirement are shown, not the symbols of what it
       demands. The description of a symbol can say less than the requirement
@@ -904,7 +912,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
       made", and B about Y), a given B makes a apply;
     - the prompt says which situations count: those in which the condition of
       the requirement is the case and the system has done what it demands,
-      not any run of a system that has the rule (T47, T48);
+      not any run of a system that has the rule;
     - a "yes" also says what makes B true: what a demands, or the condition
       of a alone ("WHEN a call returns a refusal ...", and B "a call is
       made"). In the second case the fact is "condition of a => B". With the
@@ -982,7 +990,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             })
 
 
-# ------------------------------------------------------------------- check 7
+# ------------------------------------------------------------------- things
 
 
 THINGS_SYSTEM = """\
@@ -1021,7 +1029,7 @@ THINGS_SCHEMA = {
 
 def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
            keep_answers: bool = False, first: set | None = None) -> None:
-    """Step 6, check 7: in a spec about runs, do two rules that clash speak of the same thing?
+    """In a spec about runs, do two rules that clash speak of the same thing?
 
     Many calls are made in one run, and a rule about one of them is written
     with a symbol that does not say which:
@@ -1031,15 +1039,13 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         R33  "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
              open_night_shift_made => agent_is_night_agent
 
-    Check 4 is asked about the two symbols, "the agent making the call is the
-    ramp agent" and "... is the night agent", and says that they cannot both
-    be. R3 and R33 then clash in every run that has both calls: 90 conflicts
-    that nobody planted in 45 runs of a set with such a rule in every spec
-    file (research_log.md, E38). The read step cannot be told to name the
-    call in such a symbol (experiments.md, 1.10). So the model is asked
-    here, with the words of the two rules: which thing is each demand about,
-    and is it the same thing? Two things in this were learned on saved runs
-    (T60; experiments.md, 4.13):
+    `outcomes` is asked about the two symbols, "the agent making the call is
+    the ramp agent" and "... is the night agent", and says that they cannot
+    both be. R3 and R33 then clash in every run that has both calls: 90
+    conflicts that nobody planted in 45 runs of a set with such a rule in
+    every spec file. So the model is asked here, with the words of the two
+    rules: which thing is each demand about, and is it the same thing? Two
+    things in it were found on saved runs:
 
     - the model first names what each demand is about, and only then
       answers;
@@ -1090,8 +1096,9 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         formal["thing_pairs"].append(record)
 
 
-# ------------------------------------------------------------------- check 9
-# (asked before checks 4 to 8: its facts can change what they find)
+# -------------------------------------------------------------------- parts
+# (asked before outcomes, conditions, applies, things and words: its facts can
+# change what they find)
 
 PARTS_SYSTEM = """\
 You get two numbers, A and B, from the description of ONE snapshot of a \
@@ -1131,7 +1138,7 @@ PARTS_SCHEMA = {
 
 def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
           keep_answers: bool = False, first: set | None = None) -> None:
-    """Step 6, check 9: is one count a part of another?
+    """Is one count a part of another?
 
     Numbers can fail to fit where no rule says the opposite of another:
 
@@ -1214,7 +1221,6 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             inside.setdefault(a, []).append((b, f"{counts['b_in_a']}/{asked}"))
         elif counts["apart"] > MAJORITY * asked:
             apart.add(frozenset((a, b)))
-    known = {fact["formula"] for fact in formal["background"]}
     for total, its_parts in inside.items():
         together = []  # parts of which no two overlap: the total is at least their sum
         for part in its_parts:
@@ -1224,8 +1230,6 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             numbers = [name for name, _ in group]
             least = f"(+ {' '.join(numbers)})" if len(numbers) > 1 else numbers[0]
             formula = f"(and (>= {total} {least}) " + " ".join(f"(>= {name} 0)" for name in numbers) + ")"
-            if formula in known:
-                continue  # formalize with `base`: the pairs of the saved model were counted before
             formal["background"].append({
                 "id": f"F{len(formal['background']) + 1}",
                 "text": (f"A total and its parts: {total} is at least {' plus '.join(numbers)}. "
@@ -1238,7 +1242,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             })
 
 
-# ------------------------------------------------------------------- check 8
+# -------------------------------------------------------------------- words
 
 
 WORDS_SYSTEM = """\
@@ -1300,9 +1304,9 @@ WORDS_SCHEMA = {
 
 def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False,
           first: set | None = None) -> None:
-    """Step 6, check 8: does a conflict of two rules hold in the words of the two?
+    """Does a conflict of two rules hold in the words of the two?
 
-    Every other check sets formulas against formulas. A formula can say more
+    Every other question of this file sets formulas against formulas. A formula can say more
     than the words of its rule, and then a conflict is found that the words
     do not have:
 
@@ -1321,7 +1325,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     (checks.analyze, on the formal model as it is now), the model gets the
     words of the two rules and the situation of the conflict, and is asked
     whether the two clash as they are written. What was learned about the
-    question on saved runs (research_log.md, T69):
+    question on saved runs:
 
     - asked about one rule at a time ("does the formula say more than the
       words here?"), the model doubted one planted conflict in nine: a
@@ -1380,7 +1384,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
 
 
 def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Check 7: the pairs of rules to ask about, as (rule, rule).
+    """For `things`: the pairs of rules to ask about, as (rule, rule).
 
     A pair is asked about when it would be reported as a conflict of two
     rules that have each a condition of its own:
@@ -1411,7 +1415,7 @@ def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
 
 
 def _bridge_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Check 6: the questions to ask, as (rule a, rule b, one part of the condition of b).
+    """For `applies`: the questions to ask, as (rule a, rule b, one part of the condition of b).
 
     A pair (a, b) is asked about when the answer can add a finding or lift a
     doubt, and only then:
@@ -1463,8 +1467,8 @@ def _bridge_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
 
 
 def _clashing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Check 5: the pairs of rules to ask about, as (rule, rule, what only the condition of one
-    says, what only the condition of the other says).
+    """For `conditions`: the pairs of rules to ask about, as (rule, rule, what only the
+    condition of one says, what only the condition of the other says).
 
     A pair is asked about when it would be reported as a conflict that is
     not doubtful, and its two conditions are different enough to exclude each
@@ -1512,7 +1516,8 @@ def _clashing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
 
 
 def _open_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Check 4: the pairs of rules to ask about, as (rule, rule, what one demands, what the other demands).
+    """For `outcomes`: the pairs of rules to ask about, as (rule, rule, what one demands,
+    what the other demands).
 
     A pair is asked about when a missing fact could hide a conflict between
     the two, and only then:

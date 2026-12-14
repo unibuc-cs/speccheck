@@ -377,9 +377,9 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         + (f" Review of the text: {len(notes)} note(s)." if notes else ""),
         *([""] if note else []), *note,
     ]
-    # The questions of step 6 that the limit for a document left out
-    # (probe.MAX_PAIRS, MAX_QUESTIONS): what they could have found is not in
-    # this report.
+    # The questions of probe.py that the limit for a document left out
+    # (probe.MAX_PAIRS, probe.MAX_QUESTIONS): what they could have found is not
+    # in this report.
     left_out = {what: sum(model.get(f"{key}_pairs_skipped", 0) for model in models)
                 for what, key in (("two outcomes", "outcome"), ("two conditions", "condition"),
                                   ("whether a rule applies", "apply"),

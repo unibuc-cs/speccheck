@@ -2,13 +2,13 @@
 
     python -m experiments.real.translations RESULT.json [RESULT.json ...]
 
-Every rule is translated eight times with the symbols that the read step
+Every rule is translated eight times with the symbols that formalize._read
 listed (formalize.py, steps 1 to 3). This script looks at what the eight say:
 
     answers that are not formulas    "and a b" without parentheses, a symbol that is not listed
     a translation that demands       its "then" part is always true (or always false): the model
     nothing                          understood the rule and found no symbol for what it demands
-    symbols for each outcome         how many symbols that are not events the read step listed,
+    symbols for each outcome         how many symbols that are not events formalize._read listed,
                                      against how many outcomes the rules have ("THEN a AND b AND c" is 3)
 
 and, for each rule without an agreed translation (status ambiguous or
