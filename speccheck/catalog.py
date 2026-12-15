@@ -299,6 +299,7 @@ def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dic
 
 
 def main() -> None:
+    """The command: writes the facts into the catalog file, and prints what was kept, added and taken out."""
     parser = argparse.ArgumentParser(prog="python -m speccheck.catalog", description=__doc__.split("\n\n")[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("code", type=Path, help="the folder with the project's code")

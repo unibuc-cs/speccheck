@@ -17,24 +17,22 @@ arrives as a change, a folder that holds only the difference:
         - **THEN** the system does not lock the account
 
 Neither file has a conflict on its own; together they do. This module does the
-steps around the usual pipeline (cli.py, with --change):
+steps around the usual pipeline (cli.py, with --change), which plan.md 5.10 follows
+on this example:
 
-1. merge(): apply the change to the specs, as `openspec archive` would, and
-   write everything into ONE document. Every scenario gets a label, R1, R2,
-   ..., written into its header ("#### Scenario R4: Lockout threshold").
-   formalize._read uses a document's own labels as rule ids, so afterwards we
-   know which rules the change added or modified.
-   The scenarios that the change removes stay in that document, with labels
-   of their own, X1, X2, ... They are formalized with the same symbols as the
-   rest, which is what step 3 below needs.
+1. merge(): apply the change to the specs, as `openspec archive` would, and write
+   everything into ONE document. Every scenario gets a label, R1, R2, ..., written
+   into its header ("#### Scenario R4: Lockout threshold"). formalize._read uses a
+   document's own labels as rule ids, so afterwards we know which rules the change
+   added or modified. The scenarios that the change removes stay in the document,
+   with labels of their own, X1, X2, ..., and are formalized with the same symbols.
 2. The merged document is formalized like any spec.
-3. after_model(): the removed rules are taken out of the formal model and
-   kept apart in it ("removed_rules"). The checks run on what is left. The
-   removed rules cannot cause or hide a finding; they serve one question
-   (checks.find_gaps): is there a situation that a removed rule covered and
-   that no rule covers now? That gap was opened by the change.
-4. about_change(): keep the findings that involve the change. A conflict
-   among requirements that existed before is not the change's fault.
+3. after_model(): the removed rules are taken out of the formal model and kept apart
+   in it ("removed_rules"). The checks run on what is left. The removed rules serve
+   one question (checks.find_gaps): is there a situation that a removed rule covered
+   and that no rule covers now? That gap was opened by the change.
+4. about_change(): keep the findings that involve the change. A conflict among
+   requirements that existed before is not the change's fault.
 
 A delta file has up to four sections, applied in this order:
 
@@ -45,26 +43,18 @@ A delta file has up to four sections, applied in this order:
     ## ADDED Requirements       ### Requirement: <name>      (the full text)
 
 Requirements are matched by their name, and inside a MODIFIED requirement the
-scenarios are matched by theirs. So a scenario has one of four states:
+scenarios by theirs. So a scenario is existing (it was there, and its text is the
+same), modified (it was there, with another text), added, or removed (its requirement
+is REMOVED, or the new text of its MODIFIED requirement has no scenario of that
+name). A capability that has no spec yet gets one from its ADDED requirements.
 
-    existing   it was there, and its text is the same (also inside a
-               requirement that the change rewrites)
-    modified   it was there, with another text
-    added      it is new
-    removed    its requirement is REMOVED, or the new text of its MODIFIED
-               requirement has no scenario of that name
-
-A capability that has no spec yet gets one from its ADDED requirements.
-
-A project can be too large for one document (PART_LIMIT). Its change is then
-checked in parts (parts): one document for each spec file that the change
-does not touch, holding that file and the files that the change touches. A
-scenario has the label that it has in the document of the whole project, so
-a rule of the change is the same rule in every part. combine_parts puts the
-findings of the parts together.
-
-A project can also hold examples: scenarios that describe one concrete case,
-not a rule for all cases (merge, `examples`).
+A project too large for one document (PART_LIMIT) is checked in parts (parts): one
+document for each spec file that the change does not touch, holding that file and the
+files that the change touches. A scenario has the label that it has in the document
+of the whole project, so a rule of the change is the same rule in every part, and
+combine_parts puts the findings of the parts together. A project can also hold
+examples: scenarios that describe one concrete case, not a rule for all cases (merge,
+`examples`).
 """
 
 import re
