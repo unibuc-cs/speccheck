@@ -170,3 +170,9 @@ def test_at_most_a_number_of_questions_and_for_a_change_only_those_with_its_rule
     model = formal([GATE, NOBODY, LATE])
     applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7)
     assert [pair["rules"] for pair in model["apply_pairs"]] == [["R1", "R4"]] and model["apply_pairs_skipped"] == 1
+
+
+def test_a_question_draws_as_many_answers_as_are_set(counting):
+    model, llm = formal([GATE, NOBODY, LATE]), counting(FakeLLM())
+    applies(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    assert [count for _, count in llm.drawn] == [4, 4]  # R1 and R5, each against R4

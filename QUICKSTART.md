@@ -1,6 +1,6 @@
 # speccheck: from a clone to a report on your own specs
 
-Tech description [README.md](README.md).
+What the tool is and how it works is in [README.md](README.md).
 
 ## 1. Install
 
@@ -15,7 +15,7 @@ uv sync
 uv run python -m pytest tests -q
 ```
 
-The last command must end with `186 passed`. The tests need no model.
+The last command must end with `192 passed`. The tests need no model.
 
 If `uv sync` stops with a "hardlink" error on Windows, set
 `UV_LINK_MODE=copy` and run it again.

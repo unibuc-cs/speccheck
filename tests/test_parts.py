@@ -142,3 +142,9 @@ def test_a_setting_counts_nothing_and_a_rejected_rule_takes_no_part():
     llm = FakeLLM({})
     parts(llm, model, Vocabulary(model["symbols"]), 0.7)
     assert len(llm.prompts) == 1 and model["background"] == []  # steps and max_steps only, and "other"
+
+
+def test_two_numbers_draw_as_many_answers_as_are_set(counting):
+    model, llm = formal([BUDGET, SETTING, batch(30)]), counting(FakeLLM(ANSWERS))
+    parts(llm, model, Vocabulary(model["symbols"]), 0.7, samples=4)
+    assert [count for _, count in llm.drawn] == [4] * 10

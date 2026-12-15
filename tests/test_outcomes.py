@@ -111,3 +111,9 @@ def test_without_a_majority_nothing_is_assumed():
              Vocabulary(model["symbols"]), temperature=0.7)
     assert model["background"] == []
     assert model["outcome_pairs"][0]["answers"] == {"possible": 3, "impossible": 4, "unclear": 1}
+
+
+def test_a_pair_draws_as_many_answers_as_are_set(counting):
+    model, llm = formal([TAKE, REFUSE]), counting(FakeLLM(["possible"] * 4))
+    outcomes(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    assert [count for _, count in llm.drawn] == [4]

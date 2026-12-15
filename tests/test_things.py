@@ -92,3 +92,9 @@ def test_only_a_spec_about_runs_is_asked_and_for_a_change_only_pairs_with_its_ru
     assert llm.prompts == [] and model["thing_pairs"] == []
     things(llm, model, Vocabulary(model["symbols"]), temperature=0.7, first={"R33"})
     assert len(llm.prompts) == 1 and [pair["rules"] for pair in model["thing_pairs"]] == [["R3", "R33"]]
+
+
+def test_a_pair_draws_as_many_answers_as_are_set(counting):
+    model, llm = formal([RAMP, NIGHT]), counting(FakeLLM("same"))
+    things(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    assert [count for _, count in llm.drawn] == [4]

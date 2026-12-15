@@ -120,3 +120,9 @@ def test_a_conflict_that_needs_an_assumed_fact_is_not_found_any_more():
     assert [f["rules"] for f in conflicts(model)] == [["R5", "R7"]]
     conditions(FakeLLM(["impossible"] * 8), model, Vocabulary(model["symbols"]), temperature=0.7)
     assert conflicts(model) == []
+
+
+def test_a_pair_draws_as_many_answers_as_are_set(counting):
+    model, llm = formal([WARN, NO_FILE]), counting(FakeLLM(["possible"] * 4))
+    conditions(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    assert [count for _, count in llm.drawn] == [4]

@@ -171,6 +171,12 @@ def test_a_link_in_other_terms_gets_no_second_question():
     assert [system for system, _ in llm.asked] == [LINK_SYSTEM]
 
 
+def test_the_second_question_about_a_link_draws_as_many_answers_as_are_set(counting):
+    model, llm = settings(), counting(Answers())
+    question(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7, samples=4)
+    assert llm.drawn == [(LINK_SYSTEM, 4), (OUTCOMES_SYSTEM, 4)]
+
+
 # -------------------------------------------------------------------- examples
 
 SHIPPING = """# shipping Specification

@@ -93,3 +93,9 @@ def test_no_conflict_no_question():
     llm = FakeLLM("apart")
     words(llm, model, temperature=0.7)
     assert conflicts(model) == [] and llm.prompts == [] and model["word_pairs"] == []
+
+
+def test_a_conflict_draws_as_many_answers_as_are_set(counting):
+    model, llm = formal([GUARD, PAIR]), counting(FakeLLM("clash"))
+    words(llm, model, temperature=0.7, samples=4)
+    assert [count for _, count in llm.drawn] == [4]

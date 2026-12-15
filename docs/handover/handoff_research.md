@@ -63,7 +63,7 @@ Every other file is named from the root of the repository.
 ## 6. State of the repository
 
 - The repository is `unibuc-cs/speccheck` on GitHub, branch `main`.
-- 184 tests pass, and the saved examples give the same findings offline.
+- 192 tests pass, and the saved examples give the same findings offline.
 - The newest check of the real project is in
   `experiments/TestingAgents/`. Its README gives the latest result, where
   the rules come from and how the documents hang together.

@@ -397,3 +397,18 @@ def test_a_link_the_answers_do_not_confirm_is_left_out():
     assert conflicts(analyze(formal)) == []
     # Without link checks the link is used, and the conflict comes back.
     assert [c["rules"] for c in conflicts(analyze(formal, link_checks=False))] == [["D2", "D4"]]
+
+
+# ------------------------------------------------------- the count of answers
+
+
+def test_each_of_the_three_questions_draws_as_many_answers_as_are_set(counting):
+    def drawn(formal: dict, llm, system: str) -> list[int]:
+        llm = counting(llm)
+        question(llm, formal, Vocabulary(formal["symbols"]), "", temperature=0.7, samples=4)
+        return [count for asked, count in llm.drawn if asked == system]
+
+    # A reading: 4 answers in all, spread over its situations and the two orders.
+    assert sum(drawn(formal_with_one_rule(), FakeLLM(READINGS), QUESTION_SYSTEM)) == 4
+    assert drawn(formal_with_a_link(), FakeLLM(link_answers=["impossible"] * 4), LINK_SYSTEM) == [4]
+    assert drawn(formal_with_a_wrong_fact(), FakeLLM(), FACT_SYSTEM) == [4, 4]  # F1 and F3
