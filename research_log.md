@@ -14,7 +14,8 @@ from a bug, `C` = correction of something we had wrong, `D` = decision.
 
 - **Model:** `Qwen/Qwen3.8-27B-FP8`, served locally with vLLM 0.31.0 on 2x H100 80GB
   (`--data-parallel-size 2`). Every LLM call of the pipeline goes to this one local
-  model; no other model is involved anywhere.
+  model. An entry that used another says so: E48 to E50 were run with
+  `Qwen/Qwen4-35B-A3B`, E51 with both, and T76 tried a hosted model of OpenAI.
 - **Model settings:** its "thinking" mode is off, answers are forced into a
   JSON schema, at most 4096 output tokens.
 - **Pipeline defaults:** read step at temperature 0 (one call); 8 samples per rule at

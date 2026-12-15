@@ -394,7 +394,7 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
              if rule.get("demand_nothing") or rule.get("never_obeyed")]
     broken = [rules[index]["id"] for index in again if formal_rules[index].get("never_obeyed")]
     offered = _read_again(llm, [rules[index] for index in again], symbols, whole_run)
-    other_answers = {}  # index of a rule -> the eight answers that its translation does not come from
+    other_answers = {}  # index of a rule -> the answers that its translation does not come from
     added = []
     if offered:
         longer, shown_longer = Vocabulary(symbols + offered), _symbol_list(symbols + offered)

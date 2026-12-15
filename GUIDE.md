@@ -6,7 +6,7 @@
 | [0](#0-the-whole-project-on-one-screen) | the whole project on one screen |
 | [1](#1-background) | how to read a formula, and what the Z3 solver does |
 | [2](#2-the-basic-pipeline-on-one-small-spec) | the basic pipeline, followed on a spec of five rules |
-| [3](#3-four-ways-the-translation-goes-wrong-and-the-four-repairs) | the four things that go wrong, and the repair for each |
+| [3](#3-three-ways-the-translation-goes-wrong-and-the-three-repairs) | the three things that go wrong, and the repair for each |
 | [4](#4-how-sure-is-a-finding) | how much to trust a finding |
 | [5](#5-checking-a-change-against-the-specs-that-exist) | the same check for a change to specs that already exist (OpenSpec), and a change held against the code of its project |
 | [6](#6-where-we-are) | how we measure, and where the results are written |
@@ -309,14 +309,14 @@ there is none". The whole solver stage is built from these two calls.
 
 ---
 
-## 3. Four ways the translation goes wrong, and the four repairs
+## 3. Three ways the translation goes wrong, and the three repairs
 
 What you have seen so far is the easy part. If the model always translated
 correctly, the project would end here. It does not, and when the translation
 is wrong, Z3 goes on to prove something about the wrong formulas, with
 complete confidence.
 
-Four things go wrong in practice. Each has its own repair, and each repair
+Three things go wrong in practice. Each has its own repair, and each repair
 leaves a visible trace in the report, so the reader can tell how far to trust
 a finding:
 

@@ -124,13 +124,9 @@ tool that a rule needs, and a change that means to give it has to name
 it.
 
 The main model does this check too, and writes the facts of a catalog
-(section 7). On two sets (experiments.md 8.14 and 8.16) it reports 54 and
-52 of 65 planted scenarios, and a change that should have no finding has
-one in 3 of 80 and 6 of 40 runs. With the four repairs of experiments.md
-8.17 to 8.20 it reports 63 of 65 on the second set and 63 of 80 on a
-third, with a finding on a change that should have none in 1 of 40 and 3
-of 55 runs.
-GUIDE.md 5.3 follows one line of the code to a finding.
+(section 7). How often such a finding is right is in README.md ("Where the
+project stands"), and GUIDE.md 5.3 follows one line of the code to a
+finding.
 
 ## 6. What comes out
 

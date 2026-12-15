@@ -185,7 +185,7 @@ def evaluate_rows(group: str) -> list[tuple]:
             runs = [run for run in data["runs"] if name == "all" or run["spec"].startswith(name + "__")]
             ok = [run for run in runs if "models" in run]
             scores, found = Counter(failed=len(runs) - len(ok)), set()
-            for run in ok:  # how the translations of each rule came out (formalize._cluster)
+            for run in ok:  # how the translations of each rule came out (formalize._judge)
                 scores.update("rules " + rule.get("status", "accepted") for rule in run["models"][0]["rules"])
             plain = [run for run in ok if "change" not in data["specs"][run["spec"]]]
             changes = [run for run in ok if "change" in data["specs"][run["spec"]]]

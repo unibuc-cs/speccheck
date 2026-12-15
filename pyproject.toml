@@ -1,6 +1,7 @@
 [project]
-name = "kiroreverse"
+name = "speccheck"
 version = "0.1.0"
+description = "A minimal Kiro-style requirements checker: an LLM writes a spec as logic, Z3 checks the logic"
 requires-python = ">=3.12"
 dependencies = [
     "openai>=3.52.0",
@@ -11,3 +12,8 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+# Only our own tests: the sample projects under experiments/sets have tests of their own.
+testpaths = ["tests"]
+pythonpath = ["."]
