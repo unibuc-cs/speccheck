@@ -182,6 +182,11 @@ Each rule *i* is `A_i => C_i` (antecedent, consequent).
 | 6/2, 5/3 | ambiguous | used; the second group is the other reading, and the question of 5.7 decides |
 | 4/2/2 and wider | rejected | left out of the checks; must be rewritten |
 
+  N is `--samples`. With 4 samples the same limits give: 4 accepted, 3/1
+  and 2/2 ambiguous, 2/1/1 and wider rejected. One translation that
+  differs is then a second reading, where with 8 it is noise (experiments.md
+  10.7).
+
 - a split is first tried as a vote (step 40), when it is about symbols and
   not about the words:
 

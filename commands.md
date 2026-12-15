@@ -135,7 +135,10 @@ GUIDE.md 5.3 follows one line of the code to a finding.
 ## 6. What comes out
 
 `report.md`, `findings.json` and `formal.json`, next to the spec or in
-`--out`. README.md lists every file that can be written ("Run it").
+`--out`, and `usage.json`: how many requests the check sent to the model,
+how many tokens their prompts and the answers had, and the seconds it took
+(the same is said in one line at the end of the run). README.md lists
+every file that can be written ("Run it").
 
 To run the solver again after editing `formal.json` by hand (to remove a
 wrong assumed fact, for example):
@@ -149,7 +152,7 @@ python -m speccheck --change path/to/openspec/changes/<name> --formal out/parts/
 
 | Option | What it does |
 |---|---|
-| `--samples N` | answers drawn for each rule and for the assumed facts (default 8) |
+| `--samples N` | answers drawn each time the model is asked something that is counted: the translations of a rule, the assumed facts, each question about the rules and about the code (default 8) |
 | `--temperature T` | variety of those answers (default 0.7) |
 | `--model NAME` | the model to ask (default: the one the server offers) |
 | `--review` | also let the LLM review the text (off by default, not part of the formal check) |
@@ -184,7 +187,7 @@ raw runs of our experiments come with one command, and a new one is saved
 with the other:
 
 ```
-bash experiments/large_files.sh load     # fetch the raw runs (1.4 GB) into experiments/results/
+bash experiments/large_files.sh load     # fetch the raw runs (1.7 GB) into experiments/results/
 bash experiments/large_files.sh save     # after an evaluation: put the new raw runs on GitHub
 ```
 
@@ -201,7 +204,7 @@ python -m experiments.evaluate --rescore experiments/results/my_run.json --words
 python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-again-base-url http://localhost:18200/v1 --name my_run_again    # ask the questions about two outcomes, two conditions and whether a rule applies again on runs that have them (to compare two prompts on the same runs)
 ```
 
-The sets for the check against the code, `eval35` to `eval37`, have a
+The sets for the check against the code, `eval35` to `eval42`, have a
 script of their own. It runs every change by the command of section 5, with
 the catalog of its project, and counts:
 
@@ -213,6 +216,19 @@ python -m experiments.eval35 --set eval37 --base-url http://localhost:18200/v1 -
 python -m experiments.eval35 --set eval36 --changes add-site-refresh add-translation-batch --only contentops --runs 2 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_try    # only the named changes
 python -m experiments.eval35 --rescore experiments/results/E49_eval35.json           # count saved runs again, no LLM
 python -m experiments.eval35_facts experiments/sets/eval35/contentops experiments/results/E48_contentops_draft1.json    # which comments of the set a drafted catalog holds
+```
+
+Both scripts take `--samples N`, like speccheck (section 7), and their
+tables say what a run asked of the model on average. Every set was run
+with 8 answers and with 4 (E57). The commands of one such pair, and the
+table that sets all pairs side by side:
+
+```
+python -m experiments.compare_samples --sets out/e57     # the sets in five folders, one for each kind, every spec named after its set
+python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs out/e57/wholerun --runs 1 --samples 4 --whole-run --examples "^Example:" --name E57_wholerun_4    # also kiro (--runs 3), single, changes and real, these without the last two options
+python -m experiments.eval35 --set eval42 --runs 1 --samples 4 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name E57_eval42_4
+python -m experiments.compare_samples --agents 4 out/agents_4     # the four changes of section 9, checked with --samples 4 into out/agents_4/<name>, saved as one round
+python -m experiments.compare_samples                             # experiments/results/E57.md, from the saved rounds (no LLM, 15 minutes)
 ```
 
 The changes of the OpenSpec tool's own repository (`experiments/sets/real1`

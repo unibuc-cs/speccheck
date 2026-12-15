@@ -27,7 +27,7 @@ other file is named from the root of the repository.
   specs/order/requirements.md --base-url https://api.openai.com/v1 --model
   gpt-6-luna --out out/order_openai` also prints what it was billed for.
   Then bring QUICKSTART.md, experiments.md 1.17 and T76 up to date.
-- 177 tests pass, and the saved examples give the same findings offline
+- 184 tests pass, and the saved examples give the same findings offline
   (`python .scratch/saved_examples.py`).
 
 ## 2. Read first

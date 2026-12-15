@@ -252,6 +252,10 @@ Set your report next to ours.
 small project about an agent, 9 rules: under five minutes. A spec of 100
 requirements: about 10 minutes. The change above: 54 minutes on two GPUs,
 with the check against the code.
+Every question is asked 8 times. With `--samples 4` the model writes about
+half as many tokens and a check takes about a third less time; on our test
+sets it found about as much, and asked about more rules that are clear
+(experiments.md 10.7).
 A project with more than 100 scenarios does not fit into one request, so
 its change is checked in parts, one document for each spec file, and the
 report says in how many of them a finding came up. One spec file may have
@@ -261,8 +265,9 @@ about 140 requirements.
 
 Everything is in the folder given with `--out`: `report.md` to read,
 `findings.json` with the same findings as data, and `formal.json` with the
-formulas (for a project in parts, `parts/`). README.md lists every file
-("Run it").
+formulas (for a project in parts, `parts/`). `usage.json` says what the
+check asked of the model: the requests, the tokens and the seconds.
+README.md lists every file ("Run it").
 
 The title of a finding says how far to trust it:
 

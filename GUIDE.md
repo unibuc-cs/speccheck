@@ -814,6 +814,15 @@ Now each one has a reason:
 | 5 links | a rule with a symbol of its own is said again in the other rules' terms | 3.2 |
 | 6 probe | nine kinds of simple question (`probe.py`): about one rule in a concrete situation, about two outcomes or two conditions, about two rules that clash, and about two numbers | 3.1, 3.2, 3.3 and 5.1 |
 
+The 8 is a setting: `--samples 4` asks for 4 answers wherever this guide
+says eight. The limits are shares of the answers, so they stay. Measured
+on every test set, 4 answers find about as much, and the model writes
+about half as many tokens. Two things change. Fewer rules are rejected:
+four translations of a rule that the model writes differently each time
+often look like two readings. And more clear rules get a question to the
+author, because 2 of 4 is a tie more often than 4 of 8 (experiments.md
+10.7).
+
 ---
 
 ## 4. How sure is a finding?
@@ -1733,10 +1742,10 @@ that section 2 described:
 | `speccheck/llm.py` | 170 | one function, `ask`: a prompt goes in, N answers come out as JSON. `_send` under it leaves out what a hosted model of OpenAI refuses in a request |
 | `speccheck/logic.py` | 260 | `model` and `impossible`, the two questions for Z3 (1.2), and `same_meaning` |
 | `speccheck/checks.py` | 1,010 | `_search` forces rules to apply (2.3); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
-| `speccheck/formalize.py` | 1,010 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
-| `speccheck/probe.py` | 1,570 | the nine kinds of question of step 6; `parts` asks whether one count is a part of another (5.1), and the others are: `question` asks about one rule in a concrete situation (3.1 and 3.2), with `_renamed` for the second question about a link (3.2); `outcomes` and `conditions` ask about two outcomes and two conditions (3.2, 3.3); `applies` about a chain, `things` and `words` about two rules that clash (5.1, 3.3) |
+| `speccheck/formalize.py` | 1,020 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
+| `speccheck/probe.py` | 1,580 | the nine kinds of question of step 6; `parts` asks whether one count is a part of another (5.1), and the others are: `question` asks about one rule in a concrete situation (3.1 and 3.2), with `_renamed` for the second question about a link (3.2); `outcomes` and `conditions` ask about two outcomes and two conditions (3.2, 3.3); `applies` about a chain, `things` and `words` about two rules that clash (5.1, 3.3) |
 | `speccheck/explain.py` | 460 | `evidence` writes the *Proven* lines; the wording prompt is above it |
-| `speccheck/cli.py` | 320 | the three stages, called one after the other |
+| `speccheck/cli.py` | 350 | the three stages, called one after the other |
 | `speccheck/change.py` | 550 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
 | `speccheck/catalog.py` | 330 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog; `update` keeps a catalog that is there: it reads only the files that changed and keeps a fact while the lines of its comment stand |
 | `speccheck/code_check.py` | 1,070 | 5.3: `against` holds each rule of a change against the catalog; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range; `_unsure` finds a count that too few answers make and with which the rule could not be obeyed, to be asked again |

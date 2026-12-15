@@ -1295,6 +1295,50 @@ cannot be built, for four reasons.
   go through in one passage, in two lockings" is still counted against
   the 3 boats that one locking takes.
 
+### 66. Four answers instead of eight: what a check costs, and what it finds
+
+- **The problem.** Whatever the tool decides by counting, it asks for 8
+  times: a rule is translated 8 times, a fact is assumed when most of 8
+  answers state it, and so on. Nobody had measured what the 8 cost, or
+  whether 4 would do.
+- **What we did.** One setting, `--samples`, now sets every such count,
+  and a check writes down what it asked of the model: the requests, the
+  tokens of the prompts and of the answers, the seconds. Then every test
+  set was run twice with the same code, once with 8 answers and once
+  with 4: 1,056 checks each, on one server, 23 hours in all.
+- **The result.** With 4 answers the model writes 46% fewer tokens (41
+  million where 76), and the runs take 36% less time. The prompts stay:
+  asking for 8 answers is one request. Of 544 planted problems, 489 are
+  found where 491, and of 314 checks that should find nothing, 12 find
+  something where 8. Two runs with 8 answers differ as much. Two things
+  do change, counted over 8,740 rules:
+  1. Fewer rules are left out. Eight translations of a rule scatter
+     further than four, and a rule whose translations scatter is
+     rejected: 278 rules where 356. The rules that stay are mostly rules
+     that the model writes differently each time: four translations of
+     such a rule often look like two readings. So the real changes get
+     130 conflicts that nobody planted where 110. On the real project
+     the rule "nothing goes live or down in a plan without an approval"
+     was rejected with 8 answers (they split 4, 2 and 2) and stayed with
+     4 (3 and 1), so all four reasons of the authors were found, where
+     three. That is chance: this rule stays in about 6 runs of 10 with
+     either number.
+  2. More clear rules are asked about. A rule is reported as ambiguous
+     when its translation gets at most half of the answers about another
+     reading, and 2 of 4 comes up three times as often as 4 of 8: 443
+     rules where 284. "WHEN the user resolves a conflict THEN the client
+     deletes the version that was not chosen AND marks the file as
+     synced" got 8 of 8 answers for its translation, and 2 of 4.
+- **What it means.** Half of the answers buy little in what is found.
+  They buy a sharper test of whether a rule is translated the same way
+  each time, and steadier questions to the author. 8 stays the default,
+  since everything was measured with it; `--samples 4` is the cheaper way
+  to run a check.
+- **Still open.** Each number is from one run of each spec. Whether 4
+  finds as much as 8 over five runs, and whether a rule that 8
+  translations reject should be checked in its most frequent reading,
+  was not tried. (E57)
+
 ---
 
 ## I. Not solved

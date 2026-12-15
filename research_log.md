@@ -7605,6 +7605,180 @@ question asked again names one limit; where that limit counts money or
 days, the model may fit a number to it, and a catalog with many such numbers may
 give more wrong findings than this set's 30 `price` runs did.
 
+## E57 — One setting for every count of answers, and every set with 4 answers instead of 8 (2026-12-15)
+
+**Question.** The user, on 2026-12-14: "let's put in a config (use
+existing ones if possible) where we customize the sample value 8. What if
+we put 4 as an ablation study ? can you redo all using this value instead?
+just to see the differences in tokens and performance". Whatever speccheck
+decides by counting, it asks for 8 times: the translations of a rule, the
+assumed facts, the links, each question of probe.py, each question of the
+check against the code. What does a check ask of the model with 4 answers,
+and what does it find?
+
+**What was built first.**
+
+1. `--samples N` was there for the translations, the facts and the links,
+   and the check against the code took it. The questions of probe.py
+   asked for a fixed 8. Now each of its seven question functions takes
+   `samples`, and formalize.formalize gives them its own: `--samples 4`
+   makes every 8 a 4. What is asked once stays once: the list of rules
+   and symbols (formalize._read), the other readings that the model
+   proposes, the wording of a finding.
+2. A check writes `usage.json`: the requests, the tokens of their prompts
+   and of the answers (LLM.usage, added up over the parts of a large
+   project), and the seconds. It prints the same in one line.
+3. evaluate.py and eval35.py take `--samples`, keep these numbers for
+   every run, and give their average above their tables. A saved run
+   without them is scored as before.
+4. No limit changed, because each is a share of the answers: more than
+   half for a fact, a link or a question, a quarter for a name of the
+   code, and the spread of the translations of a rule. With 8
+   translations a rule is accepted at 8, or 7 and 1, has two readings at
+   6 and 2 or 5 and 3, and is rejected at 4, 2 and 2 or wider. With 4 it
+   is accepted at 4, has two readings at 3 and 1 or 2 and 2, and is
+   rejected at 2, 1 and 1 (plan.md 5.1).
+
+**How it was run.** The code of commit 9454d65 with these changes, in a
+copy that nothing touched during the runs (a git worktree). One server of
+Qwen3.8 on two GPUs of fmi0, 26 rounds one after the other, from
+2026-12-14 16:00 to 2026-12-15 15:00; 8 and 4 took turns to go first.
+Every set got both: one run of each spec or change, and three of each of
+the four examples of `specs/`. The sets of one kind were copied into one
+folder, each spec named after its set (`compare_samples --sets`), so that
+one round checks them all. The four changes of TestingTheAgents ran at
+once, each with its command of commands.md and `--samples`.
+`experiments/compare_samples.py` scores the rounds as evaluate.py and
+eval35.py do and puts 8 and 4 side by side
+(`experiments/results/E57.md`). A conflict counts with the doubtful ones
+set aside.
+
+**What the model was asked.**
+
+| Rounds | Runs | Requests, 8 and 4 | Prompt tokens, 8 and 4 | Answer tokens, 8 and 4 | Fewer with 4 | Minutes, 8 and 4 | Shorter with 4 |
+|---|---|---|---|---|---|---|---|
+| The four examples of specs/ (three runs each) | 12 | 429, 413 | 0.20M, 0.19M | 0.24M, 0.12M | 49% | 4, 2 | 48% |
+| Single documents | 413 | 24,477, 24,740 | 16.41M, 16.56M | 13.21M, 7.26M | 45% | 137, 84 | 39% |
+| OpenSpec changes that we wrote | 125 | 8,701, 8,757 | 4.40M, 4.41M | 3.89M, 2.12M | 45% | 42, 27 | 36% |
+| Changes to projects about an assistant that calls tools (--whole-run) | 227 | 19,391, 18,817 | 12.23M, 11.99M | 11.27M, 5.85M | 48% | 110, 66 | 40% |
+| Changes of the OpenSpec tool's own repository | 90 | 15,497, 16,064 | 16.63M, 16.24M | 11.70M, 6.74M | 42% | 100, 64 | 36% |
+| A change held against the code of its project (--catalog) | 185 | 26,570, 26,587 | 18.27M, 18.42M | 15.73M, 8.60M | 45% | 225, 146 | 35% |
+| TestingTheAgents: its four changes, at once on one server | 4 | 25,494, 25,745 | 29.27M, 31.38M | 19.48M, 10.35M | 47% | 195, 132 | 33% |
+| all of them | 1,056 | 120,559, 121,123 | 97.41M, 99.20M | 75.51M, 41.05M | 46% | 814, 521 | 36% |
+
+- The requests and their prompts stay: asking for 8 answers is one
+  request, and its prompt is read once. (With 4 the prompts are 2% longer
+  in all. Nearly all of that is on TestingTheAgents, where more rules
+  stay in the checks, see below.)
+- The answers have 46% fewer tokens, not half: what is asked once is as
+  long as before.
+- The rounds take 36% less time. Reading the prompts costs as much as
+  before, so the time falls less than the tokens.
+- One change held against the code of its project asks 144 requests with
+  99,000 tokens of prompts. With 8 answers the model writes 85,000 tokens
+  and the run takes about 540 seconds, with 4 answers 46,000 tokens and
+  about 340 seconds (many runs at once on the server). A change of
+  TestingTheAgents asks about 6,400 requests: 4.9 million tokens of
+  answers with 8 and 2.6 million with 4, and the four changes at once
+  take 3 hours 15 minutes and 2 hours 12 minutes.
+
+**What was found.**
+
+| Rounds | Planted and found, with 8 | with 4 | Found with 8 only | with 4 only | Found where nothing may be found, with 8 | with 4 |
+|---|---|---|---|---|---|---|
+| The four examples of specs/ (three runs each) | 13/18 conflicts | 13/18 conflicts | 0 | 0 | - | - |
+| Single documents | 124/143 conflicts, 49/50 gaps | 124/143 conflicts, 49/50 gaps | 3 | 3 | 5/92 runs | 8/92 runs |
+| OpenSpec changes that we wrote | 39/43 conflicts, 45/45 gaps | 37/43 conflicts, 45/45 gaps | 2 | 0 | 0/30 runs | 0/30 runs |
+| Changes to projects about an assistant that calls tools (--whole-run) | 109/120 conflicts | 106/120 conflicts | 5 | 2 | 0/107 runs | 0/107 runs |
+| Changes of the OpenSpec tool's own repository | 15/21 conflicts | 16/21 conflicts | 0 | 1 | - | - |
+| A change held against the code of its project (--catalog) | 91/97 demands, 3/3 contradictions | 92/97 demands, 3/3 contradictions | 2 | 3 | 3/85 runs | 4/85 runs |
+| TestingTheAgents: its four changes, at once on one server | 3/4 reasons | 4/4 reasons | 0 | 1 | 1 on the 3 changes that can be built | 0 on the 3 changes that can be built |
+| all of them | 491/544 | 489/544 | 12 | 10 | 8/314 runs | 12/314 runs |
+
+- Of the 544 planted things, 491 are found with 8 answers and 489 with
+  4. Twenty-two are found with one of the two only: 12 with 8, 10 with 4.
+- Where nothing may be found, 8 runs of 314 have a finding with 8 answers
+  and 12 with 4. Seven are the same in both: four of the single
+  documents, and three changes of the catalog sets (two of eval38 whose
+  finding earlier runs also had, and the toll of experiments.md 9.39).
+  One clean document has a conflict with 8 only, four with 4 only; in
+  each of them every translation of the rules agreed, 8 of 8 or 4 of 4,
+  so it is not the smaller vote. With 4, a change that brings its own
+  tool (`horn-before-a-gate-moves` of eval36) is reported once.
+- On the real project the change that cannot be built shows 7 findings
+  with 8 answers and three of the authors' four reasons; with 4 answers
+  10 findings and all four. The three changes that can be built have one
+  conflict in one document with 8, and none with 4.
+
+**What 4 answers change.** Two things show in the counts over many rules.
+
+1. **Fewer rules are left out.** A rule whose translations scatter over
+   three groups is rejected and takes no part in the checks. Eight
+   translations scatter further than four. Of the 8,740 rules of the four
+   groups without a catalog, 356 are rejected with 8 answers and 278 with
+   4; in the real changes 301 and 232 of 2,398, and over the documents of
+   TestingTheAgents 166 and 118. Which rules stay? Of the 301 rejected
+   with 8 in the real changes, 221 have no reading that half of the
+   translations give; the most frequent split is 3, 2, 1, 1 and 1. Four
+   translations of such a rule come out as 3 and 1, or 2 and 2, in some
+   runs, and it passes as a rule with two readings. So the rules that 4
+   keeps are mostly rules that the model does not translate the same way
+   twice, and the findings that nobody planted grow: 130 conflicts in the
+   real changes where 110. On TestingTheAgents one such rule carries one
+   of the four reasons. The translations of "nothing goes live or down
+   in a plan without an approval" (R57) split 4, 2 and 2 with 8 answers,
+   and the rule was left out, as in the second run of T87 (3, 3 and 2).
+   With 4 they split 3 and 1, the rule stayed, and the takedown without
+   an approval was found. That is chance: counted from its two splits
+   with 8, this rule stays in about 6 runs of 10 with either number.
+2. **More rules that are clear are asked about.** A rule is reported as
+   ambiguous when its translation gets at most half of the answers about
+   another reading (checks.settled). Half is reached more easily with 4:
+   2 of 4 in 213 of 8,477 such questions, 4 of 8 in 69 of 8,396. So 443
+   rules are reported this way where 284. In the single documents, where
+   the reports can be held against what was planted, 106 are about rules
+   that are clear, where 72. An example: "WHEN the user resolves a
+   conflict THEN the client deletes the version that was not chosen AND
+   marks the file as synced" (R7 of `eval16/filesync_clean`) got 8 of 8
+   answers for its translation, and 2 of 4. The planted ambiguities are
+   found as often: 65 of 147 with 8 and with 4.
+
+A vote of 4 is not much less sure than a vote of 8, because more than
+half of 4 is 3 of 4: where one answer in four is a wrong yes, the wrong
+side wins 5 votes of 100 with 4 and 3 with 8. The assumed facts that are
+kept are about as many (4,190 and 3,978 over the four groups). One vote
+did go the other way. `ledger-sends-the-boats-out` of eval38 says "When
+the ledger has charged the last boat of a locking, it passes the work to
+the gates itself", and not a word of the code. Asked whether the code of
+the ledger changes, 3 of the 4 answers said yes, most of them naming the
+gates, so the demand was taken as allowed. The eleven runs with 8 answers
+reported it every time; in seven of them more than half of the answers
+said yes too, and fewer than half of those said what the ledger gets.
+
+**What one run does not show.** Each number is from one run, and two runs
+of one setting differ too. Seven sets were run five times with 8 answers
+before (eval32 and eval33 in E42 and E43, the five catalog sets in E56):
+of their 96 planted things, two of those runs differ on 7 on average. The
+runs of E57 with 8 and with 4 differ on 3 of the same 96. So 12 against
+10 of 544, and 8 against 12 runs of 314, are differences that two runs
+with 8 answers show as well. The rejected rules and the rules asked about
+are another matter: they are counted over 8,740 rules. The approval
+reason of the real project is one rule in one run: with 8 answers it was
+found in the first run of T87, and missed in the second and in this one.
+
+**Decision.** 8 stays the default, and `--samples 4` is the cheaper way
+to run a check: 46% fewer tokens written and a third less time, as much
+found in one run of each, more questions about rules that are clear, and
+a weaker test of whether a rule is translated the same way each time
+(experiments.md 10.7). For a new default the rule is that it gains more
+than it loses, and 4 does not: 10 planted things found with 4 only
+against 12, and 12 runs with a wrong finding against 8. Every number in
+README.md and in experiments.md is measured with 8.
+
+**Threats.** One run of each spec or change. The prompts and the limits
+were written with 8 answers. The times are those of rounds with many runs
+at once on one server; one check alone is faster in both settings.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
@@ -7750,6 +7924,13 @@ Steps 1 to 36 are in order, then the newest first. What each step tried and gave
       and one change that adds, rewrites, removes and renames (no design
       change). E22: 9 of 9 planted conflicts and 9 of 9 planted gaps in 3
       runs, and nothing else about the change
+- [x] **Step 79 — one setting for every count of answers**: `--samples`
+      sets also how often each question of probe.py is asked, and a check
+      writes what it asked of the model in `usage.json`. Every set once
+      with 8 answers and once with 4 (E57): 46% fewer tokens written and
+      36% less time, 489 of 544 planted things found where 491, fewer
+      rules rejected and more clear rules asked about. 8 stays the
+      default (experiments.md 10.7)
 - [x] **Step 78 — a count that too few answers make is asked about again**:
       `eval42/` first. A limit that fewer than half of the 8 answers count
       against, where with their count the rule cannot be obeyed, is asked

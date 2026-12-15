@@ -49,6 +49,11 @@ Every other file is named from the root of the repository.
 ## 4. Waiting for the user
 
 - Which of the questions of section 3 comes next.
+- Whether 4 answers to every question become the default (`--samples 4`).
+  In one run of every set they found about as much as 8, and the model
+  wrote about half as many tokens; more clear rules got a question
+  (experiments.md 10.7). 8 is the default, and every number was measured
+  with it.
 
 ## 5. What to read, in this order
 
@@ -63,7 +68,7 @@ Every other file is named from the root of the repository.
 ## 6. State of the repository
 
 - The repository is `unibuc-cs/speccheck` on GitHub, branch `main`.
-- 177 tests pass, and the saved examples give the same findings offline.
+- 184 tests pass, and the saved examples give the same findings offline.
 - The newest check of the real project is in
   `experiments/TestingAgents/`. Its README gives the latest result, where
   the rules come from and how the documents hang together.

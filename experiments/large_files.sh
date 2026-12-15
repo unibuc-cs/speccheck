@@ -1,7 +1,7 @@
 #!/bin/bash
 # large_files.sh: the files that are too large for the history of this repository.
 #
-# The raw runs of the experiments (experiments/results/*.json, 1.4 GB) and the
+# The raw runs of the experiments (experiments/results/*.json, 1.7 GB) and the
 # packaged editions under docs/management (*.zip, 320 MB) are on no branch, so
 # a clone does not fetch them. They are in the same repository on GitHub, on a
 # ref of their own: refs/data/large-files.
