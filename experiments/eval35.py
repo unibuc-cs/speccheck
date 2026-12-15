@@ -15,6 +15,9 @@ Every change is checked RUNS times by the tool's own command, with the catalog:
 
     python -m speccheck --change <change> --catalog <catalog> --whole-run --examples <pattern> [--against <one spec file>]
 
+With --samples N the command is given --samples N: N answers to every question (8 if it is not given).
+What each run asked of the model (its usage.json) is saved with it, and the table says it on average.
+
 The first form runs the checks and saves, for every run, its findings and
 what the check against the code asked and found, to
 experiments/results/<name>.json. Both forms then count and write the table
@@ -48,6 +51,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -62,10 +66,10 @@ EXAMPLES = {"contentops": "^use: scenario$", "herbarium": "^Example:", "lock": "
 
 def one_run(job: tuple) -> dict:
     """Check one change once, in a process of its own. Returns what it found, or {"error": ...}."""
-    base_url, project, change, against, catalog, out, keep, saved = job
+    base_url, project, change, against, catalog, out, keep, saved, samples = job
     command = [sys.executable, "-m", "speccheck", "--change", str(change),
                "--base-url", base_url, "--whole-run", "--examples", EXAMPLES[project], "--out", str(out),
-               "--catalog", str(catalog)]
+               "--catalog", str(catalog), "--samples", str(samples)]
     if against:
         command += ["--against", against]
     if saved:  # the translation of an earlier round (--formal-from)
@@ -80,9 +84,10 @@ def one_run(job: tuple) -> dict:
         keep.mkdir(parents=True, exist_ok=True)
         for formal in [*out.glob("formal*.json"), *(out / "parts").glob("formal_*.json")]:
             shutil.copyfile(formal, keep / formal.name)
-    code_rules = out / "code_rules.json"
+    code_rules, usage = out / "code_rules.json", out / "usage.json"
     return {"findings": json.loads((out / "findings.json").read_text(encoding="utf-8")),
-            "code_rules": json.loads(code_rules.read_text(encoding="utf-8")) if code_rules.exists() else []}
+            "code_rules": json.loads(code_rules.read_text(encoding="utf-8")) if code_rules.exists() else [],
+            "cost": json.loads(usage.read_text(encoding="utf-8")) if usage.exists() else {}}
 
 
 def labels(change: Path, against: str | None) -> dict[str, str]:
@@ -122,7 +127,19 @@ def score(run: dict, expected: dict, paths: dict[str, str]) -> dict:
 def table(data: dict) -> str:
     """The Markdown tables of one saved experiment."""
     name_of_set = data.get("set", "eval35")
-    lines = [f"# {data['name']}: {name_of_set}, {data['runs_per_change']} runs of each change, model {data['model']}", ""]
+    # A file without "samples" was made with 8 answers to every question.
+    samples = f", {data['samples']} answers per question" if "samples" in data else ""
+    lines = [f"# {data['name']}: {name_of_set}, {data['runs_per_change']} runs of each change{samples}, "
+             f"model {data['model']}", ""]
+    costs = [run["cost"] for changes in data["projects"].values() for entry in changes.values()
+             for run in entry["runs"] if run.get("cost")]
+    if costs:
+        mean = {key: sum(cost.get(key, 0) for cost in costs) / len(costs) for key in costs[0]}
+        lines += [f"Asked of the model, on average per run: {mean['requests']:,.0f} requests, "
+                  f"{mean['prompt_tokens']:,.0f} tokens of prompts and {mean['completion_tokens']:,.0f} tokens of "
+                  f"answers, {mean['seconds']:,.0f} seconds"
+                  + (f". The round took {data['seconds'] / 60:,.0f} minutes, many runs at once." if "seconds" in data
+                     else "."), ""]
     totals: dict[tuple, list[int]] = {}
     rows = []
     what = {}  # kind -> what is counted for it
@@ -164,6 +181,7 @@ def main() -> None:
     parser.add_argument("--base-url", help="ask the LLM at this OpenAI-compatible server")
     parser.add_argument("--contentops", type=Path, help="the openspec folder of the fetched TestingTheAgents")
     parser.add_argument("--runs", type=int, default=5, help="repetitions of each change")
+    parser.add_argument("--samples", type=int, default=8, help="answers to every question (speccheck --samples)")
     parser.add_argument("--jobs", type=int, default=6, help="checks in flight at once")
     parser.add_argument("--set", default="eval35", help="the set under experiments/sets: eval35 (default) to eval42")
     parser.add_argument("--only", nargs="*", help="only these projects of the set (contentops, herbarium, lock)")
@@ -186,6 +204,7 @@ def main() -> None:
         # the runs that finished are still to be saved.
         from speccheck.llm import LLM
         model = LLM(args.base_url).model
+        began = time.time()
         work = Path(tempfile.mkdtemp(prefix=f"{args.set}_"))
         jobs, entries = [], {}
         SET = SETS / args.set
@@ -210,13 +229,15 @@ def main() -> None:
                     jobs.append((project, name, (args.base_url, project, change, answer.get("against"),
                                                  SET / project / "catalog.json", work / "out" / where,
                                                  args.keep / where if args.keep else None,
-                                                 args.formal_from / where if args.formal_from else None)))
+                                                 args.formal_from / where if args.formal_from else None,
+                                                 args.samples)))
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:  # each check is a process of its own
             for (project, name, _), run in zip(jobs, pool.map(lambda job: one_run(job[2]), jobs)):
                 entries[(project, name)]["runs"].append(run)
                 print(f"{project} {name}: " + (run.get("error") or "done"), file=sys.stderr, flush=True)
         data = {"name": args.name, "set": args.set, "date": datetime.now().isoformat(timespec="seconds"),
-                "model": model, "runs_per_change": args.runs, "projects": {}}
+                "seconds": round(time.time() - began), "model": model, "runs_per_change": args.runs,
+                "samples": args.samples, "projects": {}}
         for (project, name), entry in entries.items():
             data["projects"].setdefault(project, {})[name] = entry
         results.mkdir(exist_ok=True)

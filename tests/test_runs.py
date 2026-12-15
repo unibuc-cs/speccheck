@@ -468,13 +468,19 @@ def test_a_part_with_a_rule_that_has_no_label_is_left_out(tmp_path, monkeypatch)
     piece = merge(project(tmp_path), only={"gifts", "depot"})
     model = part_models()[0]
     job = ("http://nowhere/v1", "a model", None, piece, 8, 0.7, False, None)
-    monkeypatch.setattr(cli, "LLM", lambda base_url, model_name, reasoning: None)
+
+    class Connection:  # stands in for llm.LLM: what one try asked of the model
+        usage = {"requests": 2, "prompt_tokens": 30, "completion_tokens": 10}
+
+    monkeypatch.setattr(cli, "LLM", lambda base_url, model_name, reasoning: Connection())
     monkeypatch.setattr(cli, "formalize", lambda *args, **options: model)
-    assert cli._formalize_part(job) == model
+    assert cli._formalize_part(job) == (model, Connection.usage)
     # R3 is the label of a scenario in the other part: a rule of that name here would be taken for it.
     extra = {**model, "rules": model["rules"] + [{**model["rules"][0], "id": "R3"}]}
     monkeypatch.setattr(cli, "formalize", lambda *args, **options: extra)
-    assert cli._formalize_part(job) == {"error": "the read step made rules without a scenario label (R3)"}
+    # Both tries asked the model, and both count.
+    assert cli._formalize_part(job) == ({"error": "the read step made rules without a scenario label (R3)"},
+                                        {"requests": 4, "prompt_tokens": 60, "completion_tokens": 20})
 
 
 @pytest.mark.parametrize("broken", [False, True])

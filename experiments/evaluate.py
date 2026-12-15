@@ -6,11 +6,12 @@
     python -m experiments.evaluate --rescore experiments/results/E27_real4.json --conditions-base-url http://localhost:18200/v1 --name T33_real4
 
 The first form asks the LLM. Every spec folder under --specs is formalized
-`--runs` times, into one formal model each time. `--temperature` is the
-variety of the 8 answers per rule, fact list, link and question (default
-0.7); formalize._read stays at 0. Everything is saved to
-experiments/results/<name>.json: the formal models with all raw answers, the
-expected findings and the prompts.
+`--runs` times, into one formal model each time. `--samples` is the number
+of answers drawn per rule, fact list, link and question (default 8), and
+`--temperature` their variety (default 0.7); formalize._read stays at 0.
+Everything is saved to experiments/results/<name>.json: the formal models
+with all raw answers, what each run asked of the LLM, the expected findings
+and the prompts.
 
 The third and fourth forms add questions of probe.py to saved runs that
 were made without them: --outcomes-base-url those about pairs of outcomes
@@ -56,6 +57,7 @@ more than one).
 
 import argparse
 import json
+import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
@@ -141,30 +143,31 @@ CONFIGURATIONS = [
 # Files that speccheck itself writes next to a spec; never the spec.
 OUTPUT_FILES = ("report.md", "refined.md")
 
-# Answers per rule and per fact list in the runs (formalize's default).
+# Answers per rule and per fact list in a run saved without "samples_asked" (formalize's default then).
 SAMPLES = 8
 
 
 def one_run(job: tuple) -> dict:
     """Formalize one spec once.
 
-    job = (base_url, spec, temperature, whole_run); spec is the entry that
-    collect() made for this spec. whole_run: the rules are about whole runs
-    (--whole-run). Returns {"models": [the formal model], "cost": ...} or
-    {"error": ...}; cost is what the run asked of the LLM. Runs in a worker
+    job = (base_url, spec, samples, temperature, whole_run); spec is the
+    entry that collect() made for this spec. whole_run: the rules are about
+    whole runs (--whole-run). Returns {"models": [the formal model], "cost": ...}
+    or {"error": ...}; cost is what the run asked of the LLM: its requests,
+    and the tokens of their prompts and of the answers. Runs in a worker
     process.
     """
-    base_url, spec, temperature, whole_run = job
+    base_url, spec, samples, temperature, whole_run = job
     llm = LLM(base_url)
     # The rules of a change: the questions of probe.py take their pairs first.
     first = {label for label, scenario in spec["change"]["scenarios"].items()
              if scenario["status"] in ("added", "modified")} if "change" in spec else None
     try:
         # keep_samples: the raw LLM answers are saved too, for later study.
-        models = [formalize(llm, spec["text"], temperature=temperature, keep_samples=True,
+        models = [formalize(llm, spec["text"], samples, temperature, keep_samples=True,
                             whole_run=whole_run, first=first)]
     except Exception as error:  # a failed run is a result too, not a reason to stop the batch
-        return {"error": str(error)}
+        return {"error": str(error), "cost": dict(llm.usage)}
     if "change" in spec:
         # A change can only be scored if the scenario labels came back as rule
         # ids (`speccheck --change` stops otherwise). The models are kept anyway.
@@ -182,8 +185,10 @@ def merged_of(spec: dict) -> Merged:
 
 
 def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
-            whole_run: bool = False, examples: str | None = None) -> dict:
+            whole_run: bool = False, examples: str | None = None, samples: int = SAMPLES) -> dict:
     """Ask the LLM: formalize every spec under `specs_root`, `runs` times.
+
+    samples      answers drawn per rule, fact list, link and question
 
     whole_run    the rules are about whole runs (`speccheck --whole-run`)
     examples     for the OpenSpec changes: the pattern of the scenarios that
@@ -204,12 +209,16 @@ def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
         specs[folder.name] = {"text": spec_file.read_text(encoding="utf-8"), **expected}
 
     jobs = [name for name in specs for _ in range(runs)]
+    began = time.time()
     with ProcessPoolExecutor(max_workers=32) as pool:
-        results = list(pool.map(one_run, [(base_url, specs[name], temperature, whole_run) for name in jobs]))
+        results = list(pool.map(one_run, [(base_url, specs[name], samples, temperature, whole_run)
+                                          for name in jobs]))
     return {
         "model": llm.model,
         "date": datetime.now().isoformat(timespec="seconds"),
+        "seconds": round(time.time() - began),  # all runs, many at once on the server
         "runs_per_spec": runs,
+        "samples": samples,
         "temperature": temperature,
         # Step 44: whole runs, and the pattern of the examples (the scenarios
         # that it matched have "example" in "specs").
@@ -238,12 +247,12 @@ def outcomes_one(job: tuple) -> dict:
     """probe.outcomes on one saved formal model. Runs in a worker process.
 
     job = (base_url, formal model, temperature, the rules of the change or
-    None). Returns the model with its "outcome_pairs" and the facts they
-    gave, or {"error": ...}.
+    None, the answers to draw per question). Returns the model with its
+    "outcome_pairs" and the facts they gave, or {"error": ...}.
     """
-    base_url, model, temperature, _ = job
+    base_url, model, temperature, _, samples = job
     try:
-        outcomes(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True)
+        outcomes(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, samples=samples)
         return model
     except Exception as error:  # one failed model is a result, not a reason to stop
         return {"error": str(error)}
@@ -251,9 +260,10 @@ def outcomes_one(job: tuple) -> dict:
 
 def conditions_one(job: tuple) -> dict:
     """probe.conditions on one saved formal model, as outcomes_one does probe.outcomes."""
-    base_url, model, temperature, _ = job
+    base_url, model, temperature, _, samples = job
     try:
-        conditions(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True)
+        conditions(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True,
+                   samples=samples)
         return model
     except Exception as error:
         return {"error": str(error)}
@@ -265,15 +275,15 @@ def again_one(job: tuple) -> dict:
     They are asked in the order of formalize. conditions and applies choose
     their pairs with the facts of outcomes, so the three go together: their
     facts and pairs are dropped first (_without_pairs).
-    job = (base_url, formal model, temperature, the rules of the change or None).
+    job = (base_url, formal model, temperature, the rules of the change or None, the answers per question).
     """
-    base_url, model, temperature, first = job
+    base_url, model, temperature, first, samples = job
     try:
         llm, vocab = LLM(base_url), Vocabulary(model["symbols"])
         _without_pairs(model)
-        outcomes(llm, model, vocab, temperature, keep_answers=True, first=first)
-        conditions(llm, model, vocab, temperature, keep_answers=True, first=first)
-        applies(llm, model, vocab, temperature, keep_answers=True, first=first)
+        outcomes(llm, model, vocab, temperature, keep_answers=True, first=first, samples=samples)
+        conditions(llm, model, vocab, temperature, keep_answers=True, first=first, samples=samples)
+        applies(llm, model, vocab, temperature, keep_answers=True, first=first, samples=samples)
         return model
     except Exception as error:
         return {"error": str(error)}
@@ -281,9 +291,10 @@ def again_one(job: tuple) -> dict:
 
 def applies_one(job: tuple) -> dict:
     """probe.applies on one saved formal model, as outcomes_one does probe.outcomes; job[3]: the rules of the change."""
-    base_url, model, temperature, first = job
+    base_url, model, temperature, first, samples = job
     try:
-        applies(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first)
+        applies(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first,
+                samples=samples)
         return model
     except Exception as error:
         return {"error": str(error)}
@@ -291,9 +302,10 @@ def applies_one(job: tuple) -> dict:
 
 def things_one(job: tuple) -> dict:
     """probe.things on one saved formal model, as applies_one does probe.applies; job[3]: the rules of the change."""
-    base_url, model, temperature, first = job
+    base_url, model, temperature, first, samples = job
     try:
-        things(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first)
+        things(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first,
+               samples=samples)
         return model
     except Exception as error:
         return {"error": str(error)}
@@ -301,9 +313,9 @@ def things_one(job: tuple) -> dict:
 
 def words_one(job: tuple) -> dict:
     """probe.words on one saved formal model, as things_one does probe.things; job[3]: the rules of the change."""
-    base_url, model, temperature, first = job
+    base_url, model, temperature, first, samples = job
     try:
-        probe_module.words(LLM(base_url), model, temperature, keep_answers=True, first=first)
+        probe_module.words(LLM(base_url), model, temperature, keep_answers=True, first=first, samples=samples)
         return model
     except Exception as error:
         return {"error": str(error)}
@@ -342,10 +354,11 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
             model.pop("word_pairs", None)
             model.pop("word_pairs_skipped", None)
     temperature = data.get("temperature", 0.7)
+    samples = data.get("samples", SAMPLES)  # a file without it was made with 8
     one = {"outcomes": outcomes_one, "conditions": conditions_one, "applies": applies_one, "again": again_one,
            "things": things_one, "words": words_one}[what]
     with ProcessPoolExecutor(max_workers=32) as pool:
-        done = list(pool.map(one, [(base_url, model, temperature, first) for model, first in pairs]))
+        done = list(pool.map(one, [(base_url, model, temperature, first, samples) for model, first in pairs]))
     failed = 0
     for model, result in zip(models, done):
         if "error" in result:
@@ -437,7 +450,8 @@ def without_repair(model: dict) -> dict:
         return model
     vocab = Vocabulary(model["symbols"])
     old = [vocab.parse(fact["formula"]) for fact in
-           formalize_module._agreed_facts(vocab, model["fact_samples"], SAMPLES, repair=False)]
+           formalize_module._agreed_facts(vocab, model["fact_samples"], model.get("samples_asked", SAMPLES),
+                                          repair=False)]
     background = [fact for fact in model["background"]
                   if "restates" in fact or "between" in fact
                   or vocab.implies(old, vocab.parse(fact["formula"]))]
@@ -856,14 +870,24 @@ def heading(data: dict, what: str) -> list[str]:
     """The first lines of a summary: how the runs were made, and how many could be scored."""
     scored = sum("models" in run for run in data["runs"])
     failed = len(data["runs"]) - scored
-    return [
-        # A file without a temperature was made at 0.7.
-        f"# {what} ({data['runs_per_spec']} runs per spec, "
+    # A file without a temperature was made at 0.7. One without "samples" was made with 8 answers, and does
+    # not have the time of its round: its tables stay as they were.
+    samples = f"{data['samples']} answers per question, " if "samples" in data else ""
+    lines = [
+        f"# {what} ({data['runs_per_spec']} runs per spec, {samples}"
         f"temperature {data.get('temperature', 0.7)}, model {data['model']}, {data['date']})",
         "",
         f"{len(data['specs'])} specs, {scored} runs scored" + (f", {failed} failed" if failed else "") + ".",
         "",
     ]
+    costs = [run["cost"] for run in data["runs"] if run.get("cost")]
+    if "seconds" in data and costs:
+        mean = {key: sum(cost[key] for cost in costs) / len(costs) for key in costs[0]}
+        lines += [f"Asked of the LLM, on average per run: {mean['requests']:,.0f} requests, "
+                  f"{mean['prompt_tokens']:,.0f} tokens of prompts and {mean['completion_tokens']:,.0f} tokens "
+                  f"of answers. The round took {data['seconds'] / 60:,.0f} minutes, many runs at once on the "
+                  "server.", ""]
+    return lines
 
 
 def spec_tables(data: dict) -> str:
@@ -972,8 +996,10 @@ def main() -> None:
     parser.add_argument("--base-url", help="ask the LLM at this OpenAI-compatible server")
     parser.add_argument("--specs", type=Path, default=Path("experiments/sets/eval7"), help="folder with one sub-folder per spec")
     parser.add_argument("--runs", type=int, default=3, help="repetitions per spec")
+    parser.add_argument("--samples", type=int, default=SAMPLES,
+                        help="answers drawn per rule, fact list, link and question (default 8)")
     parser.add_argument("--temperature", type=float, default=0.7,
-                        help="variety of the 8 answers per rule, fact list, link and question")
+                        help="variety of those answers")
     parser.add_argument("--name", default="evaluation", help="output name: experiments/results/<name>.json and .md")
     parser.add_argument("--rescore", type=Path, help="score the runs saved in this .json again (no LLM)")
     parser.add_argument("--outcomes-base-url", help="with --rescore: add the questions about pairs of outcomes, "
@@ -1008,7 +1034,8 @@ def main() -> None:
                                     encoding="utf-8")
     elif args.base_url:
         raw_file = Path("experiments/results") / f"{args.name}.json"
-        data = collect(args.base_url, args.specs, args.runs, args.temperature, args.whole_run, args.examples)
+        data = collect(args.base_url, args.specs, args.runs, args.temperature, args.whole_run, args.examples,
+                       args.samples)
         raw_file.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     else:
         parser.error("give --base-url (to run the evaluation) or --rescore (to score saved runs)")

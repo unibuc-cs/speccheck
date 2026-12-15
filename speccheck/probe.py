@@ -4,8 +4,9 @@ Why: earlier steps keep whatever most of 8 LLM answers say. But 8 answers
 from the same model often repeat the same mistake. So here the LLM gets a
 different, simpler question: about ONE requirement at a time, about two, or
 about two numbers of the formal model. Each question is asked 8 times and
-the answers are counted. formalize.formalize calls the functions below in
-this order.
+the answers are counted. (8 is the default: each function below takes
+`samples`, and formalize.formalize passes its own, `speccheck --samples`.)
+formalize.formalize calls the functions below in this order.
 
 `question` asks three things about one requirement.
 
@@ -164,7 +165,8 @@ class Question(NamedTuple):
 # answer that the questions of this file count need more than this share of
 # the answers (formalize.py uses it too).
 MAJORITY = 0.5
-# Answers drawn per reading or link, spread over its situations (and orders).
+# Answers drawn for each question, unless a function is given another count
+# (`samples`). For a reading they are spread over its situations and the two orders.
 ANSWERS = 8
 # At most this many other readings are tried per rule.
 MAX_READINGS = 3
@@ -343,7 +345,7 @@ OUTCOMES_SCHEMA = {
 
 
 def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
-             temperature: float, keep_answers: bool = False) -> None:
+             temperature: float, keep_answers: bool = False, samples: int = ANSWERS) -> None:
     """Three questions about one requirement (see the top of this file).
 
     For each rule: is its translation the only reading of its words? For each
@@ -355,6 +357,8 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     symbol_list   the symbols as shown to the model in the other steps
     keep_answers  also store every answer with its reason, and the readings
                   the model proposed (for the experiments)
+    samples       answers drawn for each question; those about a reading are
+                  spread over its situations and the two orders
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     text_of = {rule["id"]: rule["text"] for rule in formal["rules"]}
@@ -401,8 +405,8 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     questions: list[Question] = []
     for rule in agreed + split:
         for probe in rule["probes"]:
-            # The 8 answers are spread over the situations and the two orders.
-            share = max(1, ANSWERS // (2 * len(probe["situations"]))) if probe["situations"] else 0
+            # The answers are spread over the situations and the two orders.
+            share = max(1, samples // (2 * len(probe["situations"]))) if probe["situations"] else 0
             for situation in probe["situations"]:
                 for translation_first in (True, False):
                     prompt = _pair_prompt(rule, probe, situation, translation_first, descriptions)
@@ -415,7 +419,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
             link["check"] = {"when": when}
             prompt = (f"Requirement:\n{text_of[link['restates']]}\n\n"
                       f"Situation:\n{describe(when, descriptions)}")
-            questions.append(Question(LINK_SYSTEM, LINK_SCHEMA, prompt, ANSWERS,
+            questions.append(Question(LINK_SYSTEM, LINK_SCHEMA, prompt, samples,
                                       record=link["check"], translation_first=None))
         # A link that only renames (see _renamed) is also asked about with
         # both symbols in view: can the one hold and the other not?
@@ -425,7 +429,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
             link.setdefault("check", {})["renames"] = {"own": own, "other": other}
             prompt = (f"Statement A:\n{describe(own, descriptions)}\n\n"
                       f"Statement B:\n{describe(other, descriptions)}")
-            questions.append(Question(_about(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA, prompt, ANSWERS,
+            questions.append(Question(_about(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA, prompt, samples,
                                       record=link["check"]["renames"], translation_first=None))
     # With Z3: the voted facts that make a requirement impossible to obey.
     voted_formulas = {fact_id: vocab.parse(fact["formula"]) for fact_id, fact in voted.items()}
@@ -437,7 +441,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     for fact_id, rule in suspects.items():
         voted[fact_id]["check"] = {"against": rule["id"]}
         prompt = f"Requirement:\n{rule['text']}\n\nStatement:\n{voted[fact_id]['text']}"
-        questions.append(Question(FACT_SYSTEM, FACT_SCHEMA, prompt, ANSWERS,
+        questions.append(Question(FACT_SYSTEM, FACT_SCHEMA, prompt, samples,
                                   record=voted[fact_id]["check"], translation_first=None))
 
     # Ask the questions of all three kinds at once.
@@ -713,7 +717,7 @@ def _first(pairs: list[tuple], first: set | None) -> list[tuple]:
 
 
 def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-             keep_answers: bool = False, first: set | None = None) -> None:
+             keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """For rules that can apply together, can both get what they demand?
 
     Runs after `question` and `parts`, on the links and facts they left
@@ -737,6 +741,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                               "formula": "(not (and payment_taken payment_refused))", ...}
 
     keep_answers  also store every answer with its reason (for the experiments)
+    samples       answers drawn for each pair
     first         the rules whose pairs are asked about first. At most
                   MAX_PAIRS pairs are asked about; when a change is checked,
                   its rules come last in the document, and in a long one
@@ -753,7 +758,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         _, _, first_demands, second_demands = pair
         prompt = (f"Statement A:\n{describe(first_demands, descriptions)}\n\n"
                   f"Statement B:\n{describe(second_demands, descriptions)}")
-        return llm.ask(system, prompt, OUTCOMES_SCHEMA, ANSWERS, temperature)
+        return llm.ask(system, prompt, OUTCOMES_SCHEMA, samples, temperature)
 
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
@@ -780,7 +785,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
 
 
 def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-               keep_answers: bool = False, first: set | None = None) -> None:
+               keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """For two rules that clash, can their conditions both hold?
 
     Runs after `outcomes`, on all the facts that the questions before it left
@@ -798,6 +803,7 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                                 "support": "7/8", "formula": "(not (and <condition of R5> <condition of R7>))", ...}
 
     keep_answers  also store every answer with its reason (for the experiments)
+    samples       answers drawn for each pair
     first         the rules whose pairs are asked about first (see outcomes).
                   At most MAX_QUESTIONS pairs are asked about
     """
@@ -812,7 +818,7 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         _, _, first_only, second_only = pair
         prompt = (f"Statement A:\n{describe(first_only, descriptions)}\n\n"
                   f"Statement B:\n{describe(second_only, descriptions)}")
-        return llm.ask(system, prompt, OUTCOMES_SCHEMA, ANSWERS, temperature)
+        return llm.ask(system, prompt, OUTCOMES_SCHEMA, samples, temperature)
 
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
@@ -889,7 +895,7 @@ APPLIES_SCHEMA = {
 
 
 def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-            keep_answers: bool = False, first: set | None = None) -> None:
+            keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """Does what one rule demands make another rule apply?
 
     Runs after `conditions`, on all the facts that the questions before it
@@ -937,7 +943,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     a to b, and an example whose own demand makes a rule apply describes the
     situation of their conflict (checks._mark_examples).
 
-    keep_answers: as in `outcomes`. At most MAX_QUESTIONS questions.
+    keep_answers, samples: as in `outcomes`. At most MAX_QUESTIONS questions.
     first  the rules of a change, when one is checked: only the pairs with
            one of them are asked about. The conflict that an answer adds is
            between the two rules of its pair, and a conflict among the rules
@@ -954,7 +960,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     def ask(pair: tuple) -> list[dict]:
         a, _, part = pair
         prompt = f"Requirement:\n{a['text']}\n\nStatement B:\n{describe(part, descriptions)}"
-        return llm.ask(system, prompt, APPLIES_SCHEMA, ANSWERS, temperature)
+        return llm.ask(system, prompt, APPLIES_SCHEMA, samples, temperature)
 
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
@@ -1028,7 +1034,7 @@ THINGS_SCHEMA = {
 
 
 def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-           keep_answers: bool = False, first: set | None = None) -> None:
+           keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """In a spec about runs, do two rules that clash speak of the same thing?
 
     Many calls are made in one run, and a rule about one of them is written
@@ -1065,7 +1071,7 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     rules of a pair as doubtful when more than half of the answers say
     "different" (checks._mark_different_things).
 
-    keep_answers, first: as in `applies`. At most MAX_QUESTIONS questions.
+    keep_answers, samples, first: as in `applies`. At most MAX_QUESTIONS questions.
     """
     if formal.get("situation") != "run":
         return
@@ -1078,7 +1084,7 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     def ask(pair: tuple) -> list[dict]:
         a, b = pair
         prompt = f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}"
-        return llm.ask(THINGS_SYSTEM, prompt, THINGS_SCHEMA, ANSWERS, temperature)
+        return llm.ask(THINGS_SYSTEM, prompt, THINGS_SCHEMA, samples, temperature)
 
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
@@ -1137,7 +1143,7 @@ PARTS_SCHEMA = {
 
 
 def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-          keep_answers: bool = False, first: set | None = None) -> None:
+          keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """Is one count a part of another?
 
     Numbers can fail to fit where no rule says the opposite of another:
@@ -1170,7 +1176,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                       "apart"; a part that overlaps another gives a fact of
                       its own, (>= total part).
 
-    A rejected rule takes no part. keep_answers, first: as in `outcomes`;
+    A rejected rule takes no part. keep_answers, samples, first: as in `outcomes`;
     a pair counts as a rule's when the rule uses one of its two numbers. At
     most MAX_QUESTIONS questions.
     """
@@ -1194,7 +1200,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     def ask(pair: tuple) -> list[dict]:
         a, b = pair
         prompt = f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}"
-        return llm.ask(system, prompt, PARTS_SCHEMA, ANSWERS, temperature)
+        return llm.ask(system, prompt, PARTS_SCHEMA, samples, temperature)
 
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, pairs))
@@ -1303,7 +1309,7 @@ WORDS_SCHEMA = {
 
 
 def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False,
-          first: set | None = None) -> None:
+          first: set | None = None, samples: int = ANSWERS) -> None:
     """Does a conflict of two rules hold in the words of the two?
 
     Every other question of this file sets formulas against formulas. A formula can say more
@@ -1348,7 +1354,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     of a record as doubtful when more than half of the answers say "apart"
     (checks._mark_apart).
 
-    keep_answers, first: as in `applies`. At most MAX_QUESTIONS questions.
+    keep_answers, samples, first: as in `applies`. At most MAX_QUESTIONS questions.
     """
     by_id = {rule["id"]: rule for rule in formal["rules"]}
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
@@ -1365,7 +1371,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
         prompt = (f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}\n\n"
                   "The situation in which the program says they cannot both be obeyed:\n"
                   f"{describe(finding['when'], descriptions)}")
-        return llm.ask(WORDS_SYSTEM, prompt, WORDS_SCHEMA, ANSWERS, temperature)
+        return llm.ask(WORDS_SYSTEM, prompt, WORDS_SCHEMA, samples, temperature)
 
     with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
         replies = list(pool.map(ask, found))

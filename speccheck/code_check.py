@@ -5,7 +5,8 @@ is, does not allow: "the seo agent publishes the page itself", where the
 definition of that agent does not list the tool that publishes, and the
 change says that no definition changes. The catalog of the project
 (catalog.py) says what the code allows. `against` holds each rule of the
-change against it:
+change against it, and asks the model each question below `samples` times
+(8 by default, speccheck --samples):
 
 1. What the change alters is not held against it, so that is asked first.
    a. `altered`: the model reads what the change says of itself (`said`)

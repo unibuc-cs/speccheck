@@ -8,7 +8,8 @@ this file:
                 event each one reacts to (its trigger), and the symbols
                 (variables) needed to express them (_read).
     2. sample   each rule is translated to logic N times, independently
-                (_translate).
+                (_translate). N is `samples`, 8 by default (speccheck
+                --samples), and the same N holds in the steps below.
     3. cluster  the N translations are put in groups that mean the same: two
                 go together when Z3 proves that no situation tells them apart.
                 If they (nearly) all mean the same, the rule is accepted. If
@@ -39,7 +40,7 @@ this file:
                 If most answers agree ("not retained"), that meaning becomes
                 an assumed fact, a "link" (example: _links).
     6. probe    simple questions about concrete situations, each answered
-                8 times; what most answers say counts. In the order asked:
+                N times; what most answers say counts. In the order asked:
                 probe.question    about one requirement: is the translation
                                   the only reading of its words? does the
                                   rule demand what its link claims? does it
@@ -341,12 +342,15 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
               keep_samples: bool = False, whole_run: bool = False, first: set | None = None) -> dict:
     """Turn a requirements document into a formal.json dict.
 
-    samples           answers drawn per rule (step 3 compares them to find a
-                      second reading) and for the domain facts (for the
-                      majority vote of step 4)
+    samples           N, the answers drawn each time the LLM is asked
+                      something that is counted: per rule (step 3 compares
+                      them to find a second reading), for the domain facts
+                      (the majority vote of step 4), for each link (step 5)
+                      and for each question of step 6 (probe.py)
     temperature       variety of those answers
     keep_samples      also store every raw LLM answer: under "samples" in each
-                      rule and under "fact_samples". The checks ignore them.
+                      rule and under "fact_samples", and the count asked for
+                      under "samples_asked". The checks ignore them.
                       The experiments use this so that the clustering and the
                       vote can be redone later without a GPU.
     whole_run         the rules are about a whole run of the system, in which
@@ -363,7 +367,7 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     vocab = Vocabulary(symbols)
     shown = _symbol_list(symbols)
 
-    # Steps 2 and 4 ask the LLM. Each call asks for `samples` (8) answers. The
+    # Steps 2 and 4 ask the LLM. Each call asks for `samples` (8 by default) answers. The
     # threads only wait for replies, so that up to 16 requests (128 answers, the
     # server's --max-num-seqs) are open at once; the server writes them together
     # on its GPUs. The facts question sees only the symbols, not the
@@ -439,39 +443,40 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     }
     # Step 6 (probe.py). `question` adds "probes" to the rules, and a "check"
     # to the links and to the facts it tests.
-    question(llm, formal, vocab, shown, temperature, keep_samples)
+    question(llm, formal, vocab, shown, temperature, keep_samples, samples=samples)
     # Assumed facts that say which count is a part of which ("about": "parts").
     # Asked before the questions about two rules, since its facts can change
     # what those find.
-    parts(llm, formal, vocab, temperature, keep_samples, first=first)
+    parts(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
     # Assumed facts about the outcomes of two rules ("between").
-    outcomes(llm, formal, vocab, temperature, keep_samples, first=first)
+    outcomes(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
     # Assumed facts about the conditions of two rules that clash ("between",
     # with "about": "conditions").
-    conditions(llm, formal, vocab, temperature, keep_samples, first=first)
+    conditions(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
     # Assumed facts that say where what one rule demands makes another rule
     # apply ("between", with "about": "applies").
-    applies(llm, formal, vocab, temperature, keep_samples, first=first)
+    applies(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
     # In a spec about runs: do two rules that clash, each with a condition of
     # its own, speak of the same thing ("thing_pairs")? No fact comes of it;
     # checks.py marks the conflict doubtful where they do not.
-    things(llm, formal, vocab, temperature, keep_samples, first=first)
+    things(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
     # About each conflict of two rules that the checks find in the model as it
     # is now: do the two clash as they are written ("word_pairs")? No fact
     # comes of it; checks.py marks the conflict doubtful where they do not.
-    words(llm, formal, temperature, keep_samples, first=first)
+    words(llm, formal, temperature, keep_samples, first=first, samples=samples)
 
     if keep_samples:
         for rule, answers in zip(formal_rules, answers_per_rule):
             rule["samples"] = answers
         # Of a rule that was translated twice, "samples" are the answers its
-        # translation comes from, and these are the other eight. Those of the
+        # translation comes from, and these are the others. Those of the
         # second round may use a symbol that did not stay.
         for index, answers in other_answers.items():
             formal_rules[index]["first_samples" if formal_rules[index].get("reread") else "reread_samples"] = answers
         for rule, answers in zip(to_restate, restatements):
             rule["restated_samples"] = answers
         formal["fact_samples"] = fact_answers
+        formal["samples_asked"] = samples  # what each of these requests asked for: a vote counts against it
     return formal
 
 

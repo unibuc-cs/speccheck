@@ -8,9 +8,16 @@ Written next to the spec (or into --out):
     formal.json     stage 1: the spec as logic: symbols, assumed facts, rules  (formalize.py)
     findings.json   stage 2: what the solver proved, with its wording          (checks.py)
     report.md       stage 3: the same, in plain language                       (explain.py)
+    usage.json      what the check asked of the model: requests, the tokens of their prompts
+                    and of the answers, and the seconds it took (also said on stderr)
 
 Options that change what is done:
 
+    --samples N       the answers drawn each time the model is asked something
+                      that is counted (default 8): the translations of a rule,
+                      the domain facts, each question of probe.py and of the
+                      check against the code. What most of them say counts;
+                      fewer answers cost fewer tokens.
     --change DIR      check an OpenSpec change against the specs that exist
                       (change.py), instead of one spec file. The change is
                       applied to the specs, the result is written as merged.md
@@ -77,6 +84,7 @@ import glob
 import json
 import re
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -99,7 +107,10 @@ def main() -> None:
     parser.add_argument("--reasoning", metavar="EFFORT",
                         help="how much the model is to think before each answer: none, low, medium, high "
                              "(default: nothing is said to a local server, none to a hosted model of OpenAI)")
-    parser.add_argument("--samples", type=int, default=8, help="answers drawn per rule and for the domain facts")
+    parser.add_argument("--samples", type=int, default=8,
+                        help="answers drawn each time the model is asked something that is counted: the "
+                             "translations of a rule, the domain facts, each question about the rules and "
+                             "about the code (default 8)")
     parser.add_argument("--temperature", type=float, default=0.7, help="variety of those answers")
     parser.add_argument("--formal", type=Path, nargs="+", help="reuse these formal model files instead of asking the LLM")
     parser.add_argument("--out", type=Path, help="output folder (default: the spec's folder)")
@@ -119,6 +130,7 @@ def main() -> None:
                              "speccheck/catalog.py). Each rule of the change is then also held against the code: "
                              "does it demand what the code, as it is, does not allow?")
     args = parser.parse_args()
+    began = time.time()
 
     if bool(args.spec) == bool(args.change):
         parser.error("give a spec file, or --change with an OpenSpec change folder")
@@ -192,7 +204,8 @@ def main() -> None:
                 for piece in pieces]
         models = []
         with ProcessPoolExecutor(max_workers=min(len(pieces), 32)) as pool:
-            for number, model in enumerate(pool.map(_formalize_part, jobs), start=1):
+            for number, (model, usage) in enumerate(pool.map(_formalize_part, jobs), start=1):
+                _add(llm.usage, usage)  # each part asked the model on a connection of its own
                 print(f"speccheck: part {number} of {len(pieces)} "
                       + ("could not be formalized" if "error" in model else "formalized"), file=sys.stderr)
                 (out / "parts" / f"merged_{number:02}.md").write_text(pieces[number - 1].text, encoding="utf-8")
@@ -283,11 +296,15 @@ def main() -> None:
                          f"against: {'; '.join(failed)}."]
     report = render(findings, models, title, note, parts=bool(pieces)) + "".join(f"{line}\n" for line in rules_table)
     (out / "report.md").write_text(report, encoding="utf-8")
+    if llm:
+        _save(out / "usage.json", {**llm.usage, "seconds": round(time.time() - began)})
+        print(f"speccheck: {llm.usage['requests']:,} requests to the model, {llm.usage['prompt_tokens']:,} tokens "
+              f"of prompts and {llm.usage['completion_tokens']:,} tokens of answers", file=sys.stderr)
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to a legacy encoding
     print(report)
 
 
-def _formalize_part(job: tuple) -> dict:
+def _formalize_part(job: tuple) -> tuple[dict, dict]:
     """Formalize the document of one part of a large project. Runs in a worker process.
 
     job = (base_url, model name, reasoning, the part's document (a Merged),
@@ -295,11 +312,13 @@ def _formalize_part(job: tuple) -> dict:
     model, or {"error": the reason} when the part could not be formalized in
     two tries: the LLM failed, it did not keep the scenario labels, or it
     made a rule without a label (the id of such a rule could be the label
-    that a scenario of another part has).
+    that a scenario of another part has). And what the part asked of the
+    model, over both tries (LLM.usage).
     """
     base_url, model_name, reasoning, piece, samples, temperature, whole_run, first = job
-    reason = ""
+    reason, spent = "", {}
     for _ in range(2):
+        llm = None
         try:
             llm = LLM(base_url, model_name, reasoning)
             model = formalize(llm, piece.text, samples, temperature, whole_run=whole_run, first=first)
@@ -307,10 +326,19 @@ def _formalize_part(job: tuple) -> dict:
             unlabelled = [rule["id"] for rule in model["rules"] if rule["id"] not in piece.scenarios]
             if unlabelled:
                 raise ValueError(f"the read step made rules without a scenario label ({', '.join(unlabelled)})")
-            return model
+            return model, _add(spent, llm.usage)
         except Exception as error:  # one part must not stop the others
             reason = str(error)
-    return {"error": reason}
+            if llm:
+                _add(spent, llm.usage)
+    return {"error": reason}, spent
+
+
+def _add(total: dict, usage: dict) -> dict:
+    """Add what one connection asked of the model (LLM.usage) to `total`, in place; returns `total`."""
+    for key, value in usage.items():
+        total[key] = total.get(key, 0) + value
+    return total
 
 
 def _save(path: Path, data) -> None:
