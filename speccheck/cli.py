@@ -1,82 +1,29 @@
-"""cli.py: runs the three stages on one spec file and writes the results.
+"""cli.py: runs the three stages on one spec file, or on an OpenSpec change, and writes the results.
 
     python -m speccheck SPEC.md --base-url http://localhost:18200/v1
     python -m speccheck --change openspec/changes/NAME --base-url http://localhost:18200/v1
 
 Written next to the spec (or into --out):
 
-    formal.json     stage 1: the spec as logic: symbols, assumed facts, rules  (formalize.py)
-    findings.json   stage 2: what the solver proved, with its wording          (checks.py)
-    report.md       stage 3: the same, in plain language                       (explain.py)
-    usage.json      what the check asked of the model: requests, the tokens of their prompts
-                    and of the answers, and the seconds it took (also said on stderr)
+    formal.json      stage 1: the spec as logic: symbols, assumed facts, rules  (formalize.py)
+    findings.json    stage 2: what the solver proved, with its wording          (checks.py)
+    report.md        stage 3: the same, in plain language                       (explain.py)
+    usage.json       what the check asked of the model: requests, the tokens of their prompts
+                     and of the answers, and the seconds it took (also said on stderr)
+    merged.md        with --change: the specs with the change applied           (change.py)
+    code_rules.json  with --catalog: what was asked and found for every rule of the change
+                     against the code                                           (code_check.py)
+    refined.md       with --review: the rules with the notes of the LLM's review (refine.py)
 
-Options that change what is done:
+What each option does is said where `main` declares it (python -m speccheck --help), and
+with a command to copy in commands.md. Without --base-url no LLM is asked: that needs
+--formal, and the report then holds the proven facts without wording, and no scenarios.
 
-    --samples N       the answers drawn each time the model is asked something
-                      that is counted (default 8): the translations of a rule,
-                      the domain facts, each question of probe.py and of the
-                      check against the code. What most of them say counts;
-                      fewer answers cost fewer tokens.
-    --change DIR      check an OpenSpec change against the specs that exist
-                      (change.py), instead of one spec file. The change is
-                      applied to the specs, the result is written as merged.md
-                      and goes through the three stages; the report then shows
-                      the findings that involve an added or modified
-                      requirement, and the gaps that a removed one leaves
-                      open. In findings.json every finding says so
-                      ("about_change"), and the others are not worded.
-                      merged.md and formal.json also hold what the change
-                      removes (labels X1, X2, ...); the checks leave it out.
-    --whole-run       the rules are about a whole run of the system, in which
-                      several things happen one after the other (an agent
-                      that calls tools: "WHEN a call of ship_parcel succeeds
-                      in a run with a plan THEN an earlier request_signoff
-                      was approved"), not about one moment. Two rules that
-                      react to two different happenings can then clash: the
-                      conflict is not marked doubtful, and probe.py asks
-                      about the pair like about any other.
-    --examples PATTERN
-                      with --change: a scenario whose text (its name and the
-                      lines below it) matches the pattern is an example, one
-                      concrete case and not a rule for all cases. A conflict
-                      with examples is marked doubtful, unless every example
-                      in it says by itself that the other rules apply in its
-                      case. PATTERN is a regular expression, e.g. "^Example:".
-    --against PATTERN with --change: check the change only against the spec
-                      files whose name matches ("billing-*"), besides the
-                      files it touches.
-    --catalog FILE    with --change: the catalog of the project's code
-                      (catalog.py). Each rule of the change is also held
-                      against the code (code_check.py): does it demand what
-                      the code, as it is, does not allow? What was asked and
-                      found for every rule is written to code_rules.json.
-
-A project whose specs have more than 100 scenarios (change.PART_LIMIT) is too
-large for one document. Its change is checked in parts: one document for
-each spec file that the change does not touch, with that file and the files
-the change touches. The documents and formal models of the parts are written
-into parts/ (merged_01.md, formal_01.json, ...), the parts are formalized at
-the same time, and one report is written. A finding among the rules of the
-change says in how many parts it was found as it is shown, and what is not
-doubtful comes first. Not with --review; scenarios are not looked for.
-
-    --formal FILE...  no formalization: reuse saved formal model(s). A name
-                      with * in it stands for every file it matches. With
-                      --change, each document takes the saved models that
-                      hold its rules, so the models of the parts of a large
-                      project can all be given, in any order, also when
-                      --against selects fewer spec files than were formalized.
-    --reasoning EFFORT
-                      how much the model is to think before each answer, in
-                      the server's words: none, low, medium, high. Without
-                      it a local server is told nothing, and a hosted model
-                      of OpenAI is told none. Thinking makes a run slower,
-                      and with a hosted model dearer.
-    (no --base-url)   no LLM at all: needs --formal; the report holds the
-                      proven facts without wording, and no scenarios.
-    --review          also let an LLM review the text itself (refine.py).
-                      Optional and off by default.
+A project whose specs have more than 100 scenarios (change.PART_LIMIT) is too large for one
+document. Its change is checked in parts (change.parts): the documents and the formal models
+of the parts are written into parts/ (merged_01.md, formal_01.json, ...), the parts are
+formalized at the same time, and one report is written. Not with --review; scenarios are
+not looked for.
 """
 
 import argparse
@@ -99,6 +46,7 @@ from .refine import confirm, refine, refined_text
 
 
 def main() -> None:
+    """The command `speccheck`: reads the options, runs the stages and writes the files that the header lists."""
     parser = argparse.ArgumentParser(prog="speccheck", description="Check a requirements spec for conflicts, gaps and ambiguities.")
     parser.add_argument("spec", type=Path, nargs="?", help="the requirements document (Markdown or plain text)")
     parser.add_argument("--change", type=Path, help="an OpenSpec change folder (openspec/changes/NAME) to check against the specs that exist")
