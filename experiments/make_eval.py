@@ -2,517 +2,24 @@
 
     python -m experiments.make_eval eval33     (only the sets named; all if none)
 
-change_dev/ is development data for the change check: the OpenSpec-format
-specs of eval9/ and eval10/ as projects with a change (see as_projects).
+A set holds specs for which the right answer is known: each spec, or each change of
+a project, comes in versions, and a version has a defect that was planted by rule.
+The library spec of eval/ says "add the member to the waiting list for the book",
+and its version `direct` adds "THE Library System SHALL NOT add any member to a
+waiting list": a run on it must report the two as a conflict. For each version this
+script writes the spec and expected.json, which evaluate.py counts a run against.
 
-An evaluation set measures the formal check on specs that were NOT used to
-develop the prompts. Each set is held-out until its results are read to
-design something; from then on it is development data. Below, E4, T15 and
-the like are entries of research_log.md (E an experiment with a table, T a
-small trial), and a step is one of the design steps listed at its end:
+experiments/sets/README.md tells every set: its versions, what each plants, and the
+keys of expected.json. Two tables of this file say what is written:
 
-    eval/    written 2026-11-17. Held-out in E4 and E5; development data since.
-    eval2/   written 2026-11-18. Held-out in E7; development data since.
-    eval3/   written 2026-11-18. Held-out in E8; development data since.
-    eval4/   written 2026-11-18. Held-out in E9; development data since.
-    eval5/   written 2026-11-18. Held-out in E10; development data since.
-    eval6/   written 2026-11-19. Held-out in E11; development data since.
-    eval7/   written 2026-11-19, after E11. Held-out in E12; development data since.
-    eval8/   written 2026-11-20, after E12 and T15. Held-out in E13; development
-             data since.
-    size/    written 2026-11-20 with eval8/: one spec of 30 requirements, to
-             see what a larger document does. Not part of the eval8 numbers.
-             Read in E13; development data since.
-    size2/   written 2026-11-22: one spec of 100 requirements. Read in E14.
-    eval9/   written 2026-11-23, after T19, before the parentheses repair of
-             the facts vote. Same design as eval8/. Held-out in E15;
-             development data since.
-    eval10/  written 2026-11-23, after E15, before the doubtful mark on gaps.
-             Same design as eval8/, except that 3 of the 6 specs name the
-             condition of their two complementary requirements with two words
-             ("passes" / "fails") instead of one and its negation.
-    eval12/  written 2026-11-24, after E17, before the questions about pairs of
-             outcomes. Same design as eval8/, but every spec has a direct AND
-             an overlap version, and all 12 planted conflicts say the opposite
-             outcome in other words ("switch the heater on" / "cut the power
-             to the heater"), two of them as a retention period ("delete the
-             payslips" / "keep every payslip for ten years"). That is the kind
-             of conflict the earlier sets missed.
-
-Each set has six small specs (new domains; half Kiro EARS, half OpenSpec), each
-in several versions. The defects are planted by rule, so the expected answer is
-known by construction:
-
-    clean      nothing planted. Any reported conflict is a false alarm.
-    direct     one requirement added that plainly contradicts an existing one
-               (a blanket prohibition, or the opposite outcome on the same trigger).
-    overlap    one requirement added whose condition can hold together with an
-               existing one, with an incompatible outcome (an exception that
-               nobody reconciled). The clash needs both conditions to line up.
-    ambiguity  one requirement reworded so that it has two readings
-               (eval2 and eval3 have two such versions per spec).
-    gap        (eval8 on) one of two complementary requirements removed: "WHEN a
-               container is inserted AND it is on the list" stays, "... AND it
-               is not on the list" goes. Nothing then says what to do in that case.
-
-eval3 to eval6 have one conflict version per spec, and two kinds of
-ambiguity per spec, three specs per kind: a boundary, the scope of
-"and"/"or", the scope of "only", the scope of "if". Their clean specs also
-contain, as real specs do, events that could clash if they happened at the
-same moment; eval4 adds counted events ("for the third time"); eval6 adds
-conflicts whose WHEN part is a state ("WHEN the station is out of order").
-
-Written per version: experiments/sets/<set>/<spec>_<version>/spec.md and expected.json with
-
-    conflicts  groups of requirement numbers (position in the document) that
-               must be reported as conflicts
-    ambiguous  requirement numbers that must be flagged as ambiguous
-    allowed    conflicts that are a fair consequence of a planted ambiguity:
-               neither required nor counted as false alarms
-    gaps       (gap versions) requirement numbers: a gap must be reported in
-               which the event of that requirement happens
-    covered    (clean versions, eval8 on) requirement numbers whose event has
-               all its cases covered: a gap in which it happens is a false alarm
-
-eval11/ is of another kind (written 2026-11-24, after E16, before the check of
-an OpenSpec change against the existing specs was built): six OpenSpec
-projects. A project has the specs that exist (openspec/specs/<capability>/
-spec.md, two or three files, six scenarios in all) and ONE change
-(openspec/changes/<name>/, with a proposal.md and one delta file for each
-capability it touches). Each project comes in five versions, which differ only
-in the change:
-
-    clean      the change adds a requirement that covers both of its cases
-               (in three projects it also removes an unrelated requirement).
-               Nothing may be reported about the change.
-    direct     the change adds a requirement that plainly contradicts an
-               existing scenario (three projects), or
-    overlap    one whose condition can hold together with an existing
-               scenario, with an incompatible outcome (the other three).
-    modified   the change rewrites an existing requirement (a state: "WHEN a
-               storm warning is in force"), so that it now clashes with a
-               scenario in another spec file.
-    gap        the change adds a requirement that covers one of two cases.
-    narrowed   the change rewrites a requirement and drops one of its two
-               complementary scenarios.
-
-The planted conflicts negate the outcome of an existing scenario in its own
-words ("opens the gate" / "does not open the gate"). The set is meant to test
-the change check (the merge, and which findings belong to the change), not the
-choice of symbols, whose limits the earlier sets measure.
-
-Written per version: experiments/sets/eval11/<project>_<version>/openspec/...
-and expected.json. A scenario is named there by "capability/requirement/
-scenario", as it is after the change:
-
-    conflicts  pairs of scenarios that must be reported as a conflict
-    gaps       scenarios: a gap must be reported in which their event happens
-    covered    (clean) the added scenarios, whose event has both cases
-               covered: a gap in which it happens is a false alarm
-
-eval13/ is of the same kind (written 2026-11-24, after E18, before a gap that
-a removal opens was tied to the change): six more OpenSpec projects, with nine
-existing scenarios each. Among them is one conflict that the specs have before
-any change ("unlock the room door" / "do not unlock any room door"); no change
-touches the two scenarios it is between. Six versions:
-
-    clean      the change adds a requirement that covers both of its cases.
-    modified   it rewrites a requirement so that it clashes with a scenario
-               in another spec file (as in eval11).
-    removed    it REMOVES the requirement that held one of two complementary
-               cases; the other case is in a requirement of its own. A gap
-               for their event must be reported as the change's.
-    narrowed   it rewrites a requirement and drops one of its two
-               complementary scenarios (as in eval11): the same gap.
-    retired    it REMOVES the only requirement for an event. Nothing may be
-               reported about the change: nobody reacts to that event now,
-               by decision.
-    sibling    it rewrites a requirement: one scenario gets a harmless
-               addition, the other is word for word the same, and that one is
-               part of the old conflict. Nothing may be reported about the
-               change.
-
-expected.json has, besides the keys above:
-
-    old        the conflict that the specs had before the change. It must not
-               be shown as the change's.
-    nothing    true: no conflict and no gap may be reported about the change
-
-eval14/ is of the same kind again (written 2026-11-24, after E19): six more
-OpenSpec projects with seven existing scenarios each. Six versions:
-
-    clean      the change adds a requirement that covers both of its cases.
-    direct     it adds a requirement for the trigger of an existing scenario,
-               with the opposite outcome said in other words ("switches the
-               floodlights on" / "keeps the floodlights dark").
-    overlap    it adds a requirement for a state, which forbids, in the same
-               words, what a scenario in the other spec file demands.
-    modified   it rewrites a requirement so that it clashes with a scenario
-               in the other spec file (as in eval11 and eval13).
-    gap        it adds a requirement that covers one of two cases.
-    removed    it REMOVES the requirement that held one of two complementary
-               cases (as in eval13).
-
-mixed/ (written 2026-11-25; no design change goes with it; run in E22) is one
-larger OpenSpec project, a city marathon: four spec files, 28 requirements,
-39 scenarios, and ONE change that does everything the sets above do one at a
-time (PROJECTS_MIXED says which part plants what):
-
-    it adds       a requirement with both of its cases (nothing to report), one
-                  for the trigger of an existing scenario with the opposite
-                  outcome in other words (conflict), one for a state that
-                  forbids what a scenario in another spec file demands
-                  (conflict), and one with one of two cases (gap)
-    it rewrites   a requirement so that it clashes with an existing scenario
-                  (conflict), one with a harmless addition to one of its two
-                  scenarios (nothing), and one that loses a scenario (gap)
-    it removes    the requirement that held one of two cases (gap), and the
-                  only requirement for an event (nothing)
-    it renames    a requirement (nothing)
-
-The specs also have one conflict from before the change ("old"), and a fourth
-spec file that the change does not touch. Expected about the change: 3
-conflicts and 3 gaps.
-
-eval16/ (written 2026-11-25, after E23 and T27, before a rule that demands
-nothing is rejected and before a long document is read in pieces) has six
-specs written the way real tool specs are, after what E23 showed about them:
-14 scenarios each, in OpenSpec format, most with two or three outcomes ("THEN
-the tool writes a new snapshot AND records the snapshot in the index AND
-prints the size of the snapshot"), with commands, messages and exit codes in
-quotes. The domains are invented (a backup tool, a package registry, a log
-shipping agent, a thumbnail service, a build runner, a file sync client).
-Four versions each, planted as in size/ and size2/:
-
-    clean      nothing planted
-    direct     one scenario added for the condition of an existing one, with
-               an outcome that cannot hold together with its outcome
-    overlap    one scenario added for a state, which forbids, in the same
-               words, one of the outcomes of an existing scenario
-    gap        one of two complementary scenarios removed
-
-A clean spec was meant to have no rule for a special case of another rule's
-condition, so that a conflict reported there would be a false alarm. That did
-not hold: the rules that cut across the others (the rate limit and the upload
-limit of the registry, the time limit of the runner) clash with the ordinary
-cases, so a conflict in a clean version can be a fair finding. And the
-statuses in quotes (`timed out`, 201) are values that are not words, which
-stopped 6 to 8 of 48 runs. Held-out in E24; development data since.
-
-eval17/ (written 2026-11-25, after E24, before a symbol list with a name that
-is not a word is repaired) has six more specs of that kind, 10 scenarios
-each, made to bring out what stopped those runs. Every spec has states,
-codes, regions or labels that the text gives in quotes and that are not
-words: `rolled back`, `in review`, `pending-sync`, `auth-only`, `50-50`,
-`kind:bug`, `.dep/config`, 402. The domains are a deployment tool, an issue
-tracker, a DNS service, a payment gateway, a mail queue and a feature-flag
-service. Four versions each, as in eval16. This time a clean spec has no
-rule that cuts across the others. Held-out in E25; development data since.
-
-eval18/ (written 2026-11-26, after E25, before the translations of a rule
-vote when they differ in the symbols they use) has six more specs of that
-kind, 7 scenarios each (a secrets tool, a job scheduler, a webhook service, a
-linter, a migration tool, a paging service). It is there for what such a
-vote could cost: the ambiguities. Five versions each:
-
-    clean       nothing planted
-    direct      one scenario added for the condition of an existing one, with
-                an outcome that cannot hold together with its outcome
-    ambiguity1  a limit reworded so that it has two readings ("reaches 90
-                days": at 90 days only, or from 90 days on)
-    ambiguity2  one scenario reworded with "only if", with an "if" at the end
-                of two outcomes, or with "and ... or ... and"
-    gap         one of two complementary scenarios removed
-
-eval19/ (written 2026-11-26, after E27, before the model is asked whether
-the conditions of two rules can hold together) has six specs of 8 scenarios
-(a playlist service, a greenhouse controller, a library hold shelf, a stadium
-gate, a photo archive, a freezer monitor). Its clean versions hold what real
-specs are full of and ours were not: two scenarios whose conditions exclude
-each other by what they mean, though no word of one is the opposite of a
-word of the other ("a playlist has no tracks", "the first track of a
-playlist has an album image"), and that set the same thing to two values.
-For the solver both conditions can hold, and the two scenarios clash there.
-Five versions each:
-
-    clean       nothing planted; the two scenarios above must not be reported
-                as a conflict (or only as a doubtful one)
-    direct      one scenario added for the condition of an existing one, with
-                an outcome that cannot hold together with its outcome
-    overlap1    one scenario added whose condition is a mode of the whole
-                system, and can hold together with the condition of an
-                existing scenario; the outcomes cannot
-    overlap2    the same with a condition about the thing that the existing
-                scenario is about ("the card is valid", "the account of the
-                reader is blocked"): these two must still be found
-    gap         one of two complementary scenarios removed
-
-eval20/ (written 2026-11-26, after E28 and a first look at the specs of an
-agent system, before three things were built for specs of that kind) has four
-OpenSpec projects whose rules are about a whole run of an assistant that
-calls tools: "WHEN a call of `ship_parcel` succeeds in a run with a plan THEN
-an earlier call of `request_signoff` in the run was approved". Each has
-settings, rules about calls, and examples: scenarios about one concrete case
-("WHEN dana asks to ship parcel k7 ..."), whose names start with "Example:".
-Four changes each:
-
-    clean   a requirement with three examples of one request under three
-            conditions, and a rule about a call; nothing may be reported.
-            Read as general rules, the examples clash with each other
-    cross   a rule about one kind of run that forbids what an existing rule
-            demands when another call succeeds in such a run: two rules that
-            react to two different happenings of the same run
-    direct  two rules about one function that cannot both hold
-    twins   a setting whose name differs from an existing setting by one
-            word, with another value; nothing may be reported
-
-eval21/ (written 2026-11-27, after E29 and the first runs of the tool on a
-real project of that kind, before the mark for examples was changed) has
-four more projects about an assistant that calls tools. Each has one rule
-about a call, and one example with no condition of its own: "Example: a book
-is lent: WHEN mira asks to borrow book b12 THEN `lend_book` is called once
-...". Three changes each, all of which add examples:
-
-    variant  two more cases of the request of the existing example, each
-             under a condition of its own ("WHEN the same request runs while
-             b12 is reserved for another reader THEN `lend_book` is never
-             called ..."); nothing may be reported. Read as rules, the first
-             is a special case of the existing example and clashes with it
-    same     an example with the words of the existing one in its WHEN part
-             and the opposite outcome: the two describe one case, and that
-             conflict must be found
-    breaks   an example whose own outcome makes the rule about the call
-             apply, and breaks it ("... THEN `lend_book` succeeds once AND
-             `check_card` is never called"): that conflict must be found
-
-eval22/ (written 2026-11-27, after E30 and the tool's own runs on a real
-project of an agent system, before the question whether what one rule
-demands makes another rule apply) has four more projects of that kind. Each
-has two rules about calls: one demands that an earlier call in the run was
-approved ("WHEN a call of `check_in_guest` succeeds in a run with a plan THEN
-an earlier call of `ask_manager` in the run was approved"), the other a
-state from before the run ("WHEN a call of `refund_stay` succeeds THEN the
-guest's card was verified at check-in"). Three changes each:
-
-    chain   a kind of run in which the first call succeeds, and a rule that
-            the approving call is never made in such a run, said from the
-            side of the call ("WHEN a call of `ask_manager` is made THEN the
-            run is not a late-arrival run"). No two rules clash by
-            themselves: the conflict needs that an approved call is a call
-            that was made. It must be found
-    breaks  an example that breaks the first rule by what it demands itself
-            ("... THEN the plan is written once AND `check_in_guest` succeeds
-            once AND `ask_manager` is never called"). It must be found
-    near    the same form as "chain", for the second rule: a kind of run in
-            which that call succeeds, and a rule that the verifying call is
-            never made in such a run. Nothing may be reported: "the card was
-            verified at check-in" does not say that `verify_card` is called
-            in this run
-
-eval23/ (written 2026-11-27, after E31 and a run of the tool on the real
-project from scratch, before the question whether a rule applies is told
-about rules that apply in several cases) has four more projects of that
-kind. Each has the rule that a call needs an earlier approved call, and a
-rule whose condition names two calls ("WHEN a call of `ask_vet` or
-`order_medicine` is made THEN the agent making it is the reception agent").
-Three changes each:
-
-    chain    as in eval22/: a kind of run in which the first call succeeds,
-             and a rule that the approving call is never made in such a run.
-             It must be found, and the rule about two calls must not be set
-             against the new rule
-    breaks   as in eval22/: an example that breaks the first rule by what it
-             demands itself. It must be found
-    several  a rule that the OTHER of the two calls is never made in a kind
-             of run ("WHEN a call of `order_medicine` is made THEN the run
-             is not a check-up run"), and a rule about the approving call
-             in such a run. Nothing may be reported: the rule about two
-             calls applies when either is made, so it does not say that
-             `order_medicine` is called
-
-eval24/ (written 2026-11-27, after E32, in which 11 of 36 runs stopped
-because the read step returned a scenario about two calls twice, under one
-label; before that case is repaired) has four more projects of that kind.
-Each has the rule that a call needs an earlier approved call, a rule whose
-condition names two calls ("WHEN a call of `order_lenses` or `order_frame`
-is made THEN the run writes an audit entry"), and a rule whose condition
-names three. Three changes each:
-
-    direct  a rule that says the opposite of the rule about two calls, for
-            the second of them in a kind of run ("WHEN a call of
-            `order_frame` is made in a warranty run THEN the run writes no
-            audit entry"). It must be found: the rule about two calls must
-            be in the checks, and for both calls
-    breaks  as in eval22/ and eval23/: an example that breaks the first rule
-            by what it demands itself. It must be found (9 of the 12 such
-            runs of eval23/ stopped)
-    quiet   a rule that one of the three calls is never made in a kind of
-            run, and a rule about the approving call in such a run. Nothing
-            may be reported
-
-eval25/ (written 2026-11-27, after E33 and a look at the wrong answers to
-the question about two outcomes in the reports of a real project of an agent
-system; before that question is told what does not count) has four more
-projects of that kind. The wrong answers there had two shapes: the model
-said how a system works ("a refused request leaves a log entry", "a tool
-cannot be called if its module is not imported"), or it took two statements
-about two different things for statements about one ("the limit is 40" and
-"nothing was called"; "every live page" and "pages without a date"). Each
-project has three rules about three happenings, and three changes that each
-add one rule about a fourth:
-
-    words  what the new rule demands excludes what the first rule demands,
-           by the meaning of the words, said in other words ("the customer
-           was sent a confirmation" against "no message is sent to any
-           customer"). The two rules react to two happenings of one run. It
-           must be found
-    works  what the new rule demands would not go together with what the
-           second rule demands in a system that works as one expects, but
-           the words allow both ("the code that builds the price list does
-           not import the mail module" and "`send_mail` is called once").
-           No conflict may be reported
-    other  what the new rule demands is about another thing than what the
-           third rule demands ("every bed of the east house is watered" and
-           "no bed of the west house is watered"). No conflict may be
-           reported
-
-eval26/ (written 2026-11-27, after E34 and a trial in which the question
-whether a rule applies, asked twice on the same runs, gave a right step 8 of
-8 answers once and 3 of 8 the second time; before the question says what "a
-situation in which the requirement applies" is) has four more projects of
-that kind, with the four changes of eval22/ and eval23/ together. Two need a
-step from what a rule demands to the condition of another, and two must not
-get one:
-
-    chain    a kind of run in which a call succeeds, and a rule that the
-             approving call is never made in such a run. It must be found
-    breaks   an example that breaks the rule about the approving call by
-             what it demands itself. It must be found
-    several  a rule that the other of two calls of one rule is never made in
-             a kind of run. No conflict may be reported
-    near     a rule that a call is never made in a kind of run, where an
-             existing rule demands a state from before the run ("the tooth
-             was X-rayed at an earlier visit" does not say that `take_xray`
-             is called). No conflict may be reported
-
-eval27/ (written 2026-11-27, after E35, in which formalize._read had
-described symbols as a moment, "a call to ask_astronomer is being made", in
-specs that are about whole runs, and a chain of three rules was then not
-found; before formalize._read is told that a situation is a run) has four more projects in
-the form of eval26/, with the same four changes.
-
-eval28/ (written 2026-11-28, after the runs on a real project of that kind,
-T51, in which a rule kept its real condition in what it demands, "it never
-succeeds for a page that is protected", and examples that say nothing of
-protection were set against it; before the test for an example is made
-stricter and before a translation that can never be obeyed is left out) has
-four more projects about an assistant that calls tools. Each has a rule of
-that shape, a rule that demands a state from the start of the run, and a
-rule whose condition is that state. Five changes:
-
-    chain    as in eval26/. It must be found
-    breaks   an example that says its item is held back and in which the
-             call succeeds for it. It must be found
-    apart    an example in which the call succeeds, and which does not say
-             that its item is held back. No conflict may be reported
-    refused  an example in which the call is refused for an item that is
-             held back. No conflict may be reported
-    pair     an example about two items, one of them held back, with
-             opposite outcomes. No conflict may be reported
-
-eval29/ (written 2026-11-28, after the runs on a real project of that kind,
-in which the questions of step 6 were cut off at 40 for a document, and one
-rule in a hundred got a translation that can never be obeyed; before that
-limit is raised and before such a rule is read again) has three larger
-projects of the same kind: four spec files of eight scenarios each, and a
-change that adds a workflow of six or seven scenarios in a spec file of its
-own, as the changes of the real project do. A document then has 38 or 39
-scenarios, and a change has more than 200 pairs with one of its rules. The
-spec files are in the order of their names, the new one last, so the pairs
-with a rule of the first spec file are asked about first. Five changes:
-
-    words_near  the workflow has a rule that says the opposite, in other
-                words, of a rule in the first spec file. It must be found
-    words_far   the same against a rule in the last of the four spec files.
-                It must be found
-    chain       as in eval26/, against the second spec file. It must be found
-    breaks      an example of the workflow that breaks, by what it demands
-                itself, the rule about an approved call in the last spec
-                file. It must be found
-    quiet       the workflow alone. No conflict may be reported
-
-Every spec file has a rule that demands a state from the start of the run,
-and every workflow an example about two items with opposite outcomes: the
-two shapes whose translation could not be obeyed (T52).
-
-eval30/ (written 2026-11-29, after E38, in which every change of eval29/ had
-a conflict in every run between two rules of the form "WHEN a call of X is
-made THEN the agent making it is the Y agent": who makes a call was written
-as one fact about the whole run; before the read step is told that a fact
-about one call names the call) has four projects of three spec files. Each
-spec file has such a rule about its own tools, and a rule about the token
-that a call carries. Four changes, each a workflow in a spec file of its
-own:
-
-    same_who     in one kind of run, a call of an existing tool is made by
-                 another agent than the existing rule says. It must be found
-    same_token   in one kind of run, a call of an existing tool carries
-                 another token than the existing rule says. It must be found
-    other_who    a rule about who makes the call of the workflow's own
-                 tool. No conflict may be reported
-    other_token  a rule about the token of the call of the workflow's own
-                 tool. No conflict may be reported
-
-eval31/ (written 2026-11-29) has four more projects of the form of eval28/,
-with its five changes: `chain` and `breaks` must be found, `apart`, `refused`
-and `pair` must give no conflict.
-
-eval32/ (written 2026-11-29, after T68. The conflicts that nobody planted
-and that are left come from a translation that says more than the words of
-its rule: a circumstance of the condition is left out, "while another page
-links to it", or a restriction of what is demanded, "for a page that is
-protected"; before the model is asked, about a conflict that was found,
-whether the two rules clash as they are written) has four more projects of
-the form of eval28/, with six changes:
-
-    chain     as in eval28/. It must be found
-    breaks    as in eval28/. It must be found
-    opposite  a rule that says the opposite of an existing rule for one kind
-              of run: such a run writes no record. It must be found
-    variant   an example of the existing request with one more circumstance,
-              "while the ramp is closed", in which the call is never made.
-              No conflict may be reported
-    apart     as in eval28/. No conflict may be reported
-    pair      as in eval28/. No conflict may be reported
-
-eval33/ (written 2026-12-01, after E42. Of the four reasons why one change
-of the real project cannot be built, one is arithmetic: a batch may hold
-more items than the steps of a run allow. No rule says the opposite of
-another; the numbers do not fit. Before the search for conflicts tries the
-ends of a range that the conditions leave open, and before the model is
-asked whether one count is a part of another) has four projects with
-numbers: a rule that a run stays inside a budget of steps, a rule that one
-tool succeeds at most so many times in a run, and six changes:
-
-    chain    as in eval28/. It must be found
-    direct   a request for any number of items in a range, with one call of
-             the capped tool for each; the range goes past the cap. It must
-             be found
-    sum      a request for any number of items in a range, with a call and a
-             hand-over (or two calls) for each; each count alone fits the
-             budget and the two together do not. It must be found
-    fits     the change `sum` with a smaller range, which fits the budget.
-             No conflict may be reported
-    other    a request whose answer lists any number of things in a range
-             that goes past the budget; what an answer lists is no step.
-             No conflict may be reported
-    setting  one more setting, with a value above the budget. No conflict
-             may be reported
-
-Two projects name the budget as a setting, with a rule for its value, so
-their `sum` is a conflict of three rules; two give the number in the rule.
-The four say a range in four ways ("for any n from 1 to 30", "k is between
-1 and 30", "for every b from 1 up to 30", "at least 1 and at most 30").
+    SETS            eval/ to eval10/, eval12/, size/, size2/: one small spec with one
+                    planted defect; eval16/ to eval19/: one spec written like a real
+                    tool spec
+    PROJECT_SETS    eval11/, eval13/, eval14/, mixed/: an OpenSpec project with one
+                    change; eval20/ to eval33/: a project about an assistant that
+                    calls tools, with one change; change_dev/: development data for
+                    the change check, the OpenSpec-format specs of eval9/ and eval10/
+                    as projects with a change (as_projects)
 """
 
 import json
@@ -635,9 +142,9 @@ SPECS = {
 }
 
 
-# The second set (eval2), written on 2026-11-18. Every planted ambiguity was
-# chosen so that both readings make sense in the domain: a reader would have
-# to ask which one is meant.
+# The second set (eval2). Every planted ambiguity was chosen so that both
+# readings make sense in the domain: a reader would have to ask which one is
+# meant.
 SPECS2 = {
     "transfer": {
         "format": "ears",
@@ -780,8 +287,7 @@ SPECS2 = {
     },
 }
 
-# The third set (eval3), written on 2026-11-18 before the ambiguity questions
-# were changed and before conflicts needing two events at once were marked.
+# The third set (eval3).
 SPECS3 = {
     "helpdesk": {
         "format": "ears",
@@ -911,10 +417,8 @@ SPECS3 = {
     },
 }
 
-# The fourth set (eval4), written on 2026-11-18 after E8 and before step 17
-# (events written as states) was designed. Like
-# eval3, with events in every spec, and with counted events ("for the third
-# time"), the kind that E8 showed being written as states.
+# The fourth set (eval4). Like eval3, with events in every spec, and with
+# counted events ("for the third time").
 SPECS4 = {
     "elevator": {
         "format": "ears",
@@ -1044,12 +548,10 @@ SPECS4 = {
     },
 }
 
-# The fifth set (eval5), written on 2026-11-18 after E9 and before steps 19
-# (delete_property) and 20 (failures as events) were changed. Its clean specs
-# have counted failures whose outcome clashes with another event's ("the PIN
-# check fails for the third time": block; "the cardholder unblocks the card":
-# unblock), which eval4 lacked; two conflicts are "remove" against "keep", the
-# pattern of delete_property.
+# The fifth set (eval5). Its clean specs have counted failures whose outcome
+# clashes with another event's ("the PIN check fails for the third time":
+# block; "the cardholder unblocks the card": unblock), which eval4 lacked; two
+# conflicts are "remove" against "keep", the pattern of delete_property.
 SPECS5 = {
     "cards": {
         "format": "ears",
@@ -1179,10 +681,9 @@ SPECS5 = {
     },
 }
 
-# The sixth set (eval6), written on 2026-11-19 after E10 and before step 21
-# (states read as events) was changed. Four of its planted conflicts pair a
-# rule whose WHEN part is a state ("WHEN the station is out of order") with a
-# rule that reacts to an event; one is "remove" against "keep" again.
+# The sixth set (eval6). Four of its planted conflicts pair a rule whose WHEN
+# part is a state ("WHEN the station is out of order") with a rule that reacts
+# to an event; one is "remove" against "keep" again.
 SPECS6 = {
     "charging": {
         "format": "ears",
@@ -1312,10 +813,9 @@ SPECS6 = {
     },
 }
 
-# Folder -> the specs written into it.
-# The seventh set (eval7), written on 2026-11-19 after E11. Three planted conflicts are "remove" against "keep", each worded
-# differently; two clean specs remove one thing and keep another, which must
-# not clash.
+# The seventh set (eval7). Three planted conflicts are "remove" against "keep",
+# each worded differently; two clean specs remove one thing and keep another,
+# which must not clash.
 SPECS7 = {
     "photos": {
         "format": "openspec",
@@ -1445,11 +945,8 @@ SPECS7 = {
     },
 }
 
-# The eighth set (eval8), written on 2026-11-20 after E12 and T15 and before
-# step 26 (gaps in which an event happens; conflicts searched only among rules
-# that share symbols) was built. New in this set: every spec has a "gap"
-# version, in which one of two complementary requirements is removed, so that
-# gaps get an expected answer for the first time:
+# The eighth set (eval8). New in this set: every spec has a "gap" version, in
+# which one of two complementary requirements is removed, with
 #     gaps     in the gap version: a gap must be reported in which the event
 #              of this requirement happens (its other case is no longer covered)
 #     covered  in the clean version: both cases of this requirement's event
@@ -1598,10 +1095,9 @@ SPECS8 = {
     },
 }
 
-# A set of its own (size), written on 2026-11-20 together with eval8: one spec
-# of 30 requirements. All specs so far have 4 to 6. It shows what a larger
-# document does to formalize._read, to the solver stage and to the findings; it
-# is not part of the eval8 numbers.
+# A set of its own (size): one spec of 30 requirements, where the specs
+# before it have 4 to 6. It shows what a larger document does to
+# formalize._read, to the solver stage and to the findings.
 SPECS_SIZE = {
     "campsite": {
         "format": "ears",
@@ -1649,12 +1145,9 @@ SPECS_SIZE = {
     },
 }
 
-# A second set for size (size2), written on 2026-11-22 before the run that
-# tests the larger answer limit of formalize._read (READ_MAX_TOKENS 8192 ->
-# 24576): one spec of 100 requirements, a ferry line. The read answer for 30
-# requirements was about 4,000 to 5,000 tokens, so 100 requirements do not fit
-# in 8192. The versions are those of `size`: clean, a direct conflict, an
-# overlap conflict, a gap. The 20 events in "covered" have both of their cases
+# A second set for size (size2): one spec of 100 requirements, a ferry line.
+# The versions are those of `size`: clean, a direct conflict, an overlap
+# conflict, a gap. The 20 events in "covered" have both of their cases
 # written, so a gap for one of them on the clean spec is a false gap.
 SPECS_SIZE2 = {
     "ferry": {
@@ -1784,10 +1277,9 @@ SPECS_SIZE2 = {
     },
 }
 
-# Written on 2026-11-23, after T19 and before the parentheses repair of the
-# facts vote. Same design as eval8: six new domains, three with a direct and
-# three with an overlap conflict, each kind of ambiguity in three specs, and a
-# gap version that removes the second of two complementary requirements.
+# eval9. Same design as eval8: six new domains, three with a direct and three
+# with an overlap conflict, each kind of ambiguity in three specs, and a gap
+# version that removes the second of two complementary requirements.
 SPECS9 = {
     "crossing": {
         "format": "ears",
@@ -1929,11 +1421,10 @@ SPECS9 = {
     },
 }
 
-# Written on 2026-11-23, after E15 and before the doubtful mark on gaps. The
-# design of eval8, except that 3 of the 6 specs (baggage, inspection,
-# passports) name the condition of requirements 1 and 2 with two words
-# ("within the weight limit" / "overweight"), the case that gave all false gaps
-# so far; the other 3 use one condition and its negation.
+# eval10. The design of eval8, except that 3 of the 6 specs (baggage,
+# inspection, passports) name the condition of requirements 1 and 2 with two
+# words ("within the weight limit" / "overweight"); the other 3 use one
+# condition and its negation.
 SPECS10 = {
     "baggage": {
         "format": "ears",
@@ -2228,7 +1719,7 @@ SPECS12 = {
     },
 }
 
-# eval11: OpenSpec projects, each with one change (see the module docstring).
+# eval11: OpenSpec projects, each with one change (experiments/sets/README.md, part 3).
 #   specs     capability -> (purpose, requirements): what exists before the change
 #   changes   version -> the change: its folder name, the "why" of its
 #             proposal, its delta (capability -> ADDED / MODIFIED / REMOVED,
@@ -3080,6 +2571,7 @@ SPECS19 = {
         4, [1, 3]),
 }
 
+# Folder -> the specs written into it.
 SETS = {"eval": SPECS, "eval2": SPECS2, "eval3": SPECS3, "eval4": SPECS4, "eval5": SPECS5,
         "eval6": SPECS6, "eval7": SPECS7, "eval8": SPECS8, "eval9": SPECS9, "eval10": SPECS10,
         "eval12": SPECS12, "size": SPECS_SIZE, "size2": SPECS_SIZE2, "eval16": SPECS16, "eval17": SPECS17,

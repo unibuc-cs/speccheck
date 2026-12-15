@@ -27,7 +27,9 @@ T22).
   has 3 or 4 projects with changes. A set was written before a design
   change and used as a held-out test, nearly always once (the table says
   where twice). After its results were read it became development
-  data, and all of them are development data now.
+  data, and all of them are development data now. What the versions of
+  each set plant is told in `experiments/sets/README.md`, and from
+  `eval35/` on in the `README.md` of the set's folder.
 
   | Set | Versions | Planted | Held-out in |
   |---|---|---|---|

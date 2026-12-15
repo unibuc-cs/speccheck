@@ -30,7 +30,7 @@ All forms then score the saved runs with the solver and write
 experiments/results/<name>.md. No GPU is needed for that, so the same runs can be
 scored again after a change to checks.py, or under other settings.
 
-What is counted, from the expected.json next to each spec (see make_eval.py):
+What is counted, from the expected.json next to each spec (its keys: experiments/sets/README.md):
 
     planted conflicts found    over all (expected conflict, run) pairs
     unexpected conflicts       reported conflicts that were neither expected
@@ -46,7 +46,7 @@ The score is given for several ways of running the check ("configurations"),
 each switching one part on or off. All are computed from the same LLM runs.
 
 A folder with an openspec/ folder in it is an OpenSpec project with one change
-(eval11, see make_eval.py). Its specs are merged with the change
+(from eval11 on, experiments/sets/README.md). Its specs are merged with the change
 (speccheck/change.py) and the merged document is what gets formalized. Such
 cases are scored on their own (change_tables): only the findings that involve
 the change count, as in the report of `speccheck --change`.
