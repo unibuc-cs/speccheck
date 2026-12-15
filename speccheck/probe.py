@@ -1,137 +1,35 @@
-"""probe.py: double-checks what the LLM decided earlier, by asking it simple questions.
+"""probe.py: step 6 of formalize.py. It double-checks what the LLM decided earlier, with simple questions.
 
-Why: earlier steps keep whatever most of 8 LLM answers say. But 8 answers
-from the same model often repeat the same mistake. So here the LLM gets a
-different, simpler question: about ONE requirement at a time, about two, or
-about two numbers of the formal model. Each question is asked 8 times and
-the answers are counted. (8 is the default: each function below takes
-`samples`, and formalize.formalize passes its own, `speccheck --samples`.)
-formalize.formalize calls the functions below in this order.
+The earlier steps keep what most of the answers of one model say, and those answers often
+repeat one mistake. So here the model gets a smaller question: about one requirement,
+about two, or about two numbers. Each is asked `samples` times (default 8), and the
+answers are counted:
 
-`question` asks three things about one requirement.
+    "WHEN the failed attempts reach 5, lock the account"    translated as: exactly 5
+    another reading:  5 or more
+    question:         "6 attempts, account not locked: which reading do the words mean,
+                       A, B, or either?"
+    result:           with half of the answers or fewer for the translation, the rule is
+                      reported as ambiguous
 
-  Does the requirement really mean what we translated?
+formalize.formalize calls these in this order. Each has its example in plan.md 5.7:
 
-     "WHEN the failed attempts reach 5, lock the account"
-     our translation:          exactly 5 attempts
-     another possible reading: 5 or more attempts
-     question:  "6 attempts, account not locked: which reading do the
-                 words mean, A, B, or either?"
-     result:    if our translation gets half of the answers or fewer, the
-                requirement is reported as ambiguous.
+    question     one rule: its reading, a link about it, a fact that it contradicts
+    parts        is one count a part of another? (first: its facts change what the others find)
+    outcomes     can what two rules demand both be the case?
+    conditions   can the conditions of two rules that clash both hold?
+    applies      does what one rule demands make another rule apply?
+    things       do two rules that clash speak of the same thing? (specs about runs only)
+    words        do two rules that clash do so as they are written?
 
-  Does the requirement really say what a link claims?
+In formal.json the answers are under "probes" (a rule), "check" (a link or a fact),
+"outcome_pairs", "condition_pairs", "apply_pairs", "thing_pairs", "word_pairs" and
+"part_pairs". A fact that a question adds has "between" (its two rules) or, from `parts`,
+"numbers", and "about" when it is of `conditions`, `applies` or `parts`.
 
-     A link is an assumed fact that formalize._links makes, e.g. "removing
-     the record means it is no longer kept in the database".
-     question:  "The owner confirmed deletion, and the record is still in
-                 the database. Does the requirement allow that?"
-     result:    if most answers say no ("impossible"), the link is kept;
-                otherwise it is dropped.
-
-  Does the requirement agree with a fact that contradicts it?
-
-     A fact is a general truth that formalize._agreed_facts kept. Some facts
-     make a requirement impossible to obey, e.g. the fact "a deleted record
-     is removed" against the requirement "keep deleted records for audits".
-     Only such facts are asked about.
-     question:  "Does the requirement agree with this fact?"
-     result:    if most answers say "contradicts", the fact is dropped.
-
-`parts`: is one count a part of another?
-
-     "The steps of a run are at most 40" and "water_tray succeeds n times,
-     and the work is handed over n times, for any n from 1 to 30" do not
-     fit, and to Z3 the steps, the calls and the hand-overs are three
-     numbers with nothing between them. The model gets the two
-     descriptions. If most answers say that everything one counts is also
-     counted by the other, that is an assumed fact: the total is at least
-     its part, or at least the sum of two parts of which nothing is counted
-     by both. Asked before the questions about two rules below, since its
-     facts can change what they find.
-
-`outcomes`: can what two requirements demand both be the case?
-
-     Two rules that can apply in the same situation, written with different
-     symbols: "take the price from the balance" became payment_taken, and
-     "refuse all payments" became payment_refused. To Z3 both can be true,
-     so it sees no conflict, unless a fact says that they exclude each other.
-     question:  "A: payment_taken is TRUE. B: payment_refused is TRUE.
-                 Can both hold in the same snapshot?"
-     result:    if most answers say "impossible", that becomes an assumed
-                fact, (not (and payment_taken payment_refused)). Like every
-                assumed fact it can only add a conflict, and the report
-                quotes it.
-
-`conditions`: can the conditions of two requirements that clash both hold?
-
-     Two rules that clash only in a situation that cannot happen: "WHEN
-     tasks.md does not exist THEN proceed without a warning" and "WHEN the
-     agent reads tasks.md AND incomplete tasks are found THEN display a
-     warning". To Z3 a file can be read and not exist, so it reports a
-     conflict there, unless a fact says that the two conditions exclude each
-     other.
-     question:  "A: tasks_md_exists is FALSE. B: tasks_md_read is TRUE,
-                 all_tasks_complete is FALSE. Can both hold in the same
-                 snapshot?"
-     result:    if most answers say "impossible", that becomes an assumed
-                fact, (not (and <condition of one> <condition of the other>)).
-                A conflict proven from the rules alone then stays in the
-                report, marked doubtful; one that needs an assumed fact is
-                not found any more (checks.find_conflicts).
-
-`applies`: for two rules a and b, does what a demands make b apply?
-
-     The other questions compare what two rules demand, or their two
-     conditions. A contradiction can also be a chain:
-
-         R1  "WHEN a call of check_in_guest succeeds in a run with a plan
-              THEN an earlier call of ask_manager in the run was approved"
-         R4  "WHEN a call of ask_manager is made THEN the run is not a late-arrival run"
-         R5  "WHEN a call of check_in_guest succeeds in a late-arrival run THEN ..."
-
-     In a late-arrival run with a plan in which a guest is checked in, R1
-     demands an approved call, and R4 says that no such call is made there.
-     No two of the three clash by themselves: nothing says that an approved
-     call is a call that was made. So the model is asked, with the words of
-     R1: "Where this requirement applies and is obeyed, is this the case: a
-     call of ask_manager is made?" If most answers say "yes", it is an
-     assumed fact, and Z3 finds the conflict of R1 and R4 with it. Asked
-     only where the answer can add a finding (_bridge_pairs).
-
-`things`: in a spec about runs, for two rules that clash and have each a
-condition of its own, are what they demand about the same thing?
-
-     "WHEN a call of ask_ramp_chief is made THEN the agent making it is the
-     ramp agent" and "WHEN a call of open_night_shift is made THEN the agent
-     making it is the night agent" speak of two calls, and "the agent making
-     it" became one fact about the run. If most answers say "different", the
-     conflict of the two is doubtful.
-
-`words`: for a conflict of two rules that is found, do the two clash as
-they are written?
-
-     A formula can say more than the words of its rule: "it never succeeds
-     for a vehicle that is flagged" written as "it never succeeds", or an
-     example "... while the ramp is closed" written with the condition of
-     the example before it. The model gets the words of the two rules and
-     the situation of the conflict. If most answers say that the words keep
-     the two apart, the conflict is doubtful.
-
-In formal.json the answers end up under "probes" (in a rule), "check" (in a
-link or a fact), "outcome_pairs", "condition_pairs", "apply_pairs",
-"thing_pairs", "word_pairs" and "part_pairs". A fact added by `outcomes`,
-`conditions` or `applies` has "between" (its two rules); one of `conditions`
-also has "about": "conditions", one of `applies` "about": "applies", and
-one of `parts` "about": "parts".
-
-A spec about an agent that calls tools has rules about a whole run ("WHEN a
-call of ship_parcel succeeds in a run with a plan THEN an earlier
-request_signoff was approved"). When the formal model says so
-("situation": "run", set by `formalize(whole_run=True)`), `outcomes` and
-`conditions` also ask about two rules that react to two different
-happenings, since both can be in one run, and the prompts that speak of a
-snapshot speak of a run (_about).
+In a spec about whole runs ("situation": "run", set by formalize(whole_run=True)) the
+prompts speak of a run, not of a snapshot (_about), and `outcomes` and `conditions` also
+ask about two rules that react to two different happenings.
 """
 
 from collections import Counter
@@ -176,9 +74,8 @@ MAX_READINGS = 3
 # report says how many pairs it left out.
 MAX_PAIRS = 40
 # `parts`, `conditions`, `applies`, `things` and `words` each ask at most this
-# many questions for a document. With 40, `applies` left out one question in
-# three in the parts of that project, by the place of a rule in the document;
-# with 200, none. Only `applies` has reached it.
+# many questions for a document. Only `applies` comes near it: 200 is enough for
+# every part of the real project, where 40 left out one question in three.
 MAX_QUESTIONS = 200
 
 READINGS_SYSTEM = """\
@@ -346,19 +243,24 @@ OUTCOMES_SCHEMA = {
 
 def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
              temperature: float, keep_answers: bool = False, samples: int = ANSWERS) -> None:
-    """Three questions about one requirement (see the top of this file).
+    """Three questions about one requirement (plan.md 5.7, checks 1 to 3).
 
-    For each rule: is its translation the only reading of its words? For each
-    link: does the rule demand what the link claims? For each voted fact that
-    makes a rule impossible to obey: does the rule agree with it?
+    - Is the translation the only reading of the words? The model proposes other
+      readings; for one that differs, it is shown a situation in which the two differ.
+      With half of the answers or fewer for the translation, the rule is reported as
+      ambiguous (checks.settled).
+    - Does the rule demand what a link about it claims ("removing the record means that
+      it is no longer kept")? The link stays if most answers say so.
+    - Does the rule agree with a voted fact that makes it impossible to obey? The fact
+      is left out if most answers say that the rule contradicts it.
 
-    formal        the formal model: "probes" are added to its rules, and a
-                  "check" to its links and to the voted facts it asks about
+    Adds "probes" to the rules, and a "check" to the links and facts asked about.
+
     symbol_list   the symbols as shown to the model in the other steps
-    keep_answers  also store every answer with its reason, and the readings
-                  the model proposed (for the experiments)
-    samples       answers drawn for each question; those about a reading are
-                  spread over its situations and the two orders
+    keep_answers  also store every answer with its reason, and the proposed readings
+                  (for the experiments)
+    samples       answers drawn for each question; those about a reading are spread
+                  over its situations and the two orders
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     text_of = {rule["id"]: rule["text"] for rule in formal["rules"]}
@@ -482,16 +384,15 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
 
 def _other_readings(vocab: Vocabulary, rule: dict, proposed: list[dict], facts: list,
                     same_symbols: bool) -> list[dict]:
-    """The readings that differ from the translation, and their situations.
+    """The proposed readings that differ from the translation, each with its situations.
 
-    same_symbols  keep only readings over the translation's own symbols. Used
-                  for readings the model proposes: one with other symbols
-                  usually borrows a condition from another requirement ("only
-                  if the order is not canceled"), and the answers would then
-                  be about that requirement, not about these words.
+    For each reading kept, up to two situations: one in which the translation is obeyed
+    and the reading broken, and the other way round if there is one.
 
-    For each reading kept, up to two situations: one in which the translation
-    is obeyed and the reading broken, and, if there is one, the other way round.
+    same_symbols  keep only readings over the translation's own symbols. A reading that
+                  the model proposes with other symbols usually borrows a condition from
+                  another requirement ("only if the order is not canceled"), and the
+                  answers would then be about that requirement.
     """
     translation = vocab.rule(rule)
     kept, kept_rules = [], []
@@ -542,14 +443,12 @@ def _pair_prompt(rule: dict, probe: dict, situation: dict, translation_first: bo
 
 
 def _link_situation(vocab: Vocabulary, link: dict, facts: list) -> dict | None:
-    """A situation in which the rule applies and the link's claim is false.
+    """A situation in which the rule applies and the link's claim is false, or None.
 
-    For the link of D2 shown in `question`: deletion_confirmed = TRUE,
-    property_record_retained_in_db = TRUE.
-    The situation uses only the symbols of the restatement that the link keeps
-    ("antecedent", "consequent"), not D2's own symbol property_record_removed:
-    that symbol's description ("removed from the active data set") is the
-    lenient reading that the link is there to get around.
+    For the link of D2 in the comment of `question`: deletion_confirmed = TRUE,
+    property_record_retained_in_db = TRUE. Only the symbols of the restatement are used,
+    not D2's own property_record_removed: its description ("removed from the active data
+    set") is the lenient reading that the link is there to get around.
     """
     restated = vocab.rule({"id": link["restates"], "antecedent": link["antecedent"],
                            "consequent": link["consequent"]})
@@ -565,24 +464,14 @@ def _link_situation(vocab: Vocabulary, link: dict, facts: list) -> dict | None:
 def _renamed(vocab: Vocabulary, rule: dict, link: dict) -> tuple[dict, dict] | None:
     """Is the link the rule's own demand, moved to another symbol? Then: a case of the two apart.
 
-    For a link, formalize hides the symbol with which a rule says what it
-    demands (_symbols_to_hide), and the model writes the demand with the
-    symbols of the other rules. That finds two names for one thing. It also
-    happens that the model takes the nearest name for another thing:
-
         rule    "... `shipping.max_parcels` is the integer 20"   (= shipping_max_parcels 20)
         link    the same demand, for the limit of a batch        (= shipping_max_batch_parcels 20)
 
-    The question about a link confirms such a link, because it does not show
-    the rule's own symbol: the model takes the one it sees for the one in the
-    requirement. So when the restatement is the rule's own demand with one
-    symbol swapped for another of its kind, a second question shows both:
-
-        A: shipping_max_parcels = 20 (the most parcels in one request)
-        B: shipping_max_batch_parcels = 21 (the most parcels in one batch)
-
-    If the two are one thing, A and B cannot both hold. Returned are A and B,
-    or None when the link is not of this shape.
+    The question about a link does not show the rule's own symbol, so the model takes
+    the one it sees for the one in the requirement, and confirms such a link. A second
+    question shows both: "A: shipping_max_parcels = 20. B: shipping_max_batch_parcels =
+    21." If the two are one thing, A and B cannot both hold. Returns A and B, or None
+    when the link is not of this shape.
     """
     own = vocab.rule(rule).consequent
     restated = vocab.parse(link["consequent"])
@@ -665,10 +554,9 @@ def _contradicting_facts(vocab: Vocabulary, rule, facts: dict) -> list[str]:
 # ------------------------------------------- two rules: outcomes, conditions, applies
 
 
-# `conditions` asks about two conditions. Its prompt says more than
-# OUTCOMES_SYSTEM, that of `outcomes`, about what "impossible" may rest on: what a well-behaved system would
-# merely prevent ("an out-of-service machine cannot accept a container") is
-# not impossible.
+# The prompt of `conditions`. It says more than OUTCOMES_SYSTEM, that of `outcomes`,
+# about what "impossible" may rest on: what a well-behaved system would merely
+# prevent ("an out-of-service machine cannot accept a container") is not impossible.
 CONDITIONS_SYSTEM = """\
 You get two statements, A and B, about ONE snapshot of a software system and \
 its surroundings. Each is a list of facts, each marked TRUE or FALSE, or \
@@ -718,34 +606,19 @@ def _first(pairs: list[tuple], first: set | None) -> list[tuple]:
 
 def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
              keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
-    """For rules that can apply together, can both get what they demand?
+    """For two rules that can apply together: can what they demand both be the case?
 
-    Runs after `question` and `parts`, on the links and facts they left
-    standing. The model sees only the two outcomes, as facts with their
-    descriptions, not the requirements: like formalize's question about
-    domain facts, it is asked what the symbols mean, not what the system
-    should do.
+    "Take the price from the balance" became payment_taken, "refuse all payments"
+    payment_refused, and to Z3 both can be true. The model gets the two outcomes as
+    facts with their descriptions, not the requirements (plan.md 5.7, check 4). Where
+    most answers say "impossible", formal["background"] gets a fact with "between",
+    which can only add a conflict: (not (and payment_taken payment_refused)).
+    formal["outcome_pairs"] gets every pair asked about, with the count of its answers.
 
-    The prompt says what does not make two outcomes impossible. On a real
-    project the wrong answers had two shapes.
-    The model said how a system works: "a request that is refused generates
-    an audit event, so the audit log cannot be empty". Or it took statements
-    about two things for statements about one: "a run cannot have zero tool
-    calls if the maximum is 40".
-
-    Adds to formal:
-        "outcome_pairs"  every pair asked about, with the count of its answers
-        "background"     one assumed fact for each pair that most answers call
-                         impossible:
-                             {"id": "F4", "between": ["C1", "C6"], "support": "7/8",
-                              "formula": "(not (and payment_taken payment_refused))", ...}
-
+    first         the rules whose pairs are asked about first: at most MAX_PAIRS are
+                  asked about, and the rules of a change are the last of the document
     keep_answers  also store every answer with its reason (for the experiments)
     samples       answers drawn for each pair
-    first         the rules whose pairs are asked about first. At most
-                  MAX_PAIRS pairs are asked about; when a change is checked,
-                  its rules come last in the document, and in a long one
-                  they would not be reached
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     pairs = _first(list(_open_pairs(vocab, formal)), first)
@@ -786,26 +659,19 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
 
 def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
-    """For two rules that clash, can their conditions both hold?
+    """For two rules that clash: can their conditions both hold?
 
-    Runs after `outcomes`, on all the facts that the questions before it left
-    or added. The model sees the two conditions as facts with their
-    descriptions, without what the two conditions say alike, and not the
-    requirements. The question is that of `outcomes`, two statements about
-    one snapshot, with a prompt of its own (CONDITIONS_SYSTEM) and the same
-    form of answer.
+    "WHEN tasks.md does not exist THEN proceed without a warning" and "WHEN the agent
+    reads tasks.md AND incomplete tasks are found THEN display a warning" clash only
+    where a file is read and does not exist. The model gets the two conditions as facts,
+    without what they say alike, and not the requirements (plan.md 5.7, check 5). Where
+    most answers say "impossible", formal["background"] gets a fact with "about":
+    "conditions": (not (and <condition of R5> <condition of R7>)). With it a conflict
+    proven from the rules alone is marked doubtful, and one that needs an assumed fact
+    is not found any more (checks.find_conflicts). formal["condition_pairs"] gets every
+    pair asked about, with the count of its answers.
 
-    Adds to formal:
-        "condition_pairs"  every pair asked about, with the count of its answers
-        "background"       one assumed fact for each pair that most answers call
-                           impossible:
-                               {"id": "F9", "between": ["R5", "R7"], "about": "conditions",
-                                "support": "7/8", "formula": "(not (and <condition of R5> <condition of R7>))", ...}
-
-    keep_answers  also store every answer with its reason (for the experiments)
-    samples       answers drawn for each pair
-    first         the rules whose pairs are asked about first (see outcomes).
-                  At most MAX_QUESTIONS pairs are asked about
+    first, keep_answers, samples: as in `outcomes`. At most MAX_QUESTIONS pairs.
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     pairs = _first(list(_clashing_pairs(vocab, formal)), first)
@@ -896,58 +762,25 @@ APPLIES_SCHEMA = {
 
 def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
-    """Does what one rule demands make another rule apply?
+    """For two rules a and b: does what a demands make b apply?
 
-    Runs after `conditions`, on all the facts that the questions before it
-    left or added. The model gets the words of rule a and one part of the
-    condition of rule b, as a statement B, and says whether B must be true
-    wherever a applies and is obeyed. Six things in it were found on saved
-    runs:
+    A contradiction can be a chain. In a late-arrival run with a plan in which a guest
+    is checked in:
+        R1  "WHEN a call of check_in_guest succeeds in a run with a plan THEN an earlier
+             call of ask_manager in the run was approved"
+        R4  "WHEN a call of ask_manager is made THEN the run is not a late-arrival run"
+    The two do not clash by themselves: nothing says that an approved call was made. So
+    the model gets the words of a and one part of the condition of b, as a statement B,
+    and says whether B must be true wherever a applies and is obeyed (plan.md 5.7, check
+    6). Where most answers say "yes", formal["background"] gets a fact with "about":
+    "applies": (=> (and <condition of R1> <demand of R1>) ask_manager_called).
+    formal["apply_pairs"] gets every question, with the count of its answers and what
+    they say makes B true ("by"). Asked only where an answer can add a finding
+    (_bridge_pairs), at most MAX_QUESTIONS times.
 
-    - the words of the requirement are shown, not the symbols of what it
-      demands. The description of a symbol can say less than the requirement
-      ("an approval was granted", for a rule that an earlier request for
-      approval in the run was approved; a count of calls, for "succeeds once");
-    - the prompt is its own (APPLIES_SYSTEM) and says that what a system
-      would need is not what the words say ("to give the return label it
-      must have found the parcel" is no reason);
-    - B is shown alone, not with the condition of a as a situation, so that
-      the model judges B and nothing else;
-    - B is a statement to judge, and the prompt says that it is not given:
-      where B is one of the cases in which a applies ("a call of X or Y is
-      made", and B about Y), a given B makes a apply;
-    - the prompt says which situations count: those in which the condition of
-      the requirement is the case and the system has done what it demands,
-      not any run of a system that has the rule;
-    - a "yes" also says what makes B true: what a demands, or the condition
-      of a alone ("WHEN a call returns a refusal ...", and B "a call is
-      made"). In the second case the fact is "condition of a => B". With the
-      demand of a in it, a situation that b forbids by itself ("WHEN a call
-      is made THEN the run is not an emergency run", in an emergency run in
-      which a call returns a refusal) would be reported as a conflict of a
-      and b.
-
-    Adds to formal:
-        "apply_pairs"  every question asked, with the count of its answers,
-                       and for a "yes" what the answers say makes B true:
-                           {"rules": ["R1", "R4"], "part": {"ask_manager_called": true},
-                            "answers": {"yes": 8, "no": 0, "unclear": 0},
-                            "by": {"condition": 0, "demand": 8}}
-        "background"   one assumed fact for each question that most answers
-                       say yes to:
-                           {"id": "F9", "between": ["R1", "R4"], "about": "applies", "support": "8/8",
-                            "formula": "(=> (and <condition of R1> <demand of R1>) ask_manager_called)", ...}
-
-    With such a fact Z3 knows that where a is obeyed, that part of b's
-    condition holds. checks.py then finds a conflict that needs the step from
-    a to b, and an example whose own demand makes a rule apply describes the
-    situation of their conflict (checks._mark_examples).
-
-    keep_answers, samples: as in `outcomes`. At most MAX_QUESTIONS questions.
-    first  the rules of a change, when one is checked: only the pairs with
-           one of them are asked about. The conflict that an answer adds is
-           between the two rules of its pair, and a conflict among the rules
-           that existed before is not shown as the change's.
+    first  the rules of a change: only the pairs with one of them are asked about, so
+           that a conflict among the older rules is not shown as the change's
+    keep_answers, samples: as in `outcomes`
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     pairs = [pair for pair in _bridge_pairs(vocab, formal)
@@ -1035,42 +868,20 @@ THINGS_SCHEMA = {
 
 def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
            keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
-    """In a spec about runs, do two rules that clash speak of the same thing?
+    """In a spec about runs: do two rules that clash speak of the same thing?
 
-    Many calls are made in one run, and a rule about one of them is written
-    with a symbol that does not say which:
+    Many calls are made in one run, and "the agent making it" became one fact about the
+    run:
+        "WHEN a call of ask_ramp_chief is made THEN the agent making it is the ramp agent"
+        "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
+    The two clash in every run that has both calls. The model gets the words of the two
+    rules, names what each demand is about, and says whether it is the same thing
+    (plan.md 5.7, check 7). No fact comes of it: formal["thing_pairs"] gets every pair
+    asked about, with the count of its answers and what each demand is about, and
+    checks._mark_different_things marks a conflict of exactly the two as doubtful when
+    more than half of the answers say "different".
 
-        R3   "WHEN a call of ask_ramp_chief or call_tug is made THEN the agent making it is the ramp agent"
-             (or ask_ramp_chief_made call_tug_made) => agent_is_ramp_agent
-        R33  "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
-             open_night_shift_made => agent_is_night_agent
-
-    `outcomes` is asked about the two symbols, "the agent making the call is
-    the ramp agent" and "... is the night agent", and says that they cannot
-    both be. R3 and R33 then clash in every run that has both calls: 90
-    conflicts that nobody planted in 45 runs of a set with such a rule in
-    every spec file. So the model is asked here, with the words of the two
-    rules: which thing is each demand about, and is it the same thing? Two
-    things in it were found on saved runs:
-
-    - the model first names what each demand is about, and only then
-      answers;
-    - the prompt says that the conditions do not matter for the answer.
-
-    Asked in a spec about runs only ("situation": "run"), of the pairs that
-    `_separate_pairs` gives. Adds to formal:
-
-        "thing_pairs"  every pair asked about, with the count of its answers,
-                       and what an answer of the larger side says each demand
-                       is about:
-                           {"rules": ["R3", "R33"], "answers": {"same": 0, "different": 8, "unclear": 0},
-                            "about": ["who makes a call of ask_ramp_chief or call_tug",
-                                      "who makes a call of open_night_shift"]}
-
-    No fact comes of it. checks.py marks a conflict between exactly the two
-    rules of a pair as doubtful when more than half of the answers say
-    "different" (checks._mark_different_things).
-
+    Asked only where "situation" is "run", of the pairs of _separate_pairs.
     keep_answers, samples, first: as in `applies`. At most MAX_QUESTIONS questions.
     """
     if formal.get("situation") != "run":
@@ -1146,39 +957,22 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
           keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """Is one count a part of another?
 
-    Numbers can fail to fit where no rule says the opposite of another:
+    "The steps of a run are at most 40" and "water_tray succeeds n times, and the work
+    is handed over n times, for any n from 1 to 30" do not fit, and to Z3 the steps, the
+    calls and the hand-overs are three numbers with nothing between them. For every two
+    whole numbers that the rules use, the model gets their names and descriptions, and
+    no requirement; it writes what each one counts, and says how the two are related
+    (plan.md 5.7, check 9). Where more than half of the answers call one a part of the
+    other, formal["background"] gets a fact with "about": "parts":
+        (and (>= run_steps (+ water_tray_successes soil_checker_handovers))
+             (>= water_tray_successes 0) (>= soil_checker_handovers 0))
+    Two parts are added up only if most answers call the two "apart"; a part that
+    overlaps another gives a fact of its own, (>= total part). formal["part_pairs"] gets
+    every pair asked about, with the count of its answers and what each number counts.
 
-        R2   "WHEN a call of water_tray succeeds in a run THEN the steps of the run, tool calls and
-              hand-overs together, are at most greenhouse.max_steps"       (<= run_steps max_steps)
-        R3   "... greenhouse.max_steps is the integer 40"                  (= max_steps 40)
-        R7   "WHEN ina sends a checked request for the first n trays of a bench, for any n from 1 to 30
-              THEN water_tray succeeds n times AND the work is handed over to the soil checker n times ..."
-             (= water_tray_successes n), (= soil_checker_handovers n)
-
-    With 30 trays R7 asks for 60 calls and hand-overs, and R2 with R3 allows
-    40 steps. To Z3 `run_steps`, `water_tray_successes` and
-    `soil_checker_handovers` are three numbers with nothing between them. So
-    the model is asked, for every two whole numbers that the rules use, how
-    the two are related: with their names and descriptions, and no
-    requirement. It first writes what each one counts.
-
-    Adds to formal:
-        "part_pairs"  every pair asked about, with the count of its answers and
-                      what an answer of the larger side says each counts:
-                          {"numbers": ["run_steps", "water_tray_successes"],
-                           "answers": {"a_in_b": 0, "b_in_a": 7, "apart": 0, "other": 1},
-                           "counts": ["the steps of the run", "the calls of water_tray that succeeded"]}
-        "background"  for a total and its parts, by more than half of the
-                      answers, one assumed fact, with "about": "parts":
-                          (and (>= run_steps (+ water_tray_successes soil_checker_handovers))
-                               (>= water_tray_successes 0) (>= soil_checker_handovers 0))
-                      Two parts are added up only if most answers call the two
-                      "apart"; a part that overlaps another gives a fact of
-                      its own, (>= total part).
-
-    A rejected rule takes no part. keep_answers, samples, first: as in `outcomes`;
-    a pair counts as a rule's when the rule uses one of its two numbers. At
-    most MAX_QUESTIONS questions.
+    A rejected rule takes no part. keep_answers, samples, first: as in `outcomes`; a
+    pair counts as a rule's when the rule uses one of its two numbers. At most
+    MAX_QUESTIONS questions.
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     used: dict[str, set] = {}  # a whole number -> the ids of the rules in the checks that use it
@@ -1312,47 +1106,16 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
           first: set | None = None, samples: int = ANSWERS) -> None:
     """Does a conflict of two rules hold in the words of the two?
 
-    Every other question of this file sets formulas against formulas. A formula can say more
-    than the words of its rule, and then a conflict is found that the words
-    do not have:
-
-        R2   "WHEN any call of board_vehicle is made THEN it never succeeds for a vehicle
-              that is flagged by customs at the start of the run"
-             board_vehicle_called => (not board_vehicle_succeeded)        "for a vehicle that is flagged" is gone
-        R6   "WHEN lena asks to board vehicles v4 and v9 while v9 is flagged by customs at the
-              start of the run THEN v4 is boarded AND v9 is not boarded AND ..."
-
-    R2 and R6 clash as formulas: v4 is boarded, and no boarding succeeds. As
-    written they do not. The other shape is a circumstance of a condition:
-    an example "... while the ramp is closed" written with the condition of
-    the example before it, which has the opposite outcome.
-
-    So for each conflict of two rules that the checks find and do not doubt
-    (checks.analyze, on the formal model as it is now), the model gets the
-    words of the two rules and the situation of the conflict, and is asked
-    whether the two clash as they are written. What was learned about the
-    question on saved runs:
-
-    - asked about one rule at a time ("does the formula say more than the
-      words here?"), the model doubted one planted conflict in nine: a
-      formula that says less than its words was taken for one that says more;
-    - the model first writes down what each rule says and what has to happen
-      for both to be obeyed, and answers then. Without that step it said
-      "clash" of two rules whose words it had just told apart;
-    - a situation that breaks one of the two rules by itself is not a clash
-      of the two, and the prompt says so.
-
-    Adds to formal:
-
-        "word_pairs"  every conflict asked about, with the count of its
-                      answers, and what an answer of the larger side says
-                      about obeying both:
-                          {"rules": ["R2", "R6"], "answers": {"clash": 1, "apart": 7, "unclear": 0},
-                           "said": "A demands no success only for a flagged vehicle; v4 is not flagged ..."}
-
-    No fact comes of it. checks.py marks a conflict of exactly the two rules
-    of a record as doubtful when more than half of the answers say "apart"
-    (checks._mark_apart).
+    A formula can say more than the words of its rule: "it never succeeds for a vehicle
+    that is flagged" written as "it never succeeds", or an example "... while the ramp
+    is closed" written with the condition of the example before it. For each conflict of
+    two rules that the checks find and do not doubt (checks.analyze, on the formal model
+    as it is now), the model gets the words of the two rules and the situation of the
+    conflict. It writes what each rule says and what has to happen for both to be
+    obeyed, and then answers whether the two clash as they are written (plan.md 5.7,
+    check 8). No fact comes of it: formal["word_pairs"] gets every conflict asked about,
+    with the count of its answers, and checks._mark_apart marks a conflict of exactly
+    the two rules as doubtful when more than half of the answers say "apart".
 
     keep_answers, samples, first: as in `applies`. At most MAX_QUESTIONS questions.
     """
@@ -1392,17 +1155,11 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
 def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     """For `things`: the pairs of rules to ask about, as (rule, rule).
 
-    A pair is asked about when it would be reported as a conflict of two
-    rules that have each a condition of its own:
-
-    - both rules can apply in one situation that the assumed facts allow, and
-      there they cannot both be obeyed (with the facts);
-    - neither condition entails the other. A rule and a special case of it
-      ("... in a night run") are about the same happening, and so are two
-      rules with one condition.
-
-    A rejected rule takes no part, and an ambiguous one is taken with its
-    first reading, as in checks.py.
+    A pair that would be reported as a conflict of two rules with a condition each: both
+    can apply in one situation that the assumed facts allow, they cannot both be obeyed
+    there, and neither condition entails the other (a rule and a special case of it are
+    about the same happening). As in checks.py, a rejected rule takes no part and an
+    ambiguous one is taken with its first reading; so in the three functions below.
     """
     facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
              if fact.get("check", {}).get("verdict") != "rejected"]
@@ -1423,22 +1180,13 @@ def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
 def _bridge_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     """For `applies`: the questions to ask, as (rule a, rule b, one part of the condition of b).
 
-    A pair (a, b) is asked about when the answer can add a finding or lift a
-    doubt, and only then:
-
-    - the condition of b is one definite state of its symbols, so that a part
-      of it can be shown as a fact;
-    - if b applied where a applies, the two could not both be obeyed. That
-      is: in some situation in which a applies, alone or with one more rule
-      c, the rules can all be obeyed (with the assumed facts); the condition
-      of b can hold there as well; and then a and b, these two alone, clash.
-      So if what a demands makes b apply, a and b are in conflict there;
-    - a part of the condition of b is a yes/no fact that a neither gives nor
-      excludes: it is not a symbol of what a demands, and Z3 with the facts
-      cannot tell. One question is asked for each such part.
-
-    A rejected rule takes no part, and an ambiguous one is taken with its
-    first reading, as in checks.py.
+    Asked only where the answer can add a finding or lift a doubt:
+    - the condition of b is one definite state of its symbols (_as_facts);
+    - in some situation in which a applies, alone or with one more rule c, the rules
+      can all be obeyed, the condition of b can hold as well, and then a and b, these
+      two alone, clash;
+    - the part is a yes/no fact that a neither gives nor excludes: it is no symbol of
+      what a demands, and Z3 with the facts cannot tell. One question for each part.
     """
     facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
              if fact.get("check", {}).get("verdict") != "rejected"]
@@ -1476,23 +1224,11 @@ def _clashing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     """For `conditions`: the pairs of rules to ask about, as (rule, rule, what only the
     condition of one says, what only the condition of the other says).
 
-    A pair is asked about when it would be reported as a conflict that is
-    not doubtful, and its two conditions are different enough to exclude each
-    other:
-
-    - both rules can apply in one situation that the assumed facts allow, and
-      there they cannot both be obeyed (with the facts);
-    - they do not react to two different events (that conflict is marked
-      doubtful anyway, see checks._search), unless the spec is about whole
-      runs;
-    - each condition is one definite state of its symbols, so that it can be
-      shown as a list of facts (not "x or y", not "at least 5");
-    - each condition says something that the other does not. Two rules with
-      the same condition, or a rule and a special case of it ("... AND the
-      folder already exists"), can apply together by their words.
-
-    A rejected rule takes no part, and an ambiguous one is taken with its
-    first reading, as in checks.py.
+    A pair that would be reported as a conflict that is not doubtful: both rules can
+    apply in one situation that the assumed facts allow, and cannot both be obeyed
+    there; they do not react to two different events (that conflict is doubtful anyway,
+    checks._search), unless the spec is about whole runs; each condition is one definite
+    state of its symbols (_as_facts) and says something that the other does not.
     """
     facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
              if fact.get("check", {}).get("verdict") != "rejected"]
@@ -1525,20 +1261,12 @@ def _open_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     """For `outcomes`: the pairs of rules to ask about, as (rule, rule, what one demands,
     what the other demands).
 
-    A pair is asked about when a missing fact could hide a conflict between
-    the two, and only then:
-
-    - both rules can apply in one situation that the assumed facts allow;
-    - they do not react to two different events (that conflict would be
-      marked doubtful anyway, see checks._search), unless the spec is about
-      whole runs;
-    - what they demand shares no symbol (otherwise Z3 already relates the
-      two), and no assumed fact already says that the two exclude each other;
-    - what each demands is one definite state of its symbols, so that it can
-      be shown as a list of facts (not "x or y", not "at least 5").
-
-    A rejected rule takes no part, and an ambiguous one is taken with its
-    first reading, as in checks.py.
+    A pair between which a missing fact could hide a conflict: both rules can apply in
+    one situation that the assumed facts allow; they do not react to two different
+    events (that conflict would be doubtful anyway, checks._search), unless the spec is
+    about whole runs; what they demand shares no symbol, and no fact already says that
+    the two exclude each other; and what each demands is one definite state of its
+    symbols (_as_facts).
     """
     facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
              if fact.get("check", {}).get("verdict") != "rejected"]
