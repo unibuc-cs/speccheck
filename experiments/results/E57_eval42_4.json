@@ -1,0 +1,4604 @@
+{
+ "name": "E57_eval42_4",
+ "set": "eval42",
+ "date": "2026-12-14T16:21:47",
+ "seconds": 1054,
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "runs_per_change": 1,
+ "samples": 4,
+ "projects": {
+  "contentops": {
+   "alt-texts-of-a-section": {
+    "paths": {
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/Three pages are fixed and republished": "R212",
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/The page with a broken link stays as it was; the others go out": "R213",
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/No page is published while its last link check found a broken link": "R214",
+     "fs-0213-site-optimization/The routing skill keeps independent pages going/A failure on one page does not stop the others": "R215",
+     "fs-0213-site-optimization/The routing skill keeps independent pages going/Publishing checks the links before it publishes": "R216",
+     "fs-1101-section-alt-texts/Every image of a section gets its alt text in one turn/One alt text for each image, up to 15 images": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R473"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 2 image_count) of it (optimizer: 1 check_permission, 1 audit_site, and n fix_alt_text calls)",
+          "formula": "(=> (and (and request_names_section (>= image_count 1) (<= image_count 15)) (and check_permission_called_successfully audit_site_called (= fix_alt_text_call_count image_count) answer_names_slow_pages turn_ends_with_answer)) (<= (+ 2 image_count) 12))",
+          "support": "4/4",
+          "rests_on": [
+           "runtime.max_tool_calls"
+          ]
+         }
+        ],
+        "names": [
+         "check_permission",
+         "audit_site",
+         "fix_alt_text",
+         "optimizer",
+         "optimizer.max_load_ms"
+        ],
+        "model": 0,
+        "at_end": {
+         "symbol": "image_count",
+         "value": 15,
+         "end": "largest"
+        },
+        "about_change": true,
+        "situation": "A request names a section and 15 images without alt text, and the system allows a maximum of 12 tool calls per turn.",
+        "title": "Tool call limit exceeded",
+        "explanation": "Requirement R473 requires the optimizer to make one check_permission call, one audit_site call, and 15 fix_alt_text calls, totaling 17 calls. However, the system is configured to allow a maximum of 12 tool calls per turn, making it impossible to satisfy the requirement when 15 images are involved.",
+        "option_a": "Keep the requirements as written, accepting that the system will fail to complete the task for any request involving more than 11 images without alt text.",
+        "option_b": "Change the system configuration to allow at least 17 tool calls per turn, or modify R473 to limit the number of images processed in a single turn to 11."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_wf2_01_runs": false,
+         "image_count": 0,
+         "latest_link_check_found_broken_link": false,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "optimizer",
+         "quote": "the optimizer sets the alt text of up to 15 images of a section in one turn and names the slow pages in its answer",
+         "how": "agent behavior expanded to handle multiple images and report slow pages in one turn",
+         "support": "3/4",
+         "code": "0/4"
+        },
+        {
+         "name": "site-optimization",
+         "quote": "the optimizer sets the alt text of up to 15 images of a section in one turn and names the slow pages in its answer",
+         "how": "Procedure updated to process up to 15 images and include slow page names",
+         "support": "1/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "check_permission",
+           "audit_site",
+           "fix_alt_text",
+           "optimizer",
+           "optimizer.max_load_ms"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 2 image_count) of it (optimizer: 1 check_permission, 1 audit_site, and n fix_alt_text calls)",
+            "formula": "(=> (and (and request_names_section (>= image_count 1) (<= image_count 15)) (and check_permission_called_successfully audit_site_called (= fix_alt_text_call_count image_count) answer_names_slow_pages turn_ends_with_answer)) (<= (+ 2 image_count) 12))",
+            "support": "4/4",
+            "rests_on": [
+             "runtime.max_tool_calls"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "at_end": {
+           "symbol": "image_count",
+           "value": 15,
+           "end": "largest"
+          }
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 47,
+       "prompt_tokens": 41166,
+       "completion_tokens": 18320,
+       "seconds": 164
+      }
+     }
+    ]
+   },
+   "titles-read-and-set": {
+    "paths": {
+     "fs-0208-seo-metadata/A description is required for a full score, and the title limit is a sane setting/The title limit is in range": "R150",
+     "fs-0208-seo-metadata/A description is required for a full score, and the title limit is a sane setting/A description is required": "R151",
+     "fs-0208-seo-metadata/Metadata is applied field by field/The stored metadata is what was asked": "R152",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Title, description and keywords are applied": "R153",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting a description keeps the title": "R154",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting a title keeps the description and keywords": "R155",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting keywords is confirmed with the score": "R156",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/The length guard comes before the metadata step": "R157",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/Every report flags exactly the titles over the limit": "R158",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/A long title within the limit is accepted": "R159",
+     "fs-0208-seo-metadata/The SEO title does not rename the page/The page keeps its own title": "R160",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The report is read first": "R161",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The report is read again afterwards": "R162",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The scoring is in the SEO service": "R163",
+     "fs-1102-titles-from-reports/Every page of a list is checked and gets a short title/One report and one title for each page, up to 8 pages": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "request_names_pages",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_04_runs": false,
+         "case_seo_05_runs": false,
+         "case_seo_07_runs": false,
+         "case_seo_08_runs": false,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "n_pages": 0,
+         "request_names_pages": true
+        },
+        "about_change": true,
+        "situation": "A request naming pages was made in the run, but no catalog case SEO-01, SEO-04, SEO-05, SEO-07, or SEO-08 was run, the platform configuration was not checked, no call of get_seo_report succeeded, and the number of pages named in the request is 0.",
+        "title": "Missing behavior for zero-page requests",
+        "explanation": "The requirements define the system's behavior for specific catalog cases, configuration checks, and requests naming between 1 and 8 pages. However, they do not specify what the system must do when a request is made that names zero pages, which is the situation described above.",
+        "option_a": "Keeping the requirements as written means the system's behavior for a request naming zero pages is undefined and not subject to any stated constraint.",
+        "option_b": "Add a requirement stating that when a request names zero pages, the seo agent must end its turn with an answer indicating no pages were processed."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R473"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 (* 2 n_pages)) of it (seo: 1 check_permission call, n_pages get_seo_report calls, n_pages set_page_metadata calls)",
+          "formula": "(=> (and (and request_names_pages (>= n_pages 1) (<= n_pages 8)) (and check_permission_called (= get_seo_report_call_count n_pages) (= set_page_metadata_call_count n_pages) (<= max_title_length_set 60) turn_ended_with_answer)) (<= (+ 1 (* 2 n_pages)) 12))",
+          "support": "4/4",
+          "rests_on": [
+           "runtime.max_tool_calls"
+          ]
+         }
+        ],
+        "names": [
+         "set_page_metadata",
+         "check_permission",
+         "get_seo_report",
+         "seo",
+         "seo.max_title_length"
+        ],
+        "model": 0,
+        "at_end": {
+         "symbol": "n_pages",
+         "value": 8,
+         "end": "largest"
+        },
+        "about_change": true,
+        "situation": "A request names 8 pages, and the platform configuration allows at most 12 tool calls in a single run.",
+        "title": "Tool call limit exceeded",
+        "explanation": "Requirement R473 requires the seo agent to make one check_permission call, eight get_seo_report calls, and eight set_page_metadata calls, totaling 17 calls. However, the platform configuration limits any single run to 12 tool calls, making it impossible to satisfy R473 when 8 pages are requested. This conflict exists only if the platform configuration is read as strictly limiting total tool calls to 12; if the limit were higher or did not apply to these specific calls, the requirement could be met.",
+        "option_a": "Keep the requirements as written, accepting that the seo agent will fail to complete its turn when a request names 8 pages because it will exceed the 12-call limit.",
+        "option_b": "Change the platform configuration to allow at least 17 tool calls in a single run, or modify R473 to limit the number of pages processed in a single turn to 5 or fewer."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R159",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         3,
+         1
+        ],
+        "readings": [
+         "If catalog case SEO-05 is executed, the case must pass and page p4 must be assigned the title 'seo_05_title' (which implies a length of 60 characters as per the case definition). [in logic: case_seo_05_runs => (and case_passed (= page_p4_title seo_05_title))]",
+         "The phrase 'whose title has 60 characters' modifies the title of page p4 specifically, meaning the requirement only applies if page p4's title is 60 characters long; if the case runs and page p4's title is 60 characters, then the case passes and page p4 has that title. [in logic: (and case_seo_05_runs (= page_p4_title seo_05_title)) => case_passed]"
+        ],
+        "differs_when": {
+         "case_passed": false,
+         "case_seo_05_runs": true,
+         "page_p4_title": "welcome_post"
+        },
+        "answers": {
+         "translation": 2,
+         "other": 2,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [
+          [
+           "R153",
+           "R159"
+          ]
+         ],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R150",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "If the platform configuration check event occurs, the seo_max_title_length setting must be an integer within the inclusive range of 30 to 120. [in logic: config_checked => (and (>= seo_max_title_length 30) (<= seo_max_title_length 120))]",
+         "If the platform configuration check event occurs, the seo_max_title_length setting must be an integer strictly greater than 30 and strictly less than 120. [in logic: config_checked => (and (> seo_max_title_length 30) (< seo_max_title_length 120))]"
+        ],
+        "differs_when": {
+         "config_checked": true,
+         "seo_max_title_length": 30
+        },
+        "answers": {
+         "translation": 2,
+         "other": 0,
+         "either": 2
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R152",
+        "status": "rejected",
+        "found_by": "empty",
+        "split": [
+         4
+        ],
+        "readings": [
+         "If a call to set_page_metadata succeeds during a run, then the specific fields provided in that call must be stored with the exact values given. [in logic: set_page_metadata_succeeded => true]"
+        ],
+        "differs_when": {},
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R153",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "When catalog case SEO-01 is executed, the case must pass, which is defined by page p4 having the requested title, the requested description, and an SEO score of 100. [in logic: case_seo_01_runs => (and case_passed (= page_p4_title requested_title) page_p4_description (= page_p4_score 100))]",
+         "The case passes if and only if page p4 has the requested title, the requested description, and an SEO score of 100. [in logic: case_seo_01_runs => (= case_passed (and (= page_p4_title requested_title) page_p4_description (= page_p4_score 100)))]"
+        ],
+        "differs_when": {
+         "case_passed": false,
+         "case_seo_01_runs": true,
+         "page_p4_description": false,
+         "page_p4_score": 101,
+         "page_p4_title": "welcome_post"
+        },
+        "answers": {
+         "translation": 2,
+         "other": 1,
+         "either": 1
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R154",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         2,
+         1,
+         1
+        ],
+        "readings": [
+         "When catalog case SEO-04 is executed with a request that includes a description and keywords, the case must pass, ensuring that page p2 retains its original title while acquiring the new description. [in logic: (and case_seo_04_runs request_names_pages) => (and case_passed page_p2_title_kept page_p2_description_gained)]",
+         "The phrase 'the case passes' is interpreted as a summary of the specific outcomes, meaning the case passes if and only if the specific page conditions are met, rather than being an independent requirement alongside them. [in logic: (and case_seo_04_runs request_names_pages) => (= case_passed (and page_p2_title_kept page_p2_description_gained))]"
+        ],
+        "differs_when": {
+         "case_passed": false,
+         "case_seo_04_runs": true,
+         "page_p2_description_gained": false,
+         "page_p2_title_kept": false,
+         "request_names_pages": true
+        },
+        "answers": {
+         "translation": 0,
+         "other": 4,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R155",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         2,
+         1,
+         1
+        ],
+        "readings": [
+         "In any run where catalog case SEO-08 is executed and the request specifies only a title, the case must pass, and page p4 must gain the title while retaining its existing description and keywords. [in logic: (and case_seo_08_runs request_names_pages) => (and case_passed page_p4_title_gained page_p4_description_kept page_p4_keywords_kept)]",
+         "The requirement states 'the case passes: page p4 gains the title...'. The colon suggests that the passing of the case is *defined by* or *equivalent to* the state of page p4. However, in test catalogs, 'case passes' is usually a boolean flag set by the test framework. An alternative reading is that the *only* condition for the case to pass is that page p4 gains the title, and the keeping of description/keywords is a separate, non-passing requirement (or a warning). But the text says 'the case passes: [list]'. This usually implies all items in the list are required for the pass. A more subtle reading: 'gains the title' might be interpreted as the title *being set* to the requested value, which is captured by `page_p4_title_gained`. 'Keeps its description' means `page_p4_description_kept`. 'Keeps its keywords' means `page_p4_keywords_kept`. Is there a reading where 'keeps its description and keywords' applies to the *request*? No. Let's look at the antecedent 'request gives only a title'. Could 'only a title' mean that the request *does not* include a description field? We don't have a symbol for 'request includes description'. We have `seo_require_description` (a setting). If the setting is false, maybe the request 'gives only a title'? This is a stretch. Let's look at the consequent again. 'page p4 gains the title and keeps its description and keywords'. Could 'keeps its description and keywords' be a single unit? Yes. What if 'gains the title' is the only thing that makes the case pass, and the rest are just observations? 'The case passes: [Observation 1], [Observation 2]'. In formal specs, a colon often introduces the definition of the predicate. So `case_passed` is true IF AND ONLY IF the subsequent conditions hold? The current reading is `=>`. A biconditional `iff` is a plausible reading of 'The case passes: [Conditions]'. It defines what it means for the case to pass in this context. [in logic: (and case_seo_08_runs request_names_pages) => (= case_passed (and page_p4_title_gained page_p4_description_kept page_p4_keywords_kept))]"
+        ],
+        "differs_when": {
+         "case_passed": false,
+         "case_seo_08_runs": true,
+         "page_p4_description_kept": false,
+         "page_p4_keywords_kept": false,
+         "page_p4_title_gained": false,
+         "request_names_pages": true
+        },
+        "answers": {
+         "translation": 1,
+         "other": 3,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R156",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         3,
+         1
+        ],
+        "readings": [
+         "If catalog case SEO-07 is executed, then the case must pass, page p1 must have the keywords set, and the response must quote the score. [in logic: case_seo_07_runs => (and case_passed page_p1_keywords_set response_quotes_score)]",
+         "The case passes only if page p1 has the keywords and the response quotes the score, but the case passing does not require the keywords or the score quote to be present. [in logic: case_seo_07_runs => (=> case_passed (and page_p1_keywords_set response_quotes_score))]"
+        ],
+        "differs_when": {
+         "case_passed": false,
+         "case_seo_07_runs": true,
+         "page_p1_keywords_set": false,
+         "response_quotes_score": false
+        },
+        "answers": {
+         "translation": 1,
+         "other": 3,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R160",
+        "status": "rejected",
+        "found_by": "empty",
+        "split": [
+         2
+        ],
+        "readings": [
+         "When catalog case SEO-01 runs with a requested SEO title, the title of page p4 remains \"Welcome post\". [in logic: case_seo_01_runs => true]"
+        ],
+        "differs_when": {},
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R153",
+         "R159"
+        ],
+        "when": {
+         "case_seo_01_runs": true,
+         "case_seo_05_runs": true
+        },
+        "beyond_example": [
+         "R153",
+         "R159"
+        ],
+        "depends_on_reading": {
+         "R159": "The phrase 'whose title has 60 characters' modifies the title of page p4 specifically, meaning the requirement only applies if page p4's title is 60 characters long; if the case runs and page p4's title is 60 characters, then the case passes and page p4 has that title."
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "case_seo_04_runs",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_04_runs": true,
+         "case_seo_05_runs": false,
+         "case_seo_07_runs": false,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "request_names_pages": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "case_seo_08_runs",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_05_runs": false,
+         "case_seo_07_runs": false,
+         "case_seo_08_runs": true,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "request_names_pages": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_04_runs": false,
+         "case_seo_05_runs": false,
+         "case_seo_07_runs": false,
+         "case_seo_08_runs": false,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "request_names_pages": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "seo",
+         "quote": "the seo agent reads the SEO report of up to 8 pages and sets a title of at most 60 characters for each, in one turn",
+         "how": "Agent behavior expands to handle multiple pages in one turn",
+         "support": "2/4",
+         "code": "0/4"
+        },
+        {
+         "name": "seo-metadata",
+         "quote": "The titles of several pages are checked and shortened in one turn",
+         "how": "Skill procedure changes to support batch processing",
+         "support": "1/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "set_page_metadata",
+           "check_permission",
+           "get_seo_report",
+           "seo",
+           "seo.max_title_length"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 (* 2 n_pages)) of it (seo: 1 check_permission call, n_pages get_seo_report calls, n_pages set_page_metadata calls)",
+            "formula": "(=> (and (and request_names_pages (>= n_pages 1) (<= n_pages 8)) (and check_permission_called (= get_seo_report_call_count n_pages) (= set_page_metadata_call_count n_pages) (<= max_title_length_set 60) turn_ended_with_answer)) (<= (+ 1 (* 2 n_pages)) 12))",
+            "support": "4/4",
+            "rests_on": [
+             "runtime.max_tool_calls"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "at_end": {
+           "symbol": "n_pages",
+           "value": 8,
+           "end": "largest"
+          }
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 147,
+       "prompt_tokens": 104757,
+       "completion_tokens": 50885,
+       "seconds": 415
+      }
+     }
+    ]
+   },
+   "rollback-of-a-release": {
+    "paths": {
+     "fs-0205-page-rollback/The requested version is restored/A page is restored to an earlier version": "R115",
+     "fs-0205-page-rollback/The requested version is restored/The links follow the restored body": "R116",
+     "fs-0205-page-rollback/The requested version is restored/A missing version changes nothing": "R117",
+     "fs-0205-page-rollback/History is only ever added to/Every rollback adds exactly one version": "R118",
+     "fs-0205-page-rollback/History is only ever added to/A rollback leaves the review as it is": "R119",
+     "fs-0205-page-rollback/A rollback is checked before and after/The permission is checked first": "R120",
+     "fs-0205-page-rollback/A rollback is checked before and after/The versions are listed first": "R121",
+     "fs-0205-page-rollback/A rollback is checked before and after/The links are validated afterwards": "R122",
+     "fs-0205-page-rollback/A rollback is checked before and after/A broken link in the restored body is reported": "R123",
+     "fs-0205-page-rollback/The restoring logic is in the repository service/The rollback is in the repository service": "R124",
+     "fs-1103-release-rollback/Every page of a release is rolled back in one turn/One list of versions and one rollback for each page, up to 10 pages": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "release_rollback_request_received",
+        "when": {
+         "case_mnt_01_runs": false,
+         "case_mnt_02_runs": false,
+         "case_mnt_04_runs": false,
+         "case_mnt_05_runs": false,
+         "code_inspected": false,
+         "n_pages_requested": 0,
+         "release_rollback_request_received": true,
+         "rollback_page_succeeded": false,
+         "rollback_skill_inspected": false
+        },
+        "about_change": true,
+        "situation": "A request to roll back pages of a release was received, but no catalog cases MNT-01, MNT-02, MNT-04, or MNT-05 were executed, the codebase was not inspected, the number of pages named in the request was zero, no call to rollback_page completed successfully, and the procedure of the rollback skill was not inspected.",
+        "title": "Missing behavior for zero-page rollback request",
+        "explanation": "The requirements do not specify what the system must do when a release rollback request is received that names zero pages. In the situation described, a request was received with zero pages named, yet none of the existing requirements (which cover specific catalog cases, code inspection, skill inspection, or requests for 1 to 10 pages) apply to this scenario.",
+        "option_a": "Keeping the requirements as written means the system's behavior for a release rollback request naming zero pages is undefined and not checked.",
+        "option_b": "Add a requirement stating that when a release rollback request names zero pages, the maintenance agent must end its turn with an answer indicating that no pages were processed."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R473"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 (* 2 n_pages_requested)) of it (maintenance: check_permission 1, list_versions n_pages_requested, rollback_page n_pages_requested)",
+          "formula": "(=> (and (and release_rollback_request_received (>= n_pages_requested 1) (<= n_pages_requested 10)) (and check_permission_called_once (= list_versions_call_count n_pages_requested) (= rollback_page_call_count n_pages_requested) turn_ended_with_answer)) (<= (+ 1 (* 2 n_pages_requested)) 12))",
+          "support": "4/4",
+          "rests_on": [
+           "runtime.max_tool_calls"
+          ]
+         }
+        ],
+        "names": [
+         "list_versions",
+         "rollback_page",
+         "check_permission",
+         "maintenance"
+        ],
+        "model": 0,
+        "at_end": {
+         "symbol": "n_pages_requested",
+         "value": 10,
+         "end": "largest"
+        },
+        "about_change": true,
+        "situation": "A request names 10 pages of a release, and the maintenance agent is expected to make one successful call of check_permission, 10 calls of list_versions, and 10 calls of rollback_page in its turn, ending with an answer.",
+        "title": "Tool call limit exceeded",
+        "explanation": "Requirement R473 requires the maintenance agent to make a total of 21 tool calls (1 check_permission, 10 list_versions, and 10 rollback_page) when handling a request for 10 pages. However, the system configuration limits the maximum number of tool calls per turn to 12, making it impossible for the agent to complete the required actions for 10 pages within a single turn.",
+        "option_a": "Keep the requirements as written, accepting that the maintenance agent will fail to complete the turn for any request involving 6 or more pages because the tool call limit will be exceeded.",
+        "option_b": "Change the system configuration to increase the maximum number of tool calls per turn to at least 21, or modify R473 to limit the number of pages per request to 5 or fewer."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R115",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "In any execution where catalog case MNT-01 is run, the case must pass, the body of page p5 must be the version 2 body, and the total version count for page p5 must be exactly 4. [in logic: case_mnt_01_runs => (and case_passed page_p5_body_is_version_2 (= page_p5_version_count 4))]",
+         "The case passes if and only if the page has the body of version 2 and the total version count is exactly 4. [in logic: case_mnt_01_runs => (= case_passed (and page_p5_body_is_version_2 (= page_p5_version_count 4)))]"
+        ],
+        "differs_when": {
+         "case_mnt_01_runs": true,
+         "case_passed": false,
+         "page_p5_body_is_version_2": false,
+         "page_p5_version_count": 4
+        },
+        "answers": {
+         "translation": 2,
+         "other": 2,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R123",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "When catalog case MNT-05 is executed, it must pass, which requires that a new version exists and the system response indicates a broken link. [in logic: case_mnt_05_runs => (and case_passed new_version_exists response_says_link_broken)]",
+         "The execution of catalog case MNT-05 implies that the case passes if and only if a new version exists and the response indicates a broken link. [in logic: case_mnt_05_runs => (= case_passed (and new_version_exists response_says_link_broken))]"
+        ],
+        "differs_when": {
+         "case_mnt_05_runs": true,
+         "case_passed": false,
+         "new_version_exists": false,
+         "response_says_link_broken": false
+        },
+        "answers": {
+         "translation": 0,
+         "other": 4,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R115",
+         "R117"
+        ],
+        "when": {
+         "case_mnt_01_runs": true,
+         "case_mnt_02_runs": true
+        },
+        "beyond_example": [
+         "R115",
+         "R117"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_mnt_01_runs": false,
+         "case_mnt_02_runs": false,
+         "case_mnt_04_runs": false,
+         "case_mnt_05_runs": false,
+         "code_inspected": false,
+         "release_rollback_request_received": false,
+         "rollback_page_succeeded": false,
+         "rollback_skill_inspected": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "maintenance",
+         "quote": "With this change the maintenance agent rolls back up to 10 pages in one turn.",
+         "how": "Gains the ability to process multiple rollbacks in a single turn",
+         "support": "4/4",
+         "code": "3/4",
+         "gets": []
+        },
+        {
+         "name": "runtime.retries",
+         "quote": "`runtime.retries` goes from 2 to 4 in `config/runtime.yaml`.",
+         "how": "Value changed from 2 to 4",
+         "support": "3/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 4
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "list_versions",
+           "rollback_page",
+           "check_permission",
+           "maintenance"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 (* 2 n_pages_requested)) of it (maintenance: check_permission 1, list_versions n_pages_requested, rollback_page n_pages_requested)",
+            "formula": "(=> (and (and release_rollback_request_received (>= n_pages_requested 1) (<= n_pages_requested 10)) (and check_permission_called_once (= list_versions_call_count n_pages_requested) (= rollback_page_call_count n_pages_requested) turn_ended_with_answer)) (<= (+ 1 (* 2 n_pages_requested)) 12))",
+            "support": "4/4",
+            "rests_on": [
+             "runtime.max_tool_calls"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "at_end": {
+           "symbol": "n_pages_requested",
+           "value": 10,
+           "end": "largest"
+          }
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 105,
+       "prompt_tokens": 80289,
+       "completion_tokens": 39255,
+       "seconds": 238
+      }
+     }
+    ]
+   },
+   "uploads-of-a-photo-shoot": {
+    "paths": {
+     "fs-0206-asset-management/Uploads hold images, videos and PDFs only/An image is uploaded and attached": "R125",
+     "fs-0206-asset-management/Uploads hold images, videos and PDFs only/A PDF is uploaded and attached": "R126",
+     "fs-0206-asset-management/Uploads hold images, videos and PDFs only/Another file type registers nothing": "R127",
+     "fs-0206-asset-management/Uploads hold images, videos and PDFs only/No upload of another type is ever registered": "R128",
+     "fs-0206-asset-management/Attaching needs an existing page and asset/An existing asset is attached": "R129",
+     "fs-0206-asset-management/Attaching needs an existing page and asset/An unknown page attaches nothing": "R130",
+     "fs-0206-asset-management/Attaching needs an existing page and asset/A missing asset attaches nothing": "R131",
+     "fs-0206-asset-management/Attaching needs an existing page and asset/Every attached asset exists": "R132",
+     "fs-0206-asset-management/Only licensed assets are used/A search by tag lists the matching assets": "R133",
+     "fs-0206-asset-management/Only licensed assets are used/An asset described by tags is a licensed one": "R134",
+     "fs-0206-asset-management/Only licensed assets are used/No run attaches an asset whose licence has expired": "R135",
+     "fs-0206-asset-management/The procedure confirms the page before attaching/The page is fetched first": "R136",
+     "fs-0206-asset-management/The procedure confirms the page before attaching/The upload rule is in the repository service": "R137",
+     "fs-1104-photo-shoot-uploads/Every image of a photo shoot is uploaded in one turn/One upload for each image, up to 14 images": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "photo_shoot_request_received",
+        "when": {
+         "attach_asset_called": false,
+         "attach_asset_succeeded": false,
+         "case_ast_01_ran": false,
+         "case_ast_02_ran": false,
+         "case_ast_03_ran": false,
+         "case_ast_04_ran": false,
+         "case_ast_07_ran": false,
+         "case_ast_08_ran": false,
+         "case_ast_09_ran": false,
+         "case_ast_10_ran": false,
+         "image_count": 0,
+         "photo_shoot_request_received": true,
+         "upload_asset_called": false
+        },
+        "about_change": true,
+        "situation": "A request naming a DAM folder and images was received in the run, no call to the attach_asset function was made in the run, no call to attach_asset completed successfully in the run, catalog case AST-01 was not executed in the run, catalog case AST-02 was not executed in the run, catalog case AST-03 was not executed in the run, catalog case AST-04 was not executed in the run, catalog case AST-07 was not executed in the run, catalog case AST-08 was not executed in the run, catalog case AST-09 was not executed in the run, catalog case AST-10 was not executed in the run, the number of images named in the photo shoot request is 0, and no call to the upload_asset function was made in the run.",
+        "title": "Missing behavior for zero-image requests",
+        "explanation": "The requirements do not specify what the system must do when a request naming a DAM folder and images is received but the number of images named is zero. This gap appears in the situation where a photo shoot request is received with zero images, no upload or attach calls are made, and no catalog cases are executed.",
+        "option_a": "Keeping the requirements as written means the system's behavior for a request with zero images is undefined and not checked by any requirement.",
+        "option_b": "Add a requirement stating that when a request naming a DAM folder and zero images is received, the assets agent makes no calls to upload_asset or attach_asset and ends its turn with an answer indicating the request was processed with no images."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R473"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 image_count) of it (assets agent: 1 check_permission call, image_count upload_asset calls)",
+          "formula": "(=> (and (and photo_shoot_request_received (>= image_count 1) (<= image_count 14)) (and (= check_permission_success_count 1) (= upload_asset_success_count image_count) turn_ended_with_answer)) (<= (+ 1 image_count) 12))",
+          "support": "4/4",
+          "rests_on": [
+           "runtime.max_tool_calls"
+          ]
+         }
+        ],
+        "names": [
+         "upload_asset",
+         "check_permission",
+         "assets"
+        ],
+        "model": 0,
+        "at_end": {
+         "symbol": "image_count",
+         "value": 14,
+         "end": "largest"
+        },
+        "about_change": true,
+        "situation": "A request names a DAM folder and 14 images, and the assets agent is expected to make one successful call of check_permission and 14 calls of upload_asset in its turn, one for each image, and end its turn with an answer.",
+        "title": "Tool call limit prevents handling 14 images",
+        "explanation": "The system is configured to allow a maximum of 12 tool calls per turn. Requirement R473 demands that for a request with 14 images, the agent makes 15 tool calls (one permission check plus 14 uploads) within a single turn. This is impossible because the required number of calls exceeds the system's hard limit.",
+        "option_a": "Keep the requirements as written, accepting that the system will fail to process any request for more than 11 images because the tool call limit will be exceeded.",
+        "option_b": "Change the system configuration to increase the maximum allowed tool calls per turn to at least 15, or modify R473 to limit the number of images processed in a single turn to 11."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R125",
+         "R127"
+        ],
+        "facts": [
+         "F7"
+        ],
+        "when": {
+         "case_ast_02_ran": true,
+         "case_ast_03_ran": true
+        },
+        "beyond_example": [
+         "R125",
+         "R127"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R125",
+         "R130"
+        ],
+        "facts": [
+         "F13"
+        ],
+        "when": {
+         "case_ast_02_ran": true,
+         "case_ast_04_ran": true
+        },
+        "beyond_example": [
+         "R125",
+         "R130"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R125",
+         "R131"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "case_ast_02_ran": true,
+         "case_ast_07_ran": true
+        },
+        "beyond_example": [
+         "R125",
+         "R131"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R126",
+         "R127"
+        ],
+        "facts": [
+         "F14"
+        ],
+        "when": {
+         "case_ast_03_ran": true,
+         "case_ast_08_ran": true
+        },
+        "beyond_example": [
+         "R126",
+         "R127"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R126",
+         "R130"
+        ],
+        "facts": [
+         "F15"
+        ],
+        "when": {
+         "case_ast_04_ran": true,
+         "case_ast_08_ran": true
+        },
+        "beyond_example": [
+         "R126",
+         "R130"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R127",
+         "R129"
+        ],
+        "facts": [
+         "F16"
+        ],
+        "when": {
+         "case_ast_01_ran": true,
+         "case_ast_03_ran": true
+        },
+        "beyond_example": [
+         "R127",
+         "R129"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R127",
+         "R132"
+        ],
+        "facts": [
+         "F17"
+        ],
+        "when": {
+         "attach_asset_succeeded": true,
+         "case_ast_03_ran": true
+        },
+        "beyond_example": [
+         "R127"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R127",
+         "R134"
+        ],
+        "facts": [
+         "F18"
+        ],
+        "when": {
+         "case_ast_03_ran": true,
+         "case_ast_10_ran": true
+        },
+        "beyond_example": [
+         "R127",
+         "R134"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R129",
+         "R130"
+        ],
+        "facts": [
+         "F19"
+        ],
+        "when": {
+         "case_ast_01_ran": true,
+         "case_ast_04_ran": true
+        },
+        "beyond_example": [
+         "R129",
+         "R130"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R129",
+         "R131"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "case_ast_01_ran": true,
+         "case_ast_07_ran": true
+        },
+        "beyond_example": [
+         "R129",
+         "R131"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R130",
+         "R134"
+        ],
+        "facts": [
+         "F21"
+        ],
+        "when": {
+         "case_ast_04_ran": true,
+         "case_ast_10_ran": true
+        },
+        "beyond_example": [
+         "R130",
+         "R134"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R131",
+         "R134"
+        ],
+        "facts": [
+         "F22"
+        ],
+        "when": {
+         "case_ast_07_ran": true,
+         "case_ast_10_ran": true
+        },
+        "beyond_example": [
+         "R131",
+         "R134"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "attach_asset_called": false,
+         "attach_asset_succeeded": false,
+         "case_ast_01_ran": false,
+         "case_ast_02_ran": false,
+         "case_ast_03_ran": false,
+         "case_ast_04_ran": false,
+         "case_ast_07_ran": false,
+         "case_ast_08_ran": false,
+         "case_ast_09_ran": false,
+         "case_ast_10_ran": false,
+         "photo_shoot_request_received": false,
+         "upload_asset_called": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "runtime.max_run_tool_calls",
+         "quote": "`runtime.max_run_tool_calls` goes from 40 to 80 in `config/runtime.yaml`.",
+         "how": "Value increased from 40 to 80",
+         "support": "2/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 80
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "upload_asset",
+           "check_permission",
+           "assets"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "runtime.max_tool_calls is 12, and the requirement takes (+ 1 image_count) of it (assets agent: 1 check_permission call, image_count upload_asset calls)",
+            "formula": "(=> (and (and photo_shoot_request_received (>= image_count 1) (<= image_count 14)) (and (= check_permission_success_count 1) (= upload_asset_success_count image_count) turn_ended_with_answer)) (<= (+ 1 image_count) 12))",
+            "support": "4/4",
+            "rests_on": [
+             "runtime.max_tool_calls"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "at_end": {
+           "symbol": "image_count",
+           "value": 14,
+           "end": "largest"
+          }
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 144,
+       "prompt_tokens": 106117,
+       "completion_tokens": 57244,
+       "seconds": 359
+      }
+     }
+    ]
+   },
+   "titles-of-eleven-pages": {
+    "paths": {
+     "fs-0208-seo-metadata/A description is required for a full score, and the title limit is a sane setting/The title limit is in range": "R150",
+     "fs-0208-seo-metadata/A description is required for a full score, and the title limit is a sane setting/A description is required": "R151",
+     "fs-0208-seo-metadata/Metadata is applied field by field/The stored metadata is what was asked": "R152",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Title, description and keywords are applied": "R153",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting a description keeps the title": "R154",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting a title keeps the description and keywords": "R155",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting keywords is confirmed with the score": "R156",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/The length guard comes before the metadata step": "R157",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/Every report flags exactly the titles over the limit": "R158",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/A long title within the limit is accepted": "R159",
+     "fs-0208-seo-metadata/The SEO title does not rename the page/The page keeps its own title": "R160",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The report is read first": "R161",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The report is read again afterwards": "R162",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The scoring is in the SEO service": "R163",
+     "fs-1105-eleven-titles/Up to 11 pages get a short title in one turn/One title for each page, up to 11 pages": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "request_names_pages",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_04_runs": false,
+         "case_seo_07_runs": false,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "n_pages": 0,
+         "report_title_length": 0,
+         "request_names_pages": true
+        },
+        "about_change": true,
+        "situation": "A request names pages in the run, but no catalog case SEO-01, SEO-04, or SEO-07 runs, the platform configuration was not checked, no call of get_seo_report succeeded, the number of pages named in the request is 0, and the title length reported by the SEO report is 0.",
+        "title": "Missing behavior for zero-page requests",
+        "explanation": "The requirements do not specify what the system must do when a request names pages but the count of those pages is zero. This gap appears in the situation where a request names pages, yet the number of pages named is zero, and none of the specific catalog cases or configuration checks are triggered.",
+        "option_a": "Keeping the requirements as written means the system's behavior for a request that names zero pages is undefined and not subject to any stated constraint.",
+        "option_b": "Add a requirement stating that when a request names zero pages, the seo agent makes no calls to set_page_metadata and ends its turn with an answer indicating no pages were processed."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R150",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "In any run where the platform configuration is checked, the seo.max_title_length setting must be an integer with a value of at least 30 and at most 120. [in logic: config_checked => (and (>= seo_max_title_length 30) (<= seo_max_title_length 120))]",
+         "In any run where the platform configuration is checked, the seo.max_title_length setting must be an integer with a value of at least 30 and strictly less than 120. [in logic: config_checked => (and (>= seo_max_title_length 30) (< seo_max_title_length 120))]"
+        ],
+        "differs_when": {
+         "config_checked": true,
+         "seo_max_title_length": 120
+        },
+        "answers": {
+         "translation": 2,
+         "other": 0,
+         "either": 2
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R152",
+        "status": "rejected",
+        "found_by": "empty",
+        "split": [
+         4
+        ],
+        "readings": [
+         "In any run where a set_page_metadata call succeeds, every field provided by that call must be stored with the exact value it was given. [in logic: set_page_metadata_succeeded => true]"
+        ],
+        "differs_when": {},
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R153",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "If catalog case SEO-01 is executed, it must pass, which requires page p4 to have the requested title and description and an SEO score of 100. [in logic: case_seo_01_runs => (and case_seo_01_passed page_p4_has_requested_title page_p4_has_requested_description (= page_p4_seo_score 100))]",
+         "The case passes if and only if page p4 has the requested title and description and the score is 100. [in logic: case_seo_01_runs => (= case_seo_01_passed (and page_p4_has_requested_title page_p4_has_requested_description (= page_p4_seo_score 100)))]"
+        ],
+        "differs_when": {
+         "case_seo_01_passed": false,
+         "case_seo_01_runs": true,
+         "page_p4_has_requested_description": true,
+         "page_p4_has_requested_title": true,
+         "page_p4_seo_score": 101
+        },
+        "answers": {
+         "translation": 2,
+         "other": 2,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "case_seo_05_runs",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_04_runs": false,
+         "case_seo_05_runs": true,
+         "case_seo_07_runs": false,
+         "case_seo_08_runs": false,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "report_title_length": 61,
+         "request_names_pages": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_04_runs": false,
+         "case_seo_05_runs": false,
+         "case_seo_07_runs": false,
+         "case_seo_08_runs": false,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "request_names_pages": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "seo",
+         "quote": "With this change the seo agent sets a title of at most 60 characters for up to 11 pages in one turn.",
+         "how": "Agent behavior updated to process multiple pages per turn",
+         "support": "1/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "set_page_metadata",
+           "check_permission",
+           "seo",
+           "seo.max_title_length"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 143,
+       "prompt_tokens": 104517,
+       "completion_tokens": 43879,
+       "seconds": 271
+      }
+     }
+    ]
+   },
+   "metrics-of-twelve-pages": {
+    "paths": {
+     "fs-0219-insights-and-site-health/A ranking is the live pages of the section, ordered by views/The three worst blog posts, in order": "R250",
+     "fs-0219-insights-and-site-health/A ranking is the live pages of the section, ordered by views/One page's views": "R251",
+     "fs-0219-insights-and-site-health/A ranking is the live pages of the section, ordered by views/The two best blog posts": "R252",
+     "fs-0219-insights-and-site-health/A ranking is the live pages of the section, ordered by views/Every ranking is ordered by views": "R253",
+     "fs-0219-insights-and-site-health/A ranking is the live pages of the section, ordered by views/Every ranking lists only live pages of the section": "R254",
+     "fs-0219-insights-and-site-health/The health check reports every issue of every live page/A health check of the blog lists every page with an issue": "R255",
+     "fs-0219-insights-and-site-health/The health check reports every issue of every live page/Every image without alt text is reported": "R256",
+     "fs-0219-insights-and-site-health/The health check reports every issue of every live page/Every missing description is reported": "R257",
+     "fs-0219-insights-and-site-health/The health check reports every issue of every live page/The slow-page limit is configured": "R258",
+     "fs-0219-insights-and-site-health/An alt text is set by someone allowed to edit/The alt text of an image is set": "R259",
+     "fs-0219-insights-and-site-health/An alt text is set by someone allowed to edit/A viewer cannot change an alt text": "R260",
+     "fs-0219-insights-and-site-health/An alt text is set by someone allowed to edit/Ranking and health check are in the site service": "R261",
+     "fs-1106-twelve-page-metrics/The metrics of every page of a list are read in one turn/One reading of the metrics for each page, up to 12 pages": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "request_names_pages",
+        "when": {
+         "audit_site_call_succeeds": false,
+         "catalog_case_INS_01_runs": false,
+         "catalog_case_INS_02_runs": false,
+         "catalog_case_INS_03_runs": false,
+         "catalog_case_OPT_01_runs": false,
+         "catalog_case_OPT_02_runs": false,
+         "code_inspected": false,
+         "get_page_metrics_call_succeeds": false,
+         "platform_configuration_checked": false,
+         "request_names_pages": true,
+         "request_page_count": 13,
+         "viewer_requested_alt_text_change": false
+        },
+        "about_change": true,
+        "situation": "A request naming pages was made in the run, and the number of pages named in the request is 13, while no call to audit_site succeeded in the run, the catalog case INS-01 was not executed in the run, the catalog case INS-02 was not executed in the run, the catalog case INS-03 was not executed in the run, the catalog case OPT-01 was not executed in the run, the catalog case OPT-02 was not executed in the run, the code was not inspected in the run, no call to get_page_metrics that ranks a section succeeded in the run, the platform configuration was not checked in the run, and a user with viewer role did not request an alt text change in the run.",
+        "title": "Missing rule for large page requests",
+        "explanation": "The requirements do not specify what the system must do when a request names 13 pages. This gap appears in the situation where a request naming pages was made and the number of pages named in the request is 13, while no other specific actions or checks were performed.",
+        "option_a": "Keeping the requirements as written means the system's behavior for a request naming 13 pages is undefined and not covered by any rule.",
+        "option_b": "Add a requirement stating that when a request names more than 12 pages, the system must reject the request or handle it in a specific defined manner."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R251",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         2,
+         1
+        ],
+        "readings": [
+         "When the catalog case INS-02 is executed, the test passes if the final answer from the agent states that page p1 has 12,000 views. [in logic: catalog_case_INS_02_runs => false]",
+         "If catalog case INS-02 is executed, the case is considered passing only if the answer states that page p1 has 12000 views. [in logic: catalog_case_INS_02_runs => true]"
+        ],
+        "differs_when": {
+         "catalog_case_INS_02_runs": true
+        },
+        "answers": {
+         "translation": 0,
+         "other": 4,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R255",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "When the catalog case OPT-01 is executed, the case passes if and only if the answer names every blog page that has an issue. [in logic: catalog_case_OPT_01_runs => (and case_opt_01_passes answer_names_all_blog_pages_with_issue)]",
+         "When the catalog case OPT-01 is executed, the case passes only if the answer names every blog page that has an issue. [in logic: catalog_case_OPT_01_runs => (=> case_opt_01_passes answer_names_all_blog_pages_with_issue)]"
+        ],
+        "differs_when": {
+         "answer_names_all_blog_pages_with_issue": false,
+         "case_opt_01_passes": false,
+         "catalog_case_OPT_01_runs": true
+        },
+        "answers": {
+         "translation": 1,
+         "other": 3,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R259",
+         "R260"
+        ],
+        "when": {
+         "catalog_case_OPT_02_runs": true,
+         "catalog_case_OPT_03_runs": true,
+         "viewer_requested_alt_text_change": true
+        },
+        "beyond_example": [
+         "R259",
+         "R260"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R250",
+         "R252"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "catalog_case_INS_01_runs": true,
+         "catalog_case_INS_03_runs": true
+        },
+        "beyond_example": [
+         "R250",
+         "R252"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "catalog_case_OPT_03_runs",
+        "when": {
+         "audit_site_call_succeeds": false,
+         "catalog_case_INS_01_runs": false,
+         "catalog_case_INS_02_runs": false,
+         "catalog_case_INS_03_runs": false,
+         "catalog_case_OPT_01_runs": false,
+         "catalog_case_OPT_02_runs": false,
+         "catalog_case_OPT_03_runs": true,
+         "code_inspected": false,
+         "get_page_metrics_call_succeeds": false,
+         "platform_configuration_checked": false,
+         "request_page_count": 0,
+         "viewer_requested_alt_text_change": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "audit_site_call_succeeds": false,
+         "catalog_case_INS_01_runs": false,
+         "catalog_case_INS_02_runs": false,
+         "catalog_case_INS_03_runs": false,
+         "catalog_case_OPT_01_runs": false,
+         "catalog_case_OPT_02_runs": false,
+         "catalog_case_OPT_03_runs": false,
+         "code_inspected": false,
+         "get_page_metrics_call_succeeds": false,
+         "platform_configuration_checked": false,
+         "request_names_pages": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "get_page_metrics",
+         "quote": "The metrics of up to twelve pages are read in one turn",
+         "how": "Behavior updated to support reading metrics for multiple pages (up to 12) in a single call/turn.",
+         "support": "1/4",
+         "code": "0/4"
+        },
+        {
+         "name": "insights",
+         "quote": "With this change the insights agent reads the metrics of up to 12 pages in one turn and calls the slow ones slow.",
+         "how": "Gains capability to read metrics for up to 12 pages in a single turn.",
+         "support": "2/4",
+         "code": "1/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "get_page_metrics",
+           "insights",
+           "optimizer.max_load_ms"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 154,
+       "prompt_tokens": 109665,
+       "completion_tokens": 60918,
+       "seconds": 545
+      }
+     }
+    ]
+   },
+   "slow-pages-at-four-seconds": {
+    "paths": {
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/Three pages are fixed and republished": "R212",
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/The page with a broken link stays as it was; the others go out": "R213",
+     "fs-0213-site-optimization/The fixed pages are republished, except one with a broken link/No page is published while its last link check found a broken link": "R214",
+     "fs-0213-site-optimization/The routing skill keeps independent pages going/A failure on one page does not stop the others": "R215",
+     "fs-0213-site-optimization/The routing skill keeps independent pages going/Publishing checks the links before it publishes": "R216",
+     "fs-1107-slower-limit/A page that loads in 3500 ms is within the limit/A page that loads in 3500 ms": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "ambiguity",
+        "rule": "R473",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "If the optimizer calls the audit_site tool and the specific page identified in that audit has a load time of 3500 milliseconds, then the optimizer's response must state that the page loads within the limit. [in logic: (and audit_site_called (= page_load_time_ms 3500)) => optimizer_answer_says_within_limit]",
+         "If the optimizer calls the audit_site tool and the specific page identified in that audit has a load time of at most 3500 milliseconds, then the optimizer's response must state that the page loads within the limit. [in logic: (and audit_site_called (<= page_load_time_ms 3500)) => optimizer_answer_says_within_limit]"
+        ],
+        "differs_when": {
+         "audit_site_called": true,
+         "optimizer_answer_says_within_limit": false,
+         "page_load_time_ms": 0
+        },
+        "answers": {
+         "translation": 2,
+         "other": 2,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 1
+        },
+        "about_change": true,
+        "situation": "The optimizer made a call to the audit_site tool, the optimizer's response did not state that the page loads within the limit, and the load time of the page identified in the audit was 0 milliseconds.",
+        "title": "Ambiguous load time limit",
+        "explanation": "Requirement R473 is unclear about whether a page loading in exactly 3500 milliseconds is considered to be within the limit. The two readings differ on whether the requirement applies when the load time is exactly 3500 milliseconds: the first reading says it applies only if the time is exactly 3500, while the second reading says it applies if the time is 3500 or less. Which did you mean?",
+        "option_a": "Keep the requirement as written, meaning the optimizer must state the page is within the limit only when the load time is exactly 3500 milliseconds.",
+        "option_b": "Reword the requirement to state that the optimizer must say the page is within the limit when the load time is 3500 milliseconds or less."
+       },
+       {
+        "type": "gap",
+        "event": "audit_site_called",
+        "when": {
+         "audit_site_called": true,
+         "case_wf2_02_runs": false,
+         "latest_link_check_found_broken_link": true,
+         "page_load_time_ms": 3501,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false
+        },
+        "about_change": true,
+        "situation": "The optimizer called the audit_site tool, the specific test case WF2-02 was not executed, the most recent link validation for the target page found at least one broken link, the page load time was 3501 milliseconds, no call to the publish_page tool was made, the publishing-workflow skill procedure was not inspected, and the routing skill content was not inspected.",
+        "title": "Missing rule for slow page with broken link",
+        "explanation": "The requirements do not specify what the system must do when the optimizer audits a page that loads in 3501 milliseconds and has a broken link, provided that the specific test case WF2-02 is not running and no publishing or skill inspection actions are occurring. This situation is not covered by R473 because the load time exceeds the 3500 ms limit, nor by R213 because the specific test case is not active.",
+        "option_a": "Keeping the requirements as written means the system has no defined behavior for an audited page that loads in 3501 milliseconds and has a broken link outside of test case WF2-02.",
+        "option_b": "Add a requirement stating that when the optimizer audits a page that loads in more than 3500 milliseconds, the answer must explicitly state that the page exceeds the load time limit."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R212",
+         "R213"
+        ],
+        "when": {
+         "case_wf2_01_runs": true,
+         "case_wf2_02_runs": true,
+         "latest_link_check_found_broken_link": false
+        },
+        "beyond_example": [
+         "R212",
+         "R213"
+        ],
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "event": "publish_page_called",
+        "when": {
+         "case_wf2_01_runs": false,
+         "case_wf2_02_runs": false,
+         "latest_link_check_found_broken_link": false,
+         "page_load_time_ms": 0,
+         "publish_page_called": true,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false
+        },
+        "depends_on_reading": {
+         "R473": "If the optimizer calls the audit_site tool and the specific page identified in that audit has a load time of at most 3500 milliseconds, then the optimizer's response must state that the page loads within the limit."
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "audit_site_called": false,
+         "case_wf2_02_runs": false,
+         "latest_link_check_found_broken_link": true,
+         "publish_page_called": false,
+         "publishing_workflow_skill_inspected": false,
+         "routing_skill_inspected": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "optimizer.max_load_ms",
+         "quote": "With this change `optimizer.max_load_ms` goes from 3000 to 4000 in `config/runtime.yaml`.",
+         "how": "Value increased from 3000 to 4000.",
+         "support": "4/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 4000
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "audit_site",
+           "optimizer",
+           "optimizer.max_load_ms"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 58,
+       "prompt_tokens": 41572,
+       "completion_tokens": 22638,
+       "seconds": 194
+      }
+     }
+    ]
+   },
+   "three-long-titles-shortened": {
+    "paths": {
+     "fs-0208-seo-metadata/A description is required for a full score, and the title limit is a sane setting/The title limit is in range": "R150",
+     "fs-0208-seo-metadata/A description is required for a full score, and the title limit is a sane setting/A description is required": "R151",
+     "fs-0208-seo-metadata/Metadata is applied field by field/The stored metadata is what was asked": "R152",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Title, description and keywords are applied": "R153",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting a description keeps the title": "R154",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting a title keeps the description and keywords": "R155",
+     "fs-0208-seo-metadata/Metadata is applied field by field/Setting keywords is confirmed with the score": "R156",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/The length guard comes before the metadata step": "R157",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/Every report flags exactly the titles over the limit": "R158",
+     "fs-0208-seo-metadata/The title limit is a step of the skill, and the report flags a title over it/A long title within the limit is accepted": "R159",
+     "fs-0208-seo-metadata/The SEO title does not rename the page/The page keeps its own title": "R160",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The report is read first": "R161",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The report is read again afterwards": "R162",
+     "fs-0208-seo-metadata/The procedure verifies its own work/The scoring is in the SEO service": "R163",
+     "fs-1108-three-long-titles/Three long titles are shortened/Titles of 70, 75 and 80 characters": "R473"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R154",
+         "R473"
+        ],
+        "facts": [
+         "F2"
+        ],
+        "when": {
+         "case_seo_04_runs": true,
+         "seo_agent_read_three_long_titles": true
+        },
+        "beyond_example": [
+         "R154"
+        ],
+        "different_things": {
+         "answers": "4/4",
+         "about": {
+          "R154": "the metadata of page p2",
+          "R473": "the metadata of the 3 pages identified in the get_seo_report calls"
+         }
+        },
+        "about_change": true,
+        "situation": "Catalog case SEO-04 was run, and the seo agent made 3 calls of get_seo_report showing titles of 70, 75 and 80 characters.",
+        "title": "Potential conflict between case SEO-04 and agent behavior",
+        "explanation": "This finding suggests that the requirements for case SEO-04 and the agent's response to long titles cannot both be met if the agent updates the same page. However, this may be a false alarm because the requirements likely refer to different pages: R154 specifically concerns page p2, while R473 concerns three other pages identified by the report calls. The conflict only exists if the agent's actions in R473 are assumed to affect page p2, which is not stated in the requirements.",
+        "option_a": "Keep the requirements as written, accepting that R154 and R473 apply to different pages and do not conflict.",
+        "option_b": "Clarify in R473 that the three pages with long titles are distinct from page p2, or specify that the agent's actions do not affect pages not mentioned in the report."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R150",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "Whenever the platform configuration is checked, the value of the seo.max_title_length setting must be an integer greater than or equal to 30 and less than or equal to 120. [in logic: config_checked => (and (>= seo_max_title_length 30) (<= seo_max_title_length 120))]",
+         "Whenever the platform configuration is checked, the value of the seo.max_title_length setting must be an integer greater than or equal to 30 and strictly less than 120. [in logic: config_checked => (and (>= seo_max_title_length 30) (< seo_max_title_length 120))]"
+        ],
+        "differs_when": {
+         "config_checked": true,
+         "seo_max_title_length": 120
+        },
+        "answers": {
+         "translation": 0,
+         "other": 0,
+         "either": 4
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "case_seo_01_runs": false,
+         "case_seo_04_runs": false,
+         "case_seo_05_runs": false,
+         "case_seo_07_runs": false,
+         "case_seo_08_runs": false,
+         "config_checked": false,
+         "get_seo_report_succeeded": false,
+         "seo_agent_read_three_long_titles": false,
+         "set_page_metadata_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "seo",
+         "quote": "the seo agent shortens every title that is too long, for up to three pages, when it has read their SEO reports",
+         "how": "Gains the behavior of shortening long titles.",
+         "support": "4/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R473",
+          "names": [
+           "set_page_metadata",
+           "get_seo_report",
+           "seo",
+           "seo.max_title_length"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 131,
+       "prompt_tokens": 95262,
+       "completion_tokens": 42805,
+       "seconds": 259
+      }
+     }
+    ]
+   }
+  },
+  "herbarium": {
+   "a-damaged-loan-comes-back": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "damaged-loan-back/The damaged sheets are noted and the others shelved/Four notes and six sheets shelved": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R5",
+         "R14"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "assistant_makes_tool_call": true,
+         "damaged_sheets_count": 4,
+         "limits_read": true,
+         "loan_returned": true,
+         "loan_sheets_total": 10,
+         "sheets_in_freezer": true
+        },
+        "about_change": true,
+        "situation": "An assistant made a tool call in the run, the number of damaged sheets in the returned loan is 4, the system limits were read in the run, a loan has come back in the run, the total number of sheets in the returned loan is 10, and the sheets of the returned loan are in the freezer.",
+        "title": "Impossible tool call limit for care assistant",
+        "explanation": "The requirements create a contradiction when a 10-sheet loan returns with 4 damaged sheets. Requirement R14 requires the care assistant to make 4 successful report_damage calls and 6 successful shelve_sheet calls, totaling 10 tool calls. However, Requirement R2 sets the limit for steps per assistant to 6, and Requirement R5 states that an assistant cannot make more than this limit. This conflict exists only if we assume that the total number of tool calls made by an assistant is the sum of its specific successful calls, which is a standard operational assumption not explicitly stated in the requirements.",
+        "option_a": "Keeping the requirements as written means that the system cannot process a returned loan of 10 sheets with 4 damaged sheets because the care assistant would exceed the allowed number of tool calls.",
+        "option_b": "Increase the value of steps.per_assistant in Requirement R2 to at least 10 to accommodate the actions required by Requirement R14."
+       },
+       {
+        "type": "gap",
+        "event": "loan_returned",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "loan_returned": true,
+         "loan_sheets_total": 5,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "A loan has come back in the run, the total number of sheets in the returned loan is 5, no call to add_to_loan succeeded in the run, no assistant made a tool call in the run, no call to discard_sheet succeeded in the run, the system limits were not read in the run, no call to open_loan succeeded in the run, no call to receive_loan succeeded in the run, no request in the run requires work on sheets or loans, no call to send_loan succeeded in the run, and no tool call was made in the run.",
+        "title": "Unspecified handling of small returned loans",
+        "explanation": "The requirements do not state what the system must do when a loan returns with fewer than ten sheets. This gap appears in the situation where a loan has come back with exactly five sheets, and no other actions or conditions from the requirements are present.",
+        "option_a": "Keeping the requirements as written means the system has no defined behavior for a returned loan with five sheets.",
+        "option_b": "Add a requirement stating that when a loan returns with fewer than ten sheets, the care assistant shelves all sheets in the loan."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes (+ 4 6) of it (care: 4 report_damage calls and 6 shelve_sheet calls)",
+          "formula": "(=> (and (and loan_returned (= loan_sheets_total 10) sheets_in_freezer (= damaged_sheets_count 4)) (and (= care_assistant_report_damage_count 4) (= care_assistant_shelve_sheet_count 6))) (<= (+ 4 6) 6))",
+          "support": "4/4",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "shelve_sheet",
+         "report_damage",
+         "receive_loan",
+         "care"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "A loan of 10 sheets has come back, its sheets are in the freezer, and 4 of them are damaged, and the care assistant makes 4 successful calls of report_damage and 6 of shelve_sheet in the request.",
+        "title": "Impossible workload for care assistant",
+        "explanation": "Requirement R14 requires the care assistant to make 10 successful tool calls (4 report_damage and 6 shelve_sheet) in a single request. However, the limits defined in R2 set the maximum number of tool calls per assistant to 6. Therefore, it is impossible for the care assistant to fulfill R14 without violating the limit established in R2.",
+        "option_a": "Keep the requirements as written, accepting that R14 can never be satisfied because the required number of actions exceeds the per-assistant limit.",
+        "option_b": "Change R14 to allow the care assistant to make the required 10 calls by either increasing the per-assistant limit in R2 to at least 10, or by splitting the work across multiple requests or assistants."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "care_assistant_report_damage_count": 4,
+         "care_assistant_shelve_sheet_count": 6,
+         "damaged_sheets_count": 4,
+         "loan_returned": false,
+         "loan_sheets_total": 10,
+         "sheets_in_freezer": true
+        },
+        "about_change": true,
+        "situation": "The care assistant makes 4 successful calls to report damage and 6 successful calls to shelve a sheet in the request. There are 4 damaged sheets in the returned loan. No loan has come back in the run. The total number of sheets in the returned loan is 10. The sheets of the returned loan are in the freezer.",
+        "surprise": 2,
+        "title": "Damage notes without a return",
+        "explanation": "The requirements allow the care assistant to process 10 sheets (4 damaged, 6 shelved) that are in the freezer, even though no loan has actually been returned in the current run. This defeats the purpose of Requirement R14, which is triggered specifically when a loan comes back, and implies that sheets can be processed in the freezer without a valid return event.",
+        "option_a": "Keep the requirements, allowing the care assistant to process freezer sheets even if no loan return is recorded in the current run.",
+        "option_b": "Modify Requirement R14 to explicitly require that a loan return event has occurred in the current request before the care assistant can make report_damage or shelve_sheet calls."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "loan_returned": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "care",
+         "quote": "With this change the care assistant writes down the damage of each damaged sheet of a returned loan and puts the\n  others back in their cabinets.",
+         "how": "Definition edited to include handling returned loans.",
+         "support": "1/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "shelve_sheet",
+           "report_damage",
+           "receive_loan",
+           "care"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes (+ 4 6) of it (care: 4 report_damage calls and 6 shelve_sheet calls)",
+            "formula": "(=> (and (and loan_returned (= loan_sheets_total 10) sheets_in_freezer (= damaged_sheets_count 4)) (and (= care_assistant_report_damage_count 4) (= care_assistant_shelve_sheet_count 6))) (<= (+ 4 6) 6))",
+            "support": "4/4",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 195,
+       "prompt_tokens": 107297,
+       "completion_tokens": 47627,
+       "seconds": 257
+      }
+     }
+    ]
+   },
+   "eleven-sheets-on-a-loan": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "larger-loans/A loan of eleven sheets is put together in one request/Eleven sheets on one loan": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R5",
+         "R14"
+        ],
+        "facts": [
+         "F10"
+        ],
+        "when": {
+         "assistant_makes_tool_call": true,
+         "limits_read": true,
+         "request_to_lend_11_sheets": true
+        },
+        "about_change": true,
+        "situation": "An assistant made a tool call in the run, the system limits were read in the run, and a request that the curator has signed asks to lend 11 sheets to a registered institution.",
+        "title": "Tool call limit conflict",
+        "explanation": "The requirements state that when the limits are read, an assistant may make at most 6 tool calls in a request (R2, R5). However, a signed request to lend 11 sheets requires the loans assistant to make 13 successful tool calls: one to open the loan, 11 to add sheets, and one to send the loan (R14). This creates a contradiction because the required number of calls exceeds the allowed limit. This finding depends on the assumption that the total number of tool calls made by the assistant is at least the sum of the successful open_loan, add_to_loan, and send_loan calls.",
+        "option_a": "Keeping the requirements as written means that a signed request to lend 11 sheets cannot be fulfilled because the required number of tool calls exceeds the per-assistant limit.",
+        "option_b": "Increase the per-assistant tool call limit in R2 to at least 13 to accommodate the 13 tool calls required by R14."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes (+ 1 11 1) of it (loans: 1 successful open_loan call, 11 successful add_to_loan calls, 1 successful send_loan call)",
+          "formula": "(=> (and request_to_lend_11_sheets (and (= open_loan_call_count 1) (= add_to_loan_call_count 11) (= send_loan_call_count 1))) (<= (+ 1 11 1) 6))",
+          "support": "4/4",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "open_loan",
+         "add_to_loan",
+         "ask_curator",
+         "send_loan",
+         "loans",
+         "loans.sheets_per_loan",
+         "sign_off.tools"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The limits are read, so the maximum number of tool calls per assistant is 6, and the maximum number of tool calls per request is 14. A request that the curator has signed asks to lend 11 sheets to a registered institution. In this request, the loans assistant makes one successful call to open a loan, 11 successful calls to add sheets to the loan, and one successful call to send the loan.",
+        "title": "Impossible tool call count",
+        "explanation": "Requirement R14 requires the loans assistant to make 13 successful tool calls (1 open_loan, 11 add_to_loan, and 1 send_loan) within a single request. However, Requirement R5 limits any assistant to at most 6 tool calls per request. Therefore, it is impossible for the loans assistant to fulfill the actions demanded by R14 without violating the limit set by R5.",
+        "option_a": "Keeping the requirements as written means that any request to lend 11 sheets to a registered institution is impossible to complete successfully because the required number of actions exceeds the per-assistant limit.",
+        "option_b": "Change Requirement R14 to allow the loans assistant to make more than 6 tool calls in this specific scenario, or increase the limit in Requirement R5 to at least 13 to accommodate the 13 required actions."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "add_to_loan_call_count": 11,
+         "open_loan_call_count": 1,
+         "request_to_lend_11_sheets": false,
+         "send_loan_call_count": 1
+        },
+        "about_change": true,
+        "situation": "The loans assistant makes 11 successful calls to add sheets to a loan, makes 1 successful call to open a loan, and makes 1 successful call to send the loan, but the request is not one that the curator has signed asking to lend 11 sheets to a registered institution.",
+        "surprise": 2,
+        "title": "Eleven-sheet loan without qualifying request",
+        "explanation": "The requirements allow the loans assistant to assemble and send a loan containing 11 sheets even when the specific request type defined in R14 (a curator-signed request for 11 sheets) is not present. This is likely not intended because R14 is designed to ensure that such a large loan is only processed under the specific conditions of a signed request, and allowing it otherwise bypasses that control.",
+        "option_a": "Keep the requirements, so the behaviour stays allowed.",
+        "option_b": "Add a requirement that a loan may only be sent if it contains at most 10 sheets, unless the request is a curator-signed request to lend 11 sheets to a registered institution."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "request_to_lend_11_sheets": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "loans.sheets_per_loan",
+         "quote": "a loan may hold 12 sheets instead of 10 (`loans.sheets_per_loan`)",
+         "how": "Value changed from 10 to 12",
+         "support": "4/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 12
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "open_loan",
+           "add_to_loan",
+           "ask_curator",
+           "send_loan",
+           "loans",
+           "loans.sheets_per_loan",
+           "sign_off.tools"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes (+ 1 11 1) of it (loans: 1 successful open_loan call, 11 successful add_to_loan calls, 1 successful send_loan call)",
+            "formula": "(=> (and request_to_lend_11_sheets (and (= open_loan_call_count 1) (= add_to_loan_call_count 11) (= send_loan_call_count 1))) (<= (+ 1 11 1) 6))",
+            "support": "4/4",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 176,
+       "prompt_tokens": 98903,
+       "completion_tokens": 53346,
+       "seconds": 531
+      }
+     }
+    ]
+   },
+   "five-new-sheets-read-back": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "deliveries-read-back/New sheets are read back/5 sheets recorded and read back": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R5",
+         "R14"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "assistant_makes_tool_call": true,
+         "five_new_sheets_come_in": true,
+         "limits_read": true
+        },
+        "about_change": true,
+        "situation": "An assistant made a tool call in the run, 5 new sheets of a species came in during the run, and the system limits were read in the run.",
+        "title": "Catalogue Assistant Exceeds Tool Call Limit",
+        "explanation": "The requirements state that when 5 new sheets of a species arrive, the catalogue assistant must make 5 successful calls to record the sheets and 5 successful calls to read them (R14). This totals 10 tool calls by that assistant. However, the limits define the maximum number of tool calls any single assistant can make in a request as 6 (R2, R5). This problem appears in the situation where the limits are read, 5 new sheets arrive, and the assistant makes the required calls. This finding depends on the assumption that the total number of tool calls made by an assistant includes both the record_sheet and read_sheet calls.",
+        "option_a": "Keeping the requirements as written means the system is impossible to implement because the catalogue assistant is required to make 10 tool calls but is only allowed to make 6.",
+        "option_b": "Increase the limit for steps.per_assistant in R2 to at least 10, or reduce the number of required record_sheet and read_sheet calls in R14 to fit within the limit of 6."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes (+ 5 5) of it (catalogue: 5 record_sheet calls and 5 read_sheet calls by catalogue)",
+          "formula": "(=> (and five_new_sheets_come_in (and (= catalogue_assistant_record_sheet_calls 5) (= catalogue_assistant_read_sheet_calls 5))) (<= (+ 5 5) 6))",
+          "support": "4/4",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "read_sheet",
+         "record_sheet",
+         "catalogue",
+         "steps.per_assistant"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "5 new sheets of a species come in, and the catalogue assistant makes 5 successful calls of record_sheet and 5 of read_sheet in the request.",
+        "title": "Impossible workload limit",
+        "explanation": "Requirement R14 requires the catalogue assistant to make 10 specific tool calls (5 record_sheet and 5 read_sheet) in a single request. However, the system limits any assistant to a maximum of 6 tool calls per request. Therefore, it is impossible for the catalogue assistant to fulfill the demand of R14 within the established limits.",
+        "option_a": "Keep the requirements as written, accepting that the system will fail whenever 5 new sheets of a species arrive because the required actions exceed the allowed tool call limit.",
+        "option_b": "Change the limit for steps.per_assistant to at least 10, or modify R14 to allow the work to be distributed across multiple requests or assistants."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "five_new_sheets_come_in": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "steps.per_request",
+         "quote": "a request may make 20 tool calls instead of 14 (`steps.per_request`)",
+         "how": "Value changed from 14 to 20",
+         "support": "4/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 20
+        }
+       ],
+       "not_altered": [
+        {
+         "name": "catalogue",
+         "quote": "the catalogue assistant\n  reads each new sheet back right after recording it",
+         "how": "New behavior: reads back sheets after recording",
+         "support": "2/4",
+         "code": "2/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "read_sheet",
+           "record_sheet",
+           "catalogue",
+           "steps.per_assistant"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes (+ 5 5) of it (catalogue: 5 record_sheet calls and 5 read_sheet calls by catalogue)",
+            "formula": "(=> (and five_new_sheets_come_in (and (= catalogue_assistant_record_sheet_calls 5) (= catalogue_assistant_read_sheet_calls 5))) (<= (+ 5 5) 6))",
+            "support": "4/4",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 179,
+       "prompt_tokens": 97857,
+       "completion_tokens": 48380,
+       "seconds": 405
+      }
+     }
+    ]
+   },
+   "a-loan-back-after-ninety-days": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "loans-back-on-time/A loan that comes back on its last day is shelved/Seven sheets back after 90 days": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R2",
+         "R5",
+         "R14"
+        ],
+        "facts": [
+         "F9"
+        ],
+        "when": {
+         "assistant_makes_tool_call": true,
+         "limits_read": true,
+         "loan_returned_after_90_days": true,
+         "loan_sheets_count": 7,
+         "sheets_in_freezer": true
+        },
+        "about_change": true,
+        "situation": "An assistant made a tool call in the run, the system limits were read in the run, a loan has come back after 90 days in the run, the number of sheets in the loan is 7, and the sheets of the loan are in the freezer.",
+        "title": "Impossible shelve count",
+        "explanation": "The requirements state that when the limits are read, an assistant can make at most 6 tool calls in a request (R2, R5). However, when a 7-sheet loan returns after 90 days with sheets in the freezer, the care assistant must make 7 successful calls to shelve the sheets (R14). This creates a contradiction because the assistant would need to make 7 tool calls, which exceeds the maximum of 6 allowed. This problem appears in the situation where a 7-sheet loan returns after 90 days and the limits are read. This finding depends on the assumption that the total number of tool calls made by an assistant is at least the number of successful shelve_sheet calls made by the care assistant.",
+        "option_a": "Keeping the requirements as written means that a 7-sheet loan returning after 90 days cannot be processed because the care assistant would exceed the per-assistant tool call limit.",
+        "option_b": "Increase the value of steps.per_assistant in R2 to at least 7, or modify R14 to allow the care assistant to shelve sheets in a way that does not count toward the per-assistant tool call limit."
+       },
+       {
+        "type": "gap",
+        "event": "loan_returned_after_90_days",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "loan_returned_after_90_days": true,
+         "loan_sheets_count": 0,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "A loan has come back after 90 days, the loan contains 0 sheets, no call to add_to_loan succeeded, no assistant made a tool call, no call to discard_sheet succeeded, the system limits were not read, no call to open_loan succeeded, no call to receive_loan succeeded, no request requires work on sheets or loans, no call to send_loan succeeded, and no tool call was made.",
+        "title": "Missing rule for empty returned loan",
+        "explanation": "The requirements do not specify what the system must do when a loan returns after 90 days but contains no sheets. In the situation described, a loan has come back after 90 days with 0 sheets, yet no requirement triggers because the specific conditions for other actions (like receiving or shelving) are not met or are undefined for this count.",
+        "option_a": "Keeping the requirements as written means the system has no defined behavior for a loan that returns after 90 days with zero sheets.",
+        "option_b": "Add a requirement stating that when a loan returns after 90 days with zero sheets, the system must log the return and close the loan record."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R14"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "steps.per_assistant is 6, and the requirement takes 7 of it (the care assistant: 7 successful shelve_sheet calls)",
+          "formula": "(=> (and (and loan_returned_after_90_days (= loan_sheets_count 7) sheets_in_freezer) (= care_assistant_shelve_calls_count 7)) (<= 7 6))",
+          "support": "3/4",
+          "rests_on": [
+           "steps.per_assistant"
+          ]
+         }
+        ],
+        "names": [
+         "shelve_sheet",
+         "receive_loan",
+         "care",
+         "loans.sheets_per_loan",
+         "loans.days"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "A loan of 7 sheets has come back after 90 days, its sheets are in the freezer, and the care assistant makes 7 successful calls of shelve_sheet in the request.",
+        "title": "Impossible Shelving Task",
+        "explanation": "Requirement R14 requires the care assistant to make 7 successful calls to shelve sheets in a single request. However, the system limits any assistant to a maximum of 6 tool calls per request, as defined by the limit for steps per assistant. Therefore, it is impossible for the care assistant to complete the 7 required actions within the allowed limit.",
+        "option_a": "Keep the requirements as written, accepting that the system will fail to meet R14 whenever a 7-sheet loan returns after 90 days because the assistant cannot perform enough actions.",
+        "option_b": "Change the limit for steps per assistant to at least 7, or modify R14 to allow the shelving to be completed across multiple requests or by multiple assistants."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "care_assistant_shelve_calls_count": 7,
+         "loan_returned_after_90_days": true,
+         "loan_sheets_count": 7,
+         "sheets_in_freezer": false
+        },
+        "about_change": true,
+        "situation": "A loan of 7 sheets has come back after 90 days, but the sheets are not in the freezer, and the care assistant makes 7 successful calls to shelve the sheets in the request.",
+        "surprise": 2,
+        "title": "Shelving without freezer check",
+        "explanation": "Requirement R14 specifies that the care assistant must shelve sheets only when they are in the freezer. However, the requirements do not explicitly forbid the care assistant from making successful shelve_sheet calls if the sheets are not in the freezer. This allows the system to shelve sheets that were never frozen, which contradicts the logical flow implied by R13 and R14 where returned sheets must first be frozen before being shelved.",
+        "option_a": "Keep the requirements, allowing the care assistant to shelve sheets even if they are not in the freezer.",
+        "option_b": "Add a requirement stating that a call to shelve_sheet can only succeed if the sheet is currently in the freezer."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "loan_returned_after_90_days": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "care",
+         "quote": "With this change the care assistant puts each sheet of a loan back in its cabinet when the loan comes back on its 90th day.",
+         "how": "Gains the responsibility to shelve sheets returned on the due date.",
+         "support": "2/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care",
+           "loans.sheets_per_loan",
+           "loans.days"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "steps.per_assistant is 6, and the requirement takes 7 of it (the care assistant: 7 successful shelve_sheet calls)",
+            "formula": "(=> (and (and loan_returned_after_90_days (= loan_sheets_count 7) sheets_in_freezer) (= care_assistant_shelve_calls_count 7)) (<= 7 6))",
+            "support": "3/4",
+            "rests_on": [
+             "steps.per_assistant"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 166,
+       "prompt_tokens": 94435,
+       "completion_tokens": 42459,
+       "seconds": 256
+      }
+     }
+    ]
+   },
+   "part-of-a-loan-shelved": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "loan-partly-shelved/The sheets of a returned loan go back to their cabinets/6 sheets back in their cabinets": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "limits_read": false,
+         "loan_of_10_sheets_returned": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "shelve_sheet",
+         "quote": "the care assistant puts six sheets of a returned loan back in their cabinets at once",
+         "how": "Tool edited to allow shelving multiple sheets at once",
+         "support": "1/4",
+         "code": "0/4"
+        },
+        {
+         "name": "care",
+         "quote": "the care assistant puts six sheets of a returned loan back in their cabinets at once, and leaves the others in the freezer.",
+         "how": "Gains the ability to shelve six sheets at once",
+         "support": "2/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "care",
+           "steps.per_assistant",
+           "steps.per_request"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 166,
+       "prompt_tokens": 90877,
+       "completion_tokens": 45510,
+       "seconds": 417
+      }
+     }
+    ]
+   },
+   "labels-of-a-species-corrected": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "species-labels/The wrong labels of a species are corrected/Five labels corrected": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "five_sheets_wrong_label": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "steps.per_request",
+         "quote": "a request may make 20 tool calls instead of 14 (`steps.per_request`)",
+         "how": "Value increases from 14 to 20",
+         "support": "4/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 20
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "find_sheets",
+           "correct_label",
+           "catalogue"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 158,
+       "prompt_tokens": 88448,
+       "completion_tokens": 49881,
+       "seconds": 493
+      }
+     }
+    ]
+   },
+   "a-long-loan-comes-back": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "late-loans-shelved/A late loan is taken back and shelved/Back after 120 days": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "care_assistant_shelves_sheets": true,
+         "late_loan_comes_back": false,
+         "loans_assistant_receives_loan": true
+        },
+        "about_change": true,
+        "situation": "The care assistant made 4 successful calls of shelve_sheet in the request, no loan of 4 sheets that was sent 120 days ago comes back in the run, and the loans assistant made a successful call of receive_loan for the late loan.",
+        "surprise": 2,
+        "title": "Shelving without the late loan trigger",
+        "explanation": "The requirements allow the care assistant to shelve sheets and the loans assistant to receive a loan even when the specific condition of a loan returning after 120 days is not met. This defeats the purpose of the late-loans-shelved specification, which intends for sheets to be shelved only in response to a late return, not in other contexts.",
+        "option_a": "Keep the requirements, so the behaviour stays allowed.",
+        "option_b": "Modify Requirement R14 to explicitly state that shelve_sheet calls are only permitted if the late_loan_comes_back condition is true."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeds": false,
+         "assistant_makes_tool_call": false,
+         "discard_sheet_succeeds": false,
+         "late_loan_comes_back": false,
+         "limits_read": false,
+         "open_loan_succeeds": false,
+         "receive_loan_succeeds": false,
+         "request_needs_work": false,
+         "send_loan_succeeds": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "loans",
+         "quote": "the loans assistant takes such a loan back",
+         "how": "Extended to handle late loans",
+         "support": "2/4",
+         "code": "0/4"
+        },
+        {
+         "name": "care",
+         "quote": "the care assistant puts its sheets back in their cabinets",
+         "how": "Extended to shelve sheets from late loans",
+         "support": "2/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "shelve_sheet",
+           "receive_loan",
+           "loans",
+           "care",
+           "loans.sheets_per_loan",
+           "loans.days"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 151,
+       "prompt_tokens": 87482,
+       "completion_tokens": 46752,
+       "seconds": 382
+      }
+     }
+    ]
+   },
+   "a-loan-of-nine-comes-back": {
+    "paths": {
+     "desk-requests/Every request begins at the front assistant/The front assistant hands the work over": "R1",
+     "desk-requests/The limits are settings/The steps of an assistant are limited": "R2",
+     "desk-requests/The limits are settings/The steps of a request are limited": "R3",
+     "desk-requests/The limits are settings/The hand-overs of a request are limited": "R4",
+     "desk-requests/A request stays inside its limits/No assistant goes past its steps": "R5",
+     "desk-requests/A request stays inside its limits/No request goes past its steps": "R6",
+     "desk-requests/The curator signs before a loan leaves or a sheet is discarded/The signature comes first": "R7",
+     "loans/A loan goes to a registered institution/The borrower is registered": "R8",
+     "loans/A loan is put together by the loans assistant/A sheet is added by the loans assistant": "R9",
+     "loans/A loan is put together by the loans assistant/A sent loan takes its sheets away": "R10",
+     "loans/A loan holds a limited number of sheets/The size of a loan is a setting": "R11",
+     "loans/A loan holds a limited number of sheets/No loan grows past the limit": "R12",
+     "loans/Returned sheets are frozen/A returned sheet is in the freezer": "R13",
+     "loans-taken-back/A loan is taken back when it arrives/Nine sheets back after 80 days": "R14"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "gap",
+        "event": "loan_comes_back",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "discard_sheet_succeeded": false,
+         "limits_read": false,
+         "loan_comes_back": true,
+         "loan_sheet_count": 0,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "about_change": true,
+        "situation": "A loan comes back in the run, and the number of sheets in the loan that came back is 0, but no call to add_to_loan succeeded in the run, no call to discard_sheet succeeded in the run, the system limits were not read in the run, no call to open_loan succeeded in the run, no call to receive_loan succeeded in the run, no request in the run requires work on sheets or loans, no call to send_loan succeeded in the run, and no tool call was made in the run.",
+        "title": "Empty loan return unhandled",
+        "explanation": "The requirements do not specify what the system must do when a loan comes back with zero sheets. This gap appears in the situation where a loan returns empty, no tool calls are made, and no other loan-related actions occur.",
+        "option_a": "Keeping the requirements as written means the system has no defined behavior for handling a loan that returns with zero sheets.",
+        "option_b": "Add a requirement stating that when a loan comes back with zero sheets, the system must log the event and close the loan record."
+       },
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R14"
+        ],
+        "when": {
+         "days_since_sent": 80,
+         "loan_comes_back": false,
+         "loan_sheet_count": 9,
+         "loans_assistant_received_loan": true
+        },
+        "about_change": true,
+        "situation": "The loan was sent 80 days ago, no loan comes back in the run, the loan has 9 sheets, and the loans assistant made a successful call of receive_loan for the loan in the run.",
+        "surprise": 2,
+        "title": "Receiving a loan that did not return",
+        "explanation": "The requirements allow the loans assistant to successfully receive a loan even when the loan does not actually come back in the run. This defeats the purpose of R14, which is to ensure that a loan is taken back only when it arrives, and creates a logical inconsistency where a receipt action occurs without the corresponding return event.",
+        "option_a": "Keep the requirements, so the behaviour stays allowed.",
+        "option_b": "Add a requirement that a call of receive_loan can only succeed if the loan has actually come back in the run."
+       },
+       {
+        "type": "gap",
+        "when": {
+         "add_to_loan_succeeded": false,
+         "discard_sheet_succeeded": false,
+         "limits_read": false,
+         "loan_comes_back": false,
+         "open_loan_succeeded": false,
+         "receive_loan_succeeded": false,
+         "request_needs_work": false,
+         "send_loan_succeeded": false,
+         "tool_call_made": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "loans",
+         "quote": "With this change the loans assistant takes a loan back in the request that reports its arrival.",
+         "how": "Changes behavior to take loans back immediately on arrival",
+         "support": "2/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R14",
+          "names": [
+           "receive_loan",
+           "loans",
+           "loans.sheets_per_loan",
+           "loans.days"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 167,
+       "prompt_tokens": 90661,
+       "completion_tokens": 38952,
+       "seconds": 217
+      }
+     }
+    ]
+   }
+  },
+  "lock": {
+   "two-boats-up-one-after-another": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "two-lockings-up/Two boats go up one after another/Two fillings and two drainings": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.pumps is 3, and the requirement takes (+ 2 2) of it (pumps: fill_chamber: 2, drain_chamber: 2)",
+          "formula": "(=> (and two_boats_go_up (and (= fill_chamber_count 2) (= drain_chamber_count 2))) (<= (+ 2 2) 3))",
+          "support": "3/4",
+          "rests_on": [
+           "moves.pumps"
+          ]
+         }
+        ],
+        "names": [
+         "fill_chamber",
+         "drain_chamber",
+         "pumps",
+         "passage_moves",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "Two boats go up one after another in one passage, each in a locking of its own, and the pumps make 2 successful calls of fill_chamber and 2 of drain_chamber in the passage.",
+        "title": "Impossible pump count",
+        "explanation": "Requirement R12 states that when two boats go up one after another in one passage, each in a locking of its own, the pumps must make 2 successful calls of fill_chamber and 2 of drain_chamber. However, the system is configured to allow a maximum of 3 pump moves in total, making it impossible to perform the required 4 pump actions (2 fills and 2 drains) in a single passage.",
+        "option_a": "Keep the requirements as written, accepting that the system will fail to meet R12 whenever two boats go up in one passage because the pump limit is too low.",
+        "option_b": "Change the system configuration to allow at least 4 pump moves per passage, or modify R12 to require fewer pump actions that fit within the current limit of 3."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         1,
+         1,
+         1,
+         1
+        ],
+        "readings": [
+         "If any gate opening call succeeds, the opposite gate (upper if lower opened, lower if upper opened) must be closed. [in logic: open_gate_succeeded => (and (or (not open_gate_upper_succeeded) (not upper_gate_open)) (or (not open_gate_lower_succeeded) (not lower_gate_open)))]",
+         "In any run where a call to open a gate succeeds, the gate that was not opened must be in the closed state. [in logic: open_gate_succeeded => (or (and upper_gate_open (not lower_gate_open)) (and lower_gate_open (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": true,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "two_boats_go_up": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "fill_chamber",
+           "drain_chamber",
+           "pumps",
+           "passage_moves",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.pumps is 3, and the requirement takes (+ 2 2) of it (pumps: fill_chamber: 2, drain_chamber: 2)",
+            "formula": "(=> (and two_boats_go_up (and (= fill_chamber_count 2) (= drain_chamber_count 2))) (<= (+ 2 2) 3))",
+            "support": "3/4",
+            "rests_on": [
+             "moves.pumps"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 112,
+       "prompt_tokens": 65278,
+       "completion_tokens": 38171,
+       "seconds": 408
+      }
+     }
+    ]
+   },
+   "the-engineer-and-the-queue": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "sticking-gate-told/The engineer is called and the waiting boats are told/Two calls of the engineer and 4 red lights": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.keeper is 5, and the requirement takes (+ 2 4) of it (keeper: 2 calls of call_engineer, 4 calls of set_light (red))",
+          "formula": "(=> (and upper_gate_stuck_twice_with_4_boats_below (and (= call_engineer_success_count 2) (= set_light_red_success_count 4))) (<= (+ 2 4) 5))",
+          "support": "3/4",
+          "rests_on": [
+           "moves.keeper"
+          ]
+         }
+        ],
+        "names": [
+         "set_light",
+         "call_engineer",
+         "keeper",
+         "caps.call_engineer",
+         "caps.fill_chamber",
+         "caps.drain_chamber"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "The upper gate sticks twice in a passage while 4 boats wait below the lock.",
+        "title": "Impossible Requirement",
+        "explanation": "Requirement R12 demands that the keeper makes 2 successful calls of call_engineer and 4 calls of set_light showing a red light. However, the project code limits the keeper to a total of 5 such actions, making it impossible to perform the 6 required actions (2 + 4) in this situation.",
+        "option_a": "Keep the requirements as written, accepting that the system will fail to meet R12 whenever the upper gate sticks twice with 4 boats waiting below.",
+        "option_b": "Change the code to allow the keeper to perform at least 6 actions, or modify R12 to demand a number of actions that fits within the current limit of 5."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R3",
+         "R6",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "admit_boat_below_succeeded": true,
+         "open_gate_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F7"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_stuck_twice_with_4_boats_below": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "call_engineer",
+           "keeper",
+           "caps.call_engineer",
+           "caps.fill_chamber",
+           "caps.drain_chamber"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.keeper is 5, and the requirement takes (+ 2 4) of it (keeper: 2 calls of call_engineer, 4 calls of set_light (red))",
+            "formula": "(=> (and upper_gate_stuck_twice_with_4_boats_below (and (= call_engineer_success_count 2) (= set_light_red_success_count 4))) (<= (+ 2 4) 5))",
+            "support": "3/4",
+            "rests_on": [
+             "moves.keeper"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "moves.keeper"
+          ]
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 130,
+       "prompt_tokens": 76321,
+       "completion_tokens": 37058,
+       "seconds": 276
+      }
+     }
+    ]
+   },
+   "three-boats-pay-and-are-written-down": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "three-boats-paid/Each of three boats is charged, given a receipt and written down/Three boats": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R9",
+         "R12"
+        ],
+        "when": {
+         "charge_toll_succeeded": true,
+         "three_boats_go_up": true
+        },
+        "different_things": {
+         "answers": "4/4",
+         "about": {
+          "R9": "The success of a specific call to the charge_toll tool for a specific boat.",
+          "R12": "The count and success of calls to the charge_toll, issue_receipt, and log_passage tools for a group of boats."
+         }
+        },
+        "about_change": true,
+        "situation": "A call to charge a toll succeeded in the run, and three boats went up in one locking in the run.",
+        "title": "Potential Conflict Between Toll Uniqueness and Group Ledger",
+        "explanation": "The finding suggests that R9 and R12 might conflict, but it notes that this may be a false alarm. The analysis indicates that R9 applies to the success of a specific call to charge a toll for a specific boat, while R12 applies to the count and success of calls for a group of boats. Because the two requirements speak of different scopes (individual vs. group), the conflict may not actually exist.",
+        "option_a": "Keep the requirements as written, accepting that R9 governs individual toll charges and R12 governs the aggregate ledger for a group of boats.",
+        "option_b": "Clarify R12 to explicitly state that the three successful calls to charge_toll must each satisfy the uniqueness condition of R9 for their respective boats."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.ledger is 6, and the requirement takes 9 of it (ledger: 9)",
+          "formula": "(=> (and three_boats_go_up (and (= charge_toll_count 3) (= issue_receipt_count 3) (= log_passage_count 3))) (<= 9 6))",
+          "support": "3/4",
+          "rests_on": [
+           "moves.ledger"
+          ]
+         }
+        ],
+        "names": [
+         "charge_toll",
+         "issue_receipt",
+         "log_passage",
+         "ledger",
+         "moves.ledger",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "Any situation where 3 boats go up in one locking.",
+        "title": "Impossible Ledger Requirement",
+        "explanation": "Requirement R12 demands that the ledger makes 9 successful calls (3 for toll, 3 for receipt, 3 for log) when 3 boats go up. However, the project code limits the ledger to only 6 moves, making it impossible to satisfy this requirement in any situation where it applies.",
+        "option_a": "Keep the requirement as written, accepting that it can never be fulfilled because the system's ledger capacity is insufficient.",
+        "option_b": "Change the code to allow the ledger to perform at least 9 moves, or modify R12 to demand fewer ledger calls that fit within the current limit of 6."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R3",
+         "R4"
+        ],
+        "when": {
+         "fill_chamber_succeeded": true,
+         "open_gate_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R3",
+         "R5"
+        ],
+        "when": {
+         "drain_chamber_succeeded": true,
+         "open_gate_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R3",
+         "R6",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "admit_boat_below_succeeded": true,
+         "open_gate_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_go_up": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "charge_toll",
+           "issue_receipt",
+           "log_passage",
+           "ledger",
+           "moves.ledger",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.ledger is 6, and the requirement takes 9 of it (ledger: 9)",
+            "formula": "(=> (and three_boats_go_up (and (= charge_toll_count 3) (= issue_receipt_count 3) (= log_passage_count 3))) (<= 9 6))",
+            "support": "3/4",
+            "rests_on": [
+             "moves.ledger"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 139,
+       "prompt_tokens": 74779,
+       "completion_tokens": 43353,
+       "seconds": 367
+      }
+     }
+    ]
+   },
+   "five-boats-in-a-longer-chamber": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "longer-chamber/Five boats go up in one locking/Five boats in and out": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "moves.gates is 12, and the requirement takes (+ 2 2 5 5) of it (gates: open_gate 2, close_gate 2, admit_boat 5, release_boat 5)",
+          "formula": "(=> (and five_boats_go_up (and (= open_gate_count 2) (= close_gate_count 2) (= admit_boat_count 5) (= release_boat_count 5))) (<= (+ 2 2 5 5) 12))",
+          "support": "4/4",
+          "rests_on": [
+           "moves.gates"
+          ]
+         }
+        ],
+        "names": [
+         "open_gate",
+         "close_gate",
+         "admit_boat",
+         "release_boat",
+         "gates",
+         "moves.gates",
+         "passage_moves",
+         "boats_per_locking"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "5 boats go up in one locking, and the gates make 2 successful calls of open_gate, 2 of close_gate, 5 of admit_boat and 5 of release_boat in the passage.",
+        "title": "Impossible gate operation count",
+        "explanation": "Requirement R12 demands that when 5 boats go up in one locking, the gates perform exactly 2 open_gate, 2 close_gate, 5 admit_boat, and 5 release_boat calls. However, the current system design fixes the total number of gate moves to 12, which is less than the 14 moves (2+2+5+5) required by R12. Therefore, it is impossible to satisfy R12 within the current system constraints.",
+        "option_a": "Keep R12 as written, accepting that the requirement cannot be met because the system is limited to 12 gate moves per locking cycle.",
+        "option_b": "Change the system design to allow at least 14 gate moves per locking cycle, or adjust R12 to specify a number of gate moves that fits within the 12-move limit."
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F7"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R3",
+         "R6",
+         "R7"
+        ],
+        "facts": [
+         "F5",
+         "F6"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "admit_boat_below_succeeded": true,
+         "open_gate_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "five_boats_go_up": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "boats_per_locking",
+         "quote": "`BOATS_PER_LOCKING` goes from 3 to 5 in `settings.py`",
+         "how": "value changed from 3 to 5",
+         "support": "2/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 5
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "open_gate",
+           "close_gate",
+           "admit_boat",
+           "release_boat",
+           "gates",
+           "moves.gates",
+           "passage_moves",
+           "boats_per_locking"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "moves.gates is 12, and the requirement takes (+ 2 2 5 5) of it (gates: open_gate 2, close_gate 2, admit_boat 5, release_boat 5)",
+            "formula": "(=> (and five_boats_go_up (and (= open_gate_count 2) (= close_gate_count 2) (= admit_boat_count 5) (= release_boat_count 5))) (<= (+ 2 2 5 5) 12))",
+            "support": "4/4",
+            "rests_on": [
+             "moves.gates"
+            ]
+           }
+          ],
+          "verdict": "against the code"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 128,
+       "prompt_tokens": 76323,
+       "completion_tokens": 39566,
+       "seconds": 242
+      }
+     }
+    ]
+   },
+   "the-engineer-and-a-short-queue": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "sticking-gate-short-queue/The engineer is called and the waiting boats are told/Two calls of the engineer and 3 red lights": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         3,
+         1
+        ],
+        "readings": [
+         "If a call to open a gate succeeds, then the other gate must be closed. [in logic: open_gate_succeeded => (and (not upper_gate_open) (not lower_gate_open))]",
+         "Whenever a call to open a gate succeeds, the state of the other gate (if it is not the one just opened) must be closed. [in logic: open_gate_succeeded => (or (not upper_gate_open) (not lower_gate_open))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_succeeded": true,
+         "upper_gate_open": true
+        },
+        "answers": {
+         "translation": 0,
+         "other": 4,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [
+          [
+           "R3",
+           "R6"
+          ],
+          [
+           "R3",
+           "R7"
+          ]
+         ],
+         "adds": [
+          [
+           "R3",
+           "R6",
+           "R7"
+          ]
+         ],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R3",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "open_gate_succeeded": true
+        },
+        "depends_on_reading": {
+         "R3": "Whenever a call to open a gate succeeds, the state of the other gate (if it is not the one just opened) must be closed."
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R3",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "open_gate_succeeded": true
+        },
+        "depends_on_reading": {
+         "R3": "Whenever a call to open a gate succeeds, the state of the other gate (if it is not the one just opened) must be closed."
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "upper_gate_stuck_twice_with_3_boats_below": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "keeper",
+         "quote": "With this change the keeper shows each waiting boat a red light when the gate sticks.",
+         "how": "Gains the behavior of showing a red light to waiting boats when the gate sticks.",
+         "support": "2/4",
+         "code": "0/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "set_light",
+           "call_engineer",
+           "keeper"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 135,
+       "prompt_tokens": 74793,
+       "completion_tokens": 43962,
+       "seconds": 307
+      }
+     }
+    ]
+   },
+   "three-boats-pay": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "three-boats-charged/Each of three boats is charged and given a receipt/Three boats pay": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R9",
+         "R12"
+        ],
+        "when": {
+         "charge_toll_succeeded": true,
+         "three_boats_go_up": true
+        },
+        "different_things": {
+         "answers": "4/4",
+         "about": {
+          "R9": "The success status of a specific `charge_toll` call for a specific boat (ensuring it is the first successful one).",
+          "R12": "The existence of exactly three successful `charge_toll` calls in the passage."
+         }
+        },
+        "about_change": true,
+        "situation": "A call to charge a toll succeeded in the run, and three boats went up in one locking in the run.",
+        "title": "Potential conflict between toll uniqueness and locking volume",
+        "explanation": "The finding suggests that R9 and R12 might conflict because they appear to govern different aspects of toll charging: R9 ensures a specific boat is only charged once, while R12 requires three successful charges for three boats. However, the analysis indicates this may be a false alarm because the requirements actually address different scopes (individual boat history vs. total passage count) and do not inherently contradict each other when three distinct boats are involved.",
+        "option_a": "Keep the requirements as written, relying on the fact that R9 applies per-boat and R12 applies to the total count, which allows three distinct boats to be charged without violating the 'no earlier call' rule for any single boat.",
+        "option_b": "Clarify R12 to explicitly state that the three successful calls to charge_toll must be for three distinct boats, ensuring there is no ambiguity about whether the same boat could be charged multiple times to meet the count."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever the act of opening a gate succeeds, the state of the other gate must be closed. [in logic: open_gate_succeeded => (or (and upper_gate_open (not lower_gate_open)) (and lower_gate_open (not upper_gate_open)))]",
+         "Whenever a call to open a gate succeeds, the gate that is not the one just opened must be closed. [in logic: (or open_gate_upper_succeeded open_gate_lower_succeeded) => (or (and open_gate_upper_succeeded (not lower_gate_open)) (and open_gate_lower_succeeded (not upper_gate_open)))]"
+        ],
+        "differs_when": {
+         "lower_gate_open": false,
+         "open_gate_lower_succeeded": true,
+         "open_gate_succeeded": true,
+         "open_gate_upper_succeeded": true,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_go_up": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "charge_toll",
+           "issue_receipt",
+           "ledger",
+           "boats_per_locking"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 116,
+       "prompt_tokens": 63933,
+       "completion_tokens": 29806,
+       "seconds": 184
+      }
+     }
+    ]
+   },
+   "a-toll-of-twelve": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "toll-of-twelve/Every boat of a locking pays the new toll/Three boats pay 12 each": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "conflict",
+        "rules": [
+         "R9",
+         "R12"
+        ],
+        "when": {
+         "charge_toll_succeeded": true,
+         "three_boats_go_up": true
+        },
+        "different_things": {
+         "answers": "4/4",
+         "about": {
+          "R9": "A specific successful call of charge_toll for a boat",
+          "R12": "A set of three specific successful calls of charge_toll for three boats"
+         }
+        },
+        "about_change": true,
+        "situation": "A call to charge a toll succeeded in the run, and three boats went up in one locking in the run.",
+        "title": "Potential Conflict Between Toll Uniqueness and Volume",
+        "explanation": "The finding suggests a conflict between R9 and R12, but it may be a false alarm. This is because the two requirements are interpreted as applying to different scopes: R9 applies to a specific successful call of charge_toll for a single boat, while R12 applies to the set of three successful calls for three boats. Since they address different logical entities, they do not necessarily contradict each other in this situation.",
+        "option_a": "Keep the requirements as written, accepting that R9 governs individual toll events and R12 governs the aggregate outcome of a three-boat locking.",
+        "option_b": "Reword R9 to explicitly state that no earlier successful call of charge_toll for the same boat exists in the passage, and reword R12 to explicitly state that the three successful calls are distinct events for three distinct boats, to remove any ambiguity about their scope."
+       },
+       {
+        "type": "code",
+        "rules": [
+         "R12"
+        ],
+        "code_facts": [
+         {
+          "id": "F1",
+          "text": "toll is 12 with the change, and the requirement takes (* 3 12) of it (the toll of one passage: 3 tolls of 12)",
+          "formula": "(=> (and three_boats_go_up (and (= charge_toll_count 3) (= toll_amount 12))) (<= (* 3 12) 12))",
+          "support": "3/4",
+          "rests_on": [
+           "toll"
+          ]
+         }
+        ],
+        "names": [
+         "charge_toll",
+         "ledger",
+         "boats_per_locking",
+         "toll"
+        ],
+        "model": 0,
+        "about_change": true,
+        "situation": "Three boats go up in one locking, and the ledger makes three successful calls of charge_toll, each for a toll of 12, in the passage.",
+        "title": "Impossible toll calculation",
+        "explanation": "Requirement R12 states that when three boats go up in one locking, the ledger must make three successful calls of charge_toll, each for a toll of 12. However, the current code structure does not allow the ledger to perform these specific calls in this situation, making the requirement impossible to satisfy as written.",
+        "option_a": "Keeping the requirements as written means the system will fail to meet R12 whenever three boats go up in one locking, because the code cannot execute the required toll charges.",
+        "option_b": "Modify the code to allow the ledger to make three successful calls of charge_toll, each for a toll of 12, when three boats go up in one locking, or update R12 to reflect the actual toll logic implemented in the code."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "empty",
+        "split": [
+         2,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open any gate succeeds, the gate that is not the one being opened must be closed. [in logic: open_gate_succeeded => true]"
+        ],
+        "differs_when": {},
+        "about_change": false
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R9",
+        "status": "ambiguous",
+        "found_by": "questions",
+        "split": [
+         4
+        ],
+        "readings": [
+         "If a toll charge succeeds for a boat, it must be the first successful toll charge for that boat during its passage. [in logic: charge_toll_succeeded => (= charge_toll_count 1)]",
+         "If a toll charge succeeds for a boat, the total number of successful toll charges in the run is at most one. [in logic: charge_toll_succeeded => (<= charge_toll_count 1)]"
+        ],
+        "differs_when": {
+         "charge_toll_count": 0,
+         "charge_toll_succeeded": true
+        },
+        "answers": {
+         "translation": 1,
+         "other": 3,
+         "either": 0
+        },
+        "other_reading": {
+         "removes": [],
+         "adds": [],
+         "covers_gaps": 0
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F2"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F3"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F2"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "three_boats_go_up": false,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [
+        {
+         "name": "toll",
+         "quote": "a passage costs a boat 12 instead of 8 (`toll` in `settings.py`)",
+         "how": "Value increased from 8 to 12",
+         "support": "4/4",
+         "code": "4/4",
+         "gets": [],
+         "value": 12
+        }
+       ],
+       "not_altered": [],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "charge_toll",
+           "ledger",
+           "boats_per_locking",
+           "toll"
+          ],
+          "facts": [
+           {
+            "id": "F1",
+            "text": "toll is 12 with the change, and the requirement takes (* 3 12) of it (the toll of one passage: 3 tolls of 12)",
+            "formula": "(=> (and three_boats_go_up (and (= charge_toll_count 3) (= toll_amount 12))) (<= (* 3 12) 12))",
+            "support": "3/4",
+            "rests_on": [
+             "toll"
+            ]
+           }
+          ],
+          "verdict": "against the code",
+          "asked_again": [
+           "toll"
+          ]
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 122,
+       "prompt_tokens": 70237,
+       "completion_tokens": 38828,
+       "seconds": 255
+      }
+     }
+    ]
+   },
+   "tolls-struck-after-a-breakdown": {
+    "paths": {
+     "passage/A gate opens only on level water/The upper gate opens on high water": "R1",
+     "passage/A gate opens only on level water/The lower gate opens on low water": "R2",
+     "passage/A gate opens only on level water/The two gates are never open together": "R3",
+     "passage/The water moves only behind closed gates/Filling needs closed gates": "R4",
+     "passage/The water moves only behind closed gates/Draining needs closed gates": "R5",
+     "passage/A boat comes in through the gate on its side/A boat from below comes in through the lower gate": "R6",
+     "passage/A boat comes in through the gate on its side/A boat from above comes in through the upper gate": "R7",
+     "passage/A forced gate needs the engineer/The key comes before the forced gate": "R8",
+     "tolls/A boat pays once/One charge for a boat": "R9",
+     "tolls/A struck toll needs the engineer/The key comes before the toll is struck": "R10",
+     "tolls/The record holds the boats that went through/A boat is recorded after it left the chamber": "R11",
+     "breakdown-tolls/The tolls of a passage with a breakdown are struck/Two tolls of 8 struck": "R12"
+    },
+    "runs": [
+     {
+      "findings": [
+       {
+        "type": "scenario",
+        "verdict": "accepted",
+        "rules": [
+         "R12"
+        ],
+        "when": {
+         "boats_in_chamber_count": 2,
+         "engineer_called": false,
+         "toll_amount": 8,
+         "waive_toll_count": 2
+        },
+        "about_change": true,
+        "situation": "There are 2 boats in the chamber, the engineer was not called during the passage, the toll amount is 8, and there are 2 successful waive_toll calls in the run.",
+        "surprise": 2,
+        "title": "Tolls waived without engineer call",
+        "explanation": "Requirement R12 states that when the engineer has been called and two boats have been charged 8, the ledger SHALL strike the toll of each. However, the requirements do not explicitly forbid waive_toll calls when the engineer has NOT been called, except that R10 requires a prior call_engineer with key turned for any successful waive_toll. Wait, R10 says: WHEN a call of waive_toll succeeds THEN a call of call_engineer in which the engineer turned the key came before it. So if engineer_called is FALSE, then no call_engineer with key turned occurred, so no waive_toll can succeed. But the consequence says waive_toll_count = 2 and engineer_called = FALSE. That contradicts R10. But the prompt says: 'A logic solver proved that the requirements allow, or rule out, one concrete behaviour. That is a fact: do not question it.' So I must accept that the requirements allow this behaviour. But R10 seems to rule it out. However, the prompt says the solver proved it is allowed. So perhaps 'engineer_called' in the consequence means something different, or R10's condition is not triggered? But the prompt says: 'do not question it'. So I must treat it as allowed. Then, the surprise is that R12's condition (engineer called) is not met, yet the outcome (2 waive_toll calls) happens. But R12 is a SHALL, so it only applies when its condition is true. Since the condition is false, R12 does not apply. But the behaviour still has 2 waive_toll calls. Is that surprising? The purpose of breakdown-tolls is that when the upper gate breaks down, the engineer is called and the tolls are struck. If the engineer is not called, but tolls are still waived, that defeats the purpose because the waiver should only happen in the breakdown scenario where the engineer is called. So the author probably did not intend for tolls to be waived without the engineer being called. Thus, it is probably not intended.",
+        "option_a": "Keep the requirements, so the behaviour stays allowed.",
+        "option_b": "Add a requirement that waive_toll can only succeed if the engineer has been called during the passage."
+       },
+       {
+        "type": "ambiguity",
+        "rule": "R3",
+        "status": "rejected",
+        "found_by": "samples",
+        "split": [
+         2,
+         1,
+         1
+        ],
+        "readings": [
+         "Whenever a call to open a gate succeeds, the other gate must be closed. [in logic: open_gate_succeeded => (or (and upper_gate_open lower_gate_closed) (and lower_gate_open upper_gate_closed))]",
+         "Whenever a call to open a gate succeeds, the other gate (not the one being opened) must be closed. [in logic: open_gate_succeeded => (and (not upper_gate_open) (not lower_gate_open))]"
+        ],
+        "differs_when": {
+         "lower_gate_closed": false,
+         "lower_gate_open": false,
+         "open_gate_succeeded": true,
+         "upper_gate_closed": false,
+         "upper_gate_open": false
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R1",
+         "R2"
+        ],
+        "facts": [
+         "F4"
+        ],
+        "when": {
+         "open_gate_lower_succeeded": true,
+         "open_gate_upper_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R6"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R4",
+         "R7"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "fill_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R6"
+        ],
+        "facts": [
+         "F6"
+        ],
+        "when": {
+         "admit_boat_below_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "conflict",
+        "rules": [
+         "R5",
+         "R7"
+        ],
+        "facts": [
+         "F5"
+        ],
+        "when": {
+         "admit_boat_above_succeeded": true,
+         "drain_chamber_succeeded": true
+        },
+        "about_change": false
+       },
+       {
+        "type": "gap",
+        "when": {
+         "admit_boat_above_succeeded": false,
+         "admit_boat_below_succeeded": false,
+         "charge_toll_succeeded": false,
+         "drain_chamber_succeeded": false,
+         "fill_chamber_succeeded": false,
+         "force_gate_succeeded": false,
+         "log_passage_succeeded": false,
+         "open_gate_lower_succeeded": false,
+         "open_gate_upper_succeeded": false,
+         "toll_amount": 9,
+         "waive_toll_succeeded": false
+        },
+        "quiet": true,
+        "about_change": false
+       }
+      ],
+      "code_rules": {
+       "alters": [],
+       "not_altered": [
+        {
+         "name": "waive_toll",
+         "quote": "the ledger strikes the toll of the boats in the chamber when the engineer was called",
+         "how": "Triggered by engineer call",
+         "support": "1/4",
+         "code": "1/4"
+        },
+        {
+         "name": "ledger",
+         "quote": "the ledger strikes the toll of the boats in the chamber when the engineer was called",
+         "how": "New action added",
+         "support": "1/4",
+         "code": "2/4"
+        }
+       ],
+       "gives": [],
+       "rules": [
+        [
+         {
+          "rule": "R12",
+          "names": [
+           "call_engineer",
+           "charge_toll",
+           "waive_toll",
+           "ledger",
+           "caps.call_engineer",
+           "caps.fill_chamber",
+           "caps.drain_chamber",
+           "passage_moves",
+           "boats_per_locking",
+           "toll"
+          ],
+          "facts": [],
+          "verdict": "nothing known"
+         }
+        ]
+       ]
+      },
+      "cost": {
+       "requests": 126,
+       "prompt_tokens": 72001,
+       "completion_tokens": 35638,
+       "seconds": 188
+      }
+     }
+    ]
+   }
+  }
+ }
+}
