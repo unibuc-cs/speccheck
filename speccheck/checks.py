@@ -56,29 +56,20 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
             things: bool = True, words: bool = True, ends: bool = True) -> list[dict]:
     """Run every check on one formal.json and return all findings.
 
-    max_group    how many rules may be triggered together when hunting conflicts
-                 (1 = each rule alone, 2 = also every pair, 3 = also every triple).
-    questions    use the answers of probe.question about other readings (see
-                 settled)
-    link_checks  leave out the links and facts that probe.question rejected
-    readings     say which findings depend on the reading of an ambiguous rule
-                 (see _try_other_readings)
-    every_example  every example of a conflict must describe its situation,
-                 not one of them (see _mark_examples)
-    own_case     an example describes the situation of a conflict only if its
-                 own case cannot be with the other rules obeyed (the same)
-    things       use the answers of probe.things: a conflict of two rules
-                 whose demands are about two different things is doubtful
-                 (see _mark_different_things)
-    words        use the answers of probe.words: a conflict of two rules
-                 that do not clash as they are written is doubtful (see
-                 _mark_apart)
-    ends         try a group of rules also with a number of its conditions at
-                 each end of its range (see _Screen.end_that_clashes)
+    max_group  how many rules may be triggered together when hunting conflicts
+               (1 = each rule alone, 2 = also every pair, 3 = also every triple)
 
-    The switches exist so that the experiments can score the same formal
-    models with and without the answers of probe.py, and can skip `readings`
-    where only the counts matter.
+    The other arguments are switches for the experiments, which score the same formal
+    models with and without one part. Each part is used unless its switch is False:
+        questions      the answers of probe.question about other readings (settled)
+        link_checks    leaving out the links and facts that probe.question rejected
+        readings       which findings depend on the reading of an ambiguous rule
+                       (_try_other_readings)
+        every_example, own_case   the two tests of _mark_examples
+        things, words  the answers of probe.things and probe.words
+                       (_mark_different_things, _mark_apart)
+        ends           a number of the conditions at each end of its range
+                       (_Screen.end_that_clashes)
     """
     vocab = Vocabulary(formal["symbols"])
     # Each rule with the status that the answers of probe.question give it (see settled).
@@ -116,60 +107,28 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
 
 def _mark_examples(vocab: Vocabulary, rules: list[Rule], facts: dict, conflicts: list[dict],
                    examples: set, every: bool = True, own_case: bool = True) -> None:
-    """Mark the conflicts that need more than an example says ("beyond_example").
-
-    examples  the ids of the rules that are examples ("example": true in the
-              formal model, set from `speccheck --examples`)
-    every     every example of a conflict must describe its situation. False
-              (for the evaluation, which measures the test so): one is enough
-    own_case  the second test below. False (the same): the first test alone
+    """Mark the conflicts that need more than an example says ("beyond_example"; plan.md 5.2).
 
     An example describes one concrete case, not a rule for all cases:
-
         R9   "WHEN dana asks to return parcel k7 AND k7 was delivered
               THEN book_return is called once ..."
         R10  "WHEN the same request runs while k7 is still in the warehouse
               THEN book_return is never called ..."
+    Read as rules the two clash for a parcel that was delivered and is still in the
+    warehouse, and R9 does not say that its parcel is there. An example describes the
+    situation of a conflict only when two tests hold:
+    1. its own case (its condition and what it demands, with the assumed facts) entails
+       the conditions of the other rules of the conflict: the example itself says that
+       they apply;
+    2. its own case cannot be when the other rules of the conflict are obeyed.
+    A conflict with an example that fails a test is kept and marked as doubtful, with
+    those examples: "beyond_example": [their ids].
 
-    Read as rules, R9 and R10 clash for a parcel that was delivered and is
-    still in the warehouse. But each is about its own case, and R9 does not
-    say that its parcel is in the warehouse. So an example describes the
-    situation of a conflict only when its own case is that situation: its
-    condition and what it demands, with the assumed facts, entail the
-    conditions of the other rules of the conflict. Then the example itself
-    says that they apply ("WHEN dana sends an express request THEN
-    ship_parcel succeeds three times", against a rule about every successful
-    ship_parcel).
-
-    That the other rules apply in the example's case is not enough:
-
-        R6   "WHEN any call of ship_parcel is made THEN it never succeeds for
-              a parcel that is on hold"
-        R11  "WHEN dana asks to ship parcel k9, which the depot cannot find
-              THEN ship_parcel is refused ..."
-
-    R11 makes R6 apply: the tool is called. But the two can be obeyed
-    together in R11's own case, where the call is refused. A conflict between
-    them is found in a run in which a ship_parcel succeeded: that is the
-    condition of a third rule, and nothing R11 says. So there is a second
-    test: the example's own case cannot be when the other rules of the
-    conflict are obeyed. If it can, the conflict needs more than the example
-    says.
-
-    A conflict counts as it is only when every example among its rules
-    describes its situation. That also holds for an example and a variant of
-    it:
-
-        R2   "WHEN mira asks to borrow book b12 THEN lend_book is called once ..."
-        R4   "WHEN the same request runs while b12 is reserved for another
-              reader THEN lend_book is never called ..."
-
-    R4 makes R2 apply, but R2 does not say that its book is reserved: the two
-    are two cases. Two examples with the same condition and opposite demands
-    do contradict each other. A conflict in a situation that says more than
-    one of its examples is kept and marked as doubtful, with those examples:
-
-        "beyond_example": ["R2"]
+    examples  the ids of the rules that are examples ("example": true in the formal
+              model, set from `speccheck --examples`)
+    every     every example of a conflict must pass. False (a switch of the
+              experiments): one is enough
+    own_case  False (the same): the first test alone
     """
     by_id = {rule.id: rule for rule in rules}
     given = list(facts.values())
@@ -192,18 +151,8 @@ def _mark_examples(vocab: Vocabulary, rules: list[Rule], facts: dict, conflicts:
 def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
     """Mark the conflicts of two rules that speak of two different things ("different_things").
 
-    In a spec about runs, probe.things asks about two rules that clash where
-    both apply and have each a condition of its own:
-
-        R3   "WHEN a call of ask_ramp_chief or call_tug is made THEN the agent making it is the ramp agent"
-        R33  "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
-
-    Each speaks of its own call, and "the agent making it" became one fact
-    about the whole run, so the two clash in a run that has both calls. Where
-    more than half of the answers say that the two demands are about two
-    different things, the conflict of exactly these two rules is kept and
-    marked as doubtful:
-
+    Where more than half of the answers of probe.things, which has the example, say
+    "different", the conflict of exactly its two rules is kept and marked as doubtful:
         "different_things": {"answers": "8/8",
                              "about": {"R3": "who makes a call of ask_ramp_chief or call_tug",
                                        "R33": "who makes a call of open_night_shift"}}
@@ -222,19 +171,8 @@ def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
 def _mark_apart(formal: dict, conflicts: list[dict]) -> None:
     """Mark the conflicts of two rules that do not clash as they are written ("apart_in_words").
 
-    probe.words asks about each conflict of two rules, with the words of the
-    two and the situation of the conflict:
-
-        R2   "WHEN any call of board_vehicle is made THEN it never succeeds for a vehicle
-              that is flagged by customs at the start of the run"
-        R6   "WHEN lena asks to board vehicles v4 and v9 while v9 is flagged by customs at the
-              start of the run THEN v4 is boarded AND v9 is not boarded AND ..."
-
-    The formula of R2 had lost "for a vehicle that is flagged", so the two
-    clash as formulas and not as words. Where more than half of the answers
-    say that the two are apart as written, the conflict of exactly these two
-    rules is kept and marked as doubtful:
-
+    Where more than half of the answers of probe.words, which has the example, say
+    "apart", the conflict of exactly its two rules is kept and marked as doubtful:
         "apart_in_words": {"answers": "7/8",
                            "said": "A demands no success only for a flagged vehicle; v4 is not flagged ..."}
     """
@@ -344,33 +282,22 @@ def find_ambiguities(rules: list[dict]) -> list[dict]:
 def _try_other_readings(vocab: Vocabulary, decided: list[dict], rules: list[Rule], facts: dict,
                         max_group: int, ambiguities: list[dict], conflicts: list[dict],
                         gaps: list[dict], whole_run: bool = False, ends: bool = True) -> None:
-    """Say which findings depend on the reading chosen for an ambiguous rule.
+    """Say which findings depend on the reading chosen for an ambiguous rule (plan.md 5.9).
 
-    An ambiguous rule has two readings, and the checks use the first one.
-    Which one the author meant is exactly what is not known. So each ambiguous
-    rule is tried once more with its other reading, one rule at a time, with
-    all other rules as they are. Example, a login spec:
-
+    The checks use the first reading of an ambiguous rule. Each such rule is tried once
+    more with its other reading, one rule at a time, with all other rules as they are:
         R3   "WHEN the number of failed attempts reaches 5 THEN lock the account"
-             reading 1   (= failed_attempts 5)      the one the checks use
-             reading 2   (>= failed_attempts 5)
-        gap  "6 failed attempts, no password submitted": no rule applies
-             with reading 2, R3 applies there, so this gap depends on how R3 is read
-
-    Nothing is removed and no finding is added. The findings only get more
-    to say (they are changed in place):
-
-        conflict["depends_on_reading"]   the ambiguous rules with whose other
-        gap["depends_on_reading"]        reading this finding is gone, each with
-                                         that other reading in words:
+             reading 1  (= failed_attempts 5)       reading 2  (>= failed_attempts 5)
+        gap  "6 failed attempts, no password submitted": with reading 2, R3 applies there
+    Nothing is removed and no finding is added. The findings get more to say, in place:
+        conflict["depends_on_reading"]   the ambiguous rules with whose other reading the
+        gap["depends_on_reading"]        finding is gone, each with that reading in words:
                                          {"R3": "lock at 5 or more failed attempts"}
-        ambiguity["other_reading"]       what the rule's other reading changes:
-            {"removes": [[rule ids], ...],   conflicts that are gone
-             "adds": [[rule ids], ...],      conflicts that appear
-             "covers_gaps": 1}               gaps in which a rule then applies
+        ambiguity["other_reading"]       {"removes": [[rule ids], ...], "adds": [[rule ids], ...],
+                                          "covers_gaps": 1}
 
-    decided  the rule dicts as settled() left them; `rules` are those of them
-             that the checks used, compiled.
+    decided  the rule dicts as settled() left them; `rules` are those of them that the
+             checks used, compiled
     """
     reported = {frozenset(conflict["rules"]) for conflict in conflicts}
     position = {rule["id"]: index for index, rule in enumerate(decided)}
@@ -417,27 +344,20 @@ def _try_other_readings(vocab: Vocabulary, decided: list[dict], rules: list[Rule
 
 def find_conflicts(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
                    whole_run: bool = False, ends: bool = True) -> list[dict]:
-    """Find situations in which the rules cannot all be obeyed.
+    """Find situations in which the rules cannot all be obeyed. The search (_search) runs twice:
 
-    The search (see _search) runs twice:
+    1. with the rules alone: what it finds is proven from the requirements and nothing
+       else;
+    2. with the assumed facts added: only the conflicts that need a fact are kept, and
+       only if no conflict of run 1 already explains them.
 
-        1. with the rules alone. What it finds is proven from the requirements
-           and nothing else.
-        2. with the assumed domain facts added. From this run only the
-           conflicts that need a fact are kept, and only if no conflict of
-           run 1 already explains them.
-
-    The facts are guesses of the LLM, so this order matters: a fact can add a
-    finding (which then lists the facts it depends on), but it can never remove
-    a finding of run 1. Taken as hard truths in a single run, one wrong fact
-    would make a real conflict disappear.
-
-    What the facts may do to a finding of run 1 is cast doubt on it. If they
-    say the situation of the conflict cannot happen, the finding stays and
-    gets a "doubted_by" list of those facts. Example: "at least 24 hours" and
-    "less than 24 hours" as two yes/no symbols can both be true for the
-    solver; the fact that they exclude each other marks the resulting
-    conflict as doubtful.
+    The facts are guesses of the LLM. So a fact can add a finding, which then lists the
+    facts it depends on, and it can never remove one: taken as hard truths in a single
+    run, one wrong fact would make a real conflict disappear. What the facts may do to a
+    finding of run 1 is cast doubt on it: if they say that its situation cannot happen,
+    it stays and gets "doubted_by". "At least 24 hours" and "less than 24 hours", as two
+    yes/no symbols, can both be true for the solver; the fact that they exclude each
+    other marks the conflict.
     """
     proven = _search(vocab, rules, {}, max_group, doubt=facts, whole_run=whole_run, ends=ends)
     if not facts:
@@ -451,27 +371,19 @@ def find_conflicts(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group:
 
 
 def _mark_special_cases(vocab: Vocabulary, rules: list[Rule], conflicts: list[dict]) -> None:
-    """Say of a conflict between two rules when one of them applies only where the other does.
+    """Say of a conflict of two rules when one applies only where the other does ("special_case").
 
-    Real specs state a rule and, next to it, its exceptions:
-
+    Real specs state a rule and, next to it, its exception:
         R1  "WHEN createChange(projectRoot, 'add-auth') is called THEN the system creates
              openspec/changes/add-auth/ directory"
         R2  "WHEN createChange(projectRoot, 'add-auth') is called and openspec/changes/add-auth/
              already exists THEN the system throws an error ..."
-
-    The two clash wherever R2 applies, and their author meant that: R2 is the
-    exception. The solver cannot know what was meant, but it can prove the
-    form: the condition of R2 entails the condition of R1, and not the other
-    way round. Such a conflict gets
-
-        "special_case": {"general": "R1", "special": "R2"}
-
-    and the report says so. It stays a conflict, and it is not doubtful: R1
-    does not say "unless". Two rules with the same condition get no mark, and
-    neither does a conflict of three rules. A rule that always applies ("THE
-    system SHALL NOT ...") is not a general rule in this sense: every rule is
-    a special case of it, so the mark would say nothing.
+    The solver cannot know what was meant, but it can prove the form: the condition of R2
+    entails that of R1, and not the other way round. Such a conflict gets
+    "special_case": {"general": "R1", "special": "R2"}. It stays a conflict and is not
+    doubtful: R1 does not say "unless". There is no mark for two rules with the same
+    condition, for a conflict of three rules, or where the general rule always applies
+    (every rule is a special case of such a rule).
     """
     by_id = {rule.id: rule for rule in rules}
     for finding in conflicts:
@@ -600,21 +512,16 @@ def _search(vocab: Vocabulary, rules: list[Rule], facts: dict, max_group: int,
 class _Screen:
     """Quick answers for _search about a group of rules, from two solvers that are made once.
 
-    A document of 39 rules has 9,900 groups of up to three. Nearly all have no
-    conflict, and of those that seem to have one, most are situations that
-    one rule alone forbids. Asking about each group with solvers made for it
-    took most of a minute for such a document. Here two solvers are made
-    once, and a group is put to them as assumptions (the conditions of its
-    rules):
+    A document of 39 rules has 9,900 groups of up to three, and nearly all have no
+    conflict. So a group is put, as assumptions (the conditions of its rules), to:
 
         allowed   holds the facts                 can the group's situation happen?
         obeyed    holds the facts and all rules   can all rules be obeyed in it?
 
-    The two work on copies of the formulas, in a Z3 context of their own.
-    Where a conflict has two explanations of the same size, Z3 names one of
-    them, and which one depends on what its context was asked before. So the
-    thousands of questions asked here are kept out of the context in which
-    _search explains the few conflicts.
+    The two work on copies of the formulas, in a Z3 context of their own. Where a
+    conflict has two explanations of the same size, which one Z3 names depends on what
+    its context was asked before, and the thousands of questions asked here must not
+    change how _search explains the few conflicts.
     """
 
     def __init__(self, rules: list[Rule], given: list):
@@ -650,27 +557,17 @@ class _Screen:
     def end_that_clashes(self, group, numbers: dict) -> dict | None:
         """A number that the conditions of a group leave open, at an end of its range where the rules clash.
 
-        A condition can hold for many values of a number:
+        "For any n from 1 to 30 ... water_tray succeeds n times" and "the steps of the run
+        are at most 40" can be obeyed where both apply, with 5 trays, so the two questions
+        of _search find nothing; with 30 trays they cannot (plan.md 5.2). So for each whole
+        number in the conditions (numbers: name -> variable) Z3 gives the largest and the
+        smallest value that the conditions and the facts leave it, and the group is tried
+        again with the number held there. Only the two ends are tried: limits and sums grow
+        with the number, so a clash is at an end if it is anywhere. A side with no end (n
+        is at least 1, and nothing says at most) is not tried.
 
-            R7  "WHEN ina sends a checked request for the first n trays of a bench, for any n from 1 to 30
-                 THEN `water_tray` succeeds n times AND the work is handed over to the soil checker n times"
-            R2  "WHEN a call of `water_tray` succeeds in a run THEN the steps of the run are at most 40"
-
-        Where both apply, the rules can be obeyed: with 5 trays. So the two
-        questions of _search find nothing. With 30 trays they cannot be obeyed
-        (once the facts say that calls and hand-overs are steps), and that is a
-        situation the conditions allow as well. So for each whole number in the
-        conditions (numbers: name -> variable), Z3 is asked for the largest and
-        for the smallest value that the conditions and the facts leave it, and
-        the group is tried again with the number held there.
-
-        Only the two ends are tried: limits and sums grow with the number, so a
-        clash is at an end if it is anywhere. A number with no end on a side (n
-        is at least 1, and nothing says at most) is not tried on that side.
-
-        Returns {"symbol": "n", "value": 30, "end": "largest"} for the first end
-        at which the rules clash, or None. Asked in this context, like the
-        other questions of the screen.
+        Returns {"symbol": "n", "value": 30, "end": "largest"} for the first end at which
+        the rules clash, or None.
         """
         conditions = self._situation(group, ())
         for name, variable in numbers.items():
@@ -692,24 +589,18 @@ class _Screen:
 
 
 def _families(vocab: Vocabulary, rules: list[Rule], facts: dict) -> dict[int, int]:
-    """Sort the rules into families that share symbols.
-
-    Two rules are in one family when they have a symbol in common, directly
-    or through other rules and the given facts:
+    """Sort the rules into families that share symbols, directly or through other rules and the facts.
 
         R1   order_submitted => order_fulfilled          family 0
         R5   order_canceled  => (not order_fulfilled)    family 0: shares order_fulfilled
         P1   page_printed    => counter_raised           family 1: nothing in common
 
-    Rules of two families cannot contradict each other: the solver can obey
-    each family without looking at the other. Forcing rules of two families
-    to apply together can therefore only find again what one family shows
-    alone, and _search skips such groups. A document about one subject is
-    usually one family. A document made of unrelated parts (several specs
-    checked together) is not, and there this saves most of the work.
+    Rules of two families cannot contradict each other: the solver can obey each family
+    without looking at the other. So _search skips a group with rules of two families,
+    which saves most of the work in a document made of unrelated parts.
 
-    Returns id(rule) -> the number of its family. The key is the Python
-    object, not the rule's own id: those come from the LLM and may repeat.
+    Returns id(rule) -> the number of its family. The key is the Python object, not the
+    rule's own id: those come from the LLM and may repeat.
     """
     head: dict[str, str] = {}  # symbol -> a symbol nearer to the one that names its family
 
@@ -734,18 +625,15 @@ def _families(vocab: Vocabulary, rules: list[Rule], facts: dict) -> dict[int, in
 
 
 def _simultaneous_events(vocab: Vocabulary, forced: list) -> list[str]:
-    """The events a conflict needs at the same moment, if it needs two or more.
+    """The events a conflict needs at the same moment, if it needs two or more; else [].
 
-    For a formal model whose rules have no trigger (the saved examples in
-    specs/): the events are found in the antecedents. forced is what the
-    conflict's situation must satisfy (the facts and the antecedents).
-
-    Symbols marked "event" in formal.json are things that happen at one moment
-    (a request, a click, an arrival). One snapshot lets any number of them
-    happen together, but requirements are written for one at a time: a
-    conflict that only appears when two different events coincide ("a visitor
-    signs up" while "a subscriber changes the address") is likely an artefact.
-    Returns [] when the situation is possible with at most one event.
+    Symbols marked "event" are things that happen at one moment (a request, a click).
+    One snapshot lets any number of them happen together, but requirements are written
+    for one at a time: a conflict that appears only when "a visitor signs up" while "a
+    subscriber changes the address" is likely an artefact. This is for a formal model
+    whose rules have no trigger (the saved examples in specs/): the events are looked
+    for in `forced`, what the conflict's situation must satisfy (the facts and the
+    antecedents).
     """
     names = sorted(vocab.events)
     events = [vocab.variables[name] for name in names]
@@ -809,56 +697,32 @@ def _minimal_conflict(vocab: Vocabulary, situation: list, rules: list[Rule],
 
 def find_gaps(vocab: Vocabulary, rules: list[Rule], by_event: bool = True,
               doubt: dict | None = None, lost: list[Rule] = ()) -> list[dict]:
-    """Find situations in which no rule says what the system must do.
+    """Find situations in which no rule says what the system must do (plan.md 5.4).
 
-    A situation is uncovered when every conditional rule's antecedent is false.
-    Rules that always apply (e.g. "SHALL NOT place any order on backorder") are
-    constraints, not responses to a situation, so they do not count as coverage.
+    A situation is uncovered when the antecedent of every conditional rule is false.
+    Rules that always apply ("SHALL NOT place any order on backorder") are constraints,
+    not responses to a situation, and do not count as coverage. When the rules react to
+    events (formalize._read marks them), the question is asked once for each event, with
+    no other event at the same moment:
 
-    Nearly every spec has the gap "nothing is happening", and it says little.
-    The useful gaps are those in which something happens. So when the rules
-    react to events (formalize._read marks them), the question is asked once
-    for each event, with no other event at the same moment:
+        rules  "WHEN a courier scans a parcel AND a compartment is free THEN ..."
+        gap    parcel_scanned TRUE, compartment_free FALSE: no rule applies
+               -> {"type": "gap", "event": "parcel_scanned", "when": {...}}
 
-        rules    "WHEN a courier scans a parcel AND a compartment is free THEN ..."
-                 (the rule for "no compartment is free" is missing)
-        event    parcel_scanned
-        gap      parcel_scanned TRUE, compartment_free FALSE: no rule applies
-                 -> {"type": "gap", "event": "parcel_scanned", "when": {...}}
+    After them comes one gap in which no event happens, marked "quiet": True. Without
+    events to go by, or with by_event=False, the search is over all situations, at most
+    MAX_GAPS gaps.
 
-    That gives at most one gap for each event. After them comes one gap in
-    which no event happens, marked "quiet": True.
-
-    Without events to go by (no symbol is marked as one, or the rules react to
-    states only), and with by_event=False (for the evaluation), the search is
-    over all situations, at most MAX_GAPS gaps.
-
-    doubt  the assumed domain facts (id -> formula). As with conflicts, they
-           never remove a gap, they can only cast doubt on one. Example:
-
-               rules  "WHEN a resident books a slot AND the slot is free THEN ..."
-                      "WHEN a resident books a slot AND the slot is taken THEN ..."
-               gap    slot_booked TRUE, slot_is_free FALSE, slot_is_taken FALSE
-               fact   F2: a slot is either free or taken
-
-           For each event, a gap the facts allow is looked for first. If there
-           is none, the gap found without them is reported with "doubted_by":
-           the facts that say it cannot happen (here F2).
-
-    lost   rules that a change removes (change.py); `rules` are those that
-           stay. For each lost rule, the situation it was written for is
-           looked at first: its events happen and no others, and its
-           condition holds. If no rule applies there now, that is a gap the
-           change opened. Example:
-
-               stays  "WHEN a visitor checks in AND the visitor is on the list THEN ..."
-               lost   "WHEN a visitor checks in AND the visitor is not on the list THEN ..."
-               gap    visitor_checks_in TRUE, visitor_on_list FALSE
-
-           Such a gap has "opened_by": the id of the lost rule, and it takes
-           the place of the usual gap for that event. A lost rule whose events
-           no remaining rule reacts to gives no gap: nothing reacts to that
-           event any more, by decision.
+    doubt  the assumed facts (id -> formula). They never remove a gap. For each event
+           a gap that the facts allow is looked for first; if there is none, the gap
+           found without them gets "doubted_by", the facts that say it cannot happen
+           ("a slot is either free or taken", for a gap with a slot that is neither).
+    lost   rules that a change removes (change.py); `rules` are those that stay. The
+           situation each lost rule was written for is looked at first: its events and
+           no others, and its condition. If no rule applies there now, that gap has
+           "opened_by", the id of the lost rule, and takes the place of the usual gap
+           for the event. A lost rule whose events no remaining rule reacts to gives
+           no gap: nothing reacts to that event any more, by decision.
     """
     conditional = [
         rule for rule in rules
