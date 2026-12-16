@@ -35,7 +35,7 @@ A note is a finding dict like the others (see checks.py):
 
 import re
 
-from .llm import LLM
+from .llm import LLM, TEXT, form, several
 
 REFINE_SYSTEM = """\
 You review a software requirements document before it is analysed formally. \
@@ -78,31 +78,9 @@ situation in which the requirements clash.
 the new requirement), in the style of the document, fixing every problem \
 you mentioned. It states observable behaviour, never a design choice."""
 
-REFINE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "notes": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "kind": {"enum": ["contradiction", "wording", "missing"]},
-                    "rule": {"type": "string"},
-                    "clashes_with": {"type": "array", "items": {"type": "string"}},
-                    "title": {"type": "string"},
-                    "explanation": {"type": "string"},
-                    "option_a": {"type": "string"},
-                    "new_text": {"type": "string"},
-                },
-                "required": ["kind", "rule", "clashes_with", "title",
-                             "explanation", "option_a", "new_text"],
-                "additionalProperties": False,
-            },
-        },
-    },
-    "required": ["notes"],
-    "additionalProperties": False,
-}
+REFINE_SCHEMA = form(notes=several(form(
+    kind={"enum": ["contradiction", "wording", "missing"]}, rule=TEXT, clashes_with=several(TEXT), title=TEXT,
+    explanation=TEXT, option_a=TEXT, new_text=TEXT)))
 
 
 def refine(llm: LLM, spec_text: str, rules: list[dict]) -> list[dict]:

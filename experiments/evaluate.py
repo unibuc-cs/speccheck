@@ -66,7 +66,7 @@ from pathlib import Path
 from speccheck import formalize as formalize_module
 from speccheck import probe as probe_module
 from speccheck.change import Merged, about_change, after_model, changed_rules, merge, with_examples
-from speccheck.checks import analyze, find_gaps, is_doubtful, settled
+from speccheck.checks import analyze, find_gaps, is_doubtful, most, settled
 from speccheck.formalize import formalize
 from speccheck.llm import LLM
 from speccheck.logic import Vocabulary
@@ -471,7 +471,7 @@ def without_renames(model: dict) -> dict:
             return fact
         counts = check.get("answers", {})
         total = sum(counts.values())
-        confirmed = not total or counts["impossible"] > probe_module.MAJORITY * total
+        confirmed = not total or most(counts["impossible"], total)
         return {**fact, "check": {**check, "verdict": "confirmed" if confirmed else "rejected"}}
 
     return {**model, "background": [as_before(fact) for fact in model["background"]]}

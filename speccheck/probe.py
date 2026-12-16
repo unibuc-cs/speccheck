@@ -33,15 +33,14 @@ ask about two rules that react to two different happenings.
 """
 
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
 
 import itertools
 
 import z3
 
-from .checks import analyze, is_doubtful
-from .llm import LLM
+from .checks import analyze, is_doubtful, most
+from .llm import LLM, TEXT, form, in_threads, several
 from .logic import Vocabulary, describe
 
 
@@ -59,10 +58,6 @@ class Question(NamedTuple):
     translation_first: bool | None  # for a reading: is the translation shown as reading A? (otherwise None)
 
 
-# The majority rule of the whole pipeline: a voted fact, a link, and each
-# answer that the questions of this file count need more than this share of
-# the answers (formalize.py uses it too).
-MAJORITY = 0.5
 # Answers drawn for each question, unless a function is given another count
 # (`samples`). For a reading they are spread over its situations and the two orders.
 ANSWERS = 8
@@ -103,26 +98,7 @@ consequent as SMT-LIB boolean expressions over the listed symbols, in prefix \
 notation: (and a b), (or a b), (not a), (=> a b), (= x 5), (>= x 5), true. \
 Compare an Enum symbol with one of its values like this: (= state closed)."""
 
-READINGS_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "readings": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "reading": {"type": "string"},
-                    "antecedent": {"type": "string"},
-                    "consequent": {"type": "string"},
-                },
-                "required": ["reading", "antecedent", "consequent"],
-                "additionalProperties": False,
-            },
-        },
-    },
-    "required": ["readings"],
-    "additionalProperties": False,
-}
+READINGS_SCHEMA = form(readings=several(form(reading=TEXT, antecedent=TEXT, consequent=TEXT)))
 
 QUESTION_SYSTEM = """\
 You get ONE requirement, two readings of it, and one concrete situation in \
@@ -141,15 +117,7 @@ either way.
 
 First give the reason in one or two sentences, then the answer."""
 
-QUESTION_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reason": {"type": "string"},
-        "answer": {"enum": ["A", "B", "either"]},
-    },
-    "required": ["reason", "answer"],
-    "additionalProperties": False,
-}
+QUESTION_SCHEMA = form(reason=TEXT, answer={"enum": ["A", "B", "either"]})
 
 LINK_SYSTEM = """\
 You decide what ONE requirement implies. You get the requirement and a \
@@ -169,15 +137,7 @@ Answer:
 
 First give the reason in one or two sentences, then the answer."""
 
-LINK_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reason": {"type": "string"},
-        "answer": {"enum": ["possible", "impossible", "unclear"]},
-    },
-    "required": ["reason", "answer"],
-    "additionalProperties": False,
-}
+LINK_SCHEMA = form(reason=TEXT, answer={"enum": ["possible", "impossible", "unclear"]})
 
 FACT_SYSTEM = """\
 You decide whether ONE requirement agrees with a statement that was assumed \
@@ -191,15 +151,7 @@ statement is false.
 
 First give the reason in one or two sentences, then the answer."""
 
-FACT_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reason": {"type": "string"},
-        "answer": {"enum": ["agrees", "contradicts", "unclear"]},
-    },
-    "required": ["reason", "answer"],
-    "additionalProperties": False,
-}
+FACT_SCHEMA = form(reason=TEXT, answer={"enum": ["agrees", "contradicts", "unclear"]})
 
 
 OUTCOMES_SYSTEM = """\
@@ -229,16 +181,7 @@ is impossible, also write the fact that excludes the two as one plain \
 sentence ("A lamp cannot be lit and dark at once."); otherwise leave "fact" \
 empty."""
 
-OUTCOMES_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reason": {"type": "string"},
-        "answer": {"enum": ["possible", "impossible", "unclear"]},
-        "fact": {"type": "string"},
-    },
-    "required": ["reason", "answer", "fact"],
-    "additionalProperties": False,
-}
+OUTCOMES_SCHEMA = form(reason=TEXT, answer={"enum": ["possible", "impossible", "unclear"]}, fact=TEXT)
 
 
 def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
@@ -293,8 +236,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
         answers = llm.ask(READINGS_SYSTEM, prompt, READINGS_SCHEMA)
         return answers[0]["readings"][:MAX_READINGS] if answers else []
 
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        proposals = list(pool.map(readings_of, agreed))
+    proposals = in_threads(readings_of, agreed)
 
     # With Z3: drop the readings that mean the same as the translation, and
     # pick the situations to ask about.
@@ -350,8 +292,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
     def ask(question: Question) -> list[dict]:
         return llm.ask(question.system, question.prompt, question.schema, question.answers, temperature)
 
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        replies = list(pool.map(ask, questions))
+    replies = in_threads(ask, questions)
     for question, answers in zip(questions, replies):
         question.record.setdefault("replies", []).append((question.translation_first, answers))
 
@@ -366,19 +307,19 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
             if "when" in link["check"]:
                 counts = _count(link["check"], LINK_SCHEMA, keep_answers)
                 total = sum(counts.values())
-                confirmed = not total or counts["impossible"] > MAJORITY * total
+                confirmed = not total or most(counts["impossible"], total)
             # A link that only renames: the two symbols must be one thing, so
             # most answers must say that the one cannot hold without the other.
             if "renames" in link["check"]:
                 counts = _count(link["check"]["renames"], OUTCOMES_SCHEMA, keep_answers)
                 total = sum(counts.values())
-                confirmed = confirmed and (not total or counts["impossible"] > MAJORITY * total)
+                confirmed = confirmed and (not total or most(counts["impossible"], total))
             link["check"]["verdict"] = "confirmed" if confirmed else "rejected"
     # A voted fact already has a majority behind it, so it is left out only when
     # most answers say the requirement contradicts it.
     for fact_id in suspects:
         counts = _count(voted[fact_id]["check"], FACT_SCHEMA, keep_answers)
-        rejected = counts["contradicts"] > MAJORITY * sum(counts.values())
+        rejected = most(counts["contradicts"], sum(counts.values()))
         voted[fact_id]["check"]["verdict"] = "rejected" if rejected else "confirmed"
 
 
@@ -633,8 +574,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                   f"Statement B:\n{describe(second_demands, descriptions)}")
         return llm.ask(system, prompt, OUTCOMES_SCHEMA, samples, temperature)
 
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-        replies = list(pool.map(ask, pairs))
+    replies = in_threads(ask, pairs)
 
     formal["outcome_pairs"] = []
     for (first, second, _, _), answers in zip(pairs, replies):
@@ -644,7 +584,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         if keep_answers:
             record["replies"] = answers
         formal["outcome_pairs"].append(record)
-        if counts["impossible"] > MAJORITY * len(answers):
+        if most(counts["impossible"], len(answers)):
             sentence = next((reply["fact"].strip() for reply in answers
                              if reply["answer"] == "impossible" and reply["fact"].strip()), "")
             formal["background"].append({
@@ -686,8 +626,7 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                   f"Statement B:\n{describe(second_only, descriptions)}")
         return llm.ask(system, prompt, OUTCOMES_SCHEMA, samples, temperature)
 
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-        replies = list(pool.map(ask, pairs))
+    replies = in_threads(ask, pairs)
 
     formal["condition_pairs"] = []
     for (first, second, _, _), answers in zip(pairs, replies):
@@ -697,7 +636,7 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         if keep_answers:
             record["replies"] = answers
         formal["condition_pairs"].append(record)
-        if counts["impossible"] > MAJORITY * len(answers):
+        if most(counts["impossible"], len(answers)):
             sentence = next((reply["fact"].strip() for reply in answers
                              if reply["answer"] == "impossible" and reply["fact"].strip()), "")
             formal["background"].append({
@@ -747,17 +686,8 @@ letter arrived). "demand": it takes what the requirement demands (it demands \
 that a letter was answered, and B says that a letter was received). If the \
 answer is not yes, write "none"."""
 
-APPLIES_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reason": {"type": "string"},
-        "answer": {"enum": ["yes", "no", "unclear"]},
-        "fact": {"type": "string"},
-        "by": {"enum": ["condition", "demand", "none"]},
-    },
-    "required": ["reason", "answer", "fact", "by"],
-    "additionalProperties": False,
-}
+APPLIES_SCHEMA = form(reason=TEXT, answer={"enum": ["yes", "no", "unclear"]}, fact=TEXT,
+                      by={"enum": ["condition", "demand", "none"]})
 
 
 def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
@@ -795,8 +725,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         prompt = f"Requirement:\n{a['text']}\n\nStatement B:\n{describe(part, descriptions)}"
         return llm.ask(system, prompt, APPLIES_SCHEMA, samples, temperature)
 
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-        replies = list(pool.map(ask, pairs))
+    replies = in_threads(ask, pairs)
 
     formal["apply_pairs"] = []
     for (a, b, part), answers in zip(pairs, replies):
@@ -806,7 +735,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         if keep_answers:
             record["replies"] = answers
         formal["apply_pairs"].append(record)
-        if counts["yes"] > MAJORITY * len(answers):
+        if most(counts["yes"], len(answers)):
             (name, value), = part.items()
             sentence = next((reply["fact"].strip() for reply in answers
                              if reply["answer"] == "yes" and reply["fact"].strip()), "")
@@ -854,16 +783,7 @@ item and B's about another, so the system can do both (the letter to the bank \
 is signed by the manager; the letter to the court is signed by the clerk).
 - unclear: the words can reasonably be read both ways."""
 
-THINGS_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "a_about": {"type": "string"},
-        "b_about": {"type": "string"},
-        "answer": {"enum": ["same", "different", "unclear"]},
-    },
-    "required": ["a_about", "b_about", "answer"],
-    "additionalProperties": False,
-}
+THINGS_SCHEMA = form(a_about=TEXT, b_about=TEXT, answer={"enum": ["same", "different", "unclear"]})
 
 
 def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
@@ -897,8 +817,7 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         prompt = f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}"
         return llm.ask(THINGS_SYSTEM, prompt, THINGS_SCHEMA, samples, temperature)
 
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-        replies = list(pool.map(ask, pairs))
+    replies = in_threads(ask, pairs)
 
     formal["thing_pairs"] = []
     for (a, b), answers in zip(pairs, replies):
@@ -941,16 +860,7 @@ descriptions do not say. Do not assume how the system works: that one thing \
 is done for each of another is no reason (a receipt may be written for each \
 letter, and a receipt is still not a letter)."""
 
-PARTS_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "a_counts": {"type": "string"},
-        "b_counts": {"type": "string"},
-        "answer": {"enum": ["a_in_b", "b_in_a", "apart", "other"]},
-    },
-    "required": ["a_counts", "b_counts", "answer"],
-    "additionalProperties": False,
-}
+PARTS_SCHEMA = form(a_counts=TEXT, b_counts=TEXT, answer={"enum": ["a_in_b", "b_in_a", "apart", "other"]})
 
 
 def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
@@ -996,8 +906,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         prompt = f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}"
         return llm.ask(system, prompt, PARTS_SCHEMA, samples, temperature)
 
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-        replies = list(pool.map(ask, pairs))
+    replies = in_threads(ask, pairs)
 
     formal["part_pairs"] = []
     for (a, b), answers in zip(pairs, replies):
@@ -1015,11 +924,11 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     apart = set()                 # two numbers of which nothing is counted by both
     for record in formal["part_pairs"]:
         (a, b), counts, asked = record["numbers"], record["answers"], sum(record["answers"].values())
-        if counts["a_in_b"] > MAJORITY * asked:
+        if most(counts["a_in_b"], asked):
             inside.setdefault(b, []).append((a, f"{counts['a_in_b']}/{asked}"))
-        elif counts["b_in_a"] > MAJORITY * asked:
+        elif most(counts["b_in_a"], asked):
             inside.setdefault(a, []).append((b, f"{counts['b_in_a']}/{asked}"))
-        elif counts["apart"] > MAJORITY * asked:
+        elif most(counts["apart"], asked):
             apart.add(frozenset((a, b)))
     for total, its_parts in inside.items():
         together = []  # parts of which no two overlap: the total is at least their sum
@@ -1089,17 +998,7 @@ that this letter does, so sending it unstamped obeys both: "apart". With B \
 "WHEN mia sends the letter to Lisbon, which is abroad, THEN it is sent \
 unstamped": "clash"."""
 
-WORDS_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "a_says": {"type": "string"},
-        "b_says": {"type": "string"},
-        "together": {"type": "string"},
-        "answer": {"enum": ["clash", "apart", "unclear"]},
-    },
-    "required": ["a_says", "b_says", "together", "answer"],
-    "additionalProperties": False,
-}
+WORDS_SCHEMA = form(a_says=TEXT, b_says=TEXT, together=TEXT, answer={"enum": ["clash", "apart", "unclear"]})
 
 
 def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False,
@@ -1136,8 +1035,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
                   f"{describe(finding['when'], descriptions)}")
         return llm.ask(WORDS_SYSTEM, prompt, WORDS_SCHEMA, samples, temperature)
 
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-        replies = list(pool.map(ask, found))
+    replies = in_threads(ask, found)
 
     formal["word_pairs"] = []
     for finding, answers in zip(found, replies):

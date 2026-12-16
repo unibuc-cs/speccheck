@@ -39,14 +39,14 @@ this situation" and hide other findings.
 """
 
 import re
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import z3
 
 from .catalog import plain
+from .checks import most
 from .formalize import _agreed_facts, _fact_formula, _symbol_list
-from .llm import LLM
+from .llm import LLM, TEXT, form, in_threads, several
 from .logic import SOLVER_TIMEOUT_MS, Vocabulary
 
 # A name is taken when at least this share of the answers gives it. Low: a
@@ -125,14 +125,8 @@ A change often says first what somebody does from now on, and then what it \
 changes in the code, or that it changes nothing there. What it says about \
 the code decides. A sentence about what somebody does is no word about \
 their code."""
-CHANGES_SCHEMA = {
-    "type": "object",
-    "properties": {"says": {"type": "string", "enum": ["the code changes", "what happens", "stays as it is"]},
-                   "words": {"type": "string"}, "edited": {"type": "string"},
-                   "gets": {"type": "array", "items": {"type": "string"}}, "value": {"type": "string"}},
-    "required": ["says", "words", "edited", "gets", "value"],
-    "additionalProperties": False,
-}
+CHANGES_SCHEMA = form(says={"type": "string", "enum": ["the code changes", "what happens", "stays as it is"]},
+                      words=TEXT, edited=TEXT, gets=several(TEXT), value=TEXT)
 
 # Without this question, a name that the change alters and that gets nothing
 # by name ("the file of the agent (the hand-over)") would have every demand
@@ -154,12 +148,7 @@ else, changes its code for another reason, or only says what the name does \
 from now on.
 - words: for "yes", the words of the change that say so, copied exactly. \
 Otherwise empty."""
-GIVES_SCHEMA = {
-    "type": "object",
-    "properties": {"gives": {"type": "string", "enum": ["yes", "no"]}, "words": {"type": "string"}},
-    "required": ["gives", "words"],
-    "additionalProperties": False,
-}
+GIVES_SCHEMA = form(gives={"type": "string", "enum": ["yes", "no"]}, words=TEXT)
 
 NAMES_SYSTEM = """\
 You are given one requirement for a software system, and the names that the \
@@ -258,37 +247,17 @@ afterwards. So give an entry also when the number is small."""
 
 def _limits_schema(limits: list[str]) -> dict:
     """The schema of an answer about the limits of one rule."""
-    return {
-        "type": "object",
-        "properties": {"limits": {"type": "array", "items": {
-            "type": "object",
-            "properties": {"limit": {"type": "string", "enum": limits}, "of": {"type": "string"},
-                           "given_work": {"type": "string", "enum": ["once", "several times"]},
-                           "holds_for": {"type": "string", "enum": ["each time", "all together", "not said"]},
-                           "counted": {"type": "string"}, "number": {"type": "string"}},
-            "required": ["limit", "of", "given_work", "holds_for", "counted", "number"],
-            "additionalProperties": False}}},
-        "required": ["limits"],
-        "additionalProperties": False,
-    }
+    return form(limits=several(form(
+        limit={"type": "string", "enum": limits}, of=TEXT,
+        given_work={"type": "string", "enum": ["once", "several times"]},
+        holds_for={"type": "string", "enum": ["each time", "all together", "not said"]}, counted=TEXT, number=TEXT)))
 
 
 def _code_schema(names: list[str]) -> dict:
     """The schema of an answer about one rule; what a thing rests on is one of the rule's names."""
-    return {
-        "type": "object",
-        "properties": {"needs": {"type": "array", "items": {
-            "type": "object",
-            "properties": {"who": {"type": "string"}, "does": {"type": "string"}, "by": {"type": "string"},
-                           "symbol": {"type": "string"},
-                           "code": {"type": "string", "enum": OTHER[:1] + IMPOSSIBLE + OTHER[1:]},
-                           "rests_on": {"type": "array", "items": {"type": "string", "enum": names}},
-                           "because": {"type": "string"}, "formula": {"type": "string"}},
-            "required": ["who", "does", "by", "symbol", "code", "rests_on", "because", "formula"],
-            "additionalProperties": False}}},
-        "required": ["needs"],
-        "additionalProperties": False,
-    }
+    return form(needs=several(form(
+        who=TEXT, does=TEXT, by=TEXT, symbol=TEXT, code={"type": "string", "enum": OTHER[:1] + IMPOSSIBLE + OTHER[1:]},
+        rests_on=several({"type": "string", "enum": names}), because=TEXT, formula=TEXT)))
 
 
 def said(change_dir: Path) -> str:
@@ -376,12 +345,7 @@ def altered(llm: LLM, says: str, catalog: dict, samples: int = 8, temperature: f
     if not says.strip():
         return []
     known = list(dict.fromkeys(entry["name"] for entry in catalog["names"]))  # an agent and a skill can share one
-    schema = {"type": "object", "properties": {"alters": {"type": "array", "items": {
-        "type": "object",
-        "properties": {"name": {"type": "string", "enum": known}, "quote": {"type": "string"},
-                       "how": {"type": "string"}},
-        "required": ["name", "quote", "how"], "additionalProperties": False}}},
-        "required": ["alters"], "additionalProperties": False}
+    schema = form(alters=several(form(name={"type": "string", "enum": known}, quote=TEXT, how=TEXT)))
     listing = "\n".join(_entry(entry) for entry in catalog["names"])
     answers = llm.ask(ALTERS_SYSTEM, f"The names:\n{listing}\n\nWhat the change says of itself:\n{says}",
                       schema, samples=samples, temperature=temperature)
@@ -474,8 +438,7 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
                 f"\"{entry['quote']}\"\n\nWhat the change says of itself:\n{says}")
         return llm.ask(CHANGES_SYSTEM, user, CHANGES_SCHEMA, samples=samples, temperature=temperature)
 
-    with ThreadPoolExecutor(max_workers=8) as pool:  # LLM calls only
-        asked = list(pool.map(ask, listed))
+    asked = in_threads(ask, listed, threads=8)
     kept, others = [], []
     for entry, answers in zip(listed, asked):
         name = entry["name"]
@@ -487,7 +450,7 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
                        or _names_a_part(answer.get("edited", ""), name, says, set(specs), answer.get("words", ""))
                        for answer, gets, number in zip(yes, got, numbers))
         entry = {**entry, "code": f"{len(yes)}/{samples}"}
-        if 2 * len(yes) <= samples or 2 * said_how < len(yes):
+        if not most(len(yes), samples) or 2 * said_how < len(yes):
             others.append(entry)
             continue
         got = [one for gets in got for one in gets]
@@ -522,8 +485,7 @@ def gives(llm: LLM, says: str, catalog: dict, pairs: list[tuple[str, str]],
         return sum(answer["gives"] == "yes" and plain(answer["words"]) in text and bool(_named(answer["words"], {thing}))
                    for answer in answers)
 
-    with ThreadPoolExecutor(max_workers=8) as pool:  # LLM calls only
-        counts = list(pool.map(ask, pairs))
+    counts = in_threads(ask, pairs, threads=8)
     told: dict[str, dict[str, str]] = {}
     for (name, thing), count in zip(pairs, counts):
         told.setdefault(name, {})[thing] = f"{count}/{samples}"
@@ -574,8 +536,7 @@ def knowledge(catalog: dict, names: set[str], raised: dict[str, int] | None = No
 def _ask_names(llm: LLM, rule: dict, catalog: dict, samples: int, temperature: float) -> list[str]:
     """The names of the catalog that the rule is about: those that enough of the answers give. LLM."""
     known = list(dict.fromkeys(entry["name"] for entry in catalog["names"]))
-    schema = {"type": "object", "properties": {"names": {"type": "array", "items": {"type": "string", "enum": known}}},
-              "required": ["names"], "additionalProperties": False}
+    schema = form(names=several({"type": "string", "enum": known}))
     listing = "\n".join(_entry(entry) for entry in catalog["names"])
     answers = llm.ask(NAMES_SYSTEM, f"The names:\n{listing}\n\nThe requirement:\n{rule['text']}",
                       schema, samples=samples, temperature=temperature)
@@ -591,7 +552,7 @@ def _means(need: dict, known: set[str]) -> set[str]:
 def _is_yes(support: str) -> bool:
     """ "6/8": most of the answers said yes."""
     yes, of = map(int, support.split("/"))
-    return 2 * yes > of
+    return most(yes, of)
 
 
 def _covered(need: dict, got: set[str], changes: set[str], known: set[str], told: dict[str, str] | None = None) -> bool:
@@ -728,17 +689,17 @@ def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, in
     for entry in answer["limits"]:
         if entry["given_work"] == "several times" and entry["holds_for"] != "all together":
             continue
-        number, most = entry["number"].strip(), values.get(entry["limit"])
+        number, allowed = entry["number"].strip(), values.get(entry["limit"])
         if " " in number and not number.startswith("("):
             number = f"({number})"  # "+ 2 n": the outer parentheses are missing, as in formalize._fact_formula
-        formula = f"(=> (and {rule.get('antecedent', 'true')} {rule['consequent']}) (<= {number} {most}))"
+        formula = f"(=> (and {rule.get('antecedent', 'true')} {rule['consequent']}) (<= {number} {allowed}))"
         try:
             vocab.parse(formula)
         except ValueError:
             continue
         with_the_change = " with the change" if entry["limit"] in raised else ""
-        facts.append({"text": f"{entry['limit']} is {most}{with_the_change}, and the requirement takes {number} of it "
-                              f"({entry['of']}: {entry['counted']})",
+        facts.append({"text": f"{entry['limit']} is {allowed}{with_the_change}, and the requirement takes {number} "
+                              f"of it ({entry['of']}: {entry['counted']})",
                       "formula": formula, "rests_on": [entry["limit"]]})
     return {"facts": facts}
 
@@ -953,8 +914,7 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
                          temperature=temperature) if values else []
         return names, answers, counts
 
-    with ThreadPoolExecutor(max_workers=32) as pool:  # LLM calls only; Z3 below
-        asked = list(pool.map(ask, items))
+    asked = in_threads(ask, items, threads=32)
     # A name that the change alters, and of which it names nothing that it gets: where an answer says that
     # this one has no means for a thing of the code, the model is asked whether the change gives it that thing.
     # Not asked about are those who have things themselves: "the pumps pass work to the gates" needs no tool.
@@ -991,8 +951,7 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
                           f"that {limit} counts?", _limits_schema(list(values)), samples=samples, temperature=temperature)
         return [{"limits": [entry for entry in answer["limits"] if entry["limit"] == limit]} for answer in answers]
 
-    with ThreadPoolExecutor(max_workers=32) as pool:  # LLM calls only; Z3 below
-        answered = list(pool.map(ask_again, again))
+    answered = in_threads(ask_again, again, threads=32)
     asked_again: dict[int, dict[str, list[dict]]] = {}
     for (position, limit), answers in zip(again, answered):
         asked_again.setdefault(position, {})[limit] = answers

@@ -22,10 +22,8 @@ then there is one model for each part, and a finding says in "model" which
 part its situation is written in.
 """
 
-from concurrent.futures import ThreadPoolExecutor
-
 from .checks import is_doubtful
-from .llm import LLM
+from .llm import LLM, TEXT, form, in_threads
 from .logic import describe
 
 EXPLAIN_SYSTEM = """\
@@ -84,18 +82,7 @@ and say why in plain words."""
 # order, so it has to restate the proven situation fact by fact before it
 # explains anything. Without this step it tended to drift to a more "natural"
 # situation, e.g. describing an order as submitted when the fact was FALSE.
-EXPLAIN_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "situation": {"type": "string"},
-        "title": {"type": "string"},
-        "explanation": {"type": "string"},
-        "option_a": {"type": "string"},
-        "option_b": {"type": "string"},
-    },
-    "required": ["situation", "title", "explanation", "option_a", "option_b"],
-    "additionalProperties": False,
-}
+EXPLAIN_SCHEMA = form(situation=TEXT, title=TEXT, explanation=TEXT, option_a=TEXT, option_b=TEXT)
 
 JUDGE_SYSTEM = """\
 You judge one consequence of a set of requirements for their author. A logic \
@@ -130,19 +117,8 @@ that forbids (or allows) it."""
 
 # As in EXPLAIN_SCHEMA, "situation" comes first so the model restates the
 # proven facts before it judges them.
-JUDGE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "situation": {"type": "string"},
-        "surprise": {"enum": [0, 1, 2, 3]},
-        "title": {"type": "string"},
-        "explanation": {"type": "string"},
-        "option_a": {"type": "string"},
-        "option_b": {"type": "string"},
-    },
-    "required": ["situation", "surprise", "title", "explanation", "option_a", "option_b"],
-    "additionalProperties": False,
-}
+JUDGE_SCHEMA = form(situation=TEXT, surprise={"enum": [0, 1, 2, 3]}, title=TEXT, explanation=TEXT,
+                    option_a=TEXT, option_b=TEXT)
 
 # Scenarios are shown only if the judge scores them at least this high, and
 # only the highest-scored few: the report is about defects first.
@@ -312,8 +288,7 @@ def explain(llm: LLM, findings: list[dict], models: list[dict]) -> list[dict]:
         # If the model fails to answer, the finding is still reported, unworded.
         return {**finding, **(answers[0] if answers else {})}
 
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        return list(pool.map(explain_one, findings))
+    return in_threads(explain_one, findings)
 
 
 def judge(llm: LLM, scenarios: list[dict], models: list[dict], spec_text: str) -> list[dict]:
@@ -332,8 +307,7 @@ def judge(llm: LLM, scenarios: list[dict], models: list[dict], spec_text: str) -
         answers = llm.ask(JUDGE_SYSTEM, prompt, JUDGE_SCHEMA)
         return {**scenario, **(answers[0] if answers else {"surprise": 0})}
 
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        judged = list(pool.map(judge_one, scenarios))
+    judged = in_threads(judge_one, scenarios)
     worth_showing = [scenario for scenario in judged if scenario["surprise"] >= MIN_SURPRISE]
     return sorted(worth_showing, key=lambda scenario: -scenario["surprise"])[:MAX_SCENARIOS]
 

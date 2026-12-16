@@ -36,14 +36,17 @@ import z3
 
 from .logic import SOLVER_TIMEOUT_MS, Rule, Vocabulary
 
-# The share of the answers a translation needs to stand (see settled).
-SETTLE = 0.5
-
 # At most this many distinct uncovered situations are reported (find_gaps).
 MAX_GAPS = 3
 
 # The marks of a finding that is likely a false alarm (see the module docstring).
 DOUBTS = ("doubted_by", "simultaneous_events", "beyond_example", "different_things", "apart_in_words")
+
+
+def most(count: int, of: int) -> bool:
+    """More than half of `of` answers: what a translation, an assumed fact, a link and each answer that a
+    question counts need to stand."""
+    return 2 * count > of
 
 
 def is_doubtful(finding: dict) -> bool:
@@ -163,7 +166,7 @@ def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
         if pair is None:
             continue
         total = sum(pair["answers"].values())
-        if pair["answers"].get("different", 0) * 2 > total:
+        if most(pair["answers"].get("different", 0), total):
             finding["different_things"] = {"answers": f"{pair['answers']['different']}/{total}",
                                            "about": dict(zip(pair["rules"], pair.get("about", ["", ""])))}
 
@@ -182,7 +185,7 @@ def _mark_apart(formal: dict, conflicts: list[dict]) -> None:
         if pair is None:
             continue
         total = sum(pair["answers"].values())
-        if pair["answers"].get("apart", 0) * 2 > total:
+        if most(pair["answers"].get("apart", 0), total):
             finding["apart_in_words"] = {"answers": f"{pair['answers']['apart']}/{total}", "said": pair.get("said", "")}
 
 
@@ -197,7 +200,7 @@ def weakness(finding: dict) -> tuple:
 def settled(rule: dict, questions: bool = True) -> dict:
     """The rule with the status that the answers of probe.question give it.
 
-    questions  use those answers: if the translation gets more than SETTLE of
+    questions  use those answers: if the translation gets more than half of
                the answers about every other reading, it stands, also when
                its samples had split (the split was noise). Otherwise the
                words leave the choice open: ambiguous.
@@ -225,7 +228,7 @@ def _answered(rule: dict) -> dict:
             return probe["verdict"] == "confirmed"
         answers = probe["answers"]
         total = sum(answers.values())
-        return total == 0 or answers["translation"] > SETTLE * total
+        return total == 0 or most(answers["translation"], total)
 
     open_ = [probe for probe in probes if not stands(probe)]
     if not open_:

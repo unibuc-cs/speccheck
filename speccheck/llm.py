@@ -31,6 +31,35 @@ REFUSABLE = {
 # keep free for thinking. (Not for a local server: its window is too short.)
 THINKING_ROOM = 25_000
 
+# Requests open at once (in_threads). 16 requests of 8 answers each are 128
+# answers, the server's --max-num-seqs; it writes them together on its GPUs.
+THREADS = 16
+
+TEXT = {"type": "string"}
+
+
+def form(**fields: dict) -> dict:
+    """The JSON schema of an answer with exactly these fields, which the model writes in this order.
+
+        form(reason=TEXT, answer={"enum": ["yes", "no"]})
+    """
+    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+
+
+def several(entry: dict) -> dict:
+    """The JSON schema of a list whose entries follow `entry`."""
+    return {"type": "array", "items": entry}
+
+
+def in_threads(ask, items, threads: int = THREADS) -> list:
+    """`ask(item)` for every item, `threads` at a time; the results in the order of the items.
+
+    The threads only wait for the server. `ask` must not use Z3: the solver
+    is not to be used from several threads at the same time.
+    """
+    with ThreadPoolExecutor(max_workers=threads) as pool:
+        return list(pool.map(ask, items))
+
 
 class LLM:
     """A connection to one model on one server."""

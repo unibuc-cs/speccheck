@@ -47,10 +47,9 @@ import argparse
 import hashlib
 import json
 import re
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .llm import LLM
+from .llm import LLM, TEXT, form, in_threads, several
 
 # The files that are read, and how much of one goes into one request.
 SUFFIXES = {".py", ".yaml", ".yml", ".toml", ".md"}
@@ -108,19 +107,8 @@ Example, from the code of a ski lift:
   "about": ["board"]}]}
 """
 
-FACTS_SCHEMA = {
-    "type": "object",
-    "properties": {"statements": {"type": "array", "items": {
-        "type": "object",
-        "properties": {"quote": {"type": "string"},
-                       "says": {"type": "string", "enum": ["behaviour", "other"]},
-                       "text": {"type": "string"},
-                       "about": {"type": "array", "items": {"type": "string"}}},
-        "required": ["quote", "says", "text", "about"],
-        "additionalProperties": False}}},
-    "required": ["statements"],
-    "additionalProperties": False,
-}
+FACTS_SCHEMA = form(statements=several(form(
+    quote=TEXT, says={"type": "string", "enum": ["behaviour", "other"]}, text=TEXT, about=several(TEXT))))
 
 
 def plain(text: str) -> str:
@@ -181,8 +169,7 @@ def draft(llm: LLM, code: Path, names: list[dict], temperature: float = 0.0, onl
                    and (only is None or path.relative_to(code).as_posix() in only))
     work = [(path.relative_to(code).as_posix(), first, piece)
             for path in files for first, piece in _pieces(path.read_text(encoding="utf-8"))]
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-        answers = list(pool.map(lambda item: statements(llm, listing, *item, temperature), work))
+    answers = in_threads(lambda item: statements(llm, listing, *item, temperature), work)
 
     facts, seen = [], set()
     for (file, _, _), entries in zip(work, answers):

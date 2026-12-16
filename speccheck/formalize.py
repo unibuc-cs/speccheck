@@ -33,13 +33,13 @@ The prompts below are generic: nothing in this file is about any one spec.
 
 import math
 import re
-from concurrent.futures import ThreadPoolExecutor
 
 import z3
 
-from .llm import LLM
+from .checks import most
+from .llm import LLM, TEXT, form, in_threads, several
 from .logic import Rule, Vocabulary
-from .probe import MAJORITY, applies, conditions, outcomes, parts, question, things, words
+from .probe import applies, conditions, outcomes, parts, question, things, words
 
 # Entropy thresholds for the cluster step (natural logarithm).
 # With 8 samples:  8/0 -> 0.00, 7/1 -> 0.38   accepted
@@ -157,41 +157,10 @@ stays true once it has happened: "a letter was sent in the run", not "a \
 letter is being sent"; "the lamp was switched on in the run", not "the lamp \
 is on now"."""
 
-READ_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "rules": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "id": {"type": "string"},
-                    "text": {"type": "string"},
-                    "trigger": {"type": "string"},
-                },
-                "required": ["id", "text", "trigger"],
-                "additionalProperties": False,
-            },
-        },
-        "symbols": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
-                    "sort": {"enum": ["Bool", "Int", "Real", "Enum"]},
-                    "values": {"type": "array", "items": {"type": "string"}},
-                    "description": {"type": "string"},
-                    "event": {"type": "boolean"},
-                },
-                "required": ["name", "sort", "values", "description", "event"],
-                "additionalProperties": False,
-            },
-        },
-    },
-    "required": ["rules", "symbols"],
-    "additionalProperties": False,
-}
+READ_SCHEMA = form(
+    rules=several(form(id=TEXT, text=TEXT, trigger=TEXT)),
+    symbols=several(form(name=TEXT, sort={"enum": ["Bool", "Int", "Real", "Enum"]}, values=several(TEXT),
+                         description=TEXT, event={"type": "boolean"})))
 
 # -------------------------------------------------------------- step 2: sample
 
@@ -223,16 +192,7 @@ password": the event, and the count is 5).
 Use only the listed symbols. Translate what this requirement says and nothing \
 more: add no conditions from other requirements or from common sense."""
 
-FORMALIZE_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reading": {"type": "string"},
-        "antecedent": {"type": "string"},
-        "consequent": {"type": "string"},
-    },
-    "required": ["reading", "antecedent", "consequent"],
-    "additionalProperties": False,
-}
+FORMALIZE_SCHEMA = form(reading=TEXT, antecedent=TEXT, consequent=TEXT)
 
 
 # --------------------------------------------------------------- step 4: facts
@@ -262,25 +222,7 @@ Each fact has:
 - formula: the same fact as an SMT-LIB boolean expression over the symbols, \
 in prefix notation: (not (and a b)), (=> a b), (>= x 0)."""
 
-FACTS_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "facts": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "text": {"type": "string"},
-                    "formula": {"type": "string"},
-                },
-                "required": ["text", "formula"],
-                "additionalProperties": False,
-            },
-        },
-    },
-    "required": ["facts"],
-    "additionalProperties": False,
-}
+FACTS_SCHEMA = form(facts=several(form(text=TEXT, formula=TEXT)))
 
 # --------------------------------------------------------------- step 5: links
 
@@ -317,19 +259,17 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     vocab = Vocabulary(symbols)
     shown = _symbol_list(symbols)
 
-    # Steps 2 and 4 ask the LLM. Each call asks for `samples` (8 by default) answers. The
-    # threads only wait for replies, so that up to 16 requests (128 answers, the
-    # server's --max-num-seqs) are open at once; the server writes them together
-    # on its GPUs. The facts question sees only the symbols, not the
+    # Steps 2 and 4 ask the LLM, each call for `samples` answers, all at once
+    # (llm.in_threads). The facts question sees only the symbols, not the
     # requirements, so that it cannot simply repeat a requirement as a "fact".
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        fact_call = pool.submit(llm.ask, FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
-        answers_per_rule = list(pool.map(
-            lambda rule: _translate(llm, shown, rule, samples, temperature), rules))
-        fact_answers = fact_call.result()
+    def ask(rule: dict | None) -> list[dict]:
+        if rule is None:
+            return llm.ask(FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
+        return _translate(llm, shown, rule, samples, temperature)
 
-    # The Z3 work (step 3 and the vote of step 4) runs here, after the threads
-    # are done: Z3 must not be used from several threads at the same time.
+    fact_answers, *answers_per_rule = in_threads(ask, [None, *rules])
+
+    # The Z3 work (step 3 and the vote of step 4) runs here, after the threads.
     formal_rules = [{**rule, **_judge(vocab, answers)}
                     for rule, answers in zip(rules, answers_per_rule)]
 
@@ -348,9 +288,8 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     added = []
     if offered:
         longer, shown_longer = Vocabulary(symbols + offered), _symbol_list(symbols + offered)
-        with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only
-            answers_again = list(pool.map(
-                lambda index: _translate(llm, shown_longer, rules[index], samples, temperature), again))
+        answers_again = in_threads(
+            lambda index: _translate(llm, shown_longer, rules[index], samples, temperature), again)
         used = set()
         for index, answers in zip(again, answers_again):
             judged = _judge(longer, answers)
@@ -371,11 +310,9 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     # instead (see _symbols_to_hide and _links).
     hidden = _symbols_to_hide(vocab, formal_rules)
     to_restate = [rule for rule in formal_rules if rule["id"] in hidden]
-    with ThreadPoolExecutor(max_workers=16) as pool:  # LLM calls only, again
-        restatements = list(pool.map(
-            lambda rule: _translate(llm, _symbol_list(symbols, hidden[rule["id"]]), rule,
-                                    samples, temperature, FORMALIZE_SYSTEM + RESTATE_NOTE),
-            to_restate))
+    restatements = in_threads(
+        lambda rule: _translate(llm, _symbol_list(symbols, hidden[rule["id"]]), rule,
+                                samples, temperature, FORMALIZE_SYSTEM + RESTATE_NOTE), to_restate)
     background += _links(vocab, to_restate, hidden, restatements, samples, background)
 
     formal = {
@@ -740,7 +677,7 @@ def _try_symbol_vote(vocab: Vocabulary, clusters: list[list[tuple[dict, Rule]]])
     total_samples = sum(len(cluster) for cluster in clusters)
     majority_candidates = []
     for candidate_index, support_count in enumerate(support_counts):
-        if support_count > MAJORITY * total_samples:
+        if most(support_count, total_samples):
             majority_candidates.append(candidate_index)
     if not majority_candidates:
         return None
@@ -837,7 +774,7 @@ def _agreed_facts(vocab: Vocabulary, answers: list[dict], asked: int,
     kept: list[dict] = []
     kept_formulas: list[z3.BoolRef] = []
     for agreeing, fact, formula in candidates:
-        if agreeing <= MAJORITY * asked:
+        if not most(agreeing, asked):
             continue  # no majority
         if vocab.implies(kept_formulas, formula):
             continue  # already said by the facts kept so far
@@ -912,7 +849,7 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
         if not clusters:
             continue
         best = max(clusters, key=len)
-        if len(best) <= MAJORITY * asked:
+        if not most(len(best), asked):
             continue  # no majority for one meaning
         answer, _ = _simplest(best)
         formula_text = f"(=> (and {answer['antecedent']} {rule['consequent']}) {answer['consequent']})"
