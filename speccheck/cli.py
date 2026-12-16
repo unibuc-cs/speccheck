@@ -15,7 +15,7 @@ Written next to the spec (or into --out):
                      against the code                                           (code_check.py)
     refined.md       with --review: the rules with the notes of the LLM's review (refine.py)
 
-What each option does is said where `main` declares it (python -m speccheck --help), and
+What each option does is said where `_parser` declares it (python -m speccheck --help), and
 with a command to copy in commands.md. Without --base-url no LLM is asked: that needs
 --formal, and the report then holds the proven facts without wording, and no scenarios.
 
@@ -34,6 +34,7 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import NamedTuple
 
 from .change import (Merged, about_change, after_model, changed_rules, combine_parts, merge, parts, report_lines,
                      with_examples)
@@ -45,8 +46,34 @@ from .llm import LLM
 from .refine import confirm, refine, refined_text
 
 
+class _Refused(Exception):
+    """Options that do not go together, or files that do not fit them: `main` says it as argparse says an error."""
+
+
+class _Document(NamedTuple):
+    """What one run checks, and where its files go."""
+
+    text: str              # the document: a spec file, or the specs of a project with a change applied
+    title: str
+    out: Path              # the output folder
+    merged: Merged | None  # for a change: the document with its labelled scenarios (change.merge)
+    groups: list[set]      # for a change: the spec files of each document it is checked in (change.parts)
+    pieces: list[Merged]   # a project too large for one document: the document of each part
+
+
 def main() -> None:
     """The command `speccheck`: reads the options, runs the stages and writes the files that the header lists."""
+    parser = _parser()
+    args = parser.parse_args()
+    began = time.time()
+    try:
+        _run(args, began)
+    except _Refused as refused:
+        parser.error(str(refused))
+
+
+def _parser() -> argparse.ArgumentParser:
+    """The options of the command."""
     parser = argparse.ArgumentParser(prog="speccheck", description="Check a requirements spec for conflicts, gaps and ambiguities.")
     parser.add_argument("spec", type=Path, nargs="?", help="the requirements document (Markdown or plain text)")
     parser.add_argument("--change", type=Path, help="an OpenSpec change folder (openspec/changes/NAME) to check against the specs that exist")
@@ -77,74 +104,146 @@ def main() -> None:
                         help="with --change: the catalog of the project's code (names, connections, facts; see "
                              "speccheck/catalog.py). Each rule of the change is then also held against the code: "
                              "does it demand what the code, as it is, does not allow?")
-    args = parser.parse_args()
-    began = time.time()
+    return parser
 
+
+def _run(args: argparse.Namespace, began: float) -> None:
+    """One run of the command: the stages in their order."""
+    document = _document(args)
+    merged, out = document.merged, document.out
+    llm = LLM(args.base_url, args.model, args.reasoning) if args.base_url else None
+    if args.review and not llm:
+        raise _Refused("--review needs the LLM: give --base-url")
+    # The rules of the change: the questions of probe.py take their pairs first.
+    first = {label for label, scenario in merged.scenarios.items()
+             if scenario["status"] in ("added", "modified")} if merged else None
+
+    models = _models(args, document, llm, first)  # stage 1: text -> logic
+
+    # A large project: the parts that could not be formalized are left out,
+    # and the report names them.
+    pieces, failed = document.pieces, []
+    if pieces:
+        common = set.intersection(*document.groups)
+        names = [", ".join(sorted(group - common)) for group in document.groups]
+        failed = [f"`{name}` ({model['error']})" for name, model in zip(names, models) if "error" in model]
+        pieces = [piece for piece, model in zip(pieces, models) if "error" not in model]
+        models = [model for model in models if "error" not in model]
+        if not models:
+            sys.exit("speccheck: no part could be formalized: " + "; ".join(failed))
+
+    # A change: which rules it added or modified, and the formal model without
+    # the rules it removes (they stay in formal.json, and apart in `models`).
+    # The rules of the scenarios that are examples (--examples) are marked.
+    changed = []
+    if merged:
+        documents = pieces or [merged] * len(models)
+        changed = [changed_rules(model, piece) for model, piece in zip(models, documents)]
+        models = [with_examples(after_model(model, piece), piece) for model, piece in zip(models, documents)]
+
+    # Stage 2: logic -> findings; with --catalog, also each rule of the change against the code.
+    findings, scenarios, others = _findings(models, changed, in_parts=bool(pieces), of_change=bool(merged))
+    if args.catalog:
+        findings += _against_the_code(args, llm, models, changed, out)
+
+    # Stage 3: findings -> plain language. Skipped when there is no LLM. The
+    # defects are all worded; of the scenarios only the surprising ones stay.
+    if llm:
+        findings = explain(llm, findings, models) + judge(llm, scenarios, models, document.text)
+
+    # Optional review (--review): the LLM reads the text itself. Its notes use
+    # the rule ids of the formal model, and each contradiction it names is
+    # compared with the conflicts the solver proved.
+    if args.review:
+        notes = confirm(refine(llm, document.text, models[0]["rules"]), findings)
+        findings += notes
+        (out / "refined.md").write_text(refined_text(models[0]["rules"], notes, document.title), encoding="utf-8")
+    _save(out / "findings.json", findings + others)
+
+    note, rules_table = (report_lines(merged, set().union(*changed) if pieces else changed[0], len(others))
+                         if merged else ([], []))
+    if pieces:
+        note += ["", f"The specs have {len(merged.scenarios)} scenarios with this change, too many for one "
+                     f"document. The change was checked in {len(pieces)} parts: the spec files it touches, next "
+                     "to one other spec file at a time. A finding among the rules of the change says in how many "
+                     "parts it was found. A conflict that needs rules of three spec files is not found this way."]
+        if failed:
+            note += ["", f"{len(failed)} part(s) could not be formalized, so the change was not checked "
+                         f"against: {'; '.join(failed)}."]
+    report = (render(findings, models, document.title, note, parts=bool(pieces))
+              + "".join(f"{line}\n" for line in rules_table))
+    (out / "report.md").write_text(report, encoding="utf-8")
+    if llm:
+        _save(out / "usage.json", {**llm.usage, "seconds": round(time.time() - began)})
+        print(f"speccheck: {llm.usage['requests']:,} requests to the model, {llm.usage['prompt_tokens']:,} tokens "
+              f"of prompts and {llm.usage['completion_tokens']:,} tokens of answers", file=sys.stderr)
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to a legacy encoding
+    print(report)
+
+
+def _document(args: argparse.Namespace) -> _Document:
+    """What is checked, from the options. Makes the output folder, and for a change writes merged.md into it."""
     if bool(args.spec) == bool(args.change):
-        parser.error("give a spec file, or --change with an OpenSpec change folder")
+        raise _Refused("give a spec file, or --change with an OpenSpec change folder")
     if (args.examples or args.against) and not args.change:
-        parser.error("--examples and --against go with --change")
+        raise _Refused("--examples and --against go with --change")
     if args.catalog and not (args.change and args.base_url):
-        parser.error("--catalog goes with --change, and it needs the LLM: give --base-url")
-    pieces = []  # a project too large for one document: the document of each part (change.parts)
+        raise _Refused("--catalog goes with --change, and it needs the LLM: give --base-url")
+    merged, groups, pieces = None, [], []
     if args.change:
         try:
             re.compile(args.examples or "")
         except re.error as error:
-            parser.error(f"--examples: '{args.examples}' is not a regular expression ({error})")
+            raise _Refused(f"--examples: '{args.examples}' is not a regular expression ({error})") from None
         # The specs with the change applied, as one document with labelled scenarios.
         groups = parts(args.change, args.against)
         merged = merge(args.change, examples=args.examples, only=set().union(*groups))
         if len(groups) > 1:
             if args.review:
-                parser.error(f"the specs have {len(merged.scenarios)} scenarios, so the change is checked in "
-                             f"{len(groups)} parts: not with --review")
+                raise _Refused(f"the specs have {len(merged.scenarios)} scenarios, so the change is checked in "
+                               f"{len(groups)} parts: not with --review")
             pieces = [merge(args.change, only=group, examples=args.examples) for group in groups]
-        spec_text, title, out = merged.text, args.change.name, args.out or args.change
+        text, title, out = merged.text, args.change.name, args.out or args.change
     else:
-        merged = None
-        spec_text = args.spec.read_text(encoding="utf-8")
+        text = args.spec.read_text(encoding="utf-8")
         title = args.spec.parent.name or args.spec.stem
         out = args.out or args.spec.parent
     out.mkdir(parents=True, exist_ok=True)
     if merged:
-        (out / "merged.md").write_text(spec_text, encoding="utf-8")
-    llm = LLM(args.base_url, args.model, args.reasoning) if args.base_url else None
-    if args.review and not llm:
-        parser.error("--review needs the LLM: give --base-url")
-    # The rules of the change: the questions of probe.py take their pairs first.
-    first = {label for label, scenario in merged.scenarios.items()
-             if scenario["status"] in ("added", "modified")} if merged else None
+        (out / "merged.md").write_text(text, encoding="utf-8")
+    return _Document(text, title, out, merged, groups, pieces)
 
-    # Stage 1: text -> logic. Either ask the LLM, or load saved results.
-    # `models` is a list: one formal model, or one for each part of a large
-    # project.
+
+def _models(args: argparse.Namespace, document: _Document, llm: LLM | None, first: set | None) -> list[dict]:
+    """Stage 1, text -> logic: ask the LLM, or load saved results.
+
+    Returns one formal model, or one for each part of a large project; a part
+    that could not be formalized is {"error": the reason}.
+    """
+    merged, pieces, out = document.merged, document.pieces, document.out
     if args.formal:
         # A pattern is expanded here, because not every shell does it.
         files = [name for given in map(str, args.formal)
                  for name in (sorted(glob.glob(given)) if any(mark in given for mark in "*?[") else [given])]
         if not files:
-            parser.error(f"--formal: no file matches {' '.join(map(str, args.formal))}")
+            raise _Refused(f"--formal: no file matches {' '.join(map(str, args.formal))}")
         models = [json.loads(Path(name).read_text(encoding="utf-8")) for name in files]
-        if merged:
-            # Each document takes the saved models that hold its rules (a
-            # saved part that failed holds none). So the models of all the
-            # parts can be given, whatever --against selects this time.
-            saved = [(model, {rule["id"] for rule in model.get("rules", [])}) for model in models]
+        if not merged:
+            return models[:1]
+        # Each document takes the saved models that hold its rules (a
+        # saved part that failed holds none). So the models of all the
+        # parts can be given, whatever --against selects this time.
+        saved = [(model, {rule["id"] for rule in model.get("rules", [])}) for model in models]
 
-            def of(document: Merged) -> list[dict]:
-                return [model for model, ids in saved if ids and ids.issuperset(document.scenarios)]
+        def of(piece: Merged) -> list[dict]:
+            return [model for model, ids in saved if ids and ids.issuperset(piece.scenarios)]
 
-            if pieces:
-                models = [(of(piece) or [{"error": "no saved formal model of this part was given"}])[0]
-                          for piece in pieces]
-            else:
-                models = of(merged)[:1]
-                if not models:
-                    parser.error("--formal: none of the saved formal models holds the rules of this document")
-        else:
-            models = models[:1]
-    elif llm and pieces:
+        if pieces:
+            return [(of(piece) or [{"error": "no saved formal model of this part was given"}])[0] for piece in pieces]
+        if not of(merged):
+            raise _Refused("--formal: none of the saved formal models holds the rules of this document")
+        return of(merged)[:1]
+    if llm and pieces:
         (out / "parts").mkdir(exist_ok=True)
         print(f"speccheck: {len(merged.scenarios)} scenarios, too many for one document; "
               f"checking the change in {len(pieces)} parts", file=sys.stderr)
@@ -159,97 +258,51 @@ def main() -> None:
                 (out / "parts" / f"merged_{number:02}.md").write_text(pieces[number - 1].text, encoding="utf-8")
                 _save(out / "parts" / f"formal_{number:02}.json", model)
                 models.append(model)
-    elif llm:
-        models = [formalize(llm, spec_text, args.samples, args.temperature, whole_run=args.whole_run, first=first)]
-        _save(out / "formal.json", models[0])
-    else:
-        parser.error("give --base-url (to formalize with the LLM) or --formal (to reuse a formal.json)")
+        return models
+    if llm:
+        model = formalize(llm, document.text, args.samples, args.temperature, whole_run=args.whole_run, first=first)
+        _save(out / "formal.json", model)
+        return [model]
+    raise _Refused("give --base-url (to formalize with the LLM) or --formal (to reuse a formal.json)")
 
-    # A large project: the parts that could not be formalized are left out,
-    # and the report names them.
-    failed = []
-    if pieces:
-        common = set.intersection(*groups)
-        names = [", ".join(sorted(group - common)) for group in groups]
-        failed = [f"`{name}` ({model['error']})" for name, model in zip(names, models) if "error" in model]
-        pieces = [piece for piece, model in zip(pieces, models) if "error" not in model]
-        models = [model for model in models if "error" not in model]
-        if not models:
-            sys.exit("speccheck: no part could be formalized: " + "; ".join(failed))
 
-    # A change: which rules it added or modified, and the formal model without
-    # the rules it removes (they stay in formal.json, and apart in `models`).
-    # The rules of the scenarios that are examples (--examples) are marked.
-    if merged:
-        documents = pieces or [merged] * len(models)
-        changed = [changed_rules(model, document) for model, document in zip(models, documents)]
-        models = [with_examples(after_model(model, document), document)
-                  for model, document in zip(models, documents)]
-
-    # Stage 2: logic -> findings. Z3 only. For a project in parts, each part
-    # is checked by itself and combine_parts merges the results; no scenarios
-    # are looked for: a scenario is a consequence of a whole document.
-    if pieces:
+def _findings(models: list[dict], changed: list[set], in_parts: bool, of_change: bool) -> tuple[list, list, list]:
+    """Stage 2, logic -> findings, Z3 only: (the findings, the scenarios, the findings among the older rules)."""
+    # For a project in parts, each part is checked by itself and combine_parts
+    # merges the results; no scenarios are looked for: a scenario is a
+    # consequence of a whole document.
+    if in_parts:
         findings, scenarios = combine_parts([analyze(model) for model in models], models, changed), []
     else:
         findings, scenarios = analyze(models[0]), find_scenarios(models[0])
-
     # A change: only the findings that involve one of its rules go on to stage
     # 3. `others` are those among the requirements that existed before.
     others = []
-    if merged:
+    if of_change:
         for finding in findings + scenarios:
             finding["about_change"] = about_change(finding, models, changed)
         others = [finding for finding in findings if not finding["about_change"]]
         findings = [finding for finding in findings if finding["about_change"]]
         scenarios = [scenario for scenario in scenarios if scenario["about_change"]]
+    return findings, scenarios, others
 
-    # A change, with the catalog of the code: each of its rules against the
-    # code (code_check.py). What was asked and found for every rule is saved.
-    if args.catalog:
-        catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
-        code_findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature,
-                                new_names(args.change, catalog), capabilities(args.change))
-        for finding in code_findings:
-            finding["about_change"] = True
-        findings += code_findings
-        _save(out / "code_rules.json", {"alters": models[0]["code_alters"],
-                                        "not_altered": models[0]["code_not_altered"],
-                                        "gives": models[0]["code_gives"],
-                                        "rules": [model["code_rules"] for model in models]})
 
-    # Stage 3: findings -> plain language. Skipped when there is no LLM. The
-    # defects are all worded; of the scenarios only the surprising ones stay.
-    if llm:
-        findings = explain(llm, findings, models) + judge(llm, scenarios, models, spec_text)
+def _against_the_code(args: argparse.Namespace, llm: LLM, models: list[dict], changed: list[set],
+                      out: Path) -> list[dict]:
+    """A change, with the catalog of the code: each of its rules against the code (code_check.py).
 
-    # Optional review (--review): the LLM reads the text itself. Its notes use
-    # the rule ids of the formal model, and each contradiction it names is
-    # compared with the conflicts the solver proved.
-    if args.review:
-        notes = confirm(refine(llm, spec_text, models[0]["rules"]), findings)
-        findings += notes
-        (out / "refined.md").write_text(refined_text(models[0]["rules"], notes, title), encoding="utf-8")
-    _save(out / "findings.json", findings + others)
-
-    note, rules_table = (report_lines(merged, set().union(*changed) if pieces else changed[0], len(others))
-                         if merged else ([], []))
-    if pieces:
-        note += ["", f"The specs have {len(merged.scenarios)} scenarios with this change, too many for one "
-                     f"document. The change was checked in {len(pieces)} parts: the spec files it touches, next "
-                     "to one other spec file at a time. A finding among the rules of the change says in how many "
-                     "parts it was found. A conflict that needs rules of three spec files is not found this way."]
-        if failed:
-            note += ["", f"{len(failed)} part(s) could not be formalized, so the change was not checked "
-                         f"against: {'; '.join(failed)}."]
-    report = render(findings, models, title, note, parts=bool(pieces)) + "".join(f"{line}\n" for line in rules_table)
-    (out / "report.md").write_text(report, encoding="utf-8")
-    if llm:
-        _save(out / "usage.json", {**llm.usage, "seconds": round(time.time() - began)})
-        print(f"speccheck: {llm.usage['requests']:,} requests to the model, {llm.usage['prompt_tokens']:,} tokens "
-              f"of prompts and {llm.usage['completion_tokens']:,} tokens of answers", file=sys.stderr)
-    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to a legacy encoding
-    print(report)
+    What was asked and found for every rule is saved in code_rules.json.
+    """
+    catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
+    findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature,
+                       new_names(args.change, catalog), capabilities(args.change))
+    for finding in findings:
+        finding["about_change"] = True
+    _save(out / "code_rules.json", {"alters": models[0]["code_alters"],
+                                    "not_altered": models[0]["code_not_altered"],
+                                    "gives": models[0]["code_gives"],
+                                    "rules": [model["code_rules"] for model in models]})
+    return findings
 
 
 def _formalize_part(job: tuple) -> tuple[dict, dict]:
