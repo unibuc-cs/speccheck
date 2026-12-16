@@ -22,22 +22,24 @@ A change is of one of four kinds:
     plain    two scenarios of the change contradict each other, and the code has no part in
              it. The tool finds these today; they show whether it still does.
 
-This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of
-each capability) and expected.json; for herbarium also openspec/specs/. The catalogs and the
-code of herbarium are files of their own and are not written here.
+This script lists the changes; set_writer.py writes, for each project, openspec/changes/<name>/
+(proposal.md and the spec of each capability) and expected.json; for herbarium also
+openspec/specs/. The catalogs and the code of herbarium are files of their own and are not
+written here.
 
 No fact of a catalog is written by hand: a model writes them (GUIDE.md 5.3). So an answer
 does not name a fact. It names the comment of the code that the scenario is against, in the
 code's own words (`rests_on`).
 """
 
-import json
-import re
 import sys
 import textwrap
 from pathlib import Path
 
+from experiments.set_writer import write_project
+
 ROOT = Path(__file__).parent / "sets" / "eval35"
+PLANTED = ("demand",)  # the kinds with a planted scenario
 
 
 # ---------------------------------------------------------------- the pieces of a change
@@ -1064,100 +1066,11 @@ HERBARIUM = [
 ]
 
 
-# ---------------------------------------------------------------- writing
-
-def _write(path: Path, text: str) -> None:
-    """Write a text file with LF line endings; make its folders."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8", newline="\n")
-
-
-def _requirement(requirement: dict) -> str:
-    """One requirement as OpenSpec writes it: its header, its sentence, and each scenario with its clause."""
-    parts = [f"### Requirement: {requirement['name']}", "", *textwrap.wrap(requirement["sentence"], 118), ""]
-    for scenario in requirement["scenarios"]:
-        parts += [f"#### Scenario: {scenario['name']}", ""]
-        for word, text in (("WHEN", scenario["when"]), ("THEN", scenario["then"]), *(("AND", more) for more in scenario["ands"])):
-            parts += textwrap.wrap(f"- **{word}** {text}", 118, subsequent_indent="  ")
-        parts += [""]
-        if scenario["clause"]:
-            parts += ["```yaml clause", scenario["clause"], "```", ""]
-    return "\n".join(parts)
-
-
-def purpose(one: dict) -> str:
-    """The purpose of a change, in one paragraph: what is wrong today, what it does, what it changes in the code."""
-    return f"{one['problem']} {one['idea']} This is a change request: {one['code']}."
-
-
-def write_change(folder: Path, one: dict, project: str) -> dict:
-    """Write the files of one change under `folder` and return its entry of expected.json."""
-    here = folder / "openspec" / "changes" / one["name"]
-    title = f"{one['cap'][:7].upper()}: {one['title']}" if project == "contentops" else one["title"]
-    owner = ["**Owner:** content-ops", ""] if project == "contentops" else []
-    spec = [f"# {title}", "", *owner, "## Purpose", "", *textwrap.wrap(purpose(one), 118), "", "## ADDED Requirements", ""]
-    spec += [_requirement(requirement) for requirement in one["reqs"]]
-    _write(here / "specs" / one["cap"] / "spec.md", "\n".join(spec))
-    for cap, requirements in one["modified"].items():
-        _write(here / "specs" / cap / "spec.md",
-               "\n".join(["## MODIFIED Requirements", "", *(_requirement(requirement) for requirement in requirements)]))
-    code = one["code"][0].upper() + one["code"][1:]
-    modified = "\n".join(f"- `{cap}`: {', '.join(r['name'] for r in requirements)}" for cap, requirements in one["modified"].items())
-    _write(here / "proposal.md", "\n".join([
-        "## Why", "", *textwrap.wrap(one["problem"], 118), "", "## What Changes", "",
-        *textwrap.wrap(f"- {one['idea']}", 118, subsequent_indent="  "),
-        *textwrap.wrap(f"- In the code: {code}.", 118, subsequent_indent="  "), "",
-        "## Capabilities", "", "### New Capabilities", f"- `{one['cap']}`: {one['title']}", "",
-        "### Modified Capabilities", "", modified or "None.", ""]))
-    paths = {scenario["name"]: f"{one['cap']}/{requirement['name']}/{scenario['name']}"
-             for requirement in one["reqs"] for scenario in requirement["scenarios"]}
-    scenarios = [scenario for requirement in one["reqs"] for scenario in requirement["scenarios"]]
-    planted = [{"scenario": paths[s["name"]], **s["code"],
-                "rests_on": [{"file": file, "quote": quote} for file, quote in s["code"]["rests_on"]]}
-               for s in scenarios if s["code"]]
-    clashes = {}
-    for scenario in scenarios:
-        if scenario["clash"]:
-            clashes.setdefault(scenario["clash"], []).append(paths[scenario["name"]])
-    assert len(planted) == (one["kind"] == "demand") and len(clashes) == (one["kind"] == "plain"), one["name"]
-    assert all(len(pair) == 2 for pair in clashes.values()), one["name"]
-    entry = {"kind": one["kind"], "code": planted, "conflicts": list(clashes.values())}
-    if one["against"]:
-        entry["against"] = one["against"]
-    return entry
-
-
-def _plain(text: str) -> str:
-    """`text` as one line of words: without the marks of a comment, the quotes of a docstring and the line breaks."""
-    return " ".join(" ".join(re.sub(r"^\s*#\s?", "", line) for line in text.replace('"""', " ").splitlines()).split())
-
-
-def write_project(name: str, changes: list[dict], specs: dict | None = None, code: Path | None = None) -> None:
-    """Write one project. With `code`, the folder of the project's code, every comment that an answer rests on
-    is looked up there."""
-    folder = ROOT / name
-    catalog = json.loads((folder / "catalog.json").read_text(encoding="utf-8"))
-    known = {entry["name"] for entry in catalog["names"]}
-    expected = {}
-    for one in changes:
-        expected[one["name"]] = write_change(folder, one, name)
-        for planted in expected[one["name"]]["code"]:  # the names are in the catalog, the comments in the code
-            assert set(planted["names"]) <= known, (one["name"], planted["names"])
-            for comment in planted["rests_on"] if code else []:
-                words = _plain((code / comment["file"]).read_text(encoding="utf-8"))
-                assert _plain(comment["quote"]) in words, (one["name"], comment)
-    for cap, (text, requirements) in (specs or {}).items():
-        _write(folder / "openspec" / "specs" / cap / "spec.md",
-               "\n".join([f"# {cap}", "", "## Purpose", "", *textwrap.wrap(text, 118), "", "## Requirements", "",
-                          *(_requirement(requirement) for requirement in requirements)]))
-    _write(folder / "expected.json", json.dumps(expected, indent=1, ensure_ascii=False) + "\n")
-    kinds = [one["kind"] for one in changes]
-    print(f"{name}: {len(changes)} changes:", ", ".join(f"{kinds.count(kind)} {kind}" for kind in dict.fromkeys(kinds)))
-
-
 def main() -> None:
-    write_project("contentops", CONTENTOPS, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    write_project("herbarium", HERBARIUM, HERBARIUM_SPECS, code=ROOT / "herbarium" / "code" / "herbarium")
+    write_project(ROOT / "contentops", CONTENTOPS, PLANTED, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None,
+                  as_request=True)
+    write_project(ROOT / "herbarium", HERBARIUM, PLANTED, HERBARIUM_SPECS,
+                  code=ROOT / "herbarium" / "code" / "herbarium", as_request=True)
 
 
 if __name__ == "__main__":

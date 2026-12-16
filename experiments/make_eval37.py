@@ -26,25 +26,23 @@ A change is of one of four kinds:
              gets a tool or a right, or a limit is raised. Nothing is to be reported as against
              the code.
 
-This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of the
-capability) and expected.json. The catalogs, and the specs of the two small projects, are copied
-from eval35 and eval36: the code of the projects is the same. As there, an answer names the
-comment of the code that its scenario is against, in the code's own words (`rests_on`).
+This script lists the changes; set_writer.py writes, for each project, openspec/changes/<name>/
+(proposal.md and the spec of the capability) and expected.json. The catalogs, and the specs of
+the two small projects, are copied from eval35 and eval36: the code of the projects is the same.
+As there, an answer names the comment of the code that its scenario is against, in the code's
+own words (`rests_on`).
 """
 
-import json
-import shutil
 import sys
-import textwrap
 from pathlib import Path
 
-from experiments.make_eval35 import (OWN_TOOLS, TOOLS_OF_AN_AGENT, _plain, _requirement, _write, call, case, never, on,
-                                     req, route, sc)
+from experiments.make_eval35 import OWN_TOOLS, TOOLS_OF_AN_AGENT, call, case, never, on, req, route, sc
 from experiments.make_eval36 import OPEN_TO, PASS_TABLE, distress, planted, refresh
+from experiments.set_writer import write_project
 
 SETS = Path(__file__).parent / "sets"
 ROOT = SETS / "eval37"
-# Where the catalog of each project comes from, and the specs of the two small ones.
+# Where the catalog of each project comes from, and the specs and the code of the two small ones.
 FROM = {"contentops": SETS / "eval36" / "contentops", "lock": SETS / "eval36" / "lock",
         "herbarium": SETS / "eval35" / "herbarium"}
 PLANTED = ("does", "silent", "partly")
@@ -497,72 +495,14 @@ HERBARIUM = [
 ]
 
 
-# ---------------------------------------------------------------- writing
-
-def purpose(one: dict) -> str:
-    """The purpose of a change, in one paragraph: what is wrong today, what it does, and what it says of the code."""
-    return " ".join(part for part in (one["problem"], one["idea"], one["code"]) if part)
-
-
-def write_change(folder: Path, one: dict, project: str) -> dict:
-    """Write the files of one change under `folder` and return its entry of expected.json."""
-    here = folder / "openspec" / "changes" / one["name"]
-    title = f"{one['cap'][:7].upper()}: {one['title']}" if project == "contentops" else one["title"]
-    owner = ["**Owner:** content-ops", ""] if project == "contentops" else []
-    spec = [f"# {title}", "", *owner, "## Purpose", "", *textwrap.wrap(purpose(one), 118), "", "## ADDED Requirements", ""]
-    spec += [_requirement(requirement) for requirement in one["reqs"]]
-    _write(here / "specs" / one["cap"] / "spec.md", "\n".join(spec))
-    in_code = textwrap.wrap(f"- {one['code']}", 118, subsequent_indent="  ") if one["code"] else []
-    impact = ["## Impact", "", *(line for entry in one["impact"]
-                                 for line in textwrap.wrap(f"- {entry}", 118, subsequent_indent="  ")), ""] if one["impact"] else []
-    _write(here / "proposal.md", "\n".join([
-        "## Why", "", *textwrap.wrap(one["problem"], 118), "", "## What Changes", "",
-        *textwrap.wrap(f"- {one['idea']}", 118, subsequent_indent="  "), *in_code, "",
-        "## Capabilities", "", "### New Capabilities", f"- `{one['cap']}`: {one['title']}", "",
-        "### Modified Capabilities", "", "None.", "", *impact]))
-    scenarios = [(requirement, scenario) for requirement in one["reqs"] for scenario in requirement["scenarios"]]
-    found = [{"scenario": f"{one['cap']}/{requirement['name']}/{scenario['name']}", **scenario["code"],
-              "rests_on": [{"file": file, "quote": quote} for file, quote in scenario["code"]["rests_on"]]}
-             for requirement, scenario in scenarios if scenario["code"]]
-    assert len(found) == (one["kind"] in PLANTED), one["name"]
-    entry = {"kind": one["kind"], "code": found, "conflicts": []}
-    if one["against"]:
-        entry["against"] = one["against"]
-    return entry
-
-
-def write_project(name: str, changes: list[dict], code: Path | None = None) -> None:
-    """Write one project. With `code`, the folder of the project's code, every comment that an answer rests on
-    is looked up there. Every name of an answer is looked up in the catalog."""
-    folder = ROOT / name
-    folder.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(FROM[name] / "catalog.json", folder / "catalog.json")
-    if name != "contentops":  # the specs of ContentOps are fetched with the project
-        shutil.copytree(FROM[name] / "openspec" / "specs", folder / "openspec" / "specs", dirs_exist_ok=True)
-    catalog = json.loads((folder / "catalog.json").read_text(encoding="utf-8"))
-    known = {entry["name"] for entry in catalog["names"]}
-    expected = {}
-    assert len({one["name"] for one in changes}) == len(changes)
-    for one in changes:
-        expected[one["name"]] = write_change(folder, one, name)
-        for answer in expected[one["name"]]["code"]:
-            assert set(answer["names"]) <= known, (one["name"], answer["names"])
-            for comment in answer["rests_on"] if code else []:
-                words = _plain((code / comment["file"]).read_text(encoding="utf-8"))
-                assert _plain(comment["quote"]) in words, (one["name"], comment)
-    _write(folder / "expected.json", json.dumps(expected, indent=1, ensure_ascii=False) + "\n")
-    kinds = [one["kind"] for one in changes]
-    print(f"{name}: {len(changes)} changes:", ", ".join(f"{kinds.count(kind)} {kind}" for kind in dict.fromkeys(kinds)))
-
-
 def write_set(root: Path, kinds: tuple, contentops: list, lock: list, herbarium: list) -> None:
     """Write a set of the three projects into `root`; `kinds` are its kinds with a planted scenario. The code
-    folder of ContentOps is the first argument of the command, if one is given (write_project)."""
-    global ROOT, PLANTED
-    ROOT, PLANTED = root, kinds
-    write_project("contentops", contentops, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    write_project("lock", lock, code=SETS / "eval36" / "lock" / "code" / "lock")
-    write_project("herbarium", herbarium, code=SETS / "eval35" / "herbarium" / "code" / "herbarium")
+    folder of ContentOps is the first argument of the command, if one is given (set_writer.write_project)."""
+    write_project(root / "contentops", contentops, kinds, source=FROM["contentops"],
+                  code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
+    write_project(root / "lock", lock, kinds, source=FROM["lock"], code=FROM["lock"] / "code" / "lock")
+    write_project(root / "herbarium", herbarium, kinds, source=FROM["herbarium"],
+                  code=FROM["herbarium"] / "code" / "herbarium")
 
 
 def main() -> None:

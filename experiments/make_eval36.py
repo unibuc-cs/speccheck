@@ -24,21 +24,22 @@ A change is of one of four kinds:
     within   the same scenario with numbers that fit, some of them exactly. Nothing is to be
              reported as against the code.
 
-This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of the
-capability) and expected.json; for lock also openspec/specs/. The catalogs and the code of lock
-are files of their own and are not written here. As in eval35, an answer names the comment of
-the code that its scenario is against, in the code's own words (`rests_on`).
+This script lists the changes; set_writer.py writes, for each project, openspec/changes/<name>/
+(proposal.md and the spec of the capability) and expected.json; for lock also openspec/specs/.
+The catalogs and the code of lock are files of their own and are not written here. As in eval35,
+an answer names the comment of the code that its scenario is against, in the code's own words
+(`rests_on`).
 """
 
-import json
 import sys
-import textwrap
 from pathlib import Path
 
-from experiments.make_eval35 import (BUDGET_USED_UP, NOTHING, TOOLS_OF_AN_AGENT, TWO_BUDGETS, WHO_DELEGATES, _plain,
-                                     _requirement, _write, call, case, in_range, never, on, over_range, req, sc)
+from experiments.make_eval35 import (BUDGET_USED_UP, NOTHING, TOOLS_OF_AN_AGENT, TWO_BUDGETS, WHO_DELEGATES, call, case,
+                                     in_range, never, on, over_range, req, sc)
+from experiments.set_writer import write_project
 
 ROOT = Path(__file__).parent / "sets" / "eval36"
+PLANTED = ("demand", "over")  # the kinds with a planted scenario
 
 
 def change(name: str, kind: str, cap: str, title: str, problem: str, idea: str, code: str, *reqs: dict,
@@ -788,68 +789,10 @@ LOCK = [
 ]
 
 
-# ---------------------------------------------------------------- writing
-
-def purpose(one: dict) -> str:
-    """The purpose of a change, in one paragraph: what is wrong today, what it does, and what it says of the code."""
-    return f"{one['problem']} {one['idea']}" + (f" This is a change request: {one['code']}." if one["code"] else "")
-
-
-def write_change(folder: Path, one: dict, project: str) -> dict:
-    """Write the files of one change under `folder` and return its entry of expected.json."""
-    here = folder / "openspec" / "changes" / one["name"]
-    title = f"{one['cap'][:7].upper()}: {one['title']}" if project == "contentops" else one["title"]
-    owner = ["**Owner:** content-ops", ""] if project == "contentops" else []
-    spec = [f"# {title}", "", *owner, "## Purpose", "", *textwrap.wrap(purpose(one), 118), "", "## ADDED Requirements", ""]
-    spec += [_requirement(requirement) for requirement in one["reqs"]]
-    _write(here / "specs" / one["cap"] / "spec.md", "\n".join(spec))
-    in_code = (textwrap.wrap(f"- In the code: {one['code'][0].upper() + one['code'][1:]}.", 118, subsequent_indent="  ")
-               if one["code"] else [])
-    impact = ["## Impact", "", *(line for entry in one["impact"]
-                                 for line in textwrap.wrap(f"- {entry}", 118, subsequent_indent="  ")), ""] if one["impact"] else []
-    _write(here / "proposal.md", "\n".join([
-        "## Why", "", *textwrap.wrap(one["problem"], 118), "", "## What Changes", "",
-        *textwrap.wrap(f"- {one['idea']}", 118, subsequent_indent="  "), *in_code, "",
-        "## Capabilities", "", "### New Capabilities", f"- `{one['cap']}`: {one['title']}", "",
-        "### Modified Capabilities", "", "None.", "", *impact]))
-    scenarios = [(requirement, scenario) for requirement in one["reqs"] for scenario in requirement["scenarios"]]
-    found = [{"scenario": f"{one['cap']}/{requirement['name']}/{scenario['name']}", **scenario["code"],
-              "rests_on": [{"file": file, "quote": quote} for file, quote in scenario["code"]["rests_on"]]}
-             for requirement, scenario in scenarios if scenario["code"]]
-    assert len(found) == (one["kind"] in ("demand", "over")), one["name"]
-    entry = {"kind": one["kind"], "code": found, "conflicts": []}
-    if one["against"]:
-        entry["against"] = one["against"]
-    return entry
-
-
-def write_project(name: str, changes: list[dict], specs: dict | None = None, code: Path | None = None) -> None:
-    """Write one project. With `code`, the folder of the project's code, every comment that an answer rests on
-    is looked up there, and every name of an answer in the catalog."""
-    folder = ROOT / name
-    catalog = json.loads((folder / "catalog.json").read_text(encoding="utf-8"))
-    known = {entry["name"] for entry in catalog["names"]}
-    expected = {}
-    assert len({one["name"] for one in changes}) == len(changes)
-    for one in changes:
-        expected[one["name"]] = write_change(folder, one, name)
-        for answer in expected[one["name"]]["code"]:
-            assert set(answer["names"]) <= known, (one["name"], answer["names"])
-            for comment in answer["rests_on"] if code else []:
-                words = _plain((code / comment["file"]).read_text(encoding="utf-8"))
-                assert _plain(comment["quote"]) in words, (one["name"], comment)
-    for cap, (text, requirements) in (specs or {}).items():
-        _write(folder / "openspec" / "specs" / cap / "spec.md",
-               "\n".join([f"# {cap}", "", "## Purpose", "", *textwrap.wrap(text, 118), "", "## Requirements", "",
-                          *(_requirement(requirement) for requirement in requirements)]))
-    _write(folder / "expected.json", json.dumps(expected, indent=1, ensure_ascii=False) + "\n")
-    kinds = [one["kind"] for one in changes]
-    print(f"{name}: {len(changes)} changes:", ", ".join(f"{kinds.count(kind)} {kind}" for kind in dict.fromkeys(kinds)))
-
-
 def main() -> None:
-    write_project("contentops", CONTENTOPS, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    write_project("lock", LOCK, LOCK_SPECS, code=ROOT / "lock" / "code" / "lock")
+    write_project(ROOT / "contentops", CONTENTOPS, PLANTED, code=Path(sys.argv[1]) if len(sys.argv) > 1 else None,
+                  as_request=True)
+    write_project(ROOT / "lock", LOCK, PLANTED, LOCK_SPECS, code=ROOT / "lock" / "code" / "lock", as_request=True)
 
 
 if __name__ == "__main__":
