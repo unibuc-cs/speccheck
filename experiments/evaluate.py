@@ -243,81 +243,35 @@ def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
     }
 
 
-def outcomes_one(job: tuple) -> dict:
-    """probe.outcomes on one saved formal model. Runs in a worker process.
+# What add_outcomes can ask on saved formal models: the questions of probe.py, in the order of formalize, and
+# whether the pairs with a rule of the change are taken first, as formalize does.
+ASKED = {"outcomes": ((outcomes,), False), "conditions": ((conditions,), False), "applies": ((applies,), True),
+         "things": ((things,), True), "words": ((probe_module.words,), True),
+         "again": ((outcomes, conditions, applies), True)}
 
-    job = (base_url, formal model, temperature, the rules of the change or
-    None, the answers to draw per question). Returns the model with its
-    "outcome_pairs" and the facts they gave, or {"error": ...}.
+
+def ask_one(job: tuple) -> dict:
+    """The questions `what` of ASKED on one saved formal model. Runs in a worker process.
+
+    job = (what, base_url, formal model, temperature, the rules of the change or None, the answers to draw per
+    question). Returns the model with the pairs asked about and the facts they gave, or {"error": ...}.
+
+    "again" asks outcomes, conditions and applies on a model that has them. conditions and applies choose their
+    pairs with the facts of outcomes, so the three go together: their facts and pairs are dropped first
+    (_without_pairs).
     """
-    base_url, model, temperature, _, samples = job
+    what, base_url, model, temperature, first, samples = job
+    questions, change_first = ASKED[what]
     try:
-        outcomes(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, samples=samples)
+        llm = LLM(base_url)
+        # probe.words takes no vocabulary
+        about = (model,) if what == "words" else (model, Vocabulary(model["symbols"]))
+        if what == "again":
+            _without_pairs(model)
+        for ask in questions:
+            ask(llm, *about, temperature, keep_answers=True, first=first if change_first else None, samples=samples)
         return model
     except Exception as error:  # one failed model is a result, not a reason to stop
-        return {"error": str(error)}
-
-
-def conditions_one(job: tuple) -> dict:
-    """probe.conditions on one saved formal model, as outcomes_one does probe.outcomes."""
-    base_url, model, temperature, _, samples = job
-    try:
-        conditions(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True,
-                   samples=samples)
-        return model
-    except Exception as error:
-        return {"error": str(error)}
-
-
-def again_one(job: tuple) -> dict:
-    """Ask probe.outcomes, probe.conditions and probe.applies again on one saved formal model that has them.
-
-    They are asked in the order of formalize. conditions and applies choose
-    their pairs with the facts of outcomes, so the three go together: their
-    facts and pairs are dropped first (_without_pairs).
-    job = (base_url, formal model, temperature, the rules of the change or None, the answers per question).
-    """
-    base_url, model, temperature, first, samples = job
-    try:
-        llm, vocab = LLM(base_url), Vocabulary(model["symbols"])
-        _without_pairs(model)
-        outcomes(llm, model, vocab, temperature, keep_answers=True, first=first, samples=samples)
-        conditions(llm, model, vocab, temperature, keep_answers=True, first=first, samples=samples)
-        applies(llm, model, vocab, temperature, keep_answers=True, first=first, samples=samples)
-        return model
-    except Exception as error:
-        return {"error": str(error)}
-
-
-def applies_one(job: tuple) -> dict:
-    """probe.applies on one saved formal model, as outcomes_one does probe.outcomes; job[3]: the rules of the change."""
-    base_url, model, temperature, first, samples = job
-    try:
-        applies(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first,
-                samples=samples)
-        return model
-    except Exception as error:
-        return {"error": str(error)}
-
-
-def things_one(job: tuple) -> dict:
-    """probe.things on one saved formal model, as applies_one does probe.applies; job[3]: the rules of the change."""
-    base_url, model, temperature, first, samples = job
-    try:
-        things(LLM(base_url), model, Vocabulary(model["symbols"]), temperature, keep_answers=True, first=first,
-               samples=samples)
-        return model
-    except Exception as error:
-        return {"error": str(error)}
-
-
-def words_one(job: tuple) -> dict:
-    """probe.words on one saved formal model, as things_one does probe.things; job[3]: the rules of the change."""
-    base_url, model, temperature, first, samples = job
-    try:
-        probe_module.words(LLM(base_url), model, temperature, keep_answers=True, first=first, samples=samples)
-        return model
-    except Exception as error:
         return {"error": str(error)}
 
 
@@ -332,7 +286,7 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
     that have them: their earlier answers are dropped first, and what
     formalize asks after them is not asked again. With what="again"
     outcomes, conditions and applies are asked again on runs that have them
-    (again_one): to compare two prompts of outcomes on the same runs.
+    (ask_one): to compare two prompts of outcomes on the same runs.
     """
     def changed(run: dict) -> set | None:
         """The rules that the change of this run added or modified (None for a plain spec)."""
@@ -355,10 +309,9 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
             model.pop("word_pairs_skipped", None)
     temperature = data.get("temperature", 0.7)
     samples = data.get("samples", SAMPLES)  # a file without it was made with 8
-    one = {"outcomes": outcomes_one, "conditions": conditions_one, "applies": applies_one, "again": again_one,
-           "things": things_one, "words": words_one}[what]
     with ProcessPoolExecutor(max_workers=32) as pool:
-        done = list(pool.map(one, [(base_url, model, temperature, first, samples) for model, first in pairs]))
+        done = list(pool.map(ask_one, [(what, base_url, model, temperature, first, samples)
+                                       for model, first in pairs]))
     failed = 0
     for model, result in zip(models, done):
         if "error" in result:
@@ -489,7 +442,7 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
     if not config["repair"]:
         models = [without_repair(model) for model in models]
     # The facts of probe.outcomes have "between". So do those of probe.conditions and probe.applies, which
-    # choose their pairs with the facts of outcomes (again_one): without outcomes they go too.
+    # choose their pairs with the facts of outcomes (ask_one): without outcomes they go too.
     if not config["outcomes"]:
         models = [{**model, "background": [fact for fact in model["background"] if "between" not in fact]}
                   for model in models]

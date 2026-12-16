@@ -41,7 +41,7 @@ def test_answers_that_were_asked_again_stand_for_the_earlier_ones(tmp_path):
             "runs": [{"spec": "one", "models": [model()]}, {"spec": "two", "error": "stopped"}]}
     source.write_text(json.dumps(data), encoding="utf-8")
 
-    # What again_one leaves in a model: the three questions asked again. Here outcomes says "possible" now,
+    # What ask_one leaves in a model for "again": the three questions asked again. Here outcomes says "possible" now,
     # so conditions had no pair to ask about, and applies gave its fact again.
     asked = data["runs"][0]["models"][0]
     _without_pairs(asked)

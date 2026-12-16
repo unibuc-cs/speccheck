@@ -538,11 +538,52 @@ def _about(prompt: str, formal: dict) -> str:
                      "statements say may happen at different times in it."))
 
 
+class _Got(NamedTuple):
+    """The answers to one prompt of `_ask`."""
+
+    answers: list[dict]
+    counts: dict  # how many of them gave each choice of "answer"
+    said: dict    # the first answer of the largest group; {} if no answer came
+    kept: dict    # {"replies": answers} where every answer is stored (keep_answers), else {}
+
+
+def _ask(llm: LLM, system: str, schema: dict, prompts: list[str], samples: int, temperature: float,
+         keep_answers: bool) -> list[_Got]:
+    """What the six questions below share: every prompt is asked at once, and its answers are counted."""
+    got = []
+    for answers in in_threads(lambda prompt: llm.ask(system, prompt, schema, samples, temperature), prompts):
+        counts = Counter(dict.fromkeys(schema["properties"]["answer"]["enum"], 0))
+        counts.update(reply["answer"] for reply in answers)
+        larger = max(counts, key=counts.get)
+        said = next((reply for reply in answers if reply["answer"] == larger), {})
+        got.append(_Got(answers, dict(counts), said, {"replies": answers} if keep_answers else {}))
+    return got
+
+
+def _capped(formal: dict, name: str, items: list, limit: int) -> list:
+    """The first `limit` of the items to ask about; formal[name + "_skipped"] says how many are left out."""
+    if len(items) > limit:
+        formal[f"{name}_skipped"] = len(items) - limit
+    return items[:limit]
+
+
+def _because(answers: list[dict], choice: str) -> str:
+    """The end of a fact's text: the sentence that the first answer of `choice` gives for it, or a full stop."""
+    sentence = next((reply["fact"].strip() for reply in answers
+                     if reply["answer"] == choice and reply["fact"].strip()), "")
+    return f": {sentence}" if sentence else "."
+
+
 def _first(pairs: list[tuple], first: set | None) -> list[tuple]:
     """The pairs with one of the rules in `first` in front, in their order (see outcomes)."""
     if not first:
         return pairs
     return sorted(pairs, key=lambda pair: not (pair[0]["id"] in first or pair[1]["id"] in first))
+
+
+def _only(pairs: list[tuple], first: set | None) -> list[tuple]:
+    """The pairs with one of the rules in `first`; all of them if there is no `first` (see applies)."""
+    return [pair for pair in pairs if not first or pair[0]["id"] in first or pair[1]["id"] in first]
 
 
 def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
@@ -562,37 +603,20 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     samples       answers drawn for each pair
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    pairs = _first(list(_open_pairs(vocab, formal)), first)
-    if len(pairs) > MAX_PAIRS:
-        formal["outcome_pairs_skipped"] = len(pairs) - MAX_PAIRS
-        pairs = pairs[:MAX_PAIRS]
-    system = _about(OUTCOMES_SYSTEM, formal)
-
-    def ask(pair: tuple) -> list[dict]:
-        _, _, first_demands, second_demands = pair
-        prompt = (f"Statement A:\n{describe(first_demands, descriptions)}\n\n"
-                  f"Statement B:\n{describe(second_demands, descriptions)}")
-        return llm.ask(system, prompt, OUTCOMES_SCHEMA, samples, temperature)
-
-    replies = in_threads(ask, pairs)
-
+    pairs = _capped(formal, "outcome_pairs", _first(list(_open_pairs(vocab, formal)), first), MAX_PAIRS)
+    prompts = [f"Statement A:\n{describe(a, descriptions)}\n\nStatement B:\n{describe(b, descriptions)}"
+               for _, _, a, b in pairs]
+    asked = _ask(llm, _about(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA, prompts, samples, temperature, keep_answers)
     formal["outcome_pairs"] = []
-    for (first, second, _, _), answers in zip(pairs, replies):
-        counts = Counter({choice: 0 for choice in OUTCOMES_SCHEMA["properties"]["answer"]["enum"]})
-        counts.update(reply["answer"] for reply in answers)
-        record = {"rules": [first["id"], second["id"]], "answers": dict(counts)}
-        if keep_answers:
-            record["replies"] = answers
-        formal["outcome_pairs"].append(record)
-        if most(counts["impossible"], len(answers)):
-            sentence = next((reply["fact"].strip() for reply in answers
-                             if reply["answer"] == "impossible" and reply["fact"].strip()), "")
+    for (first, second, _, _), got in zip(pairs, asked):
+        formal["outcome_pairs"].append({"rules": [first["id"], second["id"]], "answers": got.counts, **got.kept})
+        if most(got.counts["impossible"], len(got.answers)):
             formal["background"].append({
                 "id": f"F{len(formal['background']) + 1}",
                 "text": (f"What {first['id']} and {second['id']} demand cannot both be the case"
-                         + (f": {sentence}" if sentence else ".")),
+                         + _because(got.answers, "impossible")),
                 "formula": f"(not (and {first['consequent']} {second['consequent']}))",
-                "support": f"{counts['impossible']}/{len(answers)}",
+                "support": f"{got.counts['impossible']}/{len(got.answers)}",
                 "between": [first["id"], second["id"]],
             })
 
@@ -614,37 +638,20 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     first, keep_answers, samples: as in `outcomes`. At most MAX_QUESTIONS pairs.
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    pairs = _first(list(_clashing_pairs(vocab, formal)), first)
-    if len(pairs) > MAX_QUESTIONS:
-        formal["condition_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
-        pairs = pairs[:MAX_QUESTIONS]
-    system = _about(CONDITIONS_SYSTEM, formal)
-
-    def ask(pair: tuple) -> list[dict]:
-        _, _, first_only, second_only = pair
-        prompt = (f"Statement A:\n{describe(first_only, descriptions)}\n\n"
-                  f"Statement B:\n{describe(second_only, descriptions)}")
-        return llm.ask(system, prompt, OUTCOMES_SCHEMA, samples, temperature)
-
-    replies = in_threads(ask, pairs)
-
+    pairs = _capped(formal, "condition_pairs", _first(list(_clashing_pairs(vocab, formal)), first), MAX_QUESTIONS)
+    prompts = [f"Statement A:\n{describe(a, descriptions)}\n\nStatement B:\n{describe(b, descriptions)}"
+               for _, _, a, b in pairs]
+    asked = _ask(llm, _about(CONDITIONS_SYSTEM, formal), OUTCOMES_SCHEMA, prompts, samples, temperature, keep_answers)
     formal["condition_pairs"] = []
-    for (first, second, _, _), answers in zip(pairs, replies):
-        counts = Counter({choice: 0 for choice in OUTCOMES_SCHEMA["properties"]["answer"]["enum"]})
-        counts.update(reply["answer"] for reply in answers)
-        record = {"rules": [first["id"], second["id"]], "answers": dict(counts)}
-        if keep_answers:
-            record["replies"] = answers
-        formal["condition_pairs"].append(record)
-        if most(counts["impossible"], len(answers)):
-            sentence = next((reply["fact"].strip() for reply in answers
-                             if reply["answer"] == "impossible" and reply["fact"].strip()), "")
+    for (first, second, _, _), got in zip(pairs, asked):
+        formal["condition_pairs"].append({"rules": [first["id"], second["id"]], "answers": got.counts, **got.kept})
+        if most(got.counts["impossible"], len(got.answers)):
             formal["background"].append({
                 "id": f"F{len(formal['background']) + 1}",
                 "text": (f"The conditions of {first['id']} and {second['id']} cannot both hold"
-                         + (f": {sentence}" if sentence else ".")),
+                         + _because(got.answers, "impossible")),
                 "formula": f"(not (and {first['antecedent']} {second['antecedent']}))",
-                "support": f"{counts['impossible']}/{len(answers)}",
+                "support": f"{got.counts['impossible']}/{len(got.answers)}",
                 "between": [first["id"], second["id"]],
                 "about": "conditions",
             })
@@ -713,46 +720,29 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     keep_answers, samples: as in `outcomes`
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    pairs = [pair for pair in _bridge_pairs(vocab, formal)
-             if not first or pair[0]["id"] in first or pair[1]["id"] in first]
-    if len(pairs) > MAX_QUESTIONS:
-        formal["apply_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
-        pairs = pairs[:MAX_QUESTIONS]
-    system = _about(APPLIES_SYSTEM, formal)
-
-    def ask(pair: tuple) -> list[dict]:
-        a, _, part = pair
-        prompt = f"Requirement:\n{a['text']}\n\nStatement B:\n{describe(part, descriptions)}"
-        return llm.ask(system, prompt, APPLIES_SCHEMA, samples, temperature)
-
-    replies = in_threads(ask, pairs)
-
+    pairs = _capped(formal, "apply_pairs", _only(_bridge_pairs(vocab, formal), first), MAX_QUESTIONS)
+    prompts = [f"Requirement:\n{a['text']}\n\nStatement B:\n{describe(part, descriptions)}" for a, _, part in pairs]
+    asked = _ask(llm, _about(APPLIES_SYSTEM, formal), APPLIES_SCHEMA, prompts, samples, temperature, keep_answers)
     formal["apply_pairs"] = []
-    for (a, b, part), answers in zip(pairs, replies):
-        counts = Counter({choice: 0 for choice in APPLIES_SCHEMA["properties"]["answer"]["enum"]})
-        counts.update(reply["answer"] for reply in answers)
-        record = {"rules": [a["id"], b["id"]], "part": part, "answers": dict(counts)}
-        if keep_answers:
-            record["replies"] = answers
+    for (a, b, part), got in zip(pairs, asked):
+        record = {"rules": [a["id"], b["id"]], "part": part, "answers": got.counts, **got.kept}
         formal["apply_pairs"].append(record)
-        if most(counts["yes"], len(answers)):
+        if most(got.counts["yes"], len(got.answers)):
             (name, value), = part.items()
-            sentence = next((reply["fact"].strip() for reply in answers
-                             if reply["answer"] == "yes" and reply["fact"].strip()), "")
             # Does the condition of a alone give B, whatever a demands? Then the
             # fact says so. With "(and condition demand) => B" in its place, a
             # situation that b forbids by itself would look like a clash of a
             # and b: the solver needs the demand of a to get B (checks._search).
-            by = Counter(reply.get("by") for reply in answers if reply["answer"] == "yes")
+            by = Counter(reply.get("by") for reply in got.answers if reply["answer"] == "yes")
             given = by["condition"] > by["demand"]
             record["by"] = {"condition": by["condition"], "demand": by["demand"]}
             when = a["antecedent"] if given else f"(and {a['antecedent']} {a['consequent']})"
             formal["background"].append({
                 "id": f"F{len(formal['background']) + 1}",
                 "text": (f"Where {a['id']} applies{'' if given else ' and is obeyed'}, "
-                         f"a part of the condition of {b['id']} holds" + (f": {sentence}" if sentence else ".")),
+                         f"a part of the condition of {b['id']} holds" + _because(got.answers, "yes")),
                 "formula": f"(=> {when} {name if value else f'(not {name})'})",
-                "support": f"{counts['yes']}/{len(answers)}",
+                "support": f"{got.counts['yes']}/{len(got.answers)}",
                 "between": [a["id"], b["id"]],
                 "about": "applies",
             })
@@ -806,30 +796,13 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     """
     if formal.get("situation") != "run":
         return
-    pairs = [pair for pair in _separate_pairs(vocab, formal)
-             if not first or pair[0]["id"] in first or pair[1]["id"] in first]
-    if len(pairs) > MAX_QUESTIONS:
-        formal["thing_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
-        pairs = pairs[:MAX_QUESTIONS]
-
-    def ask(pair: tuple) -> list[dict]:
-        a, b = pair
-        prompt = f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}"
-        return llm.ask(THINGS_SYSTEM, prompt, THINGS_SCHEMA, samples, temperature)
-
-    replies = in_threads(ask, pairs)
-
-    formal["thing_pairs"] = []
-    for (a, b), answers in zip(pairs, replies):
-        counts = Counter({choice: 0 for choice in THINGS_SCHEMA["properties"]["answer"]["enum"]})
-        counts.update(reply["answer"] for reply in answers)
-        larger = max(counts, key=counts.get)
-        said = next((reply for reply in answers if reply["answer"] == larger), {})
-        record = {"rules": [a["id"], b["id"]], "answers": dict(counts),
-                  "about": [said.get("a_about", "").strip(), said.get("b_about", "").strip()]}
-        if keep_answers:
-            record["replies"] = answers
-        formal["thing_pairs"].append(record)
+    pairs = _capped(formal, "thing_pairs", _only(_separate_pairs(vocab, formal), first), MAX_QUESTIONS)
+    prompts = [f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}" for a, b in pairs]
+    asked = _ask(llm, THINGS_SYSTEM, THINGS_SCHEMA, prompts, samples, temperature, keep_answers)
+    formal["thing_pairs"] = [
+        {"rules": [a["id"], b["id"]], "answers": got.counts,
+         "about": [got.said.get("a_about", "").strip(), got.said.get("b_about", "").strip()], **got.kept}
+        for (a, b), got in zip(pairs, asked)]
 
 
 # -------------------------------------------------------------------- parts
@@ -896,29 +869,13 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     pairs = list(itertools.combinations(names, 2))
     if first:
         pairs.sort(key=lambda pair: not ((used[pair[0]] | used[pair[1]]) & first))
-    if len(pairs) > MAX_QUESTIONS:
-        formal["part_pairs_skipped"] = len(pairs) - MAX_QUESTIONS
-        pairs = pairs[:MAX_QUESTIONS]
-    system = _about(PARTS_SYSTEM, formal)
-
-    def ask(pair: tuple) -> list[dict]:
-        a, b = pair
-        prompt = f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}"
-        return llm.ask(system, prompt, PARTS_SCHEMA, samples, temperature)
-
-    replies = in_threads(ask, pairs)
-
-    formal["part_pairs"] = []
-    for (a, b), answers in zip(pairs, replies):
-        counts = Counter({choice: 0 for choice in PARTS_SCHEMA["properties"]["answer"]["enum"]})
-        counts.update(reply["answer"] for reply in answers)
-        larger = max(counts, key=counts.get)
-        said = next((reply for reply in answers if reply["answer"] == larger), {})
-        record = {"numbers": [a, b], "answers": dict(counts),
-                  "counts": [said.get("a_counts", "").strip(), said.get("b_counts", "").strip()]}
-        if keep_answers:
-            record["replies"] = answers
-        formal["part_pairs"].append(record)
+    pairs = _capped(formal, "part_pairs", pairs, MAX_QUESTIONS)
+    prompts = [f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}" for a, b in pairs]
+    asked = _ask(llm, _about(PARTS_SYSTEM, formal), PARTS_SCHEMA, prompts, samples, temperature, keep_answers)
+    formal["part_pairs"] = [
+        {"numbers": [a, b], "answers": got.counts,
+         "counts": [got.said.get("a_counts", "").strip(), got.said.get("b_counts", "").strip()], **got.kept}
+        for (a, b), got in zip(pairs, asked)]
 
     inside: dict[str, list] = {}  # a total -> its parts, with the votes for each
     apart = set()                 # two numbers of which nothing is counted by both
@@ -1021,33 +978,23 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     by_id = {rule["id"]: rule for rule in formal["rules"]}
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     # words=False: asked again, the answers of an earlier asking do not decide what is asked.
-    found = [finding for finding in analyze(formal, readings=False, words=False)
-             if finding["type"] == "conflict" and len(finding["rules"]) == 2 and not is_doubtful(finding)
-             and (not first or first & set(finding["rules"]))]
-    if len(found) > MAX_QUESTIONS:
-        formal["word_pairs_skipped"] = len(found) - MAX_QUESTIONS
-        found = found[:MAX_QUESTIONS]
+    found = _capped(formal, "word_pairs", [
+        finding for finding in analyze(formal, readings=False, words=False)
+        if finding["type"] == "conflict" and len(finding["rules"]) == 2 and not is_doubtful(finding)
+        and (not first or first & set(finding["rules"]))], MAX_QUESTIONS)
 
-    def ask(finding: dict) -> list[dict]:
+    def shown(finding: dict) -> str:
         a, b = (by_id[name] for name in finding["rules"])
-        prompt = (f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}\n\n"
-                  "The situation in which the program says they cannot both be obeyed:\n"
-                  f"{describe(finding['when'], descriptions)}")
-        return llm.ask(WORDS_SYSTEM, prompt, WORDS_SCHEMA, samples, temperature)
+        return (f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}\n\n"
+                "The situation in which the program says they cannot both be obeyed:\n"
+                f"{describe(finding['when'], descriptions)}")
 
-    replies = in_threads(ask, found)
-
-    formal["word_pairs"] = []
-    for finding, answers in zip(found, replies):
-        counts = Counter({choice: 0 for choice in WORDS_SCHEMA["properties"]["answer"]["enum"]})
-        counts.update(reply["answer"] for reply in answers)
-        larger = max(counts, key=counts.get)
-        said = next((reply for reply in answers if reply["answer"] == larger), {})
-        record = {"rules": list(finding["rules"]), "answers": dict(counts),
-                  "said": " ".join(said.get("together", "").split())}
-        if keep_answers:
-            record["replies"] = answers
-        formal["word_pairs"].append(record)
+    prompts = [shown(finding) for finding in found]
+    asked = _ask(llm, WORDS_SYSTEM, WORDS_SCHEMA, prompts, samples, temperature, keep_answers)
+    formal["word_pairs"] = [
+        {"rules": list(finding["rules"]), "answers": got.counts,
+         "said": " ".join(got.said.get("together", "").split()), **got.kept}
+        for finding, got in zip(found, asked)]
 
 
 def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
