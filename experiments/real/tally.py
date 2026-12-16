@@ -10,6 +10,7 @@ import json, sys
 from collections import Counter
 from experiments.evaluate import DEFAULT, findings_of, merged_of
 from speccheck.change import about_change, after_model, changed_rules
+from speccheck.checks import is_doubtful
 
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 rest, per_case, gaps, amb, rules_n, changed_n = Counter(), {}, [], Counter(), 0, 0
@@ -45,10 +46,10 @@ print("changes with at least one conflict about them:", sum("conflict" in c for 
       "| with an ambiguity:", sum("ambiguity" in c for c in per_case.values()), "| with nothing:", sum(not c for c in per_case.values()))
 print("rules not accepted (ambiguous or rejected), all rules:", sum(amb.values()))
 for spec, f, rules in plain:
-    print(f"\n-- from the rules alone: {spec} {f['rules']} doubtful {bool(f.get('doubted_by') or f.get('simultaneous_events'))} | when {str(f['when'])[:160]}")
+    print(f"\n-- from the rules alone: {spec} {f['rules']} doubtful {is_doubtful(f)} | when {str(f['when'])[:160]}")
     for rid in f["rules"]:
         print(f"     {rid}: {rules[rid]['text'][:260]}")
         print(f"         {rules[rid]['antecedent'][:120]} => {rules[rid]['consequent'][:150]}")
 print()
 for spec, f in gaps:
-    print(f"gap in {spec[:44]} | event {f.get('event')} | opened_by {f.get('opened_by')} | doubtful {bool(f.get('doubted_by'))} | when {str(f['when'])[:170]}")
+    print(f"gap in {spec[:44]} | event {f.get('event')} | opened_by {f.get('opened_by')} | doubtful {is_doubtful(f)} | when {str(f['when'])[:170]}")

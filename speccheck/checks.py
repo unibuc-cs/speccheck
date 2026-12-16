@@ -39,8 +39,15 @@ from .logic import SOLVER_TIMEOUT_MS, Rule, Vocabulary
 # At most this many distinct uncovered situations are reported (find_gaps).
 MAX_GAPS = 3
 
-# The marks of a finding that is likely a false alarm (see the module docstring).
-DOUBTS = ("doubted_by", "simultaneous_events", "beyond_example", "different_things", "apart_in_words")
+# The marks of a finding that is likely a false alarm (see the module docstring), each with the remark that
+# the report makes of it in its overview.
+DOUBTS = {
+    "doubted_by": "the assumed facts say this situation cannot happen",
+    "simultaneous_events": "needs two events at the same moment",
+    "beyond_example": "the situation says more than the example does",
+    "different_things": "the two requirements speak of two different things",
+    "apart_in_words": "as they are written, the two requirements do not clash",
+}
 
 
 def most(count: int, of: int) -> bool:
@@ -558,37 +565,48 @@ class _Screen:
         return any(self.allowed.check(*conditions, formula) == z3.unsat for formula in self.formulas)
 
     def end_that_clashes(self, group, numbers: dict) -> dict | None:
-        """A number that the conditions of a group leave open, at an end of its range where the rules clash.
-
-        "For any n from 1 to 30 ... water_tray succeeds n times" and "the steps of the run
-        are at most 40" can be obeyed where both apply, with 5 trays, so the two questions
-        of _search find nothing; with 30 trays they cannot (plan.md 5.2). So for each whole
-        number in the conditions (numbers: name -> variable) Z3 gives the largest and the
-        smallest value that the conditions and the facts leave it, and the group is tried
-        again with the number held there. Only the two ends are tried: limits and sums grow
-        with the number, so a clash is at an end if it is anywhere. A side with no end (n
-        is at least 1, and nothing says at most) is not tried.
-
-        Returns {"symbol": "n", "value": 30, "end": "largest"} for the first end at which
-        the rules clash, or None.
-        """
+        """A number that the conditions of a group leave open (numbers: name -> variable), at an end of its
+        range where the rules of the group clash (clashing_end)."""
         conditions = self._situation(group, ())
-        for name, variable in numbers.items():
-            number = variable.translate(self.ctx)
-            for end in ("largest", "smallest"):
-                search = z3.Optimize(ctx=self.ctx)
-                search.set("timeout", SOLVER_TIMEOUT_MS)
-                search.add(*self.given, *conditions)
-                goal = search.maximize(number) if end == "largest" else search.minimize(number)
-                if search.check() != z3.sat:
-                    return None  # the situation of the group cannot happen
-                value = search.upper(goal) if end == "largest" else search.lower(goal)
-                if not z3.is_int_value(value):
-                    continue  # no end on this side
-                held = conditions + [number == value]
-                if self.allowed.check(*held) == z3.sat and self.obeyed.check(*held) == z3.unsat:
-                    return {"symbol": name, "value": value.as_long(), "end": end}
-        return None
+        return clashing_end(
+            self.ctx, self.given + conditions,
+            ((name, variable.translate(self.ctx)) for name, variable in numbers.items()),
+            lambda held: (self.allowed.check(*conditions, held) == z3.sat
+                          and self.obeyed.check(*conditions, held) == z3.unsat))
+
+
+def clashing_end(ctx: z3.Context, situation: list, numbers, clashes) -> dict | None:
+    """A whole number that a situation leaves open, at an end of its range where rules cannot be obeyed.
+
+    "For any n from 1 to 30 ... water_tray succeeds n times" and "the steps of the run
+    are at most 40" can be obeyed where both apply, with 5 trays, so the two questions
+    of _search find nothing; with 30 trays they cannot (plan.md 5.2). So for each whole
+    number Z3 gives the largest and the smallest value that the situation leaves it, and
+    the rules are tried again with the number held there. Only the two ends are tried:
+    limits and sums grow with the number, so a clash is at an end if it is anywhere. A
+    side with no end (n is at least 1, and nothing says at most) is not tried.
+
+    situation  the formulas that hold: conditions and facts, in the Z3 context `ctx`
+    numbers    (name, variable) of each whole number to try
+    clashes    is asked with `number == value`: can the rules not be obeyed there?
+
+    Returns {"symbol": "n", "value": 30, "end": "largest"} for the first end at which
+    they clash, or None.
+    """
+    for name, number in numbers:
+        for end in ("largest", "smallest"):
+            search = z3.Optimize(ctx=ctx)
+            search.set("timeout", SOLVER_TIMEOUT_MS)
+            search.add(*situation)
+            goal = search.maximize(number) if end == "largest" else search.minimize(number)
+            if search.check() != z3.sat:
+                return None  # the situation cannot happen
+            value = search.upper(goal) if end == "largest" else search.lower(goal)
+            if not z3.is_int_value(value):
+                continue  # no end on this side
+            if clashes(number == value):
+                return {"symbol": name, "value": value.as_long(), "end": end}
+    return None
 
 
 def _families(vocab: Vocabulary, rules: list[Rule], facts: dict) -> dict[int, int]:

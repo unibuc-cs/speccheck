@@ -45,10 +45,10 @@ from pathlib import Path
 import z3
 
 from .catalog import plain
-from .checks import most
+from .checks import clashing_end, most
 from .formalize import _agreed_facts, _fact_formula, _symbol_list
 from .llm import LLM, TEXT, form, in_threads, several
-from .logic import SOLVER_TIMEOUT_MS, Vocabulary
+from .logic import Vocabulary
 
 # A name is taken when at least this share of the answers gives it. Low: a
 # name of a rule that is missed cannot be made up for later, and a name
@@ -717,31 +717,17 @@ def _end_against(vocab: Vocabulary, compiled, formulas: list) -> dict | None:
 
     With 5 images the rule can be obeyed, so the question "can it be obeyed
     in a situation that the code allows" says yes. With 20 it cannot, and
-    that is a situation in which it applies as well. So for each whole
-    number in the condition, Z3 is asked for the largest and for the
-    smallest value that the condition and the code leave it, and the rule
-    is tried with the number held there. Only the two ends: counts grow with
-    the number (as in checks._Screen.end_that_clashes, for contradictions).
+    that is a situation in which it applies as well. So each whole number in
+    the condition is tried at the two ends of the range that the condition
+    and the code leave it (checks.clashing_end, as for contradictions).
 
     Returns {"symbol": "n", "value": 20, "end": "largest"} or None.
     """
-    for name in sorted(vocab.symbols_in(compiled.antecedent)):
-        number = vocab.variables[name]
-        if not z3.is_int(number):
-            continue
-        for end in ("largest", "smallest"):
-            search = z3.Optimize(ctx=vocab.ctx)
-            search.set("timeout", SOLVER_TIMEOUT_MS)
-            search.add(compiled.antecedent, *formulas)
-            goal = search.maximize(number) if end == "largest" else search.minimize(number)
-            if search.check() != z3.sat:
-                return None
-            value = search.upper(goal) if end == "largest" else search.lower(goal)
-            if not z3.is_int_value(value):
-                continue  # no end on this side
-            if vocab.impossible([compiled.antecedent, compiled.consequent, number == value] + formulas):
-                return {"symbol": name, "value": value.as_long(), "end": end}
-    return None
+    names = sorted(vocab.symbols_in(compiled.antecedent))
+    return clashing_end(
+        vocab.ctx, [compiled.antecedent, *formulas],
+        ((name, vocab.variables[name]) for name in names if z3.is_int(vocab.variables[name])),
+        lambda held: vocab.impossible([compiled.antecedent, compiled.consequent, held] + formulas))
 
 
 def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], known: Known, facts: list[dict]) -> list[str]:

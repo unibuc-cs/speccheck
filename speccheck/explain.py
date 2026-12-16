@@ -22,7 +22,7 @@ then there is one model for each part, and a finding says in "model" which
 part its situation is written in.
 """
 
-from .checks import is_doubtful
+from .checks import DOUBTS, is_doubtful
 from .llm import LLM, TEXT, form, in_threads
 from .logic import describe
 
@@ -391,16 +391,7 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         remarks = []
         if finding.get("facts"):
             remarks.append("if the assumed facts hold")
-        if finding.get("doubted_by"):
-            remarks.append("doubtful: the assumed facts say this situation cannot happen")
-        if finding.get("simultaneous_events"):
-            remarks.append("doubtful: needs two events at the same moment")
-        if finding.get("beyond_example"):
-            remarks.append("doubtful: the situation says more than the example does")
-        if finding.get("different_things"):
-            remarks.append("doubtful: the two requirements speak of two different things")
-        if finding.get("apart_in_words"):
-            remarks.append("doubtful: as they are written, the two requirements do not clash")
+        remarks += [f"doubtful: {remark}" for mark, remark in DOUBTS.items() if finding.get(mark)]
         if finding.get("quiet"):
             remarks.append("no event happens")
         if finding.get("opened_by"):
