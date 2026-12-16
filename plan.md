@@ -243,7 +243,7 @@ taken         a new translation only if it is accepted; an added symbol only if 
 - a condition can leave a number open: "for any n from 1 to 30". With
   n = 5 the rules of a group may be obeyed and with n = 30 not, so question
   2 above says "satisfiable" and nothing is found. Such a group is tried
-  twice more (step 59, `checks._Screen.end_that_clashes`):
+  twice more (step 59, `checks.clashing_end`):
 
 ```
 for each whole number s in the conditions of G:
