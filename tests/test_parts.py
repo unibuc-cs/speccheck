@@ -5,7 +5,7 @@ Two things: the conflict search tries the ends of a number that the conditions l
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
-from speccheck.checks import analyze
+from speccheck.checks import Switches, analyze
 from speccheck.explain import evidence
 from speccheck.logic import Vocabulary
 from speccheck.probe import PARTS_SYSTEM, parts
@@ -52,7 +52,7 @@ TOTAL = {"id": "F1", "text": "steps is at least waterings plus handovers", "supp
 
 
 def conflicts(model: dict) -> list[dict]:
-    return [finding for finding in analyze(model, readings=False) if finding["type"] == "conflict"]
+    return [finding for finding in analyze(model, use=Switches(readings=False)) if finding["type"] == "conflict"]
 
 
 # ------------------------------------------------------- the ends of a range
@@ -67,7 +67,7 @@ def test_a_range_that_goes_past_a_cap_is_a_conflict_at_its_largest_value():
     assert "This is the largest value they allow, 25" in evidence(found, model)
     assert conflicts(formal([CAP, airing(10)])) == []  # a range that fits
     # The switch for the experiments: the same model without the search at the ends.
-    assert [f for f in analyze(model, readings=False, ends=False) if f["type"] == "conflict"] == []
+    assert [f for f in analyze(model, use=Switches(readings=False, ends=False)) if f["type"] == "conflict"] == []
 
 
 def test_a_number_with_no_end_is_not_tried():

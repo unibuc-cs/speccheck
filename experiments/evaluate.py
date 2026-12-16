@@ -60,13 +60,14 @@ import json
 import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import fields
 from datetime import datetime
 from pathlib import Path
 
 from speccheck import formalize as formalize_module
 from speccheck import probe as probe_module
 from speccheck.change import Merged, about_change, after_model, changed_rules, merge, with_examples
-from speccheck.checks import analyze, find_gaps, is_doubtful, most, settled
+from speccheck.checks import Switches, analyze, find_gaps, is_doubtful, most, settled
 from speccheck.formalize import formalize
 from speccheck.llm import LLM
 from speccheck.logic import Vocabulary
@@ -455,12 +456,10 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
     if not config["parts"]:  # those of probe.parts have "about": "parts"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "parts"]}
                   for model in models]
-    # readings=False: only the counts are needed here (see reading_effects).
-    findings = analyze(models[0], config["max_group"], questions=config["questions"],
-                       link_checks=config["link_checks"], readings=False,
-                       every_example=config["every_example"], own_case=config["own_case"],
-                       things=config["things"], words=config["words"], ends=config["ends"])
-    return models, findings
+    # The switches of checks.analyze have their names in a configuration. `readings` is not
+    # one of them: only the counts are needed here (see reading_effects).
+    switches = {switch.name: config[switch.name] for switch in fields(Switches) if switch.name in config}
+    return models, analyze(models[0], config["max_group"], Switches(**switches, readings=False))
 
 
 def kind(name: str) -> str:

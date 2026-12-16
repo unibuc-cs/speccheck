@@ -31,6 +31,7 @@ built on that: conflicts force antecedents to hold, gaps force them not to.
 """
 
 import itertools
+from dataclasses import dataclass
 
 import z3
 
@@ -61,34 +62,39 @@ def is_doubtful(finding: dict) -> bool:
     return any(finding.get(mark) for mark in DOUBTS)
 
 
-def analyze(formal: dict, max_group: int = 3, questions: bool = True,
-            link_checks: bool = True, readings: bool = True, every_example: bool = True, own_case: bool = True,
-            things: bool = True, words: bool = True, ends: bool = True) -> list[dict]:
+@dataclass(frozen=True)
+class Switches:
+    """The parts of `analyze` that can be left out: each is used unless its switch is False.
+
+    They are for the experiments, which score the same formal models with and without one
+    part, and for probe.words, which needs the conflicts alone.
+    """
+
+    questions: bool = True      # the answers of probe.question about other readings (settled)
+    link_checks: bool = True    # leaving out the links and facts that probe.question rejected
+    readings: bool = True       # which findings depend on the reading of an ambiguous rule (_try_other_readings)
+    every_example: bool = True  # every example of a conflict must pass the two tests of _mark_examples (False: one)
+    own_case: bool = True       # the second of the two tests (False: the first alone)
+    things: bool = True         # the answers of probe.things (_mark_different_things)
+    words: bool = True          # the answers of probe.words (_mark_apart)
+    ends: bool = True           # a number of the conditions at each end of its range (clashing_end)
+
+
+def analyze(formal: dict, max_group: int = 3, use: Switches = Switches()) -> list[dict]:
     """Run every check on one formal.json and return all findings.
 
     max_group  how many rules may be triggered together when hunting conflicts
                (1 = each rule alone, 2 = also every pair, 3 = also every triple)
-
-    The other arguments are switches for the experiments, which score the same formal
-    models with and without one part. Each part is used unless its switch is False:
-        questions      the answers of probe.question about other readings (settled)
-        link_checks    leaving out the links and facts that probe.question rejected
-        readings       which findings depend on the reading of an ambiguous rule
-                       (_try_other_readings)
-        every_example, own_case   the two tests of _mark_examples
-        things, words  the answers of probe.things and probe.words
-                       (_mark_different_things, _mark_apart)
-        ends           a number of the conditions at each end of its range
-                       (_Screen.end_that_clashes)
+    use        the parts to leave out, for an experiment (Switches)
     """
     vocab = Vocabulary(formal["symbols"])
     # Each rule with the status that the answers of probe.question give it (see settled).
-    decided = [settled(rule, questions) for rule in formal["rules"]]
+    decided = [settled(rule, use.questions) for rule in formal["rules"]]
     # Assumed facts, fact id -> formula (the "background" list of formal.json).
     # They are guesses of the LLM about what the symbols mean, so they may only
     # ADD conflicts, or cast doubt on a conflict or a gap.
     facts = {fact["id"]: vocab.parse(fact["formula"]) for fact in formal.get("background", [])
-             if not (link_checks and fact.get("check", {}).get("verdict") == "rejected")}
+             if not (use.link_checks and fact.get("check", {}).get("verdict") == "rejected")}
     # Rules without a stable formalization cannot be checked; they are reported
     # as ambiguities instead.
     rules = [vocab.rule(r) for r in decided if r.get("status") != "rejected"]
@@ -96,20 +102,21 @@ def analyze(formal: dict, max_group: int = 3, questions: bool = True,
     # A spec about whole runs ("situation": "run", formalize): several things
     # happen in a run, so two events in one conflict are no reason for doubt.
     whole_run = formal.get("situation") == "run"
-    conflicts = find_conflicts(vocab, rules, facts, max_group, whole_run, ends)
+    conflicts = find_conflicts(vocab, rules, facts, max_group, whole_run, use.ends)
     _mark_special_cases(vocab, rules, conflicts)
     _mark_examples(vocab, rules, facts, conflicts, {rule["id"] for rule in formal["rules"] if rule.get("example")},
-                   every_example, own_case)
-    if things:
+                   use.every_example, use.own_case)
+    if use.things:
         _mark_different_things(formal, conflicts)
-    if words:
+    if use.words:
         _mark_apart(formal, conflicts)
     # The rules that a change removes (change.after_model). They take no part
     # in any check; they only show which gap the change opened.
     lost = [vocab.rule(rule) for rule in formal.get("removed_rules", []) if rule.get("status") != "rejected"]
     gaps = find_gaps(vocab, rules, doubt=facts, lost=lost)
-    if readings:
-        _try_other_readings(vocab, decided, rules, facts, max_group, ambiguities, conflicts, gaps, whole_run, ends)
+    if use.readings:
+        _try_other_readings(vocab, decided, rules, facts, max_group, ambiguities, conflicts, gaps, whole_run,
+                            use.ends)
         # The ambiguities whose answer changes another finding come first.
         ambiguities.sort(key=lambda finding: not any(finding.get("other_reading", {}).values()))
     return ambiguities + conflicts + gaps

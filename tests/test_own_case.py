@@ -6,7 +6,7 @@ second test, `own_case`).
 """
 
 from speccheck.change import with_examples
-from speccheck.checks import analyze, is_doubtful
+from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence
 
 
@@ -47,7 +47,7 @@ def test_an_example_that_can_be_obeyed_with_the_rule_in_its_own_case_does_not_de
     assert conflict["beyond_example"] == ["R11"] and is_doubtful(conflict)
     assert "or can be the case with them obeyed" in evidence(conflict, formal)
     # Without the second test: the example's case makes R6 apply, and that is enough.
-    (conflict,) = conflicts(analyze(formal, own_case=False))
+    (conflict,) = conflicts(analyze(formal, use=Switches(own_case=False)))
     assert not is_doubtful(conflict)
     # Read as a rule for all cases, R11 clashes with R6 wherever a call succeeds.
     (conflict,) = conflicts(analyze(model([NEVER, RECORD, REFUSED], examples=(), facts=(CALLED,))))

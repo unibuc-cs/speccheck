@@ -15,7 +15,7 @@ import pytest
 from speccheck import change as change_module
 from speccheck import cli, probe
 from speccheck.change import combine_parts, merge, parts, with_examples
-from speccheck.checks import analyze, is_doubtful
+from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 from speccheck.probe import (CONDITIONS_SYSTEM, LINK_SYSTEM, OUTCOMES_SYSTEM, _about, _clashing_pairs, _first,
@@ -325,7 +325,7 @@ def test_an_example_and_a_variant_of_it_are_two_cases():
     assert conflict["beyond_example"] == ["R2"] and is_doubtful(conflict)
     assert "R2 is an example, one concrete case, and what it describes" in evidence(conflict, marked)
     # With every_example=False one example that describes the situation is enough.
-    (conflict,) = conflicts(analyze(marked, every_example=False))
+    (conflict,) = conflicts(analyze(marked, use=Switches(every_example=False)))
     assert not is_doubtful(conflict) and conflict["special_case"] == {"general": "R2", "special": "R4"}
     # The first one as a rule for all cases: the variant is an example that breaks it.
     (conflict,) = conflicts(analyze(returns([base, variant], examples=("R4",))))

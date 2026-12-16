@@ -5,7 +5,7 @@ No LLM, no GPU: the LLM is replaced by a stand-in that answers by a fixed
 policy, so these tests check what the code does with the answers.
 """
 
-from speccheck.checks import analyze, settled
+from speccheck.checks import Switches, analyze, settled
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 from speccheck.probe import FACT_SYSTEM, LINK_SYSTEM, QUESTION_SYSTEM, READINGS_SYSTEM, question
@@ -191,7 +191,7 @@ def test_a_rule_is_ambiguous_when_the_words_do_not_decide():
     (finding,) = ambiguities(analyze(formal))
     assert finding["found_by"] == "questions"
     # The experiments can switch the questions off.
-    assert ambiguities(analyze(formal, questions=False)) == []
+    assert ambiguities(analyze(formal, use=Switches(questions=False))) == []
 
 
 def test_answers_for_the_translation_confirm_it():
@@ -225,7 +225,7 @@ def test_a_split_in_the_samples_is_settled_by_the_words():
              "", temperature=0.7)
     assert [p["reading"] for p in formal["rules"][0]["probes"]] == ["14 days or more"]
     assert ambiguities(analyze(formal)) == []                       # the words decide: noise
-    assert len(ambiguities(analyze(formal, questions=False))) == 1  # as the samples left it
+    assert len(ambiguities(analyze(formal, use=Switches(questions=False)))) == 1  # as the samples left it
 
 
 # ------------------------------------------- findings that depend on a reading
@@ -264,7 +264,7 @@ def test_a_conflict_that_the_other_reading_adds_or_removes_is_named():
     assert "Conflict (depends on the reading of L5, L6 is a special case of L5)" in render(findings, [formal], "loans")
 
     # The experiments can switch this off: the findings then say nothing of the other reading.
-    plain = analyze(formal, readings=False)
+    plain = analyze(formal, use=Switches(readings=False))
     assert "depends_on_reading" not in conflicts(plain)[0] and "other_reading" not in ambiguities(plain)[0]
 
 
@@ -396,7 +396,7 @@ def test_a_link_the_answers_do_not_confirm_is_left_out():
     accept_all(formal)
     assert conflicts(analyze(formal)) == []
     # Without link checks the link is used, and the conflict comes back.
-    assert [c["rules"] for c in conflicts(analyze(formal, link_checks=False))] == [["D2", "D4"]]
+    assert [c["rules"] for c in conflicts(analyze(formal, use=Switches(link_checks=False)))] == [["D2", "D4"]]
 
 
 # ------------------------------------------------------- the count of answers

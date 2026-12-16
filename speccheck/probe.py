@@ -39,7 +39,7 @@ import itertools
 
 import z3
 
-from .checks import analyze, is_doubtful, most
+from .checks import Switches, analyze, is_doubtful, most
 from .llm import LLM, TEXT, form, in_threads, several
 from .logic import Vocabulary, describe
 
@@ -979,7 +979,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     # words=False: asked again, the answers of an earlier asking do not decide what is asked.
     found = _capped(formal, "word_pairs", [
-        finding for finding in analyze(formal, readings=False, words=False)
+        finding for finding in analyze(formal, use=Switches(readings=False, words=False))
         if finding["type"] == "conflict" and len(finding["rules"]) == 2 and not is_doubtful(finding)
         and (not first or first & set(finding["rules"]))], MAX_QUESTIONS)
 

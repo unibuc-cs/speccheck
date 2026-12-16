@@ -2,7 +2,7 @@
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
-from speccheck.checks import analyze, is_doubtful
+from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
 from speccheck.probe import WORDS_SYSTEM, words
 
@@ -38,7 +38,7 @@ class FakeLLM:
 
 
 def conflicts(model: dict, **options) -> list[dict]:
-    return [f for f in analyze(model, **options) if f["type"] == "conflict"]
+    return [f for f in analyze(model, use=Switches(**options)) if f["type"] == "conflict"]
 
 
 def test_a_conflict_of_two_rules_is_asked_about_and_is_doubtful_if_the_words_keep_them_apart():

@@ -2,7 +2,7 @@
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
-from speccheck.checks import analyze, is_doubtful
+from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 from speccheck.probe import THINGS_SYSTEM, _separate_pairs, things
@@ -43,7 +43,7 @@ class FakeLLM:
 
 
 def conflicts(model: dict, **options) -> list[dict]:
-    return [f for f in analyze(model, **options) if f["type"] == "conflict"]
+    return [f for f in analyze(model, use=Switches(**options)) if f["type"] == "conflict"]
 
 
 def test_two_rules_about_two_calls_are_asked_about_and_their_conflict_is_doubtful():
