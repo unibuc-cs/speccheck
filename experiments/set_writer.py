@@ -16,10 +16,11 @@ from the set that has them, and never written.
 """
 
 import json
-import re
 import shutil
 import textwrap
 from pathlib import Path
+
+from speccheck.catalog import plain
 
 
 def write_project(folder: Path, changes: list[dict], planted: tuple, specs: dict | None = None,
@@ -49,8 +50,8 @@ def write_project(folder: Path, changes: list[dict], planted: tuple, specs: dict
         for answer in expected[one["name"]]["code"]:
             assert set(answer["names"]) <= known, (one["name"], answer["names"])
             for comment in answer["rests_on"] if code else []:
-                words = _plain((code / comment["file"]).read_text(encoding="utf-8"))
-                assert _plain(comment["quote"]) in words, (one["name"], comment)
+                words = plain((code / comment["file"]).read_text(encoding="utf-8"))
+                assert plain(comment["quote"]) in words, (one["name"], comment)
     for cap, (text, requirements) in (specs or {}).items():
         _write(folder / "openspec" / "specs" / cap / "spec.md",
                "\n".join([f"# {cap}", "", "## Purpose", "", *textwrap.wrap(text, 118), "", "## Requirements", "",
@@ -136,11 +137,6 @@ def _requirement(requirement: dict) -> str:
         if scenario["clause"]:
             parts += ["```yaml clause", scenario["clause"], "```", ""]
     return "\n".join(parts)
-
-
-def _plain(text: str) -> str:
-    """`text` as one line of words: without the marks of a comment, the quotes of a docstring and the line breaks."""
-    return " ".join(" ".join(re.sub(r"^\s*#\s?", "", line) for line in text.replace('"""', " ").splitlines()).split())
 
 
 def _write(path: Path, text: str) -> None:

@@ -33,6 +33,8 @@ from pathlib import Path
 
 import yaml
 
+from speccheck.catalog import plain
+
 
 def _tools(sut: Path) -> list[dict]:
     """One name for each function under `@tool(name, kind, description, ...)`."""
@@ -112,11 +114,6 @@ def declared(sut: Path) -> tuple[list[dict], list[dict]]:
     return names, connections
 
 
-def _plain(text: str) -> str:
-    """`text` as one line of words: without the marks of a comment, the quotes of a docstring and the line breaks."""
-    return " ".join(" ".join(re.sub(r"^\s*#\s?", "", line) for line in text.replace('"""', " ").splitlines()).split())
-
-
 def stale(sut: Path, facts: list[dict]) -> list[dict]:
     """The facts from a comment whose quote is no longer in the file that they name."""
     gone = []
@@ -124,8 +121,8 @@ def stale(sut: Path, facts: list[dict]) -> list[dict]:
         if fact.get("from") != "comment":
             continue
         path = sut / fact["source"].split(":")[0]
-        words = _plain(path.read_text(encoding="utf-8")) if path.exists() else ""
-        if _plain(fact["quote"]) not in words:
+        words = plain(path.read_text(encoding="utf-8")) if path.exists() else ""
+        if plain(fact["quote"]) not in words:
             gone.append(fact)
     return gone
 
