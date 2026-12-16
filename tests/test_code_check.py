@@ -4,7 +4,8 @@ No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
 from speccheck.code_check import (ALTERS_SYSTEM, CHANGES_SYSTEM, CODE_SYSTEM, GIVES_SYSTEM, LIMITS_SYSTEM, NAMES_SYSTEM,
-                                  _verdict, against, altered, capabilities, confirmed, gives, knowledge, new_names, said)
+                                  Known, _verdict, against, altered, capabilities, confirmed, gives, knowledge,
+                                  new_names, said)
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 
@@ -149,18 +150,19 @@ def test_a_formula_that_cannot_be_read_gives_way_to_the_symbol():
 def test_what_the_change_alters_is_not_held_against_it():
     formal = model()
     vocab, rule = Vocabulary(formal["symbols"]), formal["rules"][0]
-    assert _verdict(vocab, rule, [NO] * 8, 8, {"trainee"}) == ("nothing known", [], None)
-    assert _verdict(vocab, rule, [NO] * 8, 8, {"prune_hedge"}) == ("nothing known", [], None)
-    assert _verdict(vocab, rule, [NO] * 8, 8, {"gardener"})[0] == "against the code"
+    assert _verdict(vocab, rule, [NO] * 8, 8, Known(changes={"trainee"})) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [NO] * 8, 8, Known(changes={"prune_hedge"})) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [NO] * 8, 8, Known(changes={"gardener"}))[0] == "against the code"
     # Also when the answer names it only as the one who acts, and not when it is a part of another name.
     acting = {"needs": [need("no means for it", rests_on=("prune_hedge",), who="the trainee", by="none")]}
-    assert _verdict(vocab, rule, [acting] * 8, 8, {"trainee"}) == ("nothing known", [], None)
-    assert _verdict(vocab, rule, [acting] * 8, 8, {"train"})[0] == "against the code"
+    assert _verdict(vocab, rule, [acting] * 8, 8, Known(changes={"trainee"})) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [acting] * 8, 8, Known(changes={"train"}))[0] == "against the code"
     # A tool that refuses stays, whoever meets it: only if the change alters the tool is it left out.
     refused = {"needs": [need("refuses it")]}
     agents = {"trainee", "gardener"}
-    assert _verdict(vocab, rule, [refused] * 8, 8, {"trainee"}, agents)[0] == "against the code"
-    assert _verdict(vocab, rule, [refused] * 8, 8, {"prune_hedge"}, agents) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [refused] * 8, 8, Known(changes={"trainee"}, agents=agents))[0] == "against the code"
+    assert _verdict(vocab, rule, [refused] * 8, 8, Known(changes={"prune_hedge"}, agents=agents)) == \
+        ("nothing known", [], None)
 
 
 def test_somebody_who_gets_one_thing_and_lacks_another():
@@ -170,7 +172,7 @@ def test_somebody_who_gets_one_thing_and_lacks_another():
 
     def verdict(gets: dict, changes=frozenset({"trainee"}), **parts) -> str:
         answer = {"needs": [need("no means for it", **parts)]}
-        return _verdict(vocab, rule, [answer] * 8, 8, set(changes), known=known, gets=gets)[0]
+        return _verdict(vocab, rule, [answer] * 8, 8, Known(changes=set(changes), names=known, gets=gets))[0]
 
     # The change gives the trainee another tool, and the rule needs prune_hedge, which the trainee does not have.
     assert verdict({"trainee": {"water_bed"}}) == "against the code"
@@ -273,7 +275,7 @@ def test_what_is_new_with_the_change_is_not_held_against_it():
 
     def verdict(**parts) -> str:
         answer = {"needs": [need("no means for it", rests_on=("trainee",), **parts)]}
-        return _verdict(vocab, rule, [answer] * 8, 8, new=new, known=known)[0]
+        return _verdict(vocab, rule, [answer] * 8, 8, Known(new=new, names=known))[0]
 
     # The trainee lacks a tool that the code does not have at all: the change brings it.
     assert verdict(by="shape_hedge", does="cut the hedge to a form") == "nothing known"
@@ -290,7 +292,7 @@ def test_what_is_new_with_the_change_is_not_held_against_it():
     assert verdict(by="none", does="let the apprentice watch") == "against the code"
     # A tool that refuses is not opened by a new name.
     refused = {"needs": [need("refuses it", by="shape_hedge")]}
-    assert _verdict(vocab, rule, [refused] * 8, 8, new=new, known=known)[0] == "against the code"
+    assert _verdict(vocab, rule, [refused] * 8, 8, Known(new=new, names=known))[0] == "against the code"
 
 
 def counting(most: int) -> tuple[Vocabulary, dict]:
@@ -309,35 +311,36 @@ def count(number: str, given_work: str = "once", holds_for: str = "not said") ->
 
 
 def test_our_code_compares_a_count_with_the_limit():
-    values = {"beds.per_day": 4}
+    limit = Known(values={"beds.per_day": 4})
     # Up to 6 beds, and 4 can be watered in a day: with 3 beds the rule can be obeyed, with 6 it cannot.
     vocab, rule = counting(6)
-    verdict, facts, end = _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds")] * 8, values=values)
+    verdict, facts, end = _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds")] * 8, known=limit)
     assert verdict == "against the code" and end == {"symbol": "dry_beds", "value": 6, "end": "largest"}
     assert facts[0]["rests_on"] == ["beds.per_day"] and facts[0]["support"] == "8/8"
     assert facts[0]["text"].startswith("beds.per_day is 4, and the requirement takes dry_beds of it")
     # Up to 4 beds: as many as the limit allows. The fact then says nothing that the rule does not say.
     vocab, rule = counting(4)
-    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds")] * 8, values=values) ==         ("nothing known", [], None)
+    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds")] * 8, known=limit) == \
+        ("nothing known", [], None)
     # One more for each bed than there is: over the limit at 4 beds. A lower count that most answers give wins.
-    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("(+ 1 dry_beds)")] * 8, values=values)[0] == \
+    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("(+ 1 dry_beds)")] * 8, known=limit)[0] == \
         "against the code"
     mixed = [count("(+ 1 dry_beds)")] * 3 + [count("dry_beds")] * 5
-    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=mixed, values=values) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=mixed, known=limit) == ("nothing known", [], None)
     # A number that cannot be read, or that too few answers give, is no fact.
-    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds + 1")] * 8, values=values) == \
+    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds + 1")] * 8, known=limit) == \
         ("nothing known", [], None)
     vocab, rule = counting(6)
     assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds")] * 4 + [{"limits": []}] * 4,
-                    values=values) == ("nothing known", [], None)
+                    known=limit) == ("nothing known", [], None)
     # The trainee is sent out once for each dry bed. All the times together are held against the limit only
     # where the code says that the limit is for all of them together.
     for holds_for, expected in (("all together", "against the code"), ("each time", "nothing known"),
                                 ("not said", "nothing known")):
         several = [count("dry_beds", "several times", holds_for)] * 8
-        assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=several, values=values)[0] == expected
+        assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=several, known=limit)[0] == expected
     # A count that is a plain number: the rule cannot be obeyed at all.
-    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("5")] * 8, values=values)[::2] == \
+    assert _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("5")] * 8, known=limit)[::2] == \
         ("against the code", None)
 
 
@@ -345,11 +348,11 @@ def test_what_the_model_itself_calls_over_a_counted_limit_is_left_out():
     vocab, rule = counting(4)
     own = {"needs": [need("limit too low", symbol_name="watered", formula="(<= watered 2)",
                           rests_on=("trainee", "beds.per_day"))]}
-    assert _verdict(vocab, rule, [own] * 8, 8, values={})[0] == "against the code"  # the limit has no number
-    assert _verdict(vocab, rule, [own] * 8, 8, values={"beds.per_day": 4}) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [own] * 8, 8, Known(values={}))[0] == "against the code"  # the limit has no number
+    assert _verdict(vocab, rule, [own] * 8, 8, Known(values={"beds.per_day": 4})) == ("nothing known", [], None)
     # The same formula for a tool that refuses stays.
     refuses = {"needs": [{**own["needs"][0], "code": "refuses it"}]}
-    assert _verdict(vocab, rule, [refuses] * 8, 8, values={"beds.per_day": 4})[0] == "against the code"
+    assert _verdict(vocab, rule, [refuses] * 8, 8, Known(values={"beds.per_day": 4}))[0] == "against the code"
 
 
 def test_a_rule_with_its_own_fact_is_tried_at_the_ends_of_its_range():
@@ -515,7 +518,7 @@ def test_a_rule_that_does_not_say_who_does_a_thing():
     lacks = {"needs": [need("no means for it")]}
 
     def verdict(text: str, answer: dict = lacks, has: dict = holders) -> str:
-        return _verdict(vocab, {**formal["rules"][0], "text": text}, [answer] * 8, 8, holders=has)[0]
+        return _verdict(vocab, {**formal["rules"][0], "text": text}, [answer] * 8, 8, Known(holders=has))[0]
 
     # "The trainee cannot prune", of a rule that says that the hedge is pruned: the gardener can.
     assert verdict("WHEN a hedge is overgrown THEN it is pruned") == "nothing known"

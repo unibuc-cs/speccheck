@@ -39,6 +39,7 @@ this situation" and hide other findings.
 """
 
 import re
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import z3
@@ -604,55 +605,61 @@ def _names_nobody(need: dict, text: str, holders: dict[str, set[str]]) -> bool:
     return not named and any(holders.get(thing, set()) - lacking for thing in means)
 
 
-def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[str],
-              new: set[str] = frozenset(), known: set[str] = frozenset(), counted: set[str] = frozenset(),
-              gets: dict[str, set[str]] | None = None, told: dict[str, dict[str, str]] | None = None,
-              text: str = "", holders: dict[str, set[str]] | None = None) -> dict:
+@dataclass
+class Known:
+    """What is known of the code and of what the change does to it: the same for every rule of a change."""
+
+    names: set[str] = frozenset()    # all names of the catalog
+    agents: set[str] = frozenset()   # those of them that are agents
+    # Who has what: a thing of the code -> the ones that have it (the connections of the catalog).
+    holders: dict[str, set[str]] = field(default_factory=dict)
+    # The limits that have a number: name -> number; for a limit of `raised`, the number that the change gives it.
+    values: dict[str, int] = field(default_factory=dict)
+    changes: set[str] = frozenset()  # the names that the change alters
+    new: set[str] = frozenset()      # the names that are new with the change (new_names)
+    raised: set[str] = frozenset()   # the limits to which the change gives a number
+    # For a name that the change alters, the things that the change says it gets.
+    gets: dict[str, set[str]] = field(default_factory=dict)
+    # For a name that the change alters and that gets nothing by name: what the model said of the things that
+    # rules need from it (`gives`), name -> thing -> "6/8".
+    told: dict[str, dict[str, str]] = field(default_factory=dict)
+
+
+def _facts_of(vocab: Vocabulary, answer: dict, known: Known, text: str = "") -> dict:
     """The facts in logic that one answer gives: one for each thing that the code makes impossible.
 
-    changes  the names that the change alters. A thing is left out if it
-             rests on one of them. Somebody who has no means for a thing is
-             also left out if the change alters them or the means. But a
-             tool that refuses, or a limit, stays whoever meets it: that the
-             change gives an agent a new tool does not open a guard.
-    gets     for a name that the change alters, the things that the change
-             says it gets. Somebody who gets things and has no means for
-             another thing is not left out (_covered)
-    told     for a name that the change alters and that gets nothing by
-             name, what the model said of the things that rules need from
-             it (`gives`)
-    text     the text of the rule, and
-    holders  who has what in the code: somebody who has no means for a
-             thing is left out if the rule does not say that they do it and
-             another has the means (_names_nobody)
-    agents   the names of the catalog that are agents
-    new      the names that are new with the change (new_names). Somebody
-             who has no means for a thing is left out if they, or the means,
-             are new (_comes_with_the_change)
-    known    all names of the catalog
-    counted  the limits of the catalog that have a number. A thing that the
-             model calls over such a limit is left out: the comparing is
-             done from the counts (_counts_of)
+    text  the text of the rule
+
+    A thing is left out if it rests on a name that the change alters. Somebody who has no
+    means for a thing is also left out
+      - if the change alters them or the means; but not if they get things by name and
+        have no means for another thing (_covered);
+      - if they, or the means, are new with the change (_comes_with_the_change);
+      - if the rule does not say that they do it and another has the means (_names_nobody).
+    But a tool that refuses, or a limit, stays whoever meets it: that the change gives an
+    agent a new tool does not open a guard. A thing that the model calls over a limit that
+    has a number is left out: the comparing is done from the counts (_counts_of).
 
     The formula of the entry is taken if it can be read. If not, and the
     entry names a yes/no symbol, the fact is that the symbol is never true.
     """
-    facts, gets, told = [], gets or {}, told or {}
+    facts = []
     for need in answer["needs"]:
         if need["code"] not in IMPOSSIBLE:
             continue
         if need["code"] == "no means for it":
             actors = f"{need['who']} {need['by']}"
-            touched = [name for name in changes if name in need["rests_on"] or _named(actors, {name})]
-            if any(_covered(need, set(gets.get(name, ())), changes, set(known), told.get(name)) for name in touched):
+            touched = [name for name in known.changes if name in need["rests_on"] or _named(actors, {name})]
+            if any(_covered(need, set(known.gets.get(name, ())), known.changes, set(known.names), known.told.get(name))
+                   for name in touched):
                 continue
-            if new and _comes_with_the_change(need, set(new), set(known)):
+            if known.new and _comes_with_the_change(need, set(known.new), set(known.names)):
                 continue
-            if holders and _names_nobody(need, text, holders):
+            if known.holders and _names_nobody(need, text, known.holders):
                 continue
-        elif need["code"] == "limit too low" and set(counted) & set(need["rests_on"]):
+        elif need["code"] == "limit too low" and set(known.values) & set(need["rests_on"]):
             continue
-        elif (changes - agents) & set(need["rests_on"]):
+        elif (known.changes - known.agents) & set(need["rests_on"]):
             continue
         formula = need["formula"].strip()
         try:
@@ -666,8 +673,7 @@ def _facts_of(vocab: Vocabulary, answer: dict, changes: set[str], agents: set[st
     return {"facts": facts}
 
 
-def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, int],
-               raised: set[str] = frozenset()) -> dict:
+def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, known: Known) -> dict:
     """The facts in logic that one answer about the limits gives: one for each count.
 
         limit "runtime.max_tool_calls" (12 in the catalog), number "(+ 1 n)"
@@ -675,9 +681,8 @@ def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, in
 
     The number is what the rule takes when it is obeyed, so the fact says:
     if the rule applies and is obeyed, the number is within the limit. A
-    number that cannot be read gives no fact. For a limit of `raised` the
-    number of `values` is the one that the change gives it, and the fact
-    says so.
+    number that cannot be read gives no fact. For a limit to which the change
+    gives a number (known.raised), that is the number, and the fact says so.
 
     An agent that is given work nine times and makes three calls each time
     makes 27 in the run. The 27 are held against its limit only if the code
@@ -689,7 +694,7 @@ def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, in
     for entry in answer["limits"]:
         if entry["given_work"] == "several times" and entry["holds_for"] != "all together":
             continue
-        number, allowed = entry["number"].strip(), values.get(entry["limit"])
+        number, allowed = entry["number"].strip(), known.values.get(entry["limit"])
         if " " in number and not number.startswith("("):
             number = f"({number})"  # "+ 2 n": the outer parentheses are missing, as in formalize._fact_formula
         formula = f"(=> (and {rule.get('antecedent', 'true')} {rule['consequent']}) (<= {number} {allowed}))"
@@ -697,7 +702,7 @@ def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, values: dict[str, in
             vocab.parse(formula)
         except ValueError:
             continue
-        with_the_change = " with the change" if entry["limit"] in raised else ""
+        with_the_change = " with the change" if entry["limit"] in known.raised else ""
         facts.append({"text": f"{entry['limit']} is {allowed}{with_the_change}, and the requirement takes {number} "
                               f"of it ({entry['of']}: {entry['counted']})",
                       "formula": formula, "rests_on": [entry["limit"]]})
@@ -739,8 +744,7 @@ def _end_against(vocab: Vocabulary, compiled, formulas: list) -> dict | None:
     return None
 
 
-def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], values: dict[str, int], raised: set[str],
-            facts: list[dict]) -> list[str]:
+def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], known: Known, facts: list[dict]) -> list[str]:
     """The limits that some of the answers count, too few for a count to be kept, where with that count and
     the facts that were kept the rule cannot be obeyed. Z3.
 
@@ -757,7 +761,7 @@ def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], values: dict[str,
     named = {limit for fact in facts for limit in fact.get("rests_on", [])}
     counted: dict[str, set[str]] = {}
     for answer in counts:
-        for fact in _counts_of(vocab, rule, answer, values, raised)["facts"]:
+        for fact in _counts_of(vocab, rule, answer, known)["facts"]:
             counted.setdefault(fact["rests_on"][0], set()).add(fact["formula"])
     unsure = []
     for limit, formulas in sorted(counted.items()):
@@ -771,13 +775,8 @@ def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], values: dict[str,
     return unsure
 
 
-def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
-             changes: set[str] = frozenset(), agents: set[str] = frozenset(), new: set[str] = frozenset(),
-             known: set[str] = frozenset(), counts: list[dict] = (), values: dict[str, int] | None = None,
-             gets: dict[str, set[str]] | None = None, told: dict[str, dict[str, str]] | None = None,
-             holders: dict[str, set[str]] | None = None, raised: set[str] = frozenset(),
-             again: list[list[dict]] = (),
-             ) -> tuple[str, list[dict], dict | None]:
+def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int, known: Known | None = None,
+             counts: list[dict] = (), again: list[list[dict]] = ()) -> tuple[str, list[dict], dict | None]:
     """What the solver says of one rule, given the model's answers about the code: (verdict, facts, end). Z3.
 
     "against the code"  the rule applies in a situation that the code allows
@@ -792,18 +791,13 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int,
     counts  the model's answers about what the rule counts against the limits (_counts_of)
     again   for each limit that was asked about again (_unsure), the answers'
             entries for it; each group is agreed on by itself
-    values  the limits that have a number: name -> number, and for a limit
-            of `raised` the number that the change gives it
-    gets, told, holders  what the change gives to the names that it alters,
-            and who has what in the code (_facts_of)
     """
-    values = values or {}
-    answers = [_facts_of(vocab, answer, set(changes), set(agents), new, known, set(values), gets, told,
-                         rule.get("text", ""), holders) for answer in answers]
+    known = known or Known()
+    answers = [_facts_of(vocab, answer, known, rule.get("text", "")) for answer in answers]
     facts = _agreed_facts(vocab, answers, samples)
     if counts:
         for group in [counts, *again]:
-            answers += [_counts_of(vocab, rule, answer, values, raised) for answer in group]
+            answers += [_counts_of(vocab, rule, answer, known) for answer in group]
             facts += _agreed_facts(vocab, answers[-len(group):], samples) if group else []
         for number, fact in enumerate(facts, start=1):
             fact["id"] = f"F{number}"
@@ -860,9 +854,6 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     alters, others = confirmed(llm, says, catalog, altered(llm, says, catalog, samples, temperature), set(new),
                                samples, temperature, set(specs))
     changes = {entry["name"] for entry in alters}
-    gets = {entry["name"]: set(entry["gets"]) for entry in alters}
-    agents = {entry["name"] for entry in catalog["names"] if entry["kind"] == "agent"}
-    known = {entry["name"] for entry in catalog["names"]}
     # A limit that the change alters is counted against the number that the change gives it. Where the change
     # gives none that can be read, it is not counted against: the catalog has the number that it had before.
     raised = {entry["name"]: entry["value"] for entry in alters if "value" in entry}
@@ -875,6 +866,10 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     for connection in catalog["connections"]:
         if connection["from"] not in settings:
             holders.setdefault(connection["to"], set()).add(connection["from"])
+    known = Known(names={entry["name"] for entry in catalog["names"]},
+                  agents={entry["name"] for entry in catalog["names"] if entry["kind"] == "agent"},
+                  holders=holders, values=values, changes=changes, new=set(new), raised=set(raised),
+                  gets={entry["name"]: set(entry["gets"]) for entry in alters})
 
     def brings(entry: dict) -> str:
         if entry["gets"]:
@@ -918,21 +913,20 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     # A name that the change alters, and of which it names nothing that it gets: where an answer says that
     # this one has no means for a thing of the code, the model is asked whether the change gives it that thing.
     # Not asked about are those who have things themselves: "the pumps pass work to the gates" needs no tool.
-    unnamed = {name for name in changes if not gets[name]}
+    unnamed = {name for name in changes if not known.gets[name]}
     actors = set().union(*holders.values()) if holders else set()
     pairs = sorted({(name, thing) for _, answers, _ in asked for answer in answers for need in answer["needs"]
                     if need["code"] == "no means for it"
-                    for name in _named(need["who"], unnamed) for thing in _means(need, known) - changes - actors})
-    told = gives(llm, says, catalog, pairs, samples, temperature) if pairs else {}
+                    for name in _named(need["who"], unnamed) for thing in _means(need, known.names) - changes - actors})
+    known.told = gives(llm, says, catalog, pairs, samples, temperature) if pairs else {}
     for formal in models:
         formal["code_alters"], formal["code_not_altered"], formal["code_rules"] = alters, others, []
         formal["code_gives"] = [{"name": name, "thing": thing, "yes": support}
-                                for name, things in told.items() for thing, support in things.items()]
+                                for name, things in known.told.items() for thing, support in things.items()]
 
     def judge(position: int, again: list[list[dict]] = ()) -> tuple[str, list[dict], dict | None]:
         (_, vocab, rule, _), (_, answers, counts) = items[position], asked[position]
-        return (_verdict(vocab, rule, answers, samples, changes, agents, set(new), known, counts, values, gets, told,
-                         holders, set(raised), again) if answers else ("nothing known", [], None))
+        return _verdict(vocab, rule, answers, samples, known, counts, again) if answers else ("nothing known", [], None)
 
     verdicts = [judge(position) for position in range(len(items))]
     # A limit that too few answers count, where with their count the rule cannot be obeyed (_unsure), is asked
@@ -941,8 +935,7 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     # another: "12 steps of an agent" would get the whole run of a change that raises the run's budget to 60.
     again = [(position, limit) for position, (verdict, facts, _) in enumerate(verdicts)
              if verdict in ("fine", "nothing known") and asked[position][2]
-             for limit in _unsure(items[position][1], items[position][2], asked[position][2], values, set(raised),
-                                  facts)]
+             for limit in _unsure(items[position][1], items[position][2], asked[position][2], known, facts)]
 
     def ask_again(pair: tuple) -> list[dict]:
         position, limit = pair
