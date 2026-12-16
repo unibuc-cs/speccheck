@@ -32,10 +32,9 @@ prompts speak of a run, not of a snapshot (_about), and `outcomes` and `conditio
 ask about two rules that react to two different happenings.
 """
 
+import itertools
 from collections import Counter
 from typing import NamedTuple
-
-import itertools
 
 import z3
 
@@ -492,34 +491,7 @@ def _contradicting_facts(vocab: Vocabulary, rule, facts: dict) -> list[str]:
     return needed
 
 
-# ------------------------------------------- two rules: outcomes, conditions, applies
-
-
-# The prompt of `conditions`. It says more than OUTCOMES_SYSTEM, that of `outcomes`,
-# about what "impossible" may rest on: what a well-behaved system would merely
-# prevent ("an out-of-service machine cannot accept a container") is not impossible.
-CONDITIONS_SYSTEM = """\
-You get two statements, A and B, about ONE snapshot of a software system and \
-its surroundings. Each is a list of facts, each marked TRUE or FALSE, or \
-given a value. A fact marked FALSE is not the case. A is the situation in \
-which one requirement applies, B the situation in which another applies.
-
-Can A and B both be the case in the same snapshot? Judge only by what the \
-facts mean, as their descriptions say. Answer:
-- impossible: by the meaning of the words alone, one cannot be true while \
-the other is (a candle that was never lit cannot be blown out; a jar cannot \
-be both sealed and open).
-- possible: both can be the case together. This is also the answer when one \
-of them is a state in which the other should not happen, is not allowed, or \
-would be unusual. Do not assume that the system or its users prevent \
-anything, or that anything succeeds (a lawn can be closed to walkers, and \
-someone can still walk on it).
-- unclear: the descriptions can reasonably be read both ways.
-
-First give the reason in one or two sentences, then the answer. If the answer \
-is impossible, also write the fact that excludes the two as one plain \
-sentence ("A candle that was never lit cannot be blown out."); otherwise \
-leave "fact" empty."""
+# ------------------------------------------ what the six questions below share
 
 
 def _about(prompt: str, formal: dict) -> str:
@@ -586,6 +558,112 @@ def _only(pairs: list[tuple], first: set | None) -> list[tuple]:
     return [pair for pair in pairs if not first or pair[0]["id"] in first or pair[1]["id"] in first]
 
 
+# -------------------------------------------------------------------- parts
+# (asked before outcomes, conditions, applies, things and words: its facts can
+# change what they find)
+
+PARTS_SYSTEM = """\
+You get two numbers, A and B, from the description of ONE snapshot of a \
+software system. Each has a name and a description.
+
+First say in a few words what each number counts, if it counts things that \
+happen or exist there: calls that were made, messages that were sent, records \
+that were written. Write "nothing" for a number that counts no such things: a \
+limit, a setting, a size or an amount that a request asks for, an age, an id.
+
+Then answer how the two are related. Judge only by what the descriptions say:
+- a_in_b: both count things, and every single thing that A counts is also \
+counted by B (A: the letters posted on Monday. B: the letters posted in that \
+week).
+- b_in_a: both count things, and every single thing that B counts is also \
+counted by A.
+- apart: both count things, and no single thing is counted by both (the \
+letters posted in a week; the parcels posted in that week).
+- other: one of them counts nothing (the letters posted in a week; the most \
+letters a box may hold. Or: the letters posted; the letters a customer asked \
+to send), or the two count the same things, or they overlap in part, or the \
+descriptions do not say. Do not assume how the system works: that one thing \
+is done for each of another is no reason (a receipt may be written for each \
+letter, and a receipt is still not a letter)."""
+
+PARTS_SCHEMA = form(a_counts=TEXT, b_counts=TEXT, answer={"enum": ["a_in_b", "b_in_a", "apart", "other"]})
+
+
+def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+          keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
+    """Is one count a part of another?
+
+    "The steps of a run are at most 40" and "water_tray succeeds n times, and the work
+    is handed over n times, for any n from 1 to 30" do not fit, and to Z3 the steps, the
+    calls and the hand-overs are three numbers with nothing between them. For every two
+    whole numbers that the rules use, the model gets their names and descriptions, and
+    no requirement; it writes what each one counts, and says how the two are related
+    (plan.md 5.7, check 9). Where more than half of the answers call one a part of the
+    other, formal["background"] gets a fact with "about": "parts":
+        (and (>= run_steps (+ water_tray_successes soil_checker_handovers))
+             (>= water_tray_successes 0) (>= soil_checker_handovers 0))
+    Two parts are added up only if most answers call the two "apart"; a part that
+    overlaps another gives a fact of its own, (>= total part). formal["part_pairs"] gets
+    every pair asked about, with the count of its answers and what each number counts.
+
+    A rejected rule takes no part. keep_answers, samples, first: as in `outcomes`; a
+    pair counts as a rule's when the rule uses one of its two numbers. At most
+    MAX_QUESTIONS questions.
+    """
+    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    used: dict[str, set] = {}  # a whole number -> the ids of the rules in the checks that use it
+    for data in formal["rules"]:
+        if data.get("status") == "rejected":
+            continue
+        for name in vocab.symbols_in(vocab.rule(data).formula):
+            if z3.is_int(vocab.variables[name]):
+                used.setdefault(name, set()).add(data["id"])
+    names = [s["name"] for s in formal["symbols"] if s["name"] in used]
+    pairs = list(itertools.combinations(names, 2))
+    if first:
+        pairs.sort(key=lambda pair: not ((used[pair[0]] | used[pair[1]]) & first))
+    pairs = _capped(formal, "part_pairs", pairs, MAX_QUESTIONS)
+    prompts = [f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}" for a, b in pairs]
+    asked = _ask(llm, _about(PARTS_SYSTEM, formal), PARTS_SCHEMA, prompts, samples, temperature, keep_answers)
+    formal["part_pairs"] = [
+        {"numbers": [a, b], "answers": got.counts,
+         "counts": [got.said.get("a_counts", "").strip(), got.said.get("b_counts", "").strip()], **got.kept}
+        for (a, b), got in zip(pairs, asked)]
+
+    inside: dict[str, list] = {}  # a total -> its parts, with the votes for each
+    apart = set()                 # two numbers of which nothing is counted by both
+    for record in formal["part_pairs"]:
+        (a, b), counts, asked = record["numbers"], record["answers"], sum(record["answers"].values())
+        if most(counts["a_in_b"], asked):
+            inside.setdefault(b, []).append((a, f"{counts['a_in_b']}/{asked}"))
+        elif most(counts["b_in_a"], asked):
+            inside.setdefault(a, []).append((b, f"{counts['b_in_a']}/{asked}"))
+        elif most(counts["apart"], asked):
+            apart.add(frozenset((a, b)))
+    for total, its_parts in inside.items():
+        together = []  # parts of which no two overlap: the total is at least their sum
+        for part in its_parts:
+            if all(frozenset((part[0], other)) in apart for other, _ in together):
+                together.append(part)
+        for group in [together] + [[part] for part in its_parts if part not in together]:
+            numbers = [name for name, _ in group]
+            least = f"(+ {' '.join(numbers)})" if len(numbers) > 1 else numbers[0]
+            formula = f"(and (>= {total} {least}) " + " ".join(f"(>= {name} 0)" for name in numbers) + ")"
+            formal["background"].append({
+                "id": f"F{len(formal['background']) + 1}",
+                "text": (f"A total and its parts: {total} is at least {' plus '.join(numbers)}. "
+                         f"{total}: {descriptions[total]} "
+                         + " ".join(f"{name}: {descriptions[name]}" for name in numbers)),
+                "formula": formula,
+                "support": min(votes for _, votes in group),
+                "about": "parts",
+                "numbers": [total] + numbers,
+            })
+
+
+# ------------------------------------------- two rules: outcomes, conditions, applies
+
+
 def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
              keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """For two rules that can apply together: can what they demand both be the case?
@@ -619,6 +697,33 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                 "support": f"{got.counts['impossible']}/{len(got.answers)}",
                 "between": [first["id"], second["id"]],
             })
+
+
+# The prompt of `conditions`. It says more than OUTCOMES_SYSTEM, that of `outcomes`,
+# about what "impossible" may rest on: what a well-behaved system would merely
+# prevent ("an out-of-service machine cannot accept a container") is not impossible.
+CONDITIONS_SYSTEM = """\
+You get two statements, A and B, about ONE snapshot of a software system and \
+its surroundings. Each is a list of facts, each marked TRUE or FALSE, or \
+given a value. A fact marked FALSE is not the case. A is the situation in \
+which one requirement applies, B the situation in which another applies.
+
+Can A and B both be the case in the same snapshot? Judge only by what the \
+facts mean, as their descriptions say. Answer:
+- impossible: by the meaning of the words alone, one cannot be true while \
+the other is (a candle that was never lit cannot be blown out; a jar cannot \
+be both sealed and open).
+- possible: both can be the case together. This is also the answer when one \
+of them is a state in which the other should not happen, is not allowed, or \
+would be unusual. Do not assume that the system or its users prevent \
+anything, or that anything succeeds (a lawn can be closed to walkers, and \
+someone can still walk on it).
+- unclear: the descriptions can reasonably be read both ways.
+
+First give the reason in one or two sentences, then the answer. If the answer \
+is impossible, also write the fact that excludes the two as one plain \
+sentence ("A candle that was never lit cannot be blown out."); otherwise \
+leave "fact" empty."""
 
 
 def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
@@ -805,109 +910,6 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         for (a, b), got in zip(pairs, asked)]
 
 
-# -------------------------------------------------------------------- parts
-# (asked before outcomes, conditions, applies, things and words: its facts can
-# change what they find)
-
-PARTS_SYSTEM = """\
-You get two numbers, A and B, from the description of ONE snapshot of a \
-software system. Each has a name and a description.
-
-First say in a few words what each number counts, if it counts things that \
-happen or exist there: calls that were made, messages that were sent, records \
-that were written. Write "nothing" for a number that counts no such things: a \
-limit, a setting, a size or an amount that a request asks for, an age, an id.
-
-Then answer how the two are related. Judge only by what the descriptions say:
-- a_in_b: both count things, and every single thing that A counts is also \
-counted by B (A: the letters posted on Monday. B: the letters posted in that \
-week).
-- b_in_a: both count things, and every single thing that B counts is also \
-counted by A.
-- apart: both count things, and no single thing is counted by both (the \
-letters posted in a week; the parcels posted in that week).
-- other: one of them counts nothing (the letters posted in a week; the most \
-letters a box may hold. Or: the letters posted; the letters a customer asked \
-to send), or the two count the same things, or they overlap in part, or the \
-descriptions do not say. Do not assume how the system works: that one thing \
-is done for each of another is no reason (a receipt may be written for each \
-letter, and a receipt is still not a letter)."""
-
-PARTS_SCHEMA = form(a_counts=TEXT, b_counts=TEXT, answer={"enum": ["a_in_b", "b_in_a", "apart", "other"]})
-
-
-def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
-          keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
-    """Is one count a part of another?
-
-    "The steps of a run are at most 40" and "water_tray succeeds n times, and the work
-    is handed over n times, for any n from 1 to 30" do not fit, and to Z3 the steps, the
-    calls and the hand-overs are three numbers with nothing between them. For every two
-    whole numbers that the rules use, the model gets their names and descriptions, and
-    no requirement; it writes what each one counts, and says how the two are related
-    (plan.md 5.7, check 9). Where more than half of the answers call one a part of the
-    other, formal["background"] gets a fact with "about": "parts":
-        (and (>= run_steps (+ water_tray_successes soil_checker_handovers))
-             (>= water_tray_successes 0) (>= soil_checker_handovers 0))
-    Two parts are added up only if most answers call the two "apart"; a part that
-    overlaps another gives a fact of its own, (>= total part). formal["part_pairs"] gets
-    every pair asked about, with the count of its answers and what each number counts.
-
-    A rejected rule takes no part. keep_answers, samples, first: as in `outcomes`; a
-    pair counts as a rule's when the rule uses one of its two numbers. At most
-    MAX_QUESTIONS questions.
-    """
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    used: dict[str, set] = {}  # a whole number -> the ids of the rules in the checks that use it
-    for data in formal["rules"]:
-        if data.get("status") == "rejected":
-            continue
-        for name in vocab.symbols_in(vocab.rule(data).formula):
-            if z3.is_int(vocab.variables[name]):
-                used.setdefault(name, set()).add(data["id"])
-    names = [s["name"] for s in formal["symbols"] if s["name"] in used]
-    pairs = list(itertools.combinations(names, 2))
-    if first:
-        pairs.sort(key=lambda pair: not ((used[pair[0]] | used[pair[1]]) & first))
-    pairs = _capped(formal, "part_pairs", pairs, MAX_QUESTIONS)
-    prompts = [f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}" for a, b in pairs]
-    asked = _ask(llm, _about(PARTS_SYSTEM, formal), PARTS_SCHEMA, prompts, samples, temperature, keep_answers)
-    formal["part_pairs"] = [
-        {"numbers": [a, b], "answers": got.counts,
-         "counts": [got.said.get("a_counts", "").strip(), got.said.get("b_counts", "").strip()], **got.kept}
-        for (a, b), got in zip(pairs, asked)]
-
-    inside: dict[str, list] = {}  # a total -> its parts, with the votes for each
-    apart = set()                 # two numbers of which nothing is counted by both
-    for record in formal["part_pairs"]:
-        (a, b), counts, asked = record["numbers"], record["answers"], sum(record["answers"].values())
-        if most(counts["a_in_b"], asked):
-            inside.setdefault(b, []).append((a, f"{counts['a_in_b']}/{asked}"))
-        elif most(counts["b_in_a"], asked):
-            inside.setdefault(a, []).append((b, f"{counts['b_in_a']}/{asked}"))
-        elif most(counts["apart"], asked):
-            apart.add(frozenset((a, b)))
-    for total, its_parts in inside.items():
-        together = []  # parts of which no two overlap: the total is at least their sum
-        for part in its_parts:
-            if all(frozenset((part[0], other)) in apart for other, _ in together):
-                together.append(part)
-        for group in [together] + [[part] for part in its_parts if part not in together]:
-            numbers = [name for name, _ in group]
-            least = f"(+ {' '.join(numbers)})" if len(numbers) > 1 else numbers[0]
-            formula = f"(and (>= {total} {least}) " + " ".join(f"(>= {name} 0)" for name in numbers) + ")"
-            formal["background"].append({
-                "id": f"F{len(formal['background']) + 1}",
-                "text": (f"A total and its parts: {total} is at least {' plus '.join(numbers)}. "
-                         f"{total}: {descriptions[total]} "
-                         + " ".join(f"{name}: {descriptions[name]}" for name in numbers)),
-                "formula": formula,
-                "support": min(votes for _, votes in group),
-                "about": "parts",
-                "numbers": [total] + numbers,
-            })
-
-
 # -------------------------------------------------------------------- words
 
 
@@ -997,28 +999,79 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
         for finding, got in zip(found, asked)]
 
 
-def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """For `things`: the pairs of rules to ask about, as (rule, rule).
+# ------------------------------------------------------- the pairs to ask about
 
-    A pair that would be reported as a conflict of two rules with a condition each: both
-    can apply in one situation that the assumed facts allow, they cannot both be obeyed
-    there, and neither condition entails the other (a rule and a special case of it are
-    about the same happening). As in checks.py, a rejected rule takes no part and an
-    ambiguous one is taken with its first reading; so in the three functions below.
+
+def _open_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """For `outcomes`: the pairs of rules to ask about, as (rule, rule, what one demands,
+    what the other demands).
+
+    A pair between which a missing fact could hide a conflict: both rules can apply in
+    one situation that the assumed facts allow; they do not react to two different
+    events (that conflict would be doubtful anyway, checks._search), unless the spec is
+    about whole runs; what they demand shares no symbol, and no fact already says that
+    the two exclude each other; and what each demands is one definite state of its
+    symbols (_as_facts).
     """
     facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
              if fact.get("check", {}).get("verdict") != "rejected"]
-    rules = [(data, vocab.rule(data)) for data in formal["rules"] if data.get("status") != "rejected"]
+    usable = []  # (rule dict, compiled rule, the events it reacts to, what it demands as facts)
+    for data in formal["rules"]:
+        if data.get("status") != "rejected":
+            rule = vocab.rule(data)
+            demands = _as_facts(vocab, rule.consequent)
+            if demands:
+                usable.append((data, rule, vocab.events_of(data), demands))
     pairs = []
-    for index, (first, a) in enumerate(rules):
-        for second, b in rules[index + 1:]:
-            if vocab.implies([a.antecedent], b.antecedent) or vocab.implies([b.antecedent], a.antecedent):
-                continue  # one condition, or a rule and a special case of it
+    whole_run = formal.get("situation") == "run"
+    for index, (first, a, a_events, a_demands) in enumerate(usable):
+        for second, b, b_events, b_demands in usable[index + 1:]:
+            if not whole_run and a_events and b_events and not a_events & b_events:
+                continue  # two different events
+            if a_demands.keys() & b_demands.keys():
+                continue  # a symbol in common: Z3 sees how the two relate
             if vocab.impossible([a.antecedent, b.antecedent] + facts):
                 continue  # they never apply together
+            if vocab.impossible([a.consequent, b.consequent] + facts):
+                continue  # the facts already say that the two exclude each other
+            pairs.append((first, second, a_demands, b_demands))
+    return pairs
+
+
+def _clashing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """For `conditions`: the pairs of rules to ask about, as (rule, rule, what only the
+    condition of one says, what only the condition of the other says).
+
+    A pair that would be reported as a conflict that is not doubtful: both rules can
+    apply in one situation that the assumed facts allow, and cannot both be obeyed
+    there; they do not react to two different events (that conflict is doubtful anyway,
+    checks._search), unless the spec is about whole runs; each condition is one definite
+    state of its symbols (_as_facts) and says something that the other does not.
+    """
+    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
+             if fact.get("check", {}).get("verdict") != "rejected"]
+    usable = []  # (rule dict, compiled rule, the events it reacts to, its condition as facts)
+    for data in formal["rules"]:
+        if data.get("status") != "rejected":
+            rule = vocab.rule(data)
+            condition = _as_facts(vocab, rule.antecedent)
+            if condition:
+                usable.append((data, rule, vocab.events_of(data), condition))
+    pairs = []
+    whole_run = formal.get("situation") == "run"
+    for index, (first, a, a_events, a_condition) in enumerate(usable):
+        for second, b, b_events, b_condition in usable[index + 1:]:
+            if not whole_run and a_events and b_events and not a_events & b_events:
+                continue  # two different events
+            a_only = {name: value for name, value in a_condition.items() if name not in b_condition}
+            b_only = {name: value for name, value in b_condition.items() if name not in a_condition}
+            if not a_only or not b_only:
+                continue  # the same condition, or one is a special case of the other
+            if vocab.impossible([a.antecedent, b.antecedent] + facts):
+                continue  # they never apply together, as Z3 or the facts already say
             if not vocab.impossible([a.antecedent, b.antecedent, a.consequent, b.consequent] + facts):
-                continue  # both can be obeyed there: no conflict of the two
-            pairs.append((first, second))
+                continue  # both can be obeyed there: nothing to doubt
+            pairs.append((first, second, a_only, b_only))
     return pairs
 
 
@@ -1065,76 +1118,28 @@ def _bridge_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     return pairs
 
 
-def _clashing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """For `conditions`: the pairs of rules to ask about, as (rule, rule, what only the
-    condition of one says, what only the condition of the other says).
+def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """For `things`: the pairs of rules to ask about, as (rule, rule).
 
-    A pair that would be reported as a conflict that is not doubtful: both rules can
-    apply in one situation that the assumed facts allow, and cannot both be obeyed
-    there; they do not react to two different events (that conflict is doubtful anyway,
-    checks._search), unless the spec is about whole runs; each condition is one definite
-    state of its symbols (_as_facts) and says something that the other does not.
+    A pair that would be reported as a conflict of two rules with a condition each: both
+    can apply in one situation that the assumed facts allow, they cannot both be obeyed
+    there, and neither condition entails the other (a rule and a special case of it are
+    about the same happening). As in checks.py, a rejected rule takes no part and an
+    ambiguous one is taken with its first reading; so in the three functions below.
     """
     facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
              if fact.get("check", {}).get("verdict") != "rejected"]
-    usable = []  # (rule dict, compiled rule, the events it reacts to, its condition as facts)
-    for data in formal["rules"]:
-        if data.get("status") != "rejected":
-            rule = vocab.rule(data)
-            condition = _as_facts(vocab, rule.antecedent)
-            if condition:
-                usable.append((data, rule, vocab.events_of(data), condition))
+    rules = [(data, vocab.rule(data)) for data in formal["rules"] if data.get("status") != "rejected"]
     pairs = []
-    whole_run = formal.get("situation") == "run"
-    for index, (first, a, a_events, a_condition) in enumerate(usable):
-        for second, b, b_events, b_condition in usable[index + 1:]:
-            if not whole_run and a_events and b_events and not a_events & b_events:
-                continue  # two different events
-            a_only = {name: value for name, value in a_condition.items() if name not in b_condition}
-            b_only = {name: value for name, value in b_condition.items() if name not in a_condition}
-            if not a_only or not b_only:
-                continue  # the same condition, or one is a special case of the other
-            if vocab.impossible([a.antecedent, b.antecedent] + facts):
-                continue  # they never apply together, as Z3 or the facts already say
-            if not vocab.impossible([a.antecedent, b.antecedent, a.consequent, b.consequent] + facts):
-                continue  # both can be obeyed there: nothing to doubt
-            pairs.append((first, second, a_only, b_only))
-    return pairs
-
-
-def _open_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """For `outcomes`: the pairs of rules to ask about, as (rule, rule, what one demands,
-    what the other demands).
-
-    A pair between which a missing fact could hide a conflict: both rules can apply in
-    one situation that the assumed facts allow; they do not react to two different
-    events (that conflict would be doubtful anyway, checks._search), unless the spec is
-    about whole runs; what they demand shares no symbol, and no fact already says that
-    the two exclude each other; and what each demands is one definite state of its
-    symbols (_as_facts).
-    """
-    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
-             if fact.get("check", {}).get("verdict") != "rejected"]
-    usable = []  # (rule dict, compiled rule, the events it reacts to, what it demands as facts)
-    for data in formal["rules"]:
-        if data.get("status") != "rejected":
-            rule = vocab.rule(data)
-            demands = _as_facts(vocab, rule.consequent)
-            if demands:
-                usable.append((data, rule, vocab.events_of(data), demands))
-    pairs = []
-    whole_run = formal.get("situation") == "run"
-    for index, (first, a, a_events, a_demands) in enumerate(usable):
-        for second, b, b_events, b_demands in usable[index + 1:]:
-            if not whole_run and a_events and b_events and not a_events & b_events:
-                continue  # two different events
-            if a_demands.keys() & b_demands.keys():
-                continue  # a symbol in common: Z3 sees how the two relate
+    for index, (first, a) in enumerate(rules):
+        for second, b in rules[index + 1:]:
+            if vocab.implies([a.antecedent], b.antecedent) or vocab.implies([b.antecedent], a.antecedent):
+                continue  # one condition, or a rule and a special case of it
             if vocab.impossible([a.antecedent, b.antecedent] + facts):
                 continue  # they never apply together
-            if vocab.impossible([a.consequent, b.consequent] + facts):
-                continue  # the facts already say that the two exclude each other
-            pairs.append((first, second, a_demands, b_demands))
+            if not vocab.impossible([a.antecedent, b.antecedent, a.consequent, b.consequent] + facts):
+                continue  # both can be obeyed there: no conflict of the two
+            pairs.append((first, second))
     return pairs
 
 
