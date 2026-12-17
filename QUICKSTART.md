@@ -39,12 +39,12 @@ It prints the report and writes it to `out/order/report.md`. The report
 begins:
 
 ```
-5 requirements analysed: 2 conflict(s), 1 gap(s), 0 ambiguity(ies).
+5 requirements analysed: 2 conflict(s) (1 doubtful), 1 gap(s), 0 ambiguity(ies).
 
 ## 1. Conflict
 
 *Proven:* Requirements R2, R3 cannot all be obeyed in this situation:
-- FALSE: inventory_available (The inventory for the ordered items is available.)
+- FALSE: inventory_available (The inventory for the submitted order is available.)
 - TRUE: order_submitted (An order has been submitted by a customer.)
 ```
 
@@ -99,9 +99,8 @@ export OPENAI_API_KEY=<the key of your server>        # PowerShell: $env:OPENAI_
 uv run python -m speccheck specs/order/requirements.md --base-url http://localhost:18200/v1 --out out/order_model
 ```
 
-This takes about a minute. The report has the findings of step 2 with
-their wording and one scenario more, and it marks the second conflict as
-doubtful (README.md, "A worked example").
+This takes one to two minutes. The report has the findings of step 2 with
+their wording, and one scenario more (README.md, "A worked example").
 
 **Without a GPU: a hosted model of OpenAI.** Write your key into a file
 named `.env` in the folder of the clone. Git ignores that file.
@@ -248,7 +247,7 @@ same command found three of the four: the rule about approvals got no
 translation that most of its 8 translations agreed on, and was left out.
 Set your report next to ours.
 
-**How long it takes.** A spec of 5 rules: about a minute. A change to a
+**How long it takes.** A spec of 5 rules: one to two minutes. A change to a
 small project about an agent, 9 rules: under five minutes. A spec of 100
 requirements: about 10 minutes. The change above: 54 minutes on two GPUs,
 with the check against the code.

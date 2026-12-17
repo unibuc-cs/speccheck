@@ -9,11 +9,11 @@
       "inventory_available": false,
       "order_submitted": true
     },
-    "situation": "An order has been submitted by a customer, and the inventory for the ordered items is not available.",
-    "title": "Backorder Requirement Conflict",
-    "explanation": "The requirements contain a direct contradiction regarding how to handle orders when stock is low. In the situation where an order is submitted but inventory is unavailable, R2 requires the system to place the order on backorder, while R3 explicitly forbids the system from placing any order on backorder.",
-    "option_a": "Keeping the requirements as written means the system is logically trapped and cannot legally process any order where inventory is unavailable, as it must simultaneously do and not do the same action.",
-    "option_b": "Remove R3 entirely, or modify R3 to state that the system shall not place orders on backorder only under specific conditions that do not overlap with the scenario in R2."
+    "situation": "An order has been submitted by a customer, and the inventory for the submitted order is not available.",
+    "title": "Backorder Conflict",
+    "explanation": "Requirement R2 states that when an order is submitted and inventory is unavailable, the system must place the order on backorder. However, Requirement R3 explicitly forbids the system from placing any order on backorder. In the situation where an order is submitted without available inventory, these two requirements directly contradict each other, making it impossible to satisfy both simultaneously.",
+    "option_a": "Keeping the requirements as written means the system will face a logical error whenever an order is placed without stock, as it is forced to both create and prohibit a backorder.",
+    "option_b": "Remove Requirement R3 to allow the system to place orders on backorder when inventory is unavailable, or modify Requirement R2 to specify a different action such as rejecting the order."
   },
   {
     "type": "conflict",
@@ -26,11 +26,14 @@
       "order_canceled_and_refunded": true,
       "order_submitted": true
     },
-    "situation": "An order has been submitted by a customer, the inventory for the ordered items is available, and the order is in a state where it has been canceled and refunded.",
-    "title": "Conflict between fulfillment and refund status",
-    "explanation": "The requirements contain a direct contradiction regarding what happens when an order is submitted while inventory is available. R1 states that the system must fulfill the order in this case, but R5 states that the system must not fulfill an order that is in a canceled-and-refunded state. Since the situation describes an order that is both submitted with available inventory and already canceled-and-refunded, the system is forced to both fulfill and not fulfill the order simultaneously.",
-    "option_a": "Keeping the requirements as written means the system will fail or behave unpredictably whenever an order is submitted with available inventory but is already marked as canceled and refunded, as it cannot satisfy both R1 and R5.",
-    "option_b": "Modify R1 to explicitly exclude orders that are already in a canceled-and-refunded state, such as: 'WHEN an order is submitted AND inventory is available AND the order is not canceled-and-refunded, THE Order System SHALL fulfill the order.'"
+    "doubted_by": [
+      "F4"
+    ],
+    "situation": "An order has been submitted by a customer, the inventory for the submitted order is available, and the order is in a state where it has been canceled and refunded.",
+    "title": "Conflict between fulfillment and refund rules",
+    "explanation": "The requirements state that the system must fulfill an order when it is submitted and inventory is available (R1), but it must not fulfill an order that is canceled and refunded (R5). This creates a contradiction if an order is both submitted with available inventory and simultaneously in a canceled-and-refunded state. However, this finding may be a false alarm because it is assumed that an order cannot be both available for fulfillment and canceled/refunded at the same time.",
+    "option_a": "Keep the requirements as written, relying on the system to ensure that an order is never in a state where it is both submitted with available inventory and canceled/refunded.",
+    "option_b": "Modify R1 to explicitly exclude orders that are in a canceled-and-refunded state, such as: \"WHEN an order is submitted AND inventory is available AND the order is not canceled and refunded, THE Order System SHALL fulfill the order.\""
   },
   {
     "type": "gap",
@@ -42,9 +45,9 @@
     "quiet": true,
     "situation": "No order has been canceled, the order is not in a state where it has been canceled and refunded, and no order has been submitted by a customer.",
     "title": "Undefined System Behavior",
-    "explanation": "The requirements do not specify what the Order System must do when no order has been submitted, canceled, or refunded. This gap appears in the situation where none of these events have occurred, leaving the system's behavior undefined.",
-    "option_a": "Keeping the requirements as written means the system has no defined action to take when no orders are submitted, canceled, or refunded.",
-    "option_b": "Add a requirement stating that the Order System SHALL remain in an idle state when no orders are submitted, canceled, or refunded."
+    "explanation": "The requirements do not specify what the Order System must do when no order has been submitted, canceled, or refunded. This finding indicates a gap in the specification for the initial or idle state of the system. It may be a false alarm if the system is simply expected to wait for an event, as no action is triggered in this situation.",
+    "option_a": "Keep the requirements as written, implying that the system performs no specific actions when no orders are submitted, canceled, or refunded.",
+    "option_b": "Add a requirement stating that the Order System SHALL remain in an idle state and wait for an order submission or cancellation event when no orders are currently being processed."
   },
   {
     "type": "scenario",
@@ -57,11 +60,11 @@
       "order_fulfilled": true,
       "order_submitted": false
     },
-    "situation": "The inventory for the ordered items is not available, the order system has fulfilled the order, and no order has been submitted by a customer.",
+    "situation": "The inventory for the submitted order is not available, the order system has fulfilled the order, and no order has been submitted by a customer.",
     "surprise": 2,
     "title": "Fulfillment without submission",
-    "explanation": "The requirements allow the system to fulfill an order even when no order has been submitted and inventory is unavailable. This defeats the purpose of R1, which ties fulfillment to a submitted order and available inventory, and contradicts the user story's expectation that processing follows submission.",
-    "option_a": "Keep the requirements, allowing the system to fulfill orders without a prior submission or available inventory.",
-    "option_b": "Add a requirement stating that the Order System SHALL NOT fulfill any order unless an order has been submitted and inventory is available."
+    "explanation": "The requirements allow the system to fulfill an order even when no order has been submitted and inventory is unavailable. This defeats the purpose of R1, which ties fulfillment to a submitted order with available inventory, and creates a logical inconsistency where a non-existent order is processed.",
+    "option_a": "Keep the requirements, allowing the system to fulfill orders without a submission event.",
+    "option_b": "Add a requirement stating that the Order System SHALL NOT fulfill any order unless an order has been submitted."
   }
 ]

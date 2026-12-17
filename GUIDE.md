@@ -150,7 +150,7 @@ name. These named facts are the *symbols*:
 
 ```
 order_submitted        yes/no    "An order has been submitted by a customer."
-inventory_available    yes/no    "The inventory for the ordered items is available."
+inventory_available    yes/no    "The inventory for the submitted order is available."
 order_on_backorder     yes/no    "The order system has placed the order on backorder."
 ...                    (7 in all)
 ```
@@ -256,14 +256,15 @@ The findings are facts about formulas, which nobody wants to read. So the model
 is asked to say each one in the words of the requirements, and to offer two
 choices: keep the text as it is, or make one specific change.
 
-> **1. Conflict: Backorder Requirement Conflict**
+> **1. Conflict: Backorder Conflict**
 >
-> [...] In the situation where an order is submitted but inventory is
-> unavailable, R2 requires the system to place the order on backorder, while
-> R3 explicitly forbids the system from placing any order on backorder.
+> Requirement R2 states that when an order is submitted and inventory is
+> unavailable, the system must place the order on backorder. However,
+> Requirement R3 explicitly forbids the system from placing any order on
+> backorder. [...]
 >
 > - **A) Keep as-is:** [...]
-> - **B) Change:** Remove R3 entirely, or modify R3 [...]
+> - **B) Change:** Remove Requirement R3 [...], or modify Requirement R2 [...]
 >
 > *Proven:* Requirements R2, R3 cannot all be obeyed in this situation:
 > - FALSE: inventory_available

@@ -54,7 +54,7 @@ First come the symbols, one variable for each fact the requirements talk about:
 
 ```json
 {"name": "inventory_available", "sort": "Bool", "event": false,
- "description": "The inventory for the ordered items is available."}
+ "description": "The inventory for the submitted order is available."}
 ```
 
 `event` says whether the symbol is something that happens at one moment (an
@@ -115,7 +115,7 @@ This is what `checks.py` writes. The field `when` is the situation Z3 found:
 ```json
 {"type": "conflict", "rules": ["R2", "R3"],
  "when": {"inventory_available": false, "order_submitted": true}}
-{"type": "conflict", "rules": ["R1", "R5"],
+{"type": "conflict", "rules": ["R1", "R5"], "doubted_by": ["F4"],
  "when": {"inventory_available": true, "order_canceled_and_refunded": true, "order_submitted": true}}
 {"type": "gap", "quiet": true,
  "when": {"order_canceled": false, "order_canceled_and_refunded": false, "order_submitted": false}}
@@ -132,49 +132,73 @@ smallest set that still clashes. Where a condition leaves a number open
 largest and at its smallest value (GUIDE.md 5.1). The first three findings
 above are the ones the Kiro blog reports for this spec.
 
-These saved files do not have the question about the conditions of two
-rules that clash ([How sure is a finding](#how-sure-is-a-finding)). A run of
-the tool finds the same, and marks the second conflict, R1 against R5, as
-doubtful: the model holds that an order which is canceled and refunded cannot
-be one that is being submitted (experiments.md 4.5).
+The second conflict has a mark, `doubted_by`. For two rules that clash, the
+model is asked whether their conditions can hold together. Here all 8
+answers say no: an order that is canceled and refunded is not one that is
+being submitted. That answer is the assumed fact F4, and the conflict is
+reported as doubtful ([How sure is a finding](#how-sure-is-a-finding)). The
+Kiro blog reports it as a contradiction, so here the mark doubts a real one
+(experiments.md 4.5).
 
 ### Stage 3: the LLM says it in plain language (`report.md`)
 
 The model only rewords each proven finding. This is the conflict:
 
-> **1. Conflict: Backorder Requirement Conflict**
+> **1. Conflict: Backorder Conflict**
 >
-> The requirements contain a direct contradiction regarding how to handle
-> orders when stock is low. In the situation where an order is submitted but
-> inventory is unavailable, R2 requires the system to place the order on
-> backorder, while R3 explicitly forbids the system from placing any order on
-> backorder.
+> Requirement R2 states that when an order is submitted and inventory is
+> unavailable, the system must place the order on backorder. However,
+> Requirement R3 explicitly forbids the system from placing any order on
+> backorder. In the situation where an order is submitted without available
+> inventory, these two requirements directly contradict each other, making it
+> impossible to satisfy both simultaneously.
 >
-> - **A) Keep as-is:** Keeping the requirements as written means the system is
->   logically trapped and cannot legally process any order where inventory is
->   unavailable, as it must simultaneously do and not do the same action.
-> - **B) Change:** Remove R3 entirely, or modify R3 to state that the system
->   shall not place orders on backorder only under specific conditions that do
->   not overlap with the scenario in R2.
+> - **A) Keep as-is:** Keeping the requirements as written means the system
+>   will face a logical error whenever an order is placed without stock, as it
+>   is forced to both create and prohibit a backorder.
+> - **B) Change:** Remove Requirement R3 to allow the system to place orders
+>   on backorder when inventory is unavailable, or modify Requirement R2 to
+>   specify a different action such as rejecting the order.
 >
 > *Proven:* Requirements R2, R3 cannot all be obeyed in this situation:
-> - FALSE: inventory_available (The inventory for the ordered items is available.)
+> - FALSE: inventory_available (The inventory for the submitted order is
+>   available.)
 > - TRUE: order_submitted (An order has been submitted by a customer.)
+
+The second conflict is marked, and its last lines say why:
+
+> **2. Conflict (doubtful: the assumed facts say this situation cannot happen): Conflict between fulfillment and refund rules**
+>
+> [...]
+>
+> *Proven:* Requirements R1, R5 cannot all be obeyed in this situation:
+> - TRUE: inventory_available (The inventory for the submitted order is
+>   available.)
+> - TRUE: order_canceled_and_refunded (The order is in a state where it has
+>   been canceled and refunded.)
+> - TRUE: order_submitted (An order has been submitted by a customer.)
+>
+> But these assumed facts say that this situation cannot happen, so the
+> conflict may be a false alarm:
+> - F4: The conditions of R1 and R5 cannot both hold: An order cannot be both
+>   available for fulfillment and canceled/refunded at the same time.
 
 The gap. No event happens in it, and the title says so:
 
 > **3. Gap (no event happens): Undefined System Behavior**
 >
 > The requirements do not specify what the Order System must do when no order
-> has been submitted, canceled, or refunded. This gap appears in the situation
-> where none of these events have occurred, leaving the system's behavior
-> undefined.
+> has been submitted, canceled, or refunded. This finding indicates a gap in
+> the specification for the initial or idle state of the system. It may be a
+> false alarm if the system is simply expected to wait for an event, as no
+> action is triggered in this situation.
 >
-> - **A) Keep as-is:** Keeping the requirements as written means the system has
->   no defined action to take when no orders are submitted, canceled, or
->   refunded.
-> - **B) Change:** Add a requirement stating that the Order System SHALL remain
->   in an idle state when no orders are submitted, canceled, or refunded.
+> - **A) Keep as-is:** Keep the requirements as written, implying that the
+>   system performs no specific actions when no orders are submitted,
+>   canceled, or refunded.
+> - **B) Change:** Add a requirement stating that the Order System SHALL
+>   remain in an idle state and wait for an order submission or cancellation
+>   event when no orders are currently being processed.
 
 And the scenario. The solver proved it, and an LLM judge decided that it is
 worth showing:
@@ -183,14 +207,13 @@ worth showing:
 >
 > The requirements allow the system to fulfill an order even when no order has
 > been submitted and inventory is unavailable. This defeats the purpose of R1,
-> which ties fulfillment to a submitted order and available inventory, and
-> contradicts the user story's expectation that processing follows submission.
+> which ties fulfillment to a submitted order with available inventory, and
+> creates a logical inconsistency where a non-existent order is processed.
 >
 > - **A) Keep as-is:** Keep the requirements, allowing the system to fulfill
->   orders without a prior submission or available inventory.
+>   orders without a submission event.
 > - **B) Change:** Add a requirement stating that the Order System SHALL NOT
->   fulfill any order unless an order has been submitted and inventory is
->   available.
+>   fulfill any order unless an order has been submitted.
 
 The full report is in [specs/order/report.md](specs/order/report.md).
 
@@ -200,7 +223,7 @@ The title of each finding says how far to trust it. These are real titles:
 
 | A title | What its mark means | How far to trust it |
 |---|---|---|
-| "Conflict: Backorder Requirement Conflict" | no mark: proven from the rules alone | a lot. It is wrong only if a rule was translated wrongly |
+| "Conflict: Backorder Conflict" | no mark: proven from the rules alone | a lot. It is wrong only if a rule was translated wrongly |
 | "Conflict (if the assumed facts hold): ..." | proven only with an assumed fact, which the report quotes | read the quoted fact and judge it |
 | "Conflict (doubtful: ...)", "Gap (doubtful: ...)" | proven, but probably an artefact of the formulas. The title names the reason, one of five (GUIDE.md 3.3) | little. On our test sets nearly all of them were false alarms |
 | "Conflict (if the assumed facts hold, R2 is a special case of R1)" | only for a conflict of two rules: R2 applies only where R1 does, which the solver proves | as much as without the remark. If R2 is the exception that its author meant, R1 lacks an "unless" |
@@ -350,7 +373,7 @@ what to look for in each of its files.
 | `experiments/TestingAgents/` | the newest check of the four changes of that project, with the catalog that it used. Its README says which finding is which of the authors' reasons |
 | `experiments/stability.py` | the first experiments (E1 to E3) |
 | `experiments/examples/` | saved runs that this page, GUIDE.md and research_log.md refer to |
-| `docs/handover/` | three notes for whoever takes the work over: where it stands, what is open, the working rules |
+| `docs/handover/` | three notes for whoever takes the work over: what a session needs at its start, what is open, the working rules |
 | `docs/management/` | a paper and a slide deck about the project, with their sources. Start with its own README |
 
 ## Licence
