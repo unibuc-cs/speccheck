@@ -9,7 +9,8 @@ for a paper or a talk. Each entry has the same five parts:
 - **The result**, with numbers. "Found in 12 of 12 runs" means: the same spec
   was checked 12 times, and the tool found the planted contradiction every
   time.
-- **Still open**, if something is.
+- **Still open**, if something is. Where a later entry repaired it, the
+  line says **Closed later**, and names the entry.
 
 Three words are used all through:
 
@@ -750,7 +751,7 @@ cannot be built, for four reasons.
 
 ---
 
-## H. Somebody else runs it
+## G. Somebody else runs it
 
 ### 47. Would a first run by somebody else show what we report?
 
@@ -814,6 +815,16 @@ cannot be built, for four reasons.
   $1,500 with `gpt-6.2-sol`.
 - **Still open.** No spec has been checked to its end with a hosted model.
   And a result with another model tests that model too.
+
+---
+
+## H. A change against the code of the project
+
+A change can ask for something that no spec forbids and that the code, as
+it is, cannot do. With the option `--catalog` each rule of a change is held
+against a catalog of the code ([GUIDE.md](GUIDE.md) 5.3). The entries are
+in the order in which the problems showed up: the check itself (49 to 52),
+then what it got wrong, and the repair of each (54 to 65).
 
 ### 49. The tool reads the specs and knows nothing of the code
 
@@ -1042,16 +1053,15 @@ cannot be built, for four reasons.
   question about one name, with three answers to choose from, the same
   model sorts 45 of 46 names as the change says. The broad question finds
   the candidates, the narrow one decides.
-- **Still open.** A change that says what somebody does and nothing about
-  the code ("the assets agent now writes the alt text") is taken as a
-  change to that somebody by both questions: reported in 7 of 20 runs with
-  the older model and 1 of 20 with the newer. The narrow question works
-  where the change also says what stays. A change that raises one of two
-  limits still has a false finding (4 and 5 runs of 5). And the newer
-  model confirms names that few of its answers had listed, so with the
-  step the older model is ahead on this set (52 of 65 against 36) and on
-  the one before (54 of 65 against 44). The choice of the model is entry
-  59.
+- **Closed later.** Two things were still wrong, and entry 60 repairs
+  both. A change that says what somebody does and nothing about the code
+  ("the assets agent now writes the alt text") was taken as a change to
+  that somebody by both questions: reported in 7 of 20 runs with the older
+  model and 1 of 20 with the newer. And a change that raises one of two
+  limits still had a false finding (4 and 5 runs of 5). The newer model
+  confirms names that few of its answers had listed, so with the step the
+  older model is ahead on this set (52 of 65 against 36) and on the one
+  before (54 of 65 against 44): the choice of the model is entry 59.
 
 ### 59. One model or two: a rule given first, and the part of "one model" that was another model's
 
@@ -1138,7 +1148,7 @@ cannot be built, for four reasons.
   the broad question. The repairs also catch each other's misses: where
   the first one keeps a name that it should drop, the third asks about
   the tool, and the answer is no.
-- **Still open.** What these four left is the subject of entries 63 to
+- **Closed later.** What these four left is the subject of entries 63 to
   65. What is left after those: experiments.md 9.36 and 9.39.
 
 ---
@@ -1216,11 +1226,12 @@ cannot be built, for four reasons.
   was read by the model as saying nothing about the others; written out
   for the others, "none", it was read. The model takes what is written,
   not what follows from it.
-- **Still open.** A scenario that goes over a limit next to a raised one
-  is found in 9 runs of 30. Asked which limits "4 boats go up in one
+- **Closed later.** A scenario that goes over a limit next to a raised one
+  was found in 9 runs of 30. Asked which limits "4 boats go up in one
   locking, and the ledger makes 4 calls of each of three tools" uses up,
-  the model counts the 4 boats against the raised limit of 4 boats, and
-  never the ledger's 12 calls against its 6 moves.
+  the model counted the 4 boats against the raised limit of 4 boats, and
+  never the ledger's 12 calls against its 6 moves. Entry 64 shows it
+  every limit: 52 runs of 60.
 
 ### 64. Showing every limit: the calls are counted against the one who makes them
 
@@ -1248,12 +1259,13 @@ cannot be built, for four reasons.
   question picks the names of a rule from its words, and the words name
   what the rule is about. Showing everything cost nothing that we could
   measure: no new wrong finding, and a run takes as long.
-- **Still open.** (1) A count needs more than half of the 8 answers, and
-  only about half count against the moves of the one who makes the calls:
-  the keeper's 6 red lights against its 5 moves are found in 2 runs of 5.
-  (2) "4 boats go through in one passage, in two lockings" is counted
-  against the 3 boats that one locking takes in 4 runs of 10: right about
-  the scenario, wrong about why.
+- **Closed later.** A count needs more than half of the 8 answers, and
+  only about half counted against the moves of the one who makes the
+  calls: the keeper's 6 red lights against its 5 moves were found in 2
+  runs of 5. Entry 65 asks again where too few answers count.
+- **Still open.** "4 boats go through in one passage, in two lockings" is
+  counted against the 3 boats that one locking takes in 4 runs of 10:
+  right about the scenario, wrong about why.
 
 ### 65. Asking again where too few answers count
 
@@ -1289,6 +1301,10 @@ cannot be built, for four reasons.
   count: 3 runs of 30 on the new set (experiments.md 9.39). (2) "4 boats
   go through in one passage, in two lockings" is still counted against
   the 3 boats that one locking takes.
+
+---
+
+## I. What a check costs
 
 ### 66. Four answers instead of eight: what a check costs, and what it finds
 
@@ -1336,7 +1352,7 @@ cannot be built, for four reasons.
 
 ---
 
-## I. Not solved
+## J. Not solved
 
 What the tool still does not do is one list: section 9 of
 [experiments.md](experiments.md), each limit with an example and its size.
