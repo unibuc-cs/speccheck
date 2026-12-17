@@ -9,7 +9,7 @@
 | [3](#3-three-ways-the-translation-goes-wrong-and-the-three-repairs) | the three things that go wrong, and the repair for each |
 | [4](#4-how-sure-is-a-finding) | how much to trust a finding |
 | [5](#5-checking-a-change-against-the-specs-that-exist) | the same check for a change to specs that already exist (OpenSpec), and a change held against the code of its project |
-| [6](#6-where-we-are) | how we measure, and where the results are written |
+| [6](#6-how-we-measure-and-where-the-results-are) | how we measure, and where the results are written |
 | [7](#7-what-to-open-next) | what to run and read, in order, and a small glossary |
 
 ---
@@ -699,14 +699,20 @@ prompt names both:
 
 ### 3.3 Marking the findings that are probably not real
 
-The formulas describe one snapshot of the system, with no "before" and no
-"after". This produces findings that are correct as logic and meaningless in
-practice. They come in two shapes, which are told first. A third reason
-for a doubt, a formula that says more than its rule, is told last. Two more
-belong to the specs of an agent system and are in 5.1: an example read as a
-rule, and two rules about two different things.
+Some findings are correct as logic and meaningless in practice. Such a
+conflict stays in the report and is marked *doubtful*, for one of five
+reasons. The title of the finding gives the reason, in these words:
 
-The first shape is two events in the same instant. Take a newsletter spec:
+| The title says "doubtful: ..." | What happened | Example | Told |
+|---|---|---|---|
+| "needs two events at the same moment" | the two rules react to two different events, and Z3 let both happen in one snapshot | a signup and a change of address | here |
+| "the assumed facts say this situation cannot happen" | two conditions that exclude each other became two symbols, and Z3 made both true. A gap can have this mark too | "at least 24 hours before", "less than 24 hours before" | here |
+| "as they are written, the two requirements do not clash" | a formula says more than the words of its rule | "for a load that is marked for rewash" got lost | here |
+| "the situation says more than the example does" | an example was read as a rule for all cases (`--examples`) | "Example: the parcel was never delivered" | 5.1 |
+| "the two requirements speak of two different things" | two rules, each about a call of its own, in a spec about whole runs | the agent making one call, and the agent making another | 5.1 |
+
+**Two events at the same moment.** The formulas describe one snapshot of
+the system, with no "before" and no "after". Take a newsletter spec:
 
 ```
 rule 1      "WHEN a visitor submits the signup form THEN the system sends no email ..."
@@ -722,7 +728,7 @@ reads the spec, it also names the event each rule reacts to, the rule's
 *trigger*. A conflict between rules with different triggers is marked as
 doubtful.
 
-The second shape is a situation that cannot happen. Take a booking spec:
+**A situation that cannot happen.** Take a booking spec:
 
 ```
 "cancels at least 24 hours before": no fee        "less than 24 hours before": a late fee
@@ -761,7 +767,7 @@ model also doubted conflicts we had planted: "a server in maintenance mode
 does not allow clients to submit messages", for a rule that says what the
 server does in maintenance mode.
 
-A gap can have this second shape as well. In a laundry spec, "the slot is
+A gap can have this second mark as well. In a laundry spec, "the slot is
 free" and "the slot is taken" became two symbols, and Z3 can make both false:
 
 ```
@@ -772,8 +778,8 @@ fact        (or slot_is_free slot_is_taken)                                     
 Such a gap is marked as doubtful when the model has proposed that fact. It
 rarely does, so most gaps of this kind stay unmarked (experiments.md 3.9).
 
-One more shape has nothing to do with the snapshot: a formula that says
-more than the words of its rule. In a laundry project of ours
+**A formula that says more than the words of its rule.** In a laundry
+project of ours
 (`experiments/sets/eval31/laundry_pair`):
 
 ```
@@ -886,6 +892,17 @@ python -m speccheck --change specs/auth_change/openspec/changes/admin-never-lock
 ```
 
 It works in four steps:
+
+```mermaid
+flowchart LR
+    SP["the specs that exist"] --> M["1. our code merges:<br/>merged.md, the specs with<br/>the change applied, a label<br/>in every scenario (R1 to R5)"]
+    CH["the change"] --> M
+    M --> F["2. the model and Z3:<br/>the three stages,<br/>as for any spec"]
+    F --> S["3. our code selects<br/>the findings with a rule that<br/>the change added or modified"]
+    S --> W["4. the model words<br/>what was kept:<br/>report.md"]
+    M -- "a rule that the change<br/>removes is kept apart (X1)" --> G["Z3: is the situation<br/>of X1 still covered?"]
+    G -- "no: a gap opened<br/>by removing X1" --> S
+```
 
 1. **Our code merges.** It applies the change to the specs, the way OpenSpec
    itself does when a change is archived: requirements are matched by their
@@ -1000,8 +1017,8 @@ R6   "WHEN an express request is handled in a run THEN `request_signoff` is not 
 ```
 
 1. The two rules react to two different happenings: a call that succeeds,
-   and a request that is handled. In 3.3 that is the first shape of a
-   finding that is probably not real, two events at the same moment.
+   and a request that is handled. In 3.3 that is the first reason for a
+   doubt, two events at the same moment.
 2. Here it is real: both happen in one run, an express request in a run
    with a plan, in which a parcel is shipped. With `--whole-run` the formal
    model says that a situation is a run. The mark is not given, and the
@@ -1017,29 +1034,20 @@ R6   "WHEN an express request is handled in a run THEN `request_signoff` is not 
 Without the option, all 12 such conflicts of the test were found and all 12
 were marked doubtful.
 
-The option also changes how the symbols are described. When the model lists
-them (stage 1), its prompt speaks of "one snapshot of the system: what is
-the case or is happening". For a spec about runs it then often wrote a
-moment:
+The option also changes how the symbols are described, and every later
+question is answered by these descriptions, not by the words of the spec:
 
 ```
 without the option's paragraph   ask_grower_made: "A call to ask_grower is being made"
 with it                          ask_grower_made: "A call of ask_grower was made in the run"
 ```
 
-1. Every later question is answered by these descriptions, not by the
-   words of the spec.
-2. Take the question of the chain below: a rule demands that an earlier
-   call of `ask_grower` was approved; is the statement `ask_grower_made`
-   then true? For "is being made" the model says no: "a past approved call
-   does not imply that a call is currently in progress". 0 to 2 of 8
-   answers say yes.
-3. So with `--whole-run` the prompt gets one more paragraph: the document
-   is about whole runs, and every symbol is a fact about the run as a
-   whole, which stays true once it has happened.
-4. For "was made in the run" 8 of 8 answers say yes. And most of the time
-   the question is not even needed: the rule is now translated with that
-   symbol in it, `(and ask_grower_made ask_grower_approved)`.
+A rule demands that an earlier call of `ask_grower` was approved. Is
+`ask_grower_made` then true? For "is being made" the model says no: "a past
+approved call does not imply that a call is currently in progress". So with
+`--whole-run` the prompt says that every symbol is a fact about the run as a
+whole, which stays true once it has happened. For "was made in the run" 8
+of 8 answers say yes.
 
 **An example is one case** (`--examples PATTERN`). The second change adds
 three cases of one request:
@@ -1060,29 +1068,20 @@ R10   "Example: the customer cancels"            WHEN the same request runs and 
    option: a pattern that is looked for in the name of a scenario and in
    the lines below it. Here it is `"^Example:"`. Our code marks the rules
    of those scenarios.
-3. For each example in a conflict, Z3 is asked whether its own case is the
-   whole situation: do its condition and what it demands make the other
-   rules of the conflict apply? R9's case is a parcel in the warehouse.
-   Nothing in it says that the customer cancels, so R10 does not apply in
-   it.
-4. Z3 is asked a second thing: can the example's case be with the other
-   rules obeyed? Take an example in which `ship_parcel` is refused, and a
-   rule "WHEN any call of `ship_parcel` is made THEN it never succeeds for
-   a parcel on hold". The example makes the rule apply, and the two can be
-   obeyed together. A conflict between them needs a run in which a call
-   succeeded, and the example does not describe one.
-5. If one example of the conflict fails one of the two tests, the conflict
+3. For each example in a conflict, Z3 is asked two things. Do its condition
+   and what it demands make the other rules of the conflict apply? R9's
+   case is a parcel in the warehouse. Nothing in it says that the customer
+   cancels, so R10 does not apply in it. And can its case be with the other
+   rules obeyed? An example in which `ship_parcel` is refused can be, with
+   a rule that says when the tool never succeeds.
+4. If one example of the conflict fails one of the two tests, the conflict
    is marked:
 
 > **2. Conflict (if the assumed facts hold, doubtful: the situation says more than the example does): Conflicting return rules**
 
-A conflict stays as it is when every example in it passes. That is the case
-for an example in which `ship_parcel` succeeds and nobody signs off, against
-R2: the example itself says that a parcel is shipped. It is also the case
-for two examples with the same condition and opposite outcomes. An example
-and a variant of it ("WHEN the same request runs while ...") are two cases:
-the variant makes the first one apply, but the first does not say what the
-variant adds.
+A conflict stays as it is when every example in it passes: an example in
+which `ship_parcel` succeeds and nobody signs off, against R2, says itself
+that a parcel is shipped.
 
 The third change, the second limit, is the example of 3.2: no option, and
 nothing is reported.
@@ -1130,64 +1129,12 @@ R5   "WHEN a call of `check_in_guest` succeeds in a late-arrival run THEN the an
 >   If an earlier call to ask_manager was approved, then a call to
 >   ask_manager was made in the run.
 
-Six things in this question were each learned from a form of it that
-failed (experiments.md, section 4):
-
-1. The model sees the words of the rule, not its symbols. A symbol can say
-   less than the rule.
-2. It sees the one statement alone, not a whole situation.
-3. Its prompt says that what a system would merely need is a "no": "to give
-   the return label it must have found the parcel" is how a system works,
-   not what the words say.
-4. Its prompt says that B is not given. Shown B as a fact marked TRUE, the
-   model took it as given where B is one of the cases in which the rule
-   applies. In another project of ours, R2 is "WHEN a call of `ask_vet` or
-   `order_medicine` is made THEN the agent making it is the reception
-   agent". Is `order_medicine` then called? Up to 7 of 8 answers said yes:
-   the fact says that it is called, so the rule applies. But the rule
-   applies when `ask_vet` is called, too. Asked "must B be true?", 8 of 8
-   answers say no.
-5. Its prompt says which situations count: those in which the condition of
-   the rule is the case, and not any run of a system that has the rule,
-   such as a run in which no check-in succeeds and "the requirement imposes
-   no constraints".
-6. A yes says what makes B true: what the rule demands, or its condition
-   alone. "WHEN a call of `ask_manager` is refused THEN the answer says
-   so": a call was made, whatever is answered. Such a yes is kept as a fact
-   about the condition. Kept as a fact about the rule being obeyed, it made
-   a situation that R4 forbids by itself (a late-arrival run in which the
-   manager refuses) look like a conflict between that rule and R4.
-
-In the hotel project, a rule says that "the guest's card was verified at
-check-in", and a change adds a rule about calls of `verify_card`. "Verified
-at check-in" does not say "called in this run": no answer says yes in 10 of
-12 runs, at most 4 of 8 in the others, and nothing is reported.
-
-The same question helps an example that breaks a rule. "... THEN the plan
-is written once AND `check_in_guest` succeeds once AND `ask_manager` is
-never called" breaks R1. But "succeeds once" became a count, and R1 is about
-"a call succeeds", so by the formulas the example did not make R1 apply, and
-its conflict was marked doubtful. Asked with the words of the example, the
-model says that it does, and the mark is not given.
-
-**A scenario that reacts to either of two calls** (no option). In an
-optician's project of ours (`experiments/sets/eval24/optician_direct`), R2 is
-"WHEN a call of `order_lenses` or `order_frame` is made THEN the run writes
-an audit entry".
-
-1. When the model reads the document, it names for each rule the event it
-   reacts to, its trigger (3.3). A rule has one.
-2. R2 reacts to either of two events. So the model lists R2 twice, with the
-   same words: once with the trigger `order_lenses_called`, once with
-   `order_frame_called`.
-3. The check of a change tells the rules of the change from the others by
-   their labels, so two rules labelled R2 would stop it.
-4. So our code keeps such copies, one label and the same words, as one
-   rule. Their triggers differ, so the rule has none.
-5. The translations never see the trigger. R2 becomes
-   `(or order_lenses_called order_frame_called) => audit_entry_written`, and
-   a change that says "no audit entry" for `order_frame` in a warranty run
-   gets its conflict with R2.
+What the question is told, and why each sentence of it is there, is in
+plan.md 5.7 (check 6). One of them: what a system would merely need is a
+"no". In the hotel project a rule says that "the guest's card was verified
+at check-in", and a change adds a rule about calls of `verify_card`.
+"Verified at check-in" does not say "called in this run", and nothing is
+reported.
 
 **Two rules, each about a call of its own** (with `--whole-run`). In a
 brewery project of ours (`experiments/sets/eval30/brewery_other_who`):
@@ -1200,20 +1147,17 @@ R21   "WHEN a call of `open_weekend_shift` is made THEN the agent making it is t
 ```
 
 1. Many calls are made in one run. The model wrote "the agent making it"
-   as one fact about the run: `agent_is_bottling`, `agent_is_weekend`.
-2. The question about two outcomes (3.2) is asked about these two symbols,
-   and the model says, rightly, that the agent making the call cannot be
-   both.
-3. So Z3 proves a conflict of R1 and R21 in every run that has both calls.
+   as one fact about the run, `agent_is_bottling`, `agent_is_weekend`, and
+   it says, rightly, that the agent making a call cannot be both (3.2). So
+   Z3 proves a conflict of R1 and R21 in every run that has both calls.
    Nobody meant one: the two rules speak of two calls.
-4. Our code takes each pair of rules that clash where both apply and that
-   have each a condition of its own. A rule and a special case of it ("...
-   is made in a weekend run") are the same call, and are left out.
-5. The model gets the words of the two rules and is asked eight times:
+2. Our code takes each pair of rules that clash where both apply and that
+   have each a condition of its own. A rule and a special case of it are
+   the same call, and are left out.
+3. The model gets the words of the two rules and is asked eight times:
    which thing is each demand about, and is it the same thing? Here 8 of 8
-   answers say "different": "the agent making the call of fill_batch or
-   order_caps", and "the agent making the call of open_weekend_shift".
-6. If more than half of the answers say "different", the conflict stays in
+   answers say "different".
+4. If more than half of the answers say "different", the conflict stays in
    the report and is marked: "doubtful: the two requirements speak of two
    different things".
 
@@ -1269,12 +1213,7 @@ R6   "WHEN vera sends an assayed request for a batch of b blanks, for every b fr
 > handover_to_assayer_count plus strike_blank_call_count. ...
 
 Only the two ends are tried, since limits and sums grow with the number. A
-range that fits (b up to 15: 30 actions) gives nothing, and neither does a
-range of things that are no actions ("the answer shows b weights", for b up
-to 90). The same report has a second conflict, marked doubtful: the
-project's example, "`strike_blank` is called once", against R6 with 30
-blanks. The example is one case, and says nothing of a batch (the mark of
-the list above).
+range that fits (b up to 15: 30 actions) gives nothing.
 
 ### 5.2 A project too large for one document
 
@@ -1470,167 +1409,26 @@ again, and for every rule of the change its names, the facts with their
 formulas, and the verdict.
 
 **The catalog is the team's file to keep.** The command that writes the
-facts is called again after the code has changed, and it keeps what is
-there. The
-numbers are from two commits of the real project, six days apart.
+facts is called again after the code has changed. It reads only the files
+that changed, and keeps every other fact, with its id and with what a
+developer marked on it: `"status": "confirmed"` for a fact that they found
+right, `"struck"` for one that is wrong, which the check then leaves out.
+Between two commits of the real project, six days apart, 3 of 58 files had
+changed: 575 of 582 facts stayed, 7 were taken out and named, 18 were new.
 
-1. **A file that did not change is not read again.** Three of the 58 files
-   had changed, and the model read those three.
-2. **A fact stays while the lines of its comment stand,** with its id and
-   with what a developer marked on it: `"status": "confirmed"` for a fact
-   that they found right, `"struck"` for one that is wrong. 575 of 582
-   facts stayed, 72 of them with a new line number.
-3. **A fact with a changed line is taken out, and the command names it:**
-   7 facts. What the model says of the new lines becomes new facts: 18,
-   every one on a line that the commits had changed.
-4. **The check does not use a struck fact.** It stays in the file, so that
-   it is not proposed again.
+The check does seven more things in steps 1, 3 and 4. Each repairs
+something that it got wrong at first. Here they are in one line each; the
+exact rule of each, on its example, is in plan.md 5.11.
 
-Six more things happen in steps 1, 3 and 4 of the check. Each repairs
-something that the check got wrong.
-
-**A name that the change only talks about.** A change to the desk of a
-herbarium, one of our test projects, says: "The care assistant now looks
-the loan up itself and names it in the damage report." And then: "Every
-assistant's list of tools is as it was, and no limit changes." Its rule:
-the care assistant calls `list_loans`. In the code the care assistant does
-not have that tool. Asked in step 1 what the change alters, the model
-(Qwen3.8) lists the care assistant, for the first sentence. A rule about a
-name that the change alters is not held against the code, so nothing was
-reported. Step 1 therefore has a second half.
-
-1. Each name that step 1 listed is asked about on its own. The model gets
-   the name, the words that were taken for it and what the change says of
-   itself, and picks one of three answers: the change says that *the code
-   of this name changes*; it says *what happens* once the change is made;
-   it says that the name *stays as it is*.
-2. The answers also say which part of the code the change edits, in the
-   change's own words ("`agents/seo.yaml`", "its list of tools"), what the
-   name gets, and a new number if it is a limit. A part of the code is a
-   file, a word that the change writes as code, or a definition, a list
-   of tools, a table, a setting or a mark. "The insights agent now audits
-   the section of the page in the same turn" names none: those words say
-   who does what.
-3. The name stays on the list if more than half of the 8 answers say that
-   its code changes, and at least half of those say what the change does
-   to it: a part of the code, a thing that it gets, or a number. Here 0 to
-   3 answers say that its code changes. The care assistant is taken off
-   the list, and the rule is reported as against the code. A change that
-   says only "When the ledger has charged the last boat of a locking, it
-   passes the work to the gates itself" gets answers that say that the
-   ledger's code changes, and name no part of it: the ledger is taken off
-   too.
-4. For a name whose code does change, the answers say what it gets.
-   "`agents/seo.yaml` lists `list_versions` from now on": the seo agent
-   gets `list_versions`. A rule of that change has the seo agent call
-   `rollback_page`, which the code has and which the seo agent does not
-   have. That is a finding: the change gives one tool, and the rule needs
-   another.
-5. A limit that the change raises is counted with the new number that the
-   answers give. "`runtime.max_tool_calls` is raised from 12 to 14", and a
-   scenario that takes 17 steps: the finding says "runtime.max_tool_calls
-   is 14 with the change, and the requirement takes [...] of it". A limit
-   that the change alters with no number that the answers agree on is
-   not counted at all.
-
-**A right that a change gives without the name of the tool.** The real
-project's change that cannot be built lists, among the files it edits,
-"`agents/translation.yaml`, `agents/publishing.yaml` (the hand-over)". Its
-rule has publishing hand work to translation, and in the code only the
-orchestrator has the tool that delegates, `route_to_agent`. The
-publishing agent is altered, rightly: its file is edited. But the answers
-name nothing that it gets.
-
-1. For such a name our code looks at what the answers of step 3 say it
-   has no means for: here `route_to_agent`.
-2. The model is asked about that tool alone: does the change name this
-   tool and say that the publishing agent gets it? 8 answers. A yes counts
-   only with words of the change that name the tool.
-3. Here all 8 say no, and the rule is reported, resting on "has tool
-   route_to_agent: only orchestrator". A change that means to give a tool
-   has to name it: for "`route_to_agent` goes into its definition" 7
-   answers of 8 say yes, and the tool counts as given.
-
-**A rule that does not say who does a thing.** "THEN the links are
-rewritten, nothing is republished, and p7 stays published", in a workflow
-of three agents. An answer of step 3 said "publishing cannot rewrite the
-links". The rule does not say that publishing rewrites them, and in the
-code the authoring agent can. Such a lack is left out: somebody who has no
-means for a thing is not held against a rule that does not name them,
-where another one in the catalog's connections has the means. What a rule
-demands is its text after THEN; a name in its condition says who is asked,
-or what came before. "WHEN the keeper is asked to close the lock for the
-night [...] THEN the chamber is drained": the keeper has no means to drain
-the chamber, the pumps have, and the keeper passes them the work. The
-keeper is not held against the rule.
-
-**One who passes no work on.** A change to the herbarium says that the
-care assistant gives a sheet whose label cannot be read to the catalogue
-assistant, and nothing about the code. In the code only the front
-assistant hands work over. The question about the code showed "hands work
-over to catalogue: only front", and still the model said, in 4 to 7
-answers of 8, that the code allows the care assistant to hand the sheet
-over, or that the change brings it. Where work passes between names of one
-kind, as from one assistant to another, the question now also shows those
-who pass none on: "care hands work over to: none". The hand-over is then
-reported in 4 runs of 5, where it was in none.
-
-**A name that is new with the change.** Another change says, in passing:
-"The tool `archive_page`, a write tool of the publishing agent, and the
-function behind it do not exist yet." Its rule: the publishing agent
-archives a draft. In step 1 the model lists nothing as altered, and in
-step 3 it says that the publishing agent has no means for it. That is
-true, and it is no finding: the change brings the tool.
-
-1. Our code lists the names that are new with the change: every word that
-   the change's text writes as code (between backticks, or with an
-   underscore) and that the catalog has no name for. Here: `archive_page`.
-2. A thing that somebody "has no means for" is left out if the means, or
-   that somebody, is such a new name. The code has no `archive_page` at
-   all, so there is nothing in the code that the rule could be against.
-3. "The seo agent publishes the page" stays a finding, also in a change
-   that brings a new tool: `publish_page` is a name of the catalog, and
-   the seo agent does not have it.
-
-**A count against a limit.** A third change: "WHEN the audit of a section
-lists n images without alt text, for any n from 1 to 20 THEN the optimizer
-calls `fix_alt_text` once for each of them AND ends with an answer". In the
-code an agent has 12 steps (`runtime.max_tool_calls`). The model does not
-compare numbers well, so it is not asked to.
-
-1. For every rule the model gets a second question: what does each limit
-   of the catalog count, in a run in which the rule is obeyed? It is shown
-   every limit with its number, not only those among the rule's names: a
-   scenario names what it is about, and the 12 steps of the one who makes
-   the calls are not in its words. For each limit that the rule uses up it
-   answers with an expression: for the 12 steps, "1 call of `audit_site`,
-   then n calls of `fix_alt_text`", `(+ 1 n_images_without_alt)`.
-2. Our code makes the fact from it: where the rule applies and is obeyed,
-   that number is at most 12.
-3. Z3 is asked as before whether the rule can be obeyed. With 5 images it
-   can. So Z3 also tries each number that the rule's condition leaves
-   open at its largest and its smallest value. With 20 images the rule
-   cannot be obeyed, and the finding says: "This is with the largest value
-   that its condition allows, 20; with other values it may be obeyed."
-4. The model also says, by choosing one of two words, whether work is
-   passed to the one it counts "once" or "several times" in that run. An
-   agent that is given a page nine times and makes three calls each time
-   makes 27 calls. They are held against its 12 steps only if the code
-   says that the 12 are for all the times together. Where the code does
-   not say, the count is left out: what the code does not say is not held
-   against a change.
-5. A count is kept when more than half of the 8 answers make it. Where
-   fewer do, and with their count the rule could not be obeyed, our code
-   asks the question once more, with every limit shown as before and one
-   sentence more: "Above all: does the requirement make anything happen
-   that `moves.pumps` counts?" Of the new answers it takes only what they
-   say of that limit, and keeps the count if more than half make it. In a
-   change that raises the caps of filling and draining to 3, "WHEN 3
-   boats go up one after another in one passage, each in a locking of
-   its own THEN the pumps make 3 successful calls of `fill_chamber` and 3
-   of `drain_chamber`": every answer counted the calls against the two
-   caps, which they fit, and only 3 to 6 of 8 the 6 calls against the
-   pumps' 3 moves. Asked again, most do.
+| In the change, or in its rule | What the check does |
+|---|---|
+| "The care assistant now looks the loan up itself", and nothing about the code | a name that the change is read as altering is asked about again, alone. It stays altered only if the change says what it does to its code |
+| "`runtime.max_tool_calls` is raised from 12 to 14" | a limit that the change raises is counted with its new number |
+| "`agents/publishing.yaml` (the hand-over)", in the list of files | an edited file gives no tool. The model is asked about the one tool that a rule needs; a change that means to give it has to name it |
+| "THEN the links are rewritten", with no word on who does it | somebody who has no means for a thing is not held against a rule that does not name them after THEN, where another has the means |
+| "the care assistant gives the sheet to the catalogue assistant", where only the front assistant hands work over | the question about the code also shows who passes no work on: "care hands work over to: none" |
+| "The tool `archive_page` [...] and the function behind it do not exist yet" | what a change brings is not held against it: a word that it writes as code and that the catalog has no name for |
+| "once for each of them", for any n from 1 to 20, where an agent has 12 steps | our code counts. The model says what the rule counts against each limit, as an expression, and Z3 tries the rule at the two ends of the range |
 
 Two things to keep in mind when you read such a finding:
 
@@ -1639,18 +1437,17 @@ Two things to keep in mind when you read such a finding:
   the code.
 - The seven answers of step 3 are there on purpose. A plain "does the code
   allow it?" would get a "no" also where the code merely does not check
-  something, and where the change itself adds what is missing. Given an
-  answer of its own for each of the two, the model uses them.
+  something, and where the change itself adds what is missing.
 
 This is an option: without `--catalog` nothing changes. How often it is
 right is in experiments.md, rows 8.7 to 8.28, and what it does not see in
 rows 9.26 to 9.39: a count that is a sum over two agents, for one, and a
 number that counts no calls, such as a toll, which the model may count
-against when step 5 names it.
+against when the question names it.
 
 ---
 
-## 6. Where we are
+## 6. How we measure, and where the results are
 
 ### 6.1 How we measure
 
@@ -1692,7 +1489,7 @@ Each is in one place:
 
 | What | Where |
 |---|---|
-| what the tool finds today, in five lines | [README.md](README.md), "Where the project stands" |
+| what the tool finds today, in one table | [README.md](README.md), "Where the project stands" |
 | every idea that stayed, with what came of it, one line for each that did not; the known limits | [experiments.md](experiments.md) |
 | the test sets, and one row for each experiment | [research.md](research.md) |
 | the problems in plain words, each with a real example | [research_issues.md](research_issues.md) |
@@ -1739,16 +1536,16 @@ that section 2 described:
 
 | File | Lines | What to look for |
 |---|---|---|
-| `speccheck/llm.py` | 200 | one function, `ask`: a prompt goes in, N answers come out as JSON. `_send` under it leaves out what a hosted model of OpenAI refuses in a request. Two small helpers that the other files use: `form` writes the form of an answer, `in_threads` asks about every item of a list at once |
+| `speccheck/llm.py` | 200 | one function, `ask`: a prompt goes in, N answers come out as JSON. Two small helpers that the other files use: `form` writes the form of an answer, `in_threads` asks about every item of a list at once |
 | `speccheck/logic.py` | 260 | `model` and `impossible`, the two questions for Z3 (1.2), and `same_meaning` |
-| `speccheck/checks.py` | 900 | `_search` forces rules to apply (2.3), and `clashing_end` tries a number at the two ends of its range (5.1); `find_conflicts` runs the two searches (3.2); `_try_other_readings` (3.1); then `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
+| `speccheck/checks.py` | 900 | `_search` forces rules to apply (2.3), and `clashing_end` tries a number at the two ends of its range (5.1); then `find_conflicts` (3.2), `find_gaps` and `find_scenarios` (2.4); `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
 | `speccheck/formalize.py` | 870 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
-| `speccheck/probe.py` | 1,160 | the nine kinds of question of step 6, in the order they are asked; `_ask` is what the six about a pair share; `parts` asks whether one count is a part of another (5.1), and the others are: `question` asks about one rule in a concrete situation (3.1 and 3.2), with `_renamed` for the second question about a link (3.2); `outcomes` and `conditions` ask about two outcomes and two conditions (3.2, 3.3); `applies` about a chain, `things` and `words` about two rules that clash (5.1, 3.3) |
+| `speccheck/probe.py` | 1,160 | the nine kinds of question of step 6, in the order they are asked. `_ask` is what the six about a pair of rules share; `question` asks about one rule in a concrete situation (3.1, 3.2) |
 | `speccheck/explain.py` | 430 | `evidence` writes the *Proven* lines; the wording prompt is above it |
 | `speccheck/cli.py` | 350 | `_run` calls the stages one after the other: `_document` (what is checked), `_models` (stage 1), `_findings` (stage 2), `_against_the_code` (5.3), then the wording |
 | `speccheck/change.py` | 540 | part 5: `merge` applies a change to the specs and labels the scenarios; `after_model` sets the removed rules apart; `about_change` selects the findings; `parts` and `combine_parts` for a project too large for one document (5.2) |
-| `speccheck/catalog.py` | 320 | 5.3: `draft` lets the model go through the comments of every file and write the facts of a catalog; `update` keeps a catalog that is there: it reads only the files that changed and keeps a fact while the lines of its comment stand |
-| `speccheck/code_check.py` | 950 | 5.3: `against` holds each rule of a change against the catalog, with what is known of the code in one record, `Known`; `altered` asks what the change alters and `new_names` lists what it brings; `_counts_of` makes a fact of what a rule counts against a limit; `_verdict` puts the two questions to Z3, and `_end_against` tries a number at the two ends of its range; `_unsure` finds a count that too few answers make and with which the rule could not be obeyed, to be asked again |
+| `speccheck/catalog.py` | 320 | 5.3: `draft` lets the model write the facts of a catalog from the comments of every file; `update` keeps a catalog that is there, and reads only the files that changed |
+| `speccheck/code_check.py` | 950 | 5.3: `against` holds each rule of a change against the catalog. `altered` and `confirmed` ask what the change alters, `new_names` lists what it brings, `_counts_of` makes a fact of what a rule counts against a limit, and `_verdict` puts the two questions to Z3 |
 
 About four lines in ten of these files are comments, docstrings and prompts.
 

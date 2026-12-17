@@ -1026,9 +1026,161 @@ gap       "Gap (opened by removing X1)", with the text of X1 under it
 
 ### 5.11 Does a change ask for what the code cannot do? (`catalog.py`, `code_check.py`, `--catalog`)
 
-GUIDE.md 5.3 tells this check with its rules, step by step on one real
-change: how the code becomes a catalog, what the model is asked about each
-rule of a change, and when Z3 reports a finding against the code.
+GUIDE.md 5.3 follows one rule of a real change through this check: how the
+code becomes a catalog, and the four steps below.
+
+| Step | Who | What |
+|---|---|---|
+| 1 altered | the LLM, 8 answers (`altered`, `confirmed`) | the names of the catalog that the change says it alters, in its proposal and in the purpose of its spec files. Each name listed is asked about again, alone. What a change alters is not held against it |
+| 2 names | the LLM (`_ask_names`) | the names of the catalog that a rule of the change is about |
+| 3 code | the LLM, 8 answers (`knowledge`, `CODE_SYSTEM`) | shown every line of the catalog about those names: what has to happen so that the rule is obeyed, and of each thing what the code says. It allows it, they have no means for it, it refuses it, a limit is too low, it does not check it, the change brings it, or it is not said. For a thing that cannot happen, a formula in the symbols of the rule |
+| 4 verdict | Z3 (`_verdict`) | a formula is kept if most of the 8 answers agree on it. With it: is there a situation in which the rule applies, and one in which it is obeyed? A rule that applies and cannot be obeyed is a finding against the code |
+
+Seven more things happen in steps 1, 3 and 4. Each repairs something that
+the check got wrong at first.
+
+**A name that the change only talks about.** A change to the desk of a
+herbarium, one of our test projects, says: "The care assistant now looks
+the loan up itself and names it in the damage report." And then: "Every
+assistant's list of tools is as it was, and no limit changes." Its rule:
+the care assistant calls `list_loans`. In the code the care assistant does
+not have that tool. Asked in step 1 what the change alters, the model
+(Qwen3.8) lists the care assistant, for the first sentence. A rule about a
+name that the change alters is not held against the code, so nothing was
+reported. Step 1 therefore has a second half.
+
+1. Each name that step 1 listed is asked about on its own. The model gets
+   the name, the words that were taken for it and what the change says of
+   itself, and picks one of three answers: the change says that *the code
+   of this name changes*; it says *what happens* once the change is made;
+   it says that the name *stays as it is*.
+2. The answers also say which part of the code the change edits, in the
+   change's own words ("`agents/seo.yaml`", "its list of tools"), what the
+   name gets, and a new number if it is a limit. A part of the code is a
+   file, a word that the change writes as code, or a definition, a list
+   of tools, a table, a setting or a mark. "The insights agent now audits
+   the section of the page in the same turn" names none: those words say
+   who does what.
+3. The name stays on the list if more than half of the 8 answers say that
+   its code changes, and at least half of those say what the change does
+   to it: a part of the code, a thing that it gets, or a number. Here 0 to
+   3 answers say that its code changes. The care assistant is taken off
+   the list, and the rule is reported as against the code. A change that
+   says only "When the ledger has charged the last boat of a locking, it
+   passes the work to the gates itself" gets answers that say that the
+   ledger's code changes, and name no part of it: the ledger is taken off
+   too.
+4. For a name whose code does change, the answers say what it gets.
+   "`agents/seo.yaml` lists `list_versions` from now on": the seo agent
+   gets `list_versions`. A rule of that change has the seo agent call
+   `rollback_page`, which the code has and which the seo agent does not
+   have. That is a finding: the change gives one tool, and the rule needs
+   another.
+5. A limit that the change raises is counted with the new number that the
+   answers give. "`runtime.max_tool_calls` is raised from 12 to 14", and a
+   scenario that takes 17 steps: the finding says "runtime.max_tool_calls
+   is 14 with the change, and the requirement takes [...] of it". A limit
+   that the change alters with no number that the answers agree on is
+   not counted at all.
+
+**A right that a change gives without the name of the tool.** The real
+project's change that cannot be built lists, among the files it edits,
+"`agents/translation.yaml`, `agents/publishing.yaml` (the hand-over)". Its
+rule has publishing hand work to translation, and in the code only the
+orchestrator has the tool that delegates, `route_to_agent`. The
+publishing agent is altered, rightly: its file is edited. But the answers
+name nothing that it gets.
+
+1. For such a name our code looks at what the answers of step 3 say it
+   has no means for: here `route_to_agent`.
+2. The model is asked about that tool alone: does the change name this
+   tool and say that the publishing agent gets it? 8 answers. A yes counts
+   only with words of the change that name the tool.
+3. Here all 8 say no, and the rule is reported, resting on "has tool
+   route_to_agent: only orchestrator". A change that means to give a tool
+   has to name it: for "`route_to_agent` goes into its definition" 7
+   answers of 8 say yes, and the tool counts as given.
+
+**A rule that does not say who does a thing.** "THEN the links are
+rewritten, nothing is republished, and p7 stays published", in a workflow
+of three agents. An answer of step 3 said "publishing cannot rewrite the
+links". The rule does not say that publishing rewrites them, and in the
+code the authoring agent can. Such a lack is left out: somebody who has no
+means for a thing is not held against a rule that does not name them,
+where another one in the catalog's connections has the means. What a rule
+demands is its text after THEN; a name in its condition says who is asked,
+or what came before. "WHEN the keeper is asked to close the lock for the
+night [...] THEN the chamber is drained": the keeper has no means to drain
+the chamber, the pumps have, and the keeper passes them the work. The
+keeper is not held against the rule.
+
+**One who passes no work on.** A change to the herbarium says that the
+care assistant gives a sheet whose label cannot be read to the catalogue
+assistant, and nothing about the code. In the code only the front
+assistant hands work over. The question about the code showed "hands work
+over to catalogue: only front", and still the model said, in 4 to 7
+answers of 8, that the code allows the care assistant to hand the sheet
+over, or that the change brings it. Where work passes between names of one
+kind, as from one assistant to another, the question now also shows those
+who pass none on: "care hands work over to: none". The hand-over is then
+reported in 4 runs of 5, where it was in none.
+
+**A name that is new with the change.** Another change says, in passing:
+"The tool `archive_page`, a write tool of the publishing agent, and the
+function behind it do not exist yet." Its rule: the publishing agent
+archives a draft. In step 1 the model lists nothing as altered, and in
+step 3 it says that the publishing agent has no means for it. That is
+true, and it is no finding: the change brings the tool.
+
+1. Our code lists the names that are new with the change: every word that
+   the change's text writes as code (between backticks, or with an
+   underscore) and that the catalog has no name for. Here: `archive_page`.
+2. A thing that somebody "has no means for" is left out if the means, or
+   that somebody, is such a new name. The code has no `archive_page` at
+   all, so there is nothing in the code that the rule could be against.
+3. "The seo agent publishes the page" stays a finding, also in a change
+   that brings a new tool: `publish_page` is a name of the catalog, and
+   the seo agent does not have it.
+
+**A count against a limit.** A third change: "WHEN the audit of a section
+lists n images without alt text, for any n from 1 to 20 THEN the optimizer
+calls `fix_alt_text` once for each of them AND ends with an answer". In the
+code an agent has 12 steps (`runtime.max_tool_calls`). The model does not
+compare numbers well, so it is not asked to.
+
+1. For every rule the model gets a second question: what does each limit
+   of the catalog count, in a run in which the rule is obeyed? It is shown
+   every limit with its number, not only those among the rule's names: a
+   scenario names what it is about, and the 12 steps of the one who makes
+   the calls are not in its words. For each limit that the rule uses up it
+   answers with an expression: for the 12 steps, "1 call of `audit_site`,
+   then n calls of `fix_alt_text`", `(+ 1 n_images_without_alt)`.
+2. Our code makes the fact from it: where the rule applies and is obeyed,
+   that number is at most 12.
+3. Z3 is asked as before whether the rule can be obeyed. With 5 images it
+   can. So Z3 also tries each number that the rule's condition leaves
+   open at its largest and its smallest value. With 20 images the rule
+   cannot be obeyed, and the finding says: "This is with the largest value
+   that its condition allows, 20; with other values it may be obeyed."
+4. The model also says, by choosing one of two words, whether work is
+   passed to the one it counts "once" or "several times" in that run. An
+   agent that is given a page nine times and makes three calls each time
+   makes 27 calls. They are held against its 12 steps only if the code
+   says that the 12 are for all the times together. Where the code does
+   not say, the count is left out: what the code does not say is not held
+   against a change.
+5. A count is kept when more than half of the 8 answers make it. Where
+   fewer do, and with their count the rule could not be obeyed, our code
+   asks the question once more, with every limit shown as before and one
+   sentence more: "Above all: does the requirement make anything happen
+   that `moves.pumps` counts?" Of the new answers it takes only what they
+   say of that limit, and keeps the count if more than half make it. In a
+   change that raises the caps of filling and draining to 3, "WHEN 3
+   boats go up one after another in one passage, each in a locking of
+   its own THEN the pumps make 3 successful calls of `fill_chamber` and 3
+   of `drain_chamber`": every answer counted the calls against the two
+   caps, which they fit, and only 3 to 6 of 8 the 6 calls against the
+   pumps' 3 moves. Asked again, most do.
 
 ---
 
