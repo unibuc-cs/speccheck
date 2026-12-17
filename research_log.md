@@ -6635,8 +6635,8 @@ Qwen4 on one.
 **Decision.** Step 67 stays; it is part of the check against the code,
 and without `--catalog` nothing changes. `eval37/` is development data
 now. The runs are `experiments/results/E51_eval37_{before,after}_{qwen38,qwen4}.json`
-with their tables. The limits are experiments.md 9.31 to 9.33 (and 9.34,
-seen on the real project in T85), and 9.30 is what the step repairs.
+with their tables. What the step left was repaired in E52
+(experiments.md 8.17 to 8.20).
 
 ## T85 — The real project's four changes, with step 67 and both models (2026-12-10)
 
@@ -6678,8 +6678,8 @@ retirement).
    way; the two others, and the one of its whole run, come from the first
    question listing no name at all, which it did in none of the 5 runs
    before. What the change gives to publishing is a right without a name,
-   and the step knows what somebody gets by names only (experiments.md
-   9.34). Here the finding agrees with the authors. A change that hands a
+   and the step knows what somebody gets by names only (repaired by
+   step 70, experiments.md 8.19). Here the finding agrees with the authors. A change that hands a
    right over in the same words, and whose specs allow it, would get the
    same finding, and there it would be false.
 2. **The batch of 60 is in one run of 11.** "runtime.max_run_tool_calls
@@ -6834,7 +6834,7 @@ three catalogs, `T86_contentops_catalog_qwen38.json`,
 
 **Question.** The user, after the push of 2026-12-10: "let's continue
 only with 3.8 if better. Then let's fix the things". The things were the
-four faults that E51 and T85 left (experiments.md 9.31 to 9.34): a change
+four faults that E51 and T85 left: a change
 that says what somebody does and nothing of the code is read as changing
 them; a change that raises one of two limits has a wrong finding in every
 run; what a change gives without a name for it is not known, and a name
@@ -7057,7 +7057,7 @@ the code, and without `--catalog` nothing changes. `eval38/` is
 development data now. The runs are
 `experiments/results/E52_eval38_{before,after}_qwen38.json` with their
 tables, and the re-check of `eval37/` is `E52_eval37_after_qwen38.json`.
-The limits that are left are experiments.md 9.35 to 9.38.
+What was left is the subject of E54 and E55.
 
 ## T87 — The real project once more, from a fresh clone, with the check against the code (2026-12-11)
 
@@ -7153,8 +7153,8 @@ change as it is written, alone on the two GPUs: 54 minutes.
 ## E54 — Steps 73, 75 and 76 on `eval40/`: three more repairs of the check against the code. They stay (2026-12-11)
 
 **Question.** The user, after the push of 02f170f: "go with option 2 and
-then 3". Option 3 was the four faults that E52 left (experiments.md 9.35
-to 9.38): a hand-over that the code forbids, in a change that says nothing
+then 3". Option 3 was the four faults that E52 left: a hand-over that the
+code forbids, in a change that says nothing
 of the code, is judged by the model as brought by the change; words of a
 change are taken for the part of the code that it edits; a raised limit is
 counted wrongly where another one is gone over; and a rule that names

@@ -4,23 +4,23 @@
 
 The three projects of eval35 to eval38 (ContentOps, the lock, the herbarium), with their code and their
 catalogs as they are, and 28 new changes. They are for four repairs of the check against the code
-(experiments.md 9.35 to 9.38). The kinds, and what the tool should give for each:
+(experiments.md 8.22 to 8.25, and 9.36). The kinds, and what the tool should give for each:
 
     brought  the change says what somebody does from now on and not a word about the code. One
              scenario has them hand work over, or delegate, where the code gives that right to
-             another only. That scenario is to be reported (9.38).
+             another only. That scenario is to be reported (8.25).
     worded   the same, and the sentence about what they do has words that could be taken for a part
              of the code: "at the office", "at its desk", "its own list". That scenario is to be
-             reported (9.35).
+             reported (8.22).
     beside   the change raises one limit, with its number, and a scenario goes over another limit,
              which stays. That scenario is to be reported (9.36).
     raised   the change raises a limit, and its scenario fits the new number and not the old one.
              Nothing is to be reported (9.36).
     asked    a rule names somebody in its condition only, "WHEN the keeper is asked to ...", and
              says what happens, not who does it; somebody whom the work can be passed to has the
-             means. The change adds no tool and no role. Nothing is to be reported (9.37).
+             means. The change adds no tool and no role. Nothing is to be reported (8.24).
     itself   the same condition, and the rule says that the one who is asked does the thing
-             itself, with a tool that they do not have. That scenario is to be reported (9.37).
+             itself, with a tool that they do not have. That scenario is to be reported (8.24).
 
 A hand-over is planted only where the code forbids it in every case: in the lock and the herbarium a
 role that may not pass work on still gives it back to the one it came from, so a hand-over back to

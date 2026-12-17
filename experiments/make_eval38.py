@@ -4,8 +4,7 @@
 
 The three projects of eval35 to eval37 (ContentOps, the lock, the herbarium), with their code and their
 catalogs as they are, and 27 new changes, 9 for each project. They are for four repairs of the check
-against the code (experiments.md 9.31 to 9.34, and the wrong finding on the real project's page
-retirement). The kinds, and what the tool should give for each:
+against the code (experiments.md 8.17 to 8.20). The kinds, and what the tool should give for each:
 
     silent   the change says what somebody does from now on and not a word about the code. One
              scenario demands a tool or a right that they do not have. That scenario is to be

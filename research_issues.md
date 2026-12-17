@@ -1036,7 +1036,7 @@ cannot be built, for four reasons.
   of the authors' own four reasons, and the way to it is half wrong: asked
   what publishing gets, the model names the new tool, which the change
   gives to translation. A right that a change gives without a name for it
-  is not seen by the narrow question (experiments.md 9.34).
+  is not seen by the narrow question (entry 60 repairs this).
 - **What it means.** Asked one broad question about a whole text ("what
   does this change alter?"), a model answers generously. Asked a narrow
   question about one name, with three answers to choose from, the same
@@ -1138,13 +1138,8 @@ cannot be built, for four reasons.
   the broad question. The repairs also catch each other's misses: where
   the first one keeps a name that it should drop, the third asks about
   the tool, and the answer is no.
-- **Still open** (experiments.md 9.35 to 9.38). A hand-over that the code
-  forbids, in a change that says nothing of the code, is judged by the
-  model as brought by the change (0 of 5). A limit raised beside the one
-  that is gone over is found less often on one project (2 of 5 where 4).
-  A rule that names somebody in its condition only, while somebody else
-  drains the chamber, is held against the one named (2 of 15 on changes
-  that should have no finding).
+- **Still open.** What these four left is the subject of entries 63 to
+  65. What is left after those: experiments.md 9.36 and 9.39.
 
 ---
 

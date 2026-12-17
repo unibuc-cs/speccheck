@@ -2,8 +2,8 @@
 
 With a catalog of a project's code, the tool holds each rule of a change
 against the code (`--catalog`; GUIDE.md 5.3). Steps 68 to 71 (E52) repaired
-four things; four others were still wrong after them (experiments.md 9.35
-to 9.38):
+four things; four others were still wrong after them (experiments.md 8.22
+to 8.25, and 9.36):
 
 1. **A hand-over that the code forbids is taken as brought by the change.**
    "The care assistant gives a sheet whose label cannot be read to the

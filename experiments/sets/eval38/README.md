@@ -4,7 +4,7 @@ With a catalog of a project's code, the tool holds each rule of a change
 against the code (`--catalog`; GUIDE.md 5.3). Step 67 (E51) made it ask, for
 each name that a change is said to alter, whether the words of the change
 say that the code of this name changes. Four things were still wrong after
-it (experiments.md 9.31 to 9.34; research_log.md, T85):
+it (experiments.md 8.17 to 8.20; research_log.md, T85):
 
 1. **A change that says nothing of the code is read as changing it.** "The
    assets agent now writes the alt text of an image when it attaches the
@@ -238,10 +238,10 @@ and repairs 1 and 3 would miss their second points; the 5 runs are all
 on that change. The code before has no finding on the `nobody` changes,
 so the set does not show the fault of repair 4. It is decided on the real project's change, as the rule says: a wrong finding in 0 of 16 runs where the code before had 3. The two
 findings after are on `night-closing`, whose rule names the keeper in
-its condition (experiments.md 9.37).
+its condition (experiments.md 8.24).
 
 What is still missed: `care-sends-unreadable-labels-on`, 0 of 5, where
-the model judges the hand-over as brought by the change (9.38); the
+the model judges the hand-over as brought by the change (8.25); the
 lock's `beside` change, 2 of 5 where 4 (9.36). The tables by change are
 `experiments/results/E52_eval38_{before,after}_qwen38.md`.
 
