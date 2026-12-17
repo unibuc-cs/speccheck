@@ -275,7 +275,7 @@ project deals with what can go wrong there:
 | What goes wrong | What speccheck does about it | More |
 |---|---|---|
 | a sentence has two meanings, and the model picks one | it looks for a second reading and, if the words do not decide, reports an *ambiguity* | GUIDE.md 3.1 |
-| the list of symbols has several for one thing, or none for what a rule demands | where the 8 translations differ only in the symbols they use, the strongest one that more than half of them imply is taken; a rule that could not be written is read a second time | GUIDE.md 3.1 |
+| the list of symbols has several for one thing, or none for what a rule demands | where the 8 translations differ only in the symbols they use, of those that more than half of them imply, the one that says most is taken; a rule that could not be written is read a second time | GUIDE.md 3.1 |
 | two rules say opposite things in different words | the model proposes *assumed facts* ("access cannot be both granted and denied"); what most answers agree on is used: it can add a conflict, and never hides one | GUIDE.md 3.2 |
 | a contradiction needs a step that no rule states: one rule demands "an earlier call of `ask_manager` was approved", another applies "when a call of `ask_manager` is made", and nothing says that an approved call was made | the model is asked whether the words of the first rule say so. A yes of most answers is an assumed fact | GUIDE.md 5.1 |
 | the logic has no time, and a formula can say more than the words of its rule, so some proven conflicts are not real | they are marked *doubtful*, not hidden. For two rules that clash, the model is asked whether their conditions can hold together, and whether the two clash as they are written | GUIDE.md 3.3 |
