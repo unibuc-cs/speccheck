@@ -1,64 +1,45 @@
 # speccheck: research hand-off
 
 Up to date on 2026-12-17. Quick, and only about the research: what is
-measured, what is open, what to read. How to run things, the working rules
-in full and where the data is are in `handover.md`, next to this note.
-Every other file is named from the root of the repository.
+measured and what is open. What to read and the working rules are in
+`handoff_prompt.md`, the state and where the data is in `handover.md`,
+both next to this note. Every other file is named from the root of the
+repository.
 
-## 1. The tool and the method, in short
+## 1. How a result is made
 
-- **The tool.** A local model (Qwen3.8-27B-FP8) writes each requirement of
-  a spec as logic, the Z3 solver proves conflicts and gaps, and the model
-  words the findings. It also checks an OpenSpec change against the specs
-  that exist, and, with a catalog of the code of its project, against that
-  code.
-- **How a result is made.** We write specs with one planted defect each,
-  so the right answer is known. A new test set is written and committed
-  before the change it tests, together with the rule that decides whether
-  the change stays. A set is a test once; afterwards it is development
-  data.
-- **So far:** 39 such tests. Every set up to `eval42/` has been read. The
-  next new set is `eval43/`.
+We write specs with one planted defect each, so the right answer is known.
+A new test set is written and committed before the design of the tool
+that it tests, together with the rule that decides whether that design
+stays (for example: in the 60 runs with a planted defect, it gains at
+least 3 more than it loses). A set is a test once; afterwards it is
+development data. There were 39 such tests so far, and every set up to
+`eval42/` has been used.
 
 ## 2. Where the results stand (with Qwen)
 
 One table of five lines: README.md, "Where the project stands". Each line
-says what is found of what is there, and what is reported that is not
-there. Not in that table: of the unclear rules, one model finds about half
-(experiments.md 9.3).
+says what is found of what was planted or known, and what is reported
+falsely. Not in that table: of the unclear rules, one model finds about half
+(experiments.md 9.3). Each experiment has a row in research.md; its
+section 3 says what limits the numbers.
 
-## 3. Open research questions
+## 3. What is open
 
-1. **A second real project of an agent system**, as a test nobody has
-   seen. The paper needs it. Ask the user before cloning one.
-2. **What the code allows** (GUIDE.md 5.3). The model writes down what
+What is next, and what waits for the user's yes, is told in section 2 of
+plan.md. No step is agreed for these limits:
+
+1. **What the code allows** (GUIDE.md 5.3). The model writes down what
    the comments of the code say, and the tool holds a change against it.
-   Open: it sees only what the catalog shows (experiments.md 9.27), and a
-   number that counts no calls, such as a toll, draws a count when the
-   question names it (9.39).
-3. **Known limits that no step is planned for:** the logic has no time;
-   two runs on the same specs give two reports; the fourth reason of the
-   real project is not found in the specs, only against the code. The full list is section 9 of
-   `experiments.md`.
+   A mark of the code reaches the check only if the project's script
+   writes it into the catalog as a connection (experiments.md 9.27). And a
+   number of the code that is a price is counted against as if it counted
+   calls: three tolls of 12 are reported as 36 against the toll of 12
+   (experiments.md 9.39).
+2. **The logic has no time** (experiments.md 9.23), and two runs on the
+   same specs give two reports (experiments.md 9.20).
+3. **The clause under a scenario is not read**, only its WHEN and THEN
+   lines. So the hand-over between two specialists of the real project is
+   found against the code only (experiments.md 8.2).
 
-## 4. Waiting for the user
-
-- Which of the questions of section 3 comes next.
-
-## 5. What to read, in this order
-
-| File | For |
-|---|---|
-| `experiments.md` | everything that was tried: a row for each idea that stayed, one line for each that did not. Section 9 is the list of limits. **Look an idea up here before proposing it** |
-| `research.md` | the test sets, one row for each experiment, and what limits the numbers (section 3) |
-| `research_issues.md` | the problems in plain words, one real example each |
-| `research_log.md` | the archive |
-| `plan.md`, section 2 | what is next, and how a step is made |
-
-## 6. State of the repository
-
-- The repository is `unibuc-cs/speccheck` on GitHub, branch `main`.
-- 221 tests pass; the saved examples that README quotes are among them.
-- The newest check of the real project is in
-  `experiments/TestingAgents/`. Its README gives the latest result, where
-  the rules come from and how the documents hang together.
+The full list is section 9 of experiments.md.

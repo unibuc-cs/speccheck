@@ -4,7 +4,8 @@
 project of an agent system. Its specs are written in OpenSpec form, under
 `trace-eval/openspec`. Its authors wrote four changes to it: three can be
 built, and one cannot, for four reasons that they give in
-`changes/README.md` of the project.
+`changes/README.md` of the project. QUICKSTART.md, step 4, says what the
+system does and what that change is.
 
 This folder holds the newest check of the four changes by speccheck: what
 went in, what the model answered, and the reports. Each change was checked
@@ -15,15 +16,19 @@ folder holds the latest result only; the earlier ones are told in
 
 ## The result
 
-| Change | Can it be built | Rules | Documents | Contradictions reported, doubtful ones aside | Findings against the code | Minutes on two GPUs, four at once |
+| Change | Can it be built | Rules | Documents | Contradictions reported, doubtful ones aside | Findings against the code | Minutes, the four together on two GPUs |
 |---|---|---|---|---|---|---|
 | `add-instant-bulk-takedown-workflow` | no | 275 | 24 | 5 | 4 | 177 |
 | `add-licence-expiry-sweep-workflow` | yes | 275 | 24 | 0 | 0 | 177 |
 | `add-page-retirement-workflow` | yes | 273 | 23 | 0 | 0 | 177 |
 | `add-scheduled-batch-republish-workflow` | yes | 270 | 24 | 0 | 0 | 153 |
 
-On the first change the 9 findings hold all four of the authors' reasons.
-In its `report.md`:
+The report of the first change numbers 35 findings: 4 questions about
+unclear rules (1 to 4), the 5 contradictions (5 to 9), 22 doubtful ones
+(10 to 31), which this page leaves aside
+([what the mark means](../../README.md#how-sure-is-a-finding)), and the 4
+against the code (32 to 35). The 9 that count hold all four of the
+authors' reasons:
 
 | The authors' reason | In the report |
 |---|---|
@@ -41,25 +46,22 @@ Three of the nine are wrong, and each came up in 1 or 2 documents only:
   demands that the plan is written: the two rules were translated with
   two names for one thing;
 - finding 35 (against the code, R481, in 2 of 24) says that the code
-  makes an emergency run ask for an approval, which the change forbids.
+  makes an emergency run ask for an approval. No fact of the catalog says
+  that.
 
 For the three other changes the right number is 0, and the tool reports
-0, and nothing against the code.
+0, and nothing against the code. Their reports number doubtful
+contradictions and questions, and two of them rules that were not checked.
 
 The same command was run once more on the first change, alone, as
 QUICKSTART.md writes it (54 minutes). It found three of the four reasons:
 the two contracts (15 of 24 documents), the batch against the budget (9
-of 24, and three times more with the budgets that the specs set), and the
-hand-over against the code (24 of 24). The takedown without an approval
-was not found: the 8 translations of R57, "nothing goes live or down in a
-plan without an approval", split 3, 3 and 2, so the rule was left out of
-the checks. Of the three wrong findings above, finding 35 came back (in 3
-of 24 documents) and the two others did not.
-
-The application, its specs and its code are as they were at the check
-before (2026-12-04); since then 9 spec files of the test harness changed,
-which the check leaves out. The labels moved by 7 with them: the two
-contracts were R477 and R479 then.
+of 24, and three more contradictions with the budgets that the specs
+set), and the hand-over against the code (24 of 24). The takedown without
+an approval was not found: the 8 translations of R57, "nothing goes live
+or down in a plan without an approval", split 3, 3 and 2, so the rule was
+left out of the checks. Of the three wrong findings above, finding 35
+came back (in 3 of 24 documents) and the two others did not.
 
 ## Where the rules come from
 
@@ -89,7 +91,8 @@ project's own files, and speccheck puts them into one text.
    change R473 to R486; the numbers between them belong to the test
    harness, which was left out (`--against "fs-*"`).
 
-261 + 14 = 275 rules for the first change.
+261 + 14 = 275 rules for the first change. The three others add 14, 12
+and 9 scenarios.
 
 ## How the documents hang together
 
@@ -97,13 +100,15 @@ project's own files, and speccheck puts them into one text.
 to about 100. So the text is cut into documents, and the labels hold them
 together.
 
-1. **One document for each spec file.** `parts/merged_01.md` holds the
-   first spec file and the change, `parts/merged_02.md` the second spec
-   file and the change, and so on (`change.parts`). A rule that exists is
-   in one document. A rule of the change is in all 24, because a
-   contradiction between a new rule and an old one shows only when both are
-   in one document.
-2. **A rule has the same label everywhere.** R466 is R466 in every
+1. **One document for each spec file that the change does not touch.**
+   The reports and the folder `parts/` call a document a part.
+   `parts/merged_01.md` holds the first spec file and the change,
+   `parts/merged_02.md` the second spec file and the change, and so on
+   (`change.parts`). The third change adds a scenario to an existing spec
+   file, so it has 23 documents. A rule that exists is in one document. A
+   rule of the change is in all 24, because a contradiction between a new
+   rule and an old one shows only when both are in one document.
+2. **A rule has the same label everywhere.** R484 is R484 in every
    document, and the model is told to return the rules under the labels of
    the document. So each `parts/formal_NN.json` lists its rules by label.
 3. **The names are not shared.** For each document the model chooses its
@@ -139,22 +144,10 @@ facts written by Qwen3.8 from the comments of the code at commit
 
 ## How to make it again
 
-**With the model**, one command for each change (QUICKSTART.md, step 4,
-says what the server must offer):
+The commands are in commands.md, section 9: one for each change with the
+model, and one without a model, from the answers saved here (about a
+minute). QUICKSTART.md says what the server must offer (step 3) and what
+the options mean (step 4).
 
-```
-python -m speccheck --change <the project>/trace-eval/openspec/changes/<name> --whole-run --examples "^use: scenario$" --against "fs-*" --catalog experiments/TestingAgents/catalog.json --base-url http://localhost:18200/v1 --out <a folder>
-```
-
-A new run is a new reading by the model. Most findings come back and some
-do not, so its report is not this one to the letter.
-
-**Without a model**, from the answers saved here, in about a minute. This
-gives the same contradictions, each without its title and its paragraph.
-The findings against the code are not among them: that check asks the
-model, and its answers are in `code_rules.json`.
-
-```
-python -m speccheck --change <the project>/trace-eval/openspec/changes/<name> --examples "^use: scenario$" --against "fs-*" --formal "experiments/TestingAgents/<name>/parts/formal_*.json" --out <a folder>
-python -m experiments.agents.tally <the project>/trace-eval/openspec/changes experiments/TestingAgents     # one table for the four changes
-```
+A new run with the model is a new reading. Most findings come back and
+some do not, so its report is not this one to the letter.

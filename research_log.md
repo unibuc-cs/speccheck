@@ -3,11 +3,13 @@
 **You do not need to read this file to understand the project.** What was tried and
 what came of it is in [experiments.md](experiments.md), one row for each idea, and
 the experiments are listed in [research.md](research.md). This file is the archive
-behind them: every experiment, trial and correction in the order it happened, with
-all tables and the exact prompts that were tried. It is kept for writing the paper.
+behind them: every experiment, trial and correction of what stayed, in the order it
+happened, with all tables and the exact prompts that were tried. It is kept for
+writing the paper.
 
 Entry names: `E` = experiment with a table, `T` = small trial or probe, `L` = lesson
-from a bug, `C` = correction of something we had wrong, `D` = decision.
+from a bug, `C` = correction of something we had wrong, `D` = decision. A held-out
+set is one that no design has seen yet.
 
 A path under `.scratch/` names a script or a copy of a run in the working folder of
 the one who ran it. That folder is not in the repository: the path says how a number
@@ -16,29 +18,33 @@ was made, and is nothing to run from a clone.
 ## The steps, and where each is told
 
 A step is one design change, numbered in the order in which it was made.
+Inside an entry, "step 3", "step 6" or "check 7" can also name a stage of
+the pipeline, and "the read step" is its first (plan.md, section 4).
 The table is the index of this file: for each step, the entries here that
-tell it (a heading `## E51 — ...`), and the rows of
-[experiments.md](experiments.md) that say what it tried and gave. A number
-that is missing is a step that did not stay; experiments.md has those in a
-line each, in its list of what did not stay.
+tell it (a heading `## E51 — ...`; T10 and T11 share one), and the rows of
+[experiments.md](experiments.md) that say what it tried and gave. This
+file tells only what stayed, so numbers of steps and of entries are
+missing. A step that did not stay is named in experiments.md, in its list
+of what did not stay, at the line of what was tried; steps 23 and 28 have
+no line there.
 
 | Step | What it added | Entries here | Rows of experiments.md |
 |---|---|---|---|
 | 1 | the formal layer, with no GPU: `logic.py`, `checks.py`, tests written by hand |  | 5.1 |
 | 2 | the model is served: `experiments/slurm/serve.sbatch`, `llm.py` |  |  |
-| 3 | the translation: `formalize.py` (read, sample, group) |  | 2.1 |
+| 3 | the translation: `formalize.py` (read, sample, group) | E1 | 2.1 |
 | 4 | the report: `explain.py`, `cli.py`, a README with real output |  |  |
 | 5 | many runs of one spec: `experiments/stability.py`; a third spec, in OpenSpec format |  |  |
-| 6 | assumed facts: sampled, voted, they can only add findings |  | 3.2 |
-| 7 | an LLM review of the text ("refinement"): built, measured, switched off | E3 | 8.3 |
+| 6 | assumed facts: sampled, voted, they can only add findings | E2 | 3.2 |
+| 7 | an LLM review of the text ("refinement"): built, measured, switched off | T4, E3 | 8.3 |
 | 8 | the first test set that the prompts have not seen (21 specs), and `experiments/evaluate.py` | E4 |  |
 | 10 | the rest of Kiro's formal part: conflicts of three rules; scenarios, judged by the model |  | 5.1, 5.8 |
-| 11 | links: what a rule demands, said in the names of the other rules | E5 | 3.4 |
-| 12 | a change against the specs that exist: planned here, built as step 31 |  |  |
-| 13 | a larger evaluation: the sets and the real changes are in research.md, section 1; a second real project of an agent system is left (plan.md, section 2) |  |  |
-| 14 | questions about one concrete situation, for a rule with two readings (`probe.py`) | E7 | 2.4 |
-| 15 | two repairs: a conflict can be marked doubtful; a link is tested by a question |  | 3.5, 6.2 |
-| 16 | the read step marks events, and a conflict that needs two at once is doubtful; the question about a reading rebuilt (A, B, either) | E8 | 2.4, 6.1 |
+| 11 | links: what a rule demands, said in the names of the other rules | T5, E5 | 3.4 |
+| 12 | a change against the specs that exist: built as step 31 |  |  |
+| 13 | a larger evaluation: the sets and the real changes are in research.md, section 1 |  |  |
+| 14 | questions about one concrete situation, for a rule with two readings (`probe.py`) | T6, E7 | 2.4 |
+| 15 | two repairs: a conflict can be marked doubtful; a link is tested by a question | T6, E6, E8 | 3.5, 6.2 |
+| 16 | the read step marks events, and a conflict that needs two at once is doubtful; the question about a reading rebuilt (A, B, either) | T7, E8 | 2.4, 6.1 |
 | 17 | events written as states: a counted happening gets an event and a count | T8, E9 | 1.5 |
 | 19 | `delete_property` repaired: a fact that makes a requirement impossible to obey is tested against its words | T10 | 3.6 |
 | 20 | failures as events: the read step names the event that each rule reacts to | T11, E10 | 1.5, 6.1 |
@@ -61,23 +67,22 @@ line each, in its list of what did not stay.
 | 41 | a second read for the rules that got no symbol | T31, E27, T32, T68 | 2.10 |
 | 42 | can the conditions of two rules that clash both hold? | T33, E28 | 4.5 |
 | 43 | a conflict between a rule and a special case of it says so | T35 | 6.6 |
-| 44 | specs about the runs of an agent system: `--whole-run`, `--examples`, a project checked in parts | E29 | 3.10, 4.20, 6.3, 6.8, 7.4 |
-| 45 | every example of a conflict must describe its situation | E30 | 6.4, 7.4 |
+| 44 | specs about the runs of an agent system: `--whole-run`, `--examples`, a project checked in parts | T36, T37, T38, E29 | 3.10, 4.20, 6.3, 6.8, 7.4 |
+| 45 | every example of a conflict must describe its situation | T38, E30 | 6.4, 7.4 |
 | 46 | does what one rule demands make another rule apply? | T39, E31, T40, T41 | 4.7 |
 | 48 | in that question the statement is one to judge, not a given | T43, E32, T44 | 4.10 |
 | 49 | a rule that the read step returns twice is one rule | T45, E33 | 1.11 |
 | 50 | what does not count in the question about what two rules demand | T46, T47, E34 | 4.3 |
 | 51 | which situations count in the question of step 46 | T48, E35 | 4.10 |
-| 52 | in a spec about runs, a symbol is a fact about the run | T50, E36 | 1.9 |
-| 53 | an example contradicts a rule only in its own case | T53, E37, T54 | 6.5 |
+| 52 | in a spec about runs, a symbol is a fact about the run | T49, T50, E36 | 1.9 |
+| 53 | an example contradicts a rule only in its own case | T52, T53, E37, T54 | 6.5 |
 | 54 | the questions about two rules: up to 200 for a document | T55, E38, T68 | 4.11 |
 | 55 | a rule whose translation can never be obeyed is read again | T56, E39, T57 | 2.11 |
-| 56 | two rules that clash, each about a call of its own: do they speak of the same thing? | T60, E40, T62 | 4.12 |
-| (none) | the search for conflicts made faster; no check changes | T63 |  |
+| 56 | two rules that clash, each about a call of its own: do they speak of the same thing? | T60, E40, T61, T62 | 4.12 |
 | 58 | do two rules that clash say so in their own words? | T69, E42 | 4.14 |
 | 59 | numbers that do not fit: the two ends of a range are tried, and the model is asked whether one count is a part of another | T70, E43 | 4.17, 5.6 |
 | 61 | the model writes the facts of a catalog of the code | E48 | 8.6 |
-| 62 | one rule of a change against the code (`--catalog`) | E49 | 8.7 |
+| 62 | one rule of a change against the code (`--catalog`) | T78, E49 | 8.7 |
 | 63 | what a change brings with it is not held against it | E50 | 8.9 |
 | 64 | a count against a limit: the model gives the expression, our code counts | E50 | 8.10 |
 | 65 | the catalog is kept, and not written anew | T83 | 8.11 |
@@ -92,34 +97,21 @@ The entries that belong to no step:
 
 | Entry | What it is |
 |---|---|
-| E1 | how stable are the findings? |
-| E2 | domain facts that can only add findings |
 | C1 | how Kiro itself finds the delete-property contradiction |
-| T4 | wording of the review prompt |
 | D1 | the formal part only |
-| T5 | translating a rule again without its private symbols |
 | D2 | a second held-out set |
-| T6 | building step 6 on development data |
-| E6 | the old evaluation set with step 6 |
 | D3 | a third held-out set |
-| T7 | rebuilding the reading questions |
 | D4 | a fourth held-out set, and a caveat for E8 |
 | D5 | a fifth held-out set |
 | D7 | a seventh held-out set |
 | E12 | the held-out set `eval7/` |
 | T18 | how often is the first read answer unusable? |
 | T28 | a rule that demands nothing |
-| T36 | a first trial on the specs of an agent system |
-| T37 | the same trial with the code of step 44 |
-| T38 | the tool itself on the project: four changes, each in parts |
-| T49 | symbols described as a moment in specs about runs |
 | T51 | TestingTheAgents from scratch with step 52, and three formalizations side by side |
-| T52 | what the six conflicts of the page retirement change are |
-| T61 | `eval29/` with check 7 |
+| T63 | the search for conflicts made faster; no check changes |
 | T74 | the check of the real project goes into the repository, and what one check costs |
 | T75 | a page for somebody who tries the tool, and the real project checked by one command for each change |
-| T76 | A hosted model of OpenAI as a second way to connect |
-| T78 | knowledge of the code: what the real project's code holds, and one fact tried by hand |
+| T76 | a hosted model of OpenAI as a second way to connect |
 | T85 | the real project's four changes, with step 67 and both models |
 | T86 | one model or two: the catalogs written by Qwen3.8, and what two models together would report |
 | T87 | the real project once more, from a fresh clone, with the check against the code |
@@ -134,10 +126,11 @@ The lessons L1 to L10 are one table at the end of the file.
   `Qwen/Qwen4-35B-A3B`, E51 with both, and T76 tried a hosted model of OpenAI.
 - **Model settings:** its "thinking" mode is off, answers are forced into a
   JSON schema, at most 4096 output tokens.
-- **Pipeline defaults:** read step at temperature 0 (one call); 8 samples per rule at
-  temperature 0.7; entropy thresholds 0.4 (accepted) and 1.0 (rejected); conflicts
-  triggered by at most 2 rules; at most 3 gaps. Changes over time: assumed facts from
-  E2; conflicts triggered by up to 3 rules from E4; links (formalize step 5) from E5.
+- **Pipeline defaults of the first entries:** read step at temperature 0 (one call);
+  8 samples per rule at temperature 0.7; entropy thresholds 0.4 (accepted) and 1.0
+  (rejected); conflicts triggered by at most 2 rules; at most 3 gaps. A later entry
+  says what it changed: assumed facts from E2, conflicts triggered by up to 3 rules
+  from E4, links from E5.
 - **Specs and the conflicts we expect** (rule numbers = position in the document):
 
   | Spec | Format | Expected conflicts | Source of the expectation |

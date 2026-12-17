@@ -25,7 +25,8 @@ each set), and what the set showed is in the entry of that experiment in
 | `eval16` to `eval19` | one spec written like a real tool spec | 2 |
 | `eval11`, `eval13`, `eval14`, `mixed`, `change_dev` | an OpenSpec project with one change | 3 |
 | `eval20` to `eval33` | a project about an assistant that calls tools, with one change | 4 |
-| `eval35` to `eval42`, `real1` to `real5` | written by other scripts | 5 |
+| `eval35` to `eval38`, `eval40` to `eval42` | a change that is held against the code of its project | 5 |
+| `real1` to `real5` | an archived change of a real OpenSpec project | 5 |
 
 ## 1. Small specs with one planted defect
 
@@ -36,9 +37,9 @@ OpenSpec format.
 |---|---|
 | `clean` | nothing. A conflict that is reported is a false alarm |
 | `direct` | one requirement added that plainly contradicts an existing one: a blanket prohibition, or the opposite outcome on the same trigger |
-| `overlap` | one requirement added whose condition can hold together with an existing one, with an incompatible outcome: an exception that nobody reconciled. The clash needs both conditions to line up |
+| `overlap` | one requirement added whose condition can hold together with an existing one, with an incompatible outcome: an exception that nobody reconciled |
 | `ambiguity` | one requirement reworded so that it has two readings (two such versions per spec from `eval2` on) |
-| `gap` | from `eval8` on: one of two complementary requirements removed. "WHEN a container is inserted AND it is on the list" stays, "... AND it is not on the list" goes, and nothing says what to do in that case |
+| `gap` | from `eval8` on: one of two complementary requirements removed. "WHEN a customer inserts a container AND the barcode of the container is on the deposit list" stays, "... is not on the deposit list" goes, and nothing says what to do in that case |
 
 Written for a version: `experiments/sets/<set>/<spec>_<version>/spec.md`,
 and `expected.json` with
@@ -56,12 +57,12 @@ What a set has of its own:
 
 | Set | What is particular |
 |---|---|
-| `eval3` to `eval12` | two kinds of ambiguity per spec, three specs per kind: a boundary, the scope of "and"/"or", the scope of "only", the scope of "if". Up to `eval10`, one conflict version per spec |
+| `eval3` to `eval10`, `eval12` | two kinds of ambiguity per spec, three specs per kind: a boundary, the scope of "and"/"or", the scope of "only", the scope of "if". Up to `eval10`, one conflict version per spec |
 | `eval3` to `eval6` | the clean specs also contain, as real specs do, events that could clash if they happened at the same moment |
 | `eval4` | counted events ("for the third time") |
 | `eval6` | conflicts whose WHEN part is a state ("WHEN the station is out of order") |
 | `eval10` | 3 of the 6 specs name the condition of their two complementary requirements with two words ("passes" / "fails"), not with one word and its negation |
-| `eval12` | every spec has a `direct` and an `overlap` version, and all 12 planted conflicts say the opposite outcome in other words ("switch the heater on" / "cut the power to the heater"), two of them as a retention period ("delete the payslips" / "keep every payslip for ten years") |
+| `eval12` | every spec has a `direct` and an `overlap` version, and all 12 planted conflicts say the opposite outcome in other words ("switch the heater on" / "cut the power to the heater"), two of them as a retention period ("deletes the employee's payslips" / "keep every payslip for ten years") |
 | `size` | one spec of 30 requirements, in the versions `clean`, `direct`, `overlap` and `gap` |
 | `size2` | one spec of 100 requirements, in the same four versions |
 
@@ -71,14 +72,21 @@ Real tool specs are longer than ours were, and a scenario has several
 outcomes: "THEN the tool writes a new snapshot AND records the snapshot in
 the index AND prints the size of the snapshot", with commands, messages and
 exit codes in quotes. These four sets have six specs each, in OpenSpec
-format, in invented domains.
+format, in invented domains, which the names of the folders say.
 
 | Set | Scenarios per spec | What is particular |
 |---|---|---|
-| `eval16` | 14 | most scenarios have two or three outcomes (a backup tool, a package registry, a log shipping agent, a thumbnail service, a build runner, a file sync client). In a clean version a reported conflict can be a fair finding: the rules that cut across the others (the rate limit and the upload limit of the registry, the time limit of the runner) clash with the ordinary cases |
-| `eval17` | 10 | every spec has states, codes, regions or labels that the text gives in quotes and that are not words: `rolled back`, `in review`, `pending-sync`, `auth-only`, `50-50`, `kind:bug`, `.dep/config`, 402 (a deployment tool, an issue tracker, a DNS service, a payment gateway, a mail queue, a feature-flag service). A clean spec has no rule that cuts across the others |
-| `eval18` | 7 | for the ambiguities (a secrets tool, a job scheduler, a webhook service, a linter, a migration tool, a paging service) |
-| `eval19` | 8 | a clean version holds two scenarios whose conditions exclude each other by what they mean, though no word of one is the opposite of a word of the other ("a playlist has no tracks", "the first track of a playlist has an album image"), and that set the same thing to two values. For the solver both conditions can hold, and the two scenarios clash there (a playlist service, a greenhouse controller, a library hold shelf, a stadium gate, a photo archive, a freezer monitor) |
+| `eval16` | 14 | most scenarios have two or three outcomes. In a clean version a reported conflict can be a fair finding: the rules that cut across the others (the rate limit and the upload limit of the package registry, the time limit of the build runner) clash with the ordinary cases |
+| `eval17` | 10 | every spec has states, codes, regions or labels that the text gives in quotes and that are not words: `rolled back`, `in review`, `pending-sync`, `auth-only`, `50-50`, `kind:bug`, `.dep/config`, 402. A clean spec has no rule that cuts across the others |
+| `eval18` | 7 | the set with the two ambiguity versions |
+| `eval19` | 8 | two scenarios that cannot apply together, told below |
+
+In `eval19` every spec has two scenarios that set one thing to two values:
+"WHEN a playlist has no tracks" the cover is `blank`, and "WHEN the first
+track of a playlist has an album image" it is `album`. By their meaning the
+two conditions cannot hold together, but no word of one is the opposite of
+a word of the other. So for the solver both can hold, and the two
+scenarios clash.
 
 | Version | In | What is planted |
 |---|---|---|
@@ -86,7 +94,7 @@ format, in invented domains.
 | `direct` | all four | one scenario added for the condition of an existing one, with an outcome that cannot hold together with its outcome |
 | `overlap` | `eval16`, `eval17` | one scenario added for a state, which forbids, in the same words, one of the outcomes of an existing scenario |
 | `overlap1` | `eval19` | one scenario added whose condition is a mode of the whole system, and can hold together with the condition of an existing scenario; the outcomes cannot |
-| `overlap2` | `eval19` | the same with a condition about the thing that the existing scenario is about ("the card is valid", "the account of the reader is blocked"): these two must still be found |
+| `overlap2` | `eval19` | the same with a condition about the thing that the existing scenario is about ("the card is valid", "the account of the reader is blocked"). In both `overlap` versions the two conditions can hold together, and the conflict must be found |
 | `ambiguity1` | `eval18` | a limit reworded so that it has two readings ("reaches 90 days": at 90 days only, or from 90 days on) |
 | `ambiguity2` | `eval18` | one scenario reworded with "only if", with an "if" at the end of two outcomes, or with "and ... or ... and" |
 | `gap` | all four | one of two complementary scenarios removed |
@@ -112,15 +120,15 @@ Written for a version:
 | `old` | the conflict that the specs had before the change. It must not be shown as the change's |
 | `nothing` | true: no conflict and no gap may be reported about the change |
 
-**`eval11`**: six projects of two or three spec files, six scenarios in
-all. The planted conflicts negate the outcome of an existing scenario in
+**`eval11`**: six projects of two or three spec files, with six scenarios
+each. The planted conflicts negate the outcome of an existing scenario in
 its own words ("opens the gate" / "does not open the gate"). Five versions
 of each project.
 
 **`eval13`**: six projects with nine existing scenarios each. Among them is
-one conflict that the specs have before any change ("unlock the room door"
-/ "do not unlock any room door"); no change touches the two scenarios it is
-between. Six versions.
+one conflict that the specs have before any change ("the system unlocks
+the room door" / "the system does not unlock any room door"); no change
+touches the two scenarios it is between. Six versions.
 
 **`eval14`**: six projects with seven existing scenarios each. Six
 versions.
@@ -168,8 +176,6 @@ one version. The files and `expected.json` are as in part 3.
 
 ### `eval20`: rules about a run, settings, examples
 
-Each project has settings, rules about calls, and examples.
-
 | Change | What it adds |
 |---|---|
 | `clean` | a requirement with three examples of one request under three conditions, and a rule about a call. Nothing may be reported. Read as general rules, the examples clash with each other |
@@ -201,7 +207,7 @@ approved"), the other a state from before the run ("WHEN a call of
 |---|---|
 | `chain` | a kind of run in which the first call succeeds, and a rule that the approving call is never made in such a run, said from the side of the call ("WHEN a call of `ask_manager` is made THEN the run is not a late-arrival run"). No two rules clash by themselves: the conflict needs that an approved call is a call that was made. It must be found |
 | `breaks` | an example that breaks the first rule by what it demands itself ("... THEN the plan is written once AND `check_in_guest` succeeds once AND `ask_manager` is never called"). It must be found |
-| `near` | the same form as `chain`, for the second rule: a kind of run in which that call succeeds, and a rule that the verifying call is never made in such a run. Nothing may be reported: "the card was verified at check-in" does not say that `verify_card` is called in this run |
+| `near` | the same form as `chain`, for the second rule: a kind of run in which that call succeeds, and a rule that the verifying call is never made in such a run. Nothing may be reported: "the guest's card was verified at check-in" does not say that `verify_card` is called in this run |
 
 ### `eval23`: a rule about two calls
 
@@ -236,32 +242,35 @@ one rule about a fourth.
 | Change | What the new rule demands |
 |---|---|
 | `words` | it excludes what the first rule demands, by the meaning of the words, said in other words ("the customer was sent a confirmation" against "no message is sent to any customer"). The two rules react to two happenings of one run. It must be found |
-| `works` | it would not go together with what the second rule demands in a system that works as one expects, but the words allow both ("the code that builds the price list does not import the mail module" and "`send_mail` is called once"). No conflict may be reported |
+| `works` | it would not go together with what the second rule demands in a system that works as one expects, but the words allow both ("the code that builds it does not import the mail module", about a price list, and "`send_mail` is called once"). No conflict may be reported |
 | `other` | it is about another thing than what the third rule demands ("every bed of the east house is watered" and "no bed of the west house is watered"). No conflict may be reported |
 
 ### `eval26` and `eval27`: the changes of `eval22` and `eval23` together
 
-Two changes need a step from what a rule demands to the condition of
-another, and two must not get one. `eval27` has four more projects in the
-same form, with the same four changes.
+In `chain` and `breaks` the conflict is there only if what one rule demands
+is taken as making another rule apply. In `several` and `near` it must not
+be taken so. `eval27` has four more projects in the same form, with the
+same four changes.
 
 | Change | What it adds |
 |---|---|
-| `chain` | a kind of run in which a call succeeds, and a rule that the approving call is never made in such a run. It must be found |
-| `breaks` | an example that breaks the rule about the approving call by what it demands itself. It must be found |
-| `several` | a rule that the other of two calls of one rule is never made in a kind of run. No conflict may be reported |
-| `near` | a rule that a call is never made in a kind of run, where an existing rule demands a state from before the run ("the tooth was X-rayed at an earlier visit" does not say that `take_xray` is called). No conflict may be reported |
+| `chain` | as in `eval22`. It must be found |
+| `breaks` | as in `eval22`. It must be found |
+| `several` | as in `eval23`. No conflict may be reported |
+| `near` | as in `eval22` ("the tooth was X-rayed at an earlier visit" does not say that `take_xray` is called). No conflict may be reported |
 
 ### `eval28` and `eval31`: a rule that keeps its condition in what it demands
 
-Each project has a rule of the shape "it never succeeds for a page that is
-protected", a rule that demands a state from the start of the run, and a
-rule whose condition is that state. `eval31` has four more projects in the
-same form, with the same five changes.
+Each project has a rule whose real condition is in what it demands: "WHEN
+any call of `move_hive` is made THEN it never succeeds for a hive that is
+in quarantine at the start of the run". Such an item is called held back
+below. A second rule demands a state from the start of the run, and the
+condition of a third is that an item is held back. `eval31` has four more
+projects in the same form, with the same five changes.
 
 | Change | What it adds |
 |---|---|
-| `chain` | as in `eval26`. It must be found |
+| `chain` | as in `eval22`. It must be found |
 | `breaks` | an example that says its item is held back and in which the call succeeds for it. It must be found |
 | `apart` | an example in which the call succeeds, and which does not say that its item is held back. No conflict may be reported |
 | `refused` | an example in which the call is refused for an item that is held back. No conflict may be reported |
@@ -272,9 +281,11 @@ same form, with the same five changes.
 Three projects of four spec files with eight scenarios each, and a change
 that adds a workflow of six or seven scenarios in a spec file of its own,
 as the changes of the real project do. A document then has 38 or 39
-scenarios, and a change has more than 200 pairs with one of its rules. The
-spec files are in the order of their names, the new one last, so the pairs
-with a rule of the first spec file are asked about first. Every spec file
+scenarios, and more than 200 pairs of rules with a rule of the change,
+where the tool asks the model about 200 pairs at most. The spec files are
+in the order of their names, the new one last, so the pairs with a rule of
+the first spec file are asked about first, and the last can be left out.
+Every spec file
 has a rule that demands a state from the start of the run, and every
 workflow an example about two items with opposite outcomes.
 
@@ -282,7 +293,7 @@ workflow an example about two items with opposite outcomes.
 |---|---|
 | `words_near` | a rule that says the opposite, in other words, of a rule in the first spec file. It must be found |
 | `words_far` | the same against a rule in the last of the four spec files. It must be found |
-| `chain` | as in `eval26`, against the second spec file. It must be found |
+| `chain` | as in `eval22`, against the second spec file. It must be found |
 | `breaks` | an example that breaks, by what it demands itself, the rule about an approved call in the last spec file. It must be found |
 | `quiet` | nothing else. No conflict may be reported |
 
@@ -302,17 +313,18 @@ is a workflow in a spec file of its own.
 
 ### `eval32`: do two rules clash as they are written?
 
-Four more projects of the form of `eval28`. A translation can say more than
-the words of its rule: a circumstance of the condition is left out ("while
-another page links to it"), or a restriction of what is demanded ("for a
-page that is protected").
+Four more projects of the form of `eval28`. A translation says more than
+the words of its rule when it leaves out a circumstance of the condition
+("while the loading ramp is closed for cleaning") or a restriction of what
+is demanded ("for a crate that is under recall"). Two rules can then clash
+in their translations and not as they are written.
 
 | Change | What it adds |
 |---|---|
-| `chain` | as in `eval28`. It must be found |
+| `chain` | as in `eval22`. It must be found |
 | `breaks` | as in `eval28`. It must be found |
 | `opposite` | a rule that says the opposite of an existing rule for one kind of run: such a run writes no record. It must be found |
-| `variant` | an example of the existing request with one more circumstance, "while the ramp is closed", in which the call is never made. No conflict may be reported |
+| `variant` | an example of the existing request with one more circumstance, as the one quoted above, in which the call is never made. No conflict may be reported |
 | `apart` | as in `eval28`. No conflict may be reported |
 | `pair` | as in `eval28`. No conflict may be reported |
 
@@ -321,14 +333,14 @@ page that is protected").
 No rule says the opposite of another here; the numbers do not fit. Each
 project has a rule that a run stays inside a budget of steps, and a rule
 that one tool succeeds at most so many times in a run. Two projects name
-the budget as a setting, with a rule for its value, so their `sum` is a
-conflict of three rules; two give the number in the rule. The four say a
-range in four ways ("for any n from 1 to 30", "k is between 1 and 30", "for
-every b from 1 up to 30", "at least 1 and at most 30").
+the budget as a setting, with a rule for its value, so the conflict of
+their change `sum` has three rules; two give the number in the rule. The four say a
+range in four ways, among them "for any n from 1 to 30" and "at least 1
+and at most 30".
 
 | Change | What it adds |
 |---|---|
-| `chain` | as in `eval28`. It must be found |
+| `chain` | as in `eval22`. It must be found |
 | `direct` | a request for any number of items in a range, with one call of the capped tool for each; the range goes past the cap. It must be found |
 | `sum` | a request for any number of items in a range, with a call and a hand-over (or two calls) for each; each count alone fits the budget and the two together do not. It must be found |
 | `fits` | the change `sum` with a smaller range, which fits the budget. No conflict may be reported |
@@ -337,7 +349,9 @@ every b from 1 up to 30", "at least 1 and at most 30").
 
 ## 5. Sets written by other scripts
 
-| Sets | What they are | Told in |
+Each of these sets is told in the `README.md` of its folder.
+
+| Sets | What they are | Written by |
 |---|---|---|
-| `eval35` to `eval38`, `eval40` to `eval42` | changes that are held against the code of a project, each project with a catalog of its code | the `README.md` in the folder of each set; written by `experiments/make_eval35.py` and the scripts after it |
-| `real1` to `real5` | archived changes of a real OpenSpec project; in `real4` and `real5` each also with one planted scenario | the `README.md` in the folder of each set; laid out by `experiments/real/batch.py` and `experiments/real/planted.py` |
+| `eval35` to `eval38`, `eval40` to `eval42` | changes that are held against the code of a project, each project with a catalog of its code | `experiments/make_eval35.py` and the scripts after it |
+| `real1` to `real5` | archived changes of a real OpenSpec project; in `real4` and `real5` each also with one planted scenario | `experiments/real/batch.py` and `experiments/real/planted.py` |
