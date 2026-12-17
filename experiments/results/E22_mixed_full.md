@@ -29,4 +29,4 @@ Only findings that involve the change count; see change_run in evaluate.py.
 
 | Case | Runs | Expected, found in | Other conflicts about the change (rules: runs) | Gaps about the change | The old conflict, shown as the change's | Conflicts not shown |
 |---|---|---|---|---|---|---|
-| marathon_mixed | 3 | [R1, R22]: 3/3, [R3, R7]: 3/3, [R16, R21]: 3/3, gap R15: 3/3, gap R11: 3/3, gap R12: 3/3 | none | 9 | 0 | 5 |
+| marathon_mixed | 3 | [R1, R22]: 3/3, [R3, R7]: 3/3, [R16, R21]: 3/3, gap R11: 3/3, gap R12: 3/3, gap R15: 3/3 | none | 9 | 0 | 5 |

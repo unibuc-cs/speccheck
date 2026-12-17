@@ -757,9 +757,11 @@ def change_tables(data: dict) -> str:
 
     notes.append(f"- What a change cost the LLM, on average: {mean_cost([run.get('cost') for run in ok_runs])}.")
 
+    def by_number(rule: str) -> tuple:
+        return len(rule), rule  # R3 before R16
+
     def names(groups) -> str:
-        return ", ".join(sorted("[" + ", ".join(sorted(group, key=lambda r: (len(r), r))) + "]"
-                                for group in groups))
+        return ", ".join(sorted("[" + ", ".join(sorted(group, key=by_number)) + "]" for group in groups))
 
     details = ["| Case | Runs | Expected, found in | Other conflicts about the change (rules: runs) "
                "| Gaps about the change | The old conflict, shown as the change's | Conflicts not shown |",
@@ -771,8 +773,10 @@ def change_tables(data: dict) -> str:
             hits.update(f"gap {rule}" for rule in result["gap_found"])
             extras.update(names([group])
                           for group in result["conflicts"] - result["expected"] - result["allowed"])
-        wanted = ([names([group]) for group in runs[0]["expected"]]
-                  + [f"gap {rule}" for rule in runs[0]["gap_planted"]]) if runs else []
+        # Sets, so sorted: in the order of the document, and the same in every run of this script.
+        expected = sorted(runs[0]["expected"], key=lambda group: sorted(map(by_number, group))) if runs else []
+        planted_gaps = sorted(runs[0]["gap_planted"], key=by_number) if runs else []
+        wanted = [names([group]) for group in expected] + [f"gap {rule}" for rule in planted_gaps]
         details.append(
             f"| {name} | {len(runs)} | "
             + (", ".join(f"{what}: {hits[what]}/{len(runs)}" for what in wanted) or "nothing expected")
