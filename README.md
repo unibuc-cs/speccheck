@@ -275,13 +275,15 @@ project deals with what can go wrong there:
 There are three ways, and each one adds to the one before:
 
 ```mermaid
-flowchart LR
-    A["1. a spec<br/>python -m speccheck SPEC"] --> S["stage 1: the model translates<br/>stage 2: Z3 proves<br/>stage 3: the model rewords"]
-    B["2. an OpenSpec change, and the specs that exist<br/>python -m speccheck --change DIR"] -- "the change is applied<br/>to the specs" --> S
-    S --> R["report.md"]
-    S -- "the rules of the change,<br/>as formulas" --> K["each rule of the change<br/>against the code:<br/>the model reads, Z3 proves"]
-    C["3. the same change, and a catalog of the code<br/>... --catalog FILE"] --> K
-    K -- "findings<br/>Against the code" --> R
+flowchart TD
+    SP["a spec"] -- "1. python -m speccheck SPEC" --> ST
+    CH["an OpenSpec change,<br/>and the specs that exist"] -- "2. ... --change DIR<br/>the change is applied to the specs" --> ST
+    ST["stage 1: the model translates<br/>stage 2: Z3 proves<br/>stage 3: the model rewords"]
+    ST -- "the findings" --> R["report.md"]
+    ST -- "the rules of the change,<br/>as formulas" --> K
+    CAT["a catalog of the code"] -- "3. ... --change DIR<br/>--catalog FILE" --> K
+    K["each rule of the change against the catalog:<br/>the model reads, Z3 proves"]
+    K -- "the findings<br/>Against the code" --> R
 ```
 
 | Way | Command | What the report holds |

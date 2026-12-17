@@ -895,14 +895,15 @@ python -m speccheck --change specs/auth_change/openspec/changes/admin-never-lock
 It works in four steps:
 
 ```mermaid
-flowchart LR
-    SP["the specs that exist"] --> M["1. our code merges:<br/>merged.md, the specs with<br/>the change applied, a label<br/>in every scenario (R1 to R5)"]
+flowchart TD
+    SP["the specs that exist"] --> M
     CH["the change"] --> M
-    M --> F["2. the model and Z3:<br/>the three stages,<br/>as for any spec"]
-    F --> S["3. our code selects<br/>the findings with a rule that<br/>the change added or modified"]
-    S --> W["4. the model words<br/>what was kept:<br/>report.md"]
-    M -- "a rule that the change<br/>removes is kept apart (X1)" --> G["Z3: is the situation<br/>of X1 still covered?"]
+    M["1. our code merges: merged.md,<br/>the specs with the change applied,<br/>a label in every scenario (R1 to R5)"]
+    M --> F["2. the model and Z3:<br/>the three stages, as for any spec"]
+    M -- "a rule that the change removes<br/>is kept apart (X1)" --> G["Z3: is the situation<br/>of X1 still covered?"]
+    F --> S["3. our code selects the findings with a rule<br/>that the change added or modified"]
     G -- "no: a gap opened<br/>by removing X1" --> S
+    S --> W["4. the model words what was kept:<br/>report.md"]
 ```
 
 1. **Our code merges.** It applies the change to the specs, the way OpenSpec

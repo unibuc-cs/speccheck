@@ -1192,20 +1192,19 @@ the symbols. A finding names the rules and the facts that it needs, and
 gives its situation as a value for each symbol.
 
 ```mermaid
-flowchart LR
-    SP["the spec, in words"] -- "the model translates,<br/>Z3 compares the translations<br/>(formalize.py, probe.py)" --> F
+flowchart TD
+    SP["the spec, in words"] -- "the model translates, Z3 compares<br/>the translations (formalize.py, probe.py)" --> F
     subgraph F["formal.json"]
-        direction TB
         SY["symbols<br/>inventory_available: Bool"]
-        RU["rules: R1, R2 ...<br/>the words, and a condition and<br/>a demand written with the symbols"]
+        QA["the answers to the questions about two rules:<br/>outcome_pairs, condition_pairs ..."]
+        RU["rules: R1, R2 ...<br/>the words, and a condition and a demand<br/>written with the symbols"]
         BG["background, the assumed facts: F1, F2 ...<br/>formulas written with the symbols"]
-        QA["the answers to the questions<br/>about two rules: outcome_pairs,<br/>condition_pairs ..."]
-        SY --- RU
-        SY --- BG
+        SY --> RU
+        SY --> BG
         QA -- "a fact that came of an answer<br/>names its two rules" --> BG
     end
-    F -- "Z3 searches<br/>(checks.py)" --> FI["findings.json<br/>a conflict: its rules (R1, R4),<br/>the facts it needs (F2), and<br/>the situation, a value for each symbol"]
-    FI -- "the model words<br/>each finding<br/>(explain.py)" --> RE["report.md<br/>a title, an explanation,<br/>two options, and<br/>what was proven"]
+    F -- "Z3 searches (checks.py)" --> FI["findings.json<br/>a conflict: its rules (R1, R4), the facts it needs (F2),<br/>and the situation, a value for each symbol"]
+    FI -- "the model words each finding (explain.py)" --> RE["report.md<br/>a title, an explanation, two options,<br/>and what was proven"]
 ```
 
 ### `formal.json`: the spec as logic
