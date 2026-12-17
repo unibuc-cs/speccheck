@@ -22,10 +22,11 @@ If `uv sync` stops with a "hardlink" error on Windows, set
 
 ## 2. See it work, without a model
 
-The tool works in two halves. A model writes every requirement as a
-formula, and the Z3 solver then proves what is wrong with the formulas. For
-some specs the formulas are saved in the repository (`formal.json`), so the
-second half can be run alone.
+The tool works in three stages (README.md): a model writes every
+requirement as a formula, the Z3 solver proves what is wrong with the
+formulas, and the model puts the result into words. For some specs the
+formulas are saved in the repository (`formal.json`), so the solver can be
+run alone.
 
 **A sample spec of five lines** (`specs/order/requirements.md`). Its rule R2 says
 "when stock is unavailable, backorder the order", and its rule R3 says
@@ -61,7 +62,9 @@ uv run python -m speccheck --change specs/auth_change/openspec/changes/admin-nev
 ```
 
 The report shows what the change breaks: `Requirements R3, R5 cannot all be
-obeyed`, for an administrator with five failed logins.
+obeyed`, for an administrator with five failed logins. Every scenario of the
+project is one rule with a label, and the table at the end of the report
+says which scenarios R3 and R5 are.
 
 **A real project.** [experiments/TestingAgents/](experiments/TestingAgents/)
 holds the check of the four changes of
@@ -90,14 +93,16 @@ vllm serve Qwen/Qwen3.8-27B-FP8 --port 18200 \
 | `--max-num-seqs 128` | with vLLM's default the server did not start for this model |
 | `--data-parallel-size 2` (add it for two GPUs) | one copy of the model on each GPU |
 
-Then tell the tool where the server is. The key is read from
-`OPENAI_API_KEY`; a server that was started without a key accepts any
-value.
+The server is ready when `curl http://localhost:18200/v1/models` answers
+with the name of the model. Then tell the tool where the server is:
 
 ```
-export OPENAI_API_KEY=<the key of your server>        # PowerShell: $env:OPENAI_API_KEY = "<the key>"
 uv run python -m speccheck specs/order/requirements.md --base-url http://localhost:18200/v1 --out out/order_model
 ```
+
+The server above has no key, so nothing else has to be set. If yours has
+one, put it into `OPENAI_API_KEY` first: `export OPENAI_API_KEY=<the key>`,
+or in PowerShell `$env:OPENAI_API_KEY = "<the key>"`.
 
 This takes one to two minutes. The report has the findings of step 2 with
 their wording, and one scenario more (README.md, "A worked example").
@@ -133,7 +138,9 @@ model as well.
 
 **One spec file**, Markdown or plain text. The requirements are in Kiro's
 form ("WHEN ... THE System SHALL ...") or in OpenSpec's
-(`### Requirement` and `#### Scenario`):
+(`### Requirement` and `#### Scenario`). Another form is read as well, since
+the model lists the requirements it finds, but only these two were
+measured:
 
 ```
 uv run python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --out out/myspec
@@ -146,9 +153,9 @@ uv run python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 
 uv run python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1 --out out/<name>
 ```
 
-**Specs about an agent that calls tools** have three options of their own.
-The examples are from a small test project, a dispatcher that ships
-parcels.
+**Three more options.** The first two are for specs about an agent that
+calls tools, the third for any large project. The examples are from a small
+test project, a dispatcher that ships parcels.
 
 **`--whole-run`: give it when the rules speak of a whole run of the
 agent.** Two rules of the dispatcher:
@@ -202,8 +209,14 @@ folder name begins with `billing-` (`openspec/specs/billing-.../spec.md`),
 and against those that the change itself alters. The run is shorter. This
 pattern is a file-name pattern with `*`, not a regular expression.
 
-The last two options go with `--change` only. How the three work is in
-GUIDE.md, section 5.1.
+The last two options go with `--change` only. How they work is in GUIDE.md:
+5.1 for the first two, 5.2 for `--against`.
+
+**A large project.** When the specs have more than 100 scenarios, a change
+is checked in parts, without an option: each part is one spec file together
+with the files that the change touches (GUIDE.md 5.2). A finding then says
+in how many parts it came up. A part can hold about 140 rules; more do not
+fit into the model's first answer.
 
 **All three on a real project, with its code.**
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents) is the
@@ -239,26 +252,20 @@ git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
 uv run python -m speccheck --change ../TestingTheAgents/trace-eval/openspec/changes/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-*" --catalog experiments/TestingAgents/catalog.json --base-url http://localhost:18200/v1 --out out/bulk
 ```
 
-What this command gave us is in `experiments/TestingAgents/`: 5
-contradictions and 4 findings against the code. Together they hold all
-four of the authors' reasons; three of the nine are wrong, and each of
-those came up in only 1 or 2 of the 24 documents. A second run of the
-same command found three of the four: the rule about approvals got no
-translation that most of its 8 translations agreed on, and was left out.
-Set your report next to ours.
+What this command gave us, finding by finding, is in
+`experiments/TestingAgents/`; its README says which finding is which of the
+authors' reasons. Set your report next to ours. A second run does not give
+the same report to the letter (step 5).
 
 **How long it takes.** A spec of 5 rules: one to two minutes. A change to a
 small project about an agent, 9 rules: under five minutes. A spec of 100
 requirements: about 10 minutes. The change above: 54 minutes on two GPUs,
 with the check against the code.
+
 Every question is asked 8 times. With `--samples 4` the model writes about
-half as many tokens and a check takes about a third less time; on our test
-sets it found about as much, and asked about more rules that are clear
-(experiments.md 10.7).
-A project with more than 100 scenarios does not fit into one request, so
-its change is checked in parts, one document for each spec file, and the
-report says in how many of them a finding came up. One spec file may have
-about 140 requirements.
+half as many tokens and a check takes about a third less time. On our test
+sets it found about as much of what was planted, but it reported more false
+conflicts on real specs and more rules as ambiguous (experiments.md 10.7).
 
 ## 5. Read the report
 
@@ -275,7 +282,7 @@ The title of a finding says how far to trust it:
 | no remark | proven from the rules alone. Wrong only if a rule was written as the wrong formula |
 | `if the assumed facts hold` | proven with a fact that the model added, such as "access cannot be both granted and denied". The report quotes the fact: judge it |
 | `doubtful: ...` | proven, but probably not real. The report says why |
-| `found in 18 of 24 parts` | for a project in parts: in how many documents it came up. The higher, the better |
+| `found in 18 of 24 parts` | for a project in parts: in how many parts it came up. The higher, the better |
 | `Not checked` | the requirement could not be written as a formula, so nothing was looked for |
 
 The full table, with real titles, is in README.md ("How sure is a

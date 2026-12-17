@@ -1,8 +1,9 @@
 # speccheck: the commands on one page
 
 New here? [QUICKSTART.md](QUICKSTART.md) goes from a clone to a first
-report. This page has every command, also those of our own work: the model
-on our cluster, the other options, the evaluations, the real project.
+report. This page has every command. Sections 4 to 7 are for anyone who
+checks specs. Sections 3 and 8 to 10 are those of our own work: the model
+on our cluster, the evaluations, the real project.
 
 Every command is run from the project folder. Put `uv run` before `python`,
 or activate the project's `.venv` once.
@@ -13,7 +14,7 @@ QUICKSTART.md, step 1.
 
 ## 2. Try it without a GPU
 
-The solver alone, on a formal model that is saved in the repository. The
+The solver alone, on a `formal.json` that is saved in the repository. The
 report has the proven findings, without wording and without scenarios.
 QUICKSTART.md, step 2, has the two smallest examples. Three more, of specs
 about the runs of an agent:
@@ -66,7 +67,7 @@ python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1
 python -m speccheck path/to/spec.md --base-url http://localhost:18200/v1 --out some/folder   # the default is the folder of the spec
 ```
 
-The spec is Markdown or plain text, in Kiro's EARS form ("WHEN ... THE
+The spec is Markdown or plain text, in Kiro's form ("WHEN ... THE
 System SHALL ...") or in OpenSpec's (`### Requirement` / `#### Scenario`).
 
 ## 5. Check an OpenSpec change
@@ -90,11 +91,8 @@ python -m speccheck --change path/to/openspec/changes/<name> --base-url http://l
 What the three options mean is in QUICKSTART.md, step 4.
 
 **A large project.** When the specs have more than 100 scenarios, the change
-is checked in parts, without an option: one document for each spec file that
-the change does not touch, holding that file and the files of the change. The
-parts are formalized at the same time and give one report, in which a finding
-among the rules of the change says in how many parts it was found, and what
-is not doubtful comes first. Not with `--review`.
+is checked in parts, without an option, and one report is written (GUIDE.md
+5.2). `--review` is refused then.
 
 **A change against the code.** With a catalog of the project's code (section
 7 says how one is made), each rule of the change is also held against the
@@ -104,17 +102,13 @@ code: does it demand what the code, as it is, does not allow?
 python -m speccheck --change path/to/openspec/changes/<name> --base-url http://localhost:18200/v1 --catalog path/to/catalog.json
 ```
 
-Such a rule comes into the report under "Against the code", with what the
-code fixes and the names it rests on, and `code_rules.json` says what was
-found for every rule of the change. Where a rule counts something against
-a limit of the code, the finding says with which number: "This is with the
-largest value that its condition allows, 20; with other values it may be
-obeyed." Without `--catalog` nothing changes.
+Such a rule comes into the report under "Against the code", with the lines
+of the catalog that it rests on, and `code_rules.json` says what was found
+for every rule of the change. Without `--catalog` this check is not made.
 
-What is not held against a change (what it says it alters, what it brings
-itself), and the path from a line of the code to a finding, are in GUIDE.md
-5.3. The main model does this check too, and writes the facts of a catalog
-(section 7). How often such a finding is right is in README.md ("Where the
+A thing that the change says it alters, or brings itself, is not held
+against it. That, and the path from a line of the code to a finding, are in
+GUIDE.md 5.3. How often such a finding is right is in README.md ("Where the
 project stands").
 
 ## 6. What comes out
@@ -126,12 +120,15 @@ how many tokens their prompts and the answers had, and the seconds it took
 every file that can be written ("Run it").
 
 To run the solver again after editing `formal.json` by hand (to remove a
-wrong assumed fact, for example):
+wrong assumed fact from its list `background`, for example):
 
 ```
 python -m speccheck path/to/spec.md --formal path/to/formal.json
-python -m speccheck --change path/to/openspec/changes/<name> --formal out/parts/formal_*.json --out out     # a large project: the models of all its parts
+python -m speccheck --change path/to/openspec/changes/<name> --formal out/parts/formal_*.json --out out     # a large project: the formal_*.json of all its parts
 ```
+
+With `--formal`, give `--examples` and `--against` as in the first run.
+`--whole-run` is saved in the file.
 
 ## 7. Other options
 
@@ -140,18 +137,27 @@ python -m speccheck --change path/to/openspec/changes/<name> --formal out/parts/
 | `--samples N` | answers drawn each time the model is asked something that is counted: the translations of a rule, the assumed facts, each question about the rules and about the code (default 8) |
 | `--temperature T` | variety of those answers (default 0.7) |
 | `--model NAME` | the model to ask (default: the one the server offers) |
-| `--review` | also let the LLM review the text (off by default, not part of the formal check) |
+| `--reasoning EFFORT` | how much the model thinks before each answer: `none`, `low`, `medium`, `high` (QUICKSTART.md, step 3) |
+| `--review` | the model also reads the text as a reviewer. Its notes come into the report and into `refined.md`: a judgement, not a proof (off by default; experiments.md 8.3) |
 
 **The catalog of a project's code.** One JSON file with the names that the
 code declares (tools, agents, skills, settings), how they are connected,
 and what the comments of the code say about how the system behaves, as
-facts. A script of the project writes the names and the connections; the
-model writes the facts, and each fact carries the words of the comment and
-their place. For the real project of section 9 (about 2 minutes on one
-GPU; the first command needs PyYAML, `pip install pyyaml`):
+facts. It is made in two steps:
+
+1. A script writes the names and the connections, without a model. Each
+   project needs its own, since only the project knows where it declares
+   its tools and agents. Ours for TestingTheAgents is
+   `experiments/agents/catalog.py`, and the format of the file is in
+   experiments/sets/eval35/README.md ("The catalog").
+2. The model writes the facts, for any project. Each fact carries the words
+   of the comment and their place.
+
+For the real project of section 9 (about 2 minutes on one GPU; the first
+command needs PyYAML, which `uv run --with pyyaml` fetches):
 
 ```
-python -m experiments.agents.catalog ../TestingTheAgents/trace-eval/traceeval/sut out/catalog.json     # names and connections
+uv run --with pyyaml python -m experiments.agents.catalog ../TestingTheAgents/trace-eval/traceeval/sut out/catalog.json     # names and connections
 python -m speccheck.catalog ../TestingTheAgents/trace-eval/traceeval/sut out/catalog.json --base-url http://localhost:18200/v1    # the facts
 ```
 
@@ -181,13 +187,20 @@ python -m experiments.make_eval eval20          # write a set again from the scr
 python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval18 --runs 3 --name my_run
 python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval20 --runs 3 --name my_run_agents --whole-run --examples "^Example:"    # specs about the runs of an agent
 python -m experiments.evaluate --rescore experiments/results/my_run.json          # score saved runs again, no LLM
-python -m experiments.evaluate --rescore experiments/results/my_run.json --conditions-base-url http://localhost:18200/v1 --name my_run_conditions    # ask the question about two conditions on saved runs that were made without it
-python -m experiments.evaluate --rescore experiments/results/my_run.json --applies-base-url http://localhost:18200/v1 --name my_run_applies    # the same for the question whether what one rule demands makes another rule apply
-python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-base-url http://localhost:18200/v1 --name my_run_outcomes    # the same for the question about two outcomes
-python -m experiments.evaluate --rescore experiments/results/my_run.json --things-base-url http://localhost:18200/v1 --name my_run_things    # the same for the question whether two rules that clash speak of the same thing
-python -m experiments.evaluate --rescore experiments/results/my_run.json --words-base-url http://localhost:18200/v1 --name my_run_words    # the same for the question whether two rules that clash do so as they are written
-python -m experiments.evaluate --rescore experiments/results/my_run.json --outcomes-again-base-url http://localhost:18200/v1 --name my_run_again    # ask the questions about two outcomes, two conditions and whether a rule applies again on runs that have them (to compare two prompts on the same runs)
+python -m experiments.evaluate --rescore experiments/results/my_run.json --conditions-base-url http://localhost:18200/v1 --name my_run_conditions    # ask one question again on saved runs, and score them
 ```
+
+The last command puts one question to the model on runs that are saved. The
+option says which (GUIDE.md 3.3 and 5.1 tell what each question is for):
+
+| Option | The question |
+|---|---|
+| `--conditions-base-url` | can the conditions of two rules that clash both hold? (for runs made without it) |
+| `--applies-base-url` | does what one rule demands make another rule apply? |
+| `--outcomes-base-url` | can two outcomes both be true? |
+| `--things-base-url` | do two rules that clash speak of the same thing? |
+| `--words-base-url` | do two rules that clash do so as they are written? |
+| `--outcomes-again-base-url` | the questions about two outcomes, two conditions and whether a rule applies, asked again on runs that have them (to compare two prompts on the same runs) |
 
 The sets for the check against the code, `eval35` to `eval42`, have a
 script of their own. It runs every change by the command of section 5, with
@@ -203,17 +216,19 @@ python -m experiments.eval35 --rescore experiments/results/E49_eval35.json      
 python -m experiments.eval35_facts experiments/sets/eval35/contentops experiments/results/E48_contentops_draft1.json    # which comments of the set a drafted catalog holds
 ```
 
+`--contentops` takes the `openspec` folder of the fetched TestingTheAgents,
+whose application is called ContentOps.
+
 Both scripts take `--samples N`, like speccheck (section 7), and their
 tables say what a run asked of the model on average. Every set was run
-with 8 answers and with 4 (E57). The commands of one such pair, and the
-table that sets all pairs side by side:
+with 8 answers and with 4 (experiments.md 10.7). One script writes the
+folders for those runs and sets the pairs side by side; its first lines say
+how a pair is run:
 
 ```
-python -m experiments.compare_samples --sets out/e57     # the sets in five folders, one for each kind, every spec named after its set
-python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs out/e57/wholerun --runs 1 --samples 4 --whole-run --examples "^Example:" --name E57_wholerun_4    # also kiro (--runs 3), single, changes and real, these without the last two options
-python -m experiments.eval35 --set eval42 --runs 1 --samples 4 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name E57_eval42_4
-python -m experiments.compare_samples --agents 4 out/agents_4     # the four changes of section 9, checked with --samples 4 into out/agents_4/<name>, saved as one round
-python -m experiments.compare_samples                             # experiments/results/E57.md, from the saved rounds (no LLM, 15 minutes)
+python -m experiments.compare_samples --sets out/e57             # the sets in five folders, one for each kind
+python -m experiments.compare_samples --agents 4 out/agents_4    # the four changes of section 9, checked with --samples 4 into out/agents_4/<name>
+python -m experiments.compare_samples                            # experiments/results/E57.md, from the saved runs (no LLM, 15 minutes)
 ```
 
 The changes of the OpenSpec tool's own repository (`experiments/sets/real1`
@@ -229,14 +244,14 @@ python -m experiments.real.translations experiments/results/my_real_run.json    
 
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents) has 33 spec files
 and four open changes under `trace-eval/openspec`. In its specs an example is
-a scenario whose clause says `use: scenario`, and the specs of the
+a scenario that has the line `use: scenario` under it, and the specs of the
 application are named `fs-*`. In bash:
 
 ```
 git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
 T=../TestingTheAgents/trace-eval/openspec/changes
 
-# 1. every change against the 24 spec files of the application, in parts, and against the code: 54 minutes for the first change alone on two GPUs, 153 to 177 for the four at once
+# 1. every change against the 24 spec files of the application, in parts, and against the code. On two GPUs the takedown change alone takes 54 minutes; started together, the four took 153 to 177 minutes each
 for change in $T/add-*; do
     python -m speccheck --change $change --whole-run --examples "^use: scenario$" --against "fs-*" \
         --catalog experiments/TestingAgents/catalog.json --base-url http://localhost:18200/v1 --out out/agents/$(basename $change)
@@ -270,13 +285,8 @@ done
 python -m experiments.agents.tally $T experiments/TestingAgents
 ```
 
-Against one spec file the check against the code takes 7 minutes on two
-GPUs. The catalog of the test set `eval35/` works as well:
-
-```
-python -m speccheck --change $T/add-instant-bulk-takedown-workflow --whole-run --examples "^use: scenario$" --against "fs-0214*" \
-    --catalog experiments/sets/eval35/contentops/catalog.json --base-url http://localhost:18200/v1 --out out/agents/takedown
-```
+For a short trial give `--against "fs-0214*"`: against one spec file, the
+check with the catalog takes 7 minutes on two GPUs.
 
 ## 10. When you are done
 
