@@ -27,8 +27,9 @@ other file is named from the root of the repository.
   specs/order/requirements.md --base-url https://api.openai.com/v1 --model
   gpt-6-luna --out out/order_openai` also prints what it was billed for.
   Then bring QUICKSTART.md, experiments.md 1.17 and T76 up to date.
-- 192 tests pass, and the saved examples give the same findings offline
-  (`python .scratch/saved_examples.py`).
+- 221 tests pass. Among them are the 13 saved examples that README
+  quotes: today's checks on each saved formal model give its saved
+  findings (`tests/test_cli.py`).
 
 ## 2. Read first
 
@@ -78,8 +79,8 @@ scratch since.
 1. **For the paper**: a second real project of an agent system, as a
    test nobody has seen. Ask before cloning one.
 2. **Push, when asked.** Before every push: read README.md in full and
-   bring it up to date, run the saved examples offline, scan for secrets
-   and personal details.
+   bring it up to date, run the tests (the saved examples are among
+   them), scan for secrets and personal details.
 
 A new design needs a new test set. Every set up to `eval42` has been read.
 The next new set is `eval43`.
@@ -147,5 +148,3 @@ The next new set is `eval43`.
   `.scratch/tta/offline_reports.sh PARTS OUT`.
 - **`.scratch/session3.sh`** starts a model server on one of the two
   machines, runs a plan and stops the server.
-- **`.scratch/saved_examples.py`** runs the saved examples that README
-  quotes, offline.

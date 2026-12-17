@@ -40,9 +40,9 @@ it at the entry that a row of `experiments.md` names.
    name, the source and the size when you ask.
 3. Commit or push only when the user asks. Commit messages carry no
    attribution to an AI. Before every push: read `README.md` in full and
-   bring it up to date, run `python .scratch/saved_examples.py` (13 lines
-   that end in "same"), and scan what goes out for names, addresses and
-   keys.
+   bring it up to date, run the tests (`python -m pytest tests`: the 13
+   saved examples that README quotes are among them), and scan what goes
+   out for names, addresses and keys.
 4. A design change follows the protocol: a new test set (`eval43/` is the
    next) is written and committed first, with the rule that decides; the
    design is tried on saved runs and frozen; then it is run on the new
@@ -80,5 +80,5 @@ steps on one real example.
 
 - Read, and score saved runs again without a GPU (`python -m
   experiments.evaluate --rescore FILE`).
-- Run the tests (`python -m pytest tests`: 177 pass).
+- Run the tests (`python -m pytest tests`: 221 pass).
 - Answer questions about the results from the saved files.
