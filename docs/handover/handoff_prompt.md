@@ -61,7 +61,8 @@ it at the entry that a row of `experiments.md` names.
 8. The newest check of the real project of an agent system is in
    `experiments/TestingAgents/`, and holds the latest result only: a new
    result replaces it, and the earlier ones are told in `research_log.md`.
-   The other data of that project is under `.scratch/`.
+   The other data of that project is in the working folder `.scratch/`,
+   which git ignores (`handover.md`, section 6).
 9. GPUs: look at the queue and at the machine outside the queue before a
    run, never touch another person's job, say how long a run will take
    before you start it, stop the server afterwards, and run from a copy

@@ -1,12 +1,14 @@
-# speccheck: where we are and what is next
+# speccheck: what a new working session needs
 
-Up to date on 2026-12-14, to start a new working session from. It holds
+Up to date on 2026-12-17, to start a new working session from. It holds
 only what a session needs at its start; everything else has a file of its
 own (section 2). The three hand-over notes are in `docs/handover/`; every
 other file is named from the root of the repository.
 
 ## 1. State
 
+- What the tool finds today is one table: README.md, "Where the project
+  stands".
 - The repository is `unibuc-cs/speccheck` on GitHub, branch `main`. The
   large files are there on a ref of their own, not on `main` (section 6).
 - The tool checks a spec, an OpenSpec change against the specs that exist
@@ -22,11 +24,10 @@ other file is named from the root of the repository.
   https://api.openai.com/v1 --model gpt-6-luna`, the key in `.env`, which
   git ignores; QUICKSTART.md, step 3; T76). On 2026-12-05 the account had
   no credits, and the user decided that no run on a hosted model is
-  planned: do not start one unless they ask. For such a run, `PYTHONPATH=.
-  uv run --env-file .env python .scratch/with_cost.py
-  specs/order/requirements.md --base-url https://api.openai.com/v1 --model
-  gpt-6-luna --out out/order_openai` also prints what it was billed for.
-  Then bring QUICKSTART.md, experiments.md 1.17 and T76 up to date.
+  planned: do not start one unless they ask. After such a run,
+  `usage.json` in its output folder says how many requests and tokens it
+  took (commands.md, section 6): bring QUICKSTART.md, experiments.md 1.17
+  and T76 up to date with it.
 - 221 tests pass. Among them are the 13 saved examples that README
   quotes: today's checks on each saved formal model give its saved
   findings (`tests/test_cli.py`).
@@ -40,7 +41,7 @@ other file is named from the root of the repository.
 | `QUICKSTART.md` | the page that is given to somebody outside the project who tries the tool: from a clone to a report on their own specs. Keep its commands true: each was run from a fresh clone (T75; the command for the real project, with `--catalog`, again in T87) |
 | `plan.md` | section 2: what is next, and how a step is made. Section 5: the exact rule behind each decision |
 | `research_issues.md` | the story in plain words, one real example for each problem |
-| `research_log.md` | the archive: the experiments and trials of what stayed, and the list of steps |
+| `research_log.md` | the archive: the experiments and trials of what stayed, and the table of steps, which is its index |
 | `experiments/TestingAgents/README.md` | the latest result on the real project, where its rules come from, and how the documents it is checked in hang together |
 | the memory notes of this project | the GPU machines, the real project, the full list of working rules |
 
@@ -55,24 +56,11 @@ The concrete goal is to make it useful on
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents),
 `trace-eval/openspec`: 33 spec files, 472 scenarios, 4 open changes. Its
 authors say that one change, `add-instant-bulk-takedown-workflow`, cannot
-be built, for four reasons:
-
-| The authors' reason | Found? |
-|---|---|
-| 1. the batch size against the step budgets (arithmetic) | yes, since step 59: in 8 of 24 parts in the newest run, and against the code in 2 |
-| 2. no approval, against the rule about plans | yes |
-| 3. a hand-over between two specialists, against the rule about who delegates | **yes, against the code** (`--catalog`): in 24 of 24 parts (T87), resting on "only the orchestrator has `route_to_agent`". It is not in the WHEN and THEN lines that the tool reads, only in the checker's clause under a scenario, so the specs alone do not give it |
-| 4. two contracts on one function | yes, in 17 of 24 parts |
-
-The newest reports, one run from scratch with the check against the code
-(T87): 5 contradictions that are not doubtful on that change and 4
-findings against the code, which hold the four reasons; three of the nine
-are wrong, each in 1 or 2 parts. On the three changes that can be built:
-nothing. Two runs on the same specs still give two reports: only reason 4
-came back in every reading of the project. Reason 2 was missed once, in a
-second run of T87 (the 8 translations of its rule R57 split 3, 3 and 2).
-Reason 1 is found since step 59, and came back in the three runs made from
-scratch since.
+be built, for four reasons. The four, what is found of each today, and in
+how many of the 24 documents that the project is checked in: the table at
+the top of section 8 of `experiments.md`; the newest run is its row 8.21
+(T87). Two runs on the same specs still give two reports (experiments.md
+9.20).
 
 ## 4. What is next
 
@@ -140,11 +128,13 @@ The next new set is `eval43`.
   the documents sent to the model and what came back (`parts/`), and the
   report. A new result replaces what is there; the earlier ones are told
   in `research_log.md` only.
-- **The clone of the real project**: `.scratch/tta/`. The run of T87, from
-  fresh clones of both repositories, with its logs: `.scratch/t87/`; its
-  reports made again without a model: `.scratch/t87/offline/`; the command
-  of QUICKSTART.md run once more as it is written: `.scratch/t87v/`.
-  Reports are made again from saved parts, without a model:
-  `.scratch/tta/offline_reports.sh PARTS OUT`.
-- **`.scratch/session3.sh`** starts a model server on one of the two
-  machines, runs a plan and stops the server.
+- **The working folder `.scratch/`** is ignored by git, and is on the
+  machine of the one who ran the experiments only. It holds the clone of
+  the real project (`.scratch/tta/`) and the run of T87 from fresh clones
+  of both repositories, with its logs (`.scratch/t87/`, and `.scratch/t87v/`
+  for the command of QUICKSTART.md run once more as it is written). Nothing
+  in the repository needs it: the reports of the real project are made
+  again from the saved parts, without a model, by the command of
+  commands.md, section 9.
+- **A model server** is started as commands.md, section 3, says, with
+  the scripts of `experiments/slurm/`.

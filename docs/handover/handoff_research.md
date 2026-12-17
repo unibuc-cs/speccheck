@@ -1,6 +1,6 @@
 # speccheck: research hand-off
 
-Up to date on 2026-12-14. Quick, and only about the research: what is
+Up to date on 2026-12-17. Quick, and only about the research: what is
 measured, what is open, what to read. How to run things, the working rules
 in full and where the data is are in `handover.md`, next to this note.
 Every other file is named from the root of the repository.
@@ -22,15 +22,10 @@ Every other file is named from the root of the repository.
 
 ## 2. Where the results stand (with Qwen)
 
-| What | Result |
-|---|---|
-| the two examples of the Kiro blog | both found |
-| planted conflicts, the two newest sets of projects about an assistant that calls tools | 57 of 60 and 52 of 60; no change that should give nothing has a conflict |
-| real OpenSpec changes with a conflict planted in them | found in 46 of 52 runs |
-| conflicts that nobody planted, on real OpenSpec changes | 20 read by hand, none is a real contradiction |
-| a real project of an agent system, whose authors give four reasons why one change cannot be built | all four found by one command for each change: three as contradictions of the specs, the fourth, which stands in a clause that the tool does not read, against the code (`--catalog`); three wrong findings on that change, none on the three others (T87) |
-| a change that demands what the code of its project does not allow (`--catalog`, with a catalog whose facts the model wrote) | on the five newest sets, with the code as it is now: a planted demand is reported in 348 of 360 runs; a wrong finding in 9 of 260 runs of changes that should have none (E56) |
-| unclear rules | one model finds about half of them |
+One table of five lines: README.md, "Where the project stands". Each line
+says what is found of what is there, and what is reported that is not
+there. Not in that table: of the unclear rules, one model finds about half
+(experiments.md 9.3).
 
 ## 3. Open research questions
 

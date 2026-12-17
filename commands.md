@@ -106,27 +106,16 @@ python -m speccheck --change path/to/openspec/changes/<name> --base-url http://l
 
 Such a rule comes into the report under "Against the code", with what the
 code fixes and the names it rests on, and `code_rules.json` says what was
-found for every rule of the change. A rule is not reported when the change
-says, in its proposal or in the purpose of its spec files, that it alters
-that part of the code, or when what the rule lacks is a name that the
-change itself brings (a word that it writes as code and the catalog does
-not have). Where a rule counts something against a limit of the code, the
-finding says with which number: "This is with the largest value that its
-condition allows, 20; with other values it may be obeyed." Without
-`--catalog` nothing changes. A sentence that says what somebody does from
-now on is not taken for the change altering them: each name that the
-change is read as altering is asked about once more, alone, and stays
-altered only if the change says what it does to its code. A limit that
-the change raises is counted with its new number. A change that edits
-an agent's file and names no tool for it ("`agents/seo.yaml` (the
-hand-over)") does not give it a tool: the model is asked about the one
-tool that a rule needs, and a change that means to give it has to name
-it.
+found for every rule of the change. Where a rule counts something against
+a limit of the code, the finding says with which number: "This is with the
+largest value that its condition allows, 20; with other values it may be
+obeyed." Without `--catalog` nothing changes.
 
-The main model does this check too, and writes the facts of a catalog
+What is not held against a change (what it says it alters, what it brings
+itself), and the path from a line of the code to a finding, are in GUIDE.md
+5.3. The main model does this check too, and writes the facts of a catalog
 (section 7). How often such a finding is right is in README.md ("Where the
-project stands"), and GUIDE.md 5.3 follows one line of the code to a
-finding.
+project stands").
 
 ## 6. What comes out
 
