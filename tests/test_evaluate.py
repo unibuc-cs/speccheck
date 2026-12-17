@@ -1,6 +1,5 @@
-"""Tests for asking probe.outcomes, probe.conditions and probe.applies again on saved runs
-(experiments.evaluate: _without_pairs, additions, load).
-No LLM, no GPU.
+"""Tests for experiments/evaluate.py: probe.outcomes, probe.conditions and probe.applies asked again on
+saved runs (_without_pairs, additions, load). No LLM, no GPU.
 """
 
 import json

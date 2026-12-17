@@ -62,7 +62,7 @@ def test_a_translation_that_can_never_be_obeyed_is_marked_and_not_rejected():
     # One symbol for two things: "crate c1 is loaded AND crate c2 is not loaded".
     assert _judge(vocab, [translation("(and crate_loaded (not crate_loaded))")] * 8)["never_obeyed"]
     assert "never_obeyed" not in _judge(vocab, [translation("crate_loaded")] * 8)
-    # A rule that never applies is not such a rule, and one that demands nothing is "empty" (test_empty.py).
+    # A rule that never applies is not such a rule, and one that demands nothing is "empty" (test_demands_nothing.py).
     never = {"reading": "", "antecedent": "(and door_opened (not door_opened))", "consequent": "false"}
     assert "never_obeyed" not in _judge(vocab, [never] * 8)
     assert _judge(vocab, [translation("true")] * 8)["empty"]
