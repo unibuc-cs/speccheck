@@ -1,16 +1,15 @@
 # speccheck: a minimal Kiro-style requirements checker
 
-**Want to run it? [QUICKSTART.md](QUICKSTART.md)** goes from a clone to a
-report on your own specs. **Want to understand it? Read
-[GUIDE.md](GUIDE.md) first.** It explains the same ideas one at a time, each
-from an example, with diagrams.
-
 speccheck reads a requirements document written in plain language and reports
 what is wrong with it: requirements that contradict each other (*conflicts*),
 situations that no requirement covers (*gaps*), sentences that can be read in
 two ways (*ambiguities*), and consequences the author may not have intended
 (*scenarios*). Every finding is given in plain language, with two choices:
 "A) keep as-is" or "B) change".
+
+**To run it**, [QUICKSTART.md](QUICKSTART.md) goes from a clone to a report
+on your own specs. **To understand it**, [GUIDE.md](GUIDE.md) explains the
+ideas of this page one at a time, each from an example, with diagrams.
 
 It follows the formal part of
 [Kiro's requirements analysis](https://kiro.dev/blog/deep-spec-analysis/). A
@@ -26,10 +25,14 @@ Z3 does the proving, and no language model is involved in that. Z3 can
 answer one kind of question: "is there a situation in which all these formulas
 hold?" Either it shows such a situation, or it proves that none exists.
 
-It also checks an OpenSpec *change* against the specs that already exist, and
-reports what the change breaks. As an option, it holds the change against
-the code of the project as well: it reports a rule that demands what the
-code, as it is, does not allow. [Run it](#run-it) shows the three ways.
+It also checks a *change* of an
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) project. There the specs
+are files under `openspec/specs/`, and a change is a folder under
+`openspec/changes/` that says which requirements it adds, rewrites or
+removes. speccheck applies the change to the specs and reports what the
+change breaks. As an option, it holds the change against the code of the
+project as well, and reports a rule that demands what the code, as it is,
+does not allow. [Run it](#run-it) shows the three ways.
 
 Everything quoted on this page is real output, produced with Qwen3.8-27B-FP8
 on vLLM.
@@ -57,8 +60,9 @@ First come the symbols, one variable for each fact the requirements talk about:
  "description": "The inventory for the submitted order is available."}
 ```
 
-`event` says whether the symbol is something that happens at one moment (an
-order is submitted) or a state, like this one.
+`sort` is the kind of value, here true or false. `event` says whether the
+symbol is something that happens at one moment (an order is submitted) or a
+state, like this one.
 
 Then come the rules. Each requirement is translated 8 times, independently
 (8 unless `--samples` sets another number), into an `antecedent` (when it
@@ -68,11 +72,11 @@ applies) and a `consequent` (what must hold then):
 {"id": "R2",
  "antecedent": "(and order_submitted (not inventory_available))",
  "consequent": "order_on_backorder",
- "status": "accepted", "clusters": [8], "entropy": 0.0}
+ "clusters": [8]}
 {"id": "R3",
  "antecedent": "true",
  "consequent": "(not order_on_backorder)",
- "status": "accepted", "clusters": [8], "entropy": 0.0}
+ "clusters": [8]}
 ```
 
 Our code puts the 8 translations into groups that mean the same. Two go into
@@ -80,7 +84,10 @@ the same group when Z3 proves that no situation tells them apart.
 `"clusters": [8]` says that all 8 mean the same; a split such as `[5, 3]`
 would show two readings (GUIDE.md 3.1).
 
-The file also holds the assumed facts (GUIDE.md 3.2).
+The file also holds the *assumed facts*: common sense that no requirement
+states, such as "access cannot be both granted and denied". The model
+proposes them, and what most of its 8 answers agree on is kept (GUIDE.md
+3.2).
 
 ### Stage 2: Z3 checks the logic (`findings.json`)
 
@@ -123,22 +130,25 @@ This is what `checks.py` writes. The field `when` is the situation Z3 found:
  "when": {"inventory_available": false, "order_fulfilled": true, "order_submitted": false}}
 ```
 
-To find conflicts, the check takes every rule, every pair and every group of
-three rules whose conditions can hold together, and asks Z3 whether all rules
-can be obeyed while those conditions hold. If they cannot, Z3 names the rules
-it needed for the contradiction, and our code cuts that list down to the
-smallest set that still clashes. Where a condition leaves a number open
-("for any n from 1 to 30"), the group is also tried with the number at its
-largest and at its smallest value (GUIDE.md 5.1). The first three findings
-above are the ones the Kiro blog reports for this spec.
+The first three findings are the ones the Kiro blog reports for this spec.
+In the third, `quiet` marks the gap in which no event happens. In the
+fourth, `verdict` says what the rules make of the situation: they allow it
+(`accepted`), or they rule it out.
 
-The second conflict has a mark, `doubted_by`. For two rules that clash, the
-model is asked whether their conditions can hold together. Here all 8
-answers say no: an order that is canceled and refunded is not one that is
-being submitted. That answer is the assumed fact F4, and the conflict is
-reported as doubtful ([How sure is a finding](#how-sure-is-a-finding)). The
-Kiro blog reports it as a contradiction, so here the mark doubts a real one
-(experiments.md 4.5).
+A conflict is looked for by making rules apply. For every rule, every pair
+and every group of three rules whose conditions can hold together, Z3 is
+asked whether all the rules of the spec can be obeyed there. If they
+cannot, the finding names only the rules that the clash needs (GUIDE.md
+2.3).
+
+The second conflict has a mark, `doubted_by`. At the end of stage 1 the
+model is asked, about every two rules that clash, whether their conditions
+can hold together. For R1 and R5 all 8 answers say no: an order that is
+canceled and refunded is not one that is being submitted. That answer is
+saved in `formal.json` as the assumed fact F4, and stage 2 marks the
+conflict as doubtful ([How sure is a finding](#how-sure-is-a-finding)). The
+Kiro blog reports this conflict as a real one, so here the tool doubts a
+real conflict (experiments.md 4.5).
 
 ### Stage 3: the LLM says it in plain language (`report.md`)
 
@@ -200,7 +210,7 @@ The gap. No event happens in it, and the title says so:
 >   remain in an idle state and wait for an order submission or cancellation
 >   event when no orders are currently being processed.
 
-And the scenario. The solver proved it, and an LLM judge decided that it is
+And the scenario. The solver proved it, and the model judged that it is
 worth showing:
 
 > **4. Scenario, allowed: Fulfillment without submission**
@@ -219,21 +229,23 @@ The full report is in [specs/order/report.md](specs/order/report.md).
 
 ## How sure is a finding
 
-The title of each finding says how far to trust it. These are real titles:
+The title of each finding says how far to trust it. These are real titles,
+from several specs: R1, R2 and R4 below are not the rules of the order
+example.
 
 | A title | What its mark means | How far to trust it |
 |---|---|---|
 | "Conflict: Backorder Conflict" | no mark: proven from the rules alone | a lot. It is wrong only if a rule was translated wrongly |
 | "Conflict (if the assumed facts hold): ..." | proven only with an assumed fact, which the report quotes | read the quoted fact and judge it |
 | "Conflict (doubtful: ...)", "Gap (doubtful: ...)" | proven, but probably an artefact of the formulas. The title names the reason, one of five (GUIDE.md 3.3) | little. On our test sets nearly all of them were false alarms |
-| "Conflict (if the assumed facts hold, R2 is a special case of R1)" | only for a conflict of two rules: R2 applies only where R1 does, which the solver proves | as much as without the remark. If R2 is the exception that its author meant, R1 lacks an "unless" |
+| "Conflict (if the assumed facts hold, R2 is a special case of R1)" | the remark after the comma, only for a conflict of two rules: R2 applies only where R1 does, which the solver proves | the remark changes nothing. If R2 is an exception that its author meant, R1 lacks an "unless" |
 | "Gap (depends on the reading of R4): ..." | proven with the first reading of R4, which is ambiguous; gone with its other reading (GUIDE.md 3.1) | answer the question about R4 first |
 | "Conflict (found in 17 of 24 parts, ...)" | only for a project that is checked in parts: 24 parts hold all the rules of this finding, and 17 of them found it (GUIDE.md 5.2) | the more parts, the better |
 | "Gap (opened by removing X1): ..." | only when a change is checked: a rule that the change removes used to cover this situation (GUIDE.md, part 5) | certain: the change left this case open |
-| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies, and cannot be obeyed with what the catalog says of the code. The report quotes those lines (GUIDE.md 5.3) | as far as the catalog, which a model wrote: read the quoted lines |
+| "Against the code: R466 requires an action the agent cannot perform" | only with `--catalog`: the rule applies, and cannot be obeyed with what the catalog says of the code. The report quotes those lines (GUIDE.md 5.3) | as far as you trust the catalog, which a model wrote: read the quoted lines |
 | "Gap (no event happens): ..." | nothing happens, and no rule applies | certain, but rarely something to fix. Almost every spec has this gap, so it is shown once, after the other gaps |
-| "Ambiguity: ..." | not a proof: a question to the author about a rule that has two readings | a fair question, though some are asked about clear rules. One model finds about half of the unclear rules |
-| "Not checked: ..." | not a finding about the spec: the requirement could not be written in logic, and took no part in the checks | nothing was found about it because nothing was looked for. Stating its outcome as one plain fact helps |
+| "Ambiguity: ..." | not a proof: a question to the author about a rule that has two readings | a fair question, though some are asked about clear rules, and about half of the unclear rules get no question (experiments.md 9.3) |
+| "Not checked: ..." | not a finding about the spec: the requirement could not be written in logic, and took no part in the checks | nothing was found about it because nothing was looked for. Rewrite the requirement so that what it demands is one plain outcome, and run again |
 | "Scenario, allowed: ...", "Scenario, ruled out: ..." | proven: the rules allow this situation, or make it impossible | the proof is certain. Which scenarios are shown is the model's choice, and whether one is a problem is for you to decide |
 
 Three things hold for every finding:
@@ -242,15 +254,15 @@ Three things hold for every finding:
   If the model mistranslates a rule, the solver proves something about the
   wrong formula. When a finding looks wrong, open `formal.json` and read
   how that rule was translated.
-- **An assumed fact or a link can be wrong** although most answers state
-  it. The report quotes every one that a finding needs, so that you can
-  judge it.
+- **An assumed fact can be wrong** although most answers state it. The
+  report quotes every one that a finding needs, so that you can judge it.
 - **There is no time in the logic**: "then", "after" and "until" are not
   modelled.
 
-A conflict can also hold for one value of a number only. Its *Proven* lines
-then say so: "This is the largest value they allow, 30; with other values
-the requirements may be obeyed."
+A condition can leave a number open ("a batch of 1 up to 30 blanks"). A
+conflict may then hold for one value only, and its *Proven* lines say so:
+"This is the largest value they allow, 30; with other values the
+requirements may be obeyed." (GUIDE.md 5.1)
 
 What the tool does not find, each with an example and its size, is section 9
 of [experiments.md](experiments.md).
@@ -263,11 +275,11 @@ project deals with what can go wrong there:
 | What goes wrong | What speccheck does about it | More |
 |---|---|---|
 | a sentence has two meanings, and the model picks one | it looks for a second reading and, if the words do not decide, reports an *ambiguity* | GUIDE.md 3.1 |
-| the list of symbols has several for one thing, or none for what a rule demands | translations that differ only in their symbols vote; a rule that could not be written is read a second time | GUIDE.md 3.1 |
-| two rules say opposite things in different words | the model proposes *assumed facts* ("access cannot be both granted and denied"); what most answers agree on is used, only to find more conflicts | GUIDE.md 3.2 |
-| a contradiction is a chain of three rules: what one rule demands is, in other words, what makes another rule apply | the model is asked whether the words of the first rule say that a part of the other rule's condition is the case | GUIDE.md 5.1 |
+| the list of symbols has several for one thing, or none for what a rule demands | where the 8 translations differ only in the symbols they use, the strongest one that more than half of them imply is taken; a rule that could not be written is read a second time | GUIDE.md 3.1 |
+| two rules say opposite things in different words | the model proposes *assumed facts* ("access cannot be both granted and denied"); what most answers agree on is used: it can add a conflict, and never hides one | GUIDE.md 3.2 |
+| a contradiction needs a step that no rule states: one rule demands "an earlier call of `ask_manager` was approved", another applies "when a call of `ask_manager` is made", and nothing says that an approved call was made | the model is asked whether the words of the first rule say so. A yes of most answers is an assumed fact | GUIDE.md 5.1 |
 | the logic has no time, and a formula can say more than the words of its rule, so some proven conflicts are not real | they are marked *doubtful*, not hidden. For two rules that clash, the model is asked whether their conditions can hold together, and whether the two clash as they are written | GUIDE.md 3.3 |
-| the spec is about the runs of an agent that calls tools: rules about a whole run, examples next to rules, hundreds of scenarios | two options say so (`--whole-run`, `--examples`), and a project with more than 100 scenarios is checked in parts | GUIDE.md 5.1, 5.2 |
+| the spec is about the runs of an agent that calls tools: rules about a whole run, examples next to rules, hundreds of scenarios | you say so with two options (`--whole-run`, `--examples`), and a project with more than 100 scenarios is checked in parts | GUIDE.md 5.1, 5.2 |
 | a change demands what no spec forbids and the code does not allow: "the seo agent publishes the page itself", where that agent has no tool that publishes | with `--catalog`, each rule of the change is held against a *catalog* of the code: its names, how they are connected, and what its comments say | GUIDE.md 5.3 |
 
 ## Run it
@@ -292,6 +304,11 @@ flowchart TD
 | 2. a change | `python -m speccheck --change path/to/openspec/changes/NAME --base-url URL` | all the specs are checked with the change applied; shown are the findings with a rule of the change |
 | 3. a change against the code | the same, with `--catalog path/to/catalog.json` | also the rules of the change that the code, as it is, does not allow |
 
+In an OpenSpec file each `#### Scenario` block is one rule. speccheck labels
+them R1, R2, ... over the whole project, and the report of a change ends
+with a table that says which block each label is. (The finding called
+*scenario* is another thing.)
+
 [QUICKSTART.md](QUICKSTART.md) has the way from a clone to a report: the
 install, two examples that need no GPU, what a model server must offer, how
 to use a hosted model of OpenAI in its place, the commands for your own
@@ -310,20 +327,23 @@ The output is written next to the spec, or into `--out`:
 | `usage.json` | what the check asked of the model: requests, tokens, seconds |
 | `merged.md` | only with `--change`: the specs with the change applied, every scenario labelled |
 | `parts/` | only for a project that is checked in parts: the document and the formal model of each part |
-| `code_rules.json` | only with `--catalog`: for each rule of the change the names of the catalog it is about, what the code fixes about it, and the verdict |
+| `code_rules.json` | only with `--catalog`: for each rule of the change the names of the catalog it is about, what the code says about them, and the verdict |
+| `refined.md` | only with `--review`: the rules with the notes of the model's review |
 
 ## Where the project stands
 
-| Checked on | Of what is there, found | Reported, and not there |
+| Tested on | Found, of what was planted or known | False findings |
 |---|---|---|
 | the two examples of the Kiro blog | what the blog finds, on both | |
-| specs that we wrote, a contradiction planted in each: the two newest sets, of projects about an assistant that calls tools | 57 of 60 and 52 of 60 | no change that should give nothing has a conflict |
-| real OpenSpec changes, a contradiction planted in each | 46 of 52 runs | of 20 reported conflicts that nobody planted, which we read, none is a real contradiction. One rule in five or six gives the checks nothing |
-| changes that we wrote for three projects, held against their code (`--catalog`): the five newest sets, 620 runs | a demand that the code does not allow, in 348 of 360 runs | a finding on a change that the code allows, in 9 of 260 runs |
-| a real project of an agent system, [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents), whose authors give four reasons why one of its changes cannot be built | all four in one run, by one command for each change, and three of the four in a second run | 3 of the 9 findings on that change, each in 1 or 2 of its 24 documents; nothing on the three changes that can be built |
+| changes that we wrote for projects about an assistant that calls tools, some with a contradiction planted and some that should give nothing: two sets (`eval32`, `eval33`) | 57 of 60 and 52 of 60 planted contradictions | no conflict on a change that should give nothing |
+| real OpenSpec changes, a contradiction planted in each | the planted one, in 46 of 52 runs | of 20 reported conflicts that nobody planted, which we read, none is a real contradiction |
+| changes that we wrote for three projects, held against their code (`--catalog`): five sets, 620 runs | a demand that the code does not allow, in 348 of 360 runs | a finding on a change that the code allows, in 9 of 260 runs |
+| a real project of an agent system, [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents), whose authors give four reasons why one of its changes cannot be built | all four in one run, and three of the four in a second run | 3 of the 9 findings on that change, each in 1 or 2 of its 24 parts; nothing on the three changes that can be built |
 
-Every number is from one local model, Qwen3.8, which does every step; the
-prompts were written with it. The check of the real project is in
+On real OpenSpec specs one rule in five or six is of no use to the checks:
+it gets no agreed translation, or one that demands nothing (experiments.md
+9.6). Every number is from one local model, Qwen3.8, which does every step;
+the prompts were written with it. The check of the real project is in
 [experiments/TestingAgents/](experiments/TestingAgents/): the rules, the
 documents, the catalog, the model's answers and the reports.
 
