@@ -96,7 +96,7 @@ from speccheck.probe import applies, conditions, outcomes, things
 #                  the two tests for examples (checks.analyze, checks._mark_examples)
 # Some labels and comments below name a step. "step 6" is the sixth step of
 # formalize: the questions of probe.py. A higher number is one of the design
-# steps listed at the end of research_log.md.
+# steps in the table at the start of research_log.md.
 DEFAULT = {"facts": True, "max_group": 3,
            "questions": True, "link_checks": True, "doubtful": True,
            "repair": True, "outcomes": True, "conditions": True,

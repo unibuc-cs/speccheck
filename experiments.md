@@ -40,7 +40,7 @@ What the verdicts mean:
 
 Where a row names an entry: "T39" and "E31" are entries of research_log.md
 (T: a trial on data that had been seen; E: a test on a set written before
-the step). "Step 46" is in the list of steps at the end of that file.
+the step). "Step 46" is in the table of steps at the start of that file.
 
 ## The register: what is in the tool
 
