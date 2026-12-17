@@ -1,4 +1,4 @@
-# speccheck: how it works, and where we are
+# speccheck: what is next, and the exact rule behind each decision
 
 speccheck reads a requirements document written in natural language and
 reports what is wrong with it. It follows the formal part of
@@ -6,15 +6,15 @@ reports what is wrong with it. It follows the formal part of
 LLM turns the text into logic, the Z3 solver checks the logic, and the results
 come back in plain language, each with "A) keep as-is / B) change". It can
 also check a *change* against the specs that already exist, as OpenSpec
-projects have them (5.10).
+projects have them (5.8).
 
 Each document has one job, and a fact is told in one of them:
 
 | File | Its job |
 |---|---|
-| [README.md](README.md) | what the tool is, one worked example with real output, how to read a report |
+| [README.md](README.md) | what the tool is, one worked example with real output, how to read a report, where the project stands |
 | [GUIDE.md](GUIDE.md) | how it works: every mechanism once, from an example, in small steps |
-| `plan.md` (this file) | where we are, what is next, the exact rule behind each decision, the data formats |
+| `plan.md` (this file) | what is next, the exact rule behind each decision, the data formats |
 | [experiments.md](experiments.md) | everything that was tried, one row for each idea: what came of it, whether it stayed, the known limits |
 | [research.md](research.md) | for a paper: the test sets, and one row for each experiment |
 | [research_issues.md](research_issues.md) | every problem we ran into, in plain words, each with a real example |
@@ -24,15 +24,18 @@ Each document has one job, and a fact is told in one of them:
 
 ---
 
-## 1. Where we are
+## 1. The goals
 
-| Goal | Status |
+| Goal | State |
 |---|---|
-| **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | **Done.** Conflicts, gaps, ambiguities and scenarios; both examples of the Kiro blog are found by the solver |
-| **G2** Data-driven: any spec, any format | **Done for the prototype.** Kiro EARS and OpenSpec, with no change to code or prompts; a change checked against the specs that exist (5.10), and against the code of the project, through a catalog (5.11); specs about the runs of an agent system, and a project too large for one document, in parts (5.2, 5.10) |
-| **G3** Code and documents a person can read | **Done** for the current state: one job for each document (the table above) |
-| **G4** Research for a paper, on the local model | **Well under way.** 39 tests on sets written before the step they test; what each step gave is in experiments.md, one row for each experiment in research.md. On the real project of an agent system all four of its authors' reasons are found in one run, the fourth against the code (experiments.md 8.21). Still small: one real project of each kind |
-| **G5** Only the formal part | **Done.** An LLM review of the text was built, measured, and switched off |
+| **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | done |
+| **G2** Data-driven: any spec, any format | done for the prototype: Kiro EARS and OpenSpec with no change to code or prompts, a change against the specs that exist (5.8) and against the code of the project (5.9), specs about the runs of an agent system, and a project too large for one document |
+| **G3** Code and documents a person can read | done for the current state: one job for each document (the table above) |
+| **G4** Research for a paper, on the local model | under way: still one real project of each kind (section 2) |
+| **G5** Only the formal part | done: an LLM review of the text was built, measured, and switched off |
+
+What the tool finds today is one table of README.md ("Where the project
+stands").
 
 ---
 
@@ -47,7 +50,8 @@ Each document has one job, and a fact is told in one of them:
 Nothing else is agreed. **Before a step is planned, look it up in
 experiments.md**: what was tried, what came of it, and what would have to
 be different before it is tried again; the known limits are its section 9.
-An attempt that did not stay has one line at its end.
+An attempt that did not stay has one line in its list of what did not stay.
+The steps that are done are listed in research_log.md.
 
 How a step is made:
 
@@ -150,7 +154,7 @@ read it; GUIDE.md, part 7, says what to look for in each.
 - Z3 alone: every conflict, gap and scenario (stage 2)
 - the LLM again, for a conflict of two rules that Z3 found: whether the
   two speak of the same thing, and whether they clash as they are written
-  (step 6, checks 7 and 8). Its answer can only mark the conflict as
+  (checks 7 and 8). Its answer can only mark the conflict as
   doubtful
 - so a finding is a proof *about `formal.json`*. Whether `formal.json` says
   what the author meant: the ambiguity check, the support counts and the
@@ -179,7 +183,7 @@ Each rule *i* is `A_i => C_i` (antecedent, consequent).
 | Split | Status | Effect |
 |---|---|---|
 | 8, or 7/1 | accepted | the largest group is used |
-| 6/2, 5/3 | ambiguous | used; the second group is the other reading, and the question of 5.7 decides |
+| 6/2, 5/3 | ambiguous | used; the second group is the other reading, and the question of 5.6 decides |
 | 4/2/2 and wider | rejected | left out of the checks; must be rewritten |
 
   N is `--samples`. With 4 samples the same limits give: 4 accepted, 3/1
@@ -187,7 +191,7 @@ Each rule *i* is `A_i => C_i` (antecedent, consequent).
   differs is then a second reading, where with 8 it is noise (experiments.md
   10.7).
 
-- a split is first tried as a vote (step 40), when it is about symbols and
+- a split is first tried as a vote, when it is about symbols and
   not about the words:
 
 ```
@@ -200,7 +204,7 @@ effect       the rule is accepted with it, and carries "voted": "7/8"
   With no such group, or when the condition fails ("= 5" against ">= 5"),
   the table above decides
 - a rule that is still not accepted, and of which a translation demands
-  nothing, lacks a symbol and is read again (step 41):
+  nothing, lacks a symbol and is read again:
 
 ```
 which rules   status != accepted, and some translation whose "then" part is always true
@@ -211,11 +215,11 @@ taken         a new translation only if it is accepted; an added symbol only if 
 ```
 
 - this finds where the model is unsure
-- a split is not final: the question of 5.7 decides between the two groups
+- a split is not final: the question of 5.6 decides between the two groups
   (a split can be noise). Only a split no question could be built for is
   reported as it is (`found_by: samples`)
 - it finds nothing where all 8 samples agree on one reading of ambiguous
-  words. That is what the questions (5.7) are for
+  words. That is what the questions (5.6) are for
 
 ### 5.2 Do requirements conflict? (`checks.py`)
 
@@ -243,7 +247,7 @@ taken         a new translation only if it is accepted; an added symbol only if 
 - a condition can leave a number open: "for any n from 1 to 30". With
   n = 5 the rules of a group may be obeyed and with n = 30 not, so question
   2 above says "satisfiable" and nothing is found. Such a group is tried
-  twice more (step 59, `checks.clashing_end`):
+  twice more (`checks.clashing_end`):
 
 ```
 for each whole number s in the conditions of G:
@@ -274,7 +278,7 @@ for each whole number s in the conditions of G:
 
 **Doubtful**: five marks. A marked conflict stays in the report. The first
 three are worked out by Z3 and are described here. The other two are the
-model's answer to a question about the two rules of a conflict (5.7): they
+model's answer to a question about the two rules of a conflict (5.6): they
 speak of two different things (`different_things`, check 7, only in a spec
 about runs), or they do not clash as they are written (`apart_in_words`,
 check 8).
@@ -299,7 +303,7 @@ check 8).
     `order_lenses` or `order_frame` is made THEN ...") comes back from the
     read step once for each event, with one label and the same words. Our
     code keeps the copies as one rule (`formalize._once`). Its trigger is
-    the one they share, or none (step 49, T45). So a conflict between such
+    the one they share, or none (T45). So a conflict between such
     a rule and a rule about another event is not marked; its condition
     names both events, which is what the gap search and step 6 look at
   - formal models made before triggers were named: the events in the
@@ -308,8 +312,8 @@ check 8).
   - "at least 24 hours" and "less than 24 hours" as two yes/no symbols: both
     can be true for the solver
   - an assumed fact (5.3) says they exclude each other
-- **A situation that says more than an example does** (step 44,
-  `--examples PATTERN`, when a change is checked)
+- **A situation that says more than an example does** (`--examples PATTERN`,
+  when a change is checked)
   - the spec of an agent system also holds scenarios that describe one
     concrete case, not a rule for all cases:
     ```
@@ -332,14 +336,13 @@ check 8).
     it cannot be with them obeyed A_e and C_e and the facts and every
                                   other rule (A_r => C_r)                   unsatisfiable
     ```
-  - the third line is step 53. An example in which a call is refused makes
+  - why the third line: an example in which a call is refused makes
     "WHEN any call is made THEN it never succeeds for an item on hold"
     apply, and can be obeyed with it; a conflict between the two in a run
     in which a call succeeded needs the condition of a third rule
   - if that fails for one of its examples, the conflict is marked
     (`beyond_example`, with those examples): "doubtful: the situation says
-    more than the example does". In step 44 one example that passed was
-    enough; since step 45 every one must
+    more than the example does". Every example of the conflict must pass
   - so an example and a variant of it ("WHEN the same request runs while the
     book is reserved ...") are two cases: the variant makes the first one
     apply, but the first does not say what the variant adds
@@ -348,7 +351,7 @@ check 8).
     three times", against a rule about every successful `ship_parcel`), and
     for two examples with the same condition
 
-**A situation can be a whole run** (step 44, `--whole-run`)
+**A situation can be a whole run** (`--whole-run`)
 - the rules of an agent system are about a whole run, in which several
   things happen one after the other:
   ```
@@ -360,13 +363,13 @@ check 8).
   as moments, their conflict would be marked for two events at once
 - with the option the formal model says `situation: run`: that mark is not
   given, and checks 4 and 5 of step 6 ask about such pairs as about any
-  other, with "run" in place of "snapshot" in their prompts (5.7)
+  other, with "run" in place of "snapshot" in their prompts (5.6)
 
 Result on the held-out `eval3/`: every marked conflict was a false alarm;
 setting them aside cut false alarms on clean runs from 9 to 1 of 18 (E8).
 
 - a conflict between two rules *a* and *b* gets a remark when one is a
-  special case of the other (step 43):
+  special case of the other:
 
 ```
 A_b entails A_a     A_b and (not A_a)    unsatisfiable
@@ -444,7 +447,7 @@ link (a fact)    (confirmed and record_removed) => (not record_retained)
   describes "removed" so that it fits the soft-deletion rule; asked to say D2
   with the other rules' outcomes, it takes the words literally
 - a link can still be wrong ("a confirmation message" taken for "a
-  confirmation prompt"), so each link is checked by a question (5.7) before it
+  confirmation prompt"), so each link is checked by a question (5.6) before it
   is used
 - a link is kept even when the voted facts already imply it: a fact may be
   rejected later (check 3)
@@ -453,13 +456,13 @@ link (a fact)    (confirmed and record_removed) => (not record_retained)
 step 6, check 4)
 - for two rules that can apply together and demand things with no symbol in
   common, the model is asked whether both outcomes can hold; "impossible"
-  from more than half of the answers is an assumed fact (5.7)
+  from more than half of the answers is an assumed fact (5.6)
 - checks 5 and 6 add facts in the same way, about two conditions and about
-  what makes a rule apply (`about: conditions`, `about: applies`; 5.7)
+  what makes a rule apply (`about: conditions`, `about: applies`; 5.6)
 - check 9 adds facts about numbers: a total is at least the sum of its
-  parts (`about: parts`; 5.7)
+  parts (`about: parts`; 5.6)
 
-**Facts that contradict a requirement** (check 3, 5.7)
+**Facts that contradict a requirement** (check 3, 5.6)
 - voted facts can be wrong in a way that hides conflicts: with "a deleted
   property has its record removed" and "a removed record is not retained", D4
   (soft deletion: retain the records) is impossible to obey wherever it applies
@@ -530,7 +533,7 @@ ruled out   A_q and A_r  satisfiable,  but  A_q and A_r and C_r  unsatisfiable
   surprising ones
 - the scenario itself is proven; the judge only decides whether to show it
 
-### 5.7 Nine checks by questions (`probe.py`, step 6)
+### 5.6 Nine checks by questions (`probe.py`, step 6)
 
 - all 8 samples can agree and still be wrong: one model tends to make the same
   choice every time
@@ -575,8 +578,7 @@ verdict        more than half say "impossible" → the link is used; otherwise n
 - the question does not show the symbol with which the rule itself says its
   demand. A link that only moves the demand to another symbol passes it: the
   model takes the symbol it sees for the one in the requirement
-- so such a link gets a second question, with both symbols in view (step 44,
-  `probe._renamed`):
+- so such a link gets a second question, with both symbols in view (`probe._renamed`):
 
 ```
 rule           "... `shipping.max_parcels` is the integer 20"     (= shipping_max_parcels 20)
@@ -649,11 +651,11 @@ conflict    C1 and C6, "if the assumed facts hold"                    (5.3, run 
 - at most 40 pairs are asked about, the first ones in the document
   (`MAX_PAIRS`). A spec of six rules has 2 to 5; one of 100 requirements has
   several hundred. When a change is checked, the pairs with one of its rules
-  come first (step 44): its rules are the last in the document. The report
+  come first: its rules are the last in the document. The report
   says how many pairs the limit left out
 - what it finds and what it costs: experiments.md 4.1
 
-**Check 5 (`probe.conditions`): can the conditions of two rules that clash both hold?** (step 42)
+**Check 5 (`probe.conditions`): can the conditions of two rules that clash both hold?**
 
 - asked after check 4, for every pair of rules *a*, *b* that would be
   reported as a conflict that is not doubtful, and whose conditions differ:
@@ -676,7 +678,7 @@ two definite states       A_a and A_b each fix one value for each of their symbo
   fact is not found in a situation that the facts rule out
 - the same condition, or a rule and a special case of it: not asked about
 
-**What check 4 is told does not count** (step 50). On a real project the
+**What check 4 is told does not count.** On a real project the
 wrong answers of check 4 had two shapes (T46), and the prompt names both:
 
 - how a system works: "a request that is refused generates an audit event,
@@ -698,7 +700,7 @@ wrong answers of check 4 had two shapes (T46), and the prompt names both:
 - the second question about a link that only renames (check 2, above) uses
   the same prompt
 
-**Check 6 (`probe.applies`): does what one rule demands make another rule apply?** (step 46)
+**Check 6 (`probe.applies`): does what one rule demands make another rule apply?**
 
 The other checks compare what two rules demand, or their two conditions. A
 contradiction can also be a chain. From `experiments/examples/hotel_chain`,
@@ -741,7 +743,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   found the parcel"). All three were learned on saved runs (T39)
 - the prompt says that B is not given, asks "Must B be true there?", and
   defines "no" by a counterexample: there can be such a situation in which
-  B is false (step 48). Shown as "Fact B", marked TRUE, the model took B
+  B is false. Shown as "Fact B", marked TRUE, the model took B
   as given where it is one of the cases in which a applies: "WHEN a call
   of `ask_vet` or `order_medicine` is made THEN ...", and B "TRUE:
   `order_medicine` is called", got up to 7 of 8 "yes", because the rule
@@ -751,7 +753,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   and B "FALSE: the run has a plan": the model says that the run has a
   plan, and answers "yes". Once on the real project; such statements are
   61 of 2,768 questions there (T43)
-- the prompt says which situations count (step 51): those in which the
+- the prompt says which situations count: those in which the
   condition of a is the case and the system has done what a demands. "Take
   any situation in which the requirement applies" was read by some answers
   as any run of a system that has the rule, also one in which the condition
@@ -770,15 +772,14 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   (5.2). "... THEN the plan is written once AND `check_in_guest` succeeds
   once AND `ask_manager` is never called" against R1: found and not
   doubtful in 12 of 12 runs, and in none without the check (E31)
-- at most 200 questions for a document (`MAX_QUESTIONS`, step 54; checks
+- at most 200 questions for a document (`MAX_QUESTIONS`; checks
   5, 7, 8 and 9 have the same limit, and none of them has reached it); when a
   change is checked, only the pairs with one of its rules. With the limit
   of 40 that it had, one question in three was left out in the parts of
   the real project; with 200, none in the trial (T55) and 15 of 2,719 in
   the run after it (T57)
 
-**Check 7 (`probe.things`): do two rules that clash speak of the same thing?** (step 56,
-`probe.things`; only in a spec about runs)
+**Check 7 (`probe.things`): do two rules that clash speak of the same thing?** (only in a spec about runs)
 
 - many calls are made in a run, and a rule about one of them is written
   with a symbol that does not say which:
@@ -809,8 +810,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   of its rules. One question for a change on `eval30/`, five for a part of
   the real project
 
-**Check 8 (`probe.words`): do two rules that clash say so in their own words?** (step 58,
-`probe.words`)
+**Check 8 (`probe.words`): do two rules that clash say so in their own words?**
 
 - every other check sets formulas against formulas, and a formula can say
   more than the words of its rule:
@@ -841,7 +841,7 @@ but then a and b clash                      A_a and A_c and A_b and a and b and 
   conflict that nobody planted doubted (E42)
 - less than one question for a run on `eval32/`
 
-**Check 9 (`probe.parts`): is one count a part of another?** (step 59; asked before
+**Check 9 (`probe.parts`): is one count a part of another?** (asked before
 checks 4 to 8, whose findings its facts can change)
 
 - numbers can fail to fit where no rule says the opposite of another
@@ -894,7 +894,7 @@ checks 4 to 8, whose findings its facts can change)
   on `eval33/`; 57 for a part of the change of the real project that
   cannot be built, whose rules use 10 numbers
 
-### 5.9 Which findings depend on the reading of an ambiguous rule? (`checks.py`)
+### 5.7 Which findings depend on the reading of an ambiguous rule? (`checks.py`)
 
 An ambiguous rule has two readings, and the checks use the first one. Which
 one the author meant is exactly what is not known, so a conflict or a gap may
@@ -927,7 +927,7 @@ gap         "6 failed attempts, no password submitted": no rule applies
 
 On the saved runs of `eval2/` to `eval7/`: research_log.md T15.
 
-### 5.10 Does a change fit the specs that exist? (`change.py`, `cli.py --change`)
+### 5.8 Does a change fit the specs that exist? (`change.py`, `cli.py --change`)
 
 In an OpenSpec project the specs say what the system does today, and new work
 arrives as a *change*, a folder that holds only the difference. The question
@@ -991,7 +991,7 @@ gap       "Gap (opened by removing X1)", with the text of X1 under it
 - a removed rule that was rejected (its translations scattered) cannot be
   asked about
 
-**A project too large for one document** (step 44; `change.parts`,
+**A project too large for one document** (`change.parts`,
 `change.combine_parts`, `cli._formalize_part`)
 
 | Step | Who | What |
@@ -1024,7 +1024,7 @@ gap       "Gap (opened by removing X1)", with the text of X1 under it
 - a delta that names a requirement which is not there, or adds one that is,
   is refused, as `openspec archive` refuses it
 
-### 5.11 Does a change ask for what the code cannot do? (`catalog.py`, `code_check.py`, `--catalog`)
+### 5.9 Does a change ask for what the code cannot do? (`catalog.py`, `code_check.py`, `--catalog`)
 
 GUIDE.md 5.3 follows one rule of a real change through this check: how the
 code becomes a catalog, and the four steps below.
@@ -1186,6 +1186,28 @@ compare numbers well, so it is not asked to.
 
 ## 6. The data between the pieces
 
+Three files, each made from the one before. What ties them together are the
+ids: a rule is R1, R2, an assumed fact is F1, F2, and both are formulas over
+the symbols. A finding names the rules and the facts that it needs, and
+gives its situation as a value for each symbol.
+
+```mermaid
+flowchart LR
+    SP["the spec, in words"] -- "the model translates,<br/>Z3 compares the translations<br/>(formalize.py, probe.py)" --> F
+    subgraph F["formal.json"]
+        direction TB
+        SY["symbols<br/>inventory_available: Bool"]
+        RU["rules: R1, R2 ...<br/>the words, and a condition and<br/>a demand written with the symbols"]
+        BG["background, the assumed facts: F1, F2 ...<br/>formulas written with the symbols"]
+        QA["the answers to the questions<br/>about two rules: outcome_pairs,<br/>condition_pairs ..."]
+        SY --- RU
+        SY --- BG
+        QA -- "a fact that came of an answer<br/>names its two rules" --> BG
+    end
+    F -- "Z3 searches<br/>(checks.py)" --> FI["findings.json<br/>a conflict: its rules (R1, R4),<br/>the facts it needs (F2), and<br/>the situation, a value for each symbol"]
+    FI -- "the model words<br/>each finding<br/>(explain.py)" --> RE["report.md<br/>a title, an explanation,<br/>two options, and<br/>what was proven"]
+```
+
 ### `formal.json`: the spec as logic
 
 ```json
@@ -1212,12 +1234,12 @@ compare numbers well, so it is not asked to.
 | Field | Meaning |
 |---|---|
 | `symbols[].sort` | `Bool`, `Int`, `Real` or `Enum`; `values` lists the members of an Enum |
-| `background` | the assumed facts; `support` = how many samples agree. A fact with `restates` is a link (step 5): it says what that rule demands in the other rules' terms; its `check` holds the answers of step 6. Editable by hand |
+| `background` | the assumed facts; `support` = how many samples agree. A fact with `restates` is a link: it says what that rule demands in the other rules' terms; its `check` holds the answers of step 6. Editable by hand |
 | `rules[].status` | `accepted` (samples agree), `ambiguous` (two readings; the rule also carries `alternative` and `differs_when`), `rejected` (no stable reading; left out of the checks) |
 | `rules[].clusters` | how the samples split by meaning, e.g. `[5, 3]` |
 | `rules[].voted` | only when the rule was accepted by the vote of 5.1: how many of the usable translations entail the chosen one, e.g. `"7/8"` |
 | `rules[].demand_nothing` | only for a rule that is not accepted: how many of its translations demand nothing. Such a rule is read again (5.1) |
-| `rules[].never_obeyed` | `true` when the chosen translation can never be obeyed where the rule applies (`... => false`). The rule keeps its status and is read again (step 55); `reread.never_obeyed` lists the rules read again for that reason |
+| `rules[].never_obeyed` | `true` when the chosen translation can never be obeyed where the rule applies (`... => false`). The rule keeps its status and is read again; `reread.never_obeyed` lists the rules read again for that reason |
 | `outcome_pairs_skipped`, `condition_pairs_skipped`, `apply_pairs_skipped`, `thing_pairs_skipped`, `word_pairs_skipped`, `part_pairs_skipped` | how many questions of checks 4 to 9 the limit for a document left out; the report says so |
 | `condition_pairs` | step 6, check 5: each pair of rules asked about, and the count of its answers. A fact that came from one has `between`, the ids of the two rules, and `about: conditions` |
 | `apply_pairs` | step 6, check 6: each question asked, with its two rules, the part of the second rule's condition that it was about, and the count of its answers; for a yes also `by`, how many answers say that the condition of the first rule gives the statement and how many that its demand does. A fact that came from one has `between` and `about: applies` |
@@ -1226,7 +1248,7 @@ compare numbers well, so it is not asked to.
 | `part_pairs` | step 6, check 9: every two whole numbers asked about (`numbers`), the count of their answers (a_in_b, b_in_a, apart, other), and under `counts` what an answer of the larger side says each one counts. A fact that came of them has `about: parts` and `numbers`, the total first |
 | `reread`, `rules[].reread` | only when there was a second read: `reread` names the rules that were read again and the symbols that stayed; a rule has `reread: true` when its translation comes from the second round |
 | `situation` | `run` when the rules are about whole runs (`--whole-run`, 5.2); absent otherwise |
-| `background[].check.renames` | only for a link that moves the rule's demand to another symbol: the two statements shown in the second question of check 2 (`own`, `other`) and the count of its answers (5.7) |
+| `background[].check.renames` | only for a link that moves the rule's demand to another symbol: the two statements shown in the second question of check 2 (`own`, `other`) and the count of its answers (5.6) |
 | `symbols[].event` | true for something that happens at one moment (5.2) |
 | `rules[].trigger` | the event the rule reacts to (5.2), or empty |
 | `rules[].probes` | step 6: each other reading, the situations asked about, and the answers |
@@ -1257,30 +1279,30 @@ It is the only input of `checks.py`, so the solver stage can be re-run without a
   facts that say its situation cannot happen), `beyond_example` (the
   examples among its rules that do not describe the whole situation,
   5.2), `different_things` (its two rules speak of two different things,
-  as most answers of check 7 say, 5.7) or `apart_in_words` (its two rules
-  do not clash as they are written, as most answers of check 8 say, 5.7).
+  as most answers of check 7 say, 5.6) or `apart_in_words` (its two rules
+  do not clash as they are written, as most answers of check 8 say, 5.6).
   A conflict between a rule and a
   special case of it has `special_case`, with the ids of the `general` and the
   `special` rule (5.2); that is a remark, not a doubt. A conflict that is
   found with a number of the conditions at an end of its range has
   `at_end`, with the `symbol`, its `value` and the `end` (largest or
   smallest; 5.2).
-- An ambiguity has `found_by`: `samples` (5.1) or `questions` (5.7).
+- An ambiguity has `found_by`: `samples` (5.1) or `questions` (5.6).
 - A scenario looks like `{"type": "scenario", "verdict": "accepted", "rules": ["R1"], "when": {...}}`
   (`"rejected"` for a situation the rules rule out).
-- In a project that is checked in parts (5.10), `model` is the part, and a
+- In a project that is checked in parts (5.8), `model` is the part, and a
   finding whose rules are in several parts has `parts` ("7/32": found, as
   it is shown, in 7 of the 32 parts that hold all its rules).
 - A conflict or gap with `depends_on_reading` (rule id → that rule's other
   reading, in words) is gone with the other reading of those ambiguous rules. An ambiguity with two
   readings has `other_reading`: `{"removes": [[rule ids]], "adds": [[rule ids]],
-  "covers_gaps": 1}`, what its other reading changes (5.9).
+  "covers_gaps": 1}`, what its other reading changes (5.7).
 - A gap has `event` (the event that happens in it) or `quiet: true` (no event
   happens); a gap found by the search over all situations has neither (5.4).
   It is doubtful when it has `doubted_by`, as a conflict is.
 - After stage 3 every finding also has `title`, `explanation`, `option_a`,
   `option_b`.
-- With `--change`, every finding has `about_change` (5.10). Those with
+- With `--change`, every finding has `about_change` (5.8). Those with
   `false` come last and are not worded.
 
 ### `report.md`
@@ -1367,12 +1389,12 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
 | Formal model: schema, implications, background assertions | the same three parts: symbols, rules, assumed facts |
 | Ambiguity from the entropy of sampled formalizations | the same |
 | Conflicts as minimal rule sets | the same, for conflicts triggered by up to three rules |
-| Background assertions kept by a frequency threshold | kept by majority vote, and only allowed to add findings or to make one doubtful; plus links (step 5) and facts from questions about two rules (step 6, checks 4 to 6) |
+| Background assertions kept by a frequency threshold | kept by majority vote, and only allowed to add findings or to make one doubtful; plus links and facts from questions about two rules (checks 4 to 6) |
 | Completeness gaps | the same idea, asked once for each event, plus one gap with no event |
 | Surprising accepted / rejected scenarios, picked by an LLM judge | the same; at most 3 are shown |
 | (not stated) | numbers that do not fit: a number that a condition leaves open is tried at the two ends of its range, and a total is tied to its parts by a question |
 | Refinement: an LLM rewrites the criteria before formalization | not part of the pipeline. An optional review exists, off by default (below) |
-| Reads one `requirements.md` | reads one document, or an OpenSpec change together with the specs that exist: only the findings that involve the change are reported (5.10) |
+| Reads one `requirements.md` | reads one document, or an OpenSpec change together with the specs that exist: only the findings that involve the change are reported (5.8) |
 | (not stated) | one snapshot, or with `--whole-run` one run, and no order in time: "then", "after", "until" are not modelled |
 
 **The optional review**
@@ -1381,13 +1403,3 @@ SLURM:    experiments/slurm/serve.sbatch → vllm serve Qwen/Qwen3.8-27B-FP8   (
 - a version of that stage: `speccheck/refine.py`, runs only with `--review`;
   nothing else needs it
 - what we measured with it: experiments.md 8.3
-
----
-
-## TODO
-
-- [ ] **For the paper**: a second real project of an agent system
-      (section 2)
-
-The steps that are done are listed at the end of research_log.md,
-and what each one tried and gave is in experiments.md.

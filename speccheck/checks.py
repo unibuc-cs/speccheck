@@ -299,7 +299,7 @@ def find_ambiguities(rules: list[dict]) -> list[dict]:
 def _try_other_readings(vocab: Vocabulary, decided: list[dict], rules: list[Rule], facts: dict,
                         max_group: int, ambiguities: list[dict], conflicts: list[dict],
                         gaps: list[dict], whole_run: bool = False, ends: bool = True) -> None:
-    """Say which findings depend on the reading chosen for an ambiguous rule (plan.md 5.9).
+    """Say which findings depend on the reading chosen for an ambiguous rule (plan.md 5.7).
 
     The checks use the first reading of an ambiguous rule. Each such rule is tried once
     more with its other reading, one rule at a time, with all other rules as they are:

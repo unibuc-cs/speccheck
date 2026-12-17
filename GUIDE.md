@@ -1130,7 +1130,7 @@ R5   "WHEN a call of `check_in_guest` succeeds in a late-arrival run THEN the an
 >   ask_manager was made in the run.
 
 What the question is told, and why each sentence of it is there, is in
-plan.md 5.7 (check 6). One of them: what a system would merely need is a
+plan.md 5.6 (check 6). One of them: what a system would merely need is a
 "no". In the hotel project a rule says that "the guest's card was verified
 at check-in", and a change adds a rule about calls of `verify_card`.
 "Verified at check-in" does not say "called in this run", and nothing is
@@ -1418,7 +1418,7 @@ changed: 575 of 582 facts stayed, 7 were taken out and named, 18 were new.
 
 The check does seven more things in steps 1, 3 and 4. Each repairs
 something that it got wrong at first. Here they are in one line each; the
-exact rule of each, on its example, is in plan.md 5.11.
+exact rule of each, on its example, is in plan.md 5.9.
 
 | In the change, or in its rule | What the check does |
 |---|---|

@@ -12,7 +12,7 @@ answers are counted:
     result:           with half of the answers or fewer for the translation, the rule is
                       reported as ambiguous
 
-formalize.formalize calls these in this order. Each has its example in plan.md 5.7:
+formalize.formalize calls these in this order. Each has its example in plan.md 5.6:
 
     question     one rule: its reading, a link about it, a fact that it contradicts
     parts        is one count a part of another? (first: its facts change what the others find)
@@ -185,7 +185,7 @@ OUTCOMES_SCHEMA = form(reason=TEXT, answer={"enum": ["possible", "impossible", "
 
 def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
              temperature: float, keep_answers: bool = False, samples: int = ANSWERS) -> None:
-    """Three questions about one requirement (plan.md 5.7, checks 1 to 3).
+    """Three questions about one requirement (plan.md 5.6, checks 1 to 3).
 
     - Is the translation the only reading of the words? The model proposes other
       readings; for one that differs, it is shown a situation in which the two differ.
@@ -598,7 +598,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     calls and the hand-overs are three numbers with nothing between them. For every two
     whole numbers that the rules use, the model gets their names and descriptions, and
     no requirement; it writes what each one counts, and says how the two are related
-    (plan.md 5.7, check 9). Where more than half of the answers call one a part of the
+    (plan.md 5.6, check 9). Where more than half of the answers call one a part of the
     other, formal["background"] gets a fact with "about": "parts":
         (and (>= run_steps (+ water_tray_successes soil_checker_handovers))
              (>= water_tray_successes 0) (>= soil_checker_handovers 0))
@@ -670,7 +670,7 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
 
     "Take the price from the balance" became payment_taken, "refuse all payments"
     payment_refused, and to Z3 both can be true. The model gets the two outcomes as
-    facts with their descriptions, not the requirements (plan.md 5.7, check 4). Where
+    facts with their descriptions, not the requirements (plan.md 5.6, check 4). Where
     most answers say "impossible", formal["background"] gets a fact with "between",
     which can only add a conflict: (not (and payment_taken payment_refused)).
     formal["outcome_pairs"] gets every pair asked about, with the count of its answers.
@@ -733,7 +733,7 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     "WHEN tasks.md does not exist THEN proceed without a warning" and "WHEN the agent
     reads tasks.md AND incomplete tasks are found THEN display a warning" clash only
     where a file is read and does not exist. The model gets the two conditions as facts,
-    without what they say alike, and not the requirements (plan.md 5.7, check 5). Where
+    without what they say alike, and not the requirements (plan.md 5.6, check 5). Where
     most answers say "impossible", formal["background"] gets a fact with "about":
     "conditions": (not (and <condition of R5> <condition of R7>)). With it a conflict
     proven from the rules alone is marked doubtful, and one that needs an assumed fact
@@ -813,7 +813,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         R4  "WHEN a call of ask_manager is made THEN the run is not a late-arrival run"
     The two do not clash by themselves: nothing says that an approved call was made. So
     the model gets the words of a and one part of the condition of b, as a statement B,
-    and says whether B must be true wherever a applies and is obeyed (plan.md 5.7, check
+    and says whether B must be true wherever a applies and is obeyed (plan.md 5.6, check
     6). Where most answers say "yes", formal["background"] gets a fact with "about":
     "applies": (=> (and <condition of R1> <demand of R1>) ask_manager_called).
     formal["apply_pairs"] gets every question, with the count of its answers and what
@@ -891,7 +891,7 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         "WHEN a call of open_night_shift is made THEN the agent making it is the night agent"
     The two clash in every run that has both calls. The model gets the words of the two
     rules, names what each demand is about, and says whether it is the same thing
-    (plan.md 5.7, check 7). No fact comes of it: formal["thing_pairs"] gets every pair
+    (plan.md 5.6, check 7). No fact comes of it: formal["thing_pairs"] gets every pair
     asked about, with the count of its answers and what each demand is about, and
     checks._mark_different_things marks a conflict of exactly the two as doubtful when
     more than half of the answers say "different".
@@ -970,7 +970,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     two rules that the checks find and do not doubt (checks.analyze, on the formal model
     as it is now), the model gets the words of the two rules and the situation of the
     conflict. It writes what each rule says and what has to happen for both to be
-    obeyed, and then answers whether the two clash as they are written (plan.md 5.7,
+    obeyed, and then answers whether the two clash as they are written (plan.md 5.6,
     check 8). No fact comes of it: formal["word_pairs"] gets every conflict asked about,
     with the count of its answers, and checks._mark_apart marks a conflict of exactly
     the two rules as doubtful when more than half of the answers say "apart".

@@ -1671,7 +1671,7 @@ holds only the difference (`openspec/changes/<name>/specs/.../spec.md`, with
 the pipeline say what a change breaks in the specs that exist, without being
 changed itself?
 
-**Design** (plan.md 5.10; the held-out set `eval11/` was written first,
+**Design** (plan.md 5.8; the held-out set `eval11/` was written first,
 f6d97ce):
 
 1. Our code (`speccheck/change.py`) applies the change to the specs, matching
@@ -1964,7 +1964,7 @@ requirement counted as changed, so an old conflict of a scenario whose words
 had not changed was shown as the change's (2 runs in T21). Can both go,
 without touching the prompts?
 
-**Design** (plan.md 5.10; `eval13/` was written first, c0d6831):
+**Design** (plan.md 5.8; `eval13/` was written first, c0d6831):
 
 1. Our code (`change.merge`) gives every scenario one of four states.
    Inside a MODIFIED requirement the scenarios are matched by name: the same

@@ -17,7 +17,7 @@ arrives as a change, a folder that holds only the difference:
         - **THEN** the system does not lock the account
 
 Neither file has a conflict on its own; together they do. This module does the
-steps around the usual pipeline (cli.py, with --change), which plan.md 5.10 follows
+steps around the usual pipeline (cli.py, with --change), which plan.md 5.8 follows
 on this example:
 
 1. merge(): apply the change to the specs, as `openspec archive` would, and write
