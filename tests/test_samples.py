@@ -13,12 +13,13 @@ from speccheck import formalize as formalize_module
 from speccheck.formalize import FACTS_SYSTEM, FORMALIZE_SYSTEM, READ_SYSTEM, formalize
 from speccheck.probe import READINGS_SYSTEM
 
+from shared import symbols
+
 ALARM = "WHEN the door opens THEN the alarm sounds"
 LIGHT = "WHEN the door opens THEN the hall light is switched on"
 READ = {"rules": [{"id": "R1", "text": ALARM, "trigger": "door_opened"},
                   {"id": "R2", "text": LIGHT, "trigger": "door_opened"}],
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}",
-                     "event": name == "door_opened"} for name in ("door_opened", "alarm_sounds", "hall_light_on")]}
+        "symbols": symbols("door_opened", "alarm_sounds", "hall_light_on", events=("door_opened",))}
 DEMANDS = {"R1": "alarm_sounds", "R2": "hall_light_on"}
 QUESTIONS = ("question", "parts", "outcomes", "conditions", "applies", "things", "words")
 

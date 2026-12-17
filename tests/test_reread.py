@@ -6,20 +6,16 @@ No LLM, no GPU: the LLM is a stand-in with fixed answers.
 from speccheck.formalize import FACTS_SYSTEM, FORMALIZE_SYSTEM, READ_AGAIN, READ_SYSTEM, formalize
 from speccheck.probe import OUTCOMES_SYSTEM, READINGS_SYSTEM
 
+from shared import symbols
+
 ALARM = "WHEN the door opens THEN the alarm sounds"
 LIGHT = "WHEN the door opens THEN the hall light is switched on"
-
-
-def symbol(name: str, event: bool = False) -> dict:
-    return {"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": event}
-
-
 FIRST_READ = {"rules": [{"id": "R1", "text": ALARM, "trigger": "door_opened"},
                         {"id": "R2", "text": LIGHT, "trigger": "door_opened"}],
               # No symbol for the hall light.
-              "symbols": [symbol("door_opened", event=True), symbol("alarm_sounds")]}
+              "symbols": symbols("door_opened", "alarm_sounds", events=("door_opened",))}
 # The second read spells its symbol as the document does; the name is repaired.
-SECOND_READ = {"rules": [{"id": "R2", "text": LIGHT, "trigger": ""}], "symbols": [symbol("hall light on")]}
+SECOND_READ = {"rules": [{"id": "R2", "text": LIGHT, "trigger": ""}], "symbols": symbols("hall light on")}
 
 
 def translation(consequent: str) -> dict:
@@ -91,7 +87,7 @@ def test_a_rule_without_a_symbol_is_read_again_and_translated_again():
 
 def test_rules_that_have_their_symbols_are_not_read_again():
     llm = FakeLLM(second_read=[])
-    FIRST_READ["symbols"].append(symbol("hall_light_on"))
+    FIRST_READ["symbols"] += symbols("hall_light_on")
     try:
         formal = formalize(llm, "the document")
     finally:

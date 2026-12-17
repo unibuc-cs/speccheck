@@ -5,9 +5,10 @@
 from speccheck.formalize import _judge
 from speccheck.logic import Vocabulary
 
-SYMBOLS = [{"name": name, "sort": sort, "values": [], "description": name, "event": False}
-           for name, sort in [("move_succeeds", "Bool"), ("message_shown", "Bool"), ("summary_shown", "Bool"),
-                              ("specs_updated", "Bool"), ("failed_attempts", "Int"), ("account_locked", "Bool")]]
+from shared import symbols
+
+SYMBOLS = symbols("move_succeeds", "message_shown", "summary_shown", "specs_updated", "failed_attempts",
+                  "account_locked", numbers=("failed_attempts",))
 VOCAB = Vocabulary(SYMBOLS)
 
 

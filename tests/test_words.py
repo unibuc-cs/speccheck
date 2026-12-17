@@ -6,6 +6,8 @@ from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
 from speccheck.probe import WORDS_SYSTEM, words
 
+from shared import Counting, formal_model
+
 NAMES = ("board_called", "board_succeeded", "asks_v4_and_v9", "v9_flagged", "v4_boarded", "night_run", "deck_named")
 
 # The formula of the guard has lost "for a vehicle that is flagged": it forbids every boarding.
@@ -18,10 +20,7 @@ DECK = {"id": "R7", "antecedent": "(and board_succeeded night_run)", "consequent
 
 
 def formal(rules: list[dict]) -> dict:
-    return {"symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": False}
-                        for name in NAMES],
-            "background": [],
-            "rules": [{"status": "accepted", **rule} for rule in rules]}
+    return formal_model(NAMES, rules)
 
 
 class FakeLLM:
@@ -95,7 +94,7 @@ def test_no_conflict_no_question():
     assert conflicts(model) == [] and llm.prompts == [] and model["word_pairs"] == []
 
 
-def test_a_conflict_draws_as_many_answers_as_are_set(counting):
-    model, llm = formal([GUARD, PAIR]), counting(FakeLLM("clash"))
+def test_a_conflict_draws_as_many_answers_as_are_set():
+    model, llm = formal([GUARD, PAIR]), Counting(FakeLLM("clash"))
     words(llm, model, temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

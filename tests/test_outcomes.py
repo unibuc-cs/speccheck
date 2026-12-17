@@ -8,17 +8,15 @@ from speccheck.checks import analyze
 from speccheck.logic import Vocabulary
 from speccheck.probe import OUTCOMES_SYSTEM, _as_facts, _open_pairs, outcomes
 
+from shared import Counting, formal_model
+
+NAMES = ("card_tapped", "top_up", "balance_covers", "canteen_closed", "payment_taken",
+         "payment_refused", "receipt_printed", "balance_raised")
+
 
 def formal(rules: list[dict], facts: list[str] = (), events=("card_tapped", "top_up")) -> dict:
     """A formal model over a few yes/no symbols; `events` are the ones marked as events."""
-    names = ("card_tapped", "top_up", "balance_covers", "canteen_closed", "payment_taken",
-             "payment_refused", "receipt_printed", "balance_raised")
-    return {
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}",
-                     "event": name in events} for name in names],
-        "background": [{"id": f"F{n}", "text": text, "formula": text} for n, text in enumerate(facts, start=1)],
-        "rules": [{"status": "accepted", "text": "", **rule} for rule in rules],
-    }
+    return formal_model(NAMES, rules, facts, events)
 
 
 # "Take the price" and "refuse all payments", written with two symbols.
@@ -113,7 +111,7 @@ def test_without_a_majority_nothing_is_assumed():
     assert model["outcome_pairs"][0]["answers"] == {"possible": 3, "impossible": 4, "unclear": 1}
 
 
-def test_a_pair_draws_as_many_answers_as_are_set(counting):
-    model, llm = formal([TAKE, REFUSE]), counting(FakeLLM(["possible"] * 4))
+def test_a_pair_draws_as_many_answers_as_are_set():
+    model, llm = formal([TAKE, REFUSE]), Counting(FakeLLM(["possible"] * 4))
     outcomes(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

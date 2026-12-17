@@ -7,19 +7,15 @@ from speccheck.formalize import FACTS_SYSTEM, FORMALIZE_SYSTEM, READ_AGAIN, READ
 from speccheck.logic import Vocabulary
 from speccheck.probe import OUTCOMES_SYSTEM, READINGS_SYSTEM
 
+from shared import symbols
+
 ALARM = "WHEN the door opens THEN the alarm sounds"
 CLOSED = "WHEN the door opens THEN the window was closed at the start of the day"
-
-
-def symbol(name: str, event: bool = False) -> dict:
-    return {"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": event}
-
-
 FIRST_READ = {"rules": [{"id": "R1", "text": ALARM, "trigger": "door_opened"},
                         {"id": "R2", "text": CLOSED, "trigger": "door_opened"}],
               # No symbol for the window.
-              "symbols": [symbol("door_opened", event=True), symbol("alarm_sounds")]}
-SECOND_READ = {"rules": [{"id": "R2", "text": CLOSED, "trigger": ""}], "symbols": [symbol("window_was_closed")]}
+              "symbols": symbols("door_opened", "alarm_sounds", events=("door_opened",))}
+SECOND_READ = {"rules": [{"id": "R2", "text": CLOSED, "trigger": ""}], "symbols": symbols("window_was_closed")}
 
 
 def translation(consequent: str) -> dict:
@@ -60,7 +56,7 @@ def rule(formal: dict, rule_id: str) -> dict:
 
 
 def test_a_translation_that_can_never_be_obeyed_is_marked_and_not_rejected():
-    vocab = Vocabulary([symbol("door_opened"), symbol("crate_loaded")])
+    vocab = Vocabulary(symbols("door_opened", "crate_loaded"))
     judged = _judge(vocab, [translation("false")] * 8)
     assert (judged["status"], judged["never_obeyed"]) == ("accepted", True)
     # One symbol for two things: "crate c1 is loaded AND crate c2 is not loaded".

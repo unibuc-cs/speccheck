@@ -7,6 +7,8 @@ from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 from speccheck.probe import THINGS_SYSTEM, _separate_pairs, things
 
+from shared import Counting, symbols
+
 NAMES = ("ask_chief_made", "open_shift_made", "night_run", "agent_is_ramp_agent", "agent_is_night_agent",
          "agent_is_relief_agent")
 # What probe.outcomes says of the symbols: "the agent making the call" is one agent.
@@ -23,8 +25,7 @@ RELIEF = {"id": "R34", "antecedent": "(and ask_chief_made night_run)", "conseque
 
 def formal(rules: list[dict], situation: str | None = "run") -> dict:
     return {**({"situation": situation} if situation else {}),
-            "symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": False}
-                        for name in NAMES],
+            "symbols": symbols(*NAMES),
             "background": [{"id": f"F{n}", "text": "", "formula": fact} for n, fact in enumerate(ONE_AGENT, start=1)],
             "rules": [{"status": "accepted", **rule} for rule in rules]}
 
@@ -94,7 +95,7 @@ def test_only_a_spec_about_runs_is_asked_and_for_a_change_only_pairs_with_its_ru
     assert len(llm.prompts) == 1 and [pair["rules"] for pair in model["thing_pairs"]] == [["R3", "R33"]]
 
 
-def test_a_pair_draws_as_many_answers_as_are_set(counting):
-    model, llm = formal([RAMP, NIGHT]), counting(FakeLLM("same"))
+def test_a_pair_draws_as_many_answers_as_are_set():
+    model, llm = formal([RAMP, NIGHT]), Counting(FakeLLM("same"))
     things(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

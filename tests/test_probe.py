@@ -10,12 +10,7 @@ from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 from speccheck.probe import FACT_SYSTEM, LINK_SYSTEM, QUESTION_SYSTEM, READINGS_SYSTEM, question
 
-
-def bools(*names, events=()):
-    """Symbol entries for yes/no symbols; those named in `events` are events."""
-    return [{"name": name, "sort": "Bool", "values": [], "description": name, "event": name in events}
-            for name in names]
-
+from shared import Counting, symbols
 
 def ambiguities(findings):
     """Only the ambiguity findings (a one-rule spec also has gaps)."""
@@ -72,7 +67,7 @@ def test_a_conflict_the_facts_call_impossible_is_marked_doubtful():
     findings), but marks it as doubtful.
     """
     formal = {
-        "symbols": bools("at_least_24h", "less_than_24h", "fee"),
+        "symbols": symbols("at_least_24h", "less_than_24h", "fee"),
         "background": [{"id": "F1", "text": "", "formula": "(not (and at_least_24h less_than_24h))"}],
         "rules": [
             {"id": "B3", "antecedent": "at_least_24h", "consequent": "(not fee)"},
@@ -92,7 +87,7 @@ def test_a_conflict_that_needs_two_events_at_once_is_marked_doubtful():
     kept but marked, because requirements are written for one event at a time.
     """
     formal = {
-        "symbols": bools("signup", "address_changed", "email_sent", events=("signup", "address_changed")),
+        "symbols": symbols("signup", "address_changed", "email_sent", events=("signup", "address_changed")),
         "rules": [
             {"id": "R1", "antecedent": "signup", "consequent": "(not email_sent)"},
             {"id": "R5", "antecedent": "address_changed", "consequent": "email_sent"},
@@ -102,7 +97,7 @@ def test_a_conflict_that_needs_two_events_at_once_is_marked_doubtful():
     assert conflict["simultaneous_events"] == ["address_changed", "signup"]
 
     # The same clash with one event and one state is not marked.
-    formal["symbols"] = bools("signup", "address_changed", "email_sent", events=("signup",))
+    formal["symbols"] = symbols("signup", "address_changed", "email_sent", events=("signup",))
     (conflict,) = conflicts(analyze(formal))
     assert "simultaneous_events" not in conflict
 
@@ -115,9 +110,8 @@ def test_a_trigger_counts_even_when_the_translation_leaves_it_out():
     to (its trigger), so the conflict is marked: it needs two events at once.
     """
     formal = {
-        "symbols": [{"name": "failed_connections", "sort": "Int", "values": [], "description": ""},
-                    *bools("connection_failed", "unblock_pressed", "blocked",
-                           events=("connection_failed", "unblock_pressed"))],
+        "symbols": symbols("failed_connections", "connection_failed", "unblock_pressed", "blocked",
+                           events=("connection_failed", "unblock_pressed"), numbers=("failed_connections",)),
         "rules": [
             {"id": "R1", "antecedent": "(= failed_connections 3)", "consequent": "blocked",
              "trigger": "connection_failed"},
@@ -139,7 +133,7 @@ def test_one_rule_reacting_to_an_event_is_not_two_events():
     does not react to it: the conflict needs one event, and stays undoubted.
     """
     formal = {
-        "symbols": bools("confirmed", "deleted", "removed", "retained", events=("confirmed", "deleted")),
+        "symbols": symbols("confirmed", "deleted", "removed", "retained", events=("confirmed", "deleted")),
         "background": [{"id": "F1", "text": "", "formula": "(=> removed (not retained))"}],
         "rules": [
             {"id": "D2", "antecedent": "confirmed", "consequent": "removed", "trigger": "confirmed"},
@@ -162,7 +156,7 @@ def formal_with_one_rule(status="accepted", alternative=None):
         rule["alternative"] = alternative
     return {
         "symbols": [{"name": "loan_days", "sort": "Int", "values": [], "description": "days on loan"},
-                    *bools("fine_added")],
+                    *symbols("fine_added")],
         "background": [],
         "rules": [rule],
     }
@@ -276,7 +270,7 @@ def test_a_gap_that_the_other_reading_covers_is_named():
     applies in the first, so only that gap depends on the reading.
     """
     formal = {
-        "symbols": bools("motion", "night", "lamp_on", events=("motion",)),
+        "symbols": symbols("motion", "night", "lamp_on", events=("motion",)),
         "background": [],
         "rules": [{"id": "A1", "text": "", "status": "ambiguous", "reading": "motion at night",
                    "antecedent": "(and motion night)", "consequent": "lamp_on",
@@ -294,7 +288,7 @@ def test_a_gap_that_the_other_reading_covers_is_named():
 def test_ambiguities_that_change_another_finding_come_first():
     """M1 is ambiguous too, but neither of its readings touches any other rule."""
     formal = formal_with_one_rule(status="ambiguous", alternative=AT_LEAST)
-    formal["symbols"] += bools("third_visit", "badge", "email")
+    formal["symbols"] += symbols("third_visit", "badge", "email")
     formal["rules"] = [
         {"id": "M1", "text": "", "status": "ambiguous", "reading": "a badge",
          "antecedent": "third_visit", "consequent": "badge",
@@ -316,7 +310,7 @@ def test_ambiguities_that_change_another_finding_come_first():
 def formal_with_a_link():
     """D2 demands `removed`, a symbol no other rule uses; a link says what it means."""
     return {
-        "symbols": bools("confirmed", "removed", "retained"),
+        "symbols": symbols("confirmed", "removed", "retained"),
         "background": [{"id": "F1", "text": "", "formula": "(=> (and confirmed removed) (not retained))",
                         "restates": "D2", "antecedent": "confirmed", "consequent": "(not retained)"}],
         "rules": [
@@ -355,7 +349,7 @@ def formal_with_a_wrong_fact():
     impossible to obey, which hides the clash of D2 ("remove") and D4.
     """
     return {
-        "symbols": bools("confirmed", "deleted", "removed", "retained"),
+        "symbols": symbols("confirmed", "deleted", "removed", "retained"),
         "background": [
             {"id": "F1", "text": "A removed record is not retained.", "formula": "(=> removed (not retained))"},
             {"id": "F3", "text": "A deleted property has its record removed.", "formula": "(=> deleted removed)"},
@@ -402,9 +396,9 @@ def test_a_link_the_answers_do_not_confirm_is_left_out():
 # ------------------------------------------------------- the count of answers
 
 
-def test_each_of_the_three_questions_draws_as_many_answers_as_are_set(counting):
+def test_each_of_the_three_questions_draws_as_many_answers_as_are_set():
     def drawn(formal: dict, llm, system: str) -> list[int]:
-        llm = counting(llm)
+        llm = Counting(llm)
         question(llm, formal, Vocabulary(formal["symbols"]), "", temperature=0.7, samples=4)
         return [count for asked, count in llm.drawn if asked == system]
 

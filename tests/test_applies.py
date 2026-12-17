@@ -5,10 +5,11 @@ which pairs are asked about and what is done with the answers.
 """
 
 from speccheck import probe
-from speccheck.change import with_examples
 from speccheck.checks import analyze, is_doubtful
 from speccheck.logic import Vocabulary
 from speccheck.probe import APPLIES_SYSTEM, _bridge_pairs, applies
+
+from shared import Counting, formal_model, marked, symbols
 
 NAMES = ("check_in_succeeds", "run_has_plan", "approved_earlier", "manager_asked", "late_arrival_run",
          "night_code_given", "walk_in_request", "checked_in_once", "plan_written_once", "record_written")
@@ -16,18 +17,8 @@ NAMES = ("check_in_succeeds", "run_has_plan", "approved_earlier", "manager_asked
 
 def formal(rules: list[dict], facts: list[str] = (), examples: tuple = ()) -> dict:
     """A formal model about the runs of a front desk; the rules named in `examples` are examples."""
-    model = {
-        "situation": "run",
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}",
-                     "event": name in ("check_in_succeeds", "manager_asked", "walk_in_request")} for name in NAMES],
-        "background": [{"id": f"F{n}", "text": text, "formula": text} for n, text in enumerate(facts, start=1)],
-        "rules": [{"status": "accepted", **rule} for rule in rules],
-    }
-
-    class Merged:  # as change.Merged: only the scenarios are looked at
-        scenarios = {rule["id"]: {"example": True} for rule in rules if rule["id"] in examples}
-
-    return with_examples(model, Merged)
+    events = ("check_in_succeeds", "manager_asked", "walk_in_request")
+    return marked(formal_model(NAMES, rules, facts, events, situation="run"), examples)
 
 
 GATE = {"id": "R1", "trigger": "check_in_succeeds", "antecedent": "(and check_in_succeeds run_has_plan)",
@@ -102,8 +93,7 @@ def test_a_step_that_the_condition_alone_gives_is_a_fact_about_the_condition():
     # whatever is answered. In a late-arrival run R4 forbids that call by itself: no clash of the two rules.
     refused = {"id": "R7", "trigger": "manager_refused", "antecedent": "manager_refused", "consequent": "answer_says_so",
                "text": "WHEN a call of ask_manager is refused THEN the answer says so"}
-    names = [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": True}
-             for name in ("manager_refused", "answer_says_so")]
+    names = symbols("manager_refused", "answer_says_so", events=("manager_refused", "answer_says_so"))
 
     def model() -> dict:
         one = formal([refused, NOBODY, LATE])
@@ -172,7 +162,7 @@ def test_at_most_a_number_of_questions_and_for_a_change_only_those_with_its_rule
     assert [pair["rules"] for pair in model["apply_pairs"]] == [["R1", "R4"]] and model["apply_pairs_skipped"] == 1
 
 
-def test_a_question_draws_as_many_answers_as_are_set(counting):
-    model, llm = formal([GATE, NOBODY, LATE]), counting(FakeLLM())
+def test_a_question_draws_as_many_answers_as_are_set():
+    model, llm = formal([GATE, NOBODY, LATE]), Counting(FakeLLM())
     applies(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4, 4]  # R1 and R5, each against R4

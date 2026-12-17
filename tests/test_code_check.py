@@ -9,6 +9,8 @@ from speccheck.code_check import (ALTERS_SYSTEM, CHANGES_SYSTEM, CODE_SYSTEM, GI
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 
+from shared import symbols
+
 PRUNE = "WHEN a hedge is overgrown THEN the trainee prunes it"
 WATER = "WHEN a bed is dry THEN the trainee waters it"
 CATALOG = {
@@ -28,12 +30,8 @@ CATALOG = {
 }
 
 
-def symbol(name: str) -> dict:
-    return {"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": False}
-
-
 def model() -> dict:
-    return {"symbols": [symbol("hedge_overgrown"), symbol("trainee_prunes"), symbol("bed_dry"), symbol("trainee_waters")],
+    return {"symbols": symbols("hedge_overgrown", "trainee_prunes", "bed_dry", "trainee_waters"),
             "rules": [{"id": "R1", "text": PRUNE, "status": "accepted",
                        "antecedent": "hedge_overgrown", "consequent": "trainee_prunes"},
                       {"id": "R2", "text": WATER, "status": "accepted",
@@ -297,12 +295,12 @@ def test_what_is_new_with_the_change_is_not_held_against_it():
 
 def counting(most: int) -> tuple[Vocabulary, dict]:
     """ "WHEN n beds are dry, for any n from 1 to `most` THEN the trainee waters each of them" """
-    symbols = [{"name": "dry_beds", "sort": "Int", "values": [], "description": "the beds that are dry", "event": False},
+    numbers = [{"name": "dry_beds", "sort": "Int", "values": [], "description": "the beds that are dry", "event": False},
                {"name": "watered", "sort": "Int", "values": [], "description": "the beds watered", "event": False}]
     rule = {"id": "R3", "text": f"WHEN n beds are dry, for any n from 1 to {most} THEN the trainee waters each of them",
             "status": "accepted", "antecedent": f"(and (>= dry_beds 1) (<= dry_beds {most}))",
             "consequent": "(= watered dry_beds)"}
-    return Vocabulary(symbols), rule
+    return Vocabulary(numbers), rule
 
 
 def count(number: str, given_work: str = "once", holds_for: str = "not said") -> dict:
@@ -366,8 +364,7 @@ def test_a_rule_with_its_own_fact_is_tried_at_the_ends_of_its_range():
 
 def test_a_limit_that_too_few_answers_count_is_asked_about_again():
     formal = model()
-    formal["symbols"] += [{"name": name, "sort": "Int", "values": [], "description": name, "event": False}
-                          for name in ("dry_beds", "watered")]
+    formal["symbols"] += symbols("dry_beds", "watered", numbers=("dry_beds", "watered"))
     formal["rules"].append(counting(6)[1])
     # 3 of the 8 answers count the waterings of up to 6 beds against the 4 of a day: too few to keep, and with
     # their count the rule cannot be obeyed with 6 beds. Asked again, with that limit named, 5 of 8 count them.
@@ -389,8 +386,7 @@ def test_a_limit_that_too_few_answers_count_is_asked_about_again():
 
 def test_against_counts_the_calls_of_every_rule_against_every_limit():
     formal = model()
-    formal["symbols"] += [{"name": name, "sort": "Int", "values": [], "description": name, "event": False}
-                          for name in ("dry_beds", "watered")]
+    formal["symbols"] += symbols("dry_beds", "watered", numbers=("dry_beds", "watered"))
     formal["rules"].append(counting(6)[1])
     llm = FakeLLM([YES] * 8, limits=[count("dry_beds")] * 8)
     findings = against(llm, [formal], [{"R1", "R3"}], CATALOG)

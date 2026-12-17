@@ -15,6 +15,8 @@ from speccheck.checks import _families, _Screen, analyze, find_gaps, find_scenar
 from speccheck.formalize import _agreed_facts, _links, _symbols_to_hide
 from speccheck.logic import Vocabulary
 
+from shared import symbols
+
 
 def test_order_spec_reproduces_the_kiro_findings():
     """The order example must give exactly the three findings of the Kiro blog."""
@@ -70,12 +72,7 @@ def test_a_forbidden_situation_is_not_a_conflict():
     must also not hide the real clash between A2 and A3.
     """
     formal = {
-        "symbols": [
-            {"name": "locked", "sort": "Bool", "values": [], "description": ""},
-            {"name": "admin", "sort": "Bool", "values": [], "description": ""},
-            {"name": "failures", "sort": "Int", "values": [], "description": ""},
-            {"name": "access", "sort": "Bool", "values": [], "description": ""},
-        ],
+        "symbols": symbols("locked", "admin", "failures", "access", numbers=("failures",)),
         "rules": [
             {"id": "A1", "antecedent": "locked", "consequent": "(not access)"},
             {"id": "A2", "antecedent": "(>= failures 5)", "consequent": "locked"},
@@ -88,10 +85,7 @@ def test_a_forbidden_situation_is_not_a_conflict():
 
 def test_a_consistent_and_complete_spec_has_no_findings():
     formal = {
-        "symbols": [
-            {"name": "door_open", "sort": "Bool", "values": [], "description": ""},
-            {"name": "light_on", "sort": "Bool", "values": [], "description": ""},
-        ],
+        "symbols": symbols("door_open", "light_on"),
         "rules": [
             {"id": "L1", "antecedent": "door_open", "consequent": "light_on"},
             {"id": "L2", "antecedent": "(not door_open)", "consequent": "(not light_on)"},
@@ -107,11 +101,7 @@ def test_an_assumed_fact_reveals_a_clash_between_two_phrases():
     symbols they do, and the finding names the fact it depends on.
     """
     formal = {
-        "symbols": [
-            {"name": "deletion_confirmed", "sort": "Bool", "values": [], "description": ""},
-            {"name": "record_removed", "sort": "Bool", "values": [], "description": ""},
-            {"name": "record_retained", "sort": "Bool", "values": [], "description": ""},
-        ],
+        "symbols": symbols("deletion_confirmed", "record_removed", "record_retained"),
         "background": [],
         "rules": [
             {"id": "D1", "antecedent": "deletion_confirmed", "consequent": "record_removed"},
@@ -159,10 +149,7 @@ def test_one_rule_against_a_fact_is_not_a_conflict():
     the model, not a defect of the spec.
     """
     formal = {
-        "symbols": [
-            {"name": "door_open", "sort": "Bool", "values": [], "description": ""},
-            {"name": "door_closed", "sort": "Bool", "values": [], "description": ""},
-        ],
+        "symbols": symbols("door_open", "door_closed"),
         "background": [
             {"id": "F1", "text": "", "formula": "(not (and door_open door_closed))"},
         ],
@@ -175,10 +162,7 @@ def test_one_rule_against_a_fact_is_not_a_conflict():
 
 def test_fact_vote_keeps_what_most_samples_agree_on():
     """The vote on sampled domain facts: majority by logic, not by wording."""
-    vocab = Vocabulary([
-        {"name": name, "sort": "Bool", "values": [], "description": ""}
-        for name in ("open", "closed", "locked")
-    ])
+    vocab = Vocabulary(symbols("open", "closed", "locked"))
 
     def answer(*formulas):
         return {"facts": [{"text": formula, "formula": formula} for formula in formulas]}
@@ -201,8 +185,7 @@ def test_fact_vote_keeps_what_most_samples_agree_on():
 
 def test_fact_vote_repairs_missing_outer_parentheses():
     """">= count 0" is read as "(>= count 0)"; other slips are still dropped."""
-    vocab = Vocabulary([{"name": "count", "sort": "Int", "values": [], "description": ""},
-                        {"name": "open", "sort": "Bool", "values": [], "description": ""}])
+    vocab = Vocabulary(symbols("count", "open", numbers=("count",)))
     answers = [{"facts": [{"text": "never negative", "formula": formula}]}
                for formula in (">= count 0", ">= count 0", "(>= count 0)", "(!= count -1)")]
 
@@ -233,7 +216,7 @@ def test_bad_symbols_are_rejected():
 
 def test_bad_formulas_are_rejected():
     """The parser must refuse anything that is not one boolean expression over known symbols."""
-    vocab = Vocabulary([{"name": "x", "sort": "Bool", "values": [], "description": ""}])
+    vocab = Vocabulary(symbols("x"))
     for bad in ["(and x unknown_symbol)", "(+ 1 2)", "x) (assert (not x)", "(and x"]:
         with pytest.raises(ValueError):
             vocab.parse(bad)
@@ -241,11 +224,8 @@ def test_bad_formulas_are_rejected():
 
 def test_a_conflict_that_needs_three_rules_is_found():
     """No rule and no pair of rules clashes here; all three together do."""
-    def symbol(name):
-        return {"name": name, "sort": "Bool", "values": [], "description": ""}
-
     formal = {
-        "symbols": [symbol(n) for n in ("member", "weekend", "sale", "discount", "free_shipping")],
+        "symbols": symbols("member", "weekend", "sale", "discount", "free_shipping"),
         "rules": [
             {"id": "P1", "antecedent": "member", "consequent": "discount"},
             {"id": "P2", "antecedent": "weekend", "consequent": "free_shipping"},
@@ -261,11 +241,8 @@ def test_a_conflict_that_needs_three_rules_is_found():
 
 def test_scenarios_list_what_the_rules_allow_and_rule_out():
     """`locked` is a condition in A1 and forbidden for admins by A3."""
-    def symbol(name):
-        return {"name": name, "sort": "Bool", "values": [], "description": ""}
-
     formal = {
-        "symbols": [symbol(n) for n in ("locked", "admin", "access")],
+        "symbols": symbols("locked", "admin", "access"),
         "rules": [
             {"id": "A1", "antecedent": "locked", "consequent": "(not access)"},
             {"id": "A3", "antecedent": "admin", "consequent": "(not locked)"},
@@ -288,13 +265,12 @@ def test_a_rule_restated_without_its_private_symbol_becomes_a_link():
     retained". That becomes a link (an assumed fact), and with it the solver
     finds the conflict with D4.
     """
-    symbols = [{"name": name, "sort": "Bool", "values": [], "description": ""}
-               for name in ("confirmed", "removed", "retained")]
+    names = symbols("confirmed", "removed", "retained")
     rules = [
         {"id": "D2", "status": "accepted", "antecedent": "confirmed", "consequent": "removed"},
         {"id": "D4", "status": "accepted", "antecedent": "true", "consequent": "retained"},
     ]
-    vocab = Vocabulary(symbols)
+    vocab = Vocabulary(names)
     hidden = _symbols_to_hide(vocab, rules)
     # D2 may use its own condition and D4's outcome; D4 only D2's outcome.
     assert hidden == {"D2": {"removed"}, "D4": {"confirmed", "retained"}}
@@ -315,7 +291,7 @@ def test_a_rule_restated_without_its_private_symbol_becomes_a_link():
     # Without a majority (4 of 8) there is no link.
     assert _links(vocab, [rules[0]], hidden, [[agree] * 4 + [cannot] * 4], asked=8, facts=[]) == []
 
-    formal = {"symbols": symbols, "background": links, "rules": rules}
+    formal = {"symbols": names, "background": links, "rules": rules}
     assert [f for f in analyze(formal) if f["type"] == "conflict"] == [
         {"type": "conflict", "rules": ["D2", "D4"], "facts": ["F1"], "when": {"confirmed": True}},
     ]
@@ -331,10 +307,8 @@ def lockers(with_the_full_locker_rule: bool) -> dict:
     if not with_the_full_locker_rule:
         del rules[1]
     return {
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": "",
-                     "event": name in ("parcel_scanned", "code_entered")}
-                    for name in ("parcel_scanned", "compartment_free", "code_entered",
-                                 "compartment_opened", "other_locker_shown")],
+        "symbols": symbols("parcel_scanned", "compartment_free", "code_entered", "compartment_opened",
+                           "other_locker_shown", events=("parcel_scanned", "code_entered")),
         "rules": rules,
     }
 
@@ -360,10 +334,8 @@ def test_a_gap_is_looked_for_once_for_each_event():
 def test_a_gap_the_facts_rule_out_is_marked_doubtful():
     """"Free" and "full" as two symbols: "neither" is a gap, unless a fact says one always holds."""
     def formal(rules: list, facts: list) -> dict:
-        return {"symbols": [{"name": name, "sort": "Bool", "values": [], "description": "",
-                             "event": name == "parcel_scanned"}
-                            for name in ("parcel_scanned", "compartment_free", "locker_full",
-                                         "compartment_opened", "other_locker_shown")],
+        return {"symbols": symbols("parcel_scanned", "compartment_free", "locker_full", "compartment_opened",
+                                   "other_locker_shown", events=("parcel_scanned",)),
                 "background": [{"id": f"F{n}", "text": text, "formula": text}
                                for n, text in enumerate(facts, start=1)],
                 "rules": rules}
@@ -394,14 +366,13 @@ def test_the_gap_search_over_all_situations_is_still_there():
 
 def test_rules_with_nothing_in_common_are_not_tried_together():
     """Two unrelated parts in one document: the conflicts are those of each part."""
-    symbols = [{"name": name, "sort": "Bool", "values": [], "description": ""}
-               for name in ("order", "stock", "backorder", "page_printed", "counter_raised")]
+    names = symbols("order", "stock", "backorder", "page_printed", "counter_raised")
     rules = [
         {"id": "R2", "antecedent": "(and order (not stock))", "consequent": "backorder"},
         {"id": "R3", "antecedent": "true", "consequent": "(not backorder)"},
         {"id": "P1", "antecedent": "page_printed", "consequent": "counter_raised"},
     ]
-    vocab = Vocabulary(symbols)
+    vocab = Vocabulary(names)
     compiled = [vocab.rule(rule) for rule in rules]
     r2, r3, p1 = (_families(vocab, compiled, {})[id(rule)] for rule in compiled)
     assert r2 == r3 != p1
@@ -409,7 +380,7 @@ def test_rules_with_nothing_in_common_are_not_tried_together():
     linked = _families(vocab, compiled, {"F1": vocab.parse("(=> counter_raised stock)")})
     assert len(set(linked.values())) == 1
 
-    conflicts = [f for f in analyze({"symbols": symbols, "rules": rules}) if f["type"] == "conflict"]
+    conflicts = [f for f in analyze({"symbols": names, "rules": rules}) if f["type"] == "conflict"]
     assert conflicts == [{"type": "conflict", "rules": ["R2", "R3"], "when": {"order": True, "stock": False}}]
 
 
@@ -442,8 +413,8 @@ def test_the_quick_test_passes_only_the_groups_that_can_have_a_conflict():
 def test_a_conflict_between_a_rule_and_a_special_case_of_it_says_so():
     """R2 applies only where R1 does (its condition entails R1's, not the other way round)."""
     def conflicts(rules: list[dict]) -> list[dict]:
-        formal = {"symbols": [{"name": name, "sort": "Bool", "values": [], "description": name, "event": name == "called"}
-                              for name in ("called", "folder_exists", "quiet", "folder_made", "error_thrown")],
+        formal = {"symbols": symbols("called", "folder_exists", "quiet", "folder_made", "error_thrown",
+                                     events=("called",)),
                   "background": [],
                   "rules": [{"status": "accepted", "text": "", "trigger": "called", **rule} for rule in rules]}
         return [f for f in analyze(formal) if f["type"] == "conflict"]

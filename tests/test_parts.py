@@ -10,6 +10,8 @@ from speccheck.explain import evidence
 from speccheck.logic import Vocabulary
 from speccheck.probe import PARTS_SYSTEM, parts
 
+from shared import Counting, symbols
+
 NUMBERS = {"n": "The number of trays that the request names.",
            "waterings": "The number of calls of water_tray that succeeded in the run.",
            "handovers": "The number of times the work was handed over to the soil checker in the run.",
@@ -40,9 +42,7 @@ def airing(most: int) -> dict:
 
 def formal(rules: list[dict], facts: list[dict] = ()) -> dict:
     return {"symbols": [{"name": name, "sort": "Int", "values": [], "description": text, "event": False}
-                        for name, text in NUMBERS.items()]
-                       + [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": False}
-                          for name in FLAGS],
+                        for name, text in NUMBERS.items()] + symbols(*FLAGS),
             "background": list(facts), "situation": "run",
             "rules": [{"status": "accepted", **rule} for rule in rules]}
 
@@ -144,7 +144,7 @@ def test_a_setting_counts_nothing_and_a_rejected_rule_takes_no_part():
     assert len(llm.prompts) == 1 and model["background"] == []  # steps and max_steps only, and "other"
 
 
-def test_two_numbers_draw_as_many_answers_as_are_set(counting):
-    model, llm = formal([BUDGET, SETTING, batch(30)]), counting(FakeLLM(ANSWERS))
+def test_two_numbers_draw_as_many_answers_as_are_set():
+    model, llm = formal([BUDGET, SETTING, batch(30)]), Counting(FakeLLM(ANSWERS))
     parts(llm, model, Vocabulary(model["symbols"]), 0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4] * 10

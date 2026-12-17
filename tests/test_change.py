@@ -12,6 +12,8 @@ from speccheck.change import about_change, after_model, changed_rules, merge
 from speccheck.checks import analyze
 from speccheck.explain import evidence
 
+from shared import symbols
+
 ROOT = Path(__file__).parent.parent
 AUTH = ROOT / "specs" / "auth_change" / "openspec" / "changes" / "admin-never-locked"
 
@@ -243,10 +245,8 @@ def test_rules_without_a_label():
 def test_a_gap_belongs_to_the_change_when_a_changed_rule_reacts_to_its_event():
     """Two events with one case each left open; only one of the two rules is the change's."""
     model = {
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": "", "event": event}
-                    for name, event in (("guest_arrives", True), ("host_present", False),
-                                        ("parcel_arrives", True), ("member_present", False),
-                                        ("pass_printed", False), ("parcel_handed_over", False))],
+        "symbols": symbols("guest_arrives", "host_present", "parcel_arrives", "member_present", "pass_printed",
+                           "parcel_handed_over", events=("guest_arrives", "parcel_arrives")),
         "rules": [
             {"id": "R1", "trigger": "parcel_arrives",
              "antecedent": "(and parcel_arrives member_present)", "consequent": "parcel_handed_over"},
@@ -272,11 +272,9 @@ def visitors(removed: list[dict]) -> dict:
     R1 lets a listed visitor in. X1 (calls a nurse for an unlisted visitor) and
     X2 (the only rule for a tour request) are rules that a change may remove.
     """
-    names = (("visitor_checks_in", True), ("tour_requested", True), ("visitor_on_list", False),
-             ("door_opened", False), ("nurse_called", False), ("date_proposed", False))
     return {
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": event}
-                    for name, event in names],
+        "symbols": symbols("visitor_checks_in", "tour_requested", "visitor_on_list", "door_opened", "nurse_called",
+                           "date_proposed", events=("visitor_checks_in", "tour_requested")),
         "background": [
             {"id": "F1", "text": "a voted fact", "formula": "(not (and door_opened nurse_called))"},
             {"id": "F2", "text": "a link of X1", "formula": "(=> nurse_called (not door_opened))", "restates": "X1"},
@@ -331,10 +329,8 @@ def test_a_removed_rule_that_names_two_events_is_asked_about_in_its_own_situatio
     rule covered; the search for a lost rule takes all of that rule's events.
     """
     model = {
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": "", "event": event}
-                    for name, event in (("buys_credit", True), ("payment_accepted", True),
-                                        ("payment_refused", True), ("credit_added", False),
-                                        ("error_shown", False))],
+        "symbols": symbols("buys_credit", "payment_accepted", "payment_refused", "credit_added", "error_shown",
+                           events=("buys_credit", "payment_accepted", "payment_refused")),
         "rules": [{"id": "R1", "status": "accepted", "trigger": "payment_accepted", "text": "",
                    "antecedent": "(and buys_credit payment_accepted)", "consequent": "credit_added"}],
         "removed_rules": [{"id": "X1", "status": "accepted", "trigger": "payment_refused", "text": "",

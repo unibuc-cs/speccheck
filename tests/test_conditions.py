@@ -9,17 +9,15 @@ from speccheck.checks import analyze
 from speccheck.logic import Vocabulary
 from speccheck.probe import CONDITIONS_SYSTEM, _clashing_pairs, conditions
 
+from shared import Counting, formal_model
+
+NAMES = ("tasks_read", "folder_made", "tasks_file_exists", "all_tasks_complete", "warning_shown",
+         "quiet_mode", "strict_mode", "summary_shown")
+
 
 def formal(rules: list[dict], facts: list[str] = (), events=("tasks_read", "folder_made")) -> dict:
     """A formal model over a few yes/no symbols; `events` are the ones marked as events."""
-    names = ("tasks_read", "folder_made", "tasks_file_exists", "all_tasks_complete", "warning_shown",
-             "quiet_mode", "strict_mode", "summary_shown")
-    return {
-        "symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}",
-                     "event": name in events} for name in names],
-        "background": [{"id": f"F{n}", "text": text, "formula": text} for n, text in enumerate(facts, start=1)],
-        "rules": [{"status": "accepted", "text": "", **rule} for rule in rules],
-    }
+    return formal_model(NAMES, rules, facts, events)
 
 
 # "WHEN the agent reads tasks.md AND incomplete tasks are found THEN display a warning" and
@@ -122,7 +120,7 @@ def test_a_conflict_that_needs_an_assumed_fact_is_not_found_any_more():
     assert conflicts(model) == []
 
 
-def test_a_pair_draws_as_many_answers_as_are_set(counting):
-    model, llm = formal([WARN, NO_FILE]), counting(FakeLLM(["possible"] * 4))
+def test_a_pair_draws_as_many_answers_as_are_set():
+    model, llm = formal([WARN, NO_FILE]), Counting(FakeLLM(["possible"] * 4))
     conditions(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

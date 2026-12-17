@@ -14,18 +14,14 @@ import pytest
 
 from speccheck import change as change_module
 from speccheck import cli, probe
-from speccheck.change import combine_parts, merge, parts, with_examples
+from speccheck.change import combine_parts, merge, parts
 from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 from speccheck.probe import (CONDITIONS_SYSTEM, LINK_SYSTEM, OUTCOMES_SYSTEM, _about, _clashing_pairs, _first,
                              _open_pairs, _renamed, outcomes, question)
 
-
-def symbols(*names, events=(), numbers=()):
-    """Symbol entries: yes/no symbols, those in `numbers` whole numbers; `events` are marked as events."""
-    return [{"name": name, "sort": "Int" if name in numbers else "Bool", "values": [],
-             "description": f"about {name}", "event": name in events} for name in names]
+from shared import Counting, formal_model, marked, symbols
 
 
 def conflicts(findings):
@@ -44,13 +40,8 @@ EXPRESS = {"id": "R6", "trigger": "express_request", "antecedent": "express_requ
 
 def runs(rules: list[dict], situation: str | None = None) -> dict:
     """A formal model about the runs of a dispatcher; `situation` as formalize(whole_run=True) sets it."""
-    return {
-        "symbols": symbols("ship_succeeds", "run_has_plan", "express_request", "signoff_called", "signoff_approved",
-                           "audit_written", events=("ship_succeeds", "express_request")),
-        "background": [],
-        "rules": [{"status": "accepted", "text": "", **rule} for rule in rules],
-        **({"situation": situation} if situation else {}),
-    }
+    names = ("ship_succeeds", "run_has_plan", "express_request", "signoff_called", "signoff_approved", "audit_written")
+    return formal_model(names, rules, events=("ship_succeeds", "express_request"), situation=situation)
 
 
 def test_two_happenings_in_one_run_are_no_reason_for_doubt():
@@ -171,8 +162,8 @@ def test_a_link_in_other_terms_gets_no_second_question():
     assert [system for system, _ in llm.asked] == [LINK_SYSTEM]
 
 
-def test_the_second_question_about_a_link_draws_as_many_answers_as_are_set(counting):
-    model, llm = settings(), counting(Answers())
+def test_the_second_question_about_a_link_draws_as_many_answers_as_are_set():
+    model, llm = settings(), Counting(Answers())
     question(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7, samples=4)
     assert llm.drawn == [(LINK_SYSTEM, 4), (OUTCOMES_SYSTEM, 4)]
 
@@ -288,11 +279,7 @@ def returns(rules: list[dict], examples: tuple, facts: tuple = ()) -> dict:
                                 "express", "shipped", "signoff_approved"),
              "background": [{"id": f"F{n}", "text": "", "formula": fact} for n, fact in enumerate(facts, start=1)],
              "rules": [{"status": "accepted", "text": "", **rule} for rule in rules]}
-
-    class Merged:  # as change.Merged: only the scenarios are looked at
-        scenarios = {rule["id"]: {"example": True} for rule in rules if rule["id"] in examples}
-
-    return with_examples(model, Merged)
+    return marked(model, examples)
 
 
 # "WHEN dana asks to return parcel k7 AND k7 was delivered THEN book_return is called once" and

@@ -7,6 +7,8 @@ import pytest
 from speccheck.change import Merged, changed_rules
 from speccheck.formalize import _once, _read
 
+from shared import symbols
+
 TWO_CALLS = "WHEN a call of ask_chef or hire_waiters is made THEN the agent making it is the order agent"
 
 
@@ -52,16 +54,13 @@ def test_two_rules_with_one_label_and_other_words_stay_two():
 
 
 def test_the_read_step_gives_the_change_check_each_label_once():
-    def symbol(name: str) -> dict:
-        return {"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": name.endswith("_called")}
-
     class FakeLLM:
         def ask(self, system, user, schema, samples=1, temperature=0.0, max_tokens=4096):
             return [{"rules": [rule("R1", "WHEN a call of confirm_order succeeds THEN ...", "confirm_order_succeeded"),
                                rule("R2", TWO_CALLS, "ask_chef_called"), rule("R2", TWO_CALLS, "hire_waiters_called"),
                                rule("R3", "WHEN a call of hire_waiters is made in a pick-up run THEN ...", "hire_waiters_called")],
-                     "symbols": [symbol("confirm_order_succeeded"), symbol("ask_chef_called"), symbol("hire_waiters_called"),
-                                 symbol("agent_is_order_agent")]}]
+                     "symbols": symbols("confirm_order_succeeded", "ask_chef_called", "hire_waiters_called",
+                                        "agent_is_order_agent", events=("ask_chef_called", "hire_waiters_called"))}]
 
     rules, _ = _read(FakeLLM(), "the document")
     assert [(r["id"], r["trigger"]) for r in rules] == [("R1", "confirm_order_succeeded"), ("R2", ""),

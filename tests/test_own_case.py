@@ -5,24 +5,20 @@ makes the other rules apply, and cannot be when those rules are obeyed (the
 second test, `own_case`).
 """
 
-from speccheck.change import with_examples
 from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence
+
+from shared import marked, symbols
 
 
 def model(rules: list[dict], examples: tuple, facts: tuple = ()) -> dict:
     """A formal model about parcels and a whole run; the rules named in `examples` are examples."""
-    names = ("ship_called", "ship_succeeded", "ship_refused", "asks_lost_parcel", "asks_held_parcel", "record_written")
     formal = {"situation": "run",
-              "symbols": [{"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": False}
-                          for name in names],
+              "symbols": symbols("ship_called", "ship_succeeded", "ship_refused", "asks_lost_parcel", "asks_held_parcel",
+                                 "record_written"),
               "background": [{"id": f"F{n}", "text": "", "formula": fact} for n, fact in enumerate(facts, start=1)],
               "rules": [{"status": "accepted", "text": "", **rule} for rule in rules]}
-
-    class Merged:  # as change.Merged: only the scenarios are looked at
-        scenarios = {rule["id"]: {"example": True} for rule in rules if rule["id"] in examples}
-
-    return with_examples(formal, Merged)
+    return marked(formal, examples)
 
 
 def conflicts(findings):

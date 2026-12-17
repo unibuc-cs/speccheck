@@ -2,9 +2,7 @@
 
 from speccheck.formalize import READ_AGAIN, READ_MORE, READ_RUN, READ_SYSTEM, _read, _read_again
 
-
-def symbol(name: str) -> dict:
-    return {"name": name, "sort": "Bool", "values": [], "description": f"about {name}", "event": True}
+from shared import symbols
 
 
 class FakeLLM:
@@ -16,7 +14,7 @@ class FakeLLM:
     def ask(self, system, user, schema, samples=1, temperature=0.0, max_tokens=4096):
         self.systems.append(system)
         return [{"rules": [{"id": "R1", "text": "WHEN a call of ask_keeper is made THEN ...", "trigger": "ask_keeper_called"}],
-                 "symbols": [symbol("ask_keeper_called")]}]
+                 "symbols": symbols("ask_keeper_called", events=("ask_keeper_called",))}]
 
 
 def test_a_spec_about_moments_is_read_as_before():
@@ -34,7 +32,7 @@ def test_a_spec_about_runs_is_told_that_a_symbol_is_a_fact_about_the_run():
 
 def test_the_second_read_is_told_too():
     llm = FakeLLM()
-    known = [symbol("join_group_succeeded")]
+    known = symbols("join_group_succeeded", events=("join_group_succeeded",))
     _read_again(llm, [{"id": "R1", "text": "WHEN ..."}], known, whole_run=True)
     _read_again(llm, [{"id": "R1", "text": "WHEN ..."}], known)
     assert llm.systems == [READ_SYSTEM + READ_RUN + READ_MORE + READ_AGAIN,
