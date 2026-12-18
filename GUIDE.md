@@ -609,15 +609,15 @@ steps:
    symbols cannot express D2.
 3. **Our code groups the eight answers by meaning**, as in 3.1. Here all eight
    said the same: `(=> deletion_confirmed (not property_record_retained_in_db))`,
-   "when the owner confirms the deletion, the record is not retained in the
-   database". A meaning with more than half of the answers becomes the link.
+   which the model reads as "When a property owner confirms the deletion of
+   a property, the platform must remove the property record from the
+   database." A meaning with more than half of the answers becomes the link.
 4. **The link is tested before it is used**, because "remove" could still
    mean "hide". The model is shown the text of D2 and the one situation that
    would prove the link wrong: the owner has confirmed the deletion, and the
    record is still in the database. It is asked eight times whether this
    could be true in a system that does everything D2 demands. The link is
-   kept only if more than half of the answers say "impossible". For D2 all
-   eight did.
+   kept only if more than half of the answers say "impossible".
 
 A link is used like a voted fact, only in the search with the facts. With it,
 Z3 sees that D2 means "not retained" where D4 says "retained", and the

@@ -4,8 +4,8 @@ A change can demand something that no spec forbids and that the code, as it is, 
 not allow: "the seo agent publishes the page itself", where the definition of that
 agent does not list the tool that publishes, and the change says that no definition
 changes. The catalog of the project (catalog.py) says what the code allows. `against`
-holds each rule of the change against it in five steps, which GUIDE.md 5.3 follows on
-one real change. The model is asked each question `samples` times (8 by default):
+holds each rule of the change against it in the five steps below (GUIDE.md 5.3 follows
+one rule through them). The model is asked each question `samples` times (8 by default):
 
 1. What the change alters is not held against it, so that is asked first.
    `altered`    the names of the catalog that the change says it alters
