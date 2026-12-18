@@ -395,7 +395,7 @@ what to look for in each of its files.
 | `experiments/TestingAgents/` | the newest check of the four changes of that project, with the catalog that it used. Its README says which finding is which of the authors' reasons |
 | `experiments/stability.py` | the first experiments (E1 to E3) |
 | `experiments/examples/` | saved runs that this page, GUIDE.md and research_log.md refer to |
-| `docs/handover/` | three notes for whoever takes the work over: what a session needs at its start, what is open, the working rules |
+| `docs/handover/` | three notes for whoever takes the work over: what to read first and the working rules, the state and where the data is, what is measured and what is open |
 | `docs/management/` | a paper and a slide deck about the project, with their sources. Start with its own README |
 
 ## Licence
