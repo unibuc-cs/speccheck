@@ -4,7 +4,7 @@ A change can demand something that no spec forbids and that the code, as it is, 
 not allow: "the seo agent publishes the page itself", where the definition of that
 agent does not list the tool that publishes, and the change says that no definition
 changes. The catalog of the project (catalog.py) says what the code allows. `against`
-holds each rule of the change against it in the five steps below (GUIDE.md 5.3 follows
+holds each rule of the change against it in the four steps below (GUIDE.md 5.3 follows
 one rule through them). The model is asked each question `samples` times (8 by default):
 
 1. What the change alters is not held against it, so that is asked first.
@@ -21,14 +21,13 @@ one rule through them). The model is asked each question `samples` times (8 by d
    about them (`knowledge`), the model says what has to happen for the rule to be
    obeyed, thing by thing, and of each what the code says of it. A thing that the
    code makes impossible gives a formula: the symbol that says it happens is never
-   true.
-4. LIMITS_SYSTEM and `_counts_of`: for every limit of the catalog that has a number
-   (12 steps for an agent in one turn) the model says how many of what the limit
-   counts the rule takes: (+ 1 n) for one check and one call for each of n images.
-   It does not compare. The fact is "if the rule is obeyed, that number is at most
-   12". `_unsure`: a count that too few of the answers make, where with it the rule
-   cannot be obeyed, is asked about again.
-5. `_verdict`: is there a situation that the code allows in which the rule applies?
+   true. LIMITS_SYSTEM and `_counts_of`: for every limit of the catalog that has a
+   number (12 tool calls and hand-overs for an agent in one turn) the model also says
+   how many of what the limit counts the rule takes: (+ 1 n) for one check and one
+   call for each of n images. It does not compare. The fact is "if the rule is
+   obeyed, that number is at most 12". `_unsure`: a count that too few of the
+   answers make, where with it the rule cannot be obeyed, is asked about again.
+4. `_verdict`: is there a situation that the code allows in which the rule applies?
    Can the rule be obeyed in one? If it applies and cannot be obeyed, that is a
    finding. A rule that leaves a number open ("for any n from 1 to 20") is also
    tried with the number at the two ends of its range (`_end_against`).

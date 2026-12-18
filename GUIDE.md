@@ -1411,7 +1411,8 @@ changed: 575 of 582 facts stayed, 7 were taken out and named, 18 were new.
 The check does seven more things in steps 1, 3 and 4, each told on its
 example in plan.md 5.9. Two of them: what a change brings itself, such as a
 tool that does not exist yet, is not held against it. And where a rule
-counts against a limit of the code (an agent has 12 steps), the model only
+counts against a limit of the code (an agent may make 12 tool calls and
+hand-overs), the model only
 says what the rule counts, and our code and Z3 do the counting.
 
 Two things to keep in mind when you read such a finding:
