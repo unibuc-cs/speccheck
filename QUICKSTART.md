@@ -301,6 +301,14 @@ section 9, each with an example.
 
 ## 6. What helps us
 
-For each check you make: the folder given with `--out`, the command, and
-for the findings you read, one word each: a real problem, a false alarm, or
-unclear. A real problem that the report does not show is worth even more.
+Open an issue on the repository,
+[github.com/unibuc-cs/speccheck/issues](https://github.com/unibuc-cs/speccheck/issues),
+one for each check you make, with:
+
+- the command;
+- for each finding you read, one word: a real problem, a false alarm, or
+  unclear;
+- a real problem that the report does not show: it is worth even more;
+- the folder given with `--out`, zipped, only if your spec may be public.
+  An issue is public, and that folder holds the text of the spec. Without
+  it, the words above help on their own.
