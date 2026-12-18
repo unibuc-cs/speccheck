@@ -12,9 +12,9 @@ We write specs with one planted defect each, so the right answer is known.
 A new test set is written and committed before the design of the tool
 that it tests, together with the rule that decides whether that design
 stays (for example: in the 60 runs with a planted defect, it gains at
-least 3 more than it loses). A set is a test once; afterwards it is
-development data. There were 39 such tests so far, and every set up to
-`eval42/` has been used.
+least 3 more than it loses). A set is a test once, a few twice;
+afterwards it is development data. Every set up to `eval42/` has been
+used; research.md, section 3, point 4, counts the tests.
 
 ## 2. Where the results stand (with Qwen)
 

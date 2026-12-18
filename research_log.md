@@ -25,8 +25,7 @@ tell it (a heading `## E51 — ...`; T10 and T11 share one), and the rows of
 [experiments.md](experiments.md) that say what it tried and gave. This
 file tells only what stayed, so numbers of steps and of entries are
 missing. A step that did not stay is named in experiments.md, in its list
-of what did not stay, at the line of what was tried; steps 23 and 28 have
-no line there.
+of what did not stay, at the line of what was tried.
 
 | Step | What it added | Entries here | Rows of experiments.md |
 |---|---|---|---|
