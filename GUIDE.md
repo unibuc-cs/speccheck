@@ -595,7 +595,11 @@ D2 removes the record and D4 keeps it. Z3 does not see the clash, because
 `property_record_removed` and `property_record_retained_in_db` are two
 unrelated symbols: a record can be removed and retained at once. No fact was
 voted to connect them, because the symbols alone do not settle it: a record
-"removed from the Platform" could still be in the database.
+"removed from the Platform" could still be in the database. That was so in
+the saved run, which is older than the question about two outcomes below.
+With today's version that question, or a voted fact, usually connects D2
+and D4 without a link (research_log.md, T88); a link is what remains when
+neither does.
 
 A *link* takes the connection from the text of D2 instead. It is made in four
 steps:

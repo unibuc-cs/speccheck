@@ -76,7 +76,7 @@ design change, in the table of steps at the start of that file.
 | # | What was tried | For what problem | What came of it | Verdict | Where |
 |---|---|---|---|---|---|
 | 3.2 | Two searches: the rules alone, then with the facts; a finding says which facts it needs | a wrong fact hid a real contradiction (3.1) | a fact cannot remove a finding; the report quotes it | kept | step 6; E2 |
-| 3.4 | Links: a rule said again without its own name | "remove the record" against "retain the record" | the Kiro blog's second example found in 8 of 8; planted contradictions found 92%, where 73% | kept | step 11; T5, E5 |
+| 3.4 | Links: a rule said again without its own name | "remove the record" against "retain the record" | the Kiro blog's second example found in 8 of 8; planted contradictions found 92%, where 73%. Today that example is found without a link, by 4.1 or a voted fact, in 5 of 5 runs | kept | step 11; T5, E5, T88 |
 | 3.5 | A link is tested by a question about the rule's own words | a link can be wrong | a link stays only if most answers say the words demand it | kept | step 15; T6 |
 | 3.6 | A fact that makes a rule impossible to obey is put to the model with the rule's words | a wrong fact hid the blog's example again | such a fact is dropped when most answers say it contradicts the rule | kept | step 19; T10 |
 | 3.8 | Missing outer parentheses of a fact are added | 5.4% of the proposed facts were lost to a slip in the formula | one saved run of about 1,800 now finds its 3 planted contradictions; no finding changes on its own test | kept | step 29; T19, E15 |

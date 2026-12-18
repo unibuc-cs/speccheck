@@ -114,6 +114,7 @@ The entries that belong to no step:
 | T85 | the real project's four changes, with step 67 and both models |
 | T86 | one model or two: the catalogs written by Qwen3.8, and what two models together would report |
 | T87 | the real project once more, from a fresh clone, with the check against the code |
+| T88 | the second example of the Kiro blog, five runs with today's tool |
 
 The lessons L1 to L10 are one table at the end of the file.
 
@@ -7887,6 +7888,46 @@ README.md and in experiments.md is measured with 8.
 **Threats.** One run of each spec or change. The prompts and the limits
 were written with 8 answers. The times are those of rounds with many runs
 at once on one server; one check alone is faster in both settings.
+
+## T88 — The second example of the Kiro blog, five runs with today's tool (2026-12-18)
+
+**Question.** GUIDE.md 3.2 shows a link on the saved run
+`experiments/examples/delete_property_links`: no voted fact connects
+"remove the Property record" (D2) with "retain Property records in the
+database" (D4), and the link of D2 finds their conflict. That run is
+older than the question about two outcomes (step 32), and its formal model
+holds no record of the test of its link. Does a run of today's tool show
+the same, with the test recorded?
+
+**What was done.** Five runs of
+`python -m speccheck experiments/examples/delete_property_links/requirements.md`
+(commit `e3bb25e`, Qwen3.8 on the two GPUs of the queue, 8 answers; 66 to
+140 seconds and 44 to 53 requests each). The rule, written before the run:
+the example is replaced by the first run in which a link of D2 is made,
+its test is confirmed, and the conflict of D2 and D4 needs that link; if
+no run does, the old example stays.
+
+**The result.** No run meets the rule, and the old example stays. Every run
+finds the conflict, without a link. In all five, D2 is
+`deletion_confirmed => property_record_removed`, and D4 demands, with no
+condition, that soft deletion is implemented and the record is retained
+in the database and hidden from the user interface.
+
+| Run | The conflict of D2 and D4 rests on | A link of D2 |
+|---|---|---|
+| 1 | a voted fact, 5 of 8: "If a property record has been removed from the platform, it cannot be retained in the database." | made, 5 of 8; its test "impossible" in 8 of 8; not needed |
+| 2 | the answer to the question about two outcomes, 8 of 8: "A property record cannot be removed from the Platform if it is retained in the database." | none |
+| 3 | the same question, 8 of 8 | none |
+| 4 | the same question, 8 of 8 | none |
+| 5 | a voted fact, 5 of 8: "If the property record is removed from the platform, then the property record is not retained in the database." | none |
+
+D2 and D4 were accepted in every run (8 of 8 translations agreed; D4 7 of
+8 in run 5), and no run marked the conflict as doubtful.
+
+**What it means.** On this spec, the question about two outcomes, or a
+voted fact, connects the two rules before a link is needed. The link stays
+for a rule that neither connects. GUIDE.md 3.2 keeps the saved run as the
+example of a link, and says so.
 
 ## Lessons from bugs that changed results
 
