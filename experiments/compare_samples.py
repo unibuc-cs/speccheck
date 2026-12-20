@@ -33,8 +33,7 @@ from pathlib import Path
 
 from experiments import eval35
 from experiments import evaluate
-from speccheck.checks import find_gaps, is_doubtful, settled
-from speccheck.logic import Vocabulary
+from speccheck.checks import is_doubtful
 
 RESULTS = Path("experiments/results")
 SETS = Path("experiments/sets")
@@ -127,16 +126,10 @@ def spec_scores(data: dict, runs: list[dict], found: set) -> Counter:
                 out["ambiguity flags"] += len(ambiguous - wanted)
     for run in runs:
         spec, model = data["specs"][run["spec"]], run["models"][0]
-        vocab = Vocabulary(model["symbols"])
-        decided = [settled(rule, True) for rule in model["rules"]]
-        facts = {fact["id"]: vocab.parse(fact["formula"]) for fact in model.get("background", [])
-                 if fact.get("check", {}).get("verdict") != "rejected"}
-        gaps = find_gaps(vocab, [vocab.rule(rule) for rule in decided if rule.get("status") != "rejected"],
-                         True, doubt=facts)
+        vocab, gaps = evaluate.gaps_of(model, True)
         for number in spec.get("gaps", []):
-            events = vocab.events_of(model["rules"][number - 1]) if number <= len(model["rules"]) else set()
             out["gaps planted"] += 1
-            if any(gap["when"].get(event) is True for gap in gaps for event in events):
+            if evaluate.in_a_gap(model, vocab, gaps, number):
                 out["gaps found"] += 1
                 found.add((run["spec"], "gap", number))
     return out

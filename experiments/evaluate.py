@@ -504,6 +504,32 @@ def reading_effects(data: dict) -> list[str]:
     return lines
 
 
+def gaps_of(model: dict, by_event: bool) -> tuple[Vocabulary, list[dict]]:
+    """Return the vocabulary of a saved model and the gaps that checks.find_gaps finds in it.
+
+    by_event  search once for each event (step 26), or over all situations
+
+    The rules are settled as under the default configuration, and a gap is marked doubtful by the
+    assumed facts that probe.ask_about_each_rule didn't reject.
+    """
+    vocab = Vocabulary(model["symbols"])
+    decided = [settled(rule, DEFAULT["questions"]) for rule in model["rules"]]
+    facts = {fact["id"]: vocab.parse(fact["formula"]) for fact in model.get("background", [])
+             if fact.get("check", {}).get("verdict") != "rejected"}
+    rules = [vocab.rule(rule) for rule in decided if rule.get("status") != "rejected"]
+    return vocab, find_gaps(vocab, rules, by_event, doubt=facts)
+
+
+def in_a_gap(model: dict, vocab: Vocabulary, gaps: list[dict], number: int) -> bool:
+    """Return whether one of the gaps is a situation in which an event of requirement `number` happens.
+
+    `number` is the requirement's position in the document. Its events are the one formalize._read
+    named as its trigger, and those in its condition.
+    """
+    events = vocab.events_of(model["rules"][number - 1]) if number <= len(model["rules"]) else set()
+    return any(gap["when"].get(event) is True for gap in gaps for event in events)
+
+
 def gap_scores(data: dict) -> list[str]:
     """Return a table of whether the planted gaps are found, and what else is reported as a gap.
 
@@ -514,22 +540,14 @@ def gap_scores(data: dict) -> list[str]:
 
     A planted gap names a requirement by its number: its other case was removed
     from the spec (make_eval.py, "gap" versions). It counts as found when a
-    reported gap is a situation in which that requirement's event happens: the
-    event formalize._read named as its trigger, or an event in its condition.
-    The same test on the "covered" requirements of a clean spec gives the false
-    alarms, since there both cases are covered.
+    reported gap is a situation in which that requirement's event happens
+    (in_a_gap). The same test on the "covered" requirements of a clean spec
+    gives the false alarms, since there both cases are covered.
     """
-    def events_of(model: dict, vocab: Vocabulary, number: int) -> set:
-        """Return the events that requirement `number` (its position in the document) reacts to."""
-        if number > len(model["rules"]):
-            return set()
-        return vocab.events_of(model["rules"][number - 1])
-
     lines = ["| Gap search | Planted gaps found | Clean runs with a gap on a covered event "
              "| Gaps on clean specs, with an event | Gaps on clean specs, all |",
              "|---|---|---|---|---|"]
-    # by_event: the search of step 26. aside: leave out the gaps that the assumed
-    # facts mark as doubtful, without using the facts that probe.ask_about_each_rule rejected.
+    # by_event: the search of step 26. aside: leave out the gaps that the assumed facts mark as doubtful.
     for label, by_event, aside in (("over all situations (as before step 26)", False, False),
                                    ("once for each event", True, False),
                                    ("once for each event, doubtful set aside", True, True)):
@@ -538,28 +556,18 @@ def gap_scores(data: dict) -> list[str]:
             if "models" not in run:
                 continue
             spec, model = data["specs"][run["spec"]], run["models"][0]
-            vocab = Vocabulary(model["symbols"])
-            decided = [settled(rule, DEFAULT["questions"]) for rule in model["rules"]]
-            facts = {fact["id"]: vocab.parse(fact["formula"]) for fact in model.get("background", [])
-                     if fact.get("check", {}).get("verdict") != "rejected"}
-            gaps = find_gaps(vocab, [vocab.rule(rule) for rule in decided
-                                     if rule.get("status") != "rejected"], by_event, doubt=facts)
+            vocab, gaps = gaps_of(model, by_event)
             if aside:
                 gaps = [gap for gap in gaps if "doubted_by" not in gap]
-
-            def happens_in_a_gap(number: int) -> bool:
-                return any(gap["when"].get(event) is True
-                           for gap in gaps for event in events_of(model, vocab, number))
-
             planted += len(spec.get("gaps", []))
-            found += sum(happens_in_a_gap(number) for number in spec.get("gaps", []))
+            found += sum(in_a_gap(model, vocab, gaps, number) for number in spec.get("gaps", []))
             if run["spec"].endswith("_clean"):
                 on_clean += len(gaps)
                 with_event += sum(any(gap["when"].get(event) is True for event in vocab.events)
                                   for gap in gaps)
                 if "covered" in spec:
                     covered_runs += 1
-                    alarms += any(happens_in_a_gap(number) for number in spec["covered"])
+                    alarms += any(in_a_gap(model, vocab, gaps, number) for number in spec["covered"])
         lines.append(f"| {label} | {found}/{planted} | {alarms}/{covered_runs} | {with_event} | {on_clean} |")
     return lines
 
