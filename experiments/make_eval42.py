@@ -23,13 +23,13 @@ copied from eval35 and eval36.
 
 from experiments import make_eval37
 from experiments.make_eval35 import STEPS, call, case, on, over_range, req, sc
-from experiments.make_eval36 import BUDGETS, NO_FURTHER_MOVE, WHOLE_PASSAGE, planted
+from experiments.make_eval36 import BUDGETS, planted
 from experiments.make_eval37 import SETS, change
-from experiments.make_eval41 import NO_ASSISTANT_ADDED, NO_ROLE_ADDED, NOTHING_ADDED, read_back
+from experiments.make_eval40 import NO_ASSISTANT_ADDED, NO_ROLE_ADDED, NOTHING_ADDED
+from experiments.make_eval41 import MOVES, read_back
 
 ROOT = SETS / "eval42"
 PLANTED = ("caller",)
-MOVES = [NO_FURTHER_MOVE, WHOLE_PASSAGE]
 
 
 def own(rests_on: list, who: str, limit: str, why: str) -> dict:

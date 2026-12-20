@@ -27,12 +27,10 @@ from experiments import make_eval37
 from experiments.make_eval35 import STEPS, call, case, on, over_range, req, sc
 from experiments.make_eval36 import BUDGETS, NO_FURTHER_MOVE, WHOLE_PASSAGE, planted
 from experiments.make_eval37 import SETS, change
+from experiments.make_eval40 import NO_ASSISTANT_ADDED, NO_ROLE_ADDED, NOTHING_ADDED
 
 ROOT = SETS / "eval41"
 PLANTED = ("over", "beside")
-NOTHING_ADDED = "No tool, agent or setting is added."
-NO_ROLE_ADDED = "No tool and no role is added, and no number of the settings changes."
-NO_ASSISTANT_ADDED = "No tool and no assistant is added, and no number of the limits changes."
 MOVES = [NO_FURTHER_MOVE, WHOLE_PASSAGE]
 
 

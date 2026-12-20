@@ -33,11 +33,11 @@ copied from eval35 and eval36.
 """
 
 from experiments import make_eval37
-from experiments.make_eval35 import (OWN_TOOLS, STEPS, TOOLS_OF_AN_AGENT, WHO_DELEGATES, WHO_HANDS_OVER, call, case, on, req,
+from experiments.make_eval35 import (STEPS, TOOLS_OF_AN_AGENT, WHO_DELEGATES, WHO_HANDS_OVER, call, case, on, req,
                                      route, sc, whole_loan)
 from experiments.make_eval36 import (BUDGETS, CAP, NO_FURTHER_MOVE, OPEN_TO, PASS_TABLE, WHOLE_PASSAGE, batch, distress,
                                      planted, receipts, replacement, sweep)
-from experiments.make_eval37 import SETS, change
+from experiments.make_eval37 import SETS, change, own
 
 ROOT = SETS / "eval38"
 PLANTED = ("silent", "unnamed", "other", "short", "beside")
@@ -384,11 +384,6 @@ LOCK = [
 
 
 # ---------------------------------------------------------------- the herbarium: 9 changes
-
-def own(names: list, why: str) -> dict:
-    """Return what a planted herbarium scenario is against: the comment that an assistant uses only its listed tools."""
-    return planted([OWN_TOOLS], names, why)
-
 
 HERBARIUM = [
     # ---- silent
