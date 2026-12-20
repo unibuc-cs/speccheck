@@ -45,6 +45,11 @@ def describe(witness: dict, descriptions: dict) -> str:
     return "\n".join(lines)
 
 
+def descriptions_of(formal: dict) -> dict:
+    """Return the description of each symbol of a formal model, by its name: what `describe` takes."""
+    return {s["name"]: s["description"] for s in formal["symbols"]}
+
+
 @dataclass
 class Rule:
     """One requirement, compiled to Z3."""

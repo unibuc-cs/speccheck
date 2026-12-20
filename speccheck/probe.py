@@ -38,7 +38,7 @@ import z3
 
 from .checks import Switches, analyze, is_doubtful, more_than_half
 from .llm import LLM, TEXT, array_schema, in_threads, object_schema
-from .logic import Vocabulary, describe
+from .logic import Vocabulary, describe, descriptions_of
 
 
 class Question(NamedTuple):
@@ -199,7 +199,7 @@ def ask_about_each_rule(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: 
     `symbol_list` is the symbol list the other steps show; `keep_answers` also stores
     every answer with its reason, and the proposed readings, for the experiments.
     """
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    descriptions = descriptions_of(formal)
     text_of = {rule["id"]: rule["text"] for rule in formal["rules"]}
     agreed = [rule for rule in formal["rules"] if rule["status"] == "accepted"]
     split = [rule for rule in formal["rules"]
@@ -541,6 +541,15 @@ def _fact_ending(answers: list[dict], choice: str) -> str:
     return f": {sentence}" if sentence else "."
 
 
+def _add_fact(formal: dict, text: str, formula: str, support: str, **more) -> None:
+    """Add an assumed fact to formal["background"], numbered after the facts already there (F1, F2, ...).
+
+    `more` are its other fields, in the order given ("between", "about", "numbers").
+    """
+    formal["background"].append({"id": f"F{len(formal['background']) + 1}", "text": text, "formula": formula,
+                                 "support": support, **more})
+
+
 def _first_in_front(pairs: list[tuple], first: set | None) -> list[tuple]:
     """Return the pairs with a rule of `first` in front, each group in its own order (see ask_demands_together)."""
     if not first:
@@ -598,7 +607,7 @@ def ask_part_of_count(llm: LLM, formal: dict, vocab: Vocabulary, temperature: fl
     A rejected rule takes no part. keep_answers, samples, first: as in `ask_demands_together`; a pair
     belongs to a rule when the rule uses one of its two numbers.
     """
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    descriptions = descriptions_of(formal)
     used: dict[str, set] = {}  # a whole number -> the ids of the rules in the checks that use it
     for data in formal["rules"]:
         if data.get("status") == "rejected":
@@ -640,16 +649,9 @@ def ask_part_of_count(llm: LLM, formal: dict, vocab: Vocabulary, temperature: fl
             yes, of = min((votes for _, votes in group), key=lambda votes: votes[0] / votes[1])  # the weakest part
             least = f"(+ {' '.join(numbers)})" if len(numbers) > 1 else numbers[0]
             formula = f"(and (>= {total} {least}) " + " ".join(f"(>= {name} 0)" for name in numbers) + ")"
-            formal["background"].append({
-                "id": f"F{len(formal['background']) + 1}",
-                "text": (f"A total and its parts: {total} is at least {' plus '.join(numbers)}. "
-                         f"{total}: {descriptions[total]} "
-                         + " ".join(f"{name}: {descriptions[name]}" for name in numbers)),
-                "formula": formula,
-                "support": f"{yes}/{of}",
-                "about": "parts",
-                "numbers": [total] + numbers,
-            })
+            text = (f"A total and its parts: {total} is at least {' plus '.join(numbers)}. "
+                    f"{total}: {descriptions[total]} " + " ".join(f"{name}: {descriptions[name]}" for name in numbers))
+            _add_fact(formal, text, formula, f"{yes}/{of}", about="parts", numbers=[total] + numbers)
 
 
 # ---------- ask_demands_together, ask_conditions_together, ask_demand_meets_condition
@@ -671,24 +673,9 @@ def ask_demands_together(llm: LLM, formal: dict, vocab: Vocabulary, temperature:
     keep_answers  also store every answer with its reason (for the experiments)
     samples       answers drawn for each pair
     """
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     pairs = _capped(formal, "outcome_pairs", _first_in_front(list(_demand_pairs(vocab, formal)), first), MAX_PAIRS)
-    prompts = [f"Statement A:\n{describe(a, descriptions)}\n\nStatement B:\n{describe(b, descriptions)}"
-               for _, _, a, b in pairs]
-    asked = _ask(llm, _worded_for_situation(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA,
-                 prompts, samples, temperature, keep_answers)
-    formal["outcome_pairs"] = []
-    for (first, second, _, _), got in zip(pairs, asked):
-        formal["outcome_pairs"].append({"rules": [first["id"], second["id"]], "answers": got.counts, **got.kept})
-        if more_than_half(got.counts["impossible"], len(got.answers)):
-            formal["background"].append({
-                "id": f"F{len(formal['background']) + 1}",
-                "text": (f"What {first['id']} and {second['id']} demand cannot both be the case"
-                         + _fact_ending(got.answers, "impossible")),
-                "formula": f"(not (and {first['consequent']} {second['consequent']}))",
-                "support": f"{got.counts['impossible']}/{len(got.answers)}",
-                "between": [first["id"], second["id"]],
-            })
+    _ask_together(llm, formal, pairs, temperature, keep_answers, samples, key="outcome_pairs",
+                  system=OUTCOMES_SYSTEM, part="consequent", says="What {} and {} demand cannot both be the case")
 
 
 # The prompt of `ask_conditions_together`. It says more than OUTCOMES_SYSTEM, the prompt of
@@ -732,26 +719,34 @@ def ask_conditions_together(llm: LLM, formal: dict, vocab: Vocabulary, temperatu
     assumed fact isn't found any more (checks.find_conflicts). formal["condition_pairs"]
     gets every pair asked about. first, keep_answers, samples: as in `ask_demands_together`.
     """
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
     pairs = _capped(formal, "condition_pairs", _first_in_front(list(_condition_pairs(vocab, formal)), first),
                     MAX_QUESTIONS)
+    _ask_together(llm, formal, pairs, temperature, keep_answers, samples, key="condition_pairs",
+                  system=CONDITIONS_SYSTEM, part="antecedent", says="The conditions of {} and {} cannot both hold",
+                  about="conditions")
+
+
+def _ask_together(llm: LLM, formal: dict, pairs: list[tuple], temperature: float, keep_answers: bool, samples: int,
+                  *, key: str, system: str, part: str, says: str, **more) -> None:
+    """Ask whether two statements can both be the case, and add a fact where most answers say "impossible".
+
+    What `ask_demands_together` and `ask_conditions_together` share. Each pair comes as (rule, rule,
+    statement A, statement B), and formal[key] gets every pair asked about, with the count of its answers.
+    The fact says that the `part` of the two rules, "consequent" or "antecedent", can't hold together:
+    `says` is its sentence, with the ids of the two rules for the braces, and `more` its other fields.
+    """
+    descriptions = descriptions_of(formal)
     prompts = [f"Statement A:\n{describe(a, descriptions)}\n\nStatement B:\n{describe(b, descriptions)}"
                for _, _, a, b in pairs]
-    asked = _ask(llm, _worded_for_situation(CONDITIONS_SYSTEM, formal), OUTCOMES_SCHEMA,
-                 prompts, samples, temperature, keep_answers)
-    formal["condition_pairs"] = []
+    asked = _ask(llm, _worded_for_situation(system, formal), OUTCOMES_SCHEMA, prompts, samples, temperature,
+                 keep_answers)
+    formal[key] = []
     for (first, second, _, _), got in zip(pairs, asked):
-        formal["condition_pairs"].append({"rules": [first["id"], second["id"]], "answers": got.counts, **got.kept})
+        formal[key].append({"rules": [first["id"], second["id"]], "answers": got.counts, **got.kept})
         if more_than_half(got.counts["impossible"], len(got.answers)):
-            formal["background"].append({
-                "id": f"F{len(formal['background']) + 1}",
-                "text": (f"The conditions of {first['id']} and {second['id']} cannot both hold"
-                         + _fact_ending(got.answers, "impossible")),
-                "formula": f"(not (and {first['antecedent']} {second['antecedent']}))",
-                "support": f"{got.counts['impossible']}/{len(got.answers)}",
-                "between": [first["id"], second["id"]],
-                "about": "conditions",
-            })
+            _add_fact(formal, says.format(first["id"], second["id"]) + _fact_ending(got.answers, "impossible"),
+                      f"(not (and {first[part]} {second[part]}))", f"{got.counts['impossible']}/{len(got.answers)}",
+                      between=[first["id"], second["id"]], **more)
 
 
 APPLIES_SYSTEM = """\
@@ -812,7 +807,7 @@ def ask_demand_meets_condition(llm: LLM, formal: dict, vocab: Vocabulary, temper
     first  the rules of a change: only the pairs with one of them are asked about, so
            that a conflict among the older rules isn't shown as the change's
     """
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    descriptions = descriptions_of(formal)
     # Asked only where an answer can add a finding (_demand_condition_pairs).
     pairs = _capped(formal, "apply_pairs", _only_with_first(_demand_condition_pairs(vocab, formal), first),
                     MAX_QUESTIONS)
@@ -834,15 +829,10 @@ def ask_demand_meets_condition(llm: LLM, formal: dict, vocab: Vocabulary, temper
             given = by["condition"] > by["demand"]
             record["by"] = {"condition": by["condition"], "demand": by["demand"]}
             when = a["antecedent"] if given else f"(and {a['antecedent']} {a['consequent']})"
-            formal["background"].append({
-                "id": f"F{len(formal['background']) + 1}",
-                "text": (f"Where {a['id']} applies{'' if given else ' and is obeyed'}, "
-                         f"a part of the condition of {b['id']} holds" + _fact_ending(got.answers, "yes")),
-                "formula": f"(=> {when} {name if value else f'(not {name})'})",
-                "support": f"{got.counts['yes']}/{len(got.answers)}",
-                "between": [a["id"], b["id"]],
-                "about": "applies",
-            })
+            text = (f"Where {a['id']} applies{'' if given else ' and is obeyed'}, "
+                    f"a part of the condition of {b['id']} holds" + _fact_ending(got.answers, "yes"))
+            _add_fact(formal, text, f"(=> {when} {name if value else f'(not {name})'})",
+                      f"{got.counts['yes']}/{len(got.answers)}", between=[a["id"], b["id"]], about="applies")
 
 
 # ----------------------------------------------------------- ask_same_thing
@@ -960,7 +950,7 @@ def ask_clash_in_words(llm: LLM, formal: dict, temperature: float, keep_answers:
     `ask_demand_meets_condition`.
     """
     by_id = {rule["id"]: rule for rule in formal["rules"]}
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    descriptions = descriptions_of(formal)
     # words=False: when the model was asked before, those answers mustn't decide what we ask now.
     found = _capped(formal, "word_pairs", [
         finding for finding in analyze(formal, use=Switches(readings=False, words=False))
@@ -986,6 +976,36 @@ def ask_clash_in_words(llm: LLM, formal: dict, temperature: float, keep_answers:
 # with its first reading.
 
 
+def _not_rejected(vocab: Vocabulary, formal: dict) -> tuple[list, list[tuple]]:
+    """Return the assumed facts and rules that weren't rejected, as formulas and as (rule, compiled rule)."""
+    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
+             if fact.get("check", {}).get("verdict") != "rejected"]
+    rules = [(data, vocab.rule(data)) for data in formal["rules"] if data.get("status") != "rejected"]
+    return facts, rules
+
+
+def _definite_pairs(vocab: Vocabulary, formal: dict, rules: list[tuple], part: str) -> list[tuple]:
+    """Return the pairs of rules whose `part`, "consequent" or "antecedent", is one definite state (_as_facts).
+
+    Each rule of a pair comes as (rule, compiled rule, that state). Two rules that react to two
+    different events are left out, unless the spec is about whole runs (such a conflict would be
+    doubtful anyway, checks._search).
+    """
+    usable = []  # (rule dict, compiled rule, the events it reacts to, its part as facts)
+    for data, rule in rules:
+        state = _as_facts(vocab, getattr(rule, part))
+        if state:
+            usable.append((data, rule, vocab.events_of(data), state))
+    whole_run = formal.get("situation") == "run"
+    pairs = []
+    for index, (first, a, a_events, a_state) in enumerate(usable):
+        for second, b, b_events, b_state in usable[index + 1:]:
+            if not whole_run and a_events and b_events and not a_events & b_events:
+                continue  # two different events
+            pairs.append(((first, a, a_state), (second, b, b_state)))
+    return pairs
+
+
 def _demand_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     """Return the pairs of rules that `ask_demands_together` asks about.
 
@@ -997,28 +1017,16 @@ def _demand_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     - what they demand shares no symbol, and no fact already says the two exclude each other;
     - what each demands is one definite state of its symbols (_as_facts).
     """
-    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
-             if fact.get("check", {}).get("verdict") != "rejected"]
-    usable = []  # (rule dict, compiled rule, the events it reacts to, what it demands as facts)
-    for data in formal["rules"]:
-        if data.get("status") != "rejected":
-            rule = vocab.rule(data)
-            demands = _as_facts(vocab, rule.consequent)
-            if demands:
-                usable.append((data, rule, vocab.events_of(data), demands))
+    facts, rules = _not_rejected(vocab, formal)
     pairs = []
-    whole_run = formal.get("situation") == "run"
-    for index, (first, a, a_events, a_demands) in enumerate(usable):
-        for second, b, b_events, b_demands in usable[index + 1:]:
-            if not whole_run and a_events and b_events and not a_events & b_events:
-                continue  # two different events
-            if a_demands.keys() & b_demands.keys():
-                continue  # a symbol in common: Z3 sees how the two relate
-            if vocab.impossible([a.antecedent, b.antecedent] + facts):
-                continue  # they never apply together
-            if vocab.impossible([a.consequent, b.consequent] + facts):
-                continue  # the facts already say that the two exclude each other
-            pairs.append((first, second, a_demands, b_demands))
+    for (first, a, a_demands), (second, b, b_demands) in _definite_pairs(vocab, formal, rules, "consequent"):
+        if a_demands.keys() & b_demands.keys():
+            continue  # a symbol in common: Z3 sees how the two relate
+        if vocab.impossible([a.antecedent, b.antecedent] + facts):
+            continue  # they never apply together
+        if vocab.impossible([a.consequent, b.consequent] + facts):
+            continue  # the facts already say that the two exclude each other
+        pairs.append((first, second, a_demands, b_demands))
     return pairs
 
 
@@ -1034,30 +1042,18 @@ def _condition_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     - each condition is one definite state of its symbols (_as_facts), and says something
       the other doesn't.
     """
-    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
-             if fact.get("check", {}).get("verdict") != "rejected"]
-    usable = []  # (rule dict, compiled rule, the events it reacts to, its condition as facts)
-    for data in formal["rules"]:
-        if data.get("status") != "rejected":
-            rule = vocab.rule(data)
-            condition = _as_facts(vocab, rule.antecedent)
-            if condition:
-                usable.append((data, rule, vocab.events_of(data), condition))
+    facts, rules = _not_rejected(vocab, formal)
     pairs = []
-    whole_run = formal.get("situation") == "run"
-    for index, (first, a, a_events, a_condition) in enumerate(usable):
-        for second, b, b_events, b_condition in usable[index + 1:]:
-            if not whole_run and a_events and b_events and not a_events & b_events:
-                continue  # two different events
-            a_only = {name: value for name, value in a_condition.items() if name not in b_condition}
-            b_only = {name: value for name, value in b_condition.items() if name not in a_condition}
-            if not a_only or not b_only:
-                continue  # the same condition, or one is a special case of the other
-            if vocab.impossible([a.antecedent, b.antecedent] + facts):
-                continue  # they never apply together, as Z3 or the facts already say
-            if not vocab.impossible([a.antecedent, b.antecedent, a.consequent, b.consequent] + facts):
-                continue  # both can be obeyed there: nothing to doubt
-            pairs.append((first, second, a_only, b_only))
+    for (first, a, a_condition), (second, b, b_condition) in _definite_pairs(vocab, formal, rules, "antecedent"):
+        a_only = {name: value for name, value in a_condition.items() if name not in b_condition}
+        b_only = {name: value for name, value in b_condition.items() if name not in a_condition}
+        if not a_only or not b_only:
+            continue  # the same condition, or one is a special case of the other
+        if vocab.impossible([a.antecedent, b.antecedent] + facts):
+            continue  # they never apply together, as Z3 or the facts already say
+        if not vocab.impossible([a.antecedent, b.antecedent, a.consequent, b.consequent] + facts):
+            continue  # both can be obeyed there: nothing to doubt
+        pairs.append((first, second, a_only, b_only))
     return pairs
 
 
@@ -1071,9 +1067,7 @@ def _demand_condition_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     - the part is a yes/no fact that a neither gives nor excludes: it's no symbol of what
       a demands, and Z3 with the facts can't tell. Each part is a question of its own.
     """
-    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
-             if fact.get("check", {}).get("verdict") != "rejected"]
-    rules = [(data, vocab.rule(data)) for data in formal["rules"] if data.get("status") != "rejected"]
+    facts, rules = _not_rejected(vocab, formal)
     # Solvers that are asked many times, with the conditions as assumptions.
     obeyed, allowed = vocab.solver([rule.formula for _, rule in rules] + facts), vocab.solver(facts)
 
@@ -1111,9 +1105,7 @@ def _thing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     can't both be obeyed there, and neither condition entails the other (a rule and a
     special case of it are about the same event).
     """
-    facts = [vocab.parse(fact["formula"]) for fact in formal["background"]
-             if fact.get("check", {}).get("verdict") != "rejected"]
-    rules = [(data, vocab.rule(data)) for data in formal["rules"] if data.get("status") != "rejected"]
+    facts, rules = _not_rejected(vocab, formal)
     pairs = []
     for index, (first, a) in enumerate(rules):
         for second, b in rules[index + 1:]:

@@ -24,7 +24,7 @@ written in.
 
 from .checks import DOUBTS, is_doubtful
 from .llm import LLM, TEXT, in_threads, object_schema
-from .logic import describe
+from .logic import describe, descriptions_of
 
 EXPLAIN_SYSTEM = """\
 You explain one finding of an automated requirements analysis to the author \
@@ -133,7 +133,7 @@ def evidence(finding: dict, formal: dict) -> str:
     explanation, so the reader can see what was proven. `formal` is the formal model
     the finding's witness is written in.
     """
-    descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
+    descriptions = descriptions_of(formal)
 
     def situation(witness: dict) -> str:
         """Return a witness as text, on the lines after the sentence that names it."""
