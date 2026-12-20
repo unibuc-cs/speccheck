@@ -1,5 +1,6 @@
-"""Tests for stage 3 (explain.py): the wording of the findings, the judge of the scenarios, and what the
-report says of a finding that is marked doubtful. No LLM, no GPU: the LLM is a stand-in.
+"""Tests for stage 3 (explain.py): the wording of findings, the judge of scenarios, and doubtful findings in the report.
+
+No LLM, no GPU: a stand-in takes the LLM's place.
 """
 
 import re
@@ -22,8 +23,10 @@ CLASH = {"type": "conflict", "rules": ["R1", "R2"], "when": {"door_opened": True
 
 
 class Wording:
-    """Stands in for llm.LLM: a finding is worded with the first rule that its fact sheet names, and a scenario
-    gets the score that `surprise` gives that rule. About a rule in `silent` it gives no answer."""
+    """A stand-in for llm.LLM that words a finding after the first rule its fact sheet names.
+
+    A scenario gets the score that `surprise` gives that rule. About a rule in `silent` it gives no answer.
+    """
 
     def __init__(self, surprise: dict | None = None, silent: tuple = ()):
         self.surprise, self.silent, self.prompts = surprise or {}, silent, {}
@@ -41,7 +44,7 @@ class Wording:
 
 
 def test_each_finding_is_worded_with_the_requirements_of_its_own_part():
-    # A project checked in parts: the second finding is written in the second model.
+    # A project checked in parts: the second finding comes from the second model.
     stock = {"id": "R8", "antecedent": "goods_arrive", "consequent": "stock_up", "text": "text of R8"}
     depot = formal_model(("goods_arrive", "stock_up"), [stock, {**stock, "id": "R9", "consequent": "(not stock_up)",
                                                                 "text": "text of R9"}])
@@ -75,7 +78,7 @@ def test_only_the_most_surprising_scenarios_are_shown():
     llm = Wording(surprise=scores, silent=("R6",))
     document = "# The house\n\nThe alarm protects the house."
     assert (MIN_SURPRISE, MAX_SCENARIOS) == (2, 3)
-    # Four are surprising enough: the first three of them are shown, the most surprising first.
+    # Four are surprising enough. The top three are shown, the most surprising first.
     shown = judge(llm, scenarios, [model], document)
     assert [(scenario["rules"], scenario["surprise"]) for scenario in shown] == [(["R2"], 3), (["R4"], 3), (["R3"], 2)]
     assert shown[0]["title"] == "About R2"

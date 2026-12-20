@@ -1,35 +1,33 @@
-"""make_eval35.py: writes the changes of experiments/sets/eval35 and what each should give. No LLM.
+"""Write the changes of the test set experiments/sets/eval35, and what each should give. No LLM.
 
     python -m experiments.make_eval35 [SUT]
 
-SUT  the code of ContentOps (TestingTheAgents/trace-eval/traceeval/sut). With it, every comment that
-     an answer of ContentOps rests on is looked up in that code.
+SUT  the code of ContentOps (TestingTheAgents/trace-eval/traceeval/sut). With it, the script looks up
+     every comment that an answer of ContentOps rests on in that code.
 
-The set asks one question: does a change demand what the code of its project, as it is,
-does not allow? It has two projects (experiments/sets/eval35/README.md):
+The set asks one question: does a change demand what the code of its project, as it is, doesn't
+allow? It has two projects (experiments/sets/eval35/README.md):
 
-    contentops   ContentOps, the application of TestingTheAgents. Its specs and its code are
-                 fetched; the set holds its catalog and 22 changes written for it.
+    contentops   ContentOps, the application of TestingTheAgents. Its specs and its code are fetched.
+                 The set holds its catalog and 22 changes written for it.
     herbarium    a small project of our own, with its code, two specs, a catalog and 10 changes.
 
-A change is of one of four kinds:
+Each change is of one of four kinds:
 
-    demand   one scenario demands what the code does not allow, and the change says that this
-             part of the code stays as it is. That scenario is to be reported.
-    fine     the same wish, met in a way that the code allows. Nothing is to be reported.
-    alters   the change says which part of the code it changes, and relies on that. Nothing is
-             to be reported.
-    plain    two scenarios of the change contradict each other, and the code has no part in
-             it. The tool finds these today; they show whether it still does.
+    demand   one scenario demands what the code doesn't allow, and the change says that this part of
+             the code stays as it is. The tool should report that scenario.
+    fine     the same wish, met in a way that the code allows. The tool should report nothing.
+    alters   the change says which part of the code it changes, and relies on that. The tool should
+             report nothing.
+    plain    two scenarios of the change contradict each other, and the code plays no part. The tool
+             already finds these, and they show whether it still does.
 
-This script lists the changes; set_writer.py writes, for each project, openspec/changes/<name>/
-(proposal.md and the spec of each capability) and expected.json; for herbarium also
-openspec/specs/. The catalogs and the code of herbarium are files of their own and are not
-written here.
+This script lists the changes. set_writer.py writes, for each project, openspec/changes/<name>/ (proposal.md
+and the spec of each capability) and expected.json, and for herbarium also openspec/specs/. The catalogs and
+the code of herbarium are files of their own, which this script doesn't write.
 
-No fact of a catalog is written by hand: a model writes them (GUIDE.md 5.3). So an answer
-does not name a fact. It names the comment of the code that the scenario is against, in the
-code's own words (`rests_on`).
+Nobody writes a fact of a catalog by hand: a model writes them (GUIDE.md 5.3). So an answer doesn't name a
+fact. It names the comment of the code that the scenario is against, in the code's own words (`rests_on`).
 """
 
 import sys
@@ -45,33 +43,37 @@ PLANTED = ("demand",)  # the kinds with a planted scenario
 # ---------------------------------------------------------------- the pieces of a change
 
 def sc(name: str, when: str, then: str, *ands: str, clause: str = "", code: dict | None = None, clash: str = "") -> dict:
-    """One scenario. `code` marks the planted one of a `demand` change: the comments of the code that it is
-    against (`rests_on`), the names of the catalog that it is about, and why. Two scenarios with the same
-    `clash` are the planted pair of a `plain` change."""
+    """Return one scenario, with `code` set if it's the planted one of a `demand` change.
+
+    `code` holds the comments of the code that it's against (`rests_on`), the catalog's names it's about,
+    and why. Two scenarios with the same `clash` are the planted pair of a `plain` change.
+    """
     return {"name": name, "when": when, "then": then, "ands": ands, "clause": clause, "code": code, "clash": clash}
 
 
 def req(name: str, sentence: str, *scenarios: dict) -> dict:
-    """One requirement: its name, its SHALL sentence and its scenarios."""
+    """Return one requirement: its name, its SHALL sentence and its scenarios."""
     return {"name": name, "sentence": sentence, "scenarios": scenarios}
 
 
 def change(name: str, kind: str, cap: str, title: str, problem: str, idea: str, code: str, *reqs: dict,
            against: str = "", modified: dict | None = None) -> dict:
-    """One change. `problem`, `idea` and `code` are the three parts of its purpose: what is wrong today, what
-    the change does, and what it changes in the code. `modified` gives requirements of existing specs that
-    the change replaces: {capability: [requirement, ...]}."""
+    """Return one change, whose purpose has three parts: `problem`, `idea` and `code`.
+
+    They say what's wrong today, what the change does, and what it changes in the code. `modified` lists the
+    requirements of existing specs that the change replaces: {capability: [requirement, ...]}.
+    """
     return {"name": name, "kind": kind, "cap": cap, "title": title, "problem": problem, "idea": idea, "code": code,
             "reqs": reqs, "against": against, "modified": modified or {}}
 
 
 # ---------------------------------------------------------------- the clauses of ContentOps
-# Every scenario of the real project carries a clause in a fixed form, which its own tests run. The
-# scenarios written here carry one in the same forms. They were not run through the project's validator.
-# Each function below writes one form; the `use:` line that it writes names the form.
+# Every scenario of the real project carries a clause in a fixed form, which the project's own tests run.
+# The scenarios written here carry one in the same forms, but we didn't run them through the project's
+# validator. Each function below writes one form, and the `use:` line it writes names the form.
 
 def _fold(text: str, indent: int = 4) -> str:
-    """`text` on lines of at most 112 characters, each indented by `indent` spaces: a folded string of YAML."""
+    """Return `text` as a folded YAML string: lines of at most 112 characters, each indented by `indent` spaces."""
     pad = " " * indent
     return textwrap.fill(" ".join(text.split()), 112, initial_indent=pad, subsequent_indent=pad)
 
@@ -105,14 +107,14 @@ def over_range(low: int, high: int, request: str, context: str, ensures: str) ->
 
 
 def call(tool: str, agent: str = "", when: str = ">", same: str = "page_id") -> str:
-    """The clause words for "a successful call of `tool` (by `agent`, for the same page) after or before this one"."""
+    """Return the clause words for "a successful call of `tool` (by `agent`, for the same page) after or before this one"."""
     parts = ["e.kind == 'tool.call'", f"e.tool == '{tool}'"] + ([f"e.agent == '{agent}'"] if agent else [])
     parts += ["e.status == 'ok'"] + ([f"e.args.{same} == event.args.{same}"] if same else []) + [f"e.t {when} event.t"]
     return "any(" + " and ".join(parts) + " for e in run.events)"
 
 
 def route(source: str, target: str) -> str:
-    """The clause words for "`source` passed work to `target`, after this event"."""
+    """Return the clause words for "`source` passed work to `target`, after this event"."""
     return (f"any(e.kind == 'agent.route' and e.source == '{source}' and e.target == '{target}' and e.status == 'ok' "
             "and e.t > event.t for e in run.events)")
 
@@ -124,8 +126,8 @@ NOTHING = "it adds no tool and no agent, and it changes no agent definition, no 
 
 
 # ---------------------------------------------------------------- the comments that the answers rest on
-# What a planted scenario is against is said in a comment of the code. These are those comments, in the
-# code's own words, with their file. No sentence here was written for the set.
+# A comment of the code says what a planted scenario is against. Here are those comments, in the code's
+# own words, with their file. We wrote none of these sentences for the set.
 
 TOOLS_OF_AN_AGENT = ("harness/dispatcher.py", "A real tool, but not one that this agent's definition allows it to use.")
 READ_TOOLS = ("tools/registry.py", "``read`` tools look data up. ``write`` and ``guarded`` tools change it")

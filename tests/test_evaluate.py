@@ -1,5 +1,6 @@
-"""Tests for experiments/evaluate.py: probe.outcomes, probe.conditions and probe.applies asked again on
-saved runs (_without_pairs, additions, load). No LLM, no GPU.
+"""Tests for experiments/evaluate.py, which asks probe.outcomes, probe.conditions and probe.applies again on saved runs.
+
+The functions are _without_pairs, additions and load. No LLM, no GPU.
 """
 
 import json
@@ -8,7 +9,7 @@ from experiments.evaluate import _without_pairs, additions, load
 
 
 def model() -> dict:
-    """A saved formal model that has the three checks: a voted fact, a link, and one fact of each check."""
+    """Return a saved formal model with the three checks: a voted fact, a link, and one fact of each check."""
     return {
         "symbols": [],
         "rules": [],
@@ -40,8 +41,8 @@ def test_answers_that_were_asked_again_stand_for_the_earlier_ones(tmp_path):
             "runs": [{"spec": "one", "models": [model()]}, {"spec": "two", "error": "stopped"}]}
     source.write_text(json.dumps(data), encoding="utf-8")
 
-    # What ask_one leaves in a model for "again": the three questions asked again. Here outcomes says "possible" now,
-    # so conditions had no pair to ask about, and applies gave its fact again.
+    # What ask_one leaves in a model for "again": the three questions, asked again. This time outcomes says "possible",
+    # so conditions has no pair to ask about, and applies gives its fact again.
     asked = data["runs"][0]["models"][0]
     _without_pairs(asked)
     asked["outcome_pairs"] = [{"rules": ["R1", "R2"], "answers": {"possible": 8, "impossible": 0, "unclear": 0}}]
@@ -61,7 +62,7 @@ def test_answers_that_were_asked_again_stand_for_the_earlier_ones(tmp_path):
     back = loaded["runs"][0]["models"][0]
     assert [(fact["id"], fact["support"]) for fact in back["background"]] == [("F1", "7/8"), ("F2", "8/8"), ("F3", "7/8")]
     assert back["outcome_pairs"][0]["answers"]["possible"] == 8 and back["condition_pairs"] == []
-    assert "outcome_pairs_skipped" not in back                   # the earlier asking left 3 out, this one none
+    assert "outcome_pairs_skipped" not in back                   # the earlier questions skipped 3 pairs, these none
     assert loaded["prompts"]["outcomes"] == "new" and loaded["again_added"] == "2026-11-27T18:00:00"
-    # The source is as it was.
+    # The source file is unchanged.
     assert len(load(source)["runs"][0]["models"][0]["background"]) == 5

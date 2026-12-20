@@ -1,9 +1,8 @@
 """Tests for specs about the whole runs of an agent system (`--whole-run`). No LLM, no GPU.
 
-Five things: a situation can be a whole run, a scenario can be an example,
-a link that only renames is asked about with both symbols in view, the pairs
-with a rule of a change are asked about first, and a project too large for
-one document is checked in parts.
+They cover five things. A situation can be a whole run, and a scenario can be an example. A link
+that only renames is asked about with both symbols in view. The pairs with a rule of a change are
+asked about first. And a project too large for one document is checked in parts.
 """
 
 import json
@@ -39,7 +38,7 @@ EXPRESS = {"id": "R6", "trigger": "express_request", "antecedent": "express_requ
 
 
 def runs(rules: list[dict], situation: str | None = None) -> dict:
-    """A formal model about the runs of a dispatcher; `situation` as formalize(whole_run=True) sets it."""
+    """Return a formal model about the runs of a dispatcher, with `situation` as formalize(whole_run=True) sets it."""
     names = ("ship_succeeds", "run_has_plan", "express_request", "signoff_called", "signoff_approved", "audit_written")
     return formal_model(names, rules, events=("ship_succeeds", "express_request"), situation=situation)
 
@@ -52,7 +51,7 @@ def test_two_happenings_in_one_run_are_no_reason_for_doubt():
 
 
 def test_in_a_run_the_pairs_of_two_happenings_are_asked_about():
-    # What the two demand shares no symbol: "an earlier sign-off was approved" and "no sign-off is called".
+    # The two demands share no symbol: "an earlier sign-off was approved" and "no sign-off is called".
     approved = {**SHIP, "consequent": "signoff_approved"}
     for check, rules in ((_open_pairs, [approved, EXPRESS]), (_clashing_pairs, [SHIP, EXPRESS])):
         model = runs(rules)
@@ -71,7 +70,7 @@ def test_the_questions_speak_of_a_run():
 
 
 class Answers:
-    """Stands in for llm.LLM: one answer for each kind of question, by its prompt."""
+    """A stand-in for llm.LLM with one answer for each kind of question, told apart by its prompt."""
 
     def __init__(self, link="impossible", outcome="possible"):
         self.answer = {LINK_SYSTEM: link, OUTCOMES_SYSTEM: outcome}
@@ -109,7 +108,7 @@ def test_when_not_every_pair_is_asked_about_those_of_the_change_are(monkeypatch)
 
 
 def settings() -> dict:
-    """Two settings with names that differ by one word, and a link that takes one for the other."""
+    """Return a model with two settings whose names differ by one word, and a link that takes one for the other."""
     return {
         "symbols": symbols("max_parcels", "max_batch_parcels", numbers=("max_parcels", "max_batch_parcels")),
         "background": [{"id": "F1", "text": "",
@@ -130,7 +129,7 @@ def test_a_link_that_moves_a_demand_to_another_symbol_is_shown_with_both():
     vocab = Vocabulary(model["symbols"])
     assert _renamed(vocab, model["rules"][0], model["background"][0]) == ({"max_parcels": 20},
                                                                          {"max_batch_parcels": 21})
-    # Not the same demand on another symbol: the usual link, which says a thing in other terms.
+    # Not the same demand on another symbol, but the usual link, which says a thing in other terms.
     other = {**model["background"][0], "consequent": "(<= max_batch_parcels 50)"}
     assert _renamed(vocab, model["rules"][0], other) is None
 
@@ -250,7 +249,7 @@ A parcel SHALL carry a gift.
 
 
 def project(folder: Path) -> Path:
-    """An OpenSpec project with two spec files and a change that adds a third; returns the change folder."""
+    """Write an OpenSpec project with two spec files and a change that adds a third, and return the change folder."""
     for capability, text in (("depot", DEPOT), ("shipping", SHIPPING)):
         spec = folder / "openspec" / "specs" / capability / "spec.md"
         spec.parent.mkdir(parents=True)
@@ -274,7 +273,7 @@ def test_a_scenario_is_an_example_when_the_pattern_is_in_its_name_or_below_it(tm
 
 
 def returns(rules: list[dict], examples: tuple, facts: tuple = ()) -> dict:
-    """A formal model about parcels; the rules named in `examples` are examples (as --examples marks them)."""
+    """Return a formal model about parcels, with the rules named in `examples` marked as --examples marks them."""
     model = {"symbols": symbols("return_asked", "delivered", "in_warehouse", "customer_cancels", "return_booked",
                                 "express", "shipped", "signoff_approved"),
              "background": [{"id": f"F{n}", "text": "", "formula": fact} for n, fact in enumerate(facts, start=1)],
@@ -308,7 +307,7 @@ def test_an_example_and_a_variant_of_it_are_two_cases():
     variant = {"id": "R4", "antecedent": "(and return_asked in_warehouse)", "consequent": "(not return_booked)"}
     marked = returns([base, variant], examples=("R2", "R4"))
     (conflict,) = conflicts(analyze(marked))
-    # The variant makes the first example apply, but the first does not say what the variant adds.
+    # The variant makes the first example apply, but the first doesn't say what the variant adds.
     assert conflict["beyond_example"] == ["R2"] and is_doubtful(conflict)
     assert "R2 is an example, one concrete case, and what it describes" in evidence(conflict, marked)
     # With every_example=False one example that describes the situation is enough.
@@ -351,7 +350,7 @@ def test_a_small_project_is_one_document_and_a_large_one_is_checked_in_parts(tmp
     change = project(tmp_path)
     assert parts(change) == [{"depot", "shipping", "gifts"}]
     assert parts(change, limit=6) == [{"gifts", "depot"}, {"gifts", "shipping"}]
-    # Only against the spec files that a pattern names; the files of the change are always in.
+    # Only against the spec files that a pattern names. The files of the change are always in.
     assert parts(change, against="ship*", limit=6) == [{"gifts", "shipping"}]
     assert parts(change, against="nothing*", limit=6) == [{"gifts"}]
 
@@ -367,10 +366,10 @@ def test_a_scenario_has_the_same_label_in_every_part(tmp_path):
 
 
 def part_models() -> list[dict]:
-    """The formal models of the two parts of `project` (limit 6), written by hand.
+    """Return hand-written formal models of the two parts of `project` (limit 6).
 
     R6 "a gift in every parcel" and R7 "no gift without a postcode" clash in
-    both parts; R6 and R5 of the shipping spec ("never called" became "no
+    both parts. R6 and R5 of the shipping spec ("never called" became "no
     gift either") clash in the part of that spec.
     """
     def rules(*some):
@@ -403,7 +402,7 @@ def test_the_findings_of_the_parts_are_put_together():
     assert found["R6", "R7"]["parts"] == "2/2" and found["R6", "R7"]["model"] == 0
     # One part holds R5, so there is nothing to count.
     assert "parts" not in found["R5", "R6"] and found["R5", "R6"]["model"] == 1
-    # The gaps among the rules of one other file are not findings about the project.
+    # The gaps among the rules of one other file aren't findings about the project.
     assert [f for f in findings if f["type"] == "gap"] == []
 
 
@@ -449,7 +448,7 @@ def test_saved_models_of_the_parts_are_taken_by_their_rules(tmp_path, monkeypatc
     both = run("--formal", str(tmp_path / "formal_02.json"), str(tmp_path / "formal_01.json"))
     assert "7 requirements analysed in 2 part(s): 2 conflict(s)" in both and "found in 2 of 2 parts" in both
     assert run("--formal", pattern) == both
-    # Against one spec file only: one document, and of the two saved models the one of that file.
+    # Against one spec file only: one document, which takes the saved model of that file.
     one = run("--formal", pattern, "--against", "ship*")
     assert "5 requirements analysed: 2 conflict(s)" in one and "parts" not in one.split("## The rules")[0]
     monkeypatch.setattr(sys, "argv", ["speccheck", "--change", str(change), "--formal", str(tmp_path / "none_*.json")])
@@ -462,7 +461,7 @@ def test_a_part_with_a_rule_that_has_no_label_is_left_out(tmp_path, monkeypatch)
     model = part_models()[0]
     job = ("http://nowhere/v1", "a model", None, piece, 8, 0.7, False, None)
 
-    class Connection:  # stands in for llm.LLM: what one try asked of the model
+    class Connection:  # a stand-in for llm.LLM: what one try asked of the model
         usage = {"requests": 2, "prompt_tokens": 30, "completion_tokens": 10}
 
     monkeypatch.setattr(cli, "LLM", lambda base_url, model_name, reasoning: Connection())

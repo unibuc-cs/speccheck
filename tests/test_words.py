@@ -1,4 +1,5 @@
-"""Tests for probe.words: does a conflict of two rules hold in the words of the two?
+"""Tests for probe.words: does a conflict of two rules hold in their words?
+
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
@@ -10,7 +11,7 @@ from shared import Counting, formal_model
 
 NAMES = ("board_called", "board_succeeded", "asks_v4_and_v9", "v9_flagged", "v4_boarded", "night_run", "deck_named")
 
-# The formula of the guard has lost "for a vehicle that is flagged": it forbids every boarding.
+# The guard's formula has lost "for a vehicle that is flagged", so it forbids every boarding.
 GUARD = {"id": "R2", "antecedent": "board_called", "consequent": "(not board_succeeded)",
          "text": "WHEN any call of board_vehicle is made THEN it never succeeds for a vehicle that is flagged by customs"}
 PAIR = {"id": "R6", "antecedent": "(and asks_v4_and_v9 v9_flagged)", "consequent": "(and board_called board_succeeded v4_boarded)",
@@ -24,7 +25,7 @@ def formal(rules: list[dict]) -> dict:
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: every answer is `answer`."""
+    """A stand-in for llm.LLM whose every answer is `answer`."""
 
     def __init__(self, answer: str):
         self.answer, self.prompts = answer, []
@@ -74,7 +75,7 @@ def test_asked_again_the_earlier_answers_do_not_decide_what_is_asked():
     model = formal([GUARD, PAIR])
     words(FakeLLM("apart"), model, temperature=0.7)
     llm = FakeLLM("clash")
-    words(llm, model, temperature=0.7)  # the conflict is doubtful by now, and is asked about all the same
+    words(llm, model, temperature=0.7)  # the conflict is doubtful by now, and is still asked about
     assert len(llm.prompts) == 1 and model["word_pairs"][0]["answers"]["clash"] == 8
 
 

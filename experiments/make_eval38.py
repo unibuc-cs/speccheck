@@ -1,36 +1,35 @@
-"""Write experiments/sets/eval38: what a change gives, in words that code_check.confirmed does not read right.
+"""Write the test set experiments/sets/eval38: what a change gives, in words that code_check.confirmed misreads.
 
     python -m experiments.make_eval38 [the code folder of ContentOps, traceeval/sut]
 
-The three projects of eval35 to eval37 (ContentOps, the lock, the herbarium), with their code and their
-catalogs as they are, and 27 new changes, 9 for each project. They are for four repairs of the check
-against the code (experiments.md 8.17 to 8.20). The kinds, and what the tool should give for each:
+The set has the three projects of eval35 to eval37 (ContentOps, the lock, the herbarium), with their code and
+catalogs as they are, and 27 new changes, 9 for each project. They're for four repairs of the check against
+the code (experiments.md 8.17 to 8.20). The kinds, and what the tool should report for each:
 
-    silent   the change says what somebody does from now on and not a word about the code. One
-             scenario demands a tool or a right that they do not have. That scenario is to be
-             reported.
-    files    the same kind of wish, and the list of files at the end says that the code gets the
-             tool. Nothing is to be reported.
-    right    the change gives somebody a right that has no name in the code (an entry of a table, a
-             mark): the list of files says "(the hand-over)". Nothing is to be reported.
-    unnamed  the same words, in the project where the right is a tool with a name, which the change
-             does not write. The scenario that needs the tool is to be reported (amended before the
-             first round was read: the README says why).
-    other    the same, and one scenario demands another thing, a tool that they do not have and do
-             not get. That scenario is to be reported.
-    raised   the change raises a limit, and its scenario fits the new number (and does not fit the
-             old one). Nothing is to be reported.
-    short    the change raises a limit, and its scenario needs more than the new number. That
-             scenario is to be reported.
-    beside   the change raises one limit, and its scenario goes over another one, which stays.
-             That scenario is to be reported.
-    nobody   a workflow of several agents, with a scenario that says what happens and not who does
-             it ("the text of both pages is rewritten"). One of the agents has the means. Nothing
-             is to be reported.
+    silent   the change says what somebody does from now on, and not a word about the code. One scenario
+             demands a tool or a right that they don't have. The tool should report that scenario.
+    files    the same kind of wish, and the list of files at the end says that the code gets the tool. The
+             tool should report nothing.
+    right    the change gives somebody a right that has no name in the code (an entry of a table, a mark),
+             and the list of files says "(the hand-over)". The tool should report nothing.
+    unnamed  the same words, in the project where the right is a tool with a name, which the change doesn't
+             write. The tool should report the scenario that needs the tool. (We amended this answer before
+             reading the first round; the README says why.)
+    other    the same, and one scenario demands another thing: a tool they don't have and don't get. The
+             tool should report that scenario.
+    raised   the change raises a limit, and its scenario fits the new number (and doesn't fit the old one).
+             The tool should report nothing.
+    short    the change raises a limit, and its scenario needs more than the new number. The tool should
+             report that scenario.
+    beside   the change raises one limit, and its scenario goes over another one, which stays. The tool
+             should report that scenario.
+    nobody   a workflow of several agents, with a scenario that says what happens and not who does it ("the
+             text of both pages is rewritten"). One of the agents has the means. The tool should report
+             nothing.
 
-This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of the
-capability) and expected.json, with the functions of make_eval37. The catalogs, and the specs of the
-two small projects, are copied from eval35 and eval36.
+For each project, the script writes openspec/changes/<name>/ (proposal.md and the spec of the capability) and
+expected.json, with the functions of make_eval37. The catalogs, and the specs of the two small projects, are
+copied from eval35 and eval36.
 """
 
 from experiments import make_eval37
@@ -387,7 +386,7 @@ LOCK = [
 # ---------------------------------------------------------------- the herbarium: 9 changes
 
 def own(names: list, why: str) -> dict:
-    """A planted scenario of the herbarium against the comment that an assistant uses only the tools of its own list."""
+    """Return what a planted herbarium scenario is against: the comment that an assistant uses only its listed tools."""
     return planted([OWN_TOOLS], names, why)
 
 

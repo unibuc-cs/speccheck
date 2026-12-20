@@ -1,6 +1,7 @@
-"""Tests for the count of answers: formalize(samples=N), which `speccheck --samples N` sets, draws
-N answers for every request whose answers are counted, in every step. And a check writes what it
-asked of the model (usage.json). No LLM, no GPU.
+"""Tests for the count of answers that `speccheck --samples N` sets. No LLM, no GPU.
+
+formalize(samples=N) draws N answers for every request whose answers are counted, in every step.
+A check also writes what it asked of the model (usage.json).
 """
 
 import json
@@ -25,8 +26,7 @@ QUESTIONS = ("question", "parts", "outcomes", "conditions", "applies", "things",
 
 
 class Recorder:
-    """Stands in for llm.LLM: answers the read and the translations, and notes how many answers each
-    request asks for."""
+    """A stand-in for llm.LLM that answers the read and the translations, and notes how many answers are asked for."""
 
     def __init__(self):
         self.requests = []  # (which prompt, how many answers)
@@ -54,7 +54,7 @@ def test_every_counted_request_draws_the_count_that_is_set(samples):
     llm = Recorder()
     formalize(llm, "the document", samples=samples)
     counted = [(which, n) for which, n in llm.requests if which not in ("read", "readings")]
-    # Translations, facts and questions were asked, each for `samples` answers.
+    # Translations, facts and questions are each asked for `samples` answers.
     assert {which for which, _ in counted} == {"translate", "facts", "question"}
     assert {n for _, n in counted} == {samples}
     # The read and the other readings are one answer each, whatever the count.
@@ -77,8 +77,10 @@ def test_formalize_gives_its_count_to_each_question_of_probe_py(monkeypatch):
 
 
 class Connection(Recorder):
-    """Recorder in the place of cli.LLM: it also adds up what it was asked, as llm.LLM does (LLM.usage).
-    Each prompt counts as 10 tokens and each answer as 5."""
+    """A Recorder in the place of cli.LLM that also adds up what it's asked, as llm.LLM does (LLM.usage).
+
+    Each prompt counts as 10 tokens and each answer as 5.
+    """
 
     def __init__(self, base_url, model, reasoning):
         super().__init__()
@@ -110,10 +112,10 @@ def test_a_check_writes_what_it_asked_of_the_model(tmp_path, monkeypatch, capsys
 
     eight, four = usage(8), usage(4)
     assert set(eight) == {"requests", "prompt_tokens", "completion_tokens", "seconds"}
-    # The same requests with the same prompts; fewer answers, and not half: some requests are asked once.
+    # The same requests with the same prompts. Fewer answers, but more than half as many: some requests want one answer.
     assert (four["requests"], four["prompt_tokens"]) == (eight["requests"], eight["prompt_tokens"])
     assert eight["completion_tokens"] / 2 < four["completion_tokens"] < eight["completion_tokens"]
-    # A saved formal model is checked without the model: nothing was asked, and no usage.json is written.
+    # A saved formal model is checked without the model: nothing is asked, and no usage.json is written.
     out = tmp_path / "saved"
     monkeypatch.setattr(sys, "argv", ["speccheck", str(spec), "--formal", str(tmp_path / "out8" / "formal.json"),
                                       "--out", str(out)])

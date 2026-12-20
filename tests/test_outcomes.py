@@ -1,7 +1,7 @@
 """Tests for probe.outcomes: the questions about pairs of outcomes. No LLM, no GPU.
 
-The LLM is replaced by a stand-in with fixed answers, so these tests check
-which pairs are asked about and what is done with the answers.
+A stand-in with fixed answers replaces the LLM, so these tests check which
+pairs get asked about and what happens to the answers.
 """
 
 from speccheck.checks import analyze
@@ -15,7 +15,7 @@ NAMES = ("card_tapped", "top_up", "balance_covers", "canteen_closed", "payment_t
 
 
 def formal(rules: list[dict], facts: list[str] = (), events=("card_tapped", "top_up")) -> dict:
-    """A formal model over a few yes/no symbols; `events` are the ones marked as events."""
+    """Return a formal model over a few yes/no symbols, with `events` marked as events."""
     return formal_model(NAMES, rules, facts, events)
 
 
@@ -26,7 +26,7 @@ REFUSE = {"id": "C6", "trigger": "", "antecedent": "canteen_closed", "consequent
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: gives the same list of answers to every question about outcomes."""
+    """A stand-in for llm.LLM that gives the same list of answers to every question about outcomes."""
 
     def __init__(self, answers: list[str]):
         self.answers = answers
@@ -41,12 +41,12 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """The ids of the pairs that probe.outcomes would ask about."""
+    """Return the ids of the pairs that probe.outcomes would ask about."""
     return [(first["id"], second["id"]) for first, second, _, _ in _open_pairs(Vocabulary(model["symbols"]), model)]
 
 
 def test_a_pair_is_asked_about_when_a_missing_fact_could_hide_a_conflict():
-    """An event rule and a state rule that can apply together, with outcomes Z3 cannot relate."""
+    """An event rule and a state rule that can apply together, with outcomes Z3 can't relate, are asked about."""
     model = formal([TAKE, REFUSE])
     first, second, first_demands, second_demands = _open_pairs(Vocabulary(model["symbols"]), model)[0]
     assert (first["id"], second["id"]) == ("C1", "C6")
@@ -66,7 +66,7 @@ def test_pairs_that_are_not_asked_about():
     assert asked(formal([TAKE, other_case])) == []
     # An assumed fact already says that the two outcomes exclude each other.
     assert asked(formal([TAKE, REFUSE], ["(not (and payment_taken payment_refused))"])) == []
-    # An outcome that is not one definite state cannot be shown as a list of facts.
+    # An outcome that isn't one definite state can't be shown as a list of facts.
     vague = {**REFUSE, "consequent": "(or payment_refused receipt_printed)"}
     assert asked(formal([TAKE, vague])) == []
     # A rejected rule takes no part.
@@ -97,7 +97,7 @@ def test_most_answers_impossible_gives_a_fact_and_the_fact_gives_the_conflict():
         "id": "F1", "between": ["C1", "C6"], "support": "6/8",
         "text": "What C1 and C6 demand cannot both be the case: A payment cannot be both taken and refused.",
         "formula": "(not (and payment_taken payment_refused))"}]
-    # The solver now proves the conflict, and says which fact it needs.
+    # With the fact, the solver proves the conflict and says which fact it needs.
     conflict = next(f for f in analyze(model) if f["type"] == "conflict")
     assert conflict["rules"] == ["C1", "C6"] and conflict["facts"] == ["F1"]
     assert conflict["when"] == {"card_tapped": True, "balance_covers": True, "canteen_closed": True}

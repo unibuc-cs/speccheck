@@ -1,28 +1,28 @@
-"""catalog.py: what the code of TestingTheAgents declares, as a catalog file. No LLM.
+"""Write what the code of TestingTheAgents declares into a catalog file. No LLM.
 
     uv run --with pyyaml python -m experiments.agents.catalog SUT CATALOG
 
 SUT      the application's code (TestingTheAgents/trace-eval/traceeval/sut)
-CATALOG  the catalog file (JSON). Its names and connections are written anew
-         from the code; its facts are kept as they are, and each is looked up
-         in the code again.
+CATALOG  the catalog file (JSON). The script writes its names and connections
+         afresh from the code. It keeps the facts as they are, and looks each
+         one up in the code again.
 
-A catalog has three lists (the format is in experiments/sets/eval35/README.md):
+A catalog has three lists (experiments/sets/eval35/README.md has the format):
 
-    names        the things the code declares: a tool with its kind, an agent,
-                 a setting with its value, a skill; each with what the code
-                 says of it in the same place, and that place
-    connections  which agent has which tool and skill; which setting names
-                 which tool or agent
+    names        what the code declares: a tool with its kind, an agent, a
+                 setting with its value, a skill. Each comes with what the
+                 code says about it in the same place, and that place.
+    connections  which agent has which tool and skill, and which setting
+                 names which tool or agent
     facts        what a comment or a developer says about how the system
                  behaves. This script writes none. It prints the facts whose
-                 quote is no longer in the file they name: the code changed
-                 there. `python -m speccheck.catalog SUT CATALOG` then reads
-                 the changed files again and takes these facts out.
+                 quote is no longer in the file they name, because the code
+                 changed there. `python -m speccheck.catalog SUT CATALOG` then
+                 reads the changed files again and takes these facts out.
 
-The script is this project's: it knows that a tool is a function under
-`@tool(name, kind, description)`, an agent a YAML file under agents/, and the
-settings the file config/runtime.yaml. Another project needs its own.
+The script fits this project only. It knows that a tool is a function under
+`@tool(name, kind, description)`, that an agent is a YAML file under agents/,
+and that the settings are in config/runtime.yaml. Another project needs its own.
 """
 
 import ast
@@ -37,7 +37,7 @@ from speccheck.catalog import plain
 
 
 def _tools(sut: Path) -> list[dict]:
-    """One name for each function under `@tool(name, kind, description, ...)`."""
+    """Return a name for each function under `@tool(name, kind, description, ...)`."""
     found = []
     for path in sorted((sut / "tools").glob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
@@ -50,12 +50,12 @@ def _tools(sut: Path) -> list[dict]:
 
 
 def _line(lines: list[str], key: str, start: int = 0) -> int:
-    """The number of the first line from `start` on that begins with `key:`, counted from 1."""
+    """Return the number of the first line from `start` on that begins with `key:`, counting from 1."""
     return next(number for number, line in enumerate(lines[start:], start + 1) if line.strip().startswith(f"{key}:"))
 
 
 def _agents(sut: Path) -> tuple[list[dict], list[dict]]:
-    """One name for each agent definition, and a connection for each tool and skill it lists."""
+    """Return a name for each agent definition, and a connection for each tool and skill it lists."""
     names, connections = [], []
     for path in sorted((sut / "agents").glob("*.yaml")):
         text = path.read_text(encoding="utf-8")
@@ -73,7 +73,7 @@ def _agents(sut: Path) -> tuple[list[dict], list[dict]]:
 
 
 def _skills(sut: Path) -> list[dict]:
-    """One name for each skill: a folder with a SKILL.md that begins with a YAML header."""
+    """Return a name for each skill: a folder with a SKILL.md that begins with a YAML header."""
     found = []
     for path in sorted((sut / "skills").glob("*/SKILL.md")):
         text = path.read_text(encoding="utf-8")
@@ -84,7 +84,7 @@ def _skills(sut: Path) -> list[dict]:
 
 
 def _settings(sut: Path) -> list[dict]:
-    """One name for each setting of config/runtime.yaml, with its value and the comment on its line."""
+    """Return a name for each setting in config/runtime.yaml, with its value and the comment on its line."""
     text = (sut / "config" / "runtime.yaml").read_text(encoding="utf-8")
     lines, found = text.splitlines(), []
     for section, settings in yaml.safe_load(text).items():
@@ -101,7 +101,7 @@ def _settings(sut: Path) -> list[dict]:
 
 
 def declared(sut: Path) -> tuple[list[dict], list[dict]]:
-    """The names and the connections that the code under `sut` declares."""
+    """Return the names and connections that the code under `sut` declares."""
     agents, connections = _agents(sut)
     settings = _settings(sut)
     names = _tools(sut) + agents + _skills(sut) + settings
@@ -115,7 +115,7 @@ def declared(sut: Path) -> tuple[list[dict], list[dict]]:
 
 
 def stale(sut: Path, facts: list[dict]) -> list[dict]:
-    """The facts from a comment whose quote is no longer in the file that they name."""
+    """Return the facts from a comment whose quote is no longer in the file they name."""
     gone = []
     for fact in facts:
         if fact.get("from") != "comment":

@@ -1,31 +1,31 @@
-"""tally.py: what speccheck reports on the changes of one project, as one table. No LLM.
+"""Print one table of what speccheck reports on the changes of one project. No LLM.
 
     python -m experiments.agents.tally CHANGES OUT [OUT ...]
 
-CHANGES  the folder that holds the changes of the project (openspec/changes)
-OUT      a folder that `speccheck --change CHANGES/<name> --out OUT` wrote; or a
+CHANGES  the folder that holds the project's changes (openspec/changes)
+OUT      a folder that `speccheck --change CHANGES/<name> --out OUT` wrote, or a
          folder of such folders
 
-The reports of a large project are long, and what tells its changes apart is
-not the number of conflicts. So for each change this prints one row:
+A large project's reports are long, and the number of conflicts isn't what
+tells its changes apart. So the script prints one row for each change:
 
-    Conflicts, not doubtful            how many, and of them
-      among the rules of the change    with the parts that found each ("16/24"):
-                                       the rules of the change are translated once
-                                       for each part, so this count says how far a
-                                       conflict depends on the symbols
+    Conflicts, not doubtful            how many there are, and of them:
+      among the rules of the change    with the parts that found each ("16/24").
+                                       The rules of the change are translated once
+                                       for each part, so this count shows how much
+                                       a conflict depends on the symbols
       with a rule of another spec file each is found in the part of that file
-      under one reading                those that are gone with the other reading
-                                       of an ambiguous rule; the report says so
-                                       of each (checks._try_other_readings)
+      under one reading                those that go away under the other reading
+                                       of an ambiguous rule. The report says so
+                                       for each one (checks._try_other_readings)
     Doubtful                           conflicts with a mark (checks.is_doubtful)
     Ambiguous, not checked             rules of the change
-    Against the code                   with --catalog: the rules of the change that the
-                                       code does not allow, with the parts that found
-                                       each; "-" for a run without --catalog
+    Against the code                   with --catalog: the rules of the change that
+                                       the code doesn't allow, with the parts that
+                                       found each; "-" for a run without --catalog
 
-It reads findings.json and report.md of each folder (code_rules.json says
-that the run had --catalog), and the change itself for the spec files that it
+It reads findings.json and report.md in each folder (a code_rules.json there
+means the run had --catalog), and the change itself, for the spec files it
 touches.
 """
 
@@ -39,7 +39,7 @@ from speccheck.checks import is_doubtful
 
 
 def row(changes: Path, out: Path) -> str:
-    """The table row for the change that the report in `out` is about."""
+    """Return the table row for the change that the report in `out` is about."""
     report = (out / "report.md").read_text(encoding="utf-8")
     name = re.match(r"# Requirements analysis: (.+)", report).group(1).strip()
     parts = re.search(r"analysed in (\d+) part", report)
@@ -50,7 +50,7 @@ def row(changes: Path, out: Path) -> str:
     conflicts = [f for f in findings if f["type"] == "conflict"]
     plain = [f for f in conflicts if not is_doubtful(f)]
     inside = [f for f in plain if own.issuperset(f["rules"])]
-    # Best supported first; a conflict of a project that fits one document has no count.
+    # Best supported first. A conflict in a project that fits in one document has no count.
     counts = sorted((f.get("parts", "1/1") for f in inside), key=lambda count: -int(count.split("/")[0]))
     ambiguous = [f for f in findings if f["type"] == "ambiguity"]
     unchecked = sum(f.get("found_by") == "empty" for f in ambiguous)

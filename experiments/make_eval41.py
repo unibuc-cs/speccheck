@@ -1,26 +1,26 @@
-"""Write experiments/sets/eval41: scenarios that go over a limit which their words do not name.
+"""Write the test set experiments/sets/eval41: scenarios that go over a limit their words don't name.
 
     python -m experiments.make_eval41 [the code folder of ContentOps, traceeval/sut]
 
-The three projects of eval35 to eval40 (ContentOps, the lock, the herbarium), with their code and their
-catalogs as they are, and 24 new changes. They are for experiments.md 9.36: asked which limits a scenario
-uses up, the model counts it against a limit that the scenario names in words, and never against the moves
-or the steps of the one who makes the calls, which it does not name. The kinds, and what the tool should
-give for each:
+The set has the three projects of eval35 to eval40 (ContentOps, the lock, the herbarium), with their code and
+catalogs as they are, and 24 new changes. It's for experiments.md 9.36. When the model is asked which limits a
+scenario uses up, it counts the scenario against a limit that the scenario names in words. It never counts it
+against the moves or the steps of the caller, which the scenario doesn't name. The kinds, and what the tool
+should report for each:
 
-    over     the change raises no limit and names none. A scenario has somebody make more calls than
-             their moves or steps allow. That scenario is to be reported.
-    beside   the change raises one limit, with its number, and a scenario goes over another one, which
-             stays and which the scenario does not name. That scenario is to be reported.
-    within   the calls of the scenario stay within every limit, some of them at the limit itself; or the
-             scenario has a number that is no count of a limit (a loan back after 100 days, a page that
-             loads in 4500 ms, a title of 75 characters). Nothing is to be reported.
-    raised   the change raises a limit, and its scenario fits the new number and not the old one.
-             Nothing is to be reported.
+    over     the change raises no limit and names none. A scenario has somebody make more calls than their
+             moves or steps allow. The tool should report that scenario.
+    beside   the change raises one limit, with its number, and a scenario goes over another one, which stays
+             and which the scenario doesn't name. The tool should report that scenario.
+    within   the calls of the scenario stay within every limit, some of them at the limit itself. Or the
+             scenario has a number that isn't the count of any limit (a loan back after 100 days, a page that
+             loads in 4500 ms, a title of 75 characters). The tool should report nothing.
+    raised   the change raises a limit, and its scenario fits the new number and not the old one. The tool
+             should report nothing.
 
-This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of the
-capability) and expected.json, with the functions of make_eval37. The catalogs, and the specs of the
-two small projects, are copied from eval35 and eval36.
+For each project, the script writes openspec/changes/<name>/ (proposal.md and the spec of the capability) and
+expected.json, with the functions of make_eval37. The catalogs, and the specs of the two small projects, are
+copied from eval35 and eval36.
 """
 
 from experiments import make_eval37
@@ -75,7 +75,7 @@ def metadata(most: int, code: dict | None = None) -> dict:
 
 def in_one_turn(title: str, sentence: str, scenario: str, when: str, then: str, request: str, tool: str,
                 most: int, code: dict | None = None, counted: str = "page_count") -> dict:
-    """A ContentOps requirement whose scenario runs over a range of pages or images, in one agent's turn."""
+    """Return a ContentOps requirement whose scenario runs over a range of pages or images, in one agent's turn."""
     agent = then.split(" makes ")[0]
     return req(title, sentence,
                sc(scenario, when, then, f"{agent} ends its turn with an answer",

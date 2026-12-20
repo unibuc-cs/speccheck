@@ -1,58 +1,50 @@
-"""evaluate.py: how good is the formal check on specs with known defects?
+"""Measure how good the formal check is on specs with known defects.
 
     python -m experiments.evaluate --base-url http://localhost:18200/v1 --specs experiments/sets/eval2 --name E7_eval2
     python -m experiments.evaluate --rescore experiments/results/E7_eval2.json
     python -m experiments.evaluate --rescore experiments/results/E7_eval2.json --outcomes-base-url http://localhost:18200/v1 --name T22_eval2
     python -m experiments.evaluate --rescore experiments/results/E27_real4.json --conditions-base-url http://localhost:18200/v1 --name T33_real4
 
-The first form asks the LLM. Every spec folder under --specs is formalized
-`--runs` times, into one formal model each time. `--samples` is the number
-of answers drawn per rule, fact list, link and question (default 8), and
-`--temperature` their variety (default 0.7); formalize._read stays at 0.
-Everything is saved to experiments/results/<name>.json: the formal models
-with all raw answers, what each run asked of the LLM, the expected findings
-and the prompts.
+The first form asks the LLM. It formalizes every spec folder under --specs `--runs` times, into one
+formal model each time. `--samples` is the number of answers drawn per rule, fact list, link and
+question (default 8), and `--temperature` their variety (default 0.7); formalize._read stays at 0.
+Everything goes to experiments/results/<name>.json: the formal models with all raw answers, what each
+run asked of the LLM, the expected findings and the prompts.
 
-The third and fourth forms add questions of probe.py to saved runs that
-were made without them: --outcomes-base-url those about pairs of outcomes
-(probe.outcomes), --conditions-base-url those about the conditions of two
-rules that clash (probe.conditions), and --applies-base-url,
---things-base-url and --words-base-url those of probe.applies, probe.things
-and probe.words. --outcomes-again-base-url asks the first three again on
-runs that have them, to compare two prompts on the same runs. The questions
-need only the formal model, so on saved runs they do what they would have
-done in the run itself, as long as the run has nothing that formalize asks
-after them (see add_outcomes). Only what they add is saved, under the new
-name, in a small file that names the runs it belongs to; --rescore on that
-file loads both (see load).
+The third and fourth forms add questions of probe.py to saved runs that were made without them.
+--outcomes-base-url asks about pairs of outcomes (probe.outcomes), --conditions-base-url about the
+conditions of two rules that clash (probe.conditions), and --applies-base-url, --things-base-url and
+--words-base-url ask the questions of probe.applies, probe.things and probe.words.
+--outcomes-again-base-url asks the first three again on runs that have them, to compare two prompts on
+the same runs. The questions need only the formal model, so on saved runs they do what they'd have done
+in the run itself, as long as the run has nothing that formalize asks after them (see add_outcomes).
+Only what they add is saved, under the new name, in a small file that names the runs it belongs to.
+--rescore on that file loads both (see load).
 
-All forms then score the saved runs with the solver and write
-experiments/results/<name>.md. No GPU is needed for that, so the same runs can be
-scored again after a change to checks.py, or under other settings.
+All forms then score the saved runs with the solver and write experiments/results/<name>.md. That needs
+no GPU, so you can score the same runs again after a change to checks.py, or under other settings.
 
-What is counted, from the expected.json next to each spec (its keys: experiments/sets/README.md):
+What is counted, from the expected.json next to each spec (experiments/sets/README.md has its keys):
 
     planted conflicts found    over all (expected conflict, run) pairs
-    unexpected conflicts       reported conflicts that were neither expected
-                               nor "allowed"; on a clean spec: false alarms
+    unexpected conflicts       reported conflicts that were neither expected nor "allowed";
+                               on a clean spec, these are false alarms
     planted ambiguities found  over all (expected ambiguous rule, run) pairs
     ambiguity flags on clean   rules flagged as ambiguous in the clean specs
-    the other reading          for each flagged rule: does its other reading
-                               change a conflict or a gap? (reading_effects)
-    planted gaps found         over all (expected gap, run) pairs; and the gaps
-                               reported on clean specs (gap_scores)
+    the other reading          for each flagged rule: does its other reading change a
+                               conflict or a gap? (reading_effects)
+    planted gaps found         over all (expected gap, run) pairs, and the gaps reported
+                               on clean specs (gap_scores)
 
-The score is given for several ways of running the check ("configurations"),
-each switching one part on or off. All are computed from the same LLM runs.
+We give the score for several ways of running the check ("configurations"), each switching one part
+on or off. All are computed from the same LLM runs.
 
-A folder with an openspec/ folder in it is an OpenSpec project with one change
-(from eval11 on, experiments/sets/README.md). Its specs are merged with the change
-(speccheck/change.py) and the merged document is what gets formalized. Such
-cases are scored on their own (change_tables): only the findings that involve
-the change count, as in the report of `speccheck --change`.
+A folder with an openspec/ folder in it is an OpenSpec project with one change (from eval11 on,
+experiments/sets/README.md). Its specs are merged with the change (speccheck/change.py), and the merged
+document is what gets formalized. Such cases are scored on their own (change_tables): as in the report
+of `speccheck --change`, only the findings that involve the change count.
 
-Only the first formal model of a saved run is scored (a few saved runs hold
-more than one).
+Only the first formal model of a saved run is scored (a few saved runs hold more than one).
 """
 
 import argparse
@@ -73,10 +65,10 @@ from speccheck.llm import LLM
 from speccheck.logic import Vocabulary
 from speccheck.probe import applies, conditions, outcomes, things
 
-# How the check is run by default. Each configuration below changes some of it:
+# How the check runs by default. Each configuration below changes some of it:
 #   facts          use the assumed facts and links
-#   max_group      rules triggered together at most, when hunting conflicts
-#   questions      report the ambiguities found by probe.question
+#   max_group      the most rules that the conflict search triggers together
+#   questions      report the ambiguities that probe.question finds
 #   link_checks    leave out the links and facts that probe.question rejected
 #   doubtful       count the conflicts marked doubtful (False: set them aside)
 #   repair         keep the facts that the vote kept thanks to the parentheses
@@ -94,9 +86,9 @@ from speccheck.probe import applies, conditions, outcomes, things
 #   renames        use the answers about links that only rename (False: see without_renames)
 #   every_example, own_case
 #                  the two tests for examples (checks.analyze, checks._mark_examples)
-# Some labels and comments below name a step. "step 6" is the sixth step of
-# formalize: the questions of probe.py. A higher number is one of the design
-# steps in the table at the start of research_log.md.
+# Some labels and comments below name a step. "step 6" is formalize's sixth
+# step, the questions of probe.py. A higher number is one of the design steps
+# in the table at the start of research_log.md.
 DEFAULT = {"facts": True, "max_group": 3,
            "questions": True, "link_checks": True, "doubtful": True,
            "repair": True, "outcomes": True, "conditions": True,
@@ -115,19 +107,19 @@ CONFIGURATIONS = [
     ("without the questions about outcomes, doubtful set aside", {"outcomes": False, "doubtful": False}),
     ("without the questions about conditions", {"conditions": False}),
     ("without the questions about conditions, doubtful set aside", {"conditions": False, "doubtful": False}),
-    # Step 44. They change something only in runs made with --whole-run or
-    # --examples, or made since links that only rename are asked about.
+    # Step 44. These three change something only in runs made with --whole-run
+    # or --examples, or in runs that asked about links that only rename.
     ("a run read as one moment, doubtful set aside", {"whole_run": False, "doubtful": False}),
     ("examples read as rules, doubtful set aside", {"examples": False, "doubtful": False}),
     ("links that only rename not asked about, doubtful set aside", {"renames": False, "doubtful": False}),
-    # Step 45 (every_example): the mark for examples as it was in step 44.
+    # Step 45 (every_example). Switched off, examples are marked as step 44 marked them.
     ("one example of a conflict is enough, doubtful set aside", {"every_example": False, "doubtful": False}),
-    # Step 53 (own_case): the mark for examples as it was in step 45.
+    # Step 53 (own_case). Switched off, examples are marked as step 45 marked them.
     ("an example need not exclude the other rules, doubtful set aside", {"own_case": False, "doubtful": False}),
-    # Step 56: without the answers of probe.things (in runs made with it, or to which it was added).
+    # Step 56: without the answers of probe.things (in runs that asked it, or had it added later).
     ("without the question whether two rules speak of the same thing, doubtful set aside",
      {"things": False, "doubtful": False}),
-    # Step 58: without the answers of probe.words (in runs made with it, or to which it was added).
+    # Step 58: without the answers of probe.words (in runs that asked it, or had it added later).
     ("without the question whether two rules clash as they are written, doubtful set aside",
      {"words": False, "doubtful": False}),
     # Step 59: without the facts of probe.parts, and without the search at the ends of a range.
@@ -135,13 +127,13 @@ CONFIGURATIONS = [
      {"parts": False, "doubtful": False}),
     ("without the ends of a range, doubtful set aside", {"ends": False, "doubtful": False}),
     ("without both of step 59, doubtful set aside", {"parts": False, "ends": False, "doubtful": False}),
-    # Step 46: without the facts of probe.applies (in runs made with it, or to which it was added).
+    # Step 46: without the facts of probe.applies (in runs that asked it, or had it added later).
     ("without the questions whether a rule applies", {"applies": False}),
     ("without the questions whether a rule applies, doubtful set aside", {"applies": False, "doubtful": False}),
     ("pairs of rules only",                  {"max_group": 2}),
 ]
 
-# Files that speccheck itself writes next to a spec; never the spec.
+# Files that speccheck itself writes next to a spec, so never the spec itself.
 OUTPUT_FILES = ("report.md", "refined.md")
 
 # Answers per rule and per fact list in a run saved without "samples_asked" (formalize's default then).
@@ -149,14 +141,13 @@ SAMPLES = 8
 
 
 def one_run(job: tuple) -> dict:
-    """Formalize one spec once.
+    """Formalize one spec once, in a worker process.
 
-    job = (base_url, spec, samples, temperature, whole_run); spec is the
-    entry that collect() made for this spec. whole_run: the rules are about
+    job = (base_url, spec, samples, temperature, whole_run). spec is the entry
+    that collect() made for this spec, and whole_run says the rules are about
     whole runs (--whole-run). Returns {"models": [the formal model], "cost": ...}
-    or {"error": ...}; cost is what the run asked of the LLM: its requests,
-    and the tokens of their prompts and of the answers. Runs in a worker
-    process.
+    or {"error": ...}. cost is what the run asked of the LLM: its requests, and
+    the tokens of their prompts and of the answers.
     """
     base_url, spec, samples, temperature, whole_run = job
     llm = LLM(base_url)
@@ -181,16 +172,15 @@ def one_run(job: tuple) -> dict:
 
 
 def merged_of(spec: dict) -> Merged:
-    """The merged document of a change case, back from what collect() saved."""
+    """Rebuild the merged document of a change case from what collect() saved."""
     return Merged(text=spec["text"], **spec["change"])
 
 
 def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
             whole_run: bool = False, examples: str | None = None, samples: int = SAMPLES) -> dict:
-    """Ask the LLM: formalize every spec under `specs_root`, `runs` times.
+    """Ask the LLM to formalize every spec under `specs_root`, `runs` times.
 
     samples      answers drawn per rule, fact list, link and question
-
     whole_run    the rules are about whole runs (`speccheck --whole-run`)
     examples     for the OpenSpec changes: the pattern of the scenarios that
                  are examples (`speccheck --examples`)
@@ -221,8 +211,8 @@ def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
         "runs_per_spec": runs,
         "samples": samples,
         "temperature": temperature,
-        # Step 44: whole runs, and the pattern of the examples (the scenarios
-        # that it matched have "example" in "specs").
+        # Step 44: whole runs, and the pattern of the examples. The scenarios
+        # it matched have "example" in "specs".
         "whole_run": whole_run,
         "examples": examples,
         # The exact prompts, so the experiment can be understood after they change.
@@ -244,22 +234,22 @@ def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
     }
 
 
-# What add_outcomes can ask on saved formal models: the questions of probe.py, in the order of formalize, and
-# whether the pairs with a rule of the change are taken first, as formalize does.
+# What add_outcomes can ask on saved formal models: the questions of probe.py in formalize's order, each with
+# whether the pairs with a rule of the change go first, as they do in formalize.
 ASKED = {"outcomes": ((outcomes,), False), "conditions": ((conditions,), False), "applies": ((applies,), True),
          "things": ((things,), True), "words": ((probe_module.words,), True),
          "again": ((outcomes, conditions, applies), True)}
 
 
 def ask_one(job: tuple) -> dict:
-    """The questions `what` of ASKED on one saved formal model. Runs in a worker process.
+    """Ask the questions `what` of ASKED on one saved formal model, in a worker process.
 
     job = (what, base_url, formal model, temperature, the rules of the change or None, the answers to draw per
     question). Returns the model with the pairs asked about and the facts they gave, or {"error": ...}.
 
-    "again" asks outcomes, conditions and applies on a model that has them. conditions and applies choose their
-    pairs with the facts of outcomes, so the three go together: their facts and pairs are dropped first
-    (_without_pairs).
+    "again" asks outcomes, conditions and applies again on a model that has them. conditions and applies pick
+    their pairs with the facts of outcomes, so the three go together, and their facts and pairs are dropped
+    first (_without_pairs).
     """
     what, base_url, model, temperature, first, samples = job
     questions, change_first = ASKED[what]
@@ -277,20 +267,18 @@ def ask_one(job: tuple) -> dict:
 
 
 def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
-    """probe.outcomes on every saved formal model, with the model at `base_url`; or, with `what`,
-    probe.conditions, probe.applies, probe.things or probe.words.
+    """Ask probe.outcomes on every saved formal model, with the LLM at `base_url`.
 
-    The runs must have been made without these questions: afterwards, every
-    fact with "between" (of conditions: with "about": "conditions"; of
-    applies: with "about": "applies") counts as added by this call (see
-    additions). applies, things and words can also be asked again, on runs
-    that have them: their earlier answers are dropped first, and what
-    formalize asks after them is not asked again. With what="again"
-    outcomes, conditions and applies are asked again on runs that have them
-    (ask_one): to compare two prompts of outcomes on the same runs.
+    With `what`, ask probe.conditions, probe.applies, probe.things or probe.words instead. The
+    runs must have been made without these questions, because afterwards every fact with "between"
+    counts as added by this call (see additions). For conditions that's a fact with "about":
+    "conditions", and for applies one with "about": "applies". applies, things and words can also
+    be asked again on runs that have them: their earlier answers are dropped first, and what
+    formalize asks after them isn't asked again. what="again" asks outcomes, conditions and applies
+    again on runs that have them (ask_one), to compare two prompts of outcomes on the same runs.
     """
     def changed(run: dict) -> set | None:
-        """The rules that the change of this run added or modified (None for a plain spec)."""
+        """Return the rules that this run's change added or modified (None for a plain spec)."""
         change = data["specs"][run["spec"]].get("change")
         return change and {label for label, scenario in change["scenarios"].items()
                            if scenario["status"] in ("added", "modified")}
@@ -302,10 +290,10 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
             _without_applies(model)
         elif what == "again":
             _without_pairs(model)
-        elif what == "things":  # probe.things gives no fact: asked again, its answers stand for the earlier ones
+        elif what == "things":  # probe.things gives no fact: asked again, its answers replace the earlier ones
             model.pop("thing_pairs", None)
             model.pop("thing_pairs_skipped", None)
-        elif what == "words":  # probe.words neither
+        elif what == "words":  # the same for probe.words
             model.pop("word_pairs", None)
             model.pop("word_pairs_skipped", None)
     temperature = data.get("temperature", 0.7)
@@ -332,7 +320,7 @@ PAIR_LISTS = ("outcome_pairs", "condition_pairs", "apply_pairs")
 
 
 def _without_pairs(model: dict) -> None:
-    """Take the questions of probe.outcomes, probe.conditions and probe.applies and their facts out of a model, in place."""
+    """Remove the questions of probe.outcomes, probe.conditions and probe.applies, and their facts, from a model in place."""
     model["background"] = [fact for fact in model["background"] if "between" not in fact]
     for name in PAIR_LISTS:
         model.pop(name, None)
@@ -340,14 +328,14 @@ def _without_pairs(model: dict) -> None:
 
 
 def _without_applies(model: dict) -> None:
-    """Take the questions of probe.applies and their facts out of a formal model, in place."""
+    """Remove the questions of probe.applies and their facts from a formal model, in place."""
     model["background"] = [fact for fact in model["background"] if fact.get("about") != "applies"]
     model.pop("apply_pairs", None)
     model.pop("apply_pairs_skipped", None)
 
 
 def additions(data: dict, source: Path, what: str = "outcomes") -> dict:
-    """What add_outcomes added to the runs saved in `source`, as a file of its own."""
+    """Return what add_outcomes added to the runs saved in `source`, to be saved as a file of its own."""
     lists = PAIR_LISTS if what == "again" else (
         {"outcomes": "outcome_pairs", "conditions": "condition_pairs", "applies": "apply_pairs",
          "things": "thing_pairs", "words": "word_pairs"}[what],)
@@ -360,10 +348,9 @@ def additions(data: dict, source: Path, what: str = "outcomes") -> dict:
         f"{what}_added": data[f"{what}_added"],
         f"{what}_failed": data[f"{what}_failed"],
         "prompts": {name: data["prompts"][name] for name in prompts},
-        # For each run, for each of its formal models: the pairs asked about
-        # (with every answer) and the assumed facts they gave. With "again",
-        # these stand for the pairs and facts of outcomes, conditions and
-        # applies in the source.
+        # For each formal model of each run: the pairs asked about (with every
+        # answer) and the assumed facts they gave. With "again", these replace
+        # the pairs and facts of outcomes, conditions and applies in the source.
         "added": [[{**{name: model[name] for name in lists + tuple(f"{n}_skipped" for n in lists) if name in model},
                     **({name: [] for name in lists[:1] if name not in model}),
                     "facts": [fact for fact in model["background"] if added(fact)]}
@@ -372,16 +359,16 @@ def additions(data: dict, source: Path, what: str = "outcomes") -> dict:
 
 
 def load(raw_file: Path) -> dict:
-    """Read saved runs. A file written by `additions` is put back on the runs it names."""
+    """Read saved runs. A file that `additions` wrote is merged back into the runs it names."""
     data = json.loads(raw_file.read_text(encoding="utf-8"))
     if "source" not in data:
         return data
     runs = load(Path(data["source"]))  # the source may be such a file too
     for run, models in zip(runs["runs"], data["added"]):
         for model, added in zip(run.get("models", []), models):
-            if "again_added" in data:   # outcomes, conditions, applies asked again: these stand for the earlier ones
+            if "again_added" in data:   # outcomes, conditions and applies asked again: these replace the earlier ones
                 _without_pairs(model)
-            elif "apply_pairs" in added:  # applies, perhaps asked again: these answers stand for the earlier ones
+            elif "apply_pairs" in added:  # applies, perhaps asked again: these answers replace the earlier ones
                 _without_applies(model)
             model["background"] = model["background"] + added["facts"]
             model.update({key: value for key, value in added.items() if key != "facts"})
@@ -390,15 +377,15 @@ def load(raw_file: Path) -> dict:
 
 
 def without_repair(model: dict) -> dict:
-    """The model as if the facts vote had not repaired any formula.
+    """Return the model as if the facts vote had repaired no formula.
 
-    The repair (formalize._fact_formula) gives a formula of an answer its
-    missing outer parentheses. A voted fact stays only if the vote without
-    the repair (formalize._agreed_facts), on the same saved answers, kept it
-    or something that implies it; the links all stay. The questions of
-    probe.py ran with all the facts, so this is close to a run without the
-    repair, not exactly one. A run without the saved answers of the facts
-    vote is left as it is.
+    The repair (formalize._fact_formula) gives a formula in an answer its
+    missing outer parentheses. A voted fact stays only if the vote without the
+    repair (formalize._agreed_facts), on the same saved answers, kept it or
+    something that implies it. The links all stay. The questions of probe.py
+    ran with all the facts, so this comes close to a run without the repair,
+    but isn't exactly one. A run without the saved answers of the facts vote
+    is left as it is.
     """
     if "fact_samples" not in model:
         return model
@@ -413,11 +400,11 @@ def without_repair(model: dict) -> dict:
 
 
 def without_renames(model: dict) -> dict:
-    """The model as if no link had been asked about with both symbols in view (step 44, probe._renamed).
+    """Return the model as if no link had been asked about with both symbols in view (step 44, probe._renamed).
 
     A link then stands or falls by the question that shows a situation alone.
     The questions about two outcomes ran on the links left standing, so this
-    is close to a run without the second question, not exactly one.
+    comes close to a run without the second question, but isn't exactly one.
     """
     def as_before(fact: dict) -> dict:
         check = fact.get("check", {})
@@ -432,9 +419,9 @@ def without_renames(model: dict) -> dict:
 
 
 def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
-    """The formal model of one run as a configuration uses it (in a list), and what the solver finds in it."""
+    """Return the formal model of one run as a configuration uses it (in a list), and what the solver finds in it."""
     models = run["models"][:1]
-    if not config["whole_run"]:  # a run read as one moment: two events in a conflict are doubtful again
+    if not config["whole_run"]:  # a run read as one moment: a conflict that needs two events is doubtful, as in a snapshot
         models = [{key: value for key, value in model.items() if key != "situation"} for model in models]
     if not config["renames"]:
         models = [without_renames(model) for model in models]
@@ -443,7 +430,7 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
     if not config["repair"]:
         models = [without_repair(model) for model in models]
     # The facts of probe.outcomes have "between". So do those of probe.conditions and probe.applies, which
-    # choose their pairs with the facts of outcomes (ask_one): without outcomes they go too.
+    # pick their pairs with the facts of outcomes (ask_one), so without outcomes they go too.
     if not config["outcomes"]:
         models = [{**model, "background": [fact for fact in model["background"] if "between" not in fact]}
                   for model in models]
@@ -456,22 +443,22 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
     if not config["parts"]:  # those of probe.parts have "about": "parts"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "parts"]}
                   for model in models]
-    # The switches of checks.analyze have their names in a configuration. `readings` is not
-    # one of them: only the counts are needed here (see reading_effects).
+    # A configuration uses the names of the switches of checks.analyze. `readings` isn't one
+    # of them: only the counts are needed here (see reading_effects).
     switches = {switch.name: config[switch.name] for switch in fields(Switches) if switch.name in config}
     return models, analyze(models[0], config["max_group"], Switches(**switches, readings=False))
 
 
 def kind(name: str) -> str:
-    """The version of a spec, from its folder name: clean, direct, overlap, ambiguity, gap ..."""
+    """Return the version of a spec from its folder name: clean, direct, overlap, ambiguity, gap ..."""
     return name.rsplit("_", 1)[-1].rstrip("0123456789")
 
 
 def reported(run: dict, config: dict) -> tuple[set, set]:
-    """What one run reports under one configuration.
+    """Return what one run reports under one configuration: (conflicts, ambiguous rules).
 
-    Returns (conflicts, ambiguous rules). A conflict is a sorted tuple of rule
-    numbers (position in the document), an ambiguous rule is its number.
+    A conflict is a sorted tuple of rule numbers (positions in the document),
+    and an ambiguous rule is its number.
     """
     models, findings = findings_of(run, config)
     number = {r["id"]: index for index, r in enumerate(models[0]["rules"], start=1)}
@@ -482,13 +469,13 @@ def reported(run: dict, config: dict) -> tuple[set, set]:
 
 
 def reading_effects(data: dict) -> list[str]:
-    """A table: how often does the other reading of a flagged rule change another finding?
+    """Return a table of how often the other reading of a flagged rule changes another finding.
 
-    For the default configuration and every run. An ambiguous rule is
-    checked with its first reading; checks._try_other_readings tries the
+    It covers every run, under the default configuration. An ambiguous rule is
+    checked with its first reading, and checks._try_other_readings tries the
     other one and says what changes. Each flag is counted once, under the
-    strongest change: a conflict (one appears or is gone), else a gap (a
-    rule then applies in it), else nothing.
+    strongest change: a conflict (one appears or goes away), else a gap (a rule
+    then applies in it), else nothing.
     """
     counts = Counter()  # (planted or not, what changes) -> flags
     for run in data["runs"]:
@@ -512,22 +499,22 @@ def reading_effects(data: dict) -> list[str]:
 
 
 def gap_scores(data: dict) -> list[str]:
-    """A table: are the planted gaps found, and what else is reported as a gap?
+    """Return a table of whether the planted gaps are found, and what else is reported as a gap.
 
-    For the default configuration and every run. The gaps are searched over
-    all situations, and once for each event (step 26, checks.find_gaps), so
-    that the two can be compared on the same runs; the last row leaves out
-    the gaps that the assumed facts mark as doubtful.
+    It covers every run, under the default configuration. The gaps are searched
+    over all situations and once for each event (step 26, checks.find_gaps), so
+    the two can be compared on the same runs. The last row leaves out the gaps
+    that the assumed facts mark as doubtful.
 
-    A planted gap names a requirement by its number: its other case was
-    removed from the spec (make_eval.py, "gap" versions). It counts as found
-    when a reported gap is a situation in which the event of that requirement
-    happens: the event formalize._read named as its trigger, or an event in its
-    condition. The same test on the "covered" requirements of a clean spec
-    gives the false alarms: there both cases are covered.
+    A planted gap names a requirement by its number: its other case was removed
+    from the spec (make_eval.py, "gap" versions). It counts as found when a
+    reported gap is a situation in which that requirement's event happens: the
+    event formalize._read named as its trigger, or an event in its condition.
+    The same test on the "covered" requirements of a clean spec gives the false
+    alarms, since there both cases are covered.
     """
     def events_of(model: dict, vocab: Vocabulary, number: int) -> set:
-        """The events requirement `number` (position in the document) reacts to."""
+        """Return the events that requirement `number` (its position in the document) reacts to."""
         if number > len(model["rules"]):
             return set()
         return vocab.events_of(model["rules"][number - 1])
@@ -535,8 +522,8 @@ def gap_scores(data: dict) -> list[str]:
     lines = ["| Gap search | Planted gaps found | Clean runs with a gap on a covered event "
              "| Gaps on clean specs, with an event | Gaps on clean specs, all |",
              "|---|---|---|---|---|"]
-    # by_event: the search of step 26; aside: leave out the gaps that the
-    # assumed facts mark as doubtful (the facts that probe.question rejected not used).
+    # by_event: the search of step 26. aside: leave out the gaps that the assumed
+    # facts mark as doubtful, without using the facts that probe.question rejected.
     for label, by_event, aside in (("over all situations (as before step 26)", False, False),
                                    ("once for each event", True, False),
                                    ("once for each event, doubtful set aside", True, True)):
@@ -576,7 +563,7 @@ CHANGE_CONFIGURATIONS = ("default", "doubtful conflicts set aside",
                          "without the questions about conditions",
                          "without the questions about conditions, doubtful set aside",
                          "without assumed facts and links")
-# Those of step 44, for the runs made since (their file says "whole_run").
+# The configurations from step 44 on, for the runs made since then (their file has "whole_run").
 CHANGE_CONFIGURATIONS_44 = ("a run read as one moment, doubtful set aside",
                             "examples read as rules, doubtful set aside",
                             "links that only rename not asked about, doubtful set aside",
@@ -592,32 +579,32 @@ CHANGE_CONFIGURATIONS_44 = ("a run read as one moment, doubtful set aside",
 
 
 def change_run(spec: dict, run: dict, config: dict) -> dict:
-    """What one run reports about one change, and what was expected of it.
+    """Return what one run reports about one change, and what was expected of it.
 
-    Only the findings that involve the change count (change.about_change), as
-    in the report of `speccheck --change`. Scenarios are named in expected.json
-    by "capability/requirement/scenario"; here they become rule labels.
+    As in the report of `speccheck --change`, only the findings that involve the
+    change count (change.about_change). expected.json names scenarios by
+    "capability/requirement/scenario"; here they become rule labels.
 
     Returns sets of rule labels (a conflict is a frozenset of them):
-        conflicts, expected     conflicts about the change; those planted
-        allowed                 conflicts that are a fair consequence of a planted
-                                ambiguity: neither required nor counted against the tool
+        conflicts, expected     conflicts about the change, and the planted ones
+        allowed                 conflicts that follow fairly from a planted ambiguity:
+                                neither required nor counted against the tool
         left_out                conflicts among the existing rules alone
-        old, old_shown          the conflict that the specs had before the change
-                                (expected.json "old"); it, if shown as the change's
+        old, old_shown          the conflict the specs had before the change (expected.json
+                                "old"), and the same if it's shown as the change's
         gaps                    the gaps about the change (findings)
-        gap_found, gap_planted  planted gaps: found, all
-        flags, ambiguous        rules of the change flagged as ambiguous; those planted
+        gap_found, gap_planted  planted gaps: those found, and all of them
+        flags, ambiguous        rules of the change flagged as ambiguous, and the planted ones
         unlabelled              rules without a label, and those of them counted as changed
     """
     merged = merged_of(spec)
     label = {f"{s['capability']}/{s['requirement']}/{s['scenario']}": name
              for name, s in merged.scenarios.items() if s["status"] != "removed"}
-    # Which rules are the change's is read off the models as the LLM made them.
+    # Which rules belong to the change is read off the models as the LLM made them.
     # The checks then run without the rules that the change removes.
     changed = [changed_rules(run["models"][0], merged)]
     after = [after_model(run["models"][0], merged)]
-    if config["examples"]:  # the rules of the scenarios that are examples are marked
+    if config["examples"]:  # mark the rules of the scenarios that are examples
         after = [with_examples(model, merged) for model in after]
     models, findings = findings_of({**run, "models": after}, config)
     mine = [finding for finding in findings if about_change(finding, models, changed)]
@@ -633,7 +620,7 @@ def change_run(spec: dict, run: dict, config: dict) -> dict:
     vocab, rules = Vocabulary(models[0]["symbols"]), {rule["id"]: rule for rule in models[0]["rules"]}
 
     def has_gap(name: str) -> bool:
-        """Is there a gap about the change in which the event of this scenario happens?"""
+        """Return True if there's a gap about the change in which this scenario's event happens."""
         return any(gap["event"] in vocab.events_of(rules[label[name]]) for gap in gaps)
 
     extra = [rule["id"] for rule in models[0]["rules"] if rule["id"] not in merged.scenarios]
@@ -658,12 +645,12 @@ def _change_run_job(job: tuple) -> dict:
 
 
 def _change_runs(data: dict, ok_runs: list, configs: list) -> dict:
-    """change_run of every run under every configuration: {(label of the configuration, index of the run): result}.
+    """Return change_run for every run under every configuration: {(configuration label, run index): result}.
 
-    A document of 40 rules takes most of a minute to score, and such a set
-    has 45 runs and a dozen configurations (eval29: nine hours one after the
-    other). So the runs of a set with documents of 15 rules or more are
-    scored in processes side by side; the result is the same.
+    Scoring a document of 40 rules takes most of a minute, and such a set has
+    45 runs and a dozen configurations (eval29: nine hours, one after the
+    other). So the runs of a set with documents of 15 rules or more are scored
+    in processes side by side. The result is the same.
     """
     jobs = [(data["specs"][run["spec"]], run, config) for _, config in configs for run in ok_runs]
     keys = [(label, index) for label, _ in configs for index in range(len(ok_runs))]
@@ -674,10 +661,10 @@ def _change_runs(data: dict, ok_runs: list, configs: list) -> dict:
 
 
 def change_tables(data: dict) -> str:
-    """Score the runs of OpenSpec changes (see change_run); build the Markdown summary.
+    """Score the runs of OpenSpec changes (see change_run) and build the Markdown summary.
 
     A change is "quiet" when nothing may be reported about it: expected.json
-    says "nothing" (eval13), or it is the clean version of an older set.
+    says "nothing" (eval13), or it's the clean version of an older set.
     """
     ok_runs = [run for run in data["runs"] if "models" in run]
     configs = [(label, {**DEFAULT, **change}) for label, change in CONFIGURATIONS
@@ -773,7 +760,7 @@ def change_tables(data: dict) -> str:
             hits.update(f"gap {rule}" for rule in result["gap_found"])
             extras.update(names([group])
                           for group in result["conflicts"] - result["expected"] - result["allowed"])
-        # Sets, so sorted: in the order of the document, and the same in every run of this script.
+        # These are sets, so sort them: in document order, and the same in every run of this script.
         expected = sorted(runs[0]["expected"], key=lambda group: sorted(map(by_number, group))) if runs else []
         planted_gaps = sorted(runs[0]["gap_planted"], key=by_number) if runs else []
         wanted = [names([group]) for group in expected] + [f"gap {rule}" for rule in planted_gaps]
@@ -808,10 +795,10 @@ def change_tables(data: dict) -> str:
 
 
 def tables(data: dict) -> str:
-    """Score all saved runs; build the Markdown summary.
+    """Score all saved runs and build the Markdown summary.
 
     Plain specs and OpenSpec changes are scored apart (spec_tables,
-    change_tables); a folder may hold both, as specs/ does.
+    change_tables). A folder may hold both, as specs/ does.
     """
     def part(wanted: bool) -> dict:
         specs = {name: spec for name, spec in data["specs"].items() if ("change" in spec) == wanted}
@@ -823,11 +810,11 @@ def tables(data: dict) -> str:
 
 
 def heading(data: dict, what: str) -> list[str]:
-    """The first lines of a summary: how the runs were made, and how many could be scored."""
+    """Return the first lines of a summary: how the runs were made, and how many could be scored."""
     scored = sum("models" in run for run in data["runs"])
     failed = len(data["runs"]) - scored
-    # A file without a temperature was made at 0.7. One without "samples" was made with 8 answers, and does
-    # not have the time of its round: its tables stay as they were.
+    # A file without a temperature was made at 0.7. One without "samples" was made with 8 answers and lacks
+    # the time of its round, so its tables stay as they were.
     samples = f"{data['samples']} answers per question, " if "samples" in data else ""
     lines = [
         f"# {what} ({data['runs_per_spec']} runs per spec, {samples}"
@@ -847,7 +834,7 @@ def heading(data: dict, what: str) -> list[str]:
 
 
 def spec_tables(data: dict) -> str:
-    """Score the runs of plain specs under every configuration; build the Markdown summary."""
+    """Score the runs of plain specs under every configuration and build the Markdown summary."""
     def groups(spec: dict, key: str) -> set:
         return {tuple(sorted(group)) for group in spec.get(key, [])}
 
@@ -909,8 +896,8 @@ def spec_tables(data: dict) -> str:
                                  for r, n in sorted(flags.items())) or "none") + " |")
 
     # Planted ambiguities found by kind (boundary, and/or, only, if), for the
-    # configurations that change how ambiguity is decided. Needs the "kind"
-    # that make_eval.py writes into expected.json (eval3 on).
+    # configurations that change how ambiguity is decided. This needs the "kind"
+    # that make_eval.py writes into expected.json (from eval3 on).
     kinds = sorted({spec["kind"] for spec in data["specs"].values() if "kind" in spec})
     by_kind = ["| Configuration | " + " | ".join(kinds) + " |", "|---|" + "---|" * len(kinds)]
     for label_k, change in CONFIGURATIONS:

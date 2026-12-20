@@ -1,35 +1,34 @@
-"""make_eval.py: writes the evaluation sets eval/ to eval33/, size/, size2/ and mixed/. No LLM, no GPU.
+"""Write the evaluation sets eval/ to eval33/, size/, size2/ and mixed/. No LLM, no GPU.
 
     python -m experiments.make_eval eval33     (only the sets named; all if none)
 
-A set holds specs for which the right answer is known: each spec, or each change of
-a project, comes in versions, and a version has a defect that was planted by rule.
-The library spec of eval/ says "add the member to the waiting list for the book",
-and its version `direct` adds "THE Library System SHALL NOT add any member to a
-waiting list": a run on it must report the two as a conflict. For each version this
-script writes the spec and expected.json, which evaluate.py counts a run against.
+A set holds specs whose right answer we know. Each spec, or each change of a project, comes in
+versions, and each version has a defect planted by rule. For example, the library spec of eval/
+says "add the member to the waiting list for the book", and its version `direct` adds "THE
+Library System SHALL NOT add any member to a waiting list". A run on it must report the two as
+a conflict. For each version the script writes the spec and expected.json, which evaluate.py
+scores a run against.
 
-experiments/sets/README.md tells every set: its versions, what each plants, and the
-keys of expected.json. Two tables of this file say what is written:
+experiments/sets/README.md describes every set: its versions, what each plants, and the keys of
+expected.json. Two tables in this file say what gets written:
 
-    SETS            eval/ to eval10/, eval12/, size/, size2/: one small spec with one
-                    planted defect; eval16/ to eval19/: one spec written like a real
-                    tool spec
-    PROJECT_SETS    eval11/, eval13/, eval14/, mixed/: an OpenSpec project with one
-                    change; eval20/ to eval33/: a project about an assistant that
-                    calls tools, with one change; change_dev/: development data for
-                    the change check, the OpenSpec-format specs of eval9/ and eval10/
-                    as projects with a change (as_projects)
+    SETS            eval/ to eval10/, eval12/, size/, size2/: one small spec with one planted
+                    defect. eval16/ to eval19/: one spec written like a real tool spec.
+    PROJECT_SETS    eval11/, eval13/, eval14/, mixed/: an OpenSpec project with one change.
+                    eval20/ to eval33/: a project about an assistant that calls tools, with one
+                    change. change_dev/: development data for the change check, made of the
+                    OpenSpec-format specs of eval9/ and eval10/ as projects with a change
+                    (as_projects).
 """
 
 import json
 import sys
 from pathlib import Path
 
-# Each spec: format, intro text, the clean requirements, and its variants.
-# A variant is (added, replaced or removed requirements, expected.json content).
-# "add" appends a requirement; "replace" maps a requirement number to a new
-# text; "remove" takes the requirement with that number out (eval8 on).
+# Each spec has a format, an intro text, the clean requirements, and its variants.
+# A variant is (added, replaced or removed requirements, expected.json content):
+# "add" appends a requirement, "replace" maps a requirement number to a new text,
+# and "remove" takes out the requirement with that number (eval8 on).
 SPECS = {
     "library": {
         "format": "ears",
@@ -142,9 +141,9 @@ SPECS = {
 }
 
 
-# The second set (eval2). Every planted ambiguity was chosen so that both
-# readings make sense in the domain: a reader would have to ask which one is
-# meant.
+# The second set (eval2). We chose every planted ambiguity so that both
+# readings make sense in the domain, and a reader would have to ask which one
+# is meant.
 SPECS2 = {
     "transfer": {
         "format": "ears",
@@ -549,8 +548,8 @@ SPECS4 = {
 }
 
 # The fifth set (eval5). Its clean specs have counted failures whose outcome
-# clashes with another event's ("the PIN check fails for the third time":
-# block; "the cardholder unblocks the card": unblock), which eval4 lacked; two
+# clashes with another event's: "the PIN check fails for the third time" blocks,
+# "the cardholder unblocks the card" unblocks. eval4 lacked these. Two
 # conflicts are "remove" against "keep", the pattern of delete_property.
 SPECS5 = {
     "cards": {
@@ -683,7 +682,7 @@ SPECS5 = {
 
 # The sixth set (eval6). Four of its planted conflicts pair a rule whose WHEN
 # part is a state ("WHEN the station is out of order") with a rule that reacts
-# to an event; one is "remove" against "keep" again.
+# to an event. One is "remove" against "keep" again.
 SPECS6 = {
     "charging": {
         "format": "ears",
@@ -814,8 +813,8 @@ SPECS6 = {
 }
 
 # The seventh set (eval7). Three planted conflicts are "remove" against "keep",
-# each worded differently; two clean specs remove one thing and keep another,
-# which must not clash.
+# each worded differently. Two clean specs remove one thing and keep another,
+# and these must not clash.
 SPECS7 = {
     "photos": {
         "format": "openspec",
@@ -945,13 +944,13 @@ SPECS7 = {
     },
 }
 
-# The eighth set (eval8). New in this set: every spec has a "gap" version, in
-# which one of two complementary requirements is removed, with
+# The eighth set (eval8). New in this set: every spec has a "gap" version, which
+# removes one of two complementary requirements. expected.json then has
 #     gaps     in the gap version: a gap must be reported in which the event
 #              of this requirement happens (its other case is no longer covered)
 #     covered  in the clean version: both cases of this requirement's event
 #              are covered, so a gap in which that event happens is a false alarm
-# One conflict is "remove" against "keep" (clinic); the others are a blanket
+# One conflict is "remove" against "keep" (clinic). The others are a blanket
 # prohibition, an opposite outcome on the same trigger, and three exceptions
 # written as states.
 SPECS8 = {
@@ -1095,9 +1094,9 @@ SPECS8 = {
     },
 }
 
-# A set of its own (size): one spec of 30 requirements, where the specs
-# before it have 4 to 6. It shows what a larger document does to
-# formalize._read, to the solver stage and to the findings.
+# A set of its own (size): one spec of 30 requirements, where the earlier specs
+# have 4 to 6. It shows what a larger document does to formalize._read, to the
+# solver stage and to the findings.
 SPECS_SIZE = {
     "campsite": {
         "format": "ears",
@@ -1423,7 +1422,7 @@ SPECS9 = {
 
 # eval10. The design of eval8, except that 3 of the 6 specs (baggage,
 # inspection, passports) name the condition of requirements 1 and 2 with two
-# words ("within the weight limit" / "overweight"); the other 3 use one
+# words ("within the weight limit" / "overweight"). The other 3 use one
 # condition and its negation.
 SPECS10 = {
     "baggage": {
@@ -1724,10 +1723,10 @@ SPECS12 = {
 #   changes   version -> the change: its folder name, the "why" of its
 #             proposal, its delta (capability -> ADDED / MODIFIED / REMOVED,
 #             and a purpose if the capability is new), and expected.json
-# A requirement is (name, its SHALL sentence, [(scenario name, "WHEN ... THEN ...")]);
-# a removed one is (name, reason, migration). "narrow" stands for a MODIFIED
-# delta that keeps only the first scenario of that requirement; the gap it
-# must give is filled in by write_projects.
+# A requirement is (name, its SHALL sentence, [(scenario name, "WHEN ... THEN ...")]),
+# and a removed one is (name, reason, migration). "narrow" stands for a MODIFIED
+# delta that keeps only the first scenario of that requirement. write_projects
+# fills in the gap it must give.
 PROJECTS11 = {
     "museum": {
         "specs": {
@@ -2129,10 +2128,10 @@ PROJECTS11 = {
     },
 }
 
-# Folder -> the specs written into it.
+
 def _spec16(intro: str, rules: list, direct: tuple, direct_with: int, overlap: tuple, overlap_with: int,
             second_case: int, covered: list) -> dict:
-    """One spec of eval16 or eval17: its scenarios and its three planted versions.
+    """Return one spec of eval16 or eval17: its scenarios and its three planted versions.
 
     direct, direct_with    the scenario that the direct version adds, and the number of the
                            scenario it clashes with (numbers count from 1, in the document)
@@ -2360,7 +2359,7 @@ SPECS17 = {
 
 def _spec18(intro: str, rules: list, direct: tuple, direct_with: int, limit: tuple, other: tuple,
             second_case: int, covered: list) -> dict:
-    """One eval18 spec: 7 scenarios and its four planted versions.
+    """Return one eval18 spec: 7 scenarios and its four planted versions.
 
     direct, direct_with  the scenario that the direct version adds, and the number of the
                          scenario it clashes with (numbers count from 1, in the document)
@@ -2462,10 +2461,10 @@ SPECS18 = {
 
 def _spec19(intro: str, rules: list, direct: tuple, direct_with: int, overlap1: tuple, overlap1_with: int,
             overlap2: tuple, overlap2_with: int, second_case: int, covered: list) -> dict:
-    """One eval19 spec: 8 scenarios and its four planted versions.
+    """Return one eval19 spec: 8 scenarios and its four planted versions.
 
     The last two scenarios are the pair whose conditions exclude each other by
-    their meaning; nothing is expected about them.
+    their meaning. Nothing is expected about them.
 
     direct, direct_with      the scenario that the direct version adds, and the number of the
                              scenario it clashes with (numbers count from 1, in the document)
@@ -2579,7 +2578,7 @@ SETS = {"eval": SPECS, "eval2": SPECS2, "eval3": SPECS3, "eval4": SPECS4, "eval5
 
 
 def _project13(capabilities: tuple, first, second, doors, pair, single, ban, notice, added, removal: dict) -> dict:
-    """One eval13 project from its nine existing scenarios and what the changes say.
+    """Return one eval13 project, built from its nine existing scenarios and what the changes say.
 
     capabilities  the names of its two spec files, with their purpose: ((name, purpose), (name, purpose))
     first, second two requirements with one scenario each: the two complementary cases of one event
@@ -2810,7 +2809,7 @@ PROJECTS13 = {
 
 def _project14(capabilities: tuple, first, second, event, pair, counted, notice, added, direct, overlap, gap,
                names: dict) -> dict:
-    """One eval14 project from its seven existing scenarios and what the changes add.
+    """Return one eval14 project, built from its seven existing scenarios and what the changes add.
 
     capabilities  the names of its two spec files, with their purpose
     first, second two requirements with one scenario each: the two complementary cases of one event
@@ -3050,7 +3049,7 @@ PROJECTS14 = {
 
 
 def _marathon() -> dict:
-    """The project of mixed/: a city marathon, and one change that does several things at once."""
+    """Return the project of mixed/: a city marathon, and one change that does several things at once."""
     places = ("Registration with places left", "The system SHALL register a runner while places are left.", [
         ("Places left", "WHEN a runner registers AND places are left THEN the system confirms the registration and assigns a bib number")])
     full = ("Registration when full", "The system SHALL keep a waiting list when the race is full.", [
@@ -3185,14 +3184,12 @@ PROJECTS_MIXED = {"marathon": _marathon()}
 
 
 def as_projects(specs: dict) -> dict:
-    """Old OpenSpec-format specs as projects with a change: development data for the change check.
+    """Return old OpenSpec-format specs as projects with a change: development data for the change check.
 
-    The clean spec is what exists, in one spec file. Each planted version
-    becomes one change, a MODIFIED requirement in all cases: with one more
-    scenario (direct, overlap), with a scenario reworded (ambiguity), or with
-    one scenario fewer (gap). The old sets have no SHALL sentence under a
-    requirement's header, so a plain one is written. Versions that add a
-    requirement without a scenario are left out.
+    The clean spec is what exists, in one spec file. Each planted version becomes one change, always a
+    MODIFIED requirement: with one more scenario (direct, overlap), a scenario reworded (ambiguity), or
+    one scenario fewer (gap). The old sets have no SHALL sentence under a requirement's header, so the
+    function writes a plain one. It leaves out versions that add a requirement without a scenario.
     """
     projects = {}
     for name, spec in specs.items():
@@ -3200,7 +3197,7 @@ def as_projects(specs: dict) -> dict:
             continue
 
         def requirements(rules: list) -> dict:
-            """Requirement name -> (name, SHALL sentence, its scenarios), in the order of first use."""
+            """Map each requirement name to (name, SHALL sentence, its scenarios), in the order of first use."""
             grouped = {}
             for requirement, scenario, text in rules:
                 grouped.setdefault(requirement, (requirement, f"The system SHALL handle {requirement.lower()}.", []))
@@ -3235,11 +3232,9 @@ def as_projects(specs: dict) -> dict:
     return projects
 
 
-# Folder -> the OpenSpec projects written into it, each with one change.
-# change_dev is made from eval9 and eval10, which have been read (E15, E16).
 def _project20(rules: str, audit: str, purposes: tuple, setting: tuple, gate: tuple, refusal: tuple, examples: list,
                audited: tuple, lookup: tuple, clean: tuple, cross: tuple, direct: tuple, twin: tuple, names: dict) -> dict:
-    """One eval20 project: two spec files about the runs of an assistant, and four changes.
+    """Return one eval20 project: two spec files about the runs of an assistant, and four changes.
 
     rules, audit  the names of the two spec files; purposes: their purpose
     setting       (requirement, sentence, scenario, text): a setting and its value
@@ -3418,7 +3413,7 @@ PROJECTS20 = {
 
 def _project21(rules: str, records: str, purposes: tuple, gate: tuple, base: tuple, lookup: tuple, recorded: tuple,
                variants: tuple, same: tuple, breaks: tuple, names: dict) -> dict:
-    """One eval21 project: two spec files about the runs of an assistant, and three changes that add examples.
+    """Return one eval21 project: two spec files about an assistant's runs, and three changes that add examples.
 
     rules, records  the names of the two spec files; purposes: their purpose
     gate            (requirement, sentence, scenario, text): a call needs an earlier call in the same run
@@ -3540,7 +3535,7 @@ PROJECTS21 = {
 
 def _project22(rules: str, records: str, purposes: tuple, gate: tuple, past: tuple, base: tuple, recorded: tuple,
                chain: tuple, breaks: tuple, near: tuple, names: dict) -> dict:
-    """One eval22 project: two spec files about the runs of an assistant, and three changes.
+    """Return one eval22 project: two spec files about the runs of an assistant, and three changes.
 
     rules, records  the names of the two spec files; purposes: their purpose
     gate            (requirement, sentence, scenario, text): a call needs an earlier approved call in the same run
@@ -3668,7 +3663,7 @@ PROJECTS22 = {
 
 def _project23(rules: str, records: str, purposes: tuple, gate: tuple, who: tuple, base: tuple, recorded: tuple,
                chain: tuple, breaks: tuple, several: tuple, names: dict) -> dict:
-    """One eval23 project: two spec files about the runs of an assistant, and three changes.
+    """Return one eval23 project: two spec files about the runs of an assistant, and three changes.
 
     rules, records  the names of the two spec files; purposes: their purpose
     gate            (requirement, sentence, scenario, text): a call needs an earlier approved call in the same run
@@ -3798,7 +3793,7 @@ PROJECTS23 = {
 
 def _project24(rules: str, records: str, purposes: tuple, gate: tuple, two: tuple, three: tuple, base: tuple,
                recorded: tuple, direct: tuple, breaks: tuple, quiet: tuple, names: dict) -> dict:
-    """One eval24 project: two spec files about the runs of an assistant, and three changes.
+    """Return one eval24 project: two spec files about the runs of an assistant, and three changes.
 
     rules, records  the names of the two spec files; purposes: their purpose
     gate            (requirement, sentence, scenario, text): a call needs an earlier approved call in the same run
@@ -3937,7 +3932,7 @@ PROJECTS24 = {
 
 def _project25(rules: str, records: str, purposes: tuple, first: tuple, second: tuple, third: tuple, base: tuple,
                recorded: tuple, words: tuple, works: tuple, other: tuple, names: dict) -> dict:
-    """One eval25 project: two spec files about the runs of an assistant, and three changes of one rule each.
+    """Return one eval25 project: two spec files about the runs of an assistant, and three changes of one rule each.
 
     rules, records  the names of the two spec files; purposes: their purpose
     first, second, third   (requirement, sentence, scenario, text): three rules about three happenings
@@ -4065,7 +4060,7 @@ PROJECTS25 = {
 
 def _project26(rules: str, records: str, purposes: tuple, gate: tuple, who: tuple, past: tuple, base: tuple,
                recorded: tuple, chain: tuple, breaks: tuple, several: tuple, near: tuple, names: dict) -> dict:
-    """One eval26 project: two spec files about the runs of an assistant, and four changes.
+    """Return one eval26 project: two spec files about the runs of an assistant, and four changes.
 
     rules, records  the names of the two spec files; purposes: their purpose
     gate            (requirement, sentence, scenario, text): a call needs an earlier approved call in the same run
@@ -4342,7 +4337,7 @@ PROJECTS27 = {
 def _project28(rules: str, records: str, purposes: tuple, gate: tuple, guard: tuple, state: tuple, told: tuple,
                base: tuple, recorded: tuple, chain: tuple, breaks: tuple, apart: tuple, refused: tuple, pair: tuple,
                names: dict) -> dict:
-    """One eval28 project: two spec files about the runs of an assistant, and five changes.
+    """Return one eval28 project: two spec files about the runs of an assistant, and five changes.
 
     rules, records  the names of the two spec files; purposes: their purpose
     gate            (requirement, sentence, scenario, text): a call needs an earlier approved call in the same run
@@ -4518,7 +4513,7 @@ PROJECTS28 = {
 def _desk29(name: str, purpose: str, tool: str, ask: str, approver: str, second: str, agent: str, a_item: str,
             held: str, ready: str, owner: str, record: str, person: str, request: str, ids: tuple, gives: str,
             items: str, done: str) -> dict:
-    """One spec file of an eval29 project: eight scenarios about one tool (see _project29).
+    """Return one spec file of an eval29 project: eight scenarios about one tool (see _project29).
 
     a_item   the thing the tool handles, with its article ("a bag"); held: the state in which it is held back;
              ready: the state it must have had at the start of the run
@@ -4560,7 +4555,7 @@ def _desk29(name: str, purpose: str, tool: str, ask: str, approver: str, second:
 
 
 def _project29(desks: list, flow: dict) -> dict:
-    """One eval29 project: four spec files (_desk29), and five changes that each add a workflow.
+    """Return one eval29 project: four spec files (_desk29), and five changes that each add a workflow.
 
     desks  the four spec files, in the order of their names
     flow   the workflow: name (a spec file of its own, after the others by name), purpose, kind ("night"),
@@ -4677,7 +4672,7 @@ PROJECTS29 = {
 
 def _desk30(name: str, purpose: str, tool: str, ask: str, approver: str, second: str, agent: str, holder: str,
             owner: str, record: str, item: str, person: str, request: str, item_id: str, gives: str) -> dict:
-    """One spec file of an eval30 project: six scenarios about one tool (see _project30).
+    """Return one spec file of an eval30 project: six scenarios about one tool (see _project30).
 
     agent   who makes the calls of `tool` and `second`; holder: whose token a call of `tool` carries
     """
@@ -4707,7 +4702,7 @@ def _desk30(name: str, purpose: str, tool: str, ask: str, approver: str, second:
 
 
 def _project30(desks: list, flow: dict) -> dict:
-    """One eval30 project: three spec files (_desk30), and four changes that each add a workflow.
+    """Return one eval30 project: three spec files (_desk30), and four changes that each add a workflow.
 
     flow   the workflow: name (a spec file of its own), purpose, kind ("weekend"), tool, agent, holder (whose
            token), person, gives, and for each change: (folder name, why)
@@ -4938,7 +4933,7 @@ PROJECTS31 = {
 def _project32(rules: str, records: str, purposes: tuple, gate: tuple, guard: tuple, state: tuple, told: tuple,
                base: tuple, recorded: tuple, chain: tuple, breaks: tuple, opposite: tuple, variant: tuple,
                apart: tuple, pair: tuple, names: dict) -> dict:
-    """One eval32 project: the two spec files of an eval28 project (see _project28), and six changes.
+    """Return one eval32 project: the two spec files of an eval28 project (see _project28), and six changes.
 
     gate, guard, state, told, base, recorded, chain, breaks, apart, pair: as in _project28
     opposite  (requirement, sentence, a rule that in one kind of run a successful call writes no record):
@@ -5114,7 +5109,7 @@ PROJECTS32 = {
 def _project33(rules: str, records: str, purposes: tuple, gate: tuple, budget: tuple, limit: tuple | None, cap: tuple,
                base: tuple, recorded: tuple, chain: tuple, direct: tuple, total: tuple, fits: tuple, other: tuple,
                setting: tuple, names: dict) -> dict:
-    """One eval33 project: two spec files about the runs of an assistant, with numbers, and six changes.
+    """Return one eval33 project: two spec files about the runs of an assistant, with numbers, and six changes.
 
     rules, records  the names of the two spec files; purposes: their purpose
     gate            (requirement, sentence, scenario, text): a call needs an earlier approved call in the same run
@@ -5296,6 +5291,8 @@ PROJECTS33 = {
          "setting": ("add-warp-length", "The new beams hold a longer warp.")}),
 }
 
+# Folder -> the OpenSpec projects written into it, each with one change.
+# change_dev is made from eval9 and eval10, whose results we've already read (E15, E16).
 PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14,
                 "mixed": PROJECTS_MIXED, "eval20": PROJECTS20, "eval21": PROJECTS21, "eval22": PROJECTS22,
                 "eval23": PROJECTS23, "eval24": PROJECTS24, "eval25": PROJECTS25,
@@ -5305,7 +5302,7 @@ PROJECT_SETS = {"eval11": PROJECTS11, "eval13": PROJECTS13, "eval14": PROJECTS14
 
 
 def document(name: str, spec: dict, rules: list) -> str:
-    """Write the requirements out in the spec's own format."""
+    """Return the text of the spec: the requirements, written in the spec's own format."""
     title = name.capitalize()
     if spec["format"] == "ears":  # Kiro style: a user story and labelled criteria
         label = name[0].upper()
@@ -5328,7 +5325,7 @@ def document(name: str, spec: dict, rules: list) -> str:
 
 
 def scenario_lines(scenario: str, text: str) -> list[str]:
-    """One OpenSpec scenario, from "WHEN a AND b THEN c AND d": a header and one bullet for each part."""
+    """Return the lines of one OpenSpec scenario from "WHEN a AND b THEN c AND d": a header and a bullet per part."""
     when, then = text.split(" THEN ")
     first, *others = when.removeprefix("WHEN ").split(" AND ")
     outcome, *more = then.split(" AND ")  # several outcomes: "THEN a AND b" (eval16)
@@ -5338,7 +5335,7 @@ def scenario_lines(scenario: str, text: str) -> list[str]:
 
 
 def requirement_lines(requirement: tuple) -> list[str]:
-    """One OpenSpec requirement: its header, its SHALL sentence and its scenarios."""
+    """Return the lines of one OpenSpec requirement: its header, its SHALL sentence and its scenarios."""
     name, sentence, scenarios = requirement
     lines = [f"### Requirement: {name}", "", sentence, ""]
     for scenario, text in scenarios:
@@ -5407,8 +5404,8 @@ def _write(path: Path, lines: list[str]) -> None:
 
 
 def main() -> None:
-    # Only the sets named on the command line (all if none), so that writing a
-    # new set never rewrites an old one.
+    # Write only the sets named on the command line (all if none), so that writing
+    # a new set never rewrites an old one.
     for folder_name in sys.argv[1:] or [*SETS, *PROJECT_SETS]:
         if folder_name in PROJECT_SETS:
             root = Path("experiments/sets") / folder_name

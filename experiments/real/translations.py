@@ -1,18 +1,18 @@
-"""Why do the eight translations of a rule disagree? Reads the translations saved in a result file. No LLM.
+"""Find out why the eight translations of a rule disagree, from those saved in a result file. No LLM.
 
     python -m experiments.real.translations RESULT.json [RESULT.json ...]
 
-Every rule is translated eight times with the symbols that formalize._read
-listed (formalize.py, steps 1 to 3). This script looks at what the eight say:
+Every rule is translated eight times, with the symbols that formalize._read
+listed (formalize.py, steps 1 to 3). The script looks at what the eight say:
 
-    answers that are not formulas    "and a b" without parentheses, a symbol that is not listed
+    answers that are not formulas    "and a b" without parentheses, or a symbol that isn't listed
     a translation that demands       its "then" part is always true (or always false): the model
-    nothing                          understood the rule and found no symbol for what it demands
-    symbols for each outcome         how many symbols that are not events formalize._read listed,
+    nothing                          understood the rule but found no symbol for what it demands
+    symbols for each outcome         how many symbols formalize._read listed that aren't events,
                                      against how many outcomes the rules have ("THEN a AND b AND c" is 3)
 
-and, for each rule without an agreed translation (status ambiguous or
-rejected), in what its translations differ. The first that fits:
+For each rule without an agreed translation (status ambiguous or rejected),
+it also says how the translations differ, by the first of these that fits:
 
     no symbol for the outcome        some translation demands nothing
     different symbols                the translations use other symbols for what is demanded
@@ -31,18 +31,18 @@ from speccheck.logic import Vocabulary
 
 
 def outcomes(text: str) -> int:
-    """How many things the rule demands: 1 + the number of "AND" after its THEN."""
+    """Return how many things the rule demands: 1 + the number of "AND" after its THEN."""
     after = re.split(r"\bTHEN\b", text, maxsplit=1)
     return 1 + len(re.findall(r"\bAND\b", after[1])) if len(after) == 2 else 1
 
 
 def empty(vocab: Vocabulary, formula) -> bool:
-    """Does this "then" part say nothing: always true, or never true?"""
+    """Return True if this "then" part says nothing, because it's always true or never true."""
     return vocab.impossible([z3.Not(formula)]) or vocab.impossible([formula])
 
 
 def meanings(vocab: Vocabulary, formulas: list) -> list:
-    """One formula for each distinct meaning among `formulas`."""
+    """Return one formula for each distinct meaning among `formulas`."""
     kept = []
     for formula in formulas:
         if not any(vocab.impossible([z3.Xor(formula, other)]) for other in kept):
@@ -51,7 +51,7 @@ def meanings(vocab: Vocabulary, formulas: list) -> list:
 
 
 def cause(vocab: Vocabulary, rule: dict, names: set) -> str:
-    """In what the translations of a rule without an agreed translation differ (see the module docstring)."""
+    """Return how the translations of a rule without an agreed translation differ (see the module docstring)."""
     parsed = []
     for sample in rule["samples"]:
         try:

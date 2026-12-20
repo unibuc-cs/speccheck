@@ -1,6 +1,4 @@
-"""Tests for a rule that formalize._read returns twice, once for each event it reacts to (formalize._once).
-No LLM, no GPU.
-"""
+"""Tests for formalize._once: a rule that formalize._read returns once for each event it reacts to. No LLM, no GPU."""
 
 import pytest
 
@@ -29,7 +27,7 @@ def test_a_rule_that_came_back_once_for_each_of_its_events_is_one_rule():
     once = _once(rules)
     assert [r["id"] for r in once] == ["R1", "R2", "R3"]
     assert once[1] == rule("R2", TWO_CALLS, "")            # it reacts to no single event
-    assert rules[1]["trigger"] == "ask_chef_called"        # the answer that was given is not touched
+    assert rules[1]["trigger"] == "ask_chef_called"        # the answer that was given isn't touched
 
 
 def test_three_copies_and_a_line_break_in_one_of_them():

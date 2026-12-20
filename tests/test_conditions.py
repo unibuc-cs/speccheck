@@ -1,8 +1,7 @@
-"""Tests for probe.conditions: the question whether the conditions of two rules that clash can
-both hold. No LLM, no GPU.
+"""Tests for probe.conditions: can the conditions of two rules that clash both hold? No LLM, no GPU.
 
-The LLM is replaced by a stand-in with fixed answers, so these tests check
-which pairs are asked about and what is done with the answers.
+A stand-in with fixed answers takes the LLM's place, so these tests check
+which pairs get asked about and what the code does with the answers.
 """
 
 from speccheck.checks import analyze
@@ -16,7 +15,7 @@ NAMES = ("tasks_read", "folder_made", "tasks_file_exists", "all_tasks_complete",
 
 
 def formal(rules: list[dict], facts: list[str] = (), events=("tasks_read", "folder_made")) -> dict:
-    """A formal model over a few yes/no symbols; `events` are the ones marked as events."""
+    """Return a formal model over a few yes/no symbols, with `events` marked as events."""
     return formal_model(NAMES, rules, facts, events)
 
 
@@ -28,7 +27,7 @@ NO_FILE = {"id": "R7", "trigger": "", "antecedent": "(not tasks_file_exists)", "
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: gives the same list of answers to every question."""
+    """A stand-in for llm.LLM that gives the same list of answers to every question."""
 
     def __init__(self, answers: list[str]):
         self.answers = answers
@@ -43,7 +42,7 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """The ids of the pairs that probe.conditions would ask about."""
+    """Return the ids of the pairs that probe.conditions would ask about."""
     return [(first["id"], second["id"]) for first, second, _, _ in _clashing_pairs(Vocabulary(model["symbols"]), model)]
 
 
@@ -59,7 +58,7 @@ def test_two_rules_that_clash_under_two_different_conditions_are_asked_about():
 
 
 def test_pairs_that_are_not_asked_about():
-    # Both can be obeyed when both apply: there is no conflict to doubt.
+    # Both can be obeyed when both apply: there's no conflict to doubt.
     summary = {**NO_FILE, "consequent": "summary_shown"}
     assert asked(formal([WARN, summary])) == []
     # The same condition: the two apply together by their words.
@@ -76,7 +75,7 @@ def test_pairs_that_are_not_asked_about():
     never = {**NO_FILE, "antecedent": "all_tasks_complete"}
     assert asked(formal([WARN, never])) == []
     assert asked(formal([WARN, NO_FILE], ["(=> tasks_read tasks_file_exists)"])) == []
-    # A condition that is not one definite state cannot be shown as a list of facts.
+    # A condition that isn't one definite state can't be shown as a list of facts.
     vague = {**NO_FILE, "antecedent": "(or (not tasks_file_exists) strict_mode)"}
     assert asked(formal([WARN, vague])) == []
     # A rejected rule takes no part.
@@ -112,7 +111,7 @@ def test_without_a_majority_the_conflict_stays_as_it_is():
 
 
 def test_a_conflict_that_needs_an_assumed_fact_is_not_found_any_more():
-    # The two outcomes are written with two symbols; a fact of probe.outcomes says that they exclude each other.
+    # The two outcomes are written with two symbols. A fact of probe.outcomes says that they exclude each other.
     summary = {**NO_FILE, "consequent": "summary_shown"}
     model = formal([WARN, summary], ["(not (and warning_shown summary_shown))"])
     assert [f["rules"] for f in conflicts(model)] == [["R5", "R7"]]

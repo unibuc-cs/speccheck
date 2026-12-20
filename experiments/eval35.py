@@ -1,4 +1,4 @@
-"""eval35.py: does the tool see that a change demands what the code does not allow? A batch experiment.
+"""Count how often the tool sees that a change demands what the code doesn't allow. A batch experiment.
 
     python -m experiments.eval35 --base-url http://localhost:18200/v1 --contentops ../TestingTheAgents/trace-eval/openspec --name my_run
     python -m experiments.eval35 --rescore experiments/results/my_run.json
@@ -9,40 +9,33 @@
                                                     experiments/rounds.py)
 
 A set of this kind (`experiments/sets/eval35/` to `eval38/`, and `eval40/` to `eval42/`) has two or
-three projects, each with the catalog of its code and changes of several kinds (its README names
-them).
-Every change is checked RUNS times by the tool's own command, with the catalog:
+three projects. Each has the catalog of its code, and changes of several kinds that its README names.
+The script checks every change RUNS times with the tool's own command and the catalog:
 
     python -m speccheck --change <change> --catalog <catalog> --whole-run --examples <pattern> [--against <one spec file>]
 
-With --samples N the command is given --samples N: N answers to every question (8 if it is not given).
-What each run asked of the model (its usage.json) is saved with it, and the table says it on average.
+--samples N goes on to that command: N answers to every question (8 if it isn't given). Each run's
+usage.json, with what it asked of the model, is saved with it, and the table gives the average.
 
-The first form runs the checks and saves, for every run, its findings and
-what the check against the code asked and found, to
-experiments/results/<name>.json. Both forms then count and write the table
-to experiments/results/<name>.md. What is counted for a change follows
-from its answer in expected.json (see score):
+The first form runs the checks. For every run it saves the findings, and what the check against the
+code asked and found, to experiments/results/<name>.json. Both forms then count and write the table to
+experiments/results/<name>.md. What counts for a change depends on its answer in expected.json (score):
 
-    a planted scenario ("code")    it is reported as against the code; where the answer names
-                                   the limits that it goes over ("limits", eval42), by a
-                                   finding with a fact that rests on one of them
-    a planted pair ("conflicts")   it is found as a contradiction that is not doubtful
-    neither                        the runs with a finding against the code: none is right
+    a planted scenario ("code")    it's reported as against the code. Where the answer names the
+                                   limits it goes over ("limits", eval42), the finding must have a
+                                   fact that rests on one of them
+    a planted pair ("conflicts")   it's found as a contradiction that isn't doubtful
+    neither                        the runs with a finding against the code: none of them is right
 
-The catalog only adds findings: what a run finds without it is what the run
-has when the findings against the code are left out. So no second run
-without the catalog is made.
+The catalog only adds findings. Leave out the findings against the code, and you have what the run
+would find without the catalog, so we make no second run without it. A change of ContentOps is checked
+against the specs of the fetched project (--contentops) in a copy, so the project's folder isn't written to.
 
-A change of ContentOps is checked against the specs of the fetched project
-(--contentops), in a copy: the folder of the project is not written to.
-
-Two rounds on the same translations. --keep DIR saves the formal model of
-every run. --formal-from DIR gives each run the formal model that an earlier
-round saved for it (`--formal`), so that only what comes after the
-translation is made again: the solver's checks, the check against the code
-and the wording. Two versions of the check against the code are compared
-this way without the differences that two translations of a change bring.
+Two rounds can share their translations. --keep DIR saves every run's formal model. --formal-from DIR
+gives each run the formal model that an earlier round saved for it (`--formal`), so only what comes
+after the translation is made again: the solver's checks, the check against the code and the wording.
+That way you compare two versions of the check against the code without the differences that two
+translations of a change bring.
 """
 
 import argparse
@@ -65,7 +58,7 @@ EXAMPLES = {"contentops": "^use: scenario$", "herbarium": "^Example:", "lock": "
 
 
 def one_run(job: tuple) -> dict:
-    """Check one change once, in a process of its own. Returns what it found, or {"error": ...}."""
+    """Check one change once, in a process of its own, and return what it found or {"error": ...}."""
     base_url, project, change, against, catalog, out, keep, saved, samples = job
     command = [sys.executable, "-m", "speccheck", "--change", str(change),
                "--base-url", base_url, "--whole-run", "--examples", EXAMPLES[project], "--out", str(out),
@@ -91,7 +84,7 @@ def one_run(job: tuple) -> dict:
 
 
 def labels(change: Path, against: str | None) -> dict[str, str]:
-    """For each scenario of the documents that a check of `change` reads: capability/requirement/scenario -> label."""
+    """Return the labels of the scenarios that a check of `change` reads, keyed by capability/requirement/scenario."""
     found = {}
     for group in parts(change, against):
         for label, scenario in merge(change, only=group).scenarios.items():
@@ -100,12 +93,12 @@ def labels(change: Path, against: str | None) -> dict[str, str]:
 
 
 def score(run: dict, expected: dict, paths: dict[str, str]) -> dict:
-    """One run against the answer of its change.
+    """Score one run against the answer of its change.
 
-    planted  the planted scenario is reported as against the code (demand); where the set names the limits
-             that it goes over ("limits", eval42), by a finding with a fact that rests on one of them
+    planted  the planted scenario is reported as against the code (demand). Where the set names the limits
+             it goes over ("limits", eval42), the finding must have a fact that rests on one of them
     code     the rules that the run reports as against the code
-    pair     the planted pair is a contradiction that is not doubtful (plain)
+    pair     the planted pair is a contradiction that isn't doubtful (plain)
     """
     if "error" in run:
         return {"planted": False, "code": [], "pair": False, "error": True}
@@ -125,7 +118,7 @@ def score(run: dict, expected: dict, paths: dict[str, str]) -> dict:
 
 
 def table(data: dict) -> str:
-    """The Markdown tables of one saved experiment."""
+    """Return the Markdown tables of one saved experiment."""
     name_of_set = data.get("set", "eval35")
     # A file without "samples" was made with 8 answers to every question.
     samples = f", {data['samples']} answers per question" if "samples" in data else ""
@@ -164,7 +157,7 @@ def table(data: dict) -> str:
             rows.append(f"| {project} | `{name}` | {kind} | {hit} of {len(scores)} | {other} |")
     lines += ["| Project | Kind | What is counted | Runs | Runs with another rule reported as against the code | Runs that did not finish |",
               "|---|---|---|---|---|---|"]
-    both: dict[str, list[int]] = {}  # the same, the projects together
+    both: dict[str, list[int]] = {}  # the same counts, with the projects added together
     for (project, kind), counts in totals.items():
         both[kind] = [one + other for one, other in zip(both.get(kind, [0, 0, 0, 0]), counts)]
     if len({project for project, _ in totals}) > 1:
@@ -200,8 +193,8 @@ def main() -> None:
     else:
         if not args.base_url:
             parser.error("give --base-url, or --rescore with saved runs")
-        # The model's name is asked for now: at the end the server may be gone (a time limit of the queue), and
-        # the runs that finished are still to be saved.
+        # Ask for the model's name now. By the end the server may be gone (the queue has a time limit), and
+        # we still want to save the runs that finished.
         from speccheck.llm import LLM
         model = LLM(args.base_url).model
         began = time.time()

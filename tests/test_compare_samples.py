@@ -1,4 +1,4 @@
-"""experiments/compare_samples.py: the groups of sets it compares, and how it reads a report of TestingTheAgents."""
+"""Tests for experiments/compare_samples.py: the groups it compares, and how it reads a TestingTheAgents report."""
 
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ from experiments.compare_samples import GROUPS, REASONS, SETS, TAKEDOWN, reporte
 
 
 def test_each_group_names_sets_that_exist():
-    """Every set of a group is a folder of specs with their expected findings; the sizes are those of research.md."""
+    """Every set of a group is a folder of specs with their expected findings, and the sizes match research.md."""
     sizes = {group: sum(len(list((SETS / name).glob("*/expected.json"))) for name in sets)
              for group, (sets, _) in GROUPS.items()}
     assert all(any((SETS / name).glob("*/expected.json")) for sets, _ in GROUPS.values() for name in sets)
@@ -16,9 +16,9 @@ def test_each_group_names_sets_that_exist():
 
 
 def test_the_four_reasons_are_read_off_the_saved_report():
-    """On the saved check of the change that cannot be built, each of the authors' reasons has its finding.
+    """In the saved check of the change that can't be built, each of the authors' reasons has its finding.
 
-    experiments/TestingAgents/README.md tells the same: 9 findings, which hold all four reasons.
+    experiments/TestingAgents/README.md says the same: 9 findings, which cover all four reasons.
     """
     findings = json.loads(Path("experiments/TestingAgents", TAKEDOWN, "findings.json").read_text(encoding="utf-8"))
     mine = reported(findings)

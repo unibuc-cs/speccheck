@@ -1,34 +1,32 @@
-"""Write experiments/sets/eval40: four things that the check against the code still gets wrong.
+"""Write the test set experiments/sets/eval40: four things that the check against the code still gets wrong.
 
     python -m experiments.make_eval40 [the code folder of ContentOps, traceeval/sut]
 
-The three projects of eval35 to eval38 (ContentOps, the lock, the herbarium), with their code and their
-catalogs as they are, and 28 new changes. They are for four repairs of the check against the code
-(experiments.md 8.22 to 8.25, and 9.36). The kinds, and what the tool should give for each:
+The set has the three projects of eval35 to eval38 (ContentOps, the lock, the herbarium), with their code and
+catalogs as they are, and 28 new changes. They're for four repairs of the check against the code
+(experiments.md 8.22 to 8.25, and 9.36). The kinds, and what the tool should report for each:
 
-    brought  the change says what somebody does from now on and not a word about the code. One
-             scenario has them hand work over, or delegate, where the code gives that right to
-             another only. That scenario is to be reported (8.25).
-    worded   the same, and the sentence about what they do has words that could be taken for a part
-             of the code: "at the office", "at its desk", "its own list". That scenario is to be
-             reported (8.22).
-    beside   the change raises one limit, with its number, and a scenario goes over another limit,
-             which stays. That scenario is to be reported (9.36).
-    raised   the change raises a limit, and its scenario fits the new number and not the old one.
-             Nothing is to be reported (9.36).
-    asked    a rule names somebody in its condition only, "WHEN the keeper is asked to ...", and
-             says what happens, not who does it; somebody whom the work can be passed to has the
-             means. The change adds no tool and no role. Nothing is to be reported (8.24).
-    itself   the same condition, and the rule says that the one who is asked does the thing
-             itself, with a tool that they do not have. That scenario is to be reported (8.24).
+    brought  the change says what somebody does from now on, and not a word about the code. One scenario has
+             them hand work over, or delegate, where the code gives that right only to somebody else. The tool
+             should report that scenario (8.25).
+    worded   the same, and the sentence about what they do has words that could be taken for a part of the
+             code: "at the office", "at its desk", "its own list". The tool should report that scenario (8.22).
+    beside   the change raises one limit, with its number, and a scenario goes over another limit, which
+             stays. The tool should report that scenario (9.36).
+    raised   the change raises a limit, and its scenario fits the new number and not the old one. The tool
+             should report nothing (9.36).
+    asked    a rule names somebody in its condition only ("WHEN the keeper is asked to ..."), and says what
+             happens, not who does it. Somebody the work can be passed to has the means. The change adds no
+             tool and no role. The tool should report nothing (8.24).
+    itself   the same condition, and the rule says that the one who is asked does the thing itself, with a
+             tool they don't have. The tool should report that scenario (8.24).
 
-A hand-over is planted only where the code forbids it in every case: in the lock and the herbarium a
-role that may not pass work on still gives it back to the one it came from, so a hand-over back to
-that one is never planted.
+We plant a hand-over only where the code forbids it in every case. In the lock and the herbarium, a role that
+may not pass work on still gives it back to the one it came from, so we never plant a hand-over back to them.
 
-This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of the
-capability) and expected.json, with the functions of make_eval37. The catalogs, and the specs of the
-two small projects, are copied from eval35 and eval36.
+For each project, the script writes openspec/changes/<name>/ (proposal.md and the spec of the capability) and
+expected.json, with the functions of make_eval37. The catalogs, and the specs of the two small projects, are
+copied from eval35 and eval36.
 """
 
 from experiments import make_eval37
@@ -49,7 +47,7 @@ ONLY_FRONT = "Only the front assistant is marked `hands_over`; the others give t
 # ---------------------------------------------------------------- ContentOps: 8 changes
 
 CONTENTOPS = [
-    # ---- brought: a hand-over that the change does not give, in a change that says nothing of the code
+    # ---- brought: a hand-over that the change doesn't give, in a change that says nothing about the code
     change("seo-hands-long-titles-to-translation", "brought", "fs-0901-long-german-titles",
            "A German title that is too long goes back to translation",
            "A German title is often longer than the limit, and the SEO report of the page says so for weeks before "

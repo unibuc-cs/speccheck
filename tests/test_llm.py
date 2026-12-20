@@ -1,7 +1,7 @@
-"""The connection to the model (speccheck/llm.py), against a stand-in server on this machine.
+"""Tests for the connection to the model (speccheck/llm.py), against a stand-in server on this machine.
 
-A local server takes a request as it is. A hosted model of OpenAI may refuse
-parts of it; the stand-in refuses them in OpenAI's words, and records what
+A local server takes a request as it is. A hosted OpenAI model may refuse
+parts of it. The stand-in refuses them in OpenAI's words, and records what
 it was sent.
 """
 
@@ -19,7 +19,7 @@ from speccheck.llm import LLM, THINKING_ROOM
 SCHEMA = {"type": "object", "properties": {"word": {"type": "string"}},
           "required": ["word"], "additionalProperties": False}
 
-# What OpenAI answers to a parameter that a model does not take: (code, message).
+# What OpenAI answers when a model doesn't take a parameter: (code, message).
 OPENAI_SAYS = {
     "max_tokens": ("unsupported_parameter", "Unsupported parameter: 'max_tokens' is not supported with this model. "
                                             "Use 'max_completion_tokens' instead."),
@@ -35,7 +35,7 @@ class StandIn(ThreadingHTTPServer):
 
     def __init__(self, refuses=(), error=None, delay=0.0):
         super().__init__(("127.0.0.1", 0), _Handler)
-        self.refuses = refuses      # names of OPENAI_SAYS
+        self.refuses = refuses      # keys of OPENAI_SAYS
         self.error = error          # or: one error body for every request
         self.delay = delay          # seconds before each answer
         self.requests = []          # the JSON bodies, in the order they came
@@ -98,14 +98,14 @@ def test_what_a_hosted_model_refuses_is_left_out_from_then_on():
     for request in server.requests[3:]:
         assert set(request) == {"model", "messages", "response_format", "max_completion_tokens"}
         assert request["max_completion_tokens"] == 500
-    # the next prompt is sent in that form at once
+    # the next prompt goes out in that form straight away
     assert llm.ask("system", "user", SCHEMA, samples=2) == [{"word": "yes"}] * 2
     assert len(server.requests) == 8
     assert llm.usage["requests"] == 5
 
 
 def as_hosted(server: StandIn) -> LLM:
-    """A connection to the stand-in that is treated like one to api.openai.com."""
+    """Return a connection to the stand-in that's treated like one to api.openai.com."""
     llm = LLM(server.url, "m")
     llm.hosted, llm.reasoning = True, "none"
     return llm
@@ -120,7 +120,7 @@ def test_the_hosted_api_is_asked_not_to_think_and_needs_the_name_of_a_model():
     as_hosted(server).ask("system", "user", SCHEMA)
     assert server.requests[-1]["reasoning_effort"] == "none"
     assert server.requests[-1]["max_completion_tokens"] == 4096
-    # a model that cannot be told so is asked without it, and gets room in the limit for its thinking
+    # a model that refuses reasoning_effort is asked without it, and its limit gets room for its thinking
     older = StandIn(refuses=("reasoning_effort",))
     llm = as_hosted(older)
     assert llm.ask("system", "user", SCHEMA) == [{"word": "yes"}]
@@ -132,16 +132,16 @@ def test_the_hosted_api_is_asked_not_to_think_and_needs_the_name_of_a_model():
 def test_how_much_the_model_thinks_can_be_said_to_any_server():
     server = StandIn()
     LLM(server.url, "m").ask("system", "user", SCHEMA)
-    assert "reasoning_effort" not in server.requests[-1]        # a local server: nothing is said
+    assert "reasoning_effort" not in server.requests[-1]        # a local server is told nothing
     LLM(server.url, "m", reasoning="low").ask("system", "user", SCHEMA, max_tokens=100)
     assert server.requests[-1]["reasoning_effort"] == "low"
-    assert server.requests[-1]["max_tokens"] == 100             # and its limit is as it was
+    assert server.requests[-1]["max_tokens"] == 100             # and its limit is unchanged
     assert LLM("https://api.openai.com/v1", "m").reasoning == "none"
     assert LLM("https://api.openai.com/v1", "m", "high").reasoning == "high"
 
 
 def test_requests_that_were_on_their_way_when_a_refusal_came_are_sent_again():
-    # four prompts at the same time: each is refused before any of them knows of the refusal
+    # four prompts at once: each is refused before any of them learns of the refusal
     server = StandIn(refuses=("temperature",), delay=0.3)
     llm = LLM(server.url, "m")
     with ThreadPoolExecutor(4) as pool:

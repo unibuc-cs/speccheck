@@ -1,4 +1,5 @@
 """Tests for probe.things: in a spec about runs, do two rules that clash speak of the same thing?
+
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
@@ -11,7 +12,7 @@ from shared import Counting, symbols
 
 NAMES = ("ask_chief_made", "open_shift_made", "night_run", "agent_is_ramp_agent", "agent_is_night_agent",
          "agent_is_relief_agent")
-# What probe.outcomes says of the symbols: "the agent making the call" is one agent.
+# What probe.outcomes says about the symbols: "the agent making the call" is one agent.
 ONE_AGENT = ["(not (and agent_is_ramp_agent agent_is_night_agent))", "(not (and agent_is_ramp_agent agent_is_relief_agent))"]
 
 RAMP = {"id": "R3", "antecedent": "ask_chief_made", "consequent": "agent_is_ramp_agent",
@@ -31,7 +32,7 @@ def formal(rules: list[dict], situation: str | None = "run") -> dict:
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: every answer is `answer`."""
+    """A stand-in for llm.LLM whose every answer is `answer`."""
 
     def __init__(self, answer: str):
         self.answer, self.prompts = answer, []

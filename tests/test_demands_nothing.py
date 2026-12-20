@@ -1,6 +1,4 @@
-"""Tests for a rule whose translation demands nothing (formalize._judge and how it is reported).
-No LLM, no GPU.
-"""
+"""Tests for a rule whose translation demands nothing: formalize._judge, and how it's reported. No LLM, no GPU."""
 
 from speccheck.checks import find_ambiguities
 from speccheck.explain import evidence, render
@@ -24,7 +22,7 @@ def test_a_translation_that_demands_nothing_is_rejected_although_all_agree():
     vocab = Vocabulary(SYMBOLS)
     judged = _judge(vocab, answers("true"))
     assert judged["clusters"] == [8] and judged["status"] == "rejected" and judged["empty"] is True
-    # Also when it is written less plainly.
+    # Also when it's written less plainly.
     assert _judge(vocab, answers("(or paths_displayed (not paths_displayed))"))["status"] == "rejected"
     # A translation that demands something is judged as usual: eight that agree are accepted.
     usual = _judge(vocab, answers("paths_displayed"))

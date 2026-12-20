@@ -1,11 +1,11 @@
-"""speccheck on a real project of an agent system: TestingTheAgents. No planted answers.
+"""Run speccheck on TestingTheAgents, a real project of an agent system. Nothing in it is planted.
 
-The project is a testbed for the tests of an agent system. Its folder
-trace-eval/openspec holds 33 spec files (24 about the application, `fs-*`, and
-9 about the test harness, `testbed-*`) and four open changes that each add a
-workflow. Its authors say in openspec/changes/README.md which of the four can
-be built. It is cloned next to this repository and only read (commands.md,
-section 9, has the commands with their times):
+The project is a testbed for testing an agent system. Its folder
+trace-eval/openspec holds 33 spec files: 24 about the application (`fs-*`) and
+9 about the test harness (`testbed-*`). It also has four open changes, and each
+adds a workflow. Its authors say in openspec/changes/README.md which of the four
+can be built. We clone it next to this repository and only read it. commands.md,
+section 9, has the commands with their times:
 
     git clone https://github.com/unibuc-cs/TestingTheAgents ../TestingTheAgents
     T=../TestingTheAgents/trace-eval/openspec/changes

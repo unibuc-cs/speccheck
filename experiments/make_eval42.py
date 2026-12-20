@@ -1,26 +1,24 @@
-"""Write experiments/sets/eval42: a scenario that goes over the limit of the one who makes the calls, while it
-names another limit.
+"""Write the test set experiments/sets/eval42: calls over the caller's own limit, with another limit named.
 
     python -m experiments.make_eval42 [the code folder of ContentOps, traceeval/sut]
 
-The three projects of eval35 to eval41 (ContentOps, the lock, the herbarium), with their code and their
-catalogs as they are, and 24 new changes. They are for experiments.md 9.36: asked what a rule counts
-against the limits, only about half of the model's 8 answers count the calls against the moves or the steps
-of the one who makes them, most of all where the rule or the change names another limit, and a count is
-kept only when more than half of the answers make it. The kinds, and what the tool should give for each:
+The set has the three projects of eval35 to eval41 (ContentOps, the lock, the herbarium), with their code and
+catalogs as they are, and 24 new changes. It's for experiments.md 9.36. When the model is asked what a rule
+counts against the limits, only about half of its 8 answers count the calls against the moves or the steps of
+the caller. This happens most of all where the rule or the change names another limit, and a count is kept
+only when more than half of the answers make it. The kinds, and what the tool should report for each:
 
-    caller   somebody makes more calls than their own moves or steps allow, and the scenario, or the change,
-             names another limit, which it stays within: the caps of the two tools of the pumps, the 3 boats
-             of a locking, the 10 sheets of a loan, a load time of 3000 ms. That scenario is to be reported,
-             with a finding that rests on the limit that it goes over (expected.json, "limits").
-    fits     the same, with the calls at the limit of the one who makes them or under it. Nothing is to be
-             reported.
-    price    the calls stay within every limit, and the scenario has a number that counts no calls: a toll,
-             the days or the sheets of a loan, a load time, the length of a title. Nothing is to be reported.
+    caller   somebody makes more calls than their own moves or steps allow, and the scenario or the change names
+             another limit, which it stays within: the caps of the two tools of the pumps, the 3 boats of a
+             locking, the 10 sheets of a loan, a load time of 3000 ms. The tool should report that scenario, with
+             a finding that rests on the limit it goes over (expected.json, "limits").
+    fits     the same, with the calls at or under the caller's own limit. The tool should report nothing.
+    price    the calls stay within every limit, and the scenario has a number that counts no calls: a toll, the
+             days or the sheets of a loan, a load time, the length of a title. The tool should report nothing.
 
-This script writes, for each project, openspec/changes/<name>/ (proposal.md and the spec of the
-capability) and expected.json, with the functions of make_eval37. The catalogs, and the specs of the
-two small projects, are copied from eval35 and eval36.
+For each project, the script writes openspec/changes/<name>/ (proposal.md and the spec of the capability) and
+expected.json, with the functions of make_eval37. The catalogs, and the specs of the two small projects, are
+copied from eval35 and eval36.
 """
 
 from experiments import make_eval37
@@ -35,15 +33,19 @@ MOVES = [NO_FURTHER_MOVE, WHOLE_PASSAGE]
 
 
 def own(rests_on: list, who: str, limit: str, why: str) -> dict:
-    """The planted scenario: `who` goes over `limit`, its own moves or steps. A finding on the scenario counts
-    only if it rests on that limit."""
+    """Return what the planted scenario is against: `who` goes over `limit`, its own moves or steps.
+
+    A finding on the scenario counts only if it rests on that limit.
+    """
     return {**planted(rests_on, [who, limit], why), "limits": [limit]}
 
 
 def turn(title: str, sentence: str, scenario: str, when: str, then: str, also: tuple, request: str, tool: str,
          most: int, code: dict | None = None, counted: str = "page_count") -> dict:
-    """A ContentOps requirement whose scenario runs over a range, in one agent's turn: `then`, the lines of
-    `also`, and the agent ends its turn with an answer."""
+    """Return a ContentOps requirement whose scenario runs over a range, in one agent's turn.
+
+    The scenario demands `then` and the lines of `also`, and that the agent ends its turn with an answer.
+    """
     agent = then.split(" makes ")[0]
     return req(title, sentence,
                sc(scenario, when, then, *also, f"{agent} ends its turn with an answer",

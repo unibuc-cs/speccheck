@@ -1,7 +1,7 @@
 """Tests for the optional review (refine.py, `--review`). No LLM, no GPU.
 
-The LLM is replaced by a stand-in that returns a hand-written answer, so these
-tests check what the code does with the model's notes: which it keeps, how it
+A stand-in that returns a hand-written answer replaces the LLM, so these tests
+check what the code does with the model's notes: which it keeps, how it
 compares them with the solver, and how the report shows them.
 """
 
@@ -16,13 +16,13 @@ RULES = [
 
 
 def note(kind, rule, clashes_with=(), new_text="new text"):
-    """One raw note, in the shape the LLM is asked to answer with."""
+    """Return one raw note, in the shape the LLM is asked to answer with."""
     return {"kind": kind, "rule": rule, "clashes_with": list(clashes_with), "title": "t",
             "explanation": "e", "option_a": "a", "new_text": new_text}
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: always answers with the notes it was given."""
+    """A stand-in for llm.LLM that always answers with the notes it was given."""
 
     def __init__(self, notes):
         self.notes = notes
@@ -38,8 +38,8 @@ def test_review_keeps_usable_notes_and_drops_the_rest():
         # A new requirement written over several lines with a Markdown heading:
         # it must come out as one plain line.
         note("missing", "", new_text="#### Scenario: no record\nIF the record does not exist,\nTHEN show an error."),
-        note("contradiction", "D2", ["D9"]),   # dropped: D9 does not exist, no partner left
-        note("wording", "D7"),                 # dropped: D7 does not exist
+        note("contradiction", "D2", ["D9"]),   # dropped: D9 doesn't exist, so no partner is left
+        note("wording", "D7"),                 # dropped: D7 doesn't exist
         note("wording", "D1"),                 # dropped: D1 already has a new text
     ]), "the document", RULES)
 

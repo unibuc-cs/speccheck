@@ -1,36 +1,33 @@
-"""make_eval37.py: writes the changes of experiments/sets/eval37 and what each should give. No LLM.
+"""Write the changes of the test set experiments/sets/eval37, and what each should give. No LLM.
 
     python -m experiments.make_eval37 [SUT]
 
-SUT  the code of ContentOps (TestingTheAgents/trace-eval/traceeval/sut). With it, every comment that
-     an answer of ContentOps rests on is looked up in that code.
+SUT  the code of ContentOps (TestingTheAgents/trace-eval/traceeval/sut). With it, the script looks up
+     every comment that an answer of ContentOps rests on in that code.
 
 The set is for one thing that the check of a change against the code gets wrong
-(experiments/sets/eval37/README.md): a sentence that says what somebody does from now on is taken
-for the change altering that somebody, and what a change alters is not held against it. It has
-the three projects of eval35 and eval36, with new changes:
+(experiments/sets/eval37/README.md). A sentence that says what somebody does from now on is taken for
+the change altering that somebody, and what a change alters isn't held against it. The set has the
+three projects of eval35 and eval36, with new changes:
 
     contentops   ContentOps, the application of TestingTheAgents: 10 changes
     lock         the office of a canal lock (eval36): 6 changes
     herbarium    the desk of a herbarium (eval35): 5 changes
 
-A change is of one of four kinds:
+Each change is of one of four kinds:
 
-    does     the change says what somebody does from now on, and says that the code stays as it
-             is. One scenario demands a tool or a right that they do not have. That scenario is
-             to be reported.
-    silent   the same, and the change says nothing about the code. That scenario is to be reported.
-    partly   the change gives somebody one thing, and one scenario demands another thing that
-             they do not have. That scenario is to be reported.
-    gives    the change says that the code changes so that its scenarios can be obeyed: somebody
-             gets a tool or a right, or a limit is raised. Nothing is to be reported as against
-             the code.
+    does     the change says what somebody does from now on, and that the code stays as it is. One
+             scenario demands a tool or a right that they don't have. The tool should report that scenario.
+    silent   the same, but the change says nothing about the code. The tool should report that scenario.
+    partly   the change gives somebody one thing, and one scenario demands another thing that they don't
+             have. The tool should report that scenario.
+    gives    the change says that the code changes so that its scenarios can be obeyed: somebody gets a
+             tool or a right, or a limit is raised. The tool should report nothing against the code.
 
-This script lists the changes; set_writer.py writes, for each project, openspec/changes/<name>/
-(proposal.md and the spec of the capability) and expected.json. The catalogs, and the specs of
-the two small projects, are copied from eval35 and eval36: the code of the projects is the same.
-As there, an answer names the comment of the code that its scenario is against, in the code's
-own words (`rests_on`).
+This script lists the changes. set_writer.py writes, for each project, openspec/changes/<name>/ (proposal.md
+and the spec of the capability) and expected.json. The catalogs, and the specs of the two small projects, are
+copied from eval35 and eval36, since the code of the projects is the same. As there, an answer names the
+comment of the code that its scenario is against, in the code's own words (`rests_on`).
 """
 
 import sys
@@ -50,9 +47,11 @@ PLANTED = ("does", "silent", "partly")
 
 def change(name: str, kind: str, cap: str, title: str, problem: str, idea: str, *reqs: dict,
            code: str = "", impact: tuple = (), against: str = "") -> dict:
-    """One change. `problem` and `idea` are what is wrong today and what the change does. What the change says
-    of the code is in one of three places, or in none: in `idea` itself; in `code`, a second entry of the list
-    of what changes; or in `impact`, the lines of the list of files that the proposal ends with."""
+    """Return one change: `problem` is what's wrong today, and `idea` is what the change does.
+
+    What the change says about the code is in `idea` itself, in `code` (a second entry of the list of what
+    changes), in `impact` (the lines of the list of files that the proposal ends with), or nowhere.
+    """
     return {"name": name, "kind": kind, "cap": cap, "title": title, "problem": problem, "idea": idea, "code": code,
             "reqs": reqs, "against": against, "impact": impact}
 
@@ -403,7 +402,7 @@ LOCK = [
 
 
 def own(names: list, why: str) -> dict:
-    """A planted scenario of the herbarium against the comment that an assistant uses only the tools of its own list."""
+    """Return what a planted herbarium scenario is against: the comment that an assistant uses only its listed tools."""
     return planted([OWN_TOOLS], names, why)
 
 
@@ -496,8 +495,10 @@ HERBARIUM = [
 
 
 def write_set(root: Path, kinds: tuple, contentops: list, lock: list, herbarium: list) -> None:
-    """Write a set of the three projects into `root`; `kinds` are its kinds with a planted scenario. The code
-    folder of ContentOps is the first argument of the command, if one is given (set_writer.write_project)."""
+    """Write a set of the three projects into `root`; `kinds` are its kinds with a planted scenario.
+
+    The code folder of ContentOps is the command's first argument, if there is one (set_writer.write_project).
+    """
     write_project(root / "contentops", contentops, kinds, source=FROM["contentops"],
                   code=Path(sys.argv[1]) if len(sys.argv) > 1 else None)
     write_project(root / "lock", lock, kinds, source=FROM["lock"], code=FROM["lock"] / "code" / "lock")

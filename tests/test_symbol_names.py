@@ -1,5 +1,6 @@
-"""Tests for the repair of a symbol list that formalize._read made with names that are not words
-(formalize._usable). No LLM, no GPU.
+"""Tests for repairing the names in formalize._read's symbol list that aren't words (formalize._usable).
+
+No LLM, no GPU.
 """
 
 from speccheck.formalize import READ_SYSTEM, _read, _usable
@@ -21,10 +22,10 @@ def test_a_value_that_is_not_a_word_is_made_one():
                symbol("answer_status", "Enum", ("200", "201", "409"))]
     usable, renamed = _usable(symbols)
     assert usable[0]["values"] == ["queued", "timed_out", "in_progress", "hidden"]
-    # A number cannot be a name: it gets the name of its symbol in front.
+    # A number can't be a name, so it gets the name of its symbol in front.
     assert usable[1]["values"] == ["answer_status_200", "answer_status_201", "answer_status_409"]
     assert renamed == {}
-    assert symbols[0]["values"][1] == "timed out"      # the list that was given is not touched
+    assert symbols[0]["values"][1] == "timed out"      # the list that was given isn't touched
     vocab = Vocabulary(usable)                         # and Z3 takes the repaired one
     assert vocab.parse("(and (= job_status timed_out) (= answer_status answer_status_201))") is not None
 

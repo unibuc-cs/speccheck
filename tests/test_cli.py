@@ -1,5 +1,6 @@
-"""Tests for the command (cli.py): one spec through the three stages, what the command refuses, and the
-saved examples of the repository, checked again from their saved formal models. No LLM, no GPU.
+"""Tests for the command (cli.py): one spec through the three stages, what it refuses, and the saved examples.
+
+The saved examples of the repository are checked again from their saved formal models. No LLM, no GPU.
 """
 
 import json
@@ -22,8 +23,10 @@ DEMANDS = {"R1": "alarm_sounds", "R2": "(not alarm_sounds)"}
 
 
 class Model:
-    """In the place of cli.LLM: reads the spec as two rules that clash, words every finding, finds no scenario
-    worth showing, and adds up what it was asked as llm.LLM does."""
+    """A stand-in for cli.LLM that reads the spec as two rules that clash, and words every finding.
+
+    It finds no scenario worth showing, and adds up what it was asked, as llm.LLM does.
+    """
 
     def __init__(self, base_url, model, reasoning):
         self.model, self.usage = "stand-in", {"requests": 0, "prompt_tokens": 0, "completion_tokens": 0}
@@ -62,7 +65,7 @@ def test_a_spec_goes_through_the_three_stages(tmp_path, monkeypatch, capsys):
     formal = json.loads((out / "formal.json").read_text(encoding="utf-8"))
     assert [(rule["id"], rule["status"], rule["consequent"]) for rule in formal["rules"]] == [
         ("R1", "accepted", "alarm_sounds"), ("R2", "accepted", "(not alarm_sounds)")]
-    # Stage 2: what the solver proved; stage 3: the words of the model on it.
+    # Stage 2 is what the solver proved, and stage 3 the model's words about it.
     findings = json.loads((out / "findings.json").read_text(encoding="utf-8"))
     (conflict,) = [finding for finding in findings if finding["type"] == "conflict"]
     assert (conflict["rules"], conflict["when"]) == (["R1", "R2"], {"door_opened": True})
@@ -99,8 +102,8 @@ def test_the_command_says_what_it_refuses(tmp_path, monkeypatch, capsys, case):
     assert not (tmp_path / "out" / "report.md").exists()
 
 
-# The saved examples that README.md and GUIDE.md quote: the folder that holds the saved formal.json and
-# findings.json of each, then the spec or the change that is checked, and the options it is checked with.
+# The saved examples that README.md and GUIDE.md quote. Each maps the folder with its saved formal.json and
+# findings.json to the spec or change that's checked, followed by the options it's checked with.
 SETS, HERE = "experiments/sets/", "experiments/examples/"
 RUNS = ("--whole-run", "--examples", "^Example:")
 SAVED = {
@@ -121,7 +124,7 @@ SAVED = {
 
 
 def _proven(finding: dict) -> tuple:
-    """What the solver proved in one finding, without the words of the model."""
+    """Return what the solver proved in one finding, without the model's words."""
     return (finding["type"], tuple(finding.get("rules", [finding.get("rule", "")])), bool(finding.get("quiet")),
             tuple(finding.get("opened_by", [])), tuple(sorted(finding.get("depends_on_reading", {}))),
             tuple(finding.get("facts", [])), bool(finding.get("doubted_by")), bool(finding.get("simultaneous_events")),
@@ -131,8 +134,7 @@ def _proven(finding: dict) -> tuple:
 
 @pytest.mark.parametrize("folder", SAVED)
 def test_a_saved_example_gives_its_saved_findings(folder, tmp_path, monkeypatch, capsys):
-    """Today's checks on the saved formal model find what the saved findings.json holds (the scenarios apart:
-    which of them are shown was the model's choice)."""
+    """A saved formal model, checked again, gives its saved findings, except the scenarios the model chose to show."""
     checked, *options = SAVED[folder]
     monkeypatch.chdir(ROOT)
     monkeypatch.setattr(sys, "argv", ["speccheck", *(["--change"] if "/openspec/changes/" in checked else []), checked,

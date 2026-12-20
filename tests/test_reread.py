@@ -1,5 +1,6 @@
-"""Tests for the second read: rules that lack a symbol for what they demand are read again,
-alone, and translated again with the symbols that this adds (formalize._read_again).
+"""Tests for the second read of a rule that lacks a symbol for what it demands (formalize._read_again).
+
+Such a rule is read again on its own, then translated again with the symbols that this adds.
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
@@ -14,7 +15,7 @@ FIRST_READ = {"rules": [{"id": "R1", "text": ALARM, "trigger": "door_opened"},
                         {"id": "R2", "text": LIGHT, "trigger": "door_opened"}],
               # No symbol for the hall light.
               "symbols": symbols("door_opened", "alarm_sounds", events=("door_opened",))}
-# The second read spells its symbol as the document does; the name is repaired.
+# The second read spells its symbol as the document does, and the name gets repaired.
 SECOND_READ = {"rules": [{"id": "R2", "text": LIGHT, "trigger": ""}], "symbols": symbols("hall light on")}
 
 
@@ -23,9 +24,9 @@ def translation(consequent: str) -> dict:
 
 
 class FakeLLM:
-    """Stands in for llm.LLM.
+    """A stand-in for llm.LLM with fixed answers.
 
-    second_read  its answers to the second read, one for each try (an empty list: no valid JSON)
+    second_read  its answers to the second read, one for each try (an empty list means no valid JSON)
     light        the eight translations of R2 once the list has a symbol for the light
     """
 
@@ -67,13 +68,13 @@ def test_a_rule_without_a_symbol_is_read_again_and_translated_again():
     llm = FakeLLM(second_read=[[SECOND_READ]])
     formal = formalize(llm, "the document", keep_samples=True)
 
-    # One second read: it is shown the symbols so far and the one rule that lacks a symbol.
+    # One second read, which sees the symbols so far and the one rule that lacks a symbol.
     (again,) = llm.asked("read again")
     assert "- alarm_sounds: Bool" in again and LIGHT in again and ALARM not in again
     assert formal["reread"] == {"rules": ["R2"], "symbols": ["hall_light_on"]}
     assert [s["name"] for s in formal["symbols"]] == ["door_opened", "alarm_sounds", "hall_light_on"]
 
-    # R2 was translated a second time, with the longer list, and is accepted with that translation.
+    # R2 is translated a second time, with the longer list, and accepted with that translation.
     assert llm.asked("translate") == ["R1", "R2", "R2"]
     light = rule(formal, "R2")
     assert (light["status"], light["consequent"], light["reread"]) == ("accepted", "hall_light_on", True)
@@ -115,8 +116,8 @@ def test_a_new_translation_is_taken_only_if_it_is_accepted():
     # The rule stays as the first round left it, and the new answers are kept for the record.
     assert (light["status"], light["empty"], light["consequent"]) == ("rejected", True, "true")
     assert "reread" not in light and len(light["reread_samples"]) == 8 and light["samples"][0]["consequent"] == "true"
-    # No translation that was taken uses the new symbol, so it does not stay,
-    # and the facts are not asked for again: the run is as it was.
+    # No translation that was taken uses the new symbol, so the symbol doesn't stay
+    # and the facts aren't asked for again: the run is unchanged.
     assert formal["reread"] == {"rules": ["R2"], "symbols": []}
     assert [s["name"] for s in formal["symbols"]] == ["door_opened", "alarm_sounds"]
     assert len(llm.asked("facts")) == 1

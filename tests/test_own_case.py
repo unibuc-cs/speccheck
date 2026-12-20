@@ -1,8 +1,8 @@
 """Tests for checks._mark_examples: an example contradicts a rule only in its own case. No LLM, no GPU.
 
 A conflict with an example counts as it is only if the example's own case
-makes the other rules apply, and cannot be when those rules are obeyed (the
-second test, `own_case`).
+makes the other rules apply, and can't hold while those rules are obeyed
+(the second test, `own_case`).
 """
 
 from speccheck.checks import Switches, analyze, is_doubtful
@@ -12,7 +12,7 @@ from shared import marked, symbols
 
 
 def model(rules: list[dict], examples: tuple, facts: tuple = ()) -> dict:
-    """A formal model about parcels and a whole run; the rules named in `examples` are examples."""
+    """Return a formal model about parcels in a whole run, with the rules named in `examples` marked as examples."""
     formal = {"situation": "run",
               "symbols": symbols("ship_called", "ship_succeeded", "ship_refused", "asks_lost_parcel", "asks_held_parcel",
                                  "record_written"),
@@ -26,23 +26,23 @@ def conflicts(findings):
 
 
 # "WHEN any call of ship_parcel is made THEN it never succeeds for a parcel that is on hold", with the
-# restriction lost in translation; "WHEN a call of ship_parcel succeeds THEN one record is written".
+# restriction lost in translation, and "WHEN a call of ship_parcel succeeds THEN one record is written".
 NEVER = {"id": "R6", "antecedent": "ship_called", "consequent": "(not ship_succeeded)"}
 RECORD = {"id": "R7", "antecedent": "ship_succeeded", "consequent": "record_written"}
 # "WHEN dana asks to ship parcel k9, which the depot cannot find THEN ship_parcel is refused".
 REFUSED = {"id": "R11", "antecedent": "asks_lost_parcel", "consequent": "ship_refused"}
-# A fact of probe.applies: where R11 is obeyed, ship_parcel was called.
+# A fact from probe.applies: where R11 is obeyed, ship_parcel was called.
 CALLED = "(=> (and asks_lost_parcel ship_refused) ship_called)"
 
 
 def test_an_example_that_can_be_obeyed_with_the_rule_in_its_own_case_does_not_describe_the_conflict():
     formal = model([NEVER, RECORD, REFUSED], examples=("R11",), facts=(CALLED,))
     (conflict,) = conflicts(analyze(formal))
-    # Found in a run in which ship_parcel succeeded: the condition of R7, and nothing R11 says.
+    # Found in a run where ship_parcel succeeded: that's the condition of R7, and nothing R11 says.
     assert conflict["rules"] == ["R6", "R11"] and conflict["facts"] == ["F1"]
     assert conflict["beyond_example"] == ["R11"] and is_doubtful(conflict)
     assert "or can be the case with them obeyed" in evidence(conflict, formal)
-    # Without the second test: the example's case makes R6 apply, and that is enough.
+    # Without the second test, it's enough that the example's case makes R6 apply.
     (conflict,) = conflicts(analyze(formal, use=Switches(own_case=False)))
     assert not is_doubtful(conflict)
     # Read as a rule for all cases, R11 clashes with R6 wherever a call succeeds.

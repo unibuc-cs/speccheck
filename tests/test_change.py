@@ -62,7 +62,7 @@ The system SHALL take goods back.
 
 
 def project(folder: Path, deltas: dict) -> Path:
-    """Write an OpenSpec project with the shop spec and one change; return the change folder.
+    """Write an OpenSpec project with the shop spec and one change, and return the change folder.
 
     deltas  capability -> the text of its delta file
     """
@@ -78,12 +78,12 @@ def project(folder: Path, deltas: dict) -> Path:
 
 
 def states(merged) -> dict:
-    """Label -> (requirement, scenario, status), in document order."""
+    """Return label -> (requirement, scenario, status), in document order."""
     return {label: (s["requirement"], s["scenario"], s["status"]) for label, s in merged.scenarios.items()}
 
 
 def test_every_scenario_gets_a_label_and_the_added_one_is_marked():
-    """The login example: four scenarios exist, the change adds the fifth."""
+    """The login example has four scenarios and the change adds a fifth: each gets a label, and the fifth is marked."""
     merged = merge(AUTH)
 
     assert list(merged.scenarios) == ["R1", "R2", "R3", "R4", "R5"]
@@ -96,7 +96,7 @@ def test_every_scenario_gets_a_label_and_the_added_one_is_marked():
 
 
 def test_the_four_kinds_of_delta_are_applied(tmp_path):
-    """RENAMED, REMOVED, MODIFIED and ADDED, matched by the requirement's name."""
+    """RENAMED, REMOVED, MODIFIED and ADDED deltas are all applied, matched by the requirement's name."""
     merged = merge(project(tmp_path, {"shop": """## RENAMED Requirements
 
 - FROM: `### Requirement: Newsletter`
@@ -202,13 +202,13 @@ The system SHALL give points.
     "## ADDED Requirements\n\n### Requirement: Checkout\n\nThe system SHALL take payments.\n",
 ])
 def test_a_delta_that_does_not_fit_the_spec_is_refused(tmp_path, delta):
-    """Modifying or removing what is not there, or adding what is: `openspec archive` refuses these too."""
+    """Modifying or removing what isn't there, or adding what is, is refused (`openspec archive` refuses these too)."""
     with pytest.raises(ValueError, match="Requirement|requirement"):
         merge(project(tmp_path, {"shop": delta}))
 
 
 def test_only_the_findings_that_involve_the_change_are_selected():
-    """The login example, with the saved formal model of the same five scenarios.
+    """In the login example, with the saved formal model of its five scenarios, only the change's conflict is selected.
 
     R3 (lock at 5 failed attempts) against the added R5 (never lock an
     administrator) is the change's conflict. R1 against R4 was there before.
@@ -224,7 +224,7 @@ def test_only_the_findings_that_involve_the_change_are_selected():
 
 
 def test_rules_without_a_label():
-    """formalize._read may turn a requirement's SHALL sentence into a rule of its own."""
+    """A rule that formalize._read makes from a SHALL sentence is the change's if the sentence's requirement is."""
     merged = merge(AUTH)
     model = json.loads((ROOT / "specs" / "auth_openspec" / "formal.json").read_text(encoding="utf-8"))
     extra = {"antecedent": "true", "consequent": "true"}
@@ -236,14 +236,14 @@ def test_rules_without_a_label():
     ]
     assert changed_rules(model, merged) == {"R5", "X1"}
 
-    # A label that did not come back: we cannot tell which rules are the change's.
+    # A label that didn't come back: we can't tell which rules are the change's.
     model["rules"] = [rule for rule in model["rules"] if rule["id"] != "R5"]
     with pytest.raises(ValueError, match="R5"):
         changed_rules(model, merged)
 
 
 def test_a_gap_belongs_to_the_change_when_a_changed_rule_reacts_to_its_event():
-    """Two events with one case each left open; only one of the two rules is the change's."""
+    """Two events each leave one case open, and only the gap whose event the change's rule reacts to is the change's."""
     model = {
         "symbols": symbols("guest_arrives", "host_present", "parcel_arrives", "member_present", "pass_printed",
                            "parcel_handed_over", events=("guest_arrives", "parcel_arrives")),
@@ -267,7 +267,7 @@ def test_a_gap_belongs_to_the_change_when_a_changed_rule_reacts_to_its_event():
 
 
 def visitors(removed: list[dict]) -> dict:
-    """A formal model as the LLM makes it for a merged document: the rules X... are removed ones.
+    """Return a formal model as the LLM makes it for a merged document, where the rules X... are removed ones.
 
     R1 lets a listed visitor in. X1 (calls a nurse for an unlisted visitor) and
     X2 (the only rule for a tour request) are rules that a change may remove.
@@ -293,7 +293,7 @@ TOUR = {"id": "X2", "status": "accepted", "trigger": "tour_requested", "text": "
 
 
 class Removes:
-    """Stands in for a Merged in which X1 and X2 are removed scenarios."""
+    """A stand-in for a Merged in which X1 and X2 are removed scenarios."""
     scenarios = {"R1": {"status": "existing"}, "X1": {"status": "removed"}, "X2": {"status": "removed"}}
     changed_text, removed_text = [], []
 
@@ -303,12 +303,12 @@ def test_removed_rules_leave_the_model_and_take_what_came_from_them():
 
     assert [rule["id"] for rule in after["rules"]] == ["R1"]
     assert [rule["id"] for rule in after["removed_rules"]] == ["X1", "X2"]
-    # The voted fact stays; the link of X1 and the fact about R1 and X1 go.
+    # The voted fact stays. The link of X1 and the fact about R1 and X1 go.
     assert [fact["id"] for fact in after["background"]] == ["F1"]
 
 
 def test_a_gap_that_a_removed_rule_covered_is_the_changes():
-    """Both cases of "a visitor checks in" were covered; the change removes the rule for one of them."""
+    """Removing the rule for one of two covered cases of "a visitor checks in" makes the gap the change's."""
     after = after_model(visitors([UNLISTED, TOUR]), Removes)
     gaps = [finding for finding in analyze(after) if finding["type"] == "gap"]
 
@@ -317,16 +317,16 @@ def test_a_gap_that_a_removed_rule_covered_is_the_changes():
     assert opened["when"] == {"visitor_checks_in": True, "visitor_on_list": False}
     assert about_change(opened, [after], [set()])  # no rule was added or modified
     assert "the change removes it:\n- X1: unlisted visitor" in evidence(opened, after)
-    # Nothing reacts to a tour request any more: that is a decision, not a gap.
+    # Nothing reacts to a tour request any more. That's a decision, not a gap.
     assert "tour_requested" not in {gap.get("event") for gap in gaps}
 
 
 def test_a_removed_rule_that_names_two_events_is_asked_about_in_its_own_situation():
-    """The model may read "the payment is refused" as an event of its own.
+    """A removed rule that needs two events at once still gets its gap, in the situation it covered.
 
-    The removed rule then needs two events at once. The usual gap search lets
-    one event happen at a time, so it never reaches the situation that this
-    rule covered; the search for a lost rule takes all of that rule's events.
+    The model may read "the payment is refused" as an event of its own. The
+    usual gap search lets one event happen at a time, so it never reaches that
+    situation. The search for a lost rule takes all of that rule's events.
     """
     model = {
         "symbols": symbols("buys_credit", "payment_accepted", "payment_refused", "credit_added", "error_shown",
@@ -342,7 +342,7 @@ def test_a_removed_rule_that_names_two_events_is_asked_about_in_its_own_situatio
 
 
 def test_the_same_gap_without_a_removed_rule_is_nobodys():
-    """The spec never had a rule for the unlisted visitor: the gap is old."""
+    """Without a removed rule the gap isn't the change's: the spec never had a rule for the unlisted visitor."""
     model = visitors([])
     gap = next(f for f in analyze(model) if f["type"] == "gap" and f.get("event") == "visitor_checks_in")
     assert "opened_by" not in gap
@@ -350,7 +350,7 @@ def test_the_same_gap_without_a_removed_rule_is_nobodys():
 
 
 def test_headers_in_a_code_block_are_text(tmp_path: Path):
-    """A spec that shows its own format in a code block does not get a requirement or a scenario from it."""
+    """A spec that shows its own format in a code block gets no requirement or scenario from it."""
     change = project(tmp_path, {"shop": """## ADDED Requirements
 
 ### Requirement: Format

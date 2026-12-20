@@ -1,6 +1,6 @@
-"""Tests for numbers that do not fit.
+"""Tests for numbers that don't fit.
 
-Two things: the conflict search tries the ends of a number that the conditions leave open
+The conflict search tries the ends of a number that the conditions leave open
 (checks._Screen.end_that_clashes), and probe.parts asks whether one count is a part of another.
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
@@ -59,19 +59,19 @@ def conflicts(model: dict) -> list[dict]:
 
 
 def test_a_range_that_goes_past_a_cap_is_a_conflict_at_its_largest_value():
-    """ "For any n from 1 to 25" against "at most 10 times": with n = 5 both can be obeyed, with n = 25 not."""
+    """ "For any n from 1 to 25" clashes with "at most 10 times" at n = 25, though with n = 5 both can be obeyed."""
     model = formal([CAP, airing(25)])
     (found,) = conflicts(model)
     assert found["rules"] == ["R4", "R8"] and "facts" not in found
     assert found["at_end"] == {"symbol": "n", "value": 25, "end": "largest"} and found["when"]["n"] == 25
     assert "This is the largest value they allow, 25" in evidence(found, model)
     assert conflicts(formal([CAP, airing(10)])) == []  # a range that fits
-    # The switch for the experiments: the same model without the search at the ends.
+    # The experiments can switch off the search at the ends.
     assert [f for f in analyze(model, use=Switches(readings=False, ends=False)) if f["type"] == "conflict"] == []
 
 
 def test_a_number_with_no_end_is_not_tried():
-    """ "At least 1" and nothing more: there is no largest value to try, and with 1 the rules are obeyed."""
+    """ "At least 1" with no upper end isn't tried: there's no largest value, and with 1 the rules are obeyed."""
     no_end = {**airing(25), "antecedent": "(and airing_request (>= n 1))"}
     assert conflicts(formal([CAP, no_end])) == []
     # The smallest value is tried too: "from 1 to 12" against "at least 5 vents in a run".
@@ -81,7 +81,7 @@ def test_a_number_with_no_end_is_not_tried():
 
 
 def test_two_counts_that_fit_alone_and_not_together_need_the_fact_about_the_total():
-    """30 waterings and 30 hand-overs against 40 steps: a conflict of three rules once the total is known."""
+    """30 waterings and 30 hand-overs against 40 steps are a conflict of three rules once the total is known."""
     assert conflicts(formal([BUDGET, SETTING, batch(30)])) == []  # nothing links the three numbers
     (found,) = conflicts(formal([BUDGET, SETTING, batch(30)], [TOTAL]))
     assert found["rules"] == ["R2", "R3", "R7"] and found["facts"] == ["F1"]
@@ -93,7 +93,7 @@ def test_two_counts_that_fit_alone_and_not_together_need_the_fact_about_the_tota
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: answers by the two numbers of the question."""
+    """A stand-in for llm.LLM that answers by the two numbers in the question."""
 
     def __init__(self, answers: dict):
         self.answers, self.prompts = answers, []
@@ -114,7 +114,7 @@ def test_a_total_and_its_parts_become_one_assumed_fact():
     model = formal([BUDGET, SETTING, batch(30)])
     llm = FakeLLM(ANSWERS)
     parts(llm, model, Vocabulary(model["symbols"]), 0.7)
-    # Every two whole numbers that the rules use are asked about once: n, waterings, handovers, steps, max_steps.
+    # Each pair of the whole numbers that the rules use is asked about once: n, waterings, handovers, steps, max_steps.
     assert len(llm.prompts) == 10 and "vents" not in "".join(llm.prompts)
     assert "Number A: waterings\nThe number of calls of water_tray that succeeded in the run." in llm.prompts[4]
     (fact,) = model["background"]
@@ -141,7 +141,7 @@ def test_a_setting_counts_nothing_and_a_rejected_rule_takes_no_part():
     model = formal([BUDGET, SETTING, {**batch(30), "status": "rejected"}])
     llm = FakeLLM({})
     parts(llm, model, Vocabulary(model["symbols"]), 0.7)
-    assert len(llm.prompts) == 1 and model["background"] == []  # steps and max_steps only, and "other"
+    assert len(llm.prompts) == 1 and model["background"] == []  # only steps and max_steps, answered "other"
 
 
 def test_two_numbers_draw_as_many_answers_as_are_set():

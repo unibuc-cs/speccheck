@@ -1,18 +1,18 @@
-"""set_writer.py: writes one project of the sets eval35 to eval42 from the changes that their scripts list. No LLM.
+"""Write one project of the sets eval35 to eval42 from the changes that the set's script lists. No LLM.
 
     write_project(ROOT / "herbarium", HERBARIUM, ("demand",), HERBARIUM_SPECS,
                   code=ROOT / "herbarium" / "code" / "herbarium", as_request=True)
 
-A change is a dict (`change` in make_eval35.py, make_eval36.py and make_eval37.py) with its
-requirements (`req`) and their scenarios (`sc`). Written into the folder of the project:
+A change is a dict (`change` in make_eval35.py, make_eval36.py and make_eval37.py) that holds its
+requirements (`req`) and their scenarios (`sc`). This goes into the project's folder:
 
     openspec/changes/<name>/proposal.md            why, what changes, the capabilities
     openspec/changes/<name>/specs/<cap>/spec.md    the purpose and the requirements of the change
     openspec/specs/<cap>/spec.md                   the project's own specs, when they are given
     expected.json                                  what the check should give for every change
 
-The catalog and the code of a project are files of their own: they are read here, or copied
-from the set that has them, and never written.
+The catalog and the code of a project are files of their own. This module reads them, or copies
+them from the set that has them, but never writes them.
 """
 
 import json
@@ -25,15 +25,15 @@ from speccheck.catalog import plain
 
 def write_project(folder: Path, changes: list[dict], planted: tuple, specs: dict | None = None,
                   code: Path | None = None, source: Path | None = None, as_request: bool = False) -> None:
-    """Write one project into `folder`; the name of the folder is the name of the project.
+    """Write one project into `folder`, whose name is the project's name.
 
-    planted     the kinds of change with one planted scenario (write_change)
+    planted     the kinds of change that have one planted scenario (write_change)
     specs       the project's own specs: {capability: (purpose, [requirement, ...])}
-    code        the folder of the project's code: every comment that an answer rests on is looked up there
-    source      the same project in an earlier set: its catalog is copied, and its specs
-    as_request  how `code` of a change is worded (_said_of_the_code)
+    code        the folder of the project's code, where every comment that an answer rests on is looked up
+    source      the same project in an earlier set, whose catalog and specs are copied
+    as_request  how the `code` of a change is worded (_said_of_the_code)
 
-    Every name of an answer is looked up in the catalog.
+    Every name in an answer is looked up in the catalog.
     """
     name = folder.name
     if source:
@@ -69,8 +69,8 @@ def write_change(folder: Path, one: dict, project: str, planted: tuple, as_reque
                    "rests_on": [{"file": "desk.py", "quote": "An assistant uses the tools in its own list ..."}],
                    "names": ["catalogue", "add_to_loan"], "why": "`add_to_loan` is not in the ... list of tools"}]}
 
-    A change of a kind in `planted` has exactly one scenario with `code`, the one to be reported. A
-    change of the kind `plain` has one pair of scenarios with the same `clash`: its "conflicts".
+    A change of a kind in `planted` has exactly one scenario with `code`: the one to be reported. A
+    change of the kind `plain` has one pair of scenarios with the same `clash`, its "conflicts".
     """
     here = folder / "openspec" / "changes" / one["name"]
     sentence, entry = _said_of_the_code(one, as_request)
@@ -80,7 +80,7 @@ def write_change(folder: Path, one: dict, project: str, planted: tuple, as_reque
     spec = [f"# {title}", "", *owner, "## Purpose", "", *textwrap.wrap(purpose, 118), "", "## ADDED Requirements", ""]
     spec += [_requirement(requirement) for requirement in one["reqs"]]
     _write(here / "specs" / one["cap"] / "spec.md", "\n".join(spec))
-    # Only the changes of eval35 replace requirements (`modified`); only those of eval36 on list files (`impact`).
+    # Only eval35's changes replace requirements (`modified`). Only those from eval36 on list files (`impact`).
     replaced = one.get("modified", {})
     for cap, requirements in replaced.items():
         _write(here / "specs" / cap / "spec.md",
@@ -113,11 +113,11 @@ def write_change(folder: Path, one: dict, project: str, planted: tuple, as_reque
 
 
 def _said_of_the_code(one: dict, as_request: bool) -> tuple[str, str]:
-    """What a change says of the code: (the last sentence of its purpose, the entry of the proposal's list).
+    """Return what a change says about the code: (last sentence of its purpose, entry in the proposal's list).
 
-    From eval37 on `code` is a sentence, and it is both. In eval35 and eval36 (as_request) it is
-    the end of one: "it adds no tool and no agent" gives "This is a change request: it adds no
-    tool and no agent." and "In the code: It adds no tool and no agent.".
+    From eval37 on, `code` is a whole sentence and serves as both. In eval35 and eval36 (as_request)
+    it's the end of a sentence: "it adds no tool and no agent" gives "This is a change request: it
+    adds no tool and no agent." and "In the code: It adds no tool and no agent.".
     """
     said = one["code"]
     if said and as_request:
@@ -126,7 +126,7 @@ def _said_of_the_code(one: dict, as_request: bool) -> tuple[str, str]:
 
 
 def _requirement(requirement: dict) -> str:
-    """One requirement as OpenSpec writes it: its header, its sentence, and each scenario with its clause."""
+    """Return one requirement as OpenSpec writes it: its header, its sentence, and each scenario with its clause."""
     parts = [f"### Requirement: {requirement['name']}", "", *textwrap.wrap(requirement["sentence"], 118), ""]
     for scenario in requirement["scenarios"]:
         parts += [f"#### Scenario: {scenario['name']}", ""]
@@ -140,6 +140,6 @@ def _requirement(requirement: dict) -> str:
 
 
 def _write(path: Path, text: str) -> None:
-    """Write a text file with LF line endings; make its folders."""
+    """Write a text file with LF line endings, creating its folders first."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")

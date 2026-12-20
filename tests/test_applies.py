@@ -1,7 +1,7 @@
 """Tests for probe.applies: does what one rule demands make another rule apply? No LLM, no GPU.
 
-The LLM is replaced by a stand-in with fixed answers, so these tests check
-which pairs are asked about and what is done with the answers.
+A stand-in with fixed answers takes the LLM's place, so these tests check
+which pairs get asked about and what the code does with the answers.
 """
 
 from speccheck import probe
@@ -16,7 +16,7 @@ NAMES = ("check_in_succeeds", "run_has_plan", "approved_earlier", "manager_asked
 
 
 def formal(rules: list[dict], facts: list[str] = (), examples: tuple = ()) -> dict:
-    """A formal model about the runs of a front desk; the rules named in `examples` are examples."""
+    """Return a formal model about the runs of a front desk, with the rules named in `examples` as examples."""
     events = ("check_in_succeeds", "manager_asked", "walk_in_request")
     return marked(formal_model(NAMES, rules, facts, events, situation="run"), examples)
 
@@ -32,7 +32,7 @@ LATE = {"id": "R5", "trigger": "check_in_succeeds", "antecedent": "(and check_in
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: "yes" when the requirement is one of `linked` (rule texts), else "no"."""
+    """A stand-in for llm.LLM that answers "yes" when the requirement is one of `linked` (rule texts), else "no"."""
 
     def __init__(self, linked: tuple = (), by: str = "demand"):
         self.linked, self.prompts, self.by = linked, [], by   # by: what the answers say makes B true
@@ -47,7 +47,7 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """(a, b, the part of b's condition) for each question that probe.applies would ask."""
+    """Return (a, b, the part of b's condition) for each question that probe.applies would ask."""
     return [(a["id"], b["id"], part) for a, b, part in _bridge_pairs(Vocabulary(model["symbols"]), model)]
 
 
@@ -58,15 +58,15 @@ def conflicts(model: dict) -> list[dict]:
 def test_a_chain_of_three_rules_is_asked_about_where_one_demand_could_make_another_rule_apply():
     model = formal([GATE, NOBODY, LATE])
     assert conflicts(model) == []  # no two of the three clash by themselves
-    # In a late-arrival run with a plan R4 cannot apply. Does what R1 demands there make it apply?
-    # The same is asked of R5, which applies in such a run as well.
+    # In a late-arrival run with a plan, R4 can't apply. Does what R1 demands there make it apply?
+    # The same question goes to R5, which also applies in such a run.
     assert asked(model) == [("R1", "R4", {"manager_asked": True}), ("R5", "R4", {"manager_asked": True})]
 
 
 def test_an_answer_that_the_requirement_says_so_is_a_fact_and_the_chain_is_found():
     model, llm = formal([GATE, NOBODY, LATE]), FakeLLM(linked=(GATE["text"],))
     applies(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
-    # The words of R1, and the part of R4's condition as one statement.
+    # The prompt holds the words of R1, and the part of R4's condition as one statement.
     assert llm.prompts[0] == f"Requirement:\n{GATE['text']}\n\nStatement B:\n- TRUE: manager_asked (about manager_asked)"
     assert model["apply_pairs"] == [
         {"rules": ["R1", "R4"], "part": {"manager_asked": True}, "answers": {"yes": 8, "no": 0, "unclear": 0},
@@ -89,8 +89,8 @@ def test_an_answer_that_it_does_not_adds_nothing():
 
 
 def test_a_step_that_the_condition_alone_gives_is_a_fact_about_the_condition():
-    # "WHEN a call of ask_manager is refused THEN the answer says so": where this applies, a call was made,
-    # whatever is answered. In a late-arrival run R4 forbids that call by itself: no clash of the two rules.
+    # "WHEN a call of ask_manager is refused THEN the answer says so": wherever this applies, a call was made,
+    # whatever the answer. In a late-arrival run R4 forbids that call by itself, so the two rules don't clash.
     refused = {"id": "R7", "trigger": "manager_refused", "antecedent": "manager_refused", "consequent": "answer_says_so",
                "text": "WHEN a call of ask_manager is refused THEN the answer says so"}
     names = symbols("manager_refused", "answer_says_so", events=("manager_refused", "answer_says_so"))
@@ -106,7 +106,7 @@ def test_a_step_that_the_condition_alone_gives_is_a_fact_about_the_condition():
     assert fact["formula"] == "(=> manager_refused manager_asked)" and fact["text"].startswith("Where R7 applies, a part")
     assert one["apply_pairs"][0]["by"] == {"condition": 8, "demand": 0}
     assert conflicts(one) == []
-    # Had the answers said that it takes what R7 demands, the same situation would be a conflict of R4 and R7.
+    # If the answers say it takes what R7 demands, the same situation is a conflict of R4 and R7.
     other = model()
     applies(FakeLLM(linked=(refused["text"],), by="demand"), other, Vocabulary(other["symbols"]), temperature=0.7)
     assert other["background"][0]["formula"] == "(=> (and manager_refused answer_says_so) manager_asked)"
@@ -117,12 +117,12 @@ def test_pairs_that_are_not_asked_about():
     # No rule forbids the call in a late-arrival run: R4 can apply wherever R1 does.
     harmless = {**NOBODY, "consequent": "record_written"}
     assert asked(formal([GATE, harmless, LATE])) == []
-    # What R1 demands is the condition of R4 itself: Z3 sees the chain, and finds the conflict.
+    # What R1 demands is R4's condition itself, so Z3 sees the chain and finds the conflict.
     same_symbol = {**GATE, "consequent": "manager_asked"}
     model = formal([same_symbol, NOBODY, LATE])
     assert asked(model) == [("R5", "R4", {"manager_asked": True})]
     assert [c["rules"] for c in conflicts(model)] == [["R1", "R4"]]
-    # A fact says it already.
+    # An assumed fact already says it.
     assert asked(formal([GATE, NOBODY, LATE], facts=["(=> approved_earlier manager_asked)"])) == [
         ("R5", "R4", {"manager_asked": True})]
 
@@ -139,7 +139,7 @@ APPROVED_IS_ASKED = "(not (and approved_earlier (not manager_asked)))"  # a fact
 def test_an_example_whose_demand_makes_a_rule_apply_describes_the_situation():
     model = formal([GATE, WALK_IN], facts=[APPROVED_IS_ASKED], examples=("R6",))
     (conflict,) = conflicts(model)
-    # Nothing in the formulas says that "succeeds once" is "a call succeeds": the example does not make R1 apply.
+    # Nothing in the formulas says that "succeeds once" is "a call succeeds", so the example doesn't make R1 apply.
     assert conflict["rules"] == ["R1", "R6"] and conflict["beyond_example"] == ["R6"]
     assert asked(model) == [("R1", "R6", {"walk_in_request": True}),
                             ("R6", "R1", {"check_in_succeeds": True}), ("R6", "R1", {"run_has_plan": True})]
@@ -155,7 +155,7 @@ def test_an_example_whose_demand_makes_a_rule_apply_describes_the_situation():
 def test_at_most_a_number_of_questions_and_for_a_change_only_those_with_its_rules(monkeypatch):
     model = formal([GATE, NOBODY, LATE])
     applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7, first={"R5"})
-    assert [pair["rules"] for pair in model["apply_pairs"]] == [["R5", "R4"]]  # R1 and R4 were there before
+    assert [pair["rules"] for pair in model["apply_pairs"]] == [["R5", "R4"]]  # R1 and R4 existed before the change
     monkeypatch.setattr(probe, "MAX_QUESTIONS", 1)
     model = formal([GATE, NOBODY, LATE])
     applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7)

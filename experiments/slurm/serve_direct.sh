@@ -1,7 +1,7 @@
 #!/bin/bash
-# The same server as serve.sbatch, started directly on a machine with GPUs,
-# for a login that is not under the queue. Use it only on GPUs that are free
-# (nvidia-smi), and stop it when you are done.
+# Start the same server as serve.sbatch directly on a machine with GPUs, for a
+# login that isn't under the queue. Use it only on GPUs that are free (check
+# nvidia-smi), and stop it when you're done.
 #
 #     mkdir -p ~/speccheck && cd ~/speccheck
 #     GPUS=0,1 nohup bash serve_direct.sh > serve_direct.log 2>&1 &
@@ -44,7 +44,7 @@ OPTIONS=(--gdn-prefill-backend triton --enable-prefix-caching --reasoning-parser
          --default-chat-template-kwargs '{"enable_thinking": false}'
          --limit-mm-per-prompt '{"image": 0, "video": 0}')
 
-# One copy of the model for each GPU named; window and requests at once as in serve.sbatch.
+# One copy of the model for each GPU named. The context window and the requests at once are as in serve.sbatch.
 exec vllm serve "$MODEL" \
   --host 127.0.0.1 --port "$PORT" \
   --data-parallel-size "$(echo "$GPUS" | tr ',' '\n' | wc -l)" \

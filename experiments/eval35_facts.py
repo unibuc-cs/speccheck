@@ -1,17 +1,17 @@
-"""Which comments of a project's code did the model turn into facts? (No LLM.)
+"""Count which comments of a project's code the model turned into facts. No LLM.
 
     python -m experiments.eval35_facts experiments/sets/eval35/contentops DRAFT.json [DRAFT.json ...]
 
-The answers of eval35 name the comments of the code that their planted
-scenarios are against (`rests_on` in expected.json): 10 in ContentOps, 4 in
-the herbarium. A DRAFT is a catalog whose facts the model wrote
-(`python -m speccheck.catalog`). A comment is found in a draft when one of
-its facts quotes it: the same file, and one of the two quotes holds the
-other or they share SHARED words in a row.
+The answers of eval35 name the code comments that their planted scenarios are
+against (`rests_on` in expected.json): 10 in ContentOps and 4 in the herbarium.
+A DRAFT is a catalog whose facts the model wrote (`python -m speccheck.catalog`).
+A comment counts as found in a draft when one of the draft's facts quotes it:
+the fact names the same file, and one quote holds the other or the two share
+SHARED words in a row.
 
-Printed for each draft: how many facts it has, how many of the comments are
-found, and the ones that are not. Whether a fact says what the code does is
-not looked at here: that is read by a person.
+For each draft the script prints how many facts it has, how many of the
+comments are found, and which ones aren't. It doesn't judge whether a fact
+says what the code does: a person reads that.
 """
 
 import json
@@ -24,7 +24,7 @@ SHARED = 6
 
 
 def overlap(one: str, other: str) -> bool:
-    """True if one quote holds the other, or the two share SHARED words in a row."""
+    """Return True if one quote holds the other, or the two share SHARED words in a row."""
     a, b = plain(one).split(), plain(other).split()
     if " ".join(a) in " ".join(b) or " ".join(b) in " ".join(a):
         return True
@@ -33,14 +33,14 @@ def overlap(one: str, other: str) -> bool:
 
 
 def comments(project: Path) -> list[tuple[str, str]]:
-    """The comments that the planted scenarios of the project are against: (file, quote), each once."""
+    """Return the comments that the project's planted scenarios are against, each once, as (file, quote)."""
     expected = json.loads((project / "expected.json").read_text(encoding="utf-8"))
     return sorted({(comment["file"], comment["quote"]) for answer in expected.values()
                    for planted in answer["code"] for comment in planted["rests_on"]})
 
 
 def found(project: Path, facts: list[dict]) -> dict[tuple[str, str], list[str]]:
-    """For each comment of the project, the ids of the facts that quote it."""
+    """Return, for each comment of the project, the ids of the facts that quote it."""
     return {(file, quote): [fact["id"] for fact in facts
                             if fact["source"].rsplit(":", 1)[0] == file and overlap(fact["quote"], quote)]
             for file, quote in comments(project)}

@@ -1,5 +1,6 @@
-"""Tests for the vote among the translations of a rule that differ in the symbols they use
-(formalize._try_symbol_vote, through _judge). No LLM, no GPU.
+"""Tests for the vote among a rule's translations that differ in their symbols. No LLM, no GPU.
+
+The vote is formalize._try_symbol_vote, which _judge calls.
 """
 
 from speccheck.formalize import _judge
@@ -13,7 +14,7 @@ VOCAB = Vocabulary(SYMBOLS)
 
 
 def answers(*counted: tuple) -> list[dict]:
-    """(how often, antecedent, consequent) -> the translations of one rule."""
+    """Return the translations of one rule, from (how often, antecedent, consequent) tuples."""
     return [{"reading": "", "antecedent": antecedent, "consequent": consequent}
             for count, antecedent, consequent in counted for _ in range(count)]
 
@@ -30,11 +31,11 @@ def test_translations_that_differ_in_symbols_vote_for_what_they_share():
 
 
 def test_the_strongest_translation_with_a_majority_is_chosen():
-    # 5 of 8 say both outcomes: that has a majority by itself, and it is the stronger one.
+    # 5 of 8 say both outcomes. That has a majority by itself, and it's the stronger one.
     judged = _judge(VOCAB, answers((5, "move_succeeds", "(and message_shown summary_shown)"),
                                    (3, "move_succeeds", "message_shown")))
     assert (judged["status"], judged["consequent"], judged["voted"]) == ("accepted", "(and message_shown summary_shown)", "5/8")
-    # 4 of 8 is not more than half: what all eight entail is the message alone.
+    # 4 of 8 isn't more than half, so the vote takes what all eight entail: the message alone.
     judged = _judge(VOCAB, answers((4, "move_succeeds", "(and message_shown summary_shown)"),
                                    (4, "move_succeeds", "message_shown")))
     assert (judged["status"], judged["consequent"], judged["voted"]) == ("accepted", "message_shown", "8/8")

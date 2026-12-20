@@ -6,7 +6,7 @@ from shared import symbols
 
 
 class FakeLLM:
-    """Stands in for llm.LLM: keeps the system prompt of every call, and answers with one rule and one symbol."""
+    """A stand-in for llm.LLM that keeps the system prompt of every call, and answers with one rule and one symbol."""
 
     def __init__(self):
         self.systems = []

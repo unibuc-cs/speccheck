@@ -1,30 +1,31 @@
-"""stability.py: how reliable are the findings? A batch experiment.
+"""Measure how reliable the findings are, over many runs of the same specs. A batch experiment.
 
 The LLM is the only random part of the pipeline, so the same spec can give
 different findings on different runs. This script formalizes every spec many
-times under several settings, and counts how often the conflicts we expect are
-found by the solver: from the rules alone, and with the assumed domain facts.
+times under several settings, and counts how often the solver finds the
+conflicts we expect: from the rules alone, and with the assumed facts.
 
     python -m experiments.stability --base-url http://localhost:18200/v1 --runs 10 --name E4
     python -m experiments.stability --rescore experiments/results/E3_refine.json
 
-The first form asks the LLM and saves, for every run, the formalization (its
-formal.json with all raw answers), together with the settings and the prompts,
-to experiments/results/<name>.json. Both forms then run the solver checks on the saved
-runs and write the summary tables to experiments/results/<name>.md. The second form
-needs no GPU: after a change to checks.py the same runs can be scored again.
+The first form asks the LLM. It saves the formalization of every run (its
+formal.json with all raw answers) to experiments/results/<name>.json, together
+with the settings and the prompts. Both forms then run the solver checks on the
+saved runs and write the summary tables to experiments/results/<name>.md. The
+second form needs no GPU, so you can score the same runs again after a change
+to checks.py.
 
-With --review every run also makes the optional LLM review of the text
+With --review, every run also makes the optional LLM review of the text
 (speccheck/refine.py), and the tables get the columns that compare it with
-the solver. Without it those columns read "n/a".
+the solver. Without it, those columns read "n/a".
 
 Many runs are in flight at once. With `--data-parallel-size 2` the server
 spreads them over two GPUs, so this is where the second GPU pays off. Each run
 is its own process, because the Z3 solver must not be shared between threads.
 
-"Expected" conflicts are read from an `expected.json` next to each spec, as
-groups of rule numbers (position in the document). They are used only here,
-for scoring; the pipeline never sees them.
+The "expected" conflicts come from an `expected.json` next to each spec, as
+groups of rule numbers (positions in the document). Only this script uses
+them, for scoring. The pipeline never sees them.
 """
 
 import argparse
@@ -48,7 +49,7 @@ SETTINGS = [
     ("8 samples, T=1.0",              8, 1.0),
 ]
 
-# Files that speccheck itself writes next to a spec; never the spec.
+# Files that speccheck itself writes next to a spec, so never the spec itself.
 OUTPUT_FILES = ("report.md", "refined.md")
 
 
@@ -66,7 +67,7 @@ def one_run(job: tuple) -> dict:
         # the vote on facts can be studied later without asking the LLM again.
         result = {"formal": formalize(llm, spec_text, samples, temperature, keep_samples=True)}
         if review:
-            # The review does not depend on the settings: it is one call at
+            # The review doesn't depend on the settings: it's one call at
             # temperature 0. Repeating it shows how much it varies on its own.
             result["review"] = refine(llm, spec_text, result["formal"]["rules"])
         return result
@@ -132,7 +133,7 @@ def score(run: dict) -> dict:
     return {
         "alone": groups(analyze({**formal, "background": []}), is_conflict),  # facts switched off
         "with_facts": groups(findings, is_conflict),
-        # Contradictions named by the review (absent in files made without it).
+        # Contradictions that the review names (none in files made without it).
         "review": groups(run.get("review", []), lambda note: note["kind"] == "contradiction"),
         "notes": len(run.get("review", [])),
         "facts": len(formal.get("background", [])),
@@ -158,8 +159,8 @@ def tables(data: dict) -> str:
         "| Review notes per run |",
         "|---|---|---|---|---|---|",
     ]
-    # The settings that the saved file holds, in their order: they can be more than
-    # SETTINGS lists (the saved runs of E1 and E2 have four).
+    # The settings that the saved file holds, in their order. There can be more
+    # than SETTINGS lists: the saved runs of E1 and E2 have four.
     labels = list(dict.fromkeys(run["setting"] for run in data["runs"]))
     for name, spec in data["specs"].items():
         expected = {tuple(sorted(conflict)) for conflict in spec["expected"]}

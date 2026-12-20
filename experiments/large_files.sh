@@ -1,15 +1,15 @@
 #!/bin/bash
-# large_files.sh: the files that are too large for the history of this repository.
+# Load or save the files that are too large for this repository's history.
 #
 # The raw runs of the experiments (experiments/results/*.json, 1.7 GB) and the
-# packaged editions under docs/management (*.zip, 320 MB) are on no branch, so
-# a clone does not fetch them. They are in the same repository on GitHub, on a
+# packaged editions under docs/management (*.zip, 320 MB) aren't on any branch,
+# so a clone doesn't fetch them. They live in the same GitHub repository, on a
 # ref of their own: refs/data/large-files.
 #
 #     bash experiments/large_files.sh load     # fetch them, and put each file where it belongs
 #     bash experiments/large_files.sh save     # after new runs: add what is new, and push the ref
 #
-# save never takes a file out of the ref: one that was deleted here stays there.
+# save never takes a file out of the ref: a file you delete here stays there.
 set -e
 REF=refs/data/large-files
 cd "$(git rev-parse --show-toplevel)"
@@ -21,12 +21,12 @@ load)
     echo "the large files are in experiments/results/ and docs/management/"
     ;;
 save)
-    # An index of its own: the index of the work is not touched.
+    # Use an index of its own, so the index of your working copy isn't touched.
     export GIT_INDEX_FILE="$(git rev-parse --absolute-git-dir)/large-files.index"
     rm -f "$GIT_INDEX_FILE"
     last=$(git rev-parse -q --verify "$REF" || true)
     [ -n "$last" ] && git read-tree "$last"
-    # (glob): a * stays inside one folder, so docs/management/build/ is not taken.
+    # With (glob), a * stays inside one folder, so docs/management/build/ isn't added.
     git add -f -- ':(glob)experiments/results/*.json' \
         ':(glob)docs/management/*.zip' ':(glob)docs/management/snapshot/*/*.zip'
     tree=$(git write-tree)

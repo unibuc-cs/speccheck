@@ -1,23 +1,24 @@
-"""rounds.py: the rule of a set on two rounds, the code before a step and after it (eval40 to eval42).
+"""Apply a set's rule to two rounds: the code before a step, and after it (eval40 to eval42).
 
     python -m experiments.rounds experiments/results/BEFORE.json experiments/results/AFTER.json
 
-Both rounds are files of experiments/eval35.py on one set, the second made with --formal-from the first,
-so that they check the same translations. What a run gains or loses (the set's README):
+Both rounds are files that experiments/eval35.py wrote on one set. The second is made with
+--formal-from the first, so both check the same translations. The set's README says what a run
+gains or loses:
 
-- a run of a change with a planted scenario gains if the planted scenario is reported after and was not
-  before, and loses in the opposite case;
-- a run of a change without one gains if it had a finding against the code before and has none after,
-  and loses in the opposite case;
-- besides, a run loses if it reports, after and not before, a rule as against the code that is not its
-  planted scenario, and gains if such a finding is gone. A run without a planted scenario that already
-  gained or lost by the first question is not counted again for the same findings.
+- A run of a change with a planted scenario gains if the planted scenario is reported after and
+  wasn't before. It loses in the opposite case.
+- A run of a change without one gains if it had a finding against the code before and has none
+  after. It loses in the opposite case.
+- Besides, a run loses if it reports, after and not before, a rule other than its planted scenario
+  as against the code. It gains if such a finding goes away. A run without a planted scenario that
+  already gained or lost by the second point isn't counted again for the same findings.
 
-The kinds of a set go in groups (GROUPS), one for each fault that a step is for. A step for a group stays
-if the gains of its runs are more than the losses by at least 3; over all runs together the gains are
-more than the losses, and at most 2 runs more than before do not finish. A group in which fewer than 3
-runs could gain (planted scenarios missed before, other runs with a finding before) does not show its
-fault: then the set's README says how the step is decided.
+The kinds of a set go in groups (GROUPS), one for each fault that a step is meant to fix. A step for
+a group stays if its runs' gains beat their losses by at least 3. Over all runs together, the gains
+must beat the losses, and at most 2 more runs than before may fail to finish. A group in which fewer
+than 3 runs could gain (planted scenarios missed before, other runs with a finding before) doesn't
+show its fault. The set's README then says how the step is decided.
 """
 import json
 import sys
@@ -31,7 +32,7 @@ GROUPS = {"eval40": {"A": ("brought", "worded"), "B": ("beside", "raised"), "C":
 
 
 def one_run(before: dict, after: dict, expected: dict, paths: dict) -> dict:
-    """What one run gains and loses, and whether it could gain at all."""
+    """Return what one run gains and loses, and whether it could gain at all."""
     first, second = score(before, expected, paths), score(after, expected, paths)
     planted = {paths[entry["scenario"]] for entry in expected["code"]}
     gain = loss = 0
@@ -54,7 +55,7 @@ def one_run(before: dict, after: dict, expected: dict, paths: dict) -> dict:
 
 
 def compare(before: dict, after: dict) -> dict:
-    """Every run of the two rounds, and the counts of the rule."""
+    """Return every run of the two rounds, and the counts that the rule needs."""
     runs = []
     for project, changes in before["projects"].items():
         expected = json.loads((SETS / before["set"] / project / "expected.json").read_text(encoding="utf-8"))
@@ -77,7 +78,7 @@ def compare(before: dict, after: dict) -> dict:
 
 
 def kinds_table(before: dict, after: dict) -> list[str]:
-    """For each kind, the runs right before and after: planted reported, or no finding."""
+    """Return a table with the runs of each kind that are right before and after: planted reported, or no finding."""
     lines = ["| Kind | Runs | What is counted | Before | After |", "|---|---|---|---|---|"]
     counted: dict[str, list] = {}  # kind -> [what is counted, runs, right before, right after]
     for project, changes in before["projects"].items():

@@ -1,28 +1,28 @@
-"""Real changes that create a new spec, each also with one planted conflict: the sets real4 and real5.
+"""Write the sets real4 and real5: real changes that create a new spec, each with one planted conflict.
 
     python experiments/real/planted.py CASES OUT real4
     python experiments/real/planted.py CASES OUT real5
 
-CASES is the folder that history.py and merge_check.py made. Taken are
-changes our merge accepts that touch no existing scenario (the spec is new):
-the ones that the pool of batch.py left out for having nothing before them.
-real4 has those that add 14 to 31 scenarios, real5 those that add 11 to 13,
-and one of 45. Each is written twice:
+CASES is the folder that history.py and merge_check.py made. The script takes
+the changes our merge accepts that touch no existing scenario, because their
+spec is new. The pool of batch.py left these out, since nothing comes before
+them. real4 has those that add 14 to 31 scenarios; real5 has those that add
+11 to 13, plus one that adds 45. Each change is written twice:
 
-    OUT/<case>_real/      the change as it is; nothing planted, no known answer
+    OUT/<case>_real/      the change as it is: nothing planted, no known answer
     OUT/<case>_planted/   the same, with one scenario of ours added to the change
 
-real4: the planted scenario (PLANTED below) repeats the condition of one
-scenario of the change, word for word, and demands something that cannot hold
+In real4, the planted scenario (PLANTED below) repeats the condition of one
+scenario of the change word for word. It demands something that can't hold
 together with what that scenario demands.
 
-real5: the planted scenario (OVERLAPS below) has a condition of its own, a
+In real5, the planted scenario (OVERLAPS below) has a condition of its own: a
 mode or a flag that can hold together with the condition of one scenario of
-the change, and demands something that cannot hold together with what that
-scenario demands. So the two clash whenever both apply.
+the change. It demands something that can't hold together with what that
+scenario demands, so the two clash whenever both apply.
 
-In both, expected.json names the pair. That is the only known answer we have
-on real text.
+In both sets, expected.json names the pair. That's the only known answer we
+have on real text.
 """
 import json
 import re
@@ -200,7 +200,7 @@ The planted scenarios, and the scenario each one clashes with, are listed in
 
 
 def scenario_condition(text: str, requirement: str, scenario: str) -> list[str]:
-    """The lines of a scenario up to its THEN: its GIVEN, WHEN and the ANDs that follow them."""
+    """Return the lines of a scenario up to its THEN: its GIVEN, its WHEN and the ANDs after them."""
     in_requirement = in_scenario = False
     lines = []
     for line in text.splitlines():
@@ -216,7 +216,7 @@ def scenario_condition(text: str, requirement: str, scenario: str) -> list[str]:
 
 
 def with_planted(text: str, block: str) -> str:
-    """The change file with our requirement at the end of its ADDED section."""
+    """Return the change file with our requirement added at the end of its ADDED section."""
     lines = text.splitlines()
     start = next(i for i, line in enumerate(lines) if line.strip() == "## ADDED Requirements")
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))

@@ -1,27 +1,27 @@
-"""compare_samples.py: every set checked with 8 answers to every question and with 4, side by side (E57). No LLM.
+"""Compare every set checked with 8 answers to every question and with 4, side by side (E57). No LLM.
 
     python -m experiments.compare_samples --sets out/e57             # the folders that the rounds of evaluate.py read
     python -m experiments.compare_samples --agents 4 out/agents_4    # the four checks of TestingTheAgents, as one round
     python -m experiments.compare_samples                            # the table, from the saved rounds
 
 Everything that speccheck counts is asked `--samples` times (8 by default). E57 ran every set once with 8
-and once with 4, on the same code and the same server. Each round is saved under experiments/results, as
-E57_<group>_<8 or 4>.json:
+answers and once with 4, on the same code and the same server. Each round is saved under
+experiments/results as E57_<group>_<8 or 4>.json:
 
     kiro, single, changes, wholerun, real
-                the rounds of evaluate.py. Each holds several sets in one folder, every spec named after
-                its set ("eval20__parcels_cross"), so that one round runs them all at once; --sets writes
-                these folders from experiments/sets and specs/
+                the rounds of evaluate.py. Each holds several sets in one folder, with every spec named after
+                its set ("eval20__parcels_cross"), so one round runs them all at once. --sets writes these
+                folders from experiments/sets and specs/
     eval35 to eval42
                 the rounds of eval35.py, one set each
-    agents      the four changes of TestingTheAgents, checked at once by the command of commands.md,
-                section 9, each into DIR/<name of the change>; --agents N DIR saves what they wrote
+    agents      the four changes of TestingTheAgents, checked at once with the command in commands.md,
+                section 9, each into DIR/<name of the change>. --agents N DIR saves what they wrote
                 (findings.json, code_rules.json, usage.json) as the round with N answers
 
-The table (experiments/results/E57.md) has one row for each set and number of answers: what the model was
-asked on average per run (LLM.usage: requests, the tokens of the prompts and of the answers) and what the
-run found, scored as evaluate.py and eval35.py score it. Two configurations of evaluate.py are used: the
-default one, and the same with the doubtful conflicts set aside (the number in brackets).
+The table (experiments/results/E57.md) has one row for each set and number of answers. It shows what the
+model was asked on average per run (LLM.usage: requests, prompt tokens and answer tokens) and what the run
+found, scored the way evaluate.py and eval35.py score it. evaluate.py's scores come in two configurations:
+the default one, and the same with the doubtful conflicts set aside (the number in brackets).
 """
 
 import argparse
@@ -38,7 +38,7 @@ from speccheck.logic import Vocabulary
 
 RESULTS = Path("experiments/results")
 SETS = Path("experiments/sets")
-# The groups of the rounds of evaluate.py: the sets in each, and its heading in the table.
+# The groups of evaluate.py's rounds: the sets in each, and the group's heading in the table.
 GROUPS = {
     "kiro": ([], "The four examples of specs/ (three runs each)"),
     "single": (["eval", "eval2", "eval3", "eval4", "eval5", "eval6", "eval7", "eval8", "eval9", "eval10",
@@ -50,8 +50,8 @@ GROUPS = {
 }
 CATALOG = ("eval37", "eval38", "eval40", "eval41", "eval42", "eval35", "eval36")
 CONFIGS = [("default", dict(evaluate.DEFAULT)), ("aside", {**evaluate.DEFAULT, "doubtful": False})]
-# The authors' four reasons why one change of TestingTheAgents cannot be built, by the rules that
-# experiments/TestingAgents/README.md names for each (the labels of the project at its commit 0bd90fc).
+# The authors' four reasons why one change of TestingTheAgents can't be built, each found by the rules that
+# experiments/TestingAgents/README.md names for it (labels as of the project's commit 0bd90fc).
 TAKEDOWN = "add-instant-bulk-takedown-workflow"
 REASONS = {
     "two contracts on one function": lambda f: f["type"] == "conflict" and {"R484", "R486"} <= set(f["rules"]),
@@ -64,7 +64,7 @@ REASONS = {
 
 
 def write_sets(out: Path) -> None:
-    """The folders of the groups: out/<group>/<set>__<spec>, copies of the specs with an expected.json."""
+    """Write the folders of the groups, out/<group>/<set>__<spec>: copies of the specs that have an expected.json."""
     for group, (sets, _) in GROUPS.items():
         if group == "kiro":  # the examples of specs/: the spec and its expected findings, nothing that a run wrote
             for folder in sorted(Path("specs").glob("*/expected.json")):
@@ -82,7 +82,7 @@ def write_sets(out: Path) -> None:
 
 
 def save_agents(answers: int, folder: Path) -> None:
-    """The outputs of the four checks of TestingTheAgents, DIR/<change>/, as one round: E57_agents_<answers>.json."""
+    """Save what the four checks of TestingTheAgents wrote in DIR/<change>/ as one round, E57_agents_<answers>.json."""
     changes = {out.name: {name: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
                           for name in ("findings", "code_rules", "usage")}
                for out in sorted(folder.iterdir()) if (out / "usage.json").exists()}
@@ -93,17 +93,17 @@ def save_agents(answers: int, folder: Path) -> None:
 
 
 def mean_cost(costs: list[dict]) -> dict:
-    """What the model was asked on average per run."""
+    """Return what the model was asked on average per run."""
     costs = [cost for cost in costs if cost]
     keys = ("requests", "prompt_tokens", "completion_tokens", "seconds")
     return {key: sum(cost[key] for cost in costs) / len(costs) for key in keys if costs and key in costs[0]}
 
 
 def spec_scores(data: dict, runs: list[dict], found: set) -> Counter:
-    """Plain specs, as evaluate.spec_tables counts them, and their gaps as evaluate.gap_scores does (once for each event).
+    """Score plain specs as evaluate.spec_tables does, and their gaps as evaluate.gap_scores does (once for each event).
 
-    found  gets what was planted and is found, each as (spec, the planted thing): to see which are found with
-           one number of answers and not with the other
+    found  collects what was planted and found, each as (spec, the planted thing), to see which are found
+           with one number of answers and not with the other
     """
     out = Counter()
     for label, config in CONFIGS:
@@ -143,7 +143,7 @@ def spec_scores(data: dict, runs: list[dict], found: set) -> Counter:
 
 
 def change_scores(data: dict, runs: list[dict], found: set) -> Counter:
-    """OpenSpec changes, as evaluate.change_tables counts them (evaluate.change_run). `found` as in spec_scores."""
+    """Score OpenSpec changes as evaluate.change_tables does (evaluate.change_run). `found` is as in spec_scores."""
     scored = evaluate._change_runs(data, runs, CONFIGS)
     out = Counter()
     for label, _ in CONFIGS:
@@ -169,10 +169,10 @@ def change_scores(data: dict, runs: list[dict], found: set) -> Counter:
 
 
 def evaluate_rows(group: str) -> list[tuple]:
-    """One row for each set of the group and number of answers, and one for the group.
+    """Return one row for each set of the group and number of answers, and one for the whole group.
 
-    A row is (set, answers, runs, cost, scores, found): what the model was asked on average per run, the
-    counts, and the planted things that were found.
+    A row is (set, answers, runs, cost, scores, found): cost is what the model was asked on average per
+    run, scores holds the counts, and found the planted things that were found.
     """
     rows = []
     for answers in (8, 4):
@@ -193,14 +193,14 @@ def evaluate_rows(group: str) -> list[tuple]:
                 scores.update(spec_scores(data, plain, found))
             if changes:
                 scores.update(change_scores(data, changes, found))
-            last = name == (["all"] if len(sets) > 1 else sets)[-1]  # the time of the round, once
+            last = name == (["all"] if len(sets) > 1 else sets)[-1]  # the round's time goes in its last row only
             rows.append((name, answers, len(runs), {**mean_cost([run.get("cost") for run in runs]),
                                                     "round": data.get("seconds") if last else None}, scores, found))
     return rows
 
 
 def catalog_rows() -> list[tuple]:
-    """One row for each set of the check against the code and number of answers, as eval35.table counts."""
+    """Return one row for each set of the check against the code and number of answers, counted as eval35.table does."""
     rows = []
     for name in CATALOG:
         for answers in (8, 4):
@@ -237,7 +237,7 @@ def catalog_rows() -> list[tuple]:
 
 
 def agents_rows() -> list[tuple]:
-    """The four changes of TestingTheAgents: the authors' reasons found, and the findings where there should be none."""
+    """Return rows for the four changes of TestingTheAgents: the authors' reasons found, and findings where none should be."""
     rows = []
     for answers in (8, 4):
         source = RESULTS / f"E57_agents_{answers}.json"
@@ -265,7 +265,7 @@ def agents_rows() -> list[tuple]:
 
 
 def reported(findings: list[dict]) -> list[dict]:
-    """The findings that the report of a change shows as its own: contradictions that are not doubtful, and what is against the code."""
+    """Return the findings a change's report shows as its own: contradictions that aren't doubtful, and those against the code."""
     return [finding for finding in findings if finding.get("about_change")
             and finding["type"] in ("conflict", "code") and not is_doubtful(finding)]
 
@@ -329,7 +329,7 @@ def render_agents(rows: list[tuple]) -> list[str]:
 
 
 def rounds(rows: list[tuple]) -> str:
-    """The time of the rounds, 8 and 4: each round ran its runs many at once on one server."""
+    """Return how long the rounds with 8 and with 4 answers took. Each round ran many runs at once on one server."""
     times = {}
     for _, answers, _, cost, *_ in rows:
         if cost.get("round"):
@@ -345,7 +345,7 @@ KINDS = (("aside found", "aside planted", "conflicts"), ("gaps found", "gaps pla
 
 
 def summary(sections: list[tuple[str, list[tuple]]]) -> list[str]:
-    """Two tables with one row for each group of rounds: what the model was asked with 8 answers and with 4, and what was found."""
+    """Return two tables, one row per group of rounds: what the model was asked with 8 answers and with 4, and what was found."""
     asked = ["| Rounds | Runs | Requests, 8 and 4 | Prompt tokens, 8 and 4 | Answer tokens, 8 and 4 | Fewer with 4 "
              "| Minutes, 8 and 4 | Shorter with 4 |", "|---|---|---|---|---|---|---|---|"]
     found = ["| Rounds | Planted and found, with 8 | with 4 | Found with 8 only | with 4 only "
@@ -382,7 +382,7 @@ def summary(sections: list[tuple[str, list[tuple]]]) -> list[str]:
 
 
 def _asked(heading: str, totals: dict[int, Counter]) -> str:
-    """A row of the first table of `summary`: the requests, the tokens and the time, with 8 answers and with 4."""
+    """Return a row of the first table of `summary`: the requests, the tokens and the time, with 8 answers and with 4."""
     eight, four = totals[8], totals[4]
 
     def less(key: str) -> str:

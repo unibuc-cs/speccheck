@@ -1,9 +1,10 @@
-"""Does speccheck's merge do to the specs what the project's own archive step did? No LLM.
+"""Compare speccheck's merge with what the project's own archive step did to the specs. No LLM.
 
     python -m experiments.real.merge_check CASES
 
-For each case of history.py: apply the change to the specs as they were before (change.merge), and
-compare the scenarios that result with those of the spec files after the archive commit.
+For each case that history.py wrote, the script applies the change to the specs as they were
+before (change.merge). Then it compares the resulting scenarios with those in the spec files
+after the archive commit.
 """
 import json
 import sys
@@ -14,7 +15,7 @@ from speccheck.change import _document, _load, merge
 
 
 def as_they_are(specs_dir: Path):
-    """The specs of a folder as one labelled document, with no change applied."""
+    """Return the specs of a folder as one labelled document, with no change applied."""
     return _document(_load(specs_dir), "")
 
 
@@ -31,7 +32,7 @@ def main() -> None:
             specs = folder / "openspec" / "specs"
             row["before"] = len(as_they_are(specs).scenarios) if any(specs.iterdir()) else 0
             merged = merge(folder / "openspec" / "changes" / case["name"])
-        except Exception as error:  # a file our parser or merge does not accept
+        except Exception as error:  # a file that our parser or merge doesn't accept
             row["error"] = f"{type(error).__name__}: {error}"[:160]
             errors[row["error"].split(":")[1].strip()[:40]] += 1
             rows.append(row)

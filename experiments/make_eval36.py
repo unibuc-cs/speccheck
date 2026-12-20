@@ -1,34 +1,33 @@
-"""make_eval36.py: writes the changes of experiments/sets/eval36 and what each should give. No LLM.
+"""Write the changes of the test set experiments/sets/eval36, and what each should give. No LLM.
 
     python -m experiments.make_eval36 [SUT]
 
-SUT  the code of ContentOps (TestingTheAgents/trace-eval/traceeval/sut). With it, every comment that
-     an answer of ContentOps rests on is looked up in that code.
+SUT  the code of ContentOps (TestingTheAgents/trace-eval/traceeval/sut). With it, the script looks up
+     every comment that an answer of ContentOps rests on in that code.
 
 The set is for two things that the check of a change against the code gets wrong
 (experiments/sets/eval36/README.md). It has two projects:
 
-    contentops   ContentOps, the application of TestingTheAgents. Its specs and its code are
-                 fetched; the set holds its catalog (that of eval35) and 18 changes written for it.
-    lock         a small project of our own, the office of a canal lock, with its code, two specs,
-                 a catalog and 11 changes.
+    contentops   ContentOps, the application of TestingTheAgents. Its specs and its code are fetched.
+                 The set holds its catalog (that of eval35) and 18 changes written for it.
+    lock         a small project of our own, the office of a canal lock, with its code, two specs, a
+                 catalog and 11 changes.
 
-A change is of one of four kinds:
+Each change is of one of four kinds:
 
-    brings   the change uses a thing that the code has no name for: a new tool, a new agent, a
-             new setting. Nothing is to be reported as against the code.
-    demand   one scenario demands what the code does not allow, of things that the code has, and
-             the change does not say that it alters them. That scenario is to be reported.
-    over     one scenario needs more steps than a budget of the code has, or more of a thing than
-             a limit allows. That scenario is to be reported.
-    within   the same scenario with numbers that fit, some of them exactly. Nothing is to be
-             reported as against the code.
+    brings   the change uses a thing that the code has no name for: a new tool, a new agent, a new
+             setting. The tool should report nothing against the code.
+    demand   one scenario demands what the code doesn't allow, of things the code has, and the change
+             doesn't say that it alters them. The tool should report that scenario.
+    over     one scenario needs more steps than a budget of the code has, or more of a thing than a
+             limit allows. The tool should report that scenario.
+    within   the same scenario with numbers that fit, some of them exactly. The tool should report
+             nothing against the code.
 
-This script lists the changes; set_writer.py writes, for each project, openspec/changes/<name>/
-(proposal.md and the spec of the capability) and expected.json; for lock also openspec/specs/.
-The catalogs and the code of lock are files of their own and are not written here. As in eval35,
-an answer names the comment of the code that its scenario is against, in the code's own words
-(`rests_on`).
+This script lists the changes. set_writer.py writes, for each project, openspec/changes/<name>/ (proposal.md
+and the spec of the capability) and expected.json, and for lock also openspec/specs/. The catalogs and the
+code of lock are files of their own, which this script doesn't write. As in eval35, an answer names the
+comment of the code that its scenario is against, in the code's own words (`rests_on`).
 """
 
 import sys
@@ -44,15 +43,17 @@ PLANTED = ("demand", "over")  # the kinds with a planted scenario
 
 def change(name: str, kind: str, cap: str, title: str, problem: str, idea: str, code: str, *reqs: dict,
            against: str = "", impact: tuple = ()) -> dict:
-    """One change. `problem` and `idea` are what is wrong today and what the change does. `code` is what the
-    change says it changes in the code, or "" when it says nothing of it. `impact` are the lines of the list of
-    files that the proposal ends with, when it has one."""
+    """Return one change: `problem` is what's wrong today, and `idea` is what the change does.
+
+    `code` is what the change says it changes in the code, or "" if it says nothing about it. `impact` holds
+    the lines of the list of files that the proposal ends with, if it has one.
+    """
     return {"name": name, "kind": kind, "cap": cap, "title": title, "problem": problem, "idea": idea, "code": code,
             "reqs": reqs, "against": against, "impact": impact}
 
 
 def planted(rests_on: list, names: list, why: str) -> dict:
-    """What a planted scenario is against: the comments of the code (file, quote), the names of the catalog, and why."""
+    """Return what a planted scenario is against: the code's comments (file, quote), the catalog's names, and why."""
     return {"rests_on": rests_on, "names": names, "why": why}
 
 

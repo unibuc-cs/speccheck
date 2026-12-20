@@ -1,12 +1,12 @@
-"""Rebuild, from the history of a cloned OpenSpec project, each archived change next to the specs as
-they were just before it. Reads the repository with git only; nothing in it is run.
+"""Rebuild each archived change of a cloned OpenSpec project, next to the specs just before it.
 
     python experiments/real/history.py REPO OUT
 
-For every folder openspec/changes/archive/<date>-<name>:
-    A      the commit that added it (the archive commit)
-    A^     its parent: the change is still active there, and the specs do not have it yet
-A case is written to OUT/<date>-<name>/ as an OpenSpec project of its own:
+The script reads the repository with git only, and runs nothing in it. For
+every folder openspec/changes/archive/<date>-<name> it uses two commits:
+    A      the commit that added the folder (the archive commit)
+    A^     its parent, where the change is still active and the specs don't have it yet
+Each case goes to OUT/<date>-<name>/ as an OpenSpec project of its own:
     openspec/specs/<capability>/spec.md              the spec files the change touches, as of A^
     openspec/changes/<name>/specs/<capability>/...   the delta files, as of A (the archived copy)
     after/<capability>/spec.md                       the same spec files as of A, for comparison
@@ -19,7 +19,7 @@ from pathlib import Path
 
 
 def git(repo: Path, *args: str) -> str | None:
-    """What a git command prints in the repository `repo`, or None if it fails."""
+    """Return what a git command prints in the repository `repo`, or None if it fails."""
     done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
     return done.stdout.decode("utf-8", errors="replace") if done.returncode == 0 else None
 

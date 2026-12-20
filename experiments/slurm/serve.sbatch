@@ -1,5 +1,5 @@
 #!/bin/bash
-# serve.sbatch: start an OpenAI-compatible vLLM server for speccheck on the SLURM GPU node.
+# Start an OpenAI-compatible vLLM server for speccheck on the SLURM GPU node.
 #
 # Submit (from ~/speccheck on the cluster):
 #     sbatch serve.sbatch                  # 2 GPUs = 2 model replicas behind one endpoint
@@ -25,7 +25,7 @@
 MODEL=Qwen/Qwen3.8-27B-FP8
 PORT=${PORT:-18200}
 
-# The environment that already has vLLM installed.
+# Use the environment that already has vLLM installed.
 source "$HOME/.venv/bin/activate"
 
 # vLLM likes to compile some GPU kernels with the CUDA compiler (nvcc) when it

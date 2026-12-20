@@ -1,10 +1,13 @@
-"""Pick the real changes to run and lay them out as an evaluation set (no expected findings).
+"""Pick the real changes to run and lay them out as an evaluation set, with no expected findings.
 
     python experiments/real/batch.py CASES OUT STEP OFFSET
 
-The pool: changes our merge accepts, with at least 5 scenarios in the spec files they touch before
-the change, at least one scenario added or reworded, and at most 60 scenarios in the merged document.
-Of the pool, in date order, every STEP-th case starting at OFFSET is copied to OUT/<case>_real/.
+The pool holds the changes that our merge accepts and that have
+- at least 5 scenarios in the spec files they touch, before the change,
+- at least one scenario added or reworded,
+- at most 60 scenarios in the merged document.
+Going through the pool in date order, the script copies every STEP-th case,
+starting at OFFSET, to OUT/<case>_real/.
 """
 import json
 import shutil

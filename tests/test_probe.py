@@ -1,8 +1,8 @@
-"""Tests for the questions of probe.py (formalize step 6), the marks on doubtful
-conflicts, and the findings that depend on the reading of an ambiguous rule.
+"""Tests for the questions of probe.py (formalize step 6) and the marks on doubtful conflicts.
 
-No LLM, no GPU: the LLM is replaced by a stand-in that answers by a fixed
-policy, so these tests check what the code does with the answers.
+They also check the findings that depend on the reading of an ambiguous rule. No LLM, no GPU:
+a stand-in that answers by a fixed policy replaces the LLM, so the tests check what the code
+does with the answers.
 """
 
 from speccheck.checks import Switches, analyze, settled
@@ -13,7 +13,7 @@ from speccheck.probe import FACT_SYSTEM, LINK_SYSTEM, QUESTION_SYSTEM, READINGS_
 from shared import Counting, symbols
 
 def ambiguities(findings):
-    """Only the ambiguity findings (a one-rule spec also has gaps)."""
+    """Return only the ambiguity findings (a one-rule spec also has gaps)."""
     return [f for f in findings if f["type"] == "ambiguity"]
 
 
@@ -22,7 +22,7 @@ def conflicts(findings):
 
 
 class FakeLLM:
-    """Stands in for llm.LLM.
+    """A stand-in for llm.LLM that answers by a fixed policy.
 
     readings      the other readings it proposes for every rule
     prefer        the reading text it says the words support, or None for "either"
@@ -59,12 +59,12 @@ class FakeLLM:
 
 
 def test_a_conflict_the_facts_call_impossible_is_marked_doubtful():
-    """Two symbols for complementary conditions can both be true for the solver.
+    """A conflict that the facts call impossible is kept, but marked doubtful.
 
-    "At least 24 hours" and "less than 24 hours" became two yes/no symbols,
-    so the solver finds a situation where both rules apply. The fact that
-    they exclude each other does not remove the conflict (facts never remove
-    findings), but marks it as doubtful.
+    "At least 24 hours" and "less than 24 hours" are two yes/no symbols here,
+    and the solver can make both true, so it finds a situation where both
+    rules apply. The fact that they exclude each other doesn't remove the
+    conflict (facts never remove findings), but marks it as doubtful.
     """
     formal = {
         "symbols": symbols("at_least_24h", "less_than_24h", "fee"),
@@ -81,10 +81,10 @@ def test_a_conflict_the_facts_call_impossible_is_marked_doubtful():
 
 
 def test_a_conflict_that_needs_two_events_at_once_is_marked_doubtful():
-    """A visitor signs up while a subscriber changes an address: two events at once.
+    """A clash between a visitor signing up and a subscriber changing an address is marked doubtful.
 
-    One snapshot allows it, so the solver proves the clash; the conflict is
-    kept but marked, because requirements are written for one event at a time.
+    These are two events at once. One snapshot allows that, so the solver proves the clash.
+    It's kept but marked, because requirements are written for one event at a time.
     """
     formal = {
         "symbols": symbols("signup", "address_changed", "email_sent", events=("signup", "address_changed")),
@@ -96,18 +96,18 @@ def test_a_conflict_that_needs_two_events_at_once_is_marked_doubtful():
     (conflict,) = conflicts(analyze(formal))
     assert conflict["simultaneous_events"] == ["address_changed", "signup"]
 
-    # The same clash with one event and one state is not marked.
+    # The same clash with one event and one state isn't marked.
     formal["symbols"] = symbols("signup", "address_changed", "email_sent", events=("signup",))
     (conflict,) = conflicts(analyze(formal))
     assert "simultaneous_events" not in conflict
 
 
 def test_a_trigger_counts_even_when_the_translation_leaves_it_out():
-    """"A connection attempt fails for the third time", translated as the count alone.
+    """A rule's trigger counts even when its translation is the count alone.
 
-    As a count, the rule looks like a state, and its clash with another event
-    seems to need one event only. formalize._read named the event it reacts
-    to (its trigger), so the conflict is marked: it needs two events at once.
+    "A connection attempt fails for the third time", translated as a count, looks like a state,
+    so its clash with another event seems to need one event only. formalize._read named the event
+    the rule reacts to (its trigger), so the conflict is marked: it needs two events at once.
     """
     formal = {
         "symbols": symbols("failed_connections", "connection_failed", "unblock_pressed", "blocked",
@@ -121,16 +121,16 @@ def test_a_trigger_counts_even_when_the_translation_leaves_it_out():
     }
     (conflict,) = conflicts(analyze(formal))
     assert conflict["simultaneous_events"] == ["connection_failed", "unblock_pressed"]
-    del formal["rules"][0]["trigger"]  # without it, a count and one event
+    del formal["rules"][0]["trigger"]  # without the trigger, it's a count and one event
     (conflict,) = conflicts(analyze(formal))
     assert "simultaneous_events" not in conflict
 
 
 def test_one_rule_reacting_to_an_event_is_not_two_events():
-    """D2 reacts to the owner's confirmation; D4 always applies (soft deletion).
+    """A conflict in which only one rule reacts to an event needs one event, and isn't doubted.
 
-    "deleted" is marked as an event, and it is in D4's antecedent, but D4
-    does not react to it: the conflict needs one event, and stays undoubted.
+    D2 reacts to the owner's confirmation. D4 always applies (soft deletion).
+    "deleted" is marked as an event and is in D4's antecedent, but D4 doesn't react to it.
     """
     formal = {
         "symbols": symbols("confirmed", "deleted", "removed", "retained", events=("confirmed", "deleted")),
@@ -148,7 +148,7 @@ def test_one_rule_reacting_to_an_event_is_not_two_events():
 
 
 def formal_with_one_rule(status="accepted", alternative=None):
-    """A fine is due on a loan of exactly 14 days (one possible reading)."""
+    """Return a model with one rule: a fine is due on a loan of exactly 14 days (one possible reading)."""
     rule = {"id": "L5", "text": "WHEN a member has had a book on loan for 14 days, add a fine.",
             "status": status, "reading": "exactly 14 days",
             "antecedent": "(= loan_days 14)", "consequent": "fine_added"}
@@ -162,8 +162,8 @@ def formal_with_one_rule(status="accepted", alternative=None):
     }
 
 
-# Other readings the stand-in proposes: one that differs, one that only
-# rewrites the translation (and must be dropped), one that is malformed.
+# The other readings that the stand-in proposes: one that differs, one that only
+# rewrites the translation and must be dropped, and one that's malformed.
 AT_LEAST = {"reading": "14 days or more", "antecedent": "(>= loan_days 14)", "consequent": "fine_added"}
 READINGS = [
     AT_LEAST,
@@ -198,9 +198,9 @@ def test_answers_for_the_translation_confirm_it():
 
 
 def test_answers_for_the_other_reading_make_the_rule_ambiguous():
-    """The 8 samples agreed on "exactly 14"; asked, the words support "14 or more".
+    """A rule whose words support the other reading becomes ambiguous, and its translation isn't silently replaced.
 
-    The translation is not replaced silently: the author is asked.
+    The 8 samples agree on "exactly 14", but the words support "14 or more": the author is asked.
     """
     formal = formal_with_one_rule()
     question(FakeLLM(READINGS, prefer="14 days or more"), formal, Vocabulary(formal["symbols"]),
@@ -212,13 +212,13 @@ def test_answers_for_the_other_reading_make_the_rule_ambiguous():
 
 
 def test_a_split_in_the_samples_is_settled_by_the_words():
-    """The samples split between two readings; the question decides between them."""
+    """When the samples split between two readings, the question decides between them."""
     formal = formal_with_one_rule(status="ambiguous", alternative=AT_LEAST)
     # Nothing is proposed for a rule whose samples split: its second group is the other reading.
     question(FakeLLM(readings=[], prefer="exactly 14 days"), formal, Vocabulary(formal["symbols"]),
              "", temperature=0.7)
     assert [p["reading"] for p in formal["rules"][0]["probes"]] == ["14 days or more"]
-    assert ambiguities(analyze(formal)) == []                       # the words decide: noise
+    assert ambiguities(analyze(formal)) == []                       # the words decide, so the split was noise
     assert len(ambiguities(analyze(formal, use=Switches(questions=False)))) == 1  # as the samples left it
 
 
@@ -226,11 +226,11 @@ def test_a_split_in_the_samples_is_settled_by_the_words():
 
 
 def test_a_conflict_that_the_other_reading_adds_or_removes_is_named():
-    """L5 is ambiguous: a fine at exactly 14 days, or from 14 days on.
+    """Whichever reading the checks use, the report names the conflict that the other reading adds or removes.
 
-    L6 says that a loan of 20 days has no fine. With "exactly 14" the two
-    never apply together; with "14 or more" they clash at 20 days. Whichever
-    reading the checks use, the report must say that the other one differs.
+    L5 is ambiguous: a fine at exactly 14 days, or from 14 days on. L6 says
+    that a loan of 20 days has no fine. With "exactly 14" the two never apply
+    together. With "14 or more" they clash at 20 days.
     """
     no_fine_at_20 = {"id": "L6", "text": "", "status": "accepted",
                      "antecedent": "(= loan_days 20)", "consequent": "(not fine_added)"}
@@ -257,17 +257,17 @@ def test_a_conflict_that_the_other_reading_adds_or_removes_is_named():
     # "A loan of 20 days" is also a special case of "14 days or more", and the title says both.
     assert "Conflict (depends on the reading of L5, L6 is a special case of L5)" in render(findings, [formal], "loans")
 
-    # The experiments can switch this off: the findings then say nothing of the other reading.
+    # The experiments can switch this off: the findings then say nothing about the other reading.
     plain = analyze(formal, use=Switches(readings=False))
     assert "depends_on_reading" not in conflicts(plain)[0] and "other_reading" not in ambiguities(plain)[0]
 
 
 def test_a_gap_that_the_other_reading_covers_is_named():
-    """ "WHEN motion is detected at night, switch the lamp on": must it be night?
+    """For "WHEN motion is detected at night, switch the lamp on", the gap the other reading covers is named.
 
-    Reading 1 needs motion and night, so there are two gaps: "motion, and it
-    is not night" and "no motion". With reading 2 (motion is enough) a rule
-    applies in the first, so only that gap depends on the reading.
+    Must it be night? Reading 1 needs motion and night, so there are two gaps:
+    "motion, and it is not night" and "no motion". With reading 2 (motion is
+    enough) a rule applies in the first, so only that gap depends on the reading.
     """
     formal = {
         "symbols": symbols("motion", "night", "lamp_on", events=("motion",)),
@@ -286,7 +286,7 @@ def test_a_gap_that_the_other_reading_covers_is_named():
 
 
 def test_ambiguities_that_change_another_finding_come_first():
-    """M1 is ambiguous too, but neither of its readings touches any other rule."""
+    """An ambiguity that changes another finding comes before M1, whose readings touch no other rule."""
     formal = formal_with_one_rule(status="ambiguous", alternative=AT_LEAST)
     formal["symbols"] += symbols("third_visit", "badge", "email")
     formal["rules"] = [
@@ -308,7 +308,7 @@ def test_ambiguities_that_change_another_finding_come_first():
 
 
 def formal_with_a_link():
-    """D2 demands `removed`, a symbol no other rule uses; a link says what it means."""
+    """Return a model where D2 demands `removed`, a symbol no other rule uses, and a link says what it means."""
     return {
         "symbols": symbols("confirmed", "removed", "retained"),
         "background": [{"id": "F1", "text": "", "formula": "(=> (and confirmed removed) (not retained))",
@@ -323,7 +323,7 @@ def formal_with_a_link():
 
 
 def accept_all(formal):
-    """The rules are marked "rejected" above only so that no readings are probed."""
+    """Mark every rule accepted. They're "rejected" above only so that no readings are probed."""
     for rule in formal["rules"]:
         rule["status"] = "accepted"
 
@@ -331,7 +331,7 @@ def accept_all(formal):
 def test_a_link_the_answers_confirm_is_used():
     formal = formal_with_a_link()
     # Situation: deletion confirmed, record still retained. Can D2 be fully
-    # obeyed while the record is retained? Mostly: impossible.
+    # obeyed while the record is retained? Most answers say it's impossible.
     question(FakeLLM(link_answers=["impossible"] * 7 + ["possible"]), formal,
              Vocabulary(formal["symbols"]), "", temperature=0.7)
     check = formal["background"][0]["check"]
@@ -342,10 +342,10 @@ def test_a_link_the_answers_confirm_is_used():
 
 
 def formal_with_a_wrong_fact():
-    """D4 retains deleted records; two voted facts say a deleted record is not retained.
+    """Return a model where D4 retains deleted records, and two voted facts say they aren't retained.
 
-    F1 is right ("a removed record is not retained"), F3 is wrong for this
-    spec ("a deleted property has its record removed"): together they make D4
+    F1 is right ("a removed record is not retained"). F3 is wrong for this spec
+    ("a deleted property has its record removed"). Together they make D4
     impossible to obey, which hides the clash of D2 ("remove") and D4.
     """
     return {
