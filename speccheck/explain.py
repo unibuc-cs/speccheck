@@ -1,13 +1,13 @@
-"""explain.py: stage 3, from findings to a report a person can read. LLM.
+"""Turn the findings into a report a person can read (stage 3). LLM.
 
-The solver's findings are facts about formulas. This stage says them in the
-words of the requirements and attaches two choices to each, as Kiro does:
+The solver's findings are facts about formulas. This stage says them in the words of
+the requirements, and gives each one two choices, as Kiro does:
 
     A) keep the requirements as they are
     B) one specific change
 
-The LLM only rewords. It is given each finding as a fact and cannot alter it.
-The one decision it makes is which scenarios are worth showing (`judge`).
+The LLM only rewords. It gets each finding as a fact and can't alter it. The one
+decision it makes is which scenarios are worth showing (`judge`).
 
 Four functions, used in this order:
 
@@ -16,10 +16,10 @@ Four functions, used in this order:
     judge      the LLM picks the surprising scenarios and words them
     render     the Markdown report
 
-"models" below is the list of formal models of the document (formal.json
-dicts). There is one, unless a change is checked in parts (change.parts):
-then there is one model for each part, and a finding says in "model" which
-part its situation is written in.
+"models" below is the list of formal models of the document (formal.json dicts).
+There's one, unless a change is checked in parts (change.parts): then there's one
+model for each part, and a finding says in "model" which part its situation is
+written in.
 """
 
 from .checks import DOUBTS, is_doubtful
@@ -78,10 +78,10 @@ If the finding says it may be a false alarm (assumed facts make its \
 situation impossible, or it needs two events at the same moment), say so, \
 and say why in plain words."""
 
-# "situation" comes first on purpose. The model writes the fields in this
-# order, so it has to restate the proven situation fact by fact before it
-# explains anything. Without this step it tended to drift to a more "natural"
-# situation, e.g. describing an order as submitted when the fact was FALSE.
+# "situation" comes first on purpose. The model writes the fields in this order,
+# so it has to restate the proven situation fact by fact before it explains
+# anything. Without that step it drifts toward a more "natural" situation, e.g.
+# describing an order as submitted when the fact is FALSE.
 EXPLAIN_SCHEMA = form(situation=TEXT, title=TEXT, explanation=TEXT, option_a=TEXT, option_b=TEXT)
 
 JUDGE_SYSTEM = """\
@@ -127,17 +127,16 @@ MAX_SCENARIOS = 3
 
 
 def evidence(finding: dict, formal: dict) -> str:
-    """State one solver finding in exact, technical words. No LLM involved.
+    """Return one solver finding in exact, technical words, with no LLM involved.
 
-    formal  the formal model the finding's witness is written in.
-
-    This text is the "fact sheet" given to the LLM, and it is also printed in
-    the report under each explanation so the reader can see what was proven.
+    This text is the "fact sheet" the LLM gets, and the report prints it under each
+    explanation, so the reader can see what was proven. `formal` is the formal model
+    the finding's witness is written in.
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
 
     def situation(witness: dict) -> str:
-        """A witness as text, on the lines after the sentence that names it."""
+        """Return a witness as text, on the lines after the sentence that names it."""
         return "\n" + describe(witness, descriptions)
 
     if finding["type"] == "code":  # code_check.py: one rule of a change against the code of the project
@@ -158,8 +157,8 @@ def evidence(finding: dict, formal: dict) -> str:
             end = finding["at_end"]
             text += (f"\nThe conditions leave {end['symbol']} open. This is the {end['end']} value they allow, "
                      f"{end['value']}; with other values the requirements may be obeyed.")
-        # A conflict that needs assumed facts is only as true as those facts,
-        # so they are spelled out as part of what was proven.
+        # A conflict that needs assumed facts is only as true as those facts, so
+        # they're spelled out as part of what was proven.
         fact_texts = {fact["id"]: fact["text"] for fact in formal.get("background", [])}
         if finding.get("facts"):
             text += "\nThis depends on assumptions that are not stated in the requirements:"
@@ -230,7 +229,7 @@ def evidence(finding: dict, formal: dict) -> str:
         return (f"The requirements rule out this situation:{situation(finding['when'])}"
                 f"\nRequirement {other} would apply in it, but requirement {forbidder} makes it impossible.")
     # A requirement whose translation demands nothing: not a question about two
-    # readings, but a requirement that the checks could not use.
+    # readings, but a requirement that the checks couldn't use.
     if finding.get("found_by") == "empty":
         return (f"Requirement {finding['rule']} could not be written in logic: no symbol of the "
                 f"formal model stands for what it demands, so its translation demands nothing."
@@ -266,16 +265,16 @@ def evidence(finding: dict, formal: dict) -> str:
 
 
 def _requirements(formal: dict) -> str:
-    """The requirements of one formal model as "id: text" lines, for the prompts."""
+    """Return the requirements of one formal model as "id: text" lines, for the prompts."""
     return "\n".join(f"{r['id']}: {r['text']}" for r in formal["rules"])
 
 
 def explain(llm: LLM, findings: list[dict], models: list[dict]) -> list[dict]:
-    """Ask the LLM to word each defect. Returns them with the wording added.
+    """Ask the LLM to word each defect, and return the findings with the wording added.
 
-    Each returned finding has the extra keys situation, title, explanation,
-    option_a, option_b. ("situation" is the model's own restatement of the
-    witness; it is kept in findings.json but not printed in the report.)
+    Each gets the keys situation, title, explanation, option_a and option_b.
+    "situation" is the model's own restatement of the witness: it's kept in
+    findings.json, but the report doesn't print it.
     """
     def explain_one(finding: dict) -> dict:
         # The fact sheet names the assumed facts a finding depends on (if any),
@@ -292,13 +291,12 @@ def explain(llm: LLM, findings: list[dict], models: list[dict]) -> list[dict]:
 
 
 def judge(llm: LLM, scenarios: list[dict], models: list[dict], spec_text: str) -> list[dict]:
-    """Ask the LLM how surprising each scenario is. Returns the top ones, worded.
+    """Ask the LLM how surprising each scenario is, and return the top ones, worded.
 
-    spec_text  the document itself: the judge needs the goal it states.
-
-    The scenarios are proven; the judge only scores how much each deserves the
-    author's attention ("surprise", 0 to 3). Those scored below MIN_SURPRISE
-    are dropped, and at most MAX_SCENARIOS are returned, highest score first.
+    The scenarios are proven; the judge only scores how much each deserves the author's
+    attention ("surprise", 0 to 3). Those scored below MIN_SURPRISE are dropped, and at
+    most MAX_SCENARIOS come back, highest score first. `spec_text` is the document
+    itself: the judge needs the goal it states.
     """
     def judge_one(scenario: dict) -> dict:
         formal = models[scenario.get("model", 0)]
@@ -314,23 +312,22 @@ def judge(llm: LLM, scenarios: list[dict], models: list[dict], spec_text: str) -
 
 def render(findings: list[dict], models: list[dict], title: str, note: list[str] = (),
            parts: bool = False) -> str:
-    """Build the Markdown report. Works with or without the LLM wording.
+    """Build the Markdown report. It works with or without the LLM's wording.
 
-    The report is the formal analysis: what the solver proved. If the optional
-    review ran (refine.py), its notes follow as a second part, kept apart so
-    the reader always knows how much to trust a finding.
+    The report is the formal analysis: what the solver proved. If the optional review
+    ran (refine.py), its notes follow as a second part, kept apart so the reader always
+    knows how much to trust a finding.
 
-    note   lines to put under the summary line (the check of a change says
-           there which findings it shows, see change.report_lines)
-    parts  the models are those of the parts of one large project
-           (change.parts)
+    note   lines to put under the summary line (the check of a change says there which
+           findings it shows, see change.report_lines)
+    parts  the models are those of the parts of one large project (change.parts)
     """
     solver = [f for f in findings if f["type"] != "review"]
     notes = [f for f in findings if f["type"] == "review"]
     counts = {kind: sum(f["type"] == kind for f in solver)
               for kind in ("conflict", "gap", "ambiguity", "scenario", "code")}
     # Requirements whose translation demands nothing are listed with the
-    # ambiguities, and counted apart: they were not checked.
+    # ambiguities, and counted apart: they weren't checked.
     unchecked = sum(f.get("found_by") == "empty" for f in solver)
     counts["ambiguity"] -= unchecked
     doubtful = {kind: sum(f["type"] == kind and is_doubtful(f) for f in solver)
@@ -352,7 +349,7 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
         *([""] if note else []), *note,
     ]
     # The questions of probe.py that the limit for a document left out
-    # (probe.MAX_PAIRS, probe.MAX_QUESTIONS): what they could have found is not
+    # (probe.MAX_PAIRS, probe.MAX_QUESTIONS): what they could have found isn't
     # in this report.
     left_out = {what: sum(model.get(f"{key}_pairs_skipped", 0) for model in models)
                 for what, key in (("two outcomes", "outcome"), ("two conditions", "condition"),
@@ -365,7 +362,7 @@ def render(findings: list[dict], models: list[dict], title: str, note: list[str]
                   + ", ".join(f"{count} about {what}" for what, count in left_out.items() if count) + "."]
 
     def section(level: str, number: int, kind: str, finding: dict, footer: str) -> list[str]:
-        """One finding: heading, explanation with the two options, footer."""
+        """Return the lines of one finding: heading, explanation with the two options, footer."""
         heading = finding.get("title", "")
         block = ["", f"{level} {number}. {kind}" + (f": {heading}" if heading else ""), ""]
         if "explanation" in finding:

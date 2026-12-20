@@ -1,4 +1,4 @@
-"""change.py: check an OpenSpec change against the specs that already exist. No LLM here.
+"""Check an OpenSpec change against the specs that already exist. No LLM here.
 
 In an OpenSpec project the specs say what the system does today, and new work
 arrives as a change, a folder that holds only the difference:
@@ -16,45 +16,25 @@ arrives as a change, a folder that holds only the difference:
         - **WHEN** the account belongs to an administrator
         - **THEN** the system does not lock the account
 
-Neither file has a conflict on its own; together they do. This module does the
-steps around the usual pipeline (cli.py, with --change), which plan.md 5.8 follows
-on this example:
+Neither file has a conflict on its own; together they do. This module does the steps
+around the usual pipeline (cli.py, with --change), which plan.md 5.8 follows on this
+example:
 
 1. merge(): apply the change to the specs, as `openspec archive` would, and write
-   everything into ONE document. Every scenario gets a label, R1, R2, ..., written
-   into its header ("#### Scenario R4: Lockout threshold"). formalize._read uses a
-   document's own labels as rule ids, so afterwards we know which rules the change
-   added or modified. The scenarios that the change removes stay in the document,
-   with labels of their own, X1, X2, ..., and are formalized with the same symbols.
+   everything into ONE document. Every scenario gets a label, R1, R2, ..., in its
+   header ("#### Scenario R4: Lockout threshold"). formalize._read uses a document's
+   own labels as rule ids, so afterwards we know which rules the change added or
+   modified. The scenarios the change removes stay in the document, with labels of
+   their own, X1, X2, ..., and are formalized with the same symbols.
 2. The merged document is formalized like any spec.
-3. after_model(): the removed rules are taken out of the formal model and kept apart
-   in it ("removed_rules"). The checks run on what is left. The removed rules serve
-   one question (checks.find_gaps): is there a situation that a removed rule covered
-   and that no rule covers now? That gap was opened by the change.
+3. after_model(): take the removed rules out of the formal model, and keep them apart
+   in it ("removed_rules"). The checks run on what's left. The removed rules serve one
+   question (checks.find_gaps): is there a situation that a removed rule covered and
+   that no rule covers now? That gap was opened by the change.
 4. about_change(): keep the findings that involve the change. A conflict among
-   requirements that existed before is not the change's fault.
+   requirements that existed before isn't the change's fault.
 
-A delta file has up to four sections, applied in this order:
-
-    ## RENAMED Requirements     - FROM: `### Requirement: Old name`
-                                - TO: `### Requirement: New name`
-    ## REMOVED Requirements     ### Requirement: <name>      (the text below it is a reason)
-    ## MODIFIED Requirements    ### Requirement: <name>      (the full new text)
-    ## ADDED Requirements       ### Requirement: <name>      (the full text)
-
-Requirements are matched by their name, and inside a MODIFIED requirement the
-scenarios by theirs. So a scenario is existing (it was there, and its text is the
-same), modified (it was there, with another text), added, or removed (its requirement
-is REMOVED, or the new text of its MODIFIED requirement has no scenario of that
-name). A capability that has no spec yet gets one from its ADDED requirements.
-
-A project too large for one document (PART_LIMIT) is checked in parts (parts): one
-document for each spec file that the change does not touch, holding that file and the
-files that the change touches. A scenario has the label that it has in the document
-of the whole project, so a rule of the change is the same rule in every part, and
-combine_parts puts the findings of the parts together. A project can also hold
-examples: scenarios that describe one concrete case, not a rule for all cases (merge,
-`examples`).
+A project too large for one document is checked in parts (parts, combine_parts).
 """
 
 import re
@@ -66,9 +46,8 @@ from typing import NamedTuple
 from .checks import is_doubtful, weakness
 from .logic import Vocabulary
 
-# A document with more scenarios than this is checked in parts (see parts). It
-# is the longest document that formalize._read was tested on
-# (experiments/sets/size2).
+# A document with more scenarios than this is checked in parts (see parts). It's
+# the longest document formalize._read was tested on (experiments/sets/size2).
 PART_LIMIT = 100
 
 REQUIREMENT = re.compile(r"^###\s+Requirement:\s*(.+?)\s*$")
@@ -78,7 +57,7 @@ RENAME = re.compile(r"^\s*-\s*(FROM|TO):\s*`?\s*###\s+Requirement:\s*(.+?)\s*`?\
 
 
 class Merged(NamedTuple):
-    """The specs with a change applied, as one document. Plain data, so that it can be saved as JSON."""
+    """The specs with a change applied, as one document. Plain data, so it can be saved as JSON."""
     name: str           # the change's folder name
     text: str           # the document; every scenario header carries its label
     scenarios: dict     # label -> {"capability", "requirement", "scenario", "status"};
@@ -98,21 +77,19 @@ class _Requirement(NamedTuple):
 
 
 def merge(change_dir: Path, only: set | None = None, examples: str | None = None) -> Merged:
-    """Apply the change in `change_dir` to its project's specs; return them as one labelled document.
+    """Apply a change to its project's specs, and return them as one labelled document.
 
-    change_dir is openspec/changes/<name>; the specs are in openspec/specs,
-    two folders up. A delta that names a requirement which does not exist (or
-    adds one that does) raises ValueError, as `openspec archive` refuses it.
+    `change_dir` is openspec/changes/<name>; the specs are in openspec/specs, two folders
+    up. Requirements are matched by name, and so are the scenarios inside a MODIFIED
+    requirement (_rewritten). A delta that names a requirement which doesn't exist (or
+    adds one that does) raises ValueError, as `openspec archive` refuses it. A capability
+    that has no spec yet gets one from its ADDED requirements.
 
-    only      the document holds only these spec files (capabilities); their
-              scenarios have the labels they have in the whole document (see
-              parts).
-    examples  a pattern (a regular expression). A scenario is an example when
-              the pattern is found in its text, which is its name and the
-              lines below it: "^Example:" for names that start so, "^kind:
-              example$" for such a line below the name. An example describes
-              one concrete case; a conflict in a situation that says more
-              than the example does is doubtful (checks._mark_examples).
+    only      the document holds only these spec files (capabilities); their scenarios
+              have the labels they have in the whole document (see parts)
+    examples  a regular expression that makes a scenario an example when it matches in its
+              name or the lines below ("^Example:", "^kind: example$"). A conflict in a
+              situation that says more than an example does is doubtful (checks._mark_examples).
     """
     specs_dir = change_dir.parent.parent / "specs"
     specs = _load(specs_dir)
@@ -137,7 +114,7 @@ def merge(change_dir: Path, only: set | None = None, examples: str | None = None
             specs[capability][1] = requirements = {new if name == old else name: requirement
                                                    for name, requirement in requirements.items()}
         for name in sections.get("REMOVED", {}):
-            # It stays in the document, marked: step 3 of the module docstring needs its rules.
+            # It stays in the document, marked: after_model needs its rules (step 3 at the top).
             gone = requirements[existing(name, "REMOVED")]
             requirements[name] = _Requirement(gone.sentence, [(scenario, lines, "removed")
                                                               for scenario, lines, _ in gone.scenarios],
@@ -153,17 +130,13 @@ def merge(change_dir: Path, only: set | None = None, examples: str | None = None
 
 
 def parts(change_dir: Path, against: str | None = None, limit: int | None = None) -> list[set]:
-    """The documents in which a change is checked: for each, the names of its spec files (capabilities).
+    """Return the documents to check a change in, each as a set of spec files (capabilities).
 
-    Usually that is one document with every spec file. When it would have
-    more than `limit` scenarios (PART_LIMIT if not given), the change is
-    checked in parts: one document for each spec file that the change does
-    not touch, with that file and the files that the change touches. What is
-    lost: a conflict that needs rules of three spec files.
-
-    against  check the change only against the spec files whose name matches
-             this pattern ("billing-*", as for file names); the files that
-             the change touches are always in
+    Usually that's one document with every spec file. Over `limit` scenarios (PART_LIMIT
+    if not given), there's one document for each spec file the change doesn't touch, with
+    that file and the files the change touches. What's lost: a conflict that needs rules
+    of two spec files the change doesn't touch. `against` keeps only the spec files whose
+    name matches it ("billing-*", as for file names), and those the change touches.
     """
     touched = {delta.parent.relative_to(change_dir / "specs").as_posix()
                for delta in (change_dir / "specs").glob("**/spec.md")}
@@ -176,7 +149,7 @@ def parts(change_dir: Path, against: str | None = None, limit: int | None = None
 
 
 def _load(specs_dir: Path) -> dict:
-    """The specs that exist: capability -> [the lines before its first requirement, {name: _Requirement}]."""
+    """Return the specs that exist: capability -> [the lines before its first requirement, {name: _Requirement}]."""
     specs = {}
     for spec_file in sorted(specs_dir.glob("**/spec.md")):
         capability = spec_file.parent.relative_to(specs_dir).as_posix()
@@ -188,16 +161,15 @@ def _load(specs_dir: Path) -> dict:
 def _document(specs: dict, name: str, only: set | None = None, examples: re.Pattern | None = None) -> Merged:
     """Write the specs into one document, and label the scenarios on the way.
 
-    R1, R2, ... for the scenarios that are in the specs after the change, X1,
-    X2, ... for those that the change removes. `only` and `examples`: see
-    merge.
+    The labels are R1, R2, ... for the scenarios that are in the specs after the change,
+    and X1, X2, ... for those the change removes. `only` and `examples`: see merge.
     """
     document, scenarios, changed_text, removed, removed_text = [], {}, [], [], []
     count = {"R": 0, "X": 0}
     for capability, (preamble, requirements) in specs.items():
         if only is not None and capability not in only:
-            # Left out of this document. Its scenarios are counted, so that
-            # the others get the labels they have in the whole document.
+            # Left out of this document. Its scenarios are counted, so the others
+            # get the labels they have in the whole document.
             for requirement in requirements.values():
                 for _, _, status in requirement.scenarios:
                     count["X" if status == "removed" else "R"] += 1
@@ -229,18 +201,12 @@ def _document(specs: dict, name: str, only: set | None = None, examples: re.Patt
 
 
 def _marked(lines: list[str]) -> list[tuple[str, bool]]:
-    """Each line with a mark: is it part of a fenced code block (``` or ~~~)?
+    """Return each line with a mark: is it part of a fenced code block (``` or ~~~)?
 
-    A spec may show its own format as an example:
-
-        ```
-        #### Scenario: Short name
-        - **WHEN** ...
-        ```
-
-    The headers in such a block are text. Read as headers they give a scenario
-    that says nothing, which the LLM rightly leaves out, and the run then stops
-    for a missing label (3 of 16 changes of a real project did).
+    A spec may show its own format in such a block ("#### Scenario: Short name", then
+    "- **WHEN** ..."). Those headers are text. Read as headers, they give a scenario
+    that says nothing, which the LLM rightly leaves out, and the run then stops for a
+    missing label (3 of 16 changes of a real project did).
     """
     marked, inside = [], False
     for line in lines:
@@ -252,7 +218,7 @@ def _marked(lines: list[str]) -> list[tuple[str, bool]]:
 
 
 def _parsed(lines: list[str], status: str) -> _Requirement:
-    """The lines below a requirement's header, split into its sentence and its scenarios."""
+    """Split the lines below a requirement's header into its sentence and its scenarios."""
     sentence, scenarios = [], []
     for line, code in _marked(lines):
         header = None if code else SCENARIO.match(line)
@@ -266,13 +232,13 @@ def _parsed(lines: list[str], status: str) -> _Requirement:
 
 
 def _rewritten(old: _Requirement, new: _Requirement) -> _Requirement:
-    """A MODIFIED requirement: its new text, with the state of every scenario.
+    """Return a MODIFIED requirement: its new text, with the state of every scenario.
 
-    A scenario of the new text is "existing" when the old text has one of the
-    same name with the same words, "modified" when the words differ, "added"
-    when the name is new. A scenario that only the old text has is kept at the
-    end, as "removed". The sentence of the requirement counts as changed (see
-    Merged.changed_text) only if its words differ.
+    A scenario of the new text is "existing" when the old text has one of the same name
+    with the same words, "modified" when the words differ, and "added" when the name is
+    new. A scenario that only the old text has is kept at the end, as "removed". The
+    requirement's sentence counts as changed (see Merged.changed_text) only if its
+    words differ.
     """
     before = {scenario: lines for scenario, lines, _ in old.scenarios}
     scenarios = []
@@ -311,8 +277,19 @@ def _requirements(lines: list[str]) -> tuple[list[str], dict]:
 
 
 def _sections(lines: list[str]) -> dict:
-    """Read a delta file: {"ADDED": {name: lines}, "MODIFIED": {...}, "REMOVED": {...},
-    "RENAMED": [(old name, new name)], "PURPOSE": lines (only for a new capability)}."""
+    """Read a delta file into its sections.
+
+    A delta file has up to four sections, which merge applies in this order:
+
+        ## RENAMED Requirements     - FROM: `### Requirement: Old name`
+                                    - TO: `### Requirement: New name`
+        ## REMOVED Requirements     ### Requirement: <name>      (the text below it is a reason)
+        ## MODIFIED Requirements    ### Requirement: <name>      (the full new text)
+        ## ADDED Requirements       ### Requirement: <name>      (the full text)
+
+    Return {"ADDED": {name: lines}, "MODIFIED": {...}, "REMOVED": {...}, "RENAMED":
+    [(old name, new name)], "PURPOSE": lines (only for a new capability)}.
+    """
     found, kind, chunk = {}, "", []
 
     def close() -> None:
@@ -336,28 +313,25 @@ def _sections(lines: list[str]) -> dict:
 
 
 def _plain(text: str) -> str:
-    """Text without Markdown marks, case and extra spaces, for comparing two copies of a sentence."""
+    """Return text without Markdown marks, case and extra spaces, to compare two copies of a sentence."""
     return " ".join(re.sub(r"[*_`#]", "", text).lower().split())
 
 
 def _is_sentence_of(rule: dict, sentences: list[str]) -> bool:
-    """Is this rule one of these requirement sentences, taken by formalize._read for a rule of its own?"""
+    """Return True if the rule is one of these requirement sentences, which formalize._read took for a rule."""
     text = _plain(rule.get("text", ""))
     return bool(text) and any(text in sentence or sentence in text for sentence in sentences)
 
 
 def changed_rules(model: dict, merged: Merged) -> set[str]:
-    """The ids of the rules in `model` that the change added or modified.
+    """Return the ids of the rules in `model` that the change added or modified.
 
-    model is the formal model of the merged document, as the LLM made it.
-    Usually the changed rules are the labels of the added and modified
-    scenarios. formalize._read may also take a requirement's SHALL sentence
-    for a rule of its own; such a rule has no label, and it counts as changed
-    when its text is the sentence of an added requirement, or the new
-    sentence of a modified one.
-
-    Raises ValueError if a label is missing from the rules: then we cannot
-    tell the rules of the change from the others.
+    `model` is the formal model of the merged document, as the LLM made it. Usually the
+    changed rules are the labels of the added and modified scenarios. formalize._read
+    may also take a requirement's SHALL sentence for a rule of its own; such a rule has
+    no label, and it counts as changed when its text is the sentence of an added
+    requirement, or the new sentence of a modified one. Raise ValueError if a label isn't
+    among the rules exactly once: then we can't tell the rules of the change from the others.
     """
     ids = [rule["id"] for rule in model["rules"]]
     missing = [label for label in merged.scenarios if ids.count(label) != 1]
@@ -372,14 +346,13 @@ def changed_rules(model: dict, merged: Merged) -> set[str]:
 
 
 def after_model(model: dict, merged: Merged) -> dict:
-    """The formal model of the specs after the change: the removed rules taken out, and kept apart.
+    """Return the formal model after the change, with the removed rules taken out and kept apart.
 
-    model is the formal model of the merged document. Returned is a model
-    without the rules of the removed scenarios (and without the SHALL sentence
-    of a removed requirement, if formalize._read made a rule of it), without
-    the assumed facts that came from those rules, and with those rules under
-    "removed_rules". checks.analyze uses "removed_rules" for one thing: to see
-    which gap the change opened.
+    `model` is the formal model of the merged document. The result has no rules of the
+    removed scenarios (nor the SHALL sentence of a removed requirement, if
+    formalize._read made a rule of it) and no assumed facts that came from those rules,
+    and it has those rules under "removed_rules". checks.analyze uses "removed_rules"
+    for one thing: to see which gap the change opened.
     """
     gone = {label for label, scenario in merged.scenarios.items() if scenario["status"] == "removed"}
     gone |= {rule["id"] for rule in model["rules"]
@@ -399,7 +372,7 @@ def after_model(model: dict, merged: Merged) -> dict:
 
 
 def with_examples(model: dict, merged: Merged) -> dict:
-    """The formal model with "example": True in the rules of the scenarios that are examples (merge)."""
+    """Return the formal model with "example": True in the rules of the scenarios that are examples (merge)."""
     examples = {label for label, scenario in merged.scenarios.items() if scenario.get("example")}
     if not examples:
         return model
@@ -410,35 +383,18 @@ def with_examples(model: dict, merged: Merged) -> dict:
 def combine_parts(findings_per_part: list[list[dict]], models: list[dict], changed: list[set]) -> list[dict]:
     """Put together the findings of the parts in which a change was checked (see parts).
 
-    findings_per_part  for each part, the findings of checks.analyze
-    models, changed    for each part, its formal model (after_model) and the
-                       ids of its changed rules (changed_rules)
-
-    Every part holds the spec files that the change touches, so a finding
-    among their rules can show up in every part; one with a rule of another
-    file only in the part of that file. Findings are matched by what they
-    are about: a conflict by its set of rules, an ambiguity by its rule, a
-    gap as said below. Each gets
-
-        "model"  the index of the part its situation is written in
-        "parts"  "7/19": found in 7 of the 19 parts that hold all its rules
-                 (left out when one part holds them). A finding is shown as
-                 the strongest part has it, and the count is of the parts
-                 that have it so: a conflict that is doubtful in twenty
-                 parts and not in one says "1"
-
-    A gap is a situation over the symbols of one part. Two gaps count as the
-    same when they are about the same rules of the change (those that react
-    to its event, and the removed rules that covered it). A gap is kept only
-    if every part has it: where one part has none, a rule of that part's
-    other file covers the situation. Gaps that are not about the change are
-    dropped: among the rules of one other file alone, a gap says nothing
-    about the project.
+    `findings_per_part` holds each part's findings from checks.analyze; `models` and
+    `changed` hold each part's formal model (after_model) and changed rules
+    (changed_rules). Every part holds the spec files the change touches, so a finding
+    among their rules can show up in every part, and one with a rule of another file
+    only in the part of that file. Each finding gets "model", the index of the part its
+    situation is written in, and "parts": "7/19" when it was found in 7 of the 19 parts
+    that hold all its rules (left out when one part holds them).
     """
     holds = [{rule["id"] for rule in model["rules"]} for model in models]
     merged: dict[tuple, dict] = {}   # key -> the finding shown for it
     seen_in: Counter = Counter()     # key -> number of parts that have it
-    sure_in: Counter = Counter()     # key -> number of parts that have it and do not doubt it
+    sure_in: Counter = Counter()     # key -> number of parts that have it and don't doubt it
     for index, findings in enumerate(findings_per_part):
         keys, sure = set(), set()
         for finding in findings:
@@ -446,6 +402,11 @@ def combine_parts(findings_per_part: list[list[dict]], models: list[dict], chang
             if finding["type"] == "ambiguity":
                 key = ("ambiguity", finding["rule"])
             elif finding["type"] == "gap":
+                # A gap is a situation over the symbols of one part. Two gaps count as
+                # the same when they're about the same rules of the change: those that
+                # react to its event, and the removed rules that covered it. A gap that
+                # isn't about the change is dropped: among the rules of one other file
+                # alone, it says nothing about the project.
                 if not about_change(finding, models, changed):
                     continue
                 vocab = Vocabulary(models[index]["symbols"])
@@ -466,33 +427,36 @@ def combine_parts(findings_per_part: list[list[dict]], models: list[dict], chang
     kept = []
     for key, finding in merged.items():
         if key[0] == "gap":
+            # A gap stays only if every part has it: where one part has none, a rule
+            # of that part's other file covers the situation.
             if seen_in[key] < len(models):
                 continue
         else:
             rules = [finding["rule"]] if key[0] == "ambiguity" else finding["rules"]
             possible = sum(part.issuperset(rules) for part in holds)
             if possible > 1:
+                # The finding is shown as its strongest part has it, and the count is of
+                # the parts that have it so: a conflict that's doubtful in twenty parts
+                # and not in one says "1".
                 found = seen_in[key] if is_doubtful(finding) else sure_in[key]
                 finding["parts"] = f"{found}/{possible}"
         kept.append(finding)
-    # The usual order of types. Within a type, what is not doubtful comes
-    # first, and then the finding of most parts.
+    # The usual order of types. Within a type, what isn't doubtful comes first, and
+    # then the finding of most parts.
     order = {"ambiguity": 0, "conflict": 1, "gap": 2}
     return sorted(kept, key=lambda f: (order[f["type"]], is_doubtful(f), -int(f.get("parts", "0/1").split("/")[0])))
 
 
 def about_change(finding: dict, models: list[dict], changed: list[set]) -> bool:
-    """Does this finding involve the change?
+    """Return True if the finding involves the change.
 
-    models   the formal models after the change (after_model), one for each part
-    changed  for each model, the ids from changed_rules
-
+    `models` are the formal models after the change (after_model), one for each part,
+    and `changed` the ids from changed_rules for each. A finding involves the change if:
     - conflict, scenario: one of its rules is added or modified
     - ambiguity: its rule is added or modified
-    - gap: a removed rule covered its situation ("opened_by", from
-      checks.find_gaps); or its event is one that an added or modified rule
-      reacts to, as its trigger or in its condition. The gap in which no
-      event happens belongs to no rule.
+    - gap: a removed rule covered its situation ("opened_by", from checks.find_gaps), or
+      an added or modified rule reacts to its event, as its trigger or in its condition.
+      The gap in which no event happens belongs to no rule.
     """
     index = finding.get("model", 0)  # the model the finding's situation is written in
     model, ids = models[index], changed[index]
@@ -510,10 +474,10 @@ def about_change(finding: dict, models: list[dict], changed: list[set]) -> bool:
 
 
 def report_lines(merged: Merged, changed: set[str], left_out: int) -> tuple[list[str], list[str]]:
-    """The two parts that a change adds to report.md: a note for the top, and the list of rules.
+    """Return the two parts a change adds to report.md: a note for the top, and the list of rules.
 
-    changed   the changed rule ids of the first model
-    left_out  how many findings were not selected (they involve existing rules only)
+    changed   the ids of the changed rules (of all the parts, for a project in parts)
+    left_out  how many findings weren't selected (they involve existing rules only)
     """
     labels = {status: [label for label, scenario in merged.scenarios.items() if scenario["status"] == status]
               for status in ("added", "modified", "removed")}
@@ -536,6 +500,6 @@ def report_lines(merged: Merged, changed: set[str], left_out: int) -> tuple[list
 
 
 def _order(label: str) -> tuple:
-    """Sort key that puts R2 before R10."""
+    """Return a sort key that puts R2 before R10."""
     digits = re.sub(r"\D", "", label)
     return (int(digits) if digits else 0, label)

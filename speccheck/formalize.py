@@ -1,32 +1,29 @@
-"""formalize.py: stage 1, from spec text to formal.json. LLM + Z3.
+"""Turn the text of a spec into formal.json (stage 1). LLM and Z3.
 
-Six steps. Z3 only answers questions about formulas ("can any situation tell these
-two apart?"); the grouping, voting and counting is done by this file. N is `samples`,
-8 by default (speccheck --samples).
+There are six steps. Z3 only answers questions about formulas ("can any situation
+tell these two apart?"); this module does the grouping, voting and counting. N is
+`samples`, 8 by default (speccheck --samples).
 
     1. read     one LLM call lists the atomic rules of the document, each with the
-                event it reacts to (its trigger), and the symbols (variables) needed
-                to write them (_read).
-    2. sample   each rule is translated to logic N times, independently (_translate).
-    3. cluster  the N translations are put in groups that mean the same: two go
-                together when Z3 proves that no situation tells them apart. If they
-                (nearly) all mean the same, the rule is accepted. If they split into
-                two camps, it is ambiguous, and the second camp is the other reading
-                that probe.question asks about. If they scatter, or the chosen one
-                demands nothing, it is rejected (_judge). Translations that differ
-                only in which symbols they use vote first (_try_symbol_vote). A rule
-                that lacks a symbol for what it demands is read once more, alone,
-                and translated again with the longer list (_read_again).
-    4. facts    the LLM is asked N times which domain facts connect the symbols ("a
-                door cannot be open and closed"). A fact is kept when Z3 proves that
-                it follows from more than half of the N answers (_agreed_facts).
-    5. links    a rule whose outcome has a symbol that no other rule uses ("remove
-                the record") is translated N more times, with only the outcomes of
-                the other rules ("the record is retained"). If most answers agree
-                ("not retained"), that meaning becomes an assumed fact, a "link"
-                (_links).
-    6. probe    simple questions about concrete situations, each answered N times;
-                what most answers say counts. probe.py lists them in its header.
+                event it reacts to (its trigger), and the symbols needed (_read)
+    2. sample   the LLM translates each rule into logic N times, independently
+                (_translate)
+    3. cluster  translations that Z3 can't tell apart form a group (_judge). Nearly
+                all in one group: the rule is accepted. Two camps: it's ambiguous,
+                and probe.question asks about the second camp's reading. Scattered,
+                or the chosen one demands nothing: rejected. Translations that
+                differ only in their symbols vote first (_try_symbol_vote), and a
+                rule that lacks a symbol for its demand is read again on its own
+                and translated with the longer list (_read_again)
+    4. facts    the LLM lists N times the domain facts that connect the symbols ("a
+                door cannot be open and closed"); a fact stays when Z3 proves it
+                follows from more than half of the answers (_agreed_facts)
+    5. links    a rule whose outcome has a symbol no other rule uses ("remove the
+                record") is translated N more times, with only the other rules'
+                outcomes ("the record is retained"). A meaning most answers agree
+                on ("not retained") becomes an assumed fact, a link (_links)
+    6. probe    small questions about concrete situations, each asked N times;
+                the majority counts (probe.py lists them)
 
 The prompts below are generic: nothing in this file is about any one spec.
 """
@@ -48,22 +45,21 @@ from .probe import applies, conditions, outcomes, parts, question, things, words
 LOW_ENTROPY = 0.4
 HIGH_ENTROPY = 1.0
 
-# _read has the model copy every requirement word for word and list every
-# symbol, so its answer grows with the document. For the 100-requirement spec in
-# experiments/sets/size2 it is 16,799 tokens, about 170 per requirement.
-# An answer that is cut off is not valid JSON, and the whole run fails.
-# The server sets the upper bound: the prompt and the answer together must fit
-# in its context window (--max-model-len 32768 in experiments/slurm/serve.sbatch),
-# and vLLM refuses a request that asks for more. 24576 leaves 8192 tokens for
-# the prompt (the instructions and the document), and is enough for about 140
-# requirements. On a server with a smaller window, lower it.
+# The longest answer _read may write. The model copies every requirement word for
+# word and lists every symbol, so the answer grows with the document: 16,799 tokens
+# for the 100-requirement spec in experiments/sets/size2, about 170 per requirement.
+# An answer that's cut off isn't valid JSON, and the whole run fails.
+# The server sets the upper bound: the prompt and the answer together must fit in
+# its context window (--max-model-len 32768 in experiments/slurm/serve.sbatch), and
+# vLLM refuses a request that asks for more. 24576 leaves 8192 tokens for the prompt
+# (the instructions and the document) and is enough for about 140 requirements. On
+# a server with a smaller window, lower it.
 READ_MAX_TOKENS = 24576
 
-# The longest answer allowed for one translation of one rule (_translate, for
-# steps 2 and 5).
-# Such an answer is one sentence and two formulas: the longest of the 99,452
-# saved in experiments/results/ has 652 characters, about 200 tokens. The
-# default of llm.ask, 4096, reserves room that is never used.
+# The longest answer allowed for one translation of one rule (_translate, steps 2
+# and 5). Such an answer is one sentence and two formulas: the longest of the
+# 99,452 saved in experiments/results/ has 652 characters, about 200 tokens. The
+# default of llm.ask, 4096, would reserve room that's never used.
 TRANSLATE_MAX_TOKENS = 1024
 
 # ---------------------------------------------------------------- step 1: read
@@ -111,12 +107,12 @@ example "disable" may mean switched off, or merely hidden), declare a symbol \
 for each of those facts so the difference can be expressed.
 - description: one phrase that pins the meaning down."""
 
-# Added to READ_SYSTEM when rules are read with symbols that exist already: the
+# Added to READ_SYSTEM when the rules are read with symbols that already exist: the
 # second read of the rules that lack a symbol (_read_again, which adds READ_AGAIN
 # after it). The user message then starts with those symbols.
-# Its second paragraph is there because the list invites the model to tie a rule to
-# a listed event that the rule does not name: for "WHEN a person is younger than 17
-# THEN ..." it gave the listed event "a person registers" as trigger.
+# The second paragraph is there because the list tempts the model to tie a rule to a
+# listed event that the rule doesn't name: for "WHEN a person is younger than 17
+# THEN ..." it gave the listed event "a person registers" as the trigger.
 READ_MORE = """
 
 The document is an ADDITION to a system that is described already. The \
@@ -134,8 +130,8 @@ related. Describe a symbol you add by the fact alone, not by a listed event \
 ("the brightness of the lamp", not "the brightness of the lamp that was \
 switched on")."""
 
-# Added after READ_MORE for the second read (_read_again). The document is
-# then only the rules that could not be written with the symbols so far.
+# Added after READ_MORE for the second read (_read_again). The document is then
+# just the rules that couldn't be written with the symbols so far.
 READ_AGAIN = """
 
 The requirements of this document were read before, and they could not be \
@@ -144,10 +140,10 @@ list. Go through what each requirement demands, fact by fact, and add a \
 symbol for every fact that no listed symbol stands for."""
 
 # Added to READ_SYSTEM when the rules are about whole runs (formalize with
-# whole_run). READ_SYSTEM speaks of "one snapshot of the system", and the model then
-# describes a symbol as a moment: "a call to ask_astronomer is being made". The
-# questions of probe.py are about a run, and there a rule that demands an earlier
-# call does not make that statement true.
+# whole_run). READ_SYSTEM speaks of "one snapshot of the system", so the model
+# describes a symbol as a moment: "a call to ask_astronomer is being made". But
+# probe.py asks about a run, and in a run a rule that demands an earlier call
+# doesn't make that statement true.
 READ_RUN = """
 
 This document is about whole runs of the system. One situation is one run, \
@@ -239,29 +235,26 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
               keep_samples: bool = False, whole_run: bool = False, first: set | None = None) -> dict:
     """Turn a requirements document into a formal.json dict.
 
-    samples       N, the answers drawn each time the LLM is asked something that is
-                  counted: for each rule, for the facts, for each link and for each
-                  question of probe.py
-    temperature   variety of those answers
-    keep_samples  also store every raw LLM answer: under "samples" in each rule and
-                  under "fact_samples", and the count asked for under "samples_asked".
-                  The checks ignore them. The experiments use them to redo the
-                  clustering and the vote later without a GPU.
-    whole_run     the rules are about a whole run of the system, in which several
-                  things happen, not about one moment. The model gets "situation":
-                  "run": probe.py then asks about two rules that react to two different
-                  happenings like about any two rules, and checks.py does not doubt a
-                  conflict between them
-    first         ids of rules whose pairs the questions of probe.py take first (the
-                  rules of a change, which come last in a long document)
+    samples       N: how many answers to draw each time the LLM is asked something we
+                  count (each rule, the facts, each link, each question of probe.py)
+    temperature   the variety of those answers
+    keep_samples  also store every raw answer ("samples" in each rule, "fact_samples",
+                  "samples_asked"), so the experiments can redo the clustering and the
+                  vote without a GPU; the checks ignore them
+    whole_run     the rules are about whole runs of the system, in which several things
+                  happen, not about one moment. The model gets "situation": "run", so
+                  probe.py also asks about two rules that react to two different
+                  events, and checks.py doesn't doubt a conflict between them
+    first         the ids of a change's rules, which come last in a long document:
+                  probe.py asks about their pairs first, and some questions only theirs
     """
     rules, symbols = _read(llm, spec_text, whole_run=whole_run)
     vocab = Vocabulary(symbols)
     shown = _symbol_list(symbols)
 
-    # Steps 2 and 4 ask the LLM, each call for `samples` answers, all at once
-    # (llm.in_threads). The facts question sees only the symbols, not the
-    # requirements, so that it cannot simply repeat a requirement as a "fact".
+    # Steps 2 and 4 ask the LLM all at once (llm.in_threads), `samples` answers per
+    # call. The facts question sees only the symbols, not the requirements, so it
+    # can't just repeat a requirement as a "fact".
     def ask(rule: dict | None) -> list[dict]:
         if rule is None:
             return llm.ask(FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
@@ -269,22 +262,23 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
 
     fact_answers, *answers_per_rule = in_threads(ask, [None, *rules])
 
-    # The Z3 work (step 3 and the vote of step 4) runs here, after the threads.
+    # Z3 mustn't run in the threads, so step 3 runs here, after them (and the vote
+    # of step 4 further down).
     formal_rules = [{**rule, **_judge(vocab, answers)}
                     for rule, answers in zip(rules, answers_per_rule)]
 
-    # Between steps 3 and 4: the rules that lack a symbol for what they demand
-    # are read again, and translated again if that gave new symbols. A rule
-    # takes its new translation only if it is accepted now and can be obeyed,
-    # and a new symbol stays only if a translation that was taken uses it. So
-    # a second read that helps no rule leaves the run exactly as it was.
-    # Two kinds of rule lack a symbol: one of which a translation demands
-    # nothing, and one whose chosen translation can never be obeyed (_judge).
+    # Between steps 3 and 4, the rules that lack a symbol for what they demand are
+    # read again. There are two kinds (_judge): a rule that isn't accepted and has
+    # translations that demand nothing, and a rule whose chosen translation can never
+    # be obeyed. If the second read gives new symbols, those rules are translated
+    # again. A rule takes its new translation only if it's accepted now and can be
+    # obeyed, and a new symbol stays only if a translation that was taken uses it.
+    # So a second read that helps no rule leaves the run exactly as it was.
     again = [index for index, rule in enumerate(formal_rules)
              if rule.get("demand_nothing") or rule.get("never_obeyed")]
     broken = [rules[index]["id"] for index in again if formal_rules[index].get("never_obeyed")]
     offered = _read_again(llm, [rules[index] for index in again], symbols, whole_run)
-    other_answers = {}  # index of a rule -> the answers that its translation does not come from
+    other_answers = {}  # index of a rule -> the answers its translation doesn't come from
     added = []
     if offered:
         longer, shown_longer = Vocabulary(symbols + offered), _symbol_list(symbols + offered)
@@ -299,15 +293,14 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
                 used |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", f"{judged['antecedent']} {judged['consequent']}"))
             other_answers[index] = answers
         added = [symbol for symbol in offered if symbol["name"] in used]
-    if added:  # the facts are asked for again, with the list as it is now
+    if added:  # ask for the facts again, with the longer list
         symbols = symbols + added
         vocab, shown = Vocabulary(symbols), _symbol_list(symbols)
         fact_answers = llm.ask(FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
     background = _agreed_facts(vocab, fact_answers, samples)
 
-    # Step 5: a rule whose outcome is written with symbols that no other rule
-    # uses is translated once more, with the outcomes of the other rules
-    # instead (see _symbols_to_hide and _links).
+    # Step 5: a rule whose outcome uses symbols that no other rule uses is translated
+    # again, with the other rules' outcomes instead (_symbols_to_hide, _links).
     hidden = _symbols_to_hide(vocab, formal_rules)
     to_restate = [rule for rule in formal_rules if rule["id"] in hidden]
     restatements = in_threads(
@@ -317,21 +310,22 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
 
     formal = {
         **({"situation": "run"} if whole_run else {}),
-        # The rules that were read a second time, the symbols that stayed, and
-        # those of the rules whose translation could never be obeyed (_judge).
+        # The rules that were read a second time, the symbols that stayed, and the
+        # rules among them whose translation could never be obeyed (_judge).
         **({"reread": {"rules": [rules[index]["id"] for index in again],
                        "symbols": [symbol["name"] for symbol in added],
                        **({"never_obeyed": broken} if broken else {})}} if again else {}),
         "symbols": symbols,
-        # Assumed domain facts. checks.py uses them only to find more conflicts.
-        # The list can be edited by hand: each entry needs id, text and formula.
+        # The assumed facts. checks.py uses them to find more conflicts and to mark
+        # findings doubtful, never to remove one. You can edit the list by hand:
+        # each entry needs an id, a text and a formula.
         "background": background,
         "rules": formal_rules,
     }
-    # Step 6 (probe.py, whose header says what each question adds to the model).
-    # `parts` comes before the questions about two rules: its facts can change what
+    # Step 6 (probe.py's header says what each question adds to the model). `parts`
+    # comes before the questions about two rules, because its facts can change what
     # those find. `words` comes last: it asks about the conflicts that the checks
-    # find in the model as it is by then.
+    # find in the model as it stands by then.
     question(llm, formal, vocab, shown, temperature, keep_samples, samples=samples)
     parts(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
     outcomes(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
@@ -343,24 +337,24 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     if keep_samples:
         for rule, answers in zip(formal_rules, answers_per_rule):
             rule["samples"] = answers
-        # Of a rule that was translated twice, "samples" are the answers its
-        # translation comes from, and these are the others. Those of the
-        # second round may use a symbol that did not stay.
+        # For a rule translated twice, "samples" holds the answers its translation
+        # comes from, and this key the others. Answers of the second round may use
+        # a symbol that didn't stay.
         for index, answers in other_answers.items():
             formal_rules[index]["first_samples" if formal_rules[index].get("reread") else "reread_samples"] = answers
         for rule, answers in zip(to_restate, restatements):
             rule["restated_samples"] = answers
         formal["fact_samples"] = fact_answers
-        formal["samples_asked"] = samples  # what each of these requests asked for: a vote counts against it
+        formal["samples_asked"] = samples  # the answers each request asked for; a vote counts against this
     return formal
 
 
 def _translate(llm: LLM, symbol_list: str, rule: dict, samples: int, temperature: float,
                system: str = FORMALIZE_SYSTEM) -> list[dict]:
-    """Ask a model to translate one rule into logic, `samples` times.
+    """Ask the model to translate one rule into logic, `samples` times.
 
-    This is the one question behind steps 2 and 5. Step 5 shows fewer
-    symbols and adds RESTATE_NOTE to the instructions.
+    This is the one question behind steps 2 and 5. Step 5 shows fewer symbols
+    and adds RESTATE_NOTE to the instructions.
 
     symbol_list  the symbols the model may use, as _symbol_list writes them
     """
@@ -370,7 +364,7 @@ def _translate(llm: LLM, symbol_list: str, rule: dict, samples: int, temperature
 
 
 def _symbol_list(symbols: list[dict], hidden: set = frozenset()) -> str:
-    """The symbols as every prompt shows them, one per line, minus the hidden ones.
+    """Return the symbols as every prompt shows them, one per line, minus the hidden ones.
 
     Example line:  - order_submitted: Bool, event - An order has been submitted.
     """
@@ -385,25 +379,24 @@ def _symbol_list(symbols: list[dict], hidden: set = frozenset()) -> str:
 
 def _read(llm: LLM, spec_text: str, existing: list[dict] = (),
           whole_run: bool = False) -> tuple[list[dict], list[dict]]:
-    """Step 1: extract the rules and the symbols, retrying if the symbols are unusable.
+    """Ask the LLM for the rules and the symbols of a document (step 1), and return both.
 
-    existing  the symbols so far, for the second read of the rules that lack
-              a symbol (_read_again). The model is shown them and asked to
-              use them (READ_MORE, READ_AGAIN). Returned are the rules of the
-              document, and all symbols: the existing ones first, then those
-              the model added.
-    whole_run the rules are about whole runs: the symbols are to be described
-              as facts about a run, not about a moment (READ_RUN)
+    The symbols come back with `existing` first, then those the model added. If the
+    answer isn't valid JSON, or its symbols are unusable, we ask again.
+
+    existing   the symbols so far, for the second read (_read_again): the model is
+               shown them and asked to use them (READ_MORE, READ_AGAIN)
+    whole_run  describe the symbols as facts about a run, not a moment (READ_RUN)
     """
     system = READ_SYSTEM + (READ_RUN if whole_run else "") + (READ_MORE + READ_AGAIN if existing else "")
     user = (f"Symbols of the system so far:\n{_symbol_list(existing)}\n\nDocument:\n{spec_text}"
             if existing else spec_text)
     known = {symbol["name"] for symbol in existing}
     error = None
-    # If the symbol list of the first answer is broken (duplicate or illegal
-    # names), ask again with more randomness to get a different one: a little
-    # first, then a lot. At temperature 0 the first answer was usable for all
-    # 204 specs of eval to eval8 and specs/, so the retry is rare.
+    # If the answer isn't valid JSON, or its symbols are broken in a way _usable
+    # can't repair, ask again with more randomness to get a different one: a little
+    # first, then a lot. At temperature 0 the first answer was usable for all 204
+    # specs of eval to eval8 and specs/, so a retry is rare.
     for temperature in (0.0, 0.3, 0.9):
         answers = llm.ask(system, user, READ_SCHEMA, temperature=temperature,
                           max_tokens=READ_MAX_TOKENS)
@@ -411,7 +404,7 @@ def _read(llm: LLM, spec_text: str, existing: list[dict] = (),
             error = "the model returned no valid JSON"
             continue
         try:
-            # A symbol that the model lists although it exists is not added twice.
+            # A symbol the model lists again although it exists isn't added twice.
             symbols, renamed = _usable(list(existing) + [symbol for symbol in answers[0]["symbols"]
                                                          if symbol["name"] not in known])
             Vocabulary(symbols)  # raises ValueError on what _usable does not repair
@@ -424,46 +417,34 @@ def _read(llm: LLM, spec_text: str, existing: list[dict] = (),
 
 
 def _once(rules: list[dict]) -> list[dict]:
-    """The rules of a read answer, with a rule that came back twice kept once.
+    """Return the rules of a read answer, with a rule that came back twice kept once.
 
-    A rule has one trigger. So a scenario that reacts to either of two events ("WHEN a
-    call of ask_chef or hire_waiters is made THEN ...") comes back once for each: the
-    same id, the same words, and another trigger. That is one rule, and two rules with
-    one id would stop the check of a change (change.py), which tells the rules apart by
-    their labels.
-
-    The first copy is kept. If the copies name different events its trigger is "": the
-    rule reacts to no single event, and its condition names them all, where
-    checks.find_gaps and probe.py look as well (Vocabulary.events_of). What "" costs:
-    where a situation is one moment, a conflict of this rule with a rule about another
-    event is not doubted as two events at once. Two rules with one id and different
-    words are left as they are.
+    A rule has one trigger, so a scenario that reacts to either of two events ("WHEN a
+    call of ask_chef or hire_waiters is made THEN ...") comes back once for each, with
+    the same id and the same words. That's one rule, and two rules with one id would
+    stop the check of a change, which tells the rules apart by their labels.
     """
     kept: dict[tuple, dict] = {}
     for rule in rules:
-        key = (rule["id"], " ".join(rule["text"].split()))
+        key = (rule["id"], " ".join(rule["text"].split()))  # one id with other words: two rules, left as they are
         if key not in kept:
             kept[key] = dict(rule)
         elif kept[key]["trigger"] != rule["trigger"]:
+            # The first copy then reacts to no single event. Its condition names them
+            # all, and checks.find_gaps and probe.py look there too (Vocabulary.events_of).
+            # The cost: where a situation is one moment, its conflict with a rule about
+            # another event isn't doubted as two events at once.
             kept[key]["trigger"] = ""
     return list(kept.values())
 
 
 def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], whole_run: bool = False) -> list[dict]:
-    """Ask the LLM for symbols missing from the supplied rules' outcomes.
+    """Ask the LLM for the symbols that the given rules' demands lack, and return the new ones.
 
-    A missing symbol can cause a translation to demand only `true`.
-    For example, "When the user runs templates, display template paths":
-
-        Before: templates_command_run => true
-        Missing symbol: template_paths_displayed
-        Intended: templates_command_run => template_paths_displayed
-
-    Show these rules again with the existing vocabulary and return any
-    new symbols. The caller retries translation and decides which to keep.
-
-    Return [] if there is nothing to reread or the reread cannot produce
-    a usable symbol list.
+    Without a symbol for its demand, a translation demands nothing, or something that
+    can never be obeyed: "When the user runs templates, display template paths" becomes
+    `templates_command_run => true`. The caller translates the rules again and decides
+    what to keep. Return [] if there's nothing to read again, or no usable symbol list.
     """
     if not rules or not symbols:
         return []
@@ -478,7 +459,7 @@ def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], whole_run: boo
 def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
     """Repair the slips in a symbol list that would end the run.
 
-    For something the document gives in quotes the model often keeps the document's
+    For something the document puts in quotes, the model often keeps the document's
     spelling, and Vocabulary refuses the list:
 
         job_status: Enum {queued, passed, timed out}     "timed out" is two words
@@ -486,19 +467,10 @@ def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
         shell: Enum {zsh, bash}, and a symbol zsh        one name for two things
         skills_dir: Enum {skills}                        one value: always the same
 
-      - a name or a value that is not a word is made one. Every character that is not
-        a letter, a digit or "_" becomes "_": timed_out. One that would start with a
-        digit gets the name of its symbol in front: answer_status_200;
-      - a value that is also the name of a symbol, or a value of an earlier symbol,
-        gets the name of its symbol in front: shell_zsh. Of two symbols with one name
-        the first stays;
-      - an enum with fewer than two values becomes a yes/no symbol.
-
-    A list without such slips comes back as it is. Returns the list, and
-    {old name: new name} for the symbols whose own name changed (a rule may name one as
-    its trigger).
+    Return the repaired list, and {old name: new name} for each symbol whose own name
+    changed (a rule may name it as its trigger). A list without slips comes back as is.
     """
-    def word(name: str) -> str:
+    def word(name: str) -> str:  # every character that isn't a letter, a digit or "_" becomes "_": timed_out
         return re.sub(r"[^A-Za-z0-9_]", "_", name).strip("_")
 
     usable, renamed = [], {}
@@ -507,7 +479,7 @@ def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
         if not name or name[0].isdigit():
             name = f"s_{name or len(usable) + 1}"
         if name in {other["name"] for other in usable}:
-            continue
+            continue  # of two symbols with one name, the first stays
         if name != symbol["name"]:
             renamed[symbol["name"]] = name
         usable.append({**symbol, "name": name})
@@ -517,7 +489,9 @@ def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
         if symbol["sort"] != "Enum":
             continue
         values = []
-        # dict.fromkeys: the same value listed twice is one value
+        # dict.fromkeys: the same value listed twice is one value. A value that would
+        # start with a digit, or is already a name or a value, gets its symbol's name
+        # in front: answer_status_200, shell_zsh.
         for value in dict.fromkeys(word(value) for value in symbol.get("values", [])):
             if not value or value[0].isdigit() or value in taken:
                 value = f"{symbol['name']}_{value}".rstrip("_")
@@ -525,7 +499,7 @@ def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
                 taken.add(value)
                 values.append(value)
         symbol["values"] = values
-        if len(values) < 2:
+        if len(values) < 2:  # an enum needs two values: this one becomes a yes/no symbol
             symbol.update(sort="Bool", values=[])
     return usable, renamed
 
@@ -534,33 +508,13 @@ def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
 
 
 def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
-    """Cluster the sampled translations of one rule and decide its status.
+    """Group the sampled translations of one rule by meaning, and decide its status.
 
-    Returns the fields that are added to the rule in formal.json:
-
-        status          "accepted", "ambiguous" or "rejected"
-        clusters        sizes of the groups of equivalent translations, e.g. [5, 3]
-        entropy         how spread out the groups are (0 = full agreement)
-        reading, antecedent, consequent    the most common translation
-        alternative, differs_when    only when the rule is not accepted: the second most
-                        common translation, and a situation where the two differ
-        empty           True when the most common translation demands nothing; the
-                        status is then "rejected", whatever the agreement
-        voted           "7/8" when _try_symbol_vote accepted the rule: how many of the
-                        usable translations entail the chosen one
-        demand_nothing  only for a rule that is not accepted: how many of its usable
-                        translations demand nothing, if any does
-        never_obeyed    True when the chosen translation can never be obeyed where the
-                        rule applies: its condition can hold, and its condition and its
-                        demand cannot hold together
-
-    A rule with demand_nothing or never_obeyed lacks a symbol for what it demands, and
-    is read again (_read_again). The model writes a translation that can never be obeyed
-    for "WHEN a refund is paid THEN the order was delivered before the run": with no
-    symbol for "was delivered before", `refund_paid => false`. Such a rule clashes with
-    every rule that makes its condition true. Its status stays as it is all the same:
-    "WHEN a refund is paid THEN it is never paid twice" is rightly
-    `refund_paid_twice => false`.
+    Return the fields that go into the rule in formal.json (plan.md section 6 has the
+    table). The status is "accepted", "ambiguous" or "rejected". The chosen translation
+    (reading, antecedent, consequent) is the most common one, or the one a vote picked
+    ("voted": "7/8"). When the translations disagree, "alternative" is the second most
+    common one and "differs_when" a situation where the two differ.
     """
     clusters = _group_by_meaning(vocab, answers)
     if not clusters:  # not a single usable translation
@@ -568,8 +522,8 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
 
     clusters.sort(key=len, reverse=True)
     sizes = [len(cluster) for cluster in clusters]
-    # Shannon entropy of the cluster sizes: 0 when all samples agree, larger
-    # the more evenly they are spread over more interpretations.
+    # Shannon entropy of the cluster sizes: 0 when all samples agree, larger the
+    # more evenly they're spread over more readings.
     entropy = -sum(n / sum(sizes) * math.log(n / sum(sizes)) for n in sizes)
     if entropy <= LOW_ENTROPY:
         status = "accepted"
@@ -579,27 +533,35 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
         status = "rejected"
 
     best_answer, best_rule = _simplest(clusters[0])
-    # Translations that do not agree, but differ only in which symbols they
-    # use, vote: the rule is accepted with what more than half of them entail.
+    # Translations that don't agree, but differ only in which symbols they use,
+    # vote: the rule is accepted with what more than half of them entail.
     voted = _try_symbol_vote(vocab, clusters) if status != "accepted" else None
     if voted:
         best_answer, best_rule = _simplest(clusters[voted[0]])
         status = "accepted"
     # abs() only turns the float "-0.0" of a single cluster into "0.0".
     result = {"status": status, "clusters": sizes, "entropy": abs(round(entropy, 3)), **best_answer}
-    if voted:
+    if voted:  # how many of the usable translations entail the chosen one
         result["voted"] = f"{voted[1]}/{sum(sizes)}"
     if status != "accepted":
         other_answer, other_rule = _simplest(clusters[1])
         result["alternative"] = other_answer
         result["differs_when"] = vocab.difference(best_rule, other_rule)
-    # Reject an always-true consequent: it requires no behavior,
-    # even if all sampled translations agree.
+    # Reject a consequent that's always true: it demands nothing, even if all
+    # the translations agree.
     if vocab.impossible([z3.Not(best_rule.consequent)]):
         result["status"], result["empty"] = "rejected", True
     elif not vocab.impossible([best_rule.antecedent]) and vocab.impossible([best_rule.antecedent, best_rule.consequent]):
+        # The rule can apply and can never be obeyed. Usually a symbol is missing:
+        # "WHEN a refund is paid THEN the order was delivered before the run", with no
+        # symbol for "was delivered before", becomes `refund_paid => false`, which
+        # clashes with every rule that makes its condition true. The rule is read
+        # again (_read_again), but its status stays: "WHEN a refund is paid THEN it is
+        # never paid twice" is rightly `refund_paid_twice => false`.
         result["never_obeyed"] = True
     if result["status"] != "accepted":
+        # How many translations demand nothing: the rule lacks a symbol for its
+        # demand, and is read again (_read_again).
         nothing = sum(vocab.impossible([z3.Not(rule.consequent)]) for cluster in clusters for _, rule in cluster)
         if nothing:
             result["demand_nothing"] = nothing
@@ -607,11 +569,11 @@ def _judge(vocab: Vocabulary, answers: list[dict]) -> dict:
 
 
 def _group_by_meaning(vocab: Vocabulary, answers: list[dict], allowed=None) -> list[list[tuple[dict, Rule]]]:
-    """Group translations by meaning: steps 3 and 5 both count them this way.
+    """Return the translations in groups that mean the same; steps 3 and 5 both count them this way.
 
-    Each group is a list of (answer, compiled rule) that mean the same, in the
-    order the answers came. An answer that cannot be compiled (an unknown
-    symbol, a malformed formula, "none") does not count.
+    Each group is a list of (answer, compiled rule), in the order the answers came. An
+    answer that can't be compiled (an unknown symbol, a malformed formula, "none")
+    doesn't count.
 
     allowed  a test a compiled answer must pass to count (step 5: no hidden symbol)
     """
@@ -633,23 +595,17 @@ def _group_by_meaning(vocab: Vocabulary, answers: list[dict], allowed=None) -> l
 
 
 def _try_symbol_vote(vocab: Vocabulary, clusters: list[list[tuple[dict, Rule]]]) -> tuple[int, int] | None:
-    """Choose a sampled translation that more than half of the usable answers imply.
+    """Choose a translation that more than half of the usable answers imply.
 
-    A sample supports a candidate if obeying the sample also obeys the candidate:
+    An answer supports a candidate if obeying the answer also obeys the candidate:
 
         3 x  move_succeeds => message_shown
         2 x  move_succeeds => (and message_shown summary_shown)
 
-    All five support the first translation; only two support the second.
-
-    Skip voting when the same symbols express different meanings, such as
-    count = 5 versus count >= 5: that is a second reading of the words, and
-    the rule stays ambiguous.
-    Among candidates with a majority, prefer one that implies the most other
-    majority-supported candidates, then the one sampled most often.
-
-    Return (cluster_index, support_count), or None if voting is skipped
-    or no candidate has a majority.
+    All five support the first translation; only two support the second. Return
+    (cluster index, support), or None if no candidate has a majority, or if the same
+    symbols express two meanings (count = 5 versus count >= 5): that's a second
+    reading of the words, and the rule stays ambiguous.
     """
     # The same symbols must not express two different meanings.
     cluster_by_symbols = {}
@@ -705,7 +661,7 @@ def _try_symbol_vote(vocab: Vocabulary, clusters: list[list[tuple[dict, Rule]]])
 
 
 def _simplest(cluster: list[tuple[dict, Rule]]) -> tuple[dict, Rule]:
-    """Pick the shortest formula of a cluster; they all mean the same anyway."""
+    """Return the translation of a cluster with the shortest formulas; they all mean the same anyway."""
     return min(cluster, key=lambda pair: len(pair[0]["antecedent"]) + len(pair[0]["consequent"]))
 
 
@@ -713,12 +669,11 @@ def _simplest(cluster: list[tuple[dict, Rule]]) -> tuple[dict, Rule]:
 
 
 def _fact_formula(vocab: Vocabulary, text: str, repair: bool = True) -> tuple[str, z3.BoolRef]:
-    """A sampled fact's formula, as text and in Z3. ValueError if it is unusable.
+    """Return a sampled fact's formula as text and in Z3; raise ValueError if it's unusable.
 
-    The most common slip in the sampled facts is a formula without its outer
-    parentheses: ">= count 0" for "(>= count 0)", 3.4% of all facts.
-    With `repair` such a formula gets its parentheses back. Other slips (an
-    operator like "!=", a name that is not a symbol) are not repaired.
+    The most common slip, in 3.4% of all sampled facts, is a formula without its outer
+    parentheses: ">= count 0" for "(>= count 0)". With `repair` it gets them back.
+    Other slips, like an operator "!=" or a name that isn't a symbol, aren't repaired.
     """
     try:
         return text, vocab.parse(text)
@@ -731,20 +686,17 @@ def _fact_formula(vocab: Vocabulary, text: str, repair: bool = True) -> tuple[st
 
 def _agreed_facts(vocab: Vocabulary, answers: list[dict], asked: int,
                   repair: bool = True) -> list[dict]:
-    """Keep the domain facts that a majority of the sampled answers agree on.
+    """Keep the facts that most of the sampled answers agree on.
 
     answers  the LLM's answers, each {"facts": [{"text": ..., "formula": ...}]}
     asked    how many answers were requested (some may have come back unusable)
-    repair   give a formula its missing outer parentheses (see _fact_formula);
-             False only to measure what the repair changes
+    repair   give a formula its missing outer parentheses (_fact_formula); False
+             only to measure what the repair changes
 
-    Two answers rarely word a fact the same way, so agreement is decided by
-    logic: an answer "agrees" with a fact when the fact follows from that
-    answer's own facts. "a and b exclude each other" therefore also counts as
-    agreement with "a implies not b".
-
-    Returns the "background" list of formal.json:
-        {"id": "F1", "text": ..., "formula": ..., "support": "7/8"}
+    Two answers rarely word a fact the same way, so logic decides: an answer agrees
+    with a fact when the fact follows from that answer's own facts. So "a and b
+    exclude each other" agrees with "a implies not b". Return the "background" list
+    of formal.json: {"id": "F1", "text": ..., "formula": ..., "support": "7/8"}.
     """
     # Each answer becomes the list of its usable facts, as (fact dict, Z3 formula).
     usable: list[list[tuple[dict, z3.BoolRef]]] = []
@@ -754,7 +706,7 @@ def _agreed_facts(vocab: Vocabulary, answers: list[dict], asked: int,
             try:
                 text, formula = _fact_formula(vocab, fact["formula"], repair)
             except ValueError:
-                continue  # unknown symbol or malformed formula: this fact does not count
+                continue  # unknown symbol or malformed formula: this fact doesn't count
             facts.append(({**fact, "formula": text}, formula))
         # An answer that contradicts itself would "agree" with everything.
         if not vocab.impossible([formula for _, formula in facts]):
@@ -790,21 +742,12 @@ def _agreed_facts(vocab: Vocabulary, answers: list[dict], asked: int,
 
 
 def _symbols_to_hide(vocab: Vocabulary, formal_rules: list[dict]) -> dict[str, set[str]]:
-    """Which rules are translated again in step 5, and without which symbols.
+    """Pick the rules that step 5 translates again, and the symbols to hide from each.
 
-    A rule qualifies when its consequent uses a symbol that no other rule
-    uses. Such a private symbol hides meaning from the solver: "the record is
-    removed", as a symbol of its own, cannot clash with "the record is
-    retained", whatever the words say.
-
-    For the second translation the model may use only
-        - the symbols of the rule's own antecedent (when it applies), and
-        - the symbols in the consequents of the OTHER rules (outcomes).
-    Outcomes are linked to outcomes only. Shown everything, the model also
-    "explained" outcomes by the events of other rules ("the system prompts for
-    confirmation" became "the owner confirms").
-
-    Returns {rule id: names to hide}, only for the rules that qualify.
+    A rule qualifies when its consequent uses a symbol that no other rule uses. Such a
+    private symbol hides meaning from the solver: "the record is removed", as a symbol
+    of its own, can't clash with "the record is retained", whatever the words say.
+    Return {rule id: names to hide} for the rules that qualify.
     """
     compiled = {rule["id"]: vocab.rule(rule) for rule in formal_rules if rule["status"] != "rejected"}
     hide = {}
@@ -814,6 +757,10 @@ def _symbols_to_hide(vocab: Vocabulary, formal_rules: list[dict]) -> dict[str, s
         other_outcomes = set().union(*(vocab.symbols_in(other.consequent) for other in others))
         private = vocab.symbols_in(rule.consequent) - used_elsewhere
         if private and other_outcomes:
+            # The model may use only the symbols of the rule's own antecedent and the
+            # outcomes of the OTHER rules: outcomes are linked to outcomes only. Shown
+            # everything, it also "explains" an outcome by another rule's event ("the
+            # system prompts for confirmation" becomes "the owner confirms").
             visible = vocab.symbols_in(rule.antecedent) | other_outcomes
             hide[rule_id] = set(vocab.variables) - visible
     return hide
@@ -823,27 +770,21 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
            answers_per_rule: list[list[dict]], asked: int, facts: list[dict]) -> list[dict]:
     """Turn the second translations of step 5 into assumed facts ("links").
 
-    rules             the rules that were translated again
-    hidden            the symbols each of them was not shown (see _symbols_to_hide)
-    answers_per_rule  the N answers for each of them
-    asked             N
-    facts             the facts kept so far (step 4)
-
-    If more than half of the N answers agree on one meaning, written with the
-    symbols the other rules use, that meaning is linked to the rule:
+    When more than half of a rule's `asked` answers agree on one meaning, written with
+    the symbols it was shown (`hidden` lists the others), that meaning is linked to it:
 
         rule            confirmed => record_removed          (private symbol)
         agreed answer   confirmed => (not record_retained)
         link            (confirmed and record_removed) => (not record_retained)
 
-    The link is an assumed fact like those of step 4: checks.py uses it only
-    to find more conflicts, and a conflict that needs it says so. An answer of
-    "none" (the other symbols cannot express the rule) counts against a link.
+    An answer of "none" (the other symbols can't express the rule) counts against a
+    link. Like any assumed fact, a link can add a conflict or make one doubtful, and a
+    conflict that needs it says so. `facts` are those kept in step 4.
     """
     kept = [vocab.parse(fact["formula"]) for fact in facts]
     links = []
     for rule, answers in zip(rules, answers_per_rule):
-        # An answer that uses a symbol it was not shown does not count.
+        # An answer that uses a symbol it wasn't shown doesn't count.
         clusters = _group_by_meaning(vocab, answers, allowed=lambda candidate: not (
             vocab.symbols_in(candidate.formula) & hidden[rule["id"]]))
         if not clusters:
@@ -854,9 +795,8 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
         answer, _ = _simplest(best)
         formula_text = f"(=> (and {answer['antecedent']} {rule['consequent']}) {answer['consequent']})"
         formula = vocab.parse(formula_text)
-        # A link is kept even when the voted facts already imply it:
-        # probe.question may take one of those facts out, and the link must
-        # not go with it.
+        # A link is kept even when the voted facts already imply it: probe.question
+        # may take one of those facts out, and the link mustn't go with it.
         if vocab.impossible(kept + [formula]):
             continue  # contradicts the facts kept so far
         kept.append(formula)

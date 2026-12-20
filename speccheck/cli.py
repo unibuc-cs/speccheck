@@ -1,29 +1,29 @@
-"""cli.py: runs the three stages on one spec file, or on an OpenSpec change, and writes the results.
+"""Run the three stages on one spec file, or on an OpenSpec change, and write the results.
 
     python -m speccheck SPEC.md --base-url http://localhost:18200/v1
     python -m speccheck --change openspec/changes/NAME --base-url http://localhost:18200/v1
 
-Written next to the spec (or into --out):
+These files go next to the spec (or into --out):
 
     formal.json      stage 1: the spec as logic: symbols, assumed facts, rules  (formalize.py)
     findings.json    stage 2: what the solver proved, with its wording          (checks.py)
     report.md        stage 3: the same, in plain language                       (explain.py)
     usage.json       what the check asked of the model: requests, the tokens of their prompts
-                     and of the answers, and the seconds it took (also said on stderr)
+                     and of the answers, and the seconds it took (stderr gets all but the seconds)
     merged.md        with --change: the specs with the change applied           (change.py)
     code_rules.json  with --catalog: what was asked and found for every rule of the change
                      against the code                                           (code_check.py)
     refined.md       with --review: the rules with the notes of the LLM's review (refine.py)
 
-What each option does is said where `_parser` declares it (python -m speccheck --help), and
-with a command to copy in commands.md. Without --base-url no LLM is asked: that needs
---formal, and the report then holds the proven facts without wording, and no scenarios.
+`_parser` says what each option does (python -m speccheck --help), and commands.md says it
+again, with a command to copy. Without --base-url no LLM is asked: that needs --formal,
+and the report then holds the proven facts without wording, and no scenarios.
 
 A project whose specs have more than 100 scenarios (change.PART_LIMIT) is too large for one
-document. Its change is checked in parts (change.parts): the documents and the formal models
-of the parts are written into parts/ (merged_01.md, formal_01.json, ...), the parts are
-formalized at the same time, and one report is written. Not with --review; scenarios are
-not looked for.
+document, so its change is checked in parts (change.parts). The documents and formal models
+of the parts go into parts/ (merged_01.md, formal_01.json, ...), the parts are formalized
+at the same time, and one report is written. That doesn't work with --review, and no
+scenarios are looked for.
 """
 
 import argparse
@@ -47,7 +47,7 @@ from .refine import confirm, refine, refined_text
 
 
 class _Refused(Exception):
-    """Options that do not go together, or files that do not fit them: `main` says it as argparse says an error."""
+    """Options that don't go together, or files that don't fit them; `main` reports it as argparse would."""
 
 
 class _Document(NamedTuple):
@@ -57,12 +57,12 @@ class _Document(NamedTuple):
     title: str
     out: Path              # the output folder
     merged: Merged | None  # for a change: the document with its labelled scenarios (change.merge)
-    groups: list[set]      # for a change: the spec files of each document it is checked in (change.parts)
+    groups: list[set]      # for a change: the spec files of each document it's checked in (change.parts)
     pieces: list[Merged]   # a project too large for one document: the document of each part
 
 
 def main() -> None:
-    """The command `speccheck`: reads the options, runs the stages and writes the files that the header lists."""
+    """Run the `speccheck` command: read the options, run the stages, and write the files listed at the top."""
     parser = _parser()
     args = parser.parse_args()
     began = time.time()
@@ -73,7 +73,7 @@ def main() -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    """The options of the command."""
+    """Return the parser of the command's options."""
     parser = argparse.ArgumentParser(prog="speccheck", description="Check a requirements spec for conflicts, gaps and ambiguities.")
     parser.add_argument("spec", type=Path, nargs="?", help="the requirements document (Markdown or plain text)")
     parser.add_argument("--change", type=Path, help="an OpenSpec change folder (openspec/changes/NAME) to check against the specs that exist")
@@ -108,20 +108,21 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _run(args: argparse.Namespace, began: float) -> None:
-    """One run of the command: the stages in their order."""
+    """Run the stages of one run of the command, in their order."""
     document = _document(args)
     merged, out = document.merged, document.out
     llm = LLM(args.base_url, args.model, args.reasoning) if args.base_url else None
     if args.review and not llm:
         raise _Refused("--review needs the LLM: give --base-url")
-    # The rules of the change: the questions of probe.py take their pairs first.
+    # The rules of the change: probe.py asks about their pairs first, and some
+    # questions only about theirs.
     first = {label for label, scenario in merged.scenarios.items()
              if scenario["status"] in ("added", "modified")} if merged else None
 
     models = _models(args, document, llm, first)  # stage 1: text -> logic
 
-    # A large project: the parts that could not be formalized are left out,
-    # and the report names them.
+    # A large project: the parts that couldn't be formalized are left out, and
+    # the report names them.
     pieces, failed = document.pieces, []
     if pieces:
         common = set.intersection(*document.groups)
@@ -132,9 +133,9 @@ def _run(args: argparse.Namespace, began: float) -> None:
         if not models:
             sys.exit("speccheck: no part could be formalized: " + "; ".join(failed))
 
-    # A change: which rules it added or modified, and the formal model without
-    # the rules it removes (they stay in formal.json, and apart in `models`).
-    # The rules of the scenarios that are examples (--examples) are marked.
+    # A change: which rules it added or modified, and the formal model without the
+    # rules it removes (they stay in formal.json, and go under "removed_rules" in
+    # `models`). The rules of the scenarios that are examples (--examples) are marked.
     changed = []
     if merged:
         documents = pieces or [merged] * len(models)
@@ -146,8 +147,8 @@ def _run(args: argparse.Namespace, began: float) -> None:
     if args.catalog:
         findings += _against_the_code(args, llm, models, changed, out)
 
-    # Stage 3: findings -> plain language. Skipped when there is no LLM. The
-    # defects are all worded; of the scenarios only the surprising ones stay.
+    # Stage 3: findings -> plain language, skipped without an LLM. The defects
+    # are all worded; of the scenarios, only the surprising ones stay.
     if llm:
         findings = explain(llm, findings, models) + judge(llm, scenarios, models, document.text)
 
@@ -182,7 +183,10 @@ def _run(args: argparse.Namespace, began: float) -> None:
 
 
 def _document(args: argparse.Namespace) -> _Document:
-    """What is checked, from the options. Makes the output folder, and for a change writes merged.md into it."""
+    """Return what's checked, as the options say.
+
+    Make the output folder, and for a change, write merged.md into it.
+    """
     if bool(args.spec) == bool(args.change):
         raise _Refused("give a spec file, or --change with an OpenSpec change folder")
     if (args.examples or args.against) and not args.change:
@@ -215,10 +219,10 @@ def _document(args: argparse.Namespace) -> _Document:
 
 
 def _models(args: argparse.Namespace, document: _Document, llm: LLM | None, first: set | None) -> list[dict]:
-    """Stage 1, text -> logic: ask the LLM, or load saved results.
+    """Run stage 1, text -> logic: ask the LLM, or load saved results.
 
-    Returns one formal model, or one for each part of a large project; a part
-    that could not be formalized is {"error": the reason}.
+    Return one formal model, or one for each part of a large project; a part that
+    couldn't be formalized is {"error": the reason}.
     """
     merged, pieces, out = document.merged, document.pieces, document.out
     if args.formal:
@@ -267,7 +271,10 @@ def _models(args: argparse.Namespace, document: _Document, llm: LLM | None, firs
 
 
 def _findings(models: list[dict], changed: list[set], in_parts: bool, of_change: bool) -> tuple[list, list, list]:
-    """Stage 2, logic -> findings, Z3 only: (the findings, the scenarios, the findings among the older rules)."""
+    """Run stage 2, logic -> findings, with Z3 only.
+
+    Return the findings, the scenarios, and the findings among the older rules.
+    """
     # For a project in parts, each part is checked by itself and combine_parts
     # merges the results; no scenarios are looked for: a scenario is a
     # consequence of a whole document.
@@ -289,9 +296,9 @@ def _findings(models: list[dict], changed: list[set], in_parts: bool, of_change:
 
 def _against_the_code(args: argparse.Namespace, llm: LLM, models: list[dict], changed: list[set],
                       out: Path) -> list[dict]:
-    """A change, with the catalog of the code: each of its rules against the code (code_check.py).
+    """Hold each rule of a change against the code, with the code's catalog (code_check.py).
 
-    What was asked and found for every rule is saved in code_rules.json.
+    What was asked and found for every rule goes into code_rules.json.
     """
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
     findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature,
@@ -306,15 +313,12 @@ def _against_the_code(args: argparse.Namespace, llm: LLM, models: list[dict], ch
 
 
 def _formalize_part(job: tuple) -> tuple[dict, dict]:
-    """Formalize the document of one part of a large project. Runs in a worker process.
+    """Formalize the document of one part of a large project, in a worker process.
 
-    job = (base_url, model name, reasoning, the part's document (a Merged),
-    samples, temperature, whole_run, the rules of the change). Returns the formal
-    model, or {"error": the reason} when the part could not be formalized in
-    two tries: the LLM failed, it did not keep the scenario labels, or it
-    made a rule without a label (the id of such a rule could be the label
-    that a scenario of another part has). And what the part asked of the
-    model, over both tries (LLM.usage).
+    `job` holds the arguments in the order they're unpacked below; `piece` is the part's
+    document (a Merged), and `first` the rules of the change. Return the formal model,
+    or {"error": the reason} when two tries failed, and what the part asked of the model
+    over both tries (LLM.usage).
     """
     base_url, model_name, reasoning, piece, samples, temperature, whole_run, first = job
     reason, spent = "", {}
@@ -323,7 +327,8 @@ def _formalize_part(job: tuple) -> tuple[dict, dict]:
         try:
             llm = LLM(base_url, model_name, reasoning)
             model = formalize(llm, piece.text, samples, temperature, whole_run=whole_run, first=first)
-            changed_rules(model, piece)  # raises if a scenario label did not come back
+            changed_rules(model, piece)  # raises if a scenario label didn't come back
+            # A rule without a label could have the id that a scenario of another part has as its label.
             unlabelled = [rule["id"] for rule in model["rules"] if rule["id"] not in piece.scenarios]
             if unlabelled:
                 raise ValueError(f"the read step made rules without a scenario label ({', '.join(unlabelled)})")
@@ -336,14 +341,14 @@ def _formalize_part(job: tuple) -> tuple[dict, dict]:
 
 
 def _add(total: dict, usage: dict) -> dict:
-    """Add what one connection asked of the model (LLM.usage) to `total`, in place; returns `total`."""
+    """Add what one connection asked of the model (LLM.usage) to `total`, in place, and return `total`."""
     for key, value in usage.items():
         total[key] = total.get(key, 0) + value
     return total
 
 
 def _save(path: Path, data) -> None:
-    """Write a JSON file that is pleasant to read and to diff."""
+    """Write a JSON file that's pleasant to read and to diff."""
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

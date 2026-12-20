@@ -1,26 +1,22 @@
-"""refine.py: OPTIONAL review of the text by an LLM. Off by default (`--review`).
+"""Let the LLM review the text: an optional stage, off by default (`--review`).
 
-This project is about the formal analysis; nothing in the three stages needs
-this file. It exists because Kiro has such a stage ("refinement") and finds one
-of its two blog examples with it, not with the solver.
+This project is about the formal analysis, and nothing in the three stages needs this
+file. It's here because Kiro has such a stage ("refinement"), and finds one of its two
+blog examples with it, not with the solver.
 
-The formal stages find only what survives the translation to logic. Some
-defects do not survive it: when the model picks the symbols, it tends to read
-two requirements that disagree in a way that makes them agree. Here the same
-document is read once as plain text, by an LLM asked to take every requirement
-at its word.
-
-It produces review notes of three kinds:
+The formal stages find only what survives the translation to logic. Some defects don't:
+when the model picks the symbols, it tends to read two requirements that disagree in a
+way that makes them agree. Here the same document is read once as plain text, by an LLM
+asked to take every requirement at its word. It writes review notes of three kinds:
 
     contradiction   requirements that cannot all be obeyed as written
     wording         a requirement that cannot be tested or built as written
     missing         a situation the goal implies and no requirement covers
 
-Each note proposes one concrete change: the new text of a requirement, or a
-new requirement. A note is the model's judgement, not a proof. The report
-keeps notes apart from the solver's findings and marks them as such.
-
-A note is a finding dict like the others (see checks.py):
+Each note proposes one concrete change: the new text of a requirement, or a new
+requirement. A note is the model's judgement, not a proof, so the report keeps the
+notes apart from the solver's findings and marks them as such. A note is a finding
+dict like the others (see checks.py):
 
     {"type": "review", "kind": "contradiction", "rules": ["D2", "D4"],
      "rewrite": {"rule": "D2", "text": "<new text of D2>"},
@@ -84,12 +80,11 @@ REFINE_SCHEMA = form(notes=several(form(
 
 
 def refine(llm: LLM, spec_text: str, rules: list[dict]) -> list[dict]:
-    """Ask the LLM to review the document. Returns the review notes.
+    """Ask the LLM to review the document, and return the review notes.
 
-    spec_text  the document as the user wrote it (it holds the goal / user story)
-    rules      its requirements as formalize._read listed them: {"id", "text"}.
-               They are passed along so the notes use the same ids as the
-               formal analysis.
+    spec_text  the document as its author wrote it (it holds the goal or user story)
+    rules      its requirements as formalize._read listed them ({"id", "text"}), so the
+               notes use the same ids as the formal analysis
     """
     listing = "\n".join(f"{rule['id']}: {rule['text']}" for rule in rules)
     prompt = f"Document:\n{spec_text}\n\nRequirements:\n{listing}"
@@ -98,11 +93,9 @@ def refine(llm: LLM, spec_text: str, rules: list[dict]) -> list[dict]:
 
 
 def _one_line(text: str) -> str:
-    """Put a text of the model on one line, without Markdown heading marks.
+    """Put a text of the model on one line, without Markdown heading marks, for the report and refined.md.
 
-    The model writes a new requirement "in the style of the document", which
-    can mean several lines starting with "####". The report and refined.md
-    need plain one-line texts.
+    A new requirement "in the style of the document" can come as several lines starting with "####".
     """
     return " ".join(re.sub(r"^\s*#+\s*", "", text, flags=re.MULTILINE).split())
 
@@ -144,11 +137,11 @@ def _notes(raw_notes: list[dict], rules: list[dict]) -> list[dict]:
 
 
 def confirm(notes: list[dict], solver_findings: list[dict]) -> list[dict]:
-    """Mark each contradiction note: did the solver prove it too?
+    """Mark each contradiction note with whether the solver proved it too.
 
-    The two tracks are independent, so agreement between them is worth showing.
-    A note counts as proven when the solver found a conflict among (some of)
-    the requirements the note names.
+    The two tracks are independent, so it's worth showing where they agree. A note
+    counts as proven when the solver found a conflict among (some of) the requirements
+    the note names.
     """
     conflicts = [set(f["rules"]) for f in solver_findings if f["type"] == "conflict"]
     for note in notes:
@@ -160,7 +153,7 @@ def confirm(notes: list[dict], solver_findings: list[dict]) -> list[dict]:
 def refined_text(rules: list[dict], notes: list[dict], title: str) -> str:
     """Build refined.md: the requirements with every proposed change applied.
 
-    The user can read it, edit it, and run speccheck on it again.
+    You can read it, edit it, and run speccheck on it again.
     """
     new_text = {note["rewrite"]["rule"]: note["rewrite"]["text"]
                 for note in notes if note["rewrite"]["rule"] is not None}

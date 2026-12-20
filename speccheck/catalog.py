@@ -1,46 +1,33 @@
-"""catalog.py: what the code of a project says about itself, in one file. LLM.
+"""Write the facts of a project's catalog: what the comments in its code say the system does. LLM.
 
-A spec can ask for something that the code of its project does not allow,
-and no other spec says so. The catalog is where the tool reads what the code
-allows. It is one JSON file with three lists:
+A spec can ask for something that the code of its project doesn't allow, and no other
+spec says so. The catalog is where the tool reads what the code allows. It's one JSON
+file with three lists:
 
     names        the things that the code declares: a tool, an agent, a setting
     connections  which name is tied to which: an agent has a tool
     facts        what a comment of the code says about how the system behaves
 
-A script of the project writes the names and the connections from the code.
-This module writes the facts, with the model, and nobody edits their words:
+A script of the project writes the names and the connections from the code. This
+module writes the facts, with the model, and nobody edits their words:
 
     python -m speccheck.catalog CODE CATALOG --base-url http://localhost:18200/v1
 
 1. Every text file under CODE goes to the model, with the names of CATALOG.
-2. The model goes through the comments and docstrings of the file. Of each
-   statement it copies the words and says whether they describe how the
-   system behaves. If they do, it writes the behaviour as one sentence.
-3. Such a sentence is kept as a fact only if the copied words are in the
-   file. It gets their place, `file:line`, and the names of the catalog
-   that it is about.
+2. The model goes through the file's comments and docstrings. For each statement it
+   copies the words and says whether they describe how the system behaves. If they do,
+   it writes the behaviour as one sentence.
+3. Such a sentence is kept as a fact only if the copied words are in the file. It gets
+   their place, `file:line`, and the names of the catalog that it's about.
 
-The catalog is kept over time: the command is run again after the code has
-changed, and a fact that is already in CATALOG stays as long as the lines
-of its comment stand.
+The catalog is kept over time: you run the command again after the code has changed,
+the model reads only the files that changed, and a fact stays as long as the lines of
+its comment stand (`update` has the details).
 
-4. A file that has not changed since it was read is not read again: the
-   catalog holds a short digest of each line of every file, under "files".
-5. A file that has changed is read by the model as in 1 to 3, the whole
-   file, but only what it says of new lines counts: a statement with a line
-   that is new or changed since the last reading becomes a new fact, with
-   the next id.
-6. A fact stays while the lines that hold its copied words stand. It keeps
-   its id, its sentence and its status, and gets its new line number. A
-   fact with a changed line, or whose words are gone, is taken out, and the
-   command names it.
-
-A fact has a status. "proposed": the model wrote it, and nobody has looked.
-A developer who has read it sets "confirmed", or "struck" for a fact that
-is wrong. A struck fact is not used by the check against the code
-(code_check.py). It stays in the file, so that the next reading does not
-propose it again.
+A fact has a status. "proposed": the model wrote it, and nobody has looked. A developer
+who has read it sets "confirmed", or "struck" for a fact that's wrong. The check against
+the code (code_check.py) doesn't use a struck fact. It stays in the file, so the next
+reading doesn't propose it again.
 """
 
 import argparse
@@ -57,8 +44,8 @@ PIECE = 12_000  # characters
 MAX_TOKENS = 8192
 MARK = 6  # characters of the digest that the catalog holds of each line of a file
 
-# The model goes through every statement of the comments, also those that
-# are no fact, and says of each whether it is about how the system behaves.
+# The model goes through every statement of the comments, also those that aren't
+# facts, and says of each whether it's about how the system behaves.
 FACTS_SYSTEM = """\
 You read one file of the code of a software project. Go through its comments \
 and docstrings from the top of the file to its end, and give one entry for \
@@ -112,12 +99,12 @@ FACTS_SCHEMA = form(statements=several(form(
 
 
 def plain(text: str) -> str:
-    """`text` as one line of words: without the marks of a comment, the quotes of a docstring and the line breaks."""
+    """Return `text` as one line of words, without comment marks, docstring quotes or line breaks."""
     return " ".join(" ".join(re.sub(r"^\s*#\s?", "", line) for line in text.replace('"""', " ").splitlines()).split())
 
 
 def _pieces(text: str, size: int = PIECE, first: int = 1) -> list[tuple[int, str]]:
-    """`text` in pieces of at most `size` characters, cut between lines: (first line number, piece)."""
+    """Cut `text` between lines into pieces of at most `size` characters: (first line number, piece)."""
     pieces, start, lines, length = [], first, [], 0
     for number, line in enumerate(text.splitlines(keepends=True), start=first):
         if lines and length + len(line) > size:
@@ -129,7 +116,7 @@ def _pieces(text: str, size: int = PIECE, first: int = 1) -> list[tuple[int, str
 
 
 def _line(piece: str, first: int, quote: str) -> int | None:
-    """The line of the file on which `quote` begins, or None if the piece does not hold it."""
+    """Return the line of the file on which `quote` begins, or None if the piece doesn't hold it."""
     words = plain(quote)
     if not words or words not in plain(piece):
         return None
@@ -142,10 +129,11 @@ def _line(piece: str, first: int, quote: str) -> int | None:
 
 
 def statements(llm: LLM, listing: str, file: str, first: int, piece: str, temperature: float = 0.0) -> list[dict]:
-    """What the model says of each statement in one piece of a file; each entry gets the `line` its words are on.
+    """Ask the model about the statements in one piece of a file, and return its entries with their `line`.
 
-    An entry whose words are not in the piece is left out. An answer that is
-    cut off is no answer: the piece is then asked for in two halves.
+    An entry's `line` is the one its words are on, and an entry whose words aren't in the
+    piece is left out. An answer that's cut off is no answer: then we ask about the
+    piece in two halves.
     """
     user = f"The names:\n{listing}\n\nThe file `{file}`:\n\n{piece}"
     answers = llm.ask(FACTS_SYSTEM, user, FACTS_SCHEMA, temperature=temperature, max_tokens=MAX_TOKENS)
@@ -159,9 +147,9 @@ def statements(llm: LLM, listing: str, file: str, first: int, piece: str, temper
 
 
 def draft(llm: LLM, code: Path, names: list[dict], temperature: float = 0.0, only: set[str] | None = None) -> list[dict]:
-    """The facts that the comments of the files under `code` state, in the order of the files.
+    """Return the facts that the comments of the files under `code` state, in the order of the files.
 
-    only  read these files and no others (paths from `code`)
+    only  read these files and no others (paths relative to `code`)
     """
     known = {entry["name"] for entry in names}
     listing = "\n".join(f"- {entry['name']} ({entry['kind']})" for entry in names)
@@ -186,9 +174,9 @@ def draft(llm: LLM, code: Path, names: list[dict], temperature: float = 0.0, onl
 
 
 def _where(text: str, quote: str) -> tuple[int, int] | None:
-    """The lines of `text` that hold `quote`, the first and the last, counted from 1; None if it is not there.
+    """Return the first and last lines of `text` that hold `quote`, counted from 1, or None if it isn't there.
 
-    Words that are there several times are taken where they are last, as in `_line`.
+    Words that are there several times are taken where they're last, as in `_line`.
     """
     words, parts = plain(quote), [plain(line) for line in text.splitlines()]
     starts, at = [], 0
@@ -204,37 +192,29 @@ def _where(text: str, quote: str) -> tuple[int, int] | None:
 
 
 def _marks(text: str) -> list[str]:
-    """A short digest of each line of `text`, the same however the line is indented."""
+    """Return a short digest of each line of `text`, the same however the line is indented."""
     return [hashlib.sha256(" ".join(line.split()).encode("utf-8")).hexdigest()[:MARK] for line in text.splitlines()]
 
 
 def _file(fact: dict) -> str:
-    """The file that a fact's words are in: its "source" is `file:line`."""
+    """Return the file a fact's words are in (its "source" is `file:line`)."""
     return fact["source"].rsplit(":", 1)[0]
 
 
 def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dict:
-    """Bring the facts of `catalog` up to the code under `code`. The catalog is changed in place.
+    """Bring the facts of `catalog` up to date with the code under `code`, in place.
 
-        Since the last reading one file was edited, harness/runtime.py: a
-        number on the line of one comment was raised, a comment on retries
-        was added, the other comments stand.
-        ->  the model reads this one file. The facts of the comments that
-            stand are kept, with what a developer marked on them. The fact
-            of the line with the number is taken out and named, and what
-            the model says of that line now is a new fact, "proposed", as
-            is the one on retries.
+    A file that hasn't changed since the last reading isn't read again: the catalog holds a
+    short digest of each line of every file, under "files". A changed file is read whole,
+    but only what the model says of new or changed lines becomes a new fact, with the next
+    id. A fact is kept by the lines that hold its copied words, not by what the model says
+    this time: while they stand, it keeps its id, sentence and status, and gets its new
+    line number. A fact with a changed line, or whose words are gone, is taken out. A
+    catalog without facts gets its first draft.
 
-    A fact is kept by the lines that hold its copied words, not by what the
-    model says this time. Its `about` loses the names that the catalog no
-    longer has. A fact that is not from a comment is left as it is. A
-    catalog without facts gets its first draft. Of a file that the catalog
-    holds no digests of, the facts whose words are there are kept, and the
-    other lines count as new.
-
-    Returns {"read": the files that the model read, "kept": how many facts
-    were kept, "new": the new facts, "changed": the facts taken out because
-    their lines changed, "gone": those whose words are no longer there}.
+    Return {"read": the files the model read, "kept": how many facts were kept, "new": the
+    new facts, "changed": the facts taken out because their lines changed, "gone": those
+    whose words are no longer there}.
     """
     texts = {path.relative_to(code).as_posix(): path.read_text(encoding="utf-8")
              for path in sorted(code.rglob("*")) if path.is_file() and path.suffix in SUFFIXES}
@@ -244,13 +224,13 @@ def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dic
             for file, record in catalog.get("files", {}).items()}
     # The files that are new or have changed since then: the model reads these.
     read = {file for file in texts if "".join(marks[file]) != catalog.get("files", {}).get(file)}
-    # The lines of each file to read that were not there at its last reading, counted from 1.
+    # The lines of each file to read that weren't there at its last reading, counted from 1.
     fresh = {file: {number for number, mark in enumerate(marks[file], 1) if mark not in seen.get(file, ())}
              for file in read}
     known = {entry["name"] for entry in catalog["names"]}
     kept, changed, gone = [], [], []
     for fact in catalog.get("facts", []):
-        if fact.get("from") != "comment":
+        if fact.get("from") != "comment":  # a fact that isn't from a comment is left as it is
             kept.append(fact)
             continue
         file = _file(fact)
@@ -261,9 +241,12 @@ def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dic
         elif file in seen and lines & fresh.get(file, set()):
             changed.append(fact)
         else:
+            # Its `about` loses the names the catalog no longer has.
             kept.append({**fact, "about": [name for name in fact["about"] if name in known],
                          "source": f"{file}:{where[0]}"})
             if file not in seen:
+                # The catalog holds no digests of this file: the fact is kept, and only
+                # the other lines count as new.
                 fresh[file] -= lines
 
     number = max((int(fact["id"][1:]) for fact in catalog.get("facts", []) if re.fullmatch(r"F\d+", fact["id"])),
@@ -286,7 +269,7 @@ def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dic
 
 
 def main() -> None:
-    """The command: writes the facts into the catalog file, and prints what was kept, added and taken out."""
+    """Run the command: write the facts into the catalog file, and print what was kept, added and taken out."""
     parser = argparse.ArgumentParser(prog="python -m speccheck.catalog", description=__doc__.split("\n\n")[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("code", type=Path, help="the folder with the project's code")
