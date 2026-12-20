@@ -1,56 +1,57 @@
 # Research log (the full record)
 
-**You do not need to read this file to understand the project.** What was tried and
+**You don't need to read this file to understand the project.** What we tried and
 what came of it is in [experiments.md](experiments.md), one row for each idea, and
-the experiments are listed in [research.md](research.md). This file is the archive
-behind them: every experiment, trial and correction of what stayed, in the order it
-happened, with all tables and the exact prompts that were tried. It is kept for
-writing the paper.
+[research.md](research.md) lists the experiments. This file is the archive behind
+them: every experiment, trial and correction of what stayed, in the order it
+happened, with all the tables and the exact prompts we tried. We keep it for writing
+the paper.
 
-Entry names: `E` = experiment with a table, `T` = small trial or probe, `L` = lesson
-from a bug, `C` = correction of something we had wrong, `D` = decision. A held-out
-set is one that no design has seen yet.
+An entry's first letter says what it is: `E` an experiment with a table, `T` a small
+trial or probe, `L` a lesson from a bug, `C` a correction of something we had wrong,
+`D` a decision. A held-out set is one that no design has seen yet.
 
 A path under `.scratch/` names a script or a copy of a run in the working folder of
-the one who ran it. That folder is not in the repository: the path says how a number
-was made, and is nothing to run from a clone.
+whoever ran it. That folder isn't in the repository. The path tells you how a number
+was made. It isn't something you can run from a clone.
 
 ## The steps, and where each is told
 
-A step is one design change, numbered in the order in which it was made.
-Inside an entry, "step 3", "step 6" or "check 7" can also name a stage of
-the pipeline, and "the read step" is its first (plan.md, section 4).
-The table is the index of this file: for each step, the entries here that
-tell it (a heading `## E51 — ...`; T10 and T11 share one), and the rows of
-[experiments.md](experiments.md) that say what it tried and gave. This
-file tells only what stayed, so numbers of steps and of entries are
-missing. A step that did not stay is named in experiments.md, in its list
-of what did not stay, at the line of what was tried.
+Steps are design changes, numbered in the order we made them. Inside an entry,
+"step 3", "step 6" or "check 7" can also name a stage of the pipeline, and "the read
+step" is the first stage (plan.md, section 4).
+
+The table below is the index of this file. For each step it gives the entries here
+that tell it, each under a heading like `## E51 — ...` (T10 and T11 share one), and
+the rows of [experiments.md](experiments.md) that say what it tried and gave. This
+file tells only what stayed, so some step numbers and entry numbers are missing. A
+step that didn't stay is named in experiments.md, in its list of what didn't stay,
+on the line of what was tried.
 
 | Step | What it added | Entries here | Rows of experiments.md |
 |---|---|---|---|
 | 1 | the formal layer, with no GPU: `logic.py`, `checks.py`, tests written by hand |  | 5.1 |
-| 2 | the model is served: `experiments/slurm/serve.sbatch`, `llm.py` |  |  |
+| 2 | serving the model: `experiments/slurm/serve.sbatch`, `llm.py` |  |  |
 | 3 | the translation: `formalize.py` (read, sample, group) | E1 | 2.1 |
 | 4 | the report: `explain.py`, `cli.py`, a README with real output |  |  |
-| 5 | many runs of one spec: `experiments/stability.py`; a third spec, in OpenSpec format |  |  |
-| 6 | assumed facts: sampled, voted, they can only add findings | E2 | 3.2 |
+| 5 | many runs of one spec (`experiments/stability.py`), and a third spec, in OpenSpec format |  |  |
+| 6 | assumed facts: sampled and voted, and they can only add findings | E2 | 3.2 |
 | 7 | an LLM review of the text ("refinement"): built, measured, switched off | T4, E3 | 8.3 |
-| 8 | the first test set that the prompts have not seen (21 specs), and `experiments/evaluate.py` | E4 |  |
-| 10 | the rest of Kiro's formal part: conflicts of three rules; scenarios, judged by the model |  | 5.1, 5.8 |
+| 8 | the first test set that the prompts haven't seen (21 specs), and `experiments/evaluate.py` | E4 |  |
+| 10 | the rest of Kiro's formal part: conflicts of three rules, and scenarios that the model judges |  | 5.1, 5.8 |
 | 11 | links: what a rule demands, said in the names of the other rules | T5, E5 | 3.4 |
 | 12 | a change against the specs that exist: built as step 31 |  |  |
 | 13 | a larger evaluation: the sets and the real changes are in research.md, section 1 |  |  |
 | 14 | questions about one concrete situation, for a rule with two readings (`probe.py`) | T6, E7 | 2.4 |
-| 15 | two repairs: a conflict can be marked doubtful; a link is tested by a question | T6, E6, E8 | 3.5, 6.2 |
-| 16 | the read step marks events, and a conflict that needs two at once is doubtful; the question about a reading rebuilt (A, B, either) | T7, E8 | 2.4, 6.1 |
+| 15 | two repairs: a conflict can be marked doubtful, and a question tests a link | T6, E6, E8 | 3.5, 6.2 |
+| 16 | the read step marks events, and a conflict that needs two at once is doubtful. The question about a reading is rebuilt (A, B, either) | T7, E8 | 2.4, 6.1 |
 | 17 | events written as states: a counted happening gets an event and a count | T8, E9 | 1.5 |
 | 19 | `delete_property` repaired: a fact that makes a requirement impossible to obey is tested against its words | T10 | 3.6 |
 | 20 | failures as events: the read step names the event that each rule reacts to | T11, E10 | 1.5, 6.1 |
 | 21 | a state after WHEN is read as a state | E11 |  |
 | 22 | "remove" against "keep": left as a known limit | D6, E11 |  |
 | 25 | findings that depend on a reading: each unclear rule is tried with its other reading | T15 | 2.7 |
-| 26 | a gap is looked for once for each event; conflicts are searched among rules that share symbols | D8, E13 | 5.2, 5.3 |
+| 26 | one gap search for each event, and a conflict search among rules that share symbols | D8, E13 | 5.2, 5.3 |
 | 27 | long documents: a longer answer of the read step, and a spec of 100 requirements | E14 | 1.6 |
 | 29 | facts lost to a slip in the formula: the vote repairs the parentheses | T19, E15 | 3.8 |
 | 30 | false gaps from two symbols that exclude each other: a gap that the facts rule out is doubtful | T20, E16 | 3.9 |
@@ -61,7 +62,7 @@ of what did not stay, at the line of what was tried.
 | 36 | a larger project (`mixed/`), and one change that adds, rewrites, removes and renames | E22 |  |
 | 37 | a real OpenSpec project: each archived change of the OpenSpec tool against the specs it touches | E23, T27 |  |
 | 38 | a rule whose translation demands nothing is rejected, and reported as not checked | E24 | 2.8 |
-| 39 | a name that is not a word: the list of symbols is repaired | T29, E25 | 1.8 |
+| 39 | a name that isn't a word: the list of symbols is repaired | T29, E25 | 1.8 |
 | 40 | a vote among the translations of a rule that differ only in their symbols | T30, E26 | 2.9 |
 | 41 | a second read for the rules that got no symbol | T31, E27, T32, T68 | 2.10 |
 | 42 | can the conditions of two rules that clash both hold? | T33, E28 | 4.5 |
@@ -71,7 +72,7 @@ of what did not stay, at the line of what was tried.
 | 46 | does what one rule demands make another rule apply? | T39, E31, T40, T41 | 4.7 |
 | 48 | in that question the statement is one to judge, not a given | T43, E32, T44 | 4.10 |
 | 49 | a rule that the read step returns twice is one rule | T45, E33 | 1.11 |
-| 50 | what does not count in the question about what two rules demand | T46, T47, E34 | 4.3 |
+| 50 | what doesn't count in the question about what two rules demand | T46, T47, E34 | 4.3 |
 | 51 | which situations count in the question of step 46 | T48, E35 | 4.10 |
 | 52 | in a spec about runs, a symbol is a fact about the run | T49, T50, E36 | 1.9 |
 | 53 | an example contradicts a rule only in its own case | T52, T53, E37, T54 | 6.5 |
@@ -79,20 +80,20 @@ of what did not stay, at the line of what was tried.
 | 55 | a rule whose translation can never be obeyed is read again | T56, E39, T57 | 2.11 |
 | 56 | two rules that clash, each about a call of its own: do they speak of the same thing? | T60, E40, T61, T62 | 4.12 |
 | 58 | do two rules that clash say so in their own words? | T69, E42 | 4.14 |
-| 59 | numbers that do not fit: the two ends of a range are tried, and the model is asked whether one count is a part of another | T70, E43 | 4.17, 5.6 |
+| 59 | numbers that don't fit: the tool tries the two ends of a range, and asks the model whether one count is part of another | T70, E43 | 4.17, 5.6 |
 | 61 | the model writes the facts of a catalog of the code | E48 | 8.6 |
 | 62 | one rule of a change against the code (`--catalog`) | T78, E49 | 8.7 |
-| 63 | what a change brings with it is not held against it | E50 | 8.9 |
-| 64 | a count against a limit: the model gives the expression, our code counts | E50 | 8.10 |
+| 63 | what a change brings with it isn't held against it | E50 | 8.9 |
+| 64 | a count against a limit: the model gives the expression, and our code counts | E50 | 8.10 |
 | 65 | the catalog is kept, and not written anew | T83 | 8.11 |
 | 67 | a name that the change is said to alter is asked about again, alone | E51 | 8.14 |
 | 68 to 71 | four repairs of the check against the code | E52 | 8.17, 8.18, 8.19, 8.20 |
 | 73, 75, 76 | three more repairs of the check against the code | E54 | 8.22, 8.24, 8.25 |
 | 77 | the question about the counts shows every limit | E55 | 8.26 |
 | 78 | a count that too few answers make is asked about again | E56 | 8.28 |
-| 79 | one setting, `--samples`, for every count of answers; a check writes `usage.json` | E57 | 10.7 |
+| 79 | one setting, `--samples`, for every count of answers, and a check writes `usage.json` | E57 | 10.7 |
 
-The entries that belong to no step:
+These entries belong to no step:
 
 | Entry | What it is |
 |---|---|
@@ -107,7 +108,7 @@ The entries that belong to no step:
 | T18 | how often is the first read answer unusable? |
 | T28 | a rule that demands nothing |
 | T51 | TestingTheAgents from scratch with step 52, and three formalizations side by side |
-| T63 | the search for conflicts made faster; no check changes |
+| T63 | the search for conflicts made faster, with no check changed |
 | T74 | the check of the real project goes into the repository, and what one check costs |
 | T75 | a page for somebody who tries the tool, and the real project checked by one command for each change |
 | T76 | a hosted model of OpenAI as a second way to connect |
@@ -122,28 +123,33 @@ The lessons L1 to L10 are one table at the end of the file.
 
 - **Model:** `Qwen/Qwen3.8-27B-FP8`, served locally with vLLM 0.31.0 on 2x H100 80GB
   (`--data-parallel-size 2`). Every LLM call of the pipeline goes to this one local
-  model. An entry that used another says so: E48 to E50 were run with
-  `Qwen/Qwen4-35B-A3B`, E51 with both, and T76 tried a hosted model of OpenAI.
-- **Model settings:** its "thinking" mode is off, answers are forced into a
-  JSON schema, at most 4096 output tokens.
-- **Pipeline defaults of the first entries:** read step at temperature 0 (one call);
-  8 samples per rule at temperature 0.7; entropy thresholds 0.4 (accepted) and 1.0
-  (rejected); conflicts triggered by at most 2 rules; at most 3 gaps. A later entry
-  says what it changed: assumed facts from E2, conflicts triggered by up to 3 rules
-  from E4, links from E5.
-- **Specs and the conflicts we expect** (rule numbers = position in the document):
+  model. An entry that used another model says so. For example, E48 to E50 were run
+  with `Qwen/Qwen4-35B-A3B`, E51 with both, and T76 tried a hosted model of OpenAI.
+- **Model settings:** "thinking" mode is off, answers are held to a JSON schema, and
+  an answer has at most 4096 output tokens.
+- **Pipeline defaults of the first entries:**
+  - the read step at temperature 0 (one call)
+  - 8 samples per rule at temperature 0.7
+  - entropy thresholds 0.4 (accepted) and 1.0 (rejected)
+  - conflicts triggered by at most 2 rules
+  - at most 3 gaps
+
+  A later entry says what it changed: assumed facts from E2, conflicts triggered by
+  up to 3 rules from E4, and links from E5.
+- **Specs and the conflicts we expect** (a rule's number is its position in the
+  document):
 
   | Spec | Format | Expected conflicts | Source of the expectation |
   |---|---|---|---|
   | `order` | Kiro EARS | {2,3}, {1,5} | the Kiro blog reports them |
   | `auth_openspec` | OpenSpec | {1,4}, {3,5} | we seeded them when writing the spec |
-  | `delete_property` | Kiro EARS | {2,4} | the Kiro blog's "remove the record" vs soft deletion. Kiro finds it with its LLM refinement stage, not the solver (see C1) |
+  | `delete_property` | Kiro EARS | {2,4} | the Kiro blog's "remove the record" against soft deletion. Kiro finds it with its LLM refinement stage, not the solver (see C1) |
 
-  E1 and E2 used our own paraphrase of the `delete_property` text; from E3 on the
+  E1 and E2 used our own paraphrase of the `delete_property` text. From E3 on, the
   file holds the blog's wording. Each experiment file stores the text it used.
 
 - **Scoring:** a run "finds the expected conflicts" when all of them are in its list
-  of conflicts. Rules are matched by position, because the model renumbers rules that
+  of conflicts. We match rules by position, because the model renumbers rules that
   have no label (L6).
 
 ---
