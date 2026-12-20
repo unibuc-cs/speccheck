@@ -616,14 +616,14 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
          "counts": [got.said.get("a_counts", "").strip(), got.said.get("b_counts", "").strip()], **got.kept}
         for (a, b), got in zip(pairs, asked)]
 
-    inside: dict[str, list] = {}  # a total -> its parts, with the votes for each
+    inside: dict[str, list] = {}  # a total -> its parts, each with its votes: (yes, asked)
     apart = set()                 # two numbers that most answers call "apart": nothing is counted by both
     for record in formal["part_pairs"]:
         (a, b), counts, asked = record["numbers"], record["answers"], sum(record["answers"].values())
         if most(counts["a_in_b"], asked):
-            inside.setdefault(b, []).append((a, f"{counts['a_in_b']}/{asked}"))
+            inside.setdefault(b, []).append((a, (counts["a_in_b"], asked)))
         elif most(counts["b_in_a"], asked):
-            inside.setdefault(a, []).append((b, f"{counts['b_in_a']}/{asked}"))
+            inside.setdefault(a, []).append((b, (counts["b_in_a"], asked)))
         elif most(counts["apart"], asked):
             apart.add(frozenset((a, b)))
     for total, its_parts in inside.items():
@@ -634,6 +634,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         # A part that overlaps one of `together` gets a fact of its own: (>= total part).
         for group in [together] + [[part] for part in its_parts if part not in together]:
             numbers = [name for name, _ in group]
+            yes, of = min((votes for _, votes in group), key=lambda votes: votes[0] / votes[1])  # the weakest part
             least = f"(+ {' '.join(numbers)})" if len(numbers) > 1 else numbers[0]
             formula = f"(and (>= {total} {least}) " + " ".join(f"(>= {name} 0)" for name in numbers) + ")"
             formal["background"].append({
@@ -642,7 +643,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                          f"{total}: {descriptions[total]} "
                          + " ".join(f"{name}: {descriptions[name]}" for name in numbers)),
                 "formula": formula,
-                "support": min(votes for _, votes in group),
+                "support": f"{yes}/{of}",
                 "about": "parts",
                 "numbers": [total] + numbers,
             })

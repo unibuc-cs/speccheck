@@ -15,7 +15,7 @@ uv sync
 uv run python -m pytest tests -q
 ```
 
-The last command must end with `221 passed`. The tests don't need a model.
+The last command must end with `222 passed`. The tests don't need a model.
 
 If `uv sync` stops with a "hardlink" error on Windows, set
 `UV_LINK_MODE=copy` and run it again.

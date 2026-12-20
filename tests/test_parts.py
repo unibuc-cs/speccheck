@@ -93,10 +93,13 @@ def test_two_counts_that_fit_alone_and_not_together_need_the_fact_about_the_tota
 
 
 class FakeLLM:
-    """A stand-in for llm.LLM that answers by the two numbers in the question."""
+    """A stand-in for llm.LLM that answers by the two numbers in the question.
 
-    def __init__(self, answers: dict):
-        self.answers, self.prompts = answers, []
+    For a pair in `agreeing`, only that many answers give the pair's answer, and the rest say "other".
+    """
+
+    def __init__(self, answers: dict, agreeing: dict | None = None):
+        self.answers, self.agreeing, self.prompts = answers, agreeing or {}, []
 
     def ask(self, system, user, schema, samples=1, temperature=0.0):
         assert system.startswith(PARTS_SYSTEM.split("ONE snapshot")[0])
@@ -104,7 +107,9 @@ class FakeLLM:
         a = user.split("Number A: ")[1].split("\n")[0]
         b = user.split("Number B: ")[1].split("\n")[0]
         answer = self.answers.get((a, b), "other")
-        return [{"a_counts": f"what {a} counts", "b_counts": f"what {b} counts", "answer": answer}] * samples
+        agree = self.agreeing.get((a, b), samples)  # how many of the answers say `answer`
+        reply = {"a_counts": f"what {a} counts", "b_counts": f"what {b} counts"}
+        return [{**reply, "answer": answer}] * agree + [{**reply, "answer": "other"}] * (samples - agree)
 
 
 ANSWERS = {("waterings", "steps"): "a_in_b", ("handovers", "steps"): "a_in_b", ("waterings", "handovers"): "apart"}
@@ -125,6 +130,15 @@ def test_a_total_and_its_parts_become_one_assumed_fact():
     (found,) = conflicts(model)
     assert found["rules"] == ["R2", "R3", "R7"] and found["facts"] == [fact["id"]]
     assert "A total and its parts: steps is at least waterings plus handovers." in evidence(found, model)
+
+
+def test_a_fact_has_the_votes_of_its_weakest_part():
+    """10 of 16 answers for one part and 9 of 16 for the other give the fact 9/16, though as text "10/16" comes first."""
+    model = formal([BUDGET, SETTING, batch(30)])
+    llm = FakeLLM(ANSWERS, agreeing={("waterings", "steps"): 10, ("handovers", "steps"): 9})
+    parts(llm, model, Vocabulary(model["symbols"]), 0.7, samples=16)
+    (fact,) = model["background"]
+    assert fact["numbers"] == ["steps", "waterings", "handovers"] and fact["support"] == "9/16"
 
 
 def test_parts_that_are_not_called_apart_are_not_added_up():
