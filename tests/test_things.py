@@ -1,4 +1,4 @@
-"""Tests for probe.things: in a spec about runs, do two rules that clash speak of the same thing?
+"""Tests for probe.ask_same_thing: in a spec about runs, do two rules that clash speak of the same thing?
 
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
@@ -6,13 +6,13 @@ No LLM, no GPU: the LLM is a stand-in with fixed answers.
 from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
-from speccheck.probe import THINGS_SYSTEM, _separate_pairs, things
+from speccheck.probe import THINGS_SYSTEM, _thing_pairs, ask_same_thing
 
 from shared import Counting, symbols
 
 NAMES = ("ask_chief_made", "open_shift_made", "night_run", "agent_is_ramp_agent", "agent_is_night_agent",
          "agent_is_relief_agent")
-# What probe.outcomes says about the symbols: "the agent making the call" is one agent.
+# What probe.ask_demands_together says about the symbols: "the agent making the call" is one agent.
 ONE_AGENT = ["(not (and agent_is_ramp_agent agent_is_night_agent))", "(not (and agent_is_ramp_agent agent_is_relief_agent))"]
 
 RAMP = {"id": "R3", "antecedent": "ask_chief_made", "consequent": "agent_is_ramp_agent",
@@ -53,7 +53,7 @@ def test_two_rules_about_two_calls_are_asked_about_and_their_conflict_is_doubtfu
     (conflict,) = conflicts(model)
     assert conflict["rules"] == ["R3", "R33"] and not is_doubtful(conflict)  # "the agent" is one fact about the run
     llm = FakeLLM("different")
-    things(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_same_thing(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
     assert llm.prompts == [f"Requirement A:\n{RAMP['text']}\n\nRequirement B:\n{NIGHT['text']}"]
     assert model["thing_pairs"] == [{"rules": ["R3", "R33"], "answers": {"same": 0, "different": 8, "unclear": 0},
                                      "about": ["who makes a call of ask_ramp_chief", "who makes a call of open_night_shift"]}]
@@ -62,23 +62,23 @@ def test_two_rules_about_two_calls_are_asked_about_and_their_conflict_is_doubtfu
     assert ("they speak of two different things (8/8 answers): R3 about who makes a call of ask_ramp_chief; "
             "R33 about who makes a call of open_night_shift.") in evidence(conflict, model)
     assert "doubtful: the two requirements speak of two different things" in render([conflict], [model], "t")
-    # Without the answers of probe.things.
+    # Without the answers of probe.ask_same_thing.
     (conflict,) = conflicts(model, things=False)
     assert not is_doubtful(conflict)
 
 
 def test_answers_that_say_the_same_thing_leave_the_conflict_as_it_is():
     model = formal([RAMP, NIGHT])
-    things(FakeLLM("same"), model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_same_thing(FakeLLM("same"), model, Vocabulary(model["symbols"]), temperature=0.7)
     (conflict,) = conflicts(model)
     assert not is_doubtful(conflict) and "different_things" not in conflict
 
 
 def test_a_rule_and_a_special_case_of_it_are_not_asked_about():
     model = formal([RAMP, RELIEF])
-    assert _separate_pairs(Vocabulary(model["symbols"]), model) == []  # one call: the conflict is real
+    assert _thing_pairs(Vocabulary(model["symbols"]), model) == []  # one call: the conflict is real
     llm = FakeLLM("different")
-    things(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_same_thing(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
     assert llm.prompts == [] and model["thing_pairs"] == []
     (conflict,) = conflicts(model)
     assert conflict["rules"] == ["R3", "R34"] and not is_doubtful(conflict)
@@ -87,16 +87,16 @@ def test_a_rule_and_a_special_case_of_it_are_not_asked_about():
 def test_only_a_spec_about_runs_is_asked_and_for_a_change_only_pairs_with_its_rules():
     model = formal([RAMP, NIGHT], situation=None)
     llm = FakeLLM("different")
-    things(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_same_thing(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
     assert llm.prompts == [] and "thing_pairs" not in model
     model = formal([RAMP, NIGHT])
-    things(llm, model, Vocabulary(model["symbols"]), temperature=0.7, first={"R99"})
+    ask_same_thing(llm, model, Vocabulary(model["symbols"]), temperature=0.7, first={"R99"})
     assert llm.prompts == [] and model["thing_pairs"] == []
-    things(llm, model, Vocabulary(model["symbols"]), temperature=0.7, first={"R33"})
+    ask_same_thing(llm, model, Vocabulary(model["symbols"]), temperature=0.7, first={"R33"})
     assert len(llm.prompts) == 1 and [pair["rules"] for pair in model["thing_pairs"]] == [["R3", "R33"]]
 
 
 def test_a_pair_draws_as_many_answers_as_are_set():
     model, llm = formal([RAMP, NIGHT]), Counting(FakeLLM("same"))
-    things(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    ask_same_thing(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

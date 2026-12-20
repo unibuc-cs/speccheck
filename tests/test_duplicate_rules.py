@@ -1,9 +1,12 @@
-"""Tests for formalize._once: a rule that formalize._read returns once for each event it reacts to. No LLM, no GPU."""
+"""Tests for formalize._drop_duplicate_rules: a rule that formalize._read returns once for each event it reacts to.
+
+No LLM, no GPU.
+"""
 
 import pytest
 
 from speccheck.change import Merged, changed_rules
-from speccheck.formalize import _once, _read
+from speccheck.formalize import _drop_duplicate_rules, _read
 
 from shared import symbols
 
@@ -17,14 +20,14 @@ def rule(label: str, text: str, trigger: str = "") -> dict:
 def test_an_answer_without_such_a_rule_comes_back_as_it_is():
     rules = [rule("R1", "WHEN a call of confirm_order succeeds THEN ...", "confirm_order_succeeded"),
              rule("R2", TWO_CALLS, "ask_chef_called"), rule("R3", "WHILE the kitchen is closed ...")]
-    assert _once(rules) == rules
+    assert _drop_duplicate_rules(rules) == rules
 
 
 def test_a_rule_that_came_back_once_for_each_of_its_events_is_one_rule():
     rules = [rule("R1", "WHEN a call of confirm_order succeeds THEN ...", "confirm_order_succeeded"),
              rule("R2", TWO_CALLS, "ask_chef_called"), rule("R2", TWO_CALLS, "hire_waiters_called"),
              rule("R3", "WHILE the kitchen is closed ...")]
-    once = _once(rules)
+    once = _drop_duplicate_rules(rules)
     assert [r["id"] for r in once] == ["R1", "R2", "R3"]
     assert once[1] == rule("R2", TWO_CALLS, "")            # it reacts to no single event
     assert rules[1]["trigger"] == "ask_chef_called"        # the answer that was given isn't touched
@@ -34,18 +37,18 @@ def test_three_copies_and_a_line_break_in_one_of_them():
     three = "WHEN a call of book_room, swap_room or release_room is made THEN the date is in term time"
     rules = [rule("R3", three, "book_room_called"), rule("R3", three.replace(" THEN", "\nTHEN"), "swap_room_called"),
              rule("R3", three, "release_room_called")]
-    assert _once(rules) == [rule("R3", three, "")]
+    assert _drop_duplicate_rules(rules) == [rule("R3", three, "")]
 
 
 def test_copies_with_one_trigger_keep_it():
     rules = [rule("R2", TWO_CALLS, "tool_called"), rule("R2", TWO_CALLS, "tool_called")]
-    assert _once(rules) == [rule("R2", TWO_CALLS, "tool_called")]
+    assert _drop_duplicate_rules(rules) == [rule("R2", TWO_CALLS, "tool_called")]
 
 
 def test_two_rules_with_one_label_and_other_words_stay_two():
     rules = [rule("R2", "WHEN a call of ask_chef is made THEN ...", "ask_chef_called"),
              rule("R2", "WHEN a call of hire_waiters is made THEN ...", "hire_waiters_called")]
-    assert _once(rules) == rules
+    assert _drop_duplicate_rules(rules) == rules
     scenarios = {"R1": {"status": "existing"}, "R2": {"status": "existing"}}
     with pytest.raises(ValueError, match="did not keep the scenario labels R2"):
         changed_rules({"rules": [rule("R1", "...")] + rules}, Merged("a-change", "", scenarios, [], []))

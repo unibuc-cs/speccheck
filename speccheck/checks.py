@@ -48,7 +48,7 @@ DOUBTS = {
 }
 
 
-def most(count: int, of: int) -> bool:
+def more_than_half(count: int, of: int) -> bool:
     """Return True if `count` is more than half of `of`.
 
     That's the majority a translation, an assumed fact, a link or a counted answer needs to stand.
@@ -66,16 +66,16 @@ class Switches:
     """The parts of `analyze` that can be left out: each is used unless its switch is False.
 
     They're for the experiments, which score the same formal models with and without a
-    part, and for probe.words, which needs the conflicts alone.
+    part, and for probe.ask_clash_in_words, which needs the conflicts alone.
     """
 
-    questions: bool = True      # the answers of probe.question about other readings (settled)
-    link_checks: bool = True    # leave out the links and facts that probe.question rejected
+    questions: bool = True      # the answers of probe.ask_about_each_rule about other readings (settled)
+    link_checks: bool = True    # leave out the links and facts that probe.ask_about_each_rule rejected
     readings: bool = True       # which findings depend on the reading of an ambiguous rule (_try_other_readings)
     every_example: bool = True  # each example of a conflict must pass both tests of _mark_examples (False: one will do)
     own_case: bool = True       # the second of those two tests (False: the first alone)
-    things: bool = True         # the answers of probe.things (_mark_different_things)
-    words: bool = True          # the answers of probe.words (_mark_apart)
+    things: bool = True         # the answers of probe.ask_same_thing (_mark_different_things)
+    words: bool = True          # the answers of probe.ask_clash_in_words (_mark_apart)
     ends: bool = True           # try a number of the conditions at each end of its range (clashing_end)
 
 
@@ -87,7 +87,7 @@ def analyze(formal: dict, max_group: int = 3, use: Switches = Switches()) -> lis
     use        the parts to leave out, for an experiment (Switches)
     """
     vocab = Vocabulary(formal["symbols"])
-    # Each rule with the status that the answers of probe.question give it (see settled).
+    # Each rule with the status that the answers of probe.ask_about_each_rule give it (see settled).
     decided = [settled(rule, use.questions) for rule in formal["rules"]]
     # The assumed facts, fact id -> formula (the "background" list of formal.json).
     # They're the LLM's guesses about what the symbols mean, so they may only ADD
@@ -163,7 +163,7 @@ def _mark_examples(vocab: Vocabulary, rules: list[Rule], facts: dict, conflicts:
 def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
     """Mark the conflicts of two rules that speak of two different things ("different_things").
 
-    Where more than half of the answers of probe.things (which has the example) say
+    Where more than half of the answers of probe.ask_same_thing (which has the example) say
     "different", the conflict of exactly those two rules is kept, and marked doubtful:
         "different_things": {"answers": "8/8",
                              "about": {"R3": "who makes a call of ask_ramp_chief or call_tug",
@@ -175,7 +175,7 @@ def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
         if pair is None:
             continue
         total = sum(pair["answers"].values())
-        if most(pair["answers"].get("different", 0), total):
+        if more_than_half(pair["answers"].get("different", 0), total):
             finding["different_things"] = {"answers": f"{pair['answers']['different']}/{total}",
                                            "about": dict(zip(pair["rules"], pair.get("about", ["", ""])))}
 
@@ -183,7 +183,7 @@ def _mark_different_things(formal: dict, conflicts: list[dict]) -> None:
 def _mark_apart(formal: dict, conflicts: list[dict]) -> None:
     """Mark the conflicts of two rules that don't clash as they're written ("apart_in_words").
 
-    Where more than half of the answers of probe.words (which has the example) say
+    Where more than half of the answers of probe.ask_clash_in_words (which has the example) say
     "apart", the conflict of exactly those two rules is kept, and marked doubtful:
         "apart_in_words": {"answers": "7/8",
                            "said": "A demands no success only for a flagged vehicle; v4 is not flagged ..."}
@@ -194,7 +194,7 @@ def _mark_apart(formal: dict, conflicts: list[dict]) -> None:
         if pair is None:
             continue
         total = sum(pair["answers"].values())
-        if most(pair["answers"].get("apart", 0), total):
+        if more_than_half(pair["answers"].get("apart", 0), total):
             finding["apart_in_words"] = {"answers": f"{pair['answers']['apart']}/{total}", "said": pair.get("said", "")}
 
 
@@ -207,7 +207,7 @@ def weakness(finding: dict) -> tuple:
 
 
 def settled(rule: dict, questions: bool = True) -> dict:
-    """Return the rule with the status that the answers of probe.question give it (_answered).
+    """Return the rule with the status that the answers of probe.ask_about_each_rule give it (_answered).
 
     With `questions` False, the rule stays as formalize left it.
     """
@@ -217,7 +217,7 @@ def settled(rule: dict, questions: bool = True) -> dict:
 
 
 def _answered(rule: dict) -> dict:
-    """Return the rule with the status that the answers of probe.question give it.
+    """Return the rule with the status that the answers of probe.ask_about_each_rule give it.
 
     If the translation gets more than half of the answers about every other reading, it
     stands, even when its samples had split (the split was noise). Otherwise the words
@@ -233,7 +233,7 @@ def _answered(rule: dict) -> dict:
             return probe["verdict"] == "confirmed"
         answers = probe["answers"]
         total = sum(answers.values())
-        return total == 0 or most(answers["translation"], total)
+        return total == 0 or more_than_half(answers["translation"], total)
 
     open_ = [probe for probe in probes if not stands(probe)]
     if not open_:
@@ -250,7 +250,7 @@ def find_ambiguities(rules: list[dict]) -> list[dict]:
 
     `rules` are the rule dicts of formal.json, as settled() decided them. Each finding
     says in "found_by" how the rule was found: "samples" (its translations split by
-    meaning, formalize._judge), "questions" (the answers of probe.question) or "empty"
+    meaning, formalize._judge), "questions" (the answers of probe.ask_about_each_rule) or "empty"
     (its translation demands nothing).
     """
     def reading(translation: dict) -> str:

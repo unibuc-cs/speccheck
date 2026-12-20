@@ -31,7 +31,7 @@ NEVER = {"id": "R6", "antecedent": "ship_called", "consequent": "(not ship_succe
 RECORD = {"id": "R7", "antecedent": "ship_succeeded", "consequent": "record_written"}
 # "WHEN dana asks to ship parcel k9, which the depot cannot find THEN ship_parcel is refused".
 REFUSED = {"id": "R11", "antecedent": "asks_lost_parcel", "consequent": "ship_refused"}
-# A fact from probe.applies: where R11 is obeyed, ship_parcel was called.
+# A fact from probe.ask_demand_meets_condition: where R11 is obeyed, ship_parcel was called.
 CALLED = "(=> (and asks_lost_parcel ship_refused) ship_called)"
 
 

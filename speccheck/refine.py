@@ -31,7 +31,7 @@ dict like the others (see checks.py):
 
 import re
 
-from .llm import LLM, TEXT, form, several
+from .llm import LLM, TEXT, array_schema, object_schema
 
 REFINE_SYSTEM = """\
 You review a software requirements document before it is analysed formally. \
@@ -74,8 +74,8 @@ situation in which the requirements clash.
 the new requirement), in the style of the document, fixing every problem \
 you mentioned. It states observable behaviour, never a design choice."""
 
-REFINE_SCHEMA = form(notes=several(form(
-    kind={"enum": ["contradiction", "wording", "missing"]}, rule=TEXT, clashes_with=several(TEXT), title=TEXT,
+REFINE_SCHEMA = object_schema(notes=array_schema(object_schema(
+    kind={"enum": ["contradiction", "wording", "missing"]}, rule=TEXT, clashes_with=array_schema(TEXT), title=TEXT,
     explanation=TEXT, option_a=TEXT, new_text=TEXT)))
 
 

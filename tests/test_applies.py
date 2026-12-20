@@ -1,4 +1,4 @@
-"""Tests for probe.applies: does what one rule demands make another rule apply? No LLM, no GPU.
+"""Tests for probe.ask_demand_meets_condition: does what one rule demands make another rule apply? No LLM, no GPU.
 
 A stand-in with fixed answers takes the LLM's place, so these tests check
 which pairs get asked about and what the code does with the answers.
@@ -7,7 +7,7 @@ which pairs get asked about and what the code does with the answers.
 from speccheck import probe
 from speccheck.checks import analyze, is_doubtful
 from speccheck.logic import Vocabulary
-from speccheck.probe import APPLIES_SYSTEM, _bridge_pairs, applies
+from speccheck.probe import APPLIES_SYSTEM, _demand_condition_pairs, ask_demand_meets_condition
 
 from shared import Counting, formal_model, marked, symbols
 
@@ -38,7 +38,8 @@ class FakeLLM:
         self.linked, self.prompts, self.by = linked, [], by   # by: what the answers say makes B true
 
     def ask(self, system, user, schema, samples=1, temperature=0.0):
-        assert system == probe._about(APPLIES_SYSTEM, {"situation": "run"}) and "ONE run of that system" in system
+        assert (system == probe._worded_for_situation(APPLIES_SYSTEM, {"situation": "run"})
+                and "ONE run of that system" in system)
         self.prompts.append(user)
         requirement = user.split("\n\nStatement B:")[0]
         answer = "yes" if any(text in requirement for text in self.linked) else "no"
@@ -47,8 +48,8 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """Return (a, b, the part of b's condition) for each question that probe.applies would ask."""
-    return [(a["id"], b["id"], part) for a, b, part in _bridge_pairs(Vocabulary(model["symbols"]), model)]
+    """Return (a, b, the part of b's condition) for each question that probe.ask_demand_meets_condition would ask."""
+    return [(a["id"], b["id"], part) for a, b, part in _demand_condition_pairs(Vocabulary(model["symbols"]), model)]
 
 
 def conflicts(model: dict) -> list[dict]:
@@ -65,7 +66,7 @@ def test_a_chain_of_three_rules_is_asked_about_where_one_demand_could_make_anoth
 
 def test_an_answer_that_the_requirement_says_so_is_a_fact_and_the_chain_is_found():
     model, llm = formal([GATE, NOBODY, LATE]), FakeLLM(linked=(GATE["text"],))
-    applies(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_demand_meets_condition(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
     # The prompt holds the words of R1, and the part of R4's condition as one statement.
     assert llm.prompts[0] == f"Requirement:\n{GATE['text']}\n\nStatement B:\n- TRUE: manager_asked (about manager_asked)"
     assert model["apply_pairs"] == [
@@ -84,7 +85,7 @@ def test_an_answer_that_the_requirement_says_so_is_a_fact_and_the_chain_is_found
 
 def test_an_answer_that_it_does_not_adds_nothing():
     model = formal([GATE, NOBODY, LATE])
-    applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_demand_meets_condition(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7)
     assert model["background"] == [] and len(model["apply_pairs"]) == 2 and conflicts(model) == []
 
 
@@ -101,14 +102,16 @@ def test_a_step_that_the_condition_alone_gives_is_a_fact_about_the_condition():
 
     one = model()
     assert ("R7", "R4", {"manager_asked": True}) in asked(one)
-    applies(FakeLLM(linked=(refused["text"],), by="condition"), one, Vocabulary(one["symbols"]), temperature=0.7)
+    ask_demand_meets_condition(FakeLLM(linked=(refused["text"],), by="condition"),
+                               one, Vocabulary(one["symbols"]), temperature=0.7)
     (fact,) = one["background"]
     assert fact["formula"] == "(=> manager_refused manager_asked)" and fact["text"].startswith("Where R7 applies, a part")
     assert one["apply_pairs"][0]["by"] == {"condition": 8, "demand": 0}
     assert conflicts(one) == []
     # If the answers say it takes what R7 demands, the same situation is a conflict of R4 and R7.
     other = model()
-    applies(FakeLLM(linked=(refused["text"],), by="demand"), other, Vocabulary(other["symbols"]), temperature=0.7)
+    ask_demand_meets_condition(FakeLLM(linked=(refused["text"],), by="demand"),
+                               other, Vocabulary(other["symbols"]), temperature=0.7)
     assert other["background"][0]["formula"] == "(=> (and manager_refused answer_says_so) manager_asked)"
     assert [sorted(c["rules"]) for c in conflicts(other)] == [["R4", "R7"]]
 
@@ -133,7 +136,7 @@ WALK_IN = {"id": "R6", "trigger": "walk_in_request", "antecedent": "walk_in_requ
            "consequent": "(and plan_written_once checked_in_once (not manager_asked))",
            "text": "WHEN lea sends a walk-in request THEN the plan is written once AND check_in_guest succeeds once "
                    "AND ask_manager is never called"}
-APPROVED_IS_ASKED = "(not (and approved_earlier (not manager_asked)))"  # a fact that probe.outcomes gave
+APPROVED_IS_ASKED = "(not (and approved_earlier (not manager_asked)))"  # a fact that probe.ask_demands_together gave
 
 
 def test_an_example_whose_demand_makes_a_rule_apply_describes_the_situation():
@@ -144,7 +147,7 @@ def test_an_example_whose_demand_makes_a_rule_apply_describes_the_situation():
     assert asked(model) == [("R1", "R6", {"walk_in_request": True}),
                             ("R6", "R1", {"check_in_succeeds": True}), ("R6", "R1", {"run_has_plan": True})]
     # The words of the example say it.
-    applies(FakeLLM(linked=(WALK_IN["text"],)), model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_demand_meets_condition(FakeLLM(linked=(WALK_IN["text"],)), model, Vocabulary(model["symbols"]), temperature=0.7)
     demand = "(and walk_in_request (and plan_written_once checked_in_once (not manager_asked)))"
     assert [fact["formula"] for fact in model["background"][1:]] == [
         f"(=> {demand} check_in_succeeds)", f"(=> {demand} run_has_plan)"]
@@ -154,15 +157,15 @@ def test_an_example_whose_demand_makes_a_rule_apply_describes_the_situation():
 
 def test_at_most_a_number_of_questions_and_for_a_change_only_those_with_its_rules(monkeypatch):
     model = formal([GATE, NOBODY, LATE])
-    applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7, first={"R5"})
+    ask_demand_meets_condition(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7, first={"R5"})
     assert [pair["rules"] for pair in model["apply_pairs"]] == [["R5", "R4"]]  # R1 and R4 existed before the change
     monkeypatch.setattr(probe, "MAX_QUESTIONS", 1)
     model = formal([GATE, NOBODY, LATE])
-    applies(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_demand_meets_condition(FakeLLM(), model, Vocabulary(model["symbols"]), temperature=0.7)
     assert [pair["rules"] for pair in model["apply_pairs"]] == [["R1", "R4"]] and model["apply_pairs_skipped"] == 1
 
 
 def test_a_question_draws_as_many_answers_as_are_set():
     model, llm = formal([GATE, NOBODY, LATE]), Counting(FakeLLM())
-    applies(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    ask_demand_meets_condition(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4, 4]  # R1 and R5, each against R4

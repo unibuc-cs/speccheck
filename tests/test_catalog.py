@@ -4,7 +4,7 @@ No LLM, no GPU: a stand-in with fixed answers takes the LLM's place.
 """
 
 from speccheck.catalog import _where, draft, update
-from speccheck.code_check import knowledge
+from speccheck.code_check import catalog_excerpt
 
 
 class Inventing:
@@ -95,7 +95,7 @@ def test_a_catalog_is_kept_while_the_lines_of_its_comments_stand(tmp_path):
     assert catalog["facts"][2]["text"] == "In gate.py: OPEN = 7 # the hour of opening"
 
     # The check isn't shown the struck fact.
-    shown = knowledge(catalog, {"gate"})
+    shown = catalog_excerpt(catalog, {"gate"})
     assert "the gate opens at dawn" in shown and "closes at dusk" not in shown and "The gate is green." in shown
 
     # A comment is reworded: its fact goes, and the new wording is a new fact.

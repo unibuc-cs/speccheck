@@ -200,7 +200,7 @@ def _document(specs: dict, name: str, only: set | None = None, examples: re.Patt
                   removed, [body for body in removed_text if body])
 
 
-def _marked(lines: list[str]) -> list[tuple[str, bool]]:
+def _mark_fenced_lines(lines: list[str]) -> list[tuple[str, bool]]:
     """Return each line with a mark: is it part of a fenced code block (``` or ~~~)?
 
     A spec may show its own format in such a block ("#### Scenario: Short name", then
@@ -220,7 +220,7 @@ def _marked(lines: list[str]) -> list[tuple[str, bool]]:
 def _parsed(lines: list[str], status: str) -> _Requirement:
     """Split the lines below a requirement's header into its sentence and its scenarios."""
     sentence, scenarios = [], []
-    for line, code in _marked(lines):
+    for line, code in _mark_fenced_lines(lines):
         header = None if code else SCENARIO.match(line)
         if header:
             scenarios.append((header.group(1), [], status))
@@ -263,7 +263,7 @@ def _requirements(lines: list[str]) -> tuple[list[str], dict]:
     next such header (or the next delta section, or the end).
     """
     preamble, requirements, current = [], {}, None
-    for line, code in _marked(lines):
+    for line, code in _mark_fenced_lines(lines):
         header = None if code else REQUIREMENT.match(line)
         if header:
             current = requirements.setdefault(header.group(1), [])
@@ -301,7 +301,7 @@ def _sections(lines: list[str]) -> dict:
         elif kind:
             found[kind] = _requirements(chunk)[1]
 
-    for line, code in _marked(lines):
+    for line, code in _mark_fenced_lines(lines):
         section = None if code else SECTION.match(line)
         if section or (not code and line.strip().lower() == "## purpose"):
             close()
@@ -364,8 +364,8 @@ def after_model(model: dict, merged: Merged) -> dict:
         "rules": [rule for rule in model["rules"] if rule["id"] not in gone],
         "removed_rules": [rule for rule in model["rules"] if rule["id"] in gone],
         # A link restates one rule ("restates", formalize._links); a fact that
-        # probe.outcomes, probe.conditions or probe.applies added is about two
-        # ("between").
+        # probe.ask_demands_together, probe.ask_conditions_together or
+        # probe.ask_demand_meets_condition added is about two ("between").
         "background": [fact for fact in model.get("background", [])
                        if fact.get("restates") not in gone and not gone & set(fact.get("between", []))],
     }

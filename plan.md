@@ -188,7 +188,7 @@ one requirement in logic. In an OpenSpec file, each scenario is a rule
 
 Where this section says 8 answers or samples, that's the value of
 `--samples`, which is 8 unless you set it. In 5.1 and 5.3 it's called "N".
-"More than half" is `checks.most`: `2 * count > of`.
+"More than half" is `checks.more_than_half`: `2 * count > of`.
 
 ### 5.1 Is a requirement ambiguous? (`formalize.py`, steps 2 and 3)
 
@@ -357,7 +357,7 @@ assumed facts (5.3), checks 7 and 8 (5.6), and the examples of a change
   - A rule that reacts to either of two events ("WHEN a call of
     `order_lenses` or `order_frame` is made THEN ...") comes back from the
     read step once for each event. Our code keeps one rule
-    (`formalize._once`), with a trigger only if all copies name the same
+    (`formalize._drop_duplicate_rules`), with a trigger only if all copies name the same
     one. Without a trigger, its conflict with a rule about another event
     doesn't get this mark. The gap search and the questions take its events
     from its condition (experiments.md 1.11).
@@ -588,21 +588,21 @@ this table:
 
 | Check | Function | The model is shown | More than half of the answers |
 |---|---|---|---|
-| 1 | `question` | a rule, a situation, two readings | for the translation: it stands. If not, the rule is ambiguous |
-| 2 | `question` | a rule, a situation that its link forbids | "impossible": the link is used |
-| 3 | `question` | a rule, a voted fact | "contradicts": the fact is left out |
-| 9 | `parts` | two numbers | a part: a fact, `about: parts` |
-| 4 | `outcomes` | two demands | "impossible": a fact |
-| 5 | `conditions` | two conditions | "impossible": a fact, `about: conditions` |
-| 6 | `applies` | a rule, one statement | "yes": a fact, `about: applies` |
-| 7 | `things` | the words of two rules | "different": the mark `different_things` |
-| 8 | `words` | the words of two rules, the situation | "apart": the mark `apart_in_words` |
+| 1 | `ask_about_each_rule` | a rule, a situation, two readings | for the translation: it stands. If not, the rule is ambiguous |
+| 2 | `ask_about_each_rule` | a rule, a situation that its link forbids | "impossible": the link is used |
+| 3 | `ask_about_each_rule` | a rule, a voted fact | "contradicts": the fact is left out |
+| 9 | `ask_part_of_count` | two numbers | a part: a fact, `about: parts` |
+| 4 | `ask_demands_together` | two demands | "impossible": a fact |
+| 5 | `ask_conditions_together` | two conditions | "impossible": a fact, `about: conditions` |
+| 6 | `ask_demand_meets_condition` | a rule, one statement | "yes": a fact, `about: applies` |
+| 7 | `ask_same_thing` | the words of two rules | "different": the mark `different_things` |
+| 8 | `ask_clash_in_words` | the words of two rules, the situation | "apart": the mark `apart_in_words` |
 
 Checks 1 to 3 are about one rule, and Z3 picks the situation. Checks 4 to 8
 are about two rules, and check 9 is about two numbers. For those, our code
 and Z3 pick what to ask about.
 
-**Check 1 (`probe.question`): is the translation the only reading of the words?**
+**Check 1 (`probe.ask_about_each_rule`): is the translation the only reading of the words?**
 
 ```
 rule           "WHEN the number of failed attempts reaches 5 THEN lock the account"
@@ -624,7 +624,7 @@ question       Do the words decide which reading is meant?  A / B / either
   every other reading (`checks.settled`). Otherwise the rule is reported as
   ambiguous (`found_by: questions`).
 
-**Check 2 (`probe.question`): does the rule demand what its link says?**
+**Check 2 (`probe.ask_about_each_rule`): does the rule demand what its link says?**
 
 ```
 link of D2     (confirmed and record_removed) => (not record_retained)      (5.3)
@@ -655,7 +655,7 @@ verdict        the link is used only if more than half say "impossible" here too
   symbol swapped for another of the same kind. A link that says the demand
   in other terms ("removed" as "not retained") gets only the first question.
 
-**Check 3 (`probe.question`): does a rule agree with the facts that contradict it?**
+**Check 3 (`probe.ask_about_each_rule`): does a rule agree with the facts that contradict it?**
 
 ```
 rule           D4 "retain Property records in the database for audit purposes"
@@ -676,7 +676,7 @@ verdict        more than half say "contradicts" → the fact is left out
 - It takes "more than half" to go against a voted fact, because the fact
   already has a majority behind it.
 
-**Check 4 (`probe.outcomes`): can what two rules demand both be the case?**
+**Check 4 (`probe.ask_demands_together`): can what two rules demand both be the case?**
 
 The first three checks are about one rule. This one is about two, and it
 adds assumed facts. From `experiments/sets/eval7/canteen_overlap`:
@@ -732,7 +732,7 @@ two definite states         C_a and C_b each fix one value for each of their sym
   says how many pairs the limit left out.
 - What it finds and what it costs: experiments.md 4.1 and 4.3.
 
-**Check 5 (`probe.conditions`): can the conditions of two rules that clash both hold?**
+**Check 5 (`probe.ask_conditions_together`): can the conditions of two rules that clash both hold?**
 
 - It's asked after check 4, for every pair of rules *a*, *b* that would be
   reported as a conflict that isn't doubtful, and whose conditions differ:
@@ -757,7 +757,7 @@ two definite states       A_a and A_b each fix one value for each of their symbo
   aren't asked about.
 - What it finds and what it costs: experiments.md 4.5.
 
-**Check 6 (`probe.applies`): does what one rule demands make another rule apply?**
+**Check 6 (`probe.ask_demand_meets_condition`): does what one rule demands make another rule apply?**
 
 The other checks compare what two rules demand, or their two conditions. A
 contradiction can also be a chain. From `experiments/examples/hotel_chain`,
@@ -826,7 +826,7 @@ but then a and b clash                      A_a and A_c and A_b and (A_a => C_a)
 - What it finds, and what the form of the prompt and the limit of 200 were
   measured against: experiments.md 4.7, 4.10 and 4.11.
 
-**Check 7 (`probe.things`): do two rules that clash speak of the same thing?** (only in a spec about runs)
+**Check 7 (`probe.ask_same_thing`): do two rules that clash speak of the same thing?** (only in a spec about runs)
 
 - Many calls are made in a run, and a rule about one of them is written
   with a symbol that doesn't say which:
@@ -852,7 +852,7 @@ but then a and b clash                      A_a and A_c and A_b and (A_a => C_a)
   of its rules.
 - What it finds and what it costs: experiments.md 4.12.
 
-**Check 8 (`probe.words`): do two rules that clash say so in their own words?**
+**Check 8 (`probe.ask_clash_in_words`): do two rules that clash say so in their own words?**
 
 - Every other check sets formulas against formulas, and a formula can say
   more than the words of its rule:
@@ -878,7 +878,7 @@ but then a and b clash                      A_a and A_c and A_b and (A_a => C_a)
   "doubtful: as they are written, the two requirements do not clash".
 - What it finds and what it costs: experiments.md 4.14.
 
-**Check 9 (`probe.parts`): is one count a part of another?** (asked before
+**Check 9 (`probe.ask_part_of_count`): is one count a part of another?** (asked before
 checks 4 to 8, whose findings its facts can change)
 
 - Numbers can fail to fit where no rule says the opposite of another
@@ -1092,7 +1092,7 @@ real project's code, one that we wrote for a test set.
 |---|---|---|
 | 1 altered | the LLM, 8 answers (`altered`, `confirmed`) | the names of the catalog that the change says it alters |
 | 2 names | the LLM, 8 answers (`_ask_names`) | the names of the catalog that a rule of the change is about |
-| 3 code | our code (`knowledge`), then the LLM, 8 answers (`CODE_SYSTEM`) | what has to happen for the rule to be obeyed, and what the code says of each thing |
+| 3 code | our code (`catalog_excerpt`), then the LLM, 8 answers (`CODE_SYSTEM`) | what has to happen for the rule to be obeyed, and what the code says of each thing |
 | 4 verdict | Z3 (`_verdict`) | whether the rule applies, and whether it can then be obeyed |
 
 - Step 1: the model is shown the names of the catalog and what the change
@@ -1149,7 +1149,7 @@ has no means for still is (`_covered`). Take a change that says
 `rollback_page`, which the code has and the seo agent doesn't, is a
 finding.
 
-**A limit that the change raises** (`confirmed`, `knowledge`;
+**A limit that the change raises** (`confirmed`, `catalog_excerpt`;
 experiments.md 8.18). It's counted with the whole number that at least half
 of those answers give as its new value. The questions of step 3 show it
 like this: "value 14 with the change (12 before it)". Take
@@ -1185,7 +1185,7 @@ can. Or take "WHEN the keeper is asked to close the lock for the night
 [...] THEN the chamber is drained". The keeper has no means to drain the
 chamber but the pumps have, so the keeper isn't held against the rule.
 
-**One who passes no work on** (`knowledge`; experiments.md 8.25). Where
+**One who passes no work on** (`catalog_excerpt`; experiments.md 8.25). Where
 work passes between names of one kind, as from one assistant to another,
 the question of step 3 also shows the names of that kind that pass none
 on. A change to the herbarium has the care assistant give a sheet whose
@@ -1206,7 +1206,7 @@ publishes the page" stays a finding, even in a change that brings a new
 tool: `publish_page` is a name of the catalog, and the seo agent doesn't
 have it.
 
-**A count against a limit** (`_counts_of`, `_unsure`; experiments.md 8.10,
+**A count against a limit** (`_counts_of`, `_limits_to_ask_again`; experiments.md 8.10,
 8.26, 8.28). The model doesn't compare numbers well, so we don't ask it to.
 A third change says: "WHEN the audit of a section lists n images without
 alt text, for any n from 1 to 20 THEN the optimizer calls `fix_alt_text`
@@ -1243,7 +1243,7 @@ at most 12 tool calls and hand-overs (`runtime.max_tool_calls`).
    caps, which they fit. Only 3 to 6 of 8 count the 6 calls against the
    pumps' 3 moves. So when some answers make a count that isn't kept, and
    with that count the rule couldn't be obeyed, our code asks the question
-   once more (`_unsure`). It shows every limit as before, plus one
+   once more (`_limits_to_ask_again`). It shows every limit as before, plus one
    sentence: "Above all: does the requirement make anything happen that
    `moves.pumps` counts?" From the new answers it takes only what they say
    about that limit, and keeps the count if more than half make it.

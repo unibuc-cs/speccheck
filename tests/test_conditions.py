@@ -1,4 +1,4 @@
-"""Tests for probe.conditions: can the conditions of two rules that clash both hold? No LLM, no GPU.
+"""Tests for probe.ask_conditions_together: can the conditions of two rules that clash both hold? No LLM, no GPU.
 
 A stand-in with fixed answers takes the LLM's place, so these tests check
 which pairs get asked about and what the code does with the answers.
@@ -6,7 +6,7 @@ which pairs get asked about and what the code does with the answers.
 
 from speccheck.checks import analyze
 from speccheck.logic import Vocabulary
-from speccheck.probe import CONDITIONS_SYSTEM, _clashing_pairs, conditions
+from speccheck.probe import CONDITIONS_SYSTEM, _condition_pairs, ask_conditions_together
 
 from shared import Counting, formal_model
 
@@ -42,8 +42,9 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """Return the ids of the pairs that probe.conditions would ask about."""
-    return [(first["id"], second["id"]) for first, second, _, _ in _clashing_pairs(Vocabulary(model["symbols"]), model)]
+    """Return the ids of the pairs that probe.ask_conditions_together would ask about."""
+    return [(first["id"], second["id"])
+            for first, second, _, _ in _condition_pairs(Vocabulary(model["symbols"]), model)]
 
 
 def conflicts(model: dict) -> list[dict]:
@@ -52,7 +53,7 @@ def conflicts(model: dict) -> list[dict]:
 
 def test_two_rules_that_clash_under_two_different_conditions_are_asked_about():
     model = formal([WARN, NO_FILE])
-    first, second, first_only, second_only = _clashing_pairs(Vocabulary(model["symbols"]), model)[0]
+    first, second, first_only, second_only = _condition_pairs(Vocabulary(model["symbols"]), model)[0]
     assert (first["id"], second["id"]) == ("R5", "R7")
     assert first_only == {"tasks_read": True, "all_tasks_complete": False} and second_only == {"tasks_file_exists": False}
 
@@ -88,7 +89,7 @@ def test_most_answers_impossible_gives_a_fact_and_the_fact_casts_doubt_on_the_co
     assert before["rules"] == ["R5", "R7"] and "doubted_by" not in before  # proven from the rules alone
 
     llm = FakeLLM(["impossible"] * 7 + ["possible"])
-    conditions(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_conditions_together(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
 
     # The model saw what only one condition says and what only the other says, and no requirement text.
     assert llm.prompts == ["Statement A:\n- FALSE: all_tasks_complete (about all_tasks_complete)\n- TRUE: tasks_read (about tasks_read)\n\n"
@@ -105,21 +106,23 @@ def test_most_answers_impossible_gives_a_fact_and_the_fact_casts_doubt_on_the_co
 
 def test_without_a_majority_the_conflict_stays_as_it_is():
     model = formal([WARN, NO_FILE])
-    conditions(FakeLLM(["impossible"] * 4 + ["possible"] * 4), model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_conditions_together(FakeLLM(["impossible"] * 4 + ["possible"] * 4),
+                            model, Vocabulary(model["symbols"]), temperature=0.7)
     assert model["background"] == [] and model["condition_pairs"][0]["answers"]["impossible"] == 4
     assert "doubted_by" not in conflicts(model)[0]
 
 
 def test_a_conflict_that_needs_an_assumed_fact_is_not_found_any_more():
-    # The two outcomes are written with two symbols. A fact of probe.outcomes says that they exclude each other.
+    # The two outcomes are written with two symbols. A fact of probe.ask_demands_together
+    # says that they exclude each other.
     summary = {**NO_FILE, "consequent": "summary_shown"}
     model = formal([WARN, summary], ["(not (and warning_shown summary_shown))"])
     assert [f["rules"] for f in conflicts(model)] == [["R5", "R7"]]
-    conditions(FakeLLM(["impossible"] * 8), model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_conditions_together(FakeLLM(["impossible"] * 8), model, Vocabulary(model["symbols"]), temperature=0.7)
     assert conflicts(model) == []
 
 
 def test_a_pair_draws_as_many_answers_as_are_set():
     model, llm = formal([WARN, NO_FILE]), Counting(FakeLLM(["possible"] * 4))
-    conditions(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    ask_conditions_together(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

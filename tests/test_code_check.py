@@ -4,8 +4,8 @@ No LLM, no GPU: a stand-in with fixed answers takes the LLM's place.
 """
 
 from speccheck.code_check import (ALTERS_SYSTEM, CHANGES_SYSTEM, CODE_SYSTEM, GIVES_SYSTEM, LIMITS_SYSTEM, NAMES_SYSTEM,
-                                  Known, _verdict, against, altered, capabilities, confirmed, gives, knowledge,
-                                  new_names, said)
+                                  CodeAndChange, _verdict, against, altered, capabilities, catalog_excerpt, change_text,
+                                  confirmed, gives, new_names)
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
 
@@ -148,18 +148,19 @@ def test_a_formula_that_cannot_be_read_gives_way_to_the_symbol():
 def test_what_the_change_alters_is_not_held_against_it():
     formal = model()
     vocab, rule = Vocabulary(formal["symbols"]), formal["rules"][0]
-    assert _verdict(vocab, rule, [NO] * 8, 8, Known(changes={"trainee"})) == ("nothing known", [], None)
-    assert _verdict(vocab, rule, [NO] * 8, 8, Known(changes={"prune_hedge"})) == ("nothing known", [], None)
-    assert _verdict(vocab, rule, [NO] * 8, 8, Known(changes={"gardener"}))[0] == "against the code"
+    assert _verdict(vocab, rule, [NO] * 8, 8, CodeAndChange(changes={"trainee"})) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [NO] * 8, 8, CodeAndChange(changes={"prune_hedge"})) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [NO] * 8, 8, CodeAndChange(changes={"gardener"}))[0] == "against the code"
     # This holds also when the answer names it only as the one who acts, but not when it's part of another name.
     acting = {"needs": [need("no means for it", rests_on=("prune_hedge",), who="the trainee", by="none")]}
-    assert _verdict(vocab, rule, [acting] * 8, 8, Known(changes={"trainee"})) == ("nothing known", [], None)
-    assert _verdict(vocab, rule, [acting] * 8, 8, Known(changes={"train"}))[0] == "against the code"
+    assert _verdict(vocab, rule, [acting] * 8, 8, CodeAndChange(changes={"trainee"})) == ("nothing known", [], None)
+    assert _verdict(vocab, rule, [acting] * 8, 8, CodeAndChange(changes={"train"}))[0] == "against the code"
     # A tool that refuses stays, whoever meets it. It's left out only if the change alters the tool.
     refused = {"needs": [need("refuses it")]}
     agents = {"trainee", "gardener"}
-    assert _verdict(vocab, rule, [refused] * 8, 8, Known(changes={"trainee"}, agents=agents))[0] == "against the code"
-    assert _verdict(vocab, rule, [refused] * 8, 8, Known(changes={"prune_hedge"}, agents=agents)) == \
+    assert _verdict(vocab, rule, [refused] * 8, 8,
+                    CodeAndChange(changes={"trainee"}, agents=agents))[0] == "against the code"
+    assert _verdict(vocab, rule, [refused] * 8, 8, CodeAndChange(changes={"prune_hedge"}, agents=agents)) == \
         ("nothing known", [], None)
 
 
@@ -170,7 +171,7 @@ def test_somebody_who_gets_one_thing_and_lacks_another():
 
     def verdict(gets: dict, changes=frozenset({"trainee"}), **parts) -> str:
         answer = {"needs": [need("no means for it", **parts)]}
-        return _verdict(vocab, rule, [answer] * 8, 8, Known(changes=set(changes), names=known, gets=gets))[0]
+        return _verdict(vocab, rule, [answer] * 8, 8, CodeAndChange(changes=set(changes), names=known, gets=gets))[0]
 
     # The change gives the trainee another tool, and the rule needs prune_hedge, which the trainee doesn't have.
     assert verdict({"trainee": {"water_bed"}}) == "against the code"
@@ -273,7 +274,7 @@ def test_what_is_new_with_the_change_is_not_held_against_it():
 
     def verdict(**parts) -> str:
         answer = {"needs": [need("no means for it", rests_on=("trainee",), **parts)]}
-        return _verdict(vocab, rule, [answer] * 8, 8, Known(new=new, names=known))[0]
+        return _verdict(vocab, rule, [answer] * 8, 8, CodeAndChange(new=new, names=known))[0]
 
     # The trainee lacks a tool that the code doesn't have at all: the change brings it.
     assert verdict(by="shape_hedge", does="cut the hedge to a form") == "nothing known"
@@ -290,7 +291,7 @@ def test_what_is_new_with_the_change_is_not_held_against_it():
     assert verdict(by="none", does="let the apprentice watch") == "against the code"
     # A new name doesn't open a tool that refuses.
     refused = {"needs": [need("refuses it", by="shape_hedge")]}
-    assert _verdict(vocab, rule, [refused] * 8, 8, Known(new=new, names=known))[0] == "against the code"
+    assert _verdict(vocab, rule, [refused] * 8, 8, CodeAndChange(new=new, names=known))[0] == "against the code"
 
 
 def counting(most: int) -> tuple[Vocabulary, dict]:
@@ -312,7 +313,7 @@ def count(number: str, given_work: str = "once", holds_for: str = "not said") ->
 
 
 def test_our_code_compares_a_count_with_the_limit():
-    limit = Known(values={"beds.per_day": 4})
+    limit = CodeAndChange(values={"beds.per_day": 4})
     # Up to 6 beds, and 4 can be watered in a day: with 3 beds the rule can be obeyed, with 6 it can't.
     vocab, rule = counting(6)
     verdict, facts, end = _verdict(vocab, rule, [{"needs": []}] * 8, 8, counts=[count("dry_beds")] * 8, known=limit)
@@ -349,11 +350,12 @@ def test_what_the_model_itself_calls_over_a_counted_limit_is_left_out():
     vocab, rule = counting(4)
     own = {"needs": [need("limit too low", symbol_name="watered", formula="(<= watered 2)",
                           rests_on=("trainee", "beds.per_day"))]}
-    assert _verdict(vocab, rule, [own] * 8, 8, Known(values={}))[0] == "against the code"  # the limit has no number
-    assert _verdict(vocab, rule, [own] * 8, 8, Known(values={"beds.per_day": 4})) == ("nothing known", [], None)
+    # The limit has no number.
+    assert _verdict(vocab, rule, [own] * 8, 8, CodeAndChange(values={}))[0] == "against the code"
+    assert _verdict(vocab, rule, [own] * 8, 8, CodeAndChange(values={"beds.per_day": 4})) == ("nothing known", [], None)
     # The same formula for a tool that refuses stays.
     refuses = {"needs": [{**own["needs"][0], "code": "refuses it"}]}
-    assert _verdict(vocab, rule, [refuses] * 8, 8, Known(values={"beds.per_day": 4}))[0] == "against the code"
+    assert _verdict(vocab, rule, [refuses] * 8, 8, CodeAndChange(values={"beds.per_day": 4}))[0] == "against the code"
 
 
 def test_a_rule_with_its_own_fact_is_tried_at_the_ends_of_its_range():
@@ -517,7 +519,7 @@ def test_a_rule_that_does_not_say_who_does_a_thing():
     lacks = {"needs": [need("no means for it")]}
 
     def verdict(text: str, answer: dict = lacks, has: dict = holders) -> str:
-        return _verdict(vocab, {**formal["rules"][0], "text": text}, [answer] * 8, 8, Known(holders=has))[0]
+        return _verdict(vocab, {**formal["rules"][0], "text": text}, [answer] * 8, 8, CodeAndChange(holders=has))[0]
 
     # "The trainee cannot prune", for a rule that says the hedge is pruned: the gardener can.
     assert verdict("WHEN a hedge is overgrown THEN it is pruned") == "nothing known"
@@ -544,14 +546,14 @@ def test_what_a_change_says_of_itself(tmp_path):
     (tmp_path / "specs" / "hedges" / "spec.md").write_text(
         "# Hedges\n\n## Purpose\n\nHedges stay short.\n\n## ADDED Requirements\n\n### Requirement: Pruning\n",
         encoding="utf-8")
-    text = said(tmp_path)
+    text = change_text(tmp_path)
     assert "No tool is added." in text and "Hedges stay short." in text and "Pruning" not in text
 
 
 def test_the_names_of_one_kind_are_shown_with_their_values():
-    text = knowledge(CATALOG, {"beds.per_day", "gardener"})
+    text = catalog_excerpt(CATALOG, {"beds.per_day", "gardener"})
     assert "- beds.per_day (setting), value 4: beds watered in a day" in text
-    raised = knowledge(CATALOG, {"beds.per_day"}, {"beds.per_day": 8})
+    raised = catalog_excerpt(CATALOG, {"beds.per_day"}, {"beds.per_day": 8})
     assert "- beds.per_day (setting), value 8 with the change (4 before it): beds watered in a day" in raised
     assert "- gardener has tool: water_bed, prune_hedge (these and no others)" in text
     assert "Facts" not in text
@@ -562,11 +564,11 @@ def test_one_who_passes_no_work_on_is_shown_so():
     # it to nobody, not only that "passes work to trainee: only gardener".
     catalog = {**CATALOG, "connections": CATALOG["connections"] + [
         {"from": "gardener", "link": "passes work to", "to": "trainee", "source": "agents/gardener.yaml"}]}
-    text = knowledge(catalog, {"trainee", "gardener"})
+    text = catalog_excerpt(catalog, {"trainee", "gardener"})
     assert "- trainee passes work to: none" in text and "- gardener passes work to: trainee (these and no others)" in text
-    assert "passes work to: none" not in knowledge(catalog, {"water_bed", "gardener"})
+    assert "passes work to: none" not in catalog_excerpt(catalog, {"water_bed", "gardener"})
     # An agent has tools and a tool has none, so "has tool" never links two of one kind.
-    assert "has tool: none" not in text and "has tool: none" not in knowledge(CATALOG, {"trainee", "gardener"})
+    assert "has tool: none" not in text and "has tool: none" not in catalog_excerpt(CATALOG, {"trainee", "gardener"})
 
 
 def test_a_finding_against_the_code_in_the_report():

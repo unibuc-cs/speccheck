@@ -1532,11 +1532,11 @@ before `formalize.py`, because it's the part that section 2 described:
 
 | File | Lines | What to look for |
 |---|---|---|
-| `speccheck/llm.py` | 200 | one function, `ask`: a prompt goes in, N answers come out as JSON. Plus two small helpers the other files use: `form` writes the form of an answer, and `in_threads` asks about every item of a list at once |
+| `speccheck/llm.py` | 200 | one function, `ask`: a prompt goes in, N answers come out as JSON. Plus two small helpers the other files use: `object_schema` writes the JSON schema an answer must follow, and `in_threads` asks about every item of a list at once |
 | `speccheck/logic.py` | 260 | `model` and `impossible`, the two questions for Z3 (1.2), and `same_meaning` |
 | `speccheck/checks.py` | 900 | `_search` forces rules to apply (2.3), and `clashing_end` tries a number at the two ends of its range (5.1). Then come `find_conflicts` (3.2), `find_gaps` and `find_scenarios` (2.4). `_mark_examples` decides whether an example describes the situation of a conflict (5.1) |
 | `speccheck/formalize.py` | 870 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
-| `speccheck/probe.py` | 1,160 | the nine kinds of question of step 6 (plan.md 5.6 lists them), in the order they're asked. `_ask` is what the six questions about a pair of rules share, and `question` asks about one rule in a concrete situation (3.1, 3.2) |
+| `speccheck/probe.py` | 1,160 | the nine kinds of question of step 6 (plan.md 5.6 lists them), in the order they're asked. `_ask` is what the six questions about a pair of rules share, and `ask_about_each_rule` asks about one rule in a concrete situation (3.1, 3.2) |
 | `speccheck/explain.py` | 430 | `evidence` writes the *Proven* lines, and the wording prompt sits above it |
 | `speccheck/cli.py` | 350 | `_run` calls the stages one after the other: `_document` (what is checked), `_models` (stage 1), `_findings` (stage 2), `_against_the_code` (5.3), then the wording |
 | `speccheck/change.py` | 540 | part 5: `merge` applies a change to the specs and labels the scenarios, `after_model` sets the removed rules apart, `about_change` selects the findings, and `parts` and `combine_parts` handle a project too large for one document (5.2) |

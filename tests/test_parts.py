@@ -1,14 +1,14 @@
 """Tests for numbers that don't fit.
 
 The conflict search tries the ends of a number that the conditions leave open
-(checks._Screen.end_that_clashes), and probe.parts asks whether one count is a part of another.
+(checks._Screen.end_that_clashes), and probe.ask_part_of_count asks whether one count is a part of another.
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
 from speccheck.checks import Switches, analyze
 from speccheck.explain import evidence
 from speccheck.logic import Vocabulary
-from speccheck.probe import PARTS_SYSTEM, parts
+from speccheck.probe import PARTS_SYSTEM, ask_part_of_count
 
 from shared import Counting, symbols
 
@@ -89,7 +89,7 @@ def test_two_counts_that_fit_alone_and_not_together_need_the_fact_about_the_tota
     assert conflicts(formal([BUDGET, SETTING, batch(15)], [TOTAL])) == []  # 30 steps fit in 40
 
 
-# ------------------------------------------------------------------- probe.parts
+# ------------------------------------------------------------------- probe.ask_part_of_count
 
 
 class FakeLLM:
@@ -118,7 +118,7 @@ ANSWERS = {("waterings", "steps"): "a_in_b", ("handovers", "steps"): "a_in_b", (
 def test_a_total_and_its_parts_become_one_assumed_fact():
     model = formal([BUDGET, SETTING, batch(30)])
     llm = FakeLLM(ANSWERS)
-    parts(llm, model, Vocabulary(model["symbols"]), 0.7)
+    ask_part_of_count(llm, model, Vocabulary(model["symbols"]), 0.7)
     # Each pair of the whole numbers that the rules use is asked about once: n, waterings, handovers, steps, max_steps.
     assert len(llm.prompts) == 10 and "vents" not in "".join(llm.prompts)
     assert "Number A: waterings\nThe number of calls of water_tray that succeeded in the run." in llm.prompts[4]
@@ -136,7 +136,7 @@ def test_a_fact_has_the_votes_of_its_weakest_part():
     """10 of 16 answers for one part and 9 of 16 for the other give the fact 9/16, though as text "10/16" comes first."""
     model = formal([BUDGET, SETTING, batch(30)])
     llm = FakeLLM(ANSWERS, agreeing={("waterings", "steps"): 10, ("handovers", "steps"): 9})
-    parts(llm, model, Vocabulary(model["symbols"]), 0.7, samples=16)
+    ask_part_of_count(llm, model, Vocabulary(model["symbols"]), 0.7, samples=16)
     (fact,) = model["background"]
     assert fact["numbers"] == ["steps", "waterings", "handovers"] and fact["support"] == "9/16"
 
@@ -144,7 +144,7 @@ def test_a_fact_has_the_votes_of_its_weakest_part():
 def test_parts_that_are_not_called_apart_are_not_added_up():
     """Without "nothing is counted by both", each part gives a fact of its own, and 30 steps fit in 40."""
     model = formal([BUDGET, SETTING, batch(30)])
-    parts(FakeLLM({key: answer for key, answer in ANSWERS.items() if answer != "apart"}), model,
+    ask_part_of_count(FakeLLM({key: answer for key, answer in ANSWERS.items() if answer != "apart"}), model,
           Vocabulary(model["symbols"]), 0.7)
     assert [fact["formula"] for fact in model["background"]] == [
         "(and (>= steps waterings) (>= waterings 0))", "(and (>= steps handovers) (>= handovers 0))"]
@@ -154,11 +154,11 @@ def test_parts_that_are_not_called_apart_are_not_added_up():
 def test_a_setting_counts_nothing_and_a_rejected_rule_takes_no_part():
     model = formal([BUDGET, SETTING, {**batch(30), "status": "rejected"}])
     llm = FakeLLM({})
-    parts(llm, model, Vocabulary(model["symbols"]), 0.7)
+    ask_part_of_count(llm, model, Vocabulary(model["symbols"]), 0.7)
     assert len(llm.prompts) == 1 and model["background"] == []  # only steps and max_steps, answered "other"
 
 
 def test_two_numbers_draw_as_many_answers_as_are_set():
     model, llm = formal([BUDGET, SETTING, batch(30)]), Counting(FakeLLM(ANSWERS))
-    parts(llm, model, Vocabulary(model["symbols"]), 0.7, samples=4)
+    ask_part_of_count(llm, model, Vocabulary(model["symbols"]), 0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4] * 10

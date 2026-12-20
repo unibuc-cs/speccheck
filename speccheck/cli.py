@@ -39,14 +39,14 @@ from typing import NamedTuple
 from .change import (Merged, about_change, after_model, changed_rules, combine_parts, merge, parts, report_lines,
                      with_examples)
 from .checks import analyze, find_scenarios
-from .code_check import against, capabilities, new_names, said
+from .code_check import against, capabilities, change_text, new_names
 from .explain import explain, judge, render
 from .formalize import formalize
 from .llm import LLM
 from .refine import confirm, refine, refined_text
 
 
-class _Refused(Exception):
+class _UsageError(Exception):
     """Options that don't go together, or files that don't fit them; `main` reports it as argparse would."""
 
 
@@ -68,7 +68,7 @@ def main() -> None:
     began = time.time()
     try:
         _run(args, began)
-    except _Refused as refused:
+    except _UsageError as refused:
         parser.error(str(refused))
 
 
@@ -113,7 +113,7 @@ def _run(args: argparse.Namespace, began: float) -> None:
     merged, out = document.merged, document.out
     llm = LLM(args.base_url, args.model, args.reasoning) if args.base_url else None
     if args.review and not llm:
-        raise _Refused("--review needs the LLM: give --base-url")
+        raise _UsageError("--review needs the LLM: give --base-url")
     # The rules of the change: probe.py asks about their pairs first, and some
     # questions only about theirs.
     first = {label for label, scenario in merged.scenarios.items()
@@ -188,23 +188,23 @@ def _document(args: argparse.Namespace) -> _Document:
     Make the output folder, and for a change, write merged.md into it.
     """
     if bool(args.spec) == bool(args.change):
-        raise _Refused("give a spec file, or --change with an OpenSpec change folder")
+        raise _UsageError("give a spec file, or --change with an OpenSpec change folder")
     if (args.examples or args.against) and not args.change:
-        raise _Refused("--examples and --against go with --change")
+        raise _UsageError("--examples and --against go with --change")
     if args.catalog and not (args.change and args.base_url):
-        raise _Refused("--catalog goes with --change, and it needs the LLM: give --base-url")
+        raise _UsageError("--catalog goes with --change, and it needs the LLM: give --base-url")
     merged, groups, pieces = None, [], []
     if args.change:
         try:
             re.compile(args.examples or "")
         except re.error as error:
-            raise _Refused(f"--examples: '{args.examples}' is not a regular expression ({error})") from None
+            raise _UsageError(f"--examples: '{args.examples}' is not a regular expression ({error})") from None
         # The specs with the change applied, as one document with labelled scenarios.
         groups = parts(args.change, args.against)
         merged = merge(args.change, examples=args.examples, only=set().union(*groups))
         if len(groups) > 1:
             if args.review:
-                raise _Refused(f"the specs have {len(merged.scenarios)} scenarios, so the change is checked in "
+                raise _UsageError(f"the specs have {len(merged.scenarios)} scenarios, so the change is checked in "
                                f"{len(groups)} parts: not with --review")
             pieces = [merge(args.change, only=group, examples=args.examples) for group in groups]
         text, title, out = merged.text, args.change.name, args.out or args.change
@@ -230,7 +230,7 @@ def _models(args: argparse.Namespace, document: _Document, llm: LLM | None, firs
         files = [name for given in map(str, args.formal)
                  for name in (sorted(glob.glob(given)) if any(mark in given for mark in "*?[") else [given])]
         if not files:
-            raise _Refused(f"--formal: no file matches {' '.join(map(str, args.formal))}")
+            raise _UsageError(f"--formal: no file matches {' '.join(map(str, args.formal))}")
         models = [json.loads(Path(name).read_text(encoding="utf-8")) for name in files]
         if not merged:
             return models[:1]
@@ -245,7 +245,7 @@ def _models(args: argparse.Namespace, document: _Document, llm: LLM | None, firs
         if pieces:
             return [(of(piece) or [{"error": "no saved formal model of this part was given"}])[0] for piece in pieces]
         if not of(merged):
-            raise _Refused("--formal: none of the saved formal models holds the rules of this document")
+            raise _UsageError("--formal: none of the saved formal models holds the rules of this document")
         return of(merged)[:1]
     if llm and pieces:
         (out / "parts").mkdir(exist_ok=True)
@@ -267,7 +267,7 @@ def _models(args: argparse.Namespace, document: _Document, llm: LLM | None, firs
         model = formalize(llm, document.text, args.samples, args.temperature, whole_run=args.whole_run, first=first)
         _save(out / "formal.json", model)
         return [model]
-    raise _Refused("give --base-url (to formalize with the LLM) or --formal (to reuse a formal.json)")
+    raise _UsageError("give --base-url (to formalize with the LLM) or --formal (to reuse a formal.json)")
 
 
 def _findings(models: list[dict], changed: list[set], in_parts: bool, of_change: bool) -> tuple[list, list, list]:
@@ -301,7 +301,7 @@ def _against_the_code(args: argparse.Namespace, llm: LLM, models: list[dict], ch
     What was asked and found for every rule goes into code_rules.json.
     """
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
-    findings = against(llm, models, changed, catalog, said(args.change), args.samples, args.temperature,
+    findings = against(llm, models, changed, catalog, change_text(args.change), args.samples, args.temperature,
                        new_names(args.change, catalog), capabilities(args.change))
     for finding in findings:
         finding["about_change"] = True

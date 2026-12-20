@@ -40,7 +40,8 @@ def main() -> None:
             found[finding["type"]] += 1
             if finding["type"] == "conflict":
                 # A fact is a link (formalize._links), the answer to a question about two rules (it has
-                # "between": probe.outcomes, probe.conditions, probe.applies), or a voted fact (formalize._agreed_facts).
+                # "between": probe.ask_demands_together, probe.ask_conditions_together,
+                # probe.ask_demand_meets_condition), or a voted fact (formalize._agreed_facts).
                 kinds = {"link" if "restates" in facts[fact] else "pair question" if "between" in facts[fact]
                          else "voted fact" for fact in finding.get("facts", [])}
                 rest[" + ".join(sorted(kinds)) or "the rules alone"] += 1

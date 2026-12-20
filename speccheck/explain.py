@@ -23,7 +23,7 @@ written in.
 """
 
 from .checks import DOUBTS, is_doubtful
-from .llm import LLM, TEXT, form, in_threads
+from .llm import LLM, TEXT, in_threads, object_schema
 from .logic import describe
 
 EXPLAIN_SYSTEM = """\
@@ -82,7 +82,7 @@ and say why in plain words."""
 # so it has to restate the proven situation fact by fact before it explains
 # anything. Without that step it drifts toward a more "natural" situation, e.g.
 # describing an order as submitted when the fact is FALSE.
-EXPLAIN_SCHEMA = form(situation=TEXT, title=TEXT, explanation=TEXT, option_a=TEXT, option_b=TEXT)
+EXPLAIN_SCHEMA = object_schema(situation=TEXT, title=TEXT, explanation=TEXT, option_a=TEXT, option_b=TEXT)
 
 JUDGE_SYSTEM = """\
 You judge one consequence of a set of requirements for their author. A logic \
@@ -117,7 +117,7 @@ that forbids (or allows) it."""
 
 # As in EXPLAIN_SCHEMA, "situation" comes first so the model restates the
 # proven facts before it judges them.
-JUDGE_SCHEMA = form(situation=TEXT, surprise={"enum": [0, 1, 2, 3]}, title=TEXT, explanation=TEXT,
+JUDGE_SCHEMA = object_schema(situation=TEXT, surprise={"enum": [0, 1, 2, 3]}, title=TEXT, explanation=TEXT,
                     option_a=TEXT, option_b=TEXT)
 
 # Scenarios are shown only if the judge scores them at least this high, and

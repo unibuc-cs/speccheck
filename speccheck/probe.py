@@ -14,18 +14,20 @@ count the answers:
 
 formalize.formalize calls these in this order (plan.md 5.6 has an example of each):
 
-    question     one rule: its reading, a link about it, a fact that it contradicts
-    parts        is one count a part of another? (first: its facts change what the others find)
-    outcomes     can what two rules demand both be the case?
-    conditions   can the conditions of two rules that clash both hold?
-    applies      does what one rule demands make another rule apply?
-    things       do two rules that clash speak of the same thing? (specs about runs only)
-    words        do two rules that clash do so as they are written?
+    ask_about_each_rule          one rule: its reading, its link, a fact it contradicts
+    ask_part_of_count            is one count a part of another? (first: its facts change
+                                 what the others find)
+    ask_demands_together         can what two rules demand both be the case?
+    ask_conditions_together      can the conditions of two rules that clash both hold?
+    ask_demand_meets_condition   does what one rule demands make another rule apply?
+    ask_same_thing               do two rules that clash speak of the same thing? (specs
+                                 about runs only)
+    ask_clash_in_words           do two rules that clash do so as they're written?
 
 The answers go into formal.json (plan.md section 6 lists the keys). In a spec about
-whole runs ("situation": "run") the prompts speak of a run, not a snapshot (_about),
-and `outcomes` and `conditions` also ask about two rules that react to two different
-events.
+whole runs ("situation": "run") the prompts speak of a run, not a snapshot
+(_worded_for_situation), and `ask_demands_together` and `ask_conditions_together` also
+ask about two rules that react to two different events.
 """
 
 import itertools
@@ -34,13 +36,13 @@ from typing import NamedTuple
 
 import z3
 
-from .checks import Switches, analyze, is_doubtful, most
-from .llm import LLM, TEXT, form, in_threads, several
+from .checks import Switches, analyze, is_doubtful, more_than_half
+from .llm import LLM, TEXT, array_schema, in_threads, object_schema
 from .logic import Vocabulary, describe
 
 
 class Question(NamedTuple):
-    """One question that `question` asks, and where its answers are stored."""
+    """One question that `ask_about_each_rule` asks, and where its answers are stored."""
 
     # The instructions: QUESTION_SYSTEM (another reading), LINK_SYSTEM (a link),
     # OUTCOMES_SYSTEM (a link that only renames, see _renamed) or FACT_SYSTEM (a fact).
@@ -58,14 +60,15 @@ class Question(NamedTuple):
 ANSWERS = 8
 # At most this many other readings are tried for each rule.
 MAX_READINGS = 3
-# `outcomes` asks about at most this many pairs of rules, the first ones in the
+# `ask_demands_together` asks about at most this many pairs of rules, the first ones in the
 # document (pairs with a rule of a change go first). The six-rule specs of the
 # evaluation have 2 to 5 pairs each; a part of a real project has 200. The report
 # says how many pairs were left out.
 MAX_PAIRS = 40
-# `parts`, `conditions`, `applies`, `things` and `words` each ask at most this many
-# questions for a document. Only `applies` comes near it: 200 is enough for every
-# part of the real project, where a limit of 40 would leave out one question in three.
+# `ask_part_of_count`, `ask_conditions_together`, `ask_demand_meets_condition`, `ask_same_thing`
+# and `ask_clash_in_words` each ask at most this many questions for a document. Only
+# `ask_demand_meets_condition` comes near it: 200 is enough for every part of the real
+# project, where a limit of 40 would leave out one question in three.
 MAX_QUESTIONS = 200
 
 READINGS_SYSTEM = """\
@@ -93,7 +96,7 @@ consequent as SMT-LIB boolean expressions over the listed symbols, in prefix \
 notation: (and a b), (or a b), (not a), (=> a b), (= x 5), (>= x 5), true. \
 Compare an Enum symbol with one of its values like this: (= state closed)."""
 
-READINGS_SCHEMA = form(readings=several(form(reading=TEXT, antecedent=TEXT, consequent=TEXT)))
+READINGS_SCHEMA = object_schema(readings=array_schema(object_schema(reading=TEXT, antecedent=TEXT, consequent=TEXT)))
 
 QUESTION_SYSTEM = """\
 You get ONE requirement, two readings of it, and one concrete situation in \
@@ -112,7 +115,7 @@ either way.
 
 First give the reason in one or two sentences, then the answer."""
 
-QUESTION_SCHEMA = form(reason=TEXT, answer={"enum": ["A", "B", "either"]})
+QUESTION_SCHEMA = object_schema(reason=TEXT, answer={"enum": ["A", "B", "either"]})
 
 LINK_SYSTEM = """\
 You decide what ONE requirement implies. You get the requirement and a \
@@ -132,7 +135,7 @@ Answer:
 
 First give the reason in one or two sentences, then the answer."""
 
-LINK_SCHEMA = form(reason=TEXT, answer={"enum": ["possible", "impossible", "unclear"]})
+LINK_SCHEMA = object_schema(reason=TEXT, answer={"enum": ["possible", "impossible", "unclear"]})
 
 FACT_SYSTEM = """\
 You decide whether ONE requirement agrees with a statement that was assumed \
@@ -146,7 +149,7 @@ statement is false.
 
 First give the reason in one or two sentences, then the answer."""
 
-FACT_SCHEMA = form(reason=TEXT, answer={"enum": ["agrees", "contradicts", "unclear"]})
+FACT_SCHEMA = object_schema(reason=TEXT, answer={"enum": ["agrees", "contradicts", "unclear"]})
 
 
 OUTCOMES_SYSTEM = """\
@@ -176,10 +179,10 @@ is impossible, also write the fact that excludes the two as one plain \
 sentence ("A lamp cannot be lit and dark at once."); otherwise leave "fact" \
 empty."""
 
-OUTCOMES_SCHEMA = form(reason=TEXT, answer={"enum": ["possible", "impossible", "unclear"]}, fact=TEXT)
+OUTCOMES_SCHEMA = object_schema(reason=TEXT, answer={"enum": ["possible", "impossible", "unclear"]}, fact=TEXT)
 
 
-def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
+def ask_about_each_rule(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
              temperature: float, keep_answers: bool = False, samples: int = ANSWERS) -> None:
     """Ask three questions about each requirement (plan.md 5.6, checks 1 to 3).
 
@@ -263,7 +266,7 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
             link.setdefault("check", {})["renames"] = {"own": own, "other": other}
             prompt = (f"Statement A:\n{describe(own, descriptions)}\n\n"
                       f"Statement B:\n{describe(other, descriptions)}")
-            questions.append(Question(_about(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA, prompt, samples,
+            questions.append(Question(_worded_for_situation(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA, prompt, samples,
                                       record=link["check"]["renames"], translation_first=None))
     # With Z3: the voted facts that make a requirement impossible to obey.
     voted_formulas = {fact_id: vocab.parse(fact["formula"]) for fact_id, fact in voted.items()}
@@ -297,19 +300,19 @@ def question(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: str,
             if "when" in link["check"]:
                 counts = _count(link["check"], LINK_SCHEMA, keep_answers)
                 total = sum(counts.values())
-                confirmed = not total or most(counts["impossible"], total)
+                confirmed = not total or more_than_half(counts["impossible"], total)
             # A link that only renames: the two symbols must be one thing, so most
             # answers must say that the one can't hold without the other.
             if "renames" in link["check"]:
                 counts = _count(link["check"]["renames"], OUTCOMES_SCHEMA, keep_answers)
                 total = sum(counts.values())
-                confirmed = confirmed and (not total or most(counts["impossible"], total))
+                confirmed = confirmed and (not total or more_than_half(counts["impossible"], total))
             link["check"]["verdict"] = "confirmed" if confirmed else "rejected"
     # A voted fact already has a majority behind it, so it's left out only when
     # most answers say the requirement contradicts it.
     for fact_id in suspects:
         counts = _count(voted[fact_id]["check"], FACT_SCHEMA, keep_answers)
-        rejected = most(counts["contradicts"], sum(counts.values()))
+        rejected = more_than_half(counts["contradicts"], sum(counts.values()))
         voted[fact_id]["check"]["verdict"] = "rejected" if rejected else "confirmed"
 
 
@@ -376,7 +379,7 @@ def _pair_prompt(rule: dict, probe: dict, situation: dict, translation_first: bo
 def _link_situation(vocab: Vocabulary, link: dict, facts: list) -> dict | None:
     """Return a situation in which the rule applies and the link's claim is false, or None.
 
-    For the link of D2 shown in `question`: deletion_confirmed = TRUE,
+    For the link of D2 shown in `ask_about_each_rule`: deletion_confirmed = TRUE,
     property_record_retained_in_db = TRUE. Only the restatement's symbols are used, not
     D2's own property_record_removed: its description ("removed from the active data
     set") is the lenient reading that the link is there to get around.
@@ -483,7 +486,7 @@ def _contradicting_facts(vocab: Vocabulary, rule, facts: dict) -> list[str]:
 # ------------------------------------------ what the six questions below share
 
 
-def _about(prompt: str, formal: dict) -> str:
+def _worded_for_situation(prompt: str, formal: dict) -> str:
     """Return `prompt` worded for the kind of situation the spec is about.
 
     The prompts speak of one snapshot. For a spec about whole runs ("situation": "run"
@@ -499,7 +502,7 @@ def _about(prompt: str, formal: dict) -> str:
                      "statements say may happen at different times in it."))
 
 
-class _Got(NamedTuple):
+class _Tally(NamedTuple):
     """The answers to one prompt of `_ask`, counted."""
 
     answers: list[dict]
@@ -509,7 +512,7 @@ class _Got(NamedTuple):
 
 
 def _ask(llm: LLM, system: str, schema: dict, prompts: list[str], samples: int, temperature: float,
-         keep_answers: bool) -> list[_Got]:
+         keep_answers: bool) -> list[_Tally]:
     """Ask each prompt `samples` times, all prompts in parallel, and count the answers.
 
     The six questions below all use this.
@@ -520,7 +523,7 @@ def _ask(llm: LLM, system: str, schema: dict, prompts: list[str], samples: int, 
         counts.update(reply["answer"] for reply in answers)
         larger = max(counts, key=counts.get)
         said = next((reply for reply in answers if reply["answer"] == larger), {})
-        got.append(_Got(answers, dict(counts), said, {"replies": answers} if keep_answers else {}))
+        got.append(_Tally(answers, dict(counts), said, {"replies": answers} if keep_answers else {}))
     return got
 
 
@@ -531,28 +534,27 @@ def _capped(formal: dict, name: str, items: list, limit: int) -> list:
     return items[:limit]
 
 
-def _because(answers: list[dict], choice: str) -> str:
+def _fact_ending(answers: list[dict], choice: str) -> str:
     """Return how a fact's text ends: ": " plus the reason the first `choice` answer gave, or just "."."""
     sentence = next((reply["fact"].strip() for reply in answers
                      if reply["answer"] == choice and reply["fact"].strip()), "")
     return f": {sentence}" if sentence else "."
 
 
-def _first(pairs: list[tuple], first: set | None) -> list[tuple]:
-    """Return the pairs with a rule of `first` in front, each group in its own order (see outcomes)."""
+def _first_in_front(pairs: list[tuple], first: set | None) -> list[tuple]:
+    """Return the pairs with a rule of `first` in front, each group in its own order (see ask_demands_together)."""
     if not first:
         return pairs
     return sorted(pairs, key=lambda pair: not (pair[0]["id"] in first or pair[1]["id"] in first))
 
 
-def _only(pairs: list[tuple], first: set | None) -> list[tuple]:
-    """Return only the pairs with a rule of `first`, or all pairs when there's no `first` (see applies)."""
+def _only_with_first(pairs: list[tuple], first: set | None) -> list[tuple]:
+    """Return the pairs with a rule of `first`, or every pair if there's no `first` (see ask_demand_meets_condition)."""
     return [pair for pair in pairs if not first or pair[0]["id"] in first or pair[1]["id"] in first]
 
 
-# -------------------------------------------------------------------- parts
-# (asked before outcomes, conditions, applies, things and words: its facts can
-# change what they find)
+# -------------------------------------------------------- ask_part_of_count
+# (asked before the other questions about two rules: its facts can change what they find)
 
 PARTS_SYSTEM = """\
 You get two numbers, A and B, from the description of ONE snapshot of a \
@@ -578,10 +580,10 @@ descriptions do not say. Do not assume how the system works: that one thing \
 is done for each of another is no reason (a receipt may be written for each \
 letter, and a receipt is still not a letter)."""
 
-PARTS_SCHEMA = form(a_counts=TEXT, b_counts=TEXT, answer={"enum": ["a_in_b", "b_in_a", "apart", "other"]})
+PARTS_SCHEMA = object_schema(a_counts=TEXT, b_counts=TEXT, answer={"enum": ["a_in_b", "b_in_a", "apart", "other"]})
 
 
-def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+def ask_part_of_count(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
           keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """Ask whether one count is a part of another (plan.md 5.6, check 9).
 
@@ -593,7 +595,7 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     call one a part of the other, formal["background"] gets a fact with "about": "parts":
         (and (>= run_steps (+ water_tray_successes soil_checker_handovers))
              (>= water_tray_successes 0) (>= soil_checker_handovers 0))
-    A rejected rule takes no part. keep_answers, samples, first: as in `outcomes`; a pair
+    A rejected rule takes no part. keep_answers, samples, first: as in `ask_demands_together`; a pair
     belongs to a rule when the rule uses one of its two numbers.
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
@@ -610,7 +612,8 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         pairs.sort(key=lambda pair: not ((used[pair[0]] | used[pair[1]]) & first))
     pairs = _capped(formal, "part_pairs", pairs, MAX_QUESTIONS)
     prompts = [f"Number A: {a}\n{descriptions[a]}\n\nNumber B: {b}\n{descriptions[b]}" for a, b in pairs]
-    asked = _ask(llm, _about(PARTS_SYSTEM, formal), PARTS_SCHEMA, prompts, samples, temperature, keep_answers)
+    asked = _ask(llm, _worded_for_situation(PARTS_SYSTEM, formal), PARTS_SCHEMA,
+                 prompts, samples, temperature, keep_answers)
     formal["part_pairs"] = [
         {"numbers": [a, b], "answers": got.counts,
          "counts": [got.said.get("a_counts", "").strip(), got.said.get("b_counts", "").strip()], **got.kept}
@@ -620,11 +623,11 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     apart = set()                 # two numbers that most answers call "apart": nothing is counted by both
     for record in formal["part_pairs"]:
         (a, b), counts, asked = record["numbers"], record["answers"], sum(record["answers"].values())
-        if most(counts["a_in_b"], asked):
+        if more_than_half(counts["a_in_b"], asked):
             inside.setdefault(b, []).append((a, (counts["a_in_b"], asked)))
-        elif most(counts["b_in_a"], asked):
+        elif more_than_half(counts["b_in_a"], asked):
             inside.setdefault(a, []).append((b, (counts["b_in_a"], asked)))
-        elif most(counts["apart"], asked):
+        elif more_than_half(counts["apart"], asked):
             apart.add(frozenset((a, b)))
     for total, its_parts in inside.items():
         together = []  # parts of which no two overlap: the total is at least their sum
@@ -649,10 +652,10 @@ def parts(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             })
 
 
-# ------------------------------------------- two rules: outcomes, conditions, applies
+# ---------- ask_demands_together, ask_conditions_together, ask_demand_meets_condition
 
 
-def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+def ask_demands_together(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
              keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """Ask, for two rules that can apply together, whether what they demand can both be the case.
 
@@ -669,26 +672,27 @@ def outcomes(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     samples       answers drawn for each pair
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    pairs = _capped(formal, "outcome_pairs", _first(list(_open_pairs(vocab, formal)), first), MAX_PAIRS)
+    pairs = _capped(formal, "outcome_pairs", _first_in_front(list(_demand_pairs(vocab, formal)), first), MAX_PAIRS)
     prompts = [f"Statement A:\n{describe(a, descriptions)}\n\nStatement B:\n{describe(b, descriptions)}"
                for _, _, a, b in pairs]
-    asked = _ask(llm, _about(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA, prompts, samples, temperature, keep_answers)
+    asked = _ask(llm, _worded_for_situation(OUTCOMES_SYSTEM, formal), OUTCOMES_SCHEMA,
+                 prompts, samples, temperature, keep_answers)
     formal["outcome_pairs"] = []
     for (first, second, _, _), got in zip(pairs, asked):
         formal["outcome_pairs"].append({"rules": [first["id"], second["id"]], "answers": got.counts, **got.kept})
-        if most(got.counts["impossible"], len(got.answers)):
+        if more_than_half(got.counts["impossible"], len(got.answers)):
             formal["background"].append({
                 "id": f"F{len(formal['background']) + 1}",
                 "text": (f"What {first['id']} and {second['id']} demand cannot both be the case"
-                         + _because(got.answers, "impossible")),
+                         + _fact_ending(got.answers, "impossible")),
                 "formula": f"(not (and {first['consequent']} {second['consequent']}))",
                 "support": f"{got.counts['impossible']}/{len(got.answers)}",
                 "between": [first["id"], second["id"]],
             })
 
 
-# The prompt of `conditions`. It says more than OUTCOMES_SYSTEM, the prompt of
-# `outcomes`, about what "impossible" may rest on: what a well-behaved system would
+# The prompt of `ask_conditions_together`. It says more than OUTCOMES_SYSTEM, the prompt of
+# `ask_demands_together`, about what "impossible" may rest on: what a well-behaved system would
 # merely prevent ("an out-of-service machine cannot accept a container") isn't impossible.
 CONDITIONS_SYSTEM = """\
 You get two statements, A and B, about ONE snapshot of a software system and \
@@ -714,7 +718,7 @@ sentence ("A candle that was never lit cannot be blown out."); otherwise \
 leave "fact" empty."""
 
 
-def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+def ask_conditions_together(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
                keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """Ask, for two rules that clash, whether their conditions can both hold.
 
@@ -726,21 +730,23 @@ def conditions(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     "conditions": (not (and <condition of R5> <condition of R7>)). That fact marks a
     conflict proven from the rules alone as doubtful, and a conflict that needs an
     assumed fact isn't found any more (checks.find_conflicts). formal["condition_pairs"]
-    gets every pair asked about. first, keep_answers, samples: as in `outcomes`.
+    gets every pair asked about. first, keep_answers, samples: as in `ask_demands_together`.
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    pairs = _capped(formal, "condition_pairs", _first(list(_clashing_pairs(vocab, formal)), first), MAX_QUESTIONS)
+    pairs = _capped(formal, "condition_pairs", _first_in_front(list(_condition_pairs(vocab, formal)), first),
+                    MAX_QUESTIONS)
     prompts = [f"Statement A:\n{describe(a, descriptions)}\n\nStatement B:\n{describe(b, descriptions)}"
                for _, _, a, b in pairs]
-    asked = _ask(llm, _about(CONDITIONS_SYSTEM, formal), OUTCOMES_SCHEMA, prompts, samples, temperature, keep_answers)
+    asked = _ask(llm, _worded_for_situation(CONDITIONS_SYSTEM, formal), OUTCOMES_SCHEMA,
+                 prompts, samples, temperature, keep_answers)
     formal["condition_pairs"] = []
     for (first, second, _, _), got in zip(pairs, asked):
         formal["condition_pairs"].append({"rules": [first["id"], second["id"]], "answers": got.counts, **got.kept})
-        if most(got.counts["impossible"], len(got.answers)):
+        if more_than_half(got.counts["impossible"], len(got.answers)):
             formal["background"].append({
                 "id": f"F{len(formal['background']) + 1}",
                 "text": (f"The conditions of {first['id']} and {second['id']} cannot both hold"
-                         + _because(got.answers, "impossible")),
+                         + _fact_ending(got.answers, "impossible")),
                 "formula": f"(not (and {first['antecedent']} {second['antecedent']}))",
                 "support": f"{got.counts['impossible']}/{len(got.answers)}",
                 "between": [first["id"], second["id"]],
@@ -784,11 +790,11 @@ letter arrived). "demand": it takes what the requirement demands (it demands \
 that a letter was answered, and B says that a letter was received). If the \
 answer is not yes, write "none"."""
 
-APPLIES_SCHEMA = form(reason=TEXT, answer={"enum": ["yes", "no", "unclear"]}, fact=TEXT,
+APPLIES_SCHEMA = object_schema(reason=TEXT, answer={"enum": ["yes", "no", "unclear"]}, fact=TEXT,
                       by={"enum": ["condition", "demand", "none"]})
 
 
-def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+def ask_demand_meets_condition(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """Ask, for two rules a and b, whether what a demands makes b apply (plan.md 5.6, check 6).
 
@@ -807,15 +813,17 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
            that a conflict among the older rules isn't shown as the change's
     """
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
-    # Asked only where an answer can add a finding (_bridge_pairs).
-    pairs = _capped(formal, "apply_pairs", _only(_bridge_pairs(vocab, formal), first), MAX_QUESTIONS)
+    # Asked only where an answer can add a finding (_demand_condition_pairs).
+    pairs = _capped(formal, "apply_pairs", _only_with_first(_demand_condition_pairs(vocab, formal), first),
+                    MAX_QUESTIONS)
     prompts = [f"Requirement:\n{a['text']}\n\nStatement B:\n{describe(part, descriptions)}" for a, _, part in pairs]
-    asked = _ask(llm, _about(APPLIES_SYSTEM, formal), APPLIES_SCHEMA, prompts, samples, temperature, keep_answers)
+    asked = _ask(llm, _worded_for_situation(APPLIES_SYSTEM, formal), APPLIES_SCHEMA,
+                 prompts, samples, temperature, keep_answers)
     formal["apply_pairs"] = []
     for (a, b, part), got in zip(pairs, asked):
         record = {"rules": [a["id"], b["id"]], "part": part, "answers": got.counts, **got.kept}
         formal["apply_pairs"].append(record)
-        if most(got.counts["yes"], len(got.answers)):
+        if more_than_half(got.counts["yes"], len(got.answers)):
             (name, value), = part.items()
             # Does a's condition alone give B, whatever a demands ("by": what the
             # answers say makes B true)? Then the fact says so. With "(and condition
@@ -829,7 +837,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             formal["background"].append({
                 "id": f"F{len(formal['background']) + 1}",
                 "text": (f"Where {a['id']} applies{'' if given else ' and is obeyed'}, "
-                         f"a part of the condition of {b['id']} holds" + _because(got.answers, "yes")),
+                         f"a part of the condition of {b['id']} holds" + _fact_ending(got.answers, "yes")),
                 "formula": f"(=> {when} {name if value else f'(not {name})'})",
                 "support": f"{got.counts['yes']}/{len(got.answers)}",
                 "between": [a["id"], b["id"]],
@@ -837,7 +845,7 @@ def applies(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
             })
 
 
-# ------------------------------------------------------------------- things
+# ----------------------------------------------------------- ask_same_thing
 
 
 THINGS_SYSTEM = """\
@@ -862,10 +870,10 @@ item and B's about another, so the system can do both (the letter to the bank \
 is signed by the manager; the letter to the court is signed by the clerk).
 - unclear: the words can reasonably be read both ways."""
 
-THINGS_SCHEMA = form(a_about=TEXT, b_about=TEXT, answer={"enum": ["same", "different", "unclear"]})
+THINGS_SCHEMA = object_schema(a_about=TEXT, b_about=TEXT, answer={"enum": ["same", "different", "unclear"]})
 
 
-def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
+def ask_same_thing(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
            keep_answers: bool = False, first: set | None = None, samples: int = ANSWERS) -> None:
     """In a spec about runs, ask whether two rules that clash speak of the same thing.
 
@@ -875,11 +883,11 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
     These clash in every run with both calls. The model gets the words of the two rules
     and names what each demand is about (plan.md 5.6, check 7). No fact comes of it:
     checks._mark_different_things marks the conflict doubtful when more than half of
-    the answers say "different". keep_answers, samples, first: as in `applies`.
+    the answers say "different". keep_answers, samples, first: as in `ask_demand_meets_condition`.
     """
     if formal.get("situation") != "run":
         return
-    pairs = _capped(formal, "thing_pairs", _only(_separate_pairs(vocab, formal), first), MAX_QUESTIONS)
+    pairs = _capped(formal, "thing_pairs", _only_with_first(_thing_pairs(vocab, formal), first), MAX_QUESTIONS)
     prompts = [f"Requirement A:\n{a['text']}\n\nRequirement B:\n{b['text']}" for a, b in pairs]
     asked = _ask(llm, THINGS_SYSTEM, THINGS_SCHEMA, prompts, samples, temperature, keep_answers)
     formal["thing_pairs"] = [
@@ -888,7 +896,7 @@ def things(llm: LLM, formal: dict, vocab: Vocabulary, temperature: float,
         for (a, b), got in zip(pairs, asked)]
 
 
-# -------------------------------------------------------------------- words
+# ------------------------------------------------------- ask_clash_in_words
 
 
 WORDS_SYSTEM = """\
@@ -935,10 +943,10 @@ that this letter does, so sending it unstamped obeys both: "apart". With B \
 "WHEN mia sends the letter to Lisbon, which is abroad, THEN it is sent \
 unstamped": "clash"."""
 
-WORDS_SCHEMA = form(a_says=TEXT, b_says=TEXT, together=TEXT, answer={"enum": ["clash", "apart", "unclear"]})
+WORDS_SCHEMA = object_schema(a_says=TEXT, b_says=TEXT, together=TEXT, answer={"enum": ["clash", "apart", "unclear"]})
 
 
-def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False,
+def ask_clash_in_words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False,
           first: set | None = None, samples: int = ANSWERS) -> None:
     """Ask, for a conflict of two rules, whether it holds in the words of the two (plan.md 5.6, check 8).
 
@@ -949,7 +957,7 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
     the model gets the words of the two rules and the situation, and says whether they
     clash as written. No fact comes of it: checks._mark_apart marks the conflict doubtful
     when more than half of the answers say "apart". keep_answers, samples, first: as in
-    `applies`.
+    `ask_demand_meets_condition`.
     """
     by_id = {rule["id"]: rule for rule in formal["rules"]}
     descriptions = {s["name"]: s["description"] for s in formal["symbols"]}
@@ -978,8 +986,8 @@ def words(llm: LLM, formal: dict, temperature: float, keep_answers: bool = False
 # with its first reading.
 
 
-def _open_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Return the pairs of rules that `outcomes` asks about.
+def _demand_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """Return the pairs of rules that `ask_demands_together` asks about.
 
     Each comes as (rule, rule, what one demands, what the other demands). We ask where a
     missing fact could hide a conflict:
@@ -1014,8 +1022,8 @@ def _open_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     return pairs
 
 
-def _clashing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Return the pairs of rules that `conditions` asks about.
+def _condition_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """Return the pairs of rules that `ask_conditions_together` asks about.
 
     Each comes as (rule, rule, what only one condition says, what only the other says).
     We ask about a pair that would be reported as a conflict, and not a doubtful one:
@@ -1053,8 +1061,8 @@ def _clashing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     return pairs
 
 
-def _bridge_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Return the questions that `applies` asks, as (rule a, rule b, one part of b's condition).
+def _demand_condition_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """Return the questions that `ask_demand_meets_condition` asks, as (rule a, rule b, one part of b's condition).
 
     We ask only where the answer can add a finding or lift a doubt:
     - b's condition is one definite state of its symbols (_as_facts);
@@ -1095,8 +1103,8 @@ def _bridge_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
     return pairs
 
 
-def _separate_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
-    """Return the pairs of rules that `things` asks about, as (rule, rule).
+def _thing_pairs(vocab: Vocabulary, formal: dict) -> list[tuple]:
+    """Return the pairs of rules that `ask_same_thing` asks about, as (rule, rule).
 
     We ask about a pair that would be reported as a conflict of two rules with a
     condition each: both can apply in one situation that the assumed facts allow, they

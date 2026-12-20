@@ -22,7 +22,8 @@ READ = {"rules": [{"id": "R1", "text": ALARM, "trigger": "door_opened"},
                   {"id": "R2", "text": LIGHT, "trigger": "door_opened"}],
         "symbols": symbols("door_opened", "alarm_sounds", "hall_light_on", events=("door_opened",))}
 DEMANDS = {"R1": "alarm_sounds", "R2": "hall_light_on"}
-QUESTIONS = ("question", "parts", "outcomes", "conditions", "applies", "things", "words")
+QUESTIONS = ("ask_about_each_rule", "ask_part_of_count", "ask_demands_together", "ask_conditions_together",
+             "ask_demand_meets_condition", "ask_same_thing", "ask_clash_in_words")
 
 
 class Recorder:

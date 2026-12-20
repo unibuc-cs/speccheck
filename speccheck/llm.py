@@ -41,15 +41,15 @@ THREADS = 16
 TEXT = {"type": "string"}
 
 
-def form(**fields: dict) -> dict:
+def object_schema(**fields: dict) -> dict:
     """Return the JSON schema of an answer with exactly these fields, in the order the model writes them.
 
-        form(reason=TEXT, answer={"enum": ["yes", "no"]})
+        object_schema(reason=TEXT, answer={"enum": ["yes", "no"]})
     """
     return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
 
 
-def several(entry: dict) -> dict:
+def array_schema(entry: dict) -> dict:
     """Return the JSON schema of a list whose entries follow `entry`."""
     return {"type": "array", "items": entry}
 

@@ -8,7 +8,7 @@ does with the answers.
 from speccheck.checks import Switches, analyze, settled
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
-from speccheck.probe import FACT_SYSTEM, LINK_SYSTEM, QUESTION_SYSTEM, READINGS_SYSTEM, question
+from speccheck.probe import FACT_SYSTEM, LINK_SYSTEM, QUESTION_SYSTEM, READINGS_SYSTEM, ask_about_each_rule
 
 from shared import Counting, symbols
 
@@ -174,7 +174,7 @@ READINGS = [
 
 def test_a_rule_is_ambiguous_when_the_words_do_not_decide():
     formal = formal_with_one_rule()
-    question(FakeLLM(READINGS, prefer=None), formal, Vocabulary(formal["symbols"]), "", temperature=0.7)
+    ask_about_each_rule(FakeLLM(READINGS, prefer=None), formal, Vocabulary(formal["symbols"]), "", temperature=0.7)
 
     (probe,) = formal["rules"][0]["probes"]  # the rewrite and the malformed one are dropped
     assert probe["answers"] == {"translation": 0, "other": 0, "either": 8}
@@ -190,7 +190,7 @@ def test_a_rule_is_ambiguous_when_the_words_do_not_decide():
 
 def test_answers_for_the_translation_confirm_it():
     formal = formal_with_one_rule()
-    question(FakeLLM(READINGS, prefer="exactly 14 days"), formal, Vocabulary(formal["symbols"]),
+    ask_about_each_rule(FakeLLM(READINGS, prefer="exactly 14 days"), formal, Vocabulary(formal["symbols"]),
              "", temperature=0.7)
     assert formal["rules"][0]["probes"][0]["answers"] == {"translation": 8, "other": 0, "either": 0}
     assert ambiguities(analyze(formal)) == []
@@ -203,7 +203,7 @@ def test_answers_for_the_other_reading_make_the_rule_ambiguous():
     The 8 samples agree on "exactly 14", but the words support "14 or more": the author is asked.
     """
     formal = formal_with_one_rule()
-    question(FakeLLM(READINGS, prefer="14 days or more"), formal, Vocabulary(formal["symbols"]),
+    ask_about_each_rule(FakeLLM(READINGS, prefer="14 days or more"), formal, Vocabulary(formal["symbols"]),
              "", temperature=0.7)
     assert formal["rules"][0]["probes"][0]["answers"] == {"translation": 0, "other": 8, "either": 0}
     (finding,) = ambiguities(analyze(formal))
@@ -215,7 +215,7 @@ def test_a_split_in_the_samples_is_settled_by_the_words():
     """When the samples split between two readings, the question decides between them."""
     formal = formal_with_one_rule(status="ambiguous", alternative=AT_LEAST)
     # Nothing is proposed for a rule whose samples split: its second group is the other reading.
-    question(FakeLLM(readings=[], prefer="exactly 14 days"), formal, Vocabulary(formal["symbols"]),
+    ask_about_each_rule(FakeLLM(readings=[], prefer="exactly 14 days"), formal, Vocabulary(formal["symbols"]),
              "", temperature=0.7)
     assert [p["reading"] for p in formal["rules"][0]["probes"]] == ["14 days or more"]
     assert ambiguities(analyze(formal)) == []                       # the words decide, so the split was noise
@@ -332,7 +332,7 @@ def test_a_link_the_answers_confirm_is_used():
     formal = formal_with_a_link()
     # Situation: deletion confirmed, record still retained. Can D2 be fully
     # obeyed while the record is retained? Most answers say it's impossible.
-    question(FakeLLM(link_answers=["impossible"] * 7 + ["possible"]), formal,
+    ask_about_each_rule(FakeLLM(link_answers=["impossible"] * 7 + ["possible"]), formal,
              Vocabulary(formal["symbols"]), "", temperature=0.7)
     check = formal["background"][0]["check"]
     assert check["when"] == {"confirmed": True, "retained": True}
@@ -366,7 +366,7 @@ def formal_with_a_wrong_fact():
 def test_a_fact_the_requirement_contradicts_is_left_out():
     formal = formal_with_a_wrong_fact()
     assert conflicts(analyze(formal)) == []  # the wrong fact hides the clash
-    question(FakeLLM(fact_answers={"A deleted property has its record removed.": "contradicts"}),
+    ask_about_each_rule(FakeLLM(fact_answers={"A deleted property has its record removed.": "contradicts"}),
              formal, Vocabulary(formal["symbols"]), "", temperature=0.7)
     f1, f3 = formal["background"]
     assert f1["check"]["verdict"] == "confirmed" and f3["check"]["verdict"] == "rejected"
@@ -377,14 +377,14 @@ def test_a_fact_the_requirement_contradicts_is_left_out():
 
 def test_facts_the_requirement_agrees_with_are_kept():
     formal = formal_with_a_wrong_fact()
-    question(FakeLLM(), formal, Vocabulary(formal["symbols"]), "", temperature=0.7)
+    ask_about_each_rule(FakeLLM(), formal, Vocabulary(formal["symbols"]), "", temperature=0.7)
     assert [fact["check"]["verdict"] for fact in formal["background"]] == ["confirmed", "confirmed"]
     assert conflicts(analyze(formal)) == []
 
 
 def test_a_link_the_answers_do_not_confirm_is_left_out():
     formal = formal_with_a_link()
-    question(FakeLLM(link_answers=["impossible"] * 3 + ["possible"] * 4 + ["unclear"]), formal,
+    ask_about_each_rule(FakeLLM(link_answers=["impossible"] * 3 + ["possible"] * 4 + ["unclear"]), formal,
              Vocabulary(formal["symbols"]), "", temperature=0.7)
     assert formal["background"][0]["check"]["verdict"] == "rejected"
     accept_all(formal)
@@ -399,7 +399,7 @@ def test_a_link_the_answers_do_not_confirm_is_left_out():
 def test_each_of_the_three_questions_draws_as_many_answers_as_are_set():
     def drawn(formal: dict, llm, system: str) -> list[int]:
         llm = Counting(llm)
-        question(llm, formal, Vocabulary(formal["symbols"]), "", temperature=0.7, samples=4)
+        ask_about_each_rule(llm, formal, Vocabulary(formal["symbols"]), "", temperature=0.7, samples=4)
         return [count for asked, count in llm.drawn if asked == system]
 
     # A reading: 4 answers in all, spread over its situations and the two orders.

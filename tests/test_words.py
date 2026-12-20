@@ -1,11 +1,11 @@
-"""Tests for probe.words: does a conflict of two rules hold in their words?
+"""Tests for probe.ask_clash_in_words: does a conflict of two rules hold in their words?
 
 No LLM, no GPU: the LLM is a stand-in with fixed answers.
 """
 
 from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
-from speccheck.probe import WORDS_SYSTEM, words
+from speccheck.probe import WORDS_SYSTEM, ask_clash_in_words
 
 from shared import Counting, formal_model
 
@@ -46,7 +46,7 @@ def test_a_conflict_of_two_rules_is_asked_about_and_is_doubtful_if_the_words_kee
     (conflict,) = conflicts(model)
     assert conflict["rules"] == ["R2", "R6"] and not is_doubtful(conflict)
     llm = FakeLLM("apart")
-    words(llm, model, temperature=0.7)
+    ask_clash_in_words(llm, model, temperature=0.7)
     assert llm.prompts == [f"Requirement A:\n{GUARD['text']}\n\nRequirement B:\n{PAIR['text']}\n\n"
                            "The situation in which the program says they cannot both be obeyed:\n"
                            "- TRUE: asks_v4_and_v9 (about asks_v4_and_v9)\n"
@@ -58,14 +58,14 @@ def test_a_conflict_of_two_rules_is_asked_about_and_is_doubtful_if_the_words_kee
     assert ("the model says that they do not (8/8 answers): v4 is not flagged, so boarding it obeys both"
             in evidence(conflict, model))
     assert "doubtful: as they are written, the two requirements do not clash" in render([conflict], [model], "t")
-    # Without the answers of probe.words.
+    # Without the answers of probe.ask_clash_in_words.
     (conflict,) = conflicts(model, words=False)
     assert not is_doubtful(conflict)
 
 
 def test_answers_that_say_clash_leave_the_conflict_as_it_is():
     model = formal([GUARD, PAIR])
-    words(FakeLLM("clash"), model, temperature=0.7)
+    ask_clash_in_words(FakeLLM("clash"), model, temperature=0.7)
     assert model["word_pairs"][0]["answers"] == {"clash": 8, "apart": 0, "unclear": 0}
     (conflict,) = conflicts(model)
     assert not is_doubtful(conflict) and "apart_in_words" not in conflict
@@ -73,29 +73,29 @@ def test_answers_that_say_clash_leave_the_conflict_as_it_is():
 
 def test_asked_again_the_earlier_answers_do_not_decide_what_is_asked():
     model = formal([GUARD, PAIR])
-    words(FakeLLM("apart"), model, temperature=0.7)
+    ask_clash_in_words(FakeLLM("apart"), model, temperature=0.7)
     llm = FakeLLM("clash")
-    words(llm, model, temperature=0.7)  # the conflict is doubtful by now, and is still asked about
+    ask_clash_in_words(llm, model, temperature=0.7)  # the conflict is doubtful by now, and is still asked about
     assert len(llm.prompts) == 1 and model["word_pairs"][0]["answers"]["clash"] == 8
 
 
 def test_for_a_change_only_the_conflicts_with_one_of_its_rules_are_asked_about():
     model = formal([GUARD, PAIR])
     llm = FakeLLM("apart")
-    words(llm, model, temperature=0.7, first={"R99"})
+    ask_clash_in_words(llm, model, temperature=0.7, first={"R99"})
     assert llm.prompts == [] and model["word_pairs"] == []
-    words(llm, model, temperature=0.7, first={"R6"})
+    ask_clash_in_words(llm, model, temperature=0.7, first={"R6"})
     assert len(llm.prompts) == 1
 
 
 def test_no_conflict_no_question():
     model = formal([DECK, PAIR])
     llm = FakeLLM("apart")
-    words(llm, model, temperature=0.7)
+    ask_clash_in_words(llm, model, temperature=0.7)
     assert conflicts(model) == [] and llm.prompts == [] and model["word_pairs"] == []
 
 
 def test_a_conflict_draws_as_many_answers_as_are_set():
     model, llm = formal([GUARD, PAIR]), Counting(FakeLLM("clash"))
-    words(llm, model, temperature=0.7, samples=4)
+    ask_clash_in_words(llm, model, temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

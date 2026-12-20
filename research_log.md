@@ -15,6 +15,19 @@ A path under `.scratch/` names a script or a copy of a run in the working folder
 whoever ran it. That folder isn't in the repository. The path tells you how a number
 was made. It isn't something you can run from a clone.
 
+An entry also names the code's functions as they were called when it was written. On
+20 December 2026 we gave seven of those a clearer name, so an entry may use the old one:
+
+| In an entry | Today |
+|---|---|
+| `probe.outcomes` | `probe.ask_demands_together` |
+| `probe.conditions` | `probe.ask_conditions_together` |
+| `probe.words` | `probe.ask_clash_in_words` |
+| `probe._clashing_pairs` | `probe._condition_pairs` |
+| `formalize._usable` | `formalize._repair_symbols` |
+| `code_check.knowledge` | `code_check.catalog_excerpt` |
+| `change._marked` | `change._mark_fenced_lines` |
+
 ## The steps, and where each is told
 
 Steps are design changes, numbered in the order we made them. Inside an entry,

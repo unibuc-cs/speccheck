@@ -10,7 +10,7 @@ tell these two apart?"); this module does the grouping, voting and counting. N i
                 (_translate)
     3. cluster  translations that Z3 can't tell apart form a group (_judge). Nearly
                 all in one group: the rule is accepted. Two camps: it's ambiguous,
-                and probe.question asks about the second camp's reading. Scattered,
+                and probe.ask_about_each_rule asks about the second camp's reading. Scattered,
                 or the chosen one demands nothing: rejected. Translations that
                 differ only in their symbols vote first (_try_symbol_vote), and a
                 rule that lacks a symbol for its demand is read again on its own
@@ -33,10 +33,11 @@ import re
 
 import z3
 
-from .checks import most
-from .llm import LLM, TEXT, form, in_threads, several
+from .checks import more_than_half
+from .llm import LLM, TEXT, array_schema, in_threads, object_schema
 from .logic import Rule, Vocabulary
-from .probe import applies, conditions, outcomes, parts, question, things, words
+from .probe import (ask_about_each_rule, ask_clash_in_words, ask_conditions_together, ask_demand_meets_condition,
+                    ask_demands_together, ask_part_of_count, ask_same_thing)
 
 # Entropy thresholds for the cluster step (natural logarithm).
 # With 8 samples:  8/0 -> 0.00, 7/1 -> 0.38   accepted
@@ -153,10 +154,10 @@ stays true once it has happened: "a letter was sent in the run", not "a \
 letter is being sent"; "the lamp was switched on in the run", not "the lamp \
 is on now"."""
 
-READ_SCHEMA = form(
-    rules=several(form(id=TEXT, text=TEXT, trigger=TEXT)),
-    symbols=several(form(name=TEXT, sort={"enum": ["Bool", "Int", "Real", "Enum"]}, values=several(TEXT),
-                         description=TEXT, event={"type": "boolean"})))
+READ_SCHEMA = object_schema(
+    rules=array_schema(object_schema(id=TEXT, text=TEXT, trigger=TEXT)),
+    symbols=array_schema(object_schema(name=TEXT, sort={"enum": ["Bool", "Int", "Real", "Enum"]},
+                                       values=array_schema(TEXT), description=TEXT, event={"type": "boolean"})))
 
 # -------------------------------------------------------------- step 2: sample
 
@@ -188,7 +189,7 @@ password": the event, and the count is 5).
 Use only the listed symbols. Translate what this requirement says and nothing \
 more: add no conditions from other requirements or from common sense."""
 
-FORMALIZE_SCHEMA = form(reading=TEXT, antecedent=TEXT, consequent=TEXT)
+FORMALIZE_SCHEMA = object_schema(reading=TEXT, antecedent=TEXT, consequent=TEXT)
 
 
 # --------------------------------------------------------------- step 4: facts
@@ -218,7 +219,7 @@ Each fact has:
 - formula: the same fact as an SMT-LIB boolean expression over the symbols, \
 in prefix notation: (not (and a b)), (=> a b), (>= x 0)."""
 
-FACTS_SCHEMA = form(facts=several(form(text=TEXT, formula=TEXT)))
+FACTS_SCHEMA = object_schema(facts=array_schema(object_schema(text=TEXT, formula=TEXT)))
 
 # --------------------------------------------------------------- step 5: links
 
@@ -322,17 +323,17 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
         "background": background,
         "rules": formal_rules,
     }
-    # Step 6 (probe.py's header says what each question adds to the model). `parts`
+    # Step 6 (probe.py's header says what each question adds to the model). `ask_part_of_count`
     # comes before the questions about two rules, because its facts can change what
-    # those find. `words` comes last: it asks about the conflicts that the checks
+    # those find. `ask_clash_in_words` comes last: it asks about the conflicts that the checks
     # find in the model as it stands by then.
-    question(llm, formal, vocab, shown, temperature, keep_samples, samples=samples)
-    parts(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
-    outcomes(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
-    conditions(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
-    applies(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
-    things(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
-    words(llm, formal, temperature, keep_samples, first=first, samples=samples)
+    ask_about_each_rule(llm, formal, vocab, shown, temperature, keep_samples, samples=samples)
+    ask_part_of_count(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
+    ask_demands_together(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
+    ask_conditions_together(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
+    ask_demand_meets_condition(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
+    ask_same_thing(llm, formal, vocab, temperature, keep_samples, first=first, samples=samples)
+    ask_clash_in_words(llm, formal, temperature, keep_samples, first=first, samples=samples)
 
     if keep_samples:
         for rule, answers in zip(formal_rules, answers_per_rule):
@@ -393,7 +394,7 @@ def _read(llm: LLM, spec_text: str, existing: list[dict] = (),
             if existing else spec_text)
     known = {symbol["name"] for symbol in existing}
     error = None
-    # If the answer isn't valid JSON, or its symbols are broken in a way _usable
+    # If the answer isn't valid JSON, or its symbols are broken in a way _repair_symbols
     # can't repair, ask again with more randomness to get a different one: a little
     # first, then a lot. At temperature 0 the first answer was usable for all 204
     # specs of eval to eval8 and specs/, so a retry is rare.
@@ -405,18 +406,18 @@ def _read(llm: LLM, spec_text: str, existing: list[dict] = (),
             continue
         try:
             # A symbol the model lists again although it exists isn't added twice.
-            symbols, renamed = _usable(list(existing) + [symbol for symbol in answers[0]["symbols"]
+            symbols, renamed = _repair_symbols(list(existing) + [symbol for symbol in answers[0]["symbols"]
                                                          if symbol["name"] not in known])
-            Vocabulary(symbols)  # raises ValueError on what _usable does not repair
+            Vocabulary(symbols)  # raises ValueError on what _repair_symbols does not repair
             rules = [{**rule, "trigger": renamed.get(rule["trigger"], rule["trigger"])}
                      for rule in answers[0]["rules"]]
-            return _once(rules), symbols
+            return _drop_duplicate_rules(rules), symbols
         except ValueError as problem:
             error = problem
     raise RuntimeError(f"could not get a usable symbol list: {error}")
 
 
-def _once(rules: list[dict]) -> list[dict]:
+def _drop_duplicate_rules(rules: list[dict]) -> list[dict]:
     """Return the rules of a read answer, with a rule that came back twice kept once.
 
     A rule has one trigger, so a scenario that reacts to either of two events ("WHEN a
@@ -456,7 +457,7 @@ def _read_again(llm: LLM, rules: list[dict], symbols: list[dict], whole_run: boo
     return longer[len(symbols):]
 
 
-def _usable(symbols: list[dict]) -> tuple[list[dict], dict]:
+def _repair_symbols(symbols: list[dict]) -> tuple[list[dict], dict]:
     """Repair the slips in a symbol list that would end the run.
 
     For something the document puts in quotes, the model often keeps the document's
@@ -633,7 +634,7 @@ def _try_symbol_vote(vocab: Vocabulary, clusters: list[list[tuple[dict, Rule]]])
     total_samples = sum(len(cluster) for cluster in clusters)
     majority_candidates = []
     for candidate_index, support_count in enumerate(support_counts):
-        if most(support_count, total_samples):
+        if more_than_half(support_count, total_samples):
             majority_candidates.append(candidate_index)
     if not majority_candidates:
         return None
@@ -726,7 +727,7 @@ def _agreed_facts(vocab: Vocabulary, answers: list[dict], asked: int,
     kept: list[dict] = []
     kept_formulas: list[z3.BoolRef] = []
     for agreeing, fact, formula in candidates:
-        if not most(agreeing, asked):
+        if not more_than_half(agreeing, asked):
             continue  # no majority
         if vocab.implies(kept_formulas, formula):
             continue  # already said by the facts kept so far
@@ -790,12 +791,12 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
         if not clusters:
             continue
         best = max(clusters, key=len)
-        if not most(len(best), asked):
+        if not more_than_half(len(best), asked):
             continue  # no majority for one meaning
         answer, _ = _simplest(best)
         formula_text = f"(=> (and {answer['antecedent']} {rule['consequent']}) {answer['consequent']})"
         formula = vocab.parse(formula_text)
-        # A link is kept even when the voted facts already imply it: probe.question
+        # A link is kept even when the voted facts already imply it: probe.ask_about_each_rule
         # may take one of those facts out, and the link mustn't go with it.
         if vocab.impossible(kept + [formula]):
             continue  # contradicts the facts kept so far
@@ -806,7 +807,7 @@ def _links(vocab: Vocabulary, rules: list[dict], hidden: dict[str, set[str]],
             "formula": formula_text,
             "support": f"{len(best)}/{asked}",
             "restates": rule["id"],
-            # The agreed restatement itself; probe.question checks the link with it.
+            # The agreed restatement itself; probe.ask_about_each_rule checks the link with it.
             "antecedent": answer["antecedent"],
             "consequent": answer["consequent"],
         })

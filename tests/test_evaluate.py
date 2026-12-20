@@ -1,5 +1,6 @@
-"""Tests for experiments/evaluate.py, which asks probe.outcomes, probe.conditions and probe.applies again on saved runs.
+"""Tests for experiments/evaluate.py, which asks the questions about two rules again on saved runs.
 
+They're probe.ask_demands_together, probe.ask_conditions_together and probe.ask_demand_meets_condition.
 The functions are _without_pairs, additions and load. No LLM, no GPU.
 """
 

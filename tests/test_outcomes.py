@@ -1,4 +1,4 @@
-"""Tests for probe.outcomes: the questions about pairs of outcomes. No LLM, no GPU.
+"""Tests for probe.ask_demands_together: the questions about pairs of outcomes. No LLM, no GPU.
 
 A stand-in with fixed answers replaces the LLM, so these tests check which
 pairs get asked about and what happens to the answers.
@@ -6,7 +6,7 @@ pairs get asked about and what happens to the answers.
 
 from speccheck.checks import analyze
 from speccheck.logic import Vocabulary
-from speccheck.probe import OUTCOMES_SYSTEM, _as_facts, _open_pairs, outcomes
+from speccheck.probe import OUTCOMES_SYSTEM, _as_facts, _demand_pairs, ask_demands_together
 
 from shared import Counting, formal_model
 
@@ -41,14 +41,14 @@ class FakeLLM:
 
 
 def asked(model: dict) -> list[tuple]:
-    """Return the ids of the pairs that probe.outcomes would ask about."""
-    return [(first["id"], second["id"]) for first, second, _, _ in _open_pairs(Vocabulary(model["symbols"]), model)]
+    """Return the ids of the pairs that probe.ask_demands_together would ask about."""
+    return [(first["id"], second["id"]) for first, second, _, _ in _demand_pairs(Vocabulary(model["symbols"]), model)]
 
 
 def test_a_pair_is_asked_about_when_a_missing_fact_could_hide_a_conflict():
     """An event rule and a state rule that can apply together, with outcomes Z3 can't relate, are asked about."""
     model = formal([TAKE, REFUSE])
-    first, second, first_demands, second_demands = _open_pairs(Vocabulary(model["symbols"]), model)[0]
+    first, second, first_demands, second_demands = _demand_pairs(Vocabulary(model["symbols"]), model)[0]
     assert (first["id"], second["id"]) == ("C1", "C6")
     assert first_demands == {"payment_taken": True} and second_demands == {"payment_refused": True}
 
@@ -86,7 +86,7 @@ def test_most_answers_impossible_gives_a_fact_and_the_fact_gives_the_conflict():
     assert [f for f in analyze(model) if f["type"] == "conflict"] == []  # to Z3 both can be true
 
     llm = FakeLLM(["impossible"] * 6 + ["possible"] * 2)
-    outcomes(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
+    ask_demands_together(llm, model, Vocabulary(model["symbols"]), temperature=0.7)
 
     # The model saw the two outcomes as facts, and no requirement text.
     assert llm.prompts == ["Statement A:\n- TRUE: payment_taken (about payment_taken)\n\n"
@@ -105,7 +105,7 @@ def test_most_answers_impossible_gives_a_fact_and_the_fact_gives_the_conflict():
 
 def test_without_a_majority_nothing_is_assumed():
     model = formal([TAKE, REFUSE])
-    outcomes(FakeLLM(["impossible"] * 4 + ["possible"] * 3 + ["unclear"]), model,
+    ask_demands_together(FakeLLM(["impossible"] * 4 + ["possible"] * 3 + ["unclear"]), model,
              Vocabulary(model["symbols"]), temperature=0.7)
     assert model["background"] == []
     assert model["outcome_pairs"][0]["answers"] == {"possible": 3, "impossible": 4, "unclear": 1}
@@ -113,5 +113,5 @@ def test_without_a_majority_nothing_is_assumed():
 
 def test_a_pair_draws_as_many_answers_as_are_set():
     model, llm = formal([TAKE, REFUSE]), Counting(FakeLLM(["possible"] * 4))
-    outcomes(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
+    ask_demands_together(llm, model, Vocabulary(model["symbols"]), temperature=0.7, samples=4)
     assert [count for _, count in llm.drawn] == [4]

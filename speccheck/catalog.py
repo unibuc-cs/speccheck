@@ -36,7 +36,7 @@ import json
 import re
 from pathlib import Path
 
-from .llm import LLM, TEXT, form, in_threads, several
+from .llm import LLM, TEXT, array_schema, in_threads, object_schema
 
 # The files that are read, and how much of one goes into one request.
 SUFFIXES = {".py", ".yaml", ".yml", ".toml", ".md"}
@@ -94,8 +94,8 @@ Example, from the code of a ski lift:
   "about": ["board"]}]}
 """
 
-FACTS_SCHEMA = form(statements=several(form(
-    quote=TEXT, says={"type": "string", "enum": ["behaviour", "other"]}, text=TEXT, about=several(TEXT))))
+FACTS_SCHEMA = object_schema(statements=array_schema(object_schema(
+    quote=TEXT, says={"type": "string", "enum": ["behaviour", "other"]}, text=TEXT, about=array_schema(TEXT))))
 
 
 def plain(text: str) -> str:
@@ -191,7 +191,7 @@ def _where(text: str, quote: str) -> tuple[int, int] | None:
     return first + 1, last + 1
 
 
-def _marks(text: str) -> list[str]:
+def _line_digests(text: str) -> list[str]:
     """Return a short digest of each line of `text`, the same however the line is indented."""
     return [hashlib.sha256(" ".join(line.split()).encode("utf-8")).hexdigest()[:MARK] for line in text.splitlines()]
 
@@ -218,7 +218,7 @@ def update(llm: LLM, code: Path, catalog: dict, temperature: float = 0.0) -> dic
     """
     texts = {path.relative_to(code).as_posix(): path.read_text(encoding="utf-8")
              for path in sorted(code.rglob("*")) if path.is_file() and path.suffix in SUFFIXES}
-    marks = {file: _marks(text) for file, text in texts.items()}
+    marks = {file: _line_digests(text) for file, text in texts.items()}
     # The digests of the lines of each file at its last reading (catalog["files"]).
     seen = {file: {record[at:at + MARK] for at in range(0, len(record), MARK)}
             for file, record in catalog.get("files", {}).items()}

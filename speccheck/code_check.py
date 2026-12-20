@@ -13,11 +13,11 @@ them). The model is asked each question `samples` times (8 by default):
    a rule needs from it (`gives`). `new_names` (no LLM) lists the names the change brings.
 2. `_ask_names`: the entries of the catalog that a rule is about.
 3. CODE_SYSTEM and `_facts_of`: shown those names, their connections and the facts about
-   them (`knowledge`), the model says what has to happen for the rule to be obeyed,
+   them (`catalog_excerpt`), the model says what has to happen for the rule to be obeyed,
    thing by thing, and what the code says of each. A thing the code makes impossible
    gives a formula: the symbol that says it happens is never true. LIMITS_SYSTEM and
    `_counts_of`: the model also says how much of each limit of the catalog the rule
-   takes, and our code compares. `_unsure`: a count that too few answers make, where
+   takes, and our code compares. `_limits_to_ask_again`: a count that too few answers make, where
    with it the rule can't be obeyed, is asked about again.
 4. `_verdict`: is there a situation the code allows in which the rule applies? Can the
    rule be obeyed in one? If it applies and can't be obeyed, that's a finding. A rule
@@ -36,9 +36,9 @@ from pathlib import Path
 import z3
 
 from .catalog import plain
-from .checks import clashing_end, most
+from .checks import clashing_end, more_than_half
 from .formalize import _agreed_facts, _fact_formula, _symbol_list
-from .llm import LLM, TEXT, form, in_threads, several
+from .llm import LLM, TEXT, array_schema, in_threads, object_schema
 from .logic import Vocabulary
 
 # A name is taken when at least this share of the answers gives it. It's low
@@ -117,8 +117,8 @@ A change often says first what somebody does from now on, and then what it \
 changes in the code, or that it changes nothing there. What it says about \
 the code decides. A sentence about what somebody does is no word about \
 their code."""
-CHANGES_SCHEMA = form(says={"type": "string", "enum": ["the code changes", "what happens", "stays as it is"]},
-                      words=TEXT, edited=TEXT, gets=several(TEXT), value=TEXT)
+CHANGES_SCHEMA = object_schema(says={"type": "string", "enum": ["the code changes", "what happens", "stays as it is"]},
+                      words=TEXT, edited=TEXT, gets=array_schema(TEXT), value=TEXT)
 
 # Without this question, a name that the change alters and that gets nothing by
 # name ("the file of the agent (the hand-over)") would have every demand about it
@@ -139,7 +139,7 @@ else, changes its code for another reason, or only says what the name does \
 from now on.
 - words: for "yes", the words of the change that say so, copied exactly. \
 Otherwise empty."""
-GIVES_SCHEMA = form(gives={"type": "string", "enum": ["yes", "no"]}, words=TEXT)
+GIVES_SCHEMA = object_schema(gives={"type": "string", "enum": ["yes", "no"]}, words=TEXT)
 
 NAMES_SYSTEM = """\
 You are given one requirement for a software system, and the names that the \
@@ -238,7 +238,7 @@ afterwards. So give an entry also when the number is small."""
 
 def _limits_schema(limits: list[str]) -> dict:
     """Return the schema of an answer about the limits of one rule."""
-    return form(limits=several(form(
+    return object_schema(limits=array_schema(object_schema(
         limit={"type": "string", "enum": limits}, of=TEXT,
         given_work={"type": "string", "enum": ["once", "several times"]},
         holds_for={"type": "string", "enum": ["each time", "all together", "not said"]}, counted=TEXT, number=TEXT)))
@@ -246,12 +246,12 @@ def _limits_schema(limits: list[str]) -> dict:
 
 def _code_schema(names: list[str]) -> dict:
     """Return the schema of an answer about one rule; what a thing rests on is one of the rule's names."""
-    return form(needs=several(form(
+    return object_schema(needs=array_schema(object_schema(
         who=TEXT, does=TEXT, by=TEXT, symbol=TEXT, code={"type": "string", "enum": OTHER[:1] + IMPOSSIBLE + OTHER[1:]},
-        rests_on=several({"type": "string", "enum": names}), because=TEXT, formula=TEXT)))
+        rests_on=array_schema({"type": "string", "enum": names}), because=TEXT, formula=TEXT)))
 
 
-def said(change_dir: Path) -> str:
+def change_text(change_dir: Path) -> str:
     """Return what a change says of itself: its proposal, and what its spec files say before their requirements."""
     texts = []
     proposal = change_dir / "proposal.md"
@@ -335,7 +335,8 @@ def altered(llm: LLM, says: str, catalog: dict, samples: int = 8, temperature: f
     if not says.strip():
         return []
     known = list(dict.fromkeys(entry["name"] for entry in catalog["names"]))  # an agent and a skill can share one
-    schema = form(alters=several(form(name={"type": "string", "enum": known}, quote=TEXT, how=TEXT)))
+    schema = object_schema(alters=array_schema(object_schema(name={"type": "string", "enum": known},
+                                                             quote=TEXT, how=TEXT)))
     listing = "\n".join(_entry(entry) for entry in catalog["names"])
     answers = llm.ask(ALTERS_SYSTEM, f"The names:\n{listing}\n\nWhat the change says of itself:\n{says}",
                       schema, samples=samples, temperature=temperature)
@@ -426,7 +427,7 @@ def confirmed(llm: LLM, says: str, catalog: dict, listed: list[dict], new: set[s
         # doesn't say their code changes. "The keeper now closes the gate behind the last
         # boat itself", with not a word about the code: asked, the model says the keeper's
         # code changes, but asked which part of the code, it has none to name.
-        if not most(len(yes), samples) or 2 * said_how < len(yes):
+        if not more_than_half(len(yes), samples) or 2 * said_how < len(yes):
             others.append(entry)
             continue
         got = [one for gets in got for one in gets]
@@ -465,7 +466,7 @@ def gives(llm: LLM, says: str, catalog: dict, pairs: list[tuple[str, str]],
     return told
 
 
-def knowledge(catalog: dict, names: set[str], raised: dict[str, int] | None = None) -> str:
+def catalog_excerpt(catalog: dict, names: set[str], raised: dict[str, int] | None = None) -> str:
     """Return what the catalog says about `names`: the entries, their connections in full, and the facts about them.
 
     raised  the limits that the change gives a new number: name -> number. They are shown with it.
@@ -509,7 +510,7 @@ def knowledge(catalog: dict, names: set[str], raised: dict[str, int] | None = No
 def _ask_names(llm: LLM, rule: dict, catalog: dict, samples: int, temperature: float) -> list[str]:
     """Ask which names of the catalog the rule is about, and return those that enough answers give. LLM."""
     known = list(dict.fromkeys(entry["name"] for entry in catalog["names"]))
-    schema = form(names=several({"type": "string", "enum": known}))
+    schema = object_schema(names=array_schema({"type": "string", "enum": known}))
     listing = "\n".join(_entry(entry) for entry in catalog["names"])
     answers = llm.ask(NAMES_SYSTEM, f"The names:\n{listing}\n\nThe requirement:\n{rule['text']}",
                       schema, samples=samples, temperature=temperature)
@@ -522,10 +523,10 @@ def _means(need: dict, known: set[str]) -> set[str]:
     return _named(need["by"], known) - _named(need["who"], known)
 
 
-def _is_yes(support: str) -> bool:
+def _mostly_yes(support: str) -> bool:
     """Return True if a support like "6/8" is a majority of yes answers."""
     yes, of = map(int, support.split("/"))
-    return most(yes, of)
+    return more_than_half(yes, of)
 
 
 def _covered(need: dict, got: set[str], changes: set[str], known: set[str], told: dict[str, str] | None = None) -> bool:
@@ -537,7 +538,7 @@ def _covered(need: dict, got: set[str], changes: set[str], known: set[str], told
     """
     told = told or {}
     means = _means(need, known)
-    if not means or means & (got | changes | {thing for thing, support in told.items() if _is_yes(support)}):
+    if not means or means & (got | changes | {thing for thing, support in told.items() if _mostly_yes(support)}):
         return True
     # The change gives the translation agent `count_words`, and a rule has it call
     # `set_page_metadata`, which the code has and the agent doesn't: the demand stays.
@@ -563,7 +564,7 @@ def _names_nobody(need: dict, text: str, holders: dict[str, set[str]]) -> bool:
 
 
 @dataclass
-class Known:
+class CodeAndChange:
     """What we know of the code and of what the change does to it: the same for every rule of a change."""
 
     names: set[str] = frozenset()    # all names of the catalog
@@ -582,7 +583,7 @@ class Known:
     told: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
-def _facts_of(vocab: Vocabulary, answer: dict, known: Known, text: str = "") -> dict:
+def _facts_of(vocab: Vocabulary, answer: dict, known: CodeAndChange, text: str = "") -> dict:
     """Return the facts in logic that one answer gives: one for each thing the code makes impossible.
 
     A thing is left out if it rests on a name that the change alters. Somebody who has no
@@ -627,7 +628,7 @@ def _facts_of(vocab: Vocabulary, answer: dict, known: Known, text: str = "") -> 
     return {"facts": facts}
 
 
-def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, known: Known) -> dict:
+def _counts_of(vocab: Vocabulary, rule: dict, answer: dict, known: CodeAndChange) -> dict:
     """Return the facts in logic that one answer about the limits gives: one for each count.
 
         limit "runtime.max_tool_calls" (12 in the catalog), number "(+ 1 n)" for one
@@ -677,7 +678,8 @@ def _end_against(vocab: Vocabulary, compiled, formulas: list) -> dict | None:
         lambda held: vocab.impossible([compiled.antecedent, compiled.consequent, held] + formulas))
 
 
-def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], known: Known, facts: list[dict]) -> list[str]:
+def _limits_to_ask_again(vocab: Vocabulary, rule: dict, counts: list[dict], known: CodeAndChange,
+                         facts: list[dict]) -> list[str]:
     """Return the limits that too few answers count, where with that count the rule can't be obeyed. Z3.
 
     "WHEN 2 boats go up one after another, each in a locking of its own THEN the pumps
@@ -706,7 +708,7 @@ def _unsure(vocab: Vocabulary, rule: dict, counts: list[dict], known: Known, fac
     return unsure
 
 
-def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int, known: Known | None = None,
+def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int, known: CodeAndChange | None = None,
              counts: list[dict] = (), again: list[list[dict]] = ()) -> tuple[str, list[dict], dict | None]:
     """Return (verdict, facts, end) for one rule, from the model's answers about the code. Z3.
 
@@ -719,10 +721,10 @@ def _verdict(vocab: Vocabulary, rule: dict, answers: list[dict], samples: int, k
     "nothing known"     the answers agree on nothing about its symbols
 
     counts  the model's answers about what the rule counts against the limits (_counts_of)
-    again   for each limit asked about again (_unsure), the answers' entries for it;
+    again   for each limit asked about again (_limits_to_ask_again), the answers' entries for it;
             each group is agreed on by itself
     """
-    known = known or Known()
+    known = known or CodeAndChange()
     answers = [_facts_of(vocab, answer, known, rule.get("text", "")) for answer in answers]
     facts = _agreed_facts(vocab, answers, samples)
     if counts:
@@ -764,7 +766,7 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     models   the formal models of the change: one for its document, or one for each
              part of a large project. Every one holds its rules.
     changed  for each model, the ids of the rules the change added or modified
-    says     what the change says of itself (`said`)
+    says     what the change says of itself (`change_text`)
     new      the names that are new with the change (`new_names`)
     specs    the names of the change's capabilities (`capabilities`)
 
@@ -793,7 +795,7 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
     for connection in catalog["connections"]:
         if connection["from"] not in settings:
             holders.setdefault(connection["to"], set()).add(connection["from"])
-    known = Known(names={entry["name"] for entry in catalog["names"]},
+    known = CodeAndChange(names={entry["name"] for entry in catalog["names"]},
                   agents={entry["name"] for entry in catalog["names"] if entry["kind"] == "agent"},
                   holders=holders, values=values, changes=changes, new=set(new), raised=set(raised),
                   gets={entry["name"]: set(entry["gets"]) for entry in alters})
@@ -826,12 +828,13 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
         if not names:
             return [], [], []
         answers = llm.ask(CODE_SYSTEM, f"What the change alters in the code:\n{brought}\n\nWhat the code says:\n"
-                          f"{knowledge(catalog, set(names), raised)}\n\n{requirement(item)}",
+                          f"{catalog_excerpt(catalog, set(names), raised)}\n\n{requirement(item)}",
                           _code_schema(names), samples=samples, temperature=temperature)
         # The calls are counted against every limit of the catalog, not only against the limits among the
         # rule's names: "the ledger makes 4 calls of each of three tools" is about the ledger, and without
         # this its 6 moves would never be asked about.
-        counts = llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(names) | set(values), raised)}"
+        counts = llm.ask(LIMITS_SYSTEM, f"What the code says:\n"
+                         f"{catalog_excerpt(catalog, set(names) | set(values), raised)}"
                          f"\n\n{requirement(item)}", _limits_schema(list(values)), samples=samples,
                          temperature=temperature) if values else []
         return names, answers, counts
@@ -856,17 +859,20 @@ def against(llm: LLM, models: list[dict], changed: list[set[str]], catalog: dict
         return _verdict(vocab, rule, answers, samples, known, counts, again) if answers else ("nothing known", [], None)
 
     verdicts = [judge(position) for position in range(len(items))]
-    # A limit that too few answers count, where with their count the rule can't be obeyed (_unsure), is asked
-    # about again: the same question, every limit shown, with that limit named above all, and more than half
+    # A limit that too few answers count, where with their count the rule can't be obeyed
+    # (_limits_to_ask_again), is asked about again: the same question, every limit shown, with
+    # that limit named above all, and more than half
     # of the answers have to count it. Every limit is shown because a limit shown alone draws counts that belong
     # to another: "12 steps of an agent" would get the whole run of a change that raises the run's budget to 60.
     again = [(position, limit) for position, (verdict, facts, _) in enumerate(verdicts)
              if verdict in ("fine", "nothing known") and asked[position][2]
-             for limit in _unsure(items[position][1], items[position][2], asked[position][2], known, facts)]
+             for limit in _limits_to_ask_again(items[position][1], items[position][2], asked[position][2],
+                                               known, facts)]
 
     def ask_again(pair: tuple) -> list[dict]:
         position, limit = pair
-        answers = llm.ask(LIMITS_SYSTEM, f"What the code says:\n{knowledge(catalog, set(asked[position][0]) | set(values), raised)}"
+        answers = llm.ask(LIMITS_SYSTEM, f"What the code says:\n"
+                          f"{catalog_excerpt(catalog, set(asked[position][0]) | set(values), raised)}"
                           f"\n\n{requirement(items[position])}\n\nAbove all: does the requirement make anything happen "
                           f"that {limit} counts?", _limits_schema(list(values)), samples=samples, temperature=temperature)
         return [{"limits": [entry for entry in answer["limits"] if entry["limit"] == limit]} for answer in answers]

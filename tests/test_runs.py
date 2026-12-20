@@ -17,8 +17,9 @@ from speccheck.change import combine_parts, merge, parts
 from speccheck.checks import Switches, analyze, is_doubtful
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
-from speccheck.probe import (CONDITIONS_SYSTEM, LINK_SYSTEM, OUTCOMES_SYSTEM, _about, _clashing_pairs, _first,
-                             _open_pairs, _renamed, outcomes, question)
+from speccheck.probe import (CONDITIONS_SYSTEM, LINK_SYSTEM, OUTCOMES_SYSTEM, _condition_pairs, _demand_pairs,
+                             _first_in_front, _renamed, _worded_for_situation, ask_about_each_rule,
+                             ask_demands_together)
 
 from shared import Counting, formal_model, marked, symbols
 
@@ -53,7 +54,7 @@ def test_two_happenings_in_one_run_are_no_reason_for_doubt():
 def test_in_a_run_the_pairs_of_two_happenings_are_asked_about():
     # The two demands share no symbol: "an earlier sign-off was approved" and "no sign-off is called".
     approved = {**SHIP, "consequent": "signoff_approved"}
-    for check, rules in ((_open_pairs, [approved, EXPRESS]), (_clashing_pairs, [SHIP, EXPRESS])):
+    for check, rules in ((_demand_pairs, [approved, EXPRESS]), (_condition_pairs, [SHIP, EXPRESS])):
         model = runs(rules)
         assert check(Vocabulary(model["symbols"]), model) == []  # two different events: skipped
         model = runs(rules, situation="run")
@@ -63,8 +64,8 @@ def test_in_a_run_the_pairs_of_two_happenings_are_asked_about():
 
 def test_the_questions_speak_of_a_run():
     for prompt in (OUTCOMES_SYSTEM, CONDITIONS_SYSTEM):
-        assert _about(prompt, {}) == prompt
-        for_runs = _about(prompt, {"situation": "run"})
+        assert _worded_for_situation(prompt, {}) == prompt
+        for_runs = _worded_for_situation(prompt, {"situation": "run"})
         assert "ONE run of a software system" in for_runs and "in the same run?" in for_runs
         assert "snapshot" not in for_runs
 
@@ -86,8 +87,8 @@ class Answers:
 
 def test_the_pairs_with_a_rule_of_the_change_come_first():
     pairs = [({"id": a}, {"id": b}, {}, {}) for a, b in (("R1", "R2"), ("R1", "R9"), ("R3", "R4"), ("R9", "R4"))]
-    assert _first(pairs, None) == pairs
-    assert [(a["id"], b["id"]) for a, b, _, _ in _first(pairs, {"R9"})] == [
+    assert _first_in_front(pairs, None) == pairs
+    assert [(a["id"], b["id"]) for a, b, _, _ in _first_in_front(pairs, {"R9"})] == [
         ("R1", "R9"), ("R9", "R4"), ("R1", "R2"), ("R3", "R4")]
 
 
@@ -97,10 +98,10 @@ def test_when_not_every_pair_is_asked_about_those_of_the_change_are(monkeypatch)
     approved = {**SHIP, "consequent": "signoff_approved"}
     express = {**EXPRESS, "trigger": "ship_succeeds", "antecedent": "ship_succeeds"}
     model = runs([audit, approved, express])
-    outcomes(Answers(), model, Vocabulary(model["symbols"]), 0.7)
+    ask_demands_together(Answers(), model, Vocabulary(model["symbols"]), 0.7)
     assert model["outcome_pairs"][0]["rules"] == ["R1", "R2"] and model["outcome_pairs_skipped"] == 2
     model = runs([audit, approved, express])
-    outcomes(Answers(), model, Vocabulary(model["symbols"]), 0.7, first={"R6"})
+    ask_demands_together(Answers(), model, Vocabulary(model["symbols"]), 0.7, first={"R6"})
     assert model["outcome_pairs"][0]["rules"] == ["R1", "R6"]
 
 
@@ -137,7 +138,7 @@ def test_a_link_that_moves_a_demand_to_another_symbol_is_shown_with_both():
 def test_a_renaming_link_stays_only_if_the_two_symbols_cannot_differ():
     for outcome, verdict, found in (("possible", "rejected", []), ("impossible", "confirmed", [["S1", "S2"]])):
         model, llm = settings(), Answers(link="impossible", outcome=outcome)
-        question(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7)
+        ask_about_each_rule(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7)
         check = model["background"][0]["check"]
         assert check["renames"] == {"own": {"max_parcels": 20}, "other": {"max_batch_parcels": 21},
                                     "answers": {"possible": 8 * (outcome == "possible"),
@@ -156,14 +157,14 @@ def test_a_link_in_other_terms_gets_no_second_question():
     model["background"][0].update(formula="(=> (and true (= max_parcels 20)) (<= max_batch_parcels 50))",
                                   consequent="(<= max_batch_parcels 50)")
     llm = Answers()
-    question(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7)
+    ask_about_each_rule(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7)
     assert "renames" not in model["background"][0]["check"]
     assert [system for system, _ in llm.asked] == [LINK_SYSTEM]
 
 
 def test_the_second_question_about_a_link_draws_as_many_answers_as_are_set():
     model, llm = settings(), Counting(Answers())
-    question(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7, samples=4)
+    ask_about_each_rule(llm, model, Vocabulary(model["symbols"]), "", temperature=0.7, samples=4)
     assert llm.drawn == [(LINK_SYSTEM, 4), (OUTCOMES_SYSTEM, 4)]
 
 

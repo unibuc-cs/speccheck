@@ -12,9 +12,10 @@ Everything goes to experiments/results/<name>.json: the formal models with all r
 run asked of the LLM, the expected findings and the prompts.
 
 The third and fourth forms add questions of probe.py to saved runs that were made without them.
---outcomes-base-url asks about pairs of outcomes (probe.outcomes), --conditions-base-url about the
-conditions of two rules that clash (probe.conditions), and --applies-base-url, --things-base-url and
---words-base-url ask the questions of probe.applies, probe.things and probe.words.
+--outcomes-base-url asks about pairs of outcomes (probe.ask_demands_together), --conditions-base-url about the
+conditions of two rules that clash (probe.ask_conditions_together), and --applies-base-url, --things-base-url and
+--words-base-url ask the questions of probe.ask_demand_meets_condition, probe.ask_same_thing and
+probe.ask_clash_in_words.
 --outcomes-again-base-url asks the first three again on runs that have them, to compare two prompts on
 the same runs. The questions need only the formal model, so on saved runs they do what they'd have done
 in the run itself, as long as the run has nothing that formalize asks after them (see add_outcomes).
@@ -59,27 +60,27 @@ from pathlib import Path
 from speccheck import formalize as formalize_module
 from speccheck import probe as probe_module
 from speccheck.change import Merged, about_change, after_model, changed_rules, merge, with_examples
-from speccheck.checks import Switches, analyze, find_gaps, is_doubtful, most, settled
+from speccheck.checks import Switches, analyze, find_gaps, is_doubtful, more_than_half, settled
 from speccheck.formalize import formalize
 from speccheck.llm import LLM
 from speccheck.logic import Vocabulary
-from speccheck.probe import applies, conditions, outcomes, things
+from speccheck.probe import ask_conditions_together, ask_demand_meets_condition, ask_demands_together, ask_same_thing
 
 # How the check runs by default. Each configuration below changes some of it:
 #   facts          use the assumed facts and links
 #   max_group      the most rules that the conflict search triggers together
-#   questions      report the ambiguities that probe.question finds
-#   link_checks    leave out the links and facts that probe.question rejected
+#   questions      report the ambiguities that probe.ask_about_each_rule finds
+#   link_checks    leave out the links and facts that probe.ask_about_each_rule rejected
 #   doubtful       count the conflicts marked doubtful (False: set them aside)
 #   repair         keep the facts that the vote kept thanks to the parentheses
 #                  repair (False: see without_repair)
-#   outcomes       use the assumed facts of probe.outcomes (False: leave them
+#   outcomes       use the assumed facts of probe.ask_demands_together (False: leave them
 #                  out, and those of conditions and applies with them; see
 #                  findings_of)
 #   conditions, applies, parts
-#                  use the assumed facts of probe.conditions, probe.applies,
-#                  probe.parts
-#   things, words  use the answers of probe.things and probe.words (checks.analyze)
+#                  use the assumed facts of probe.ask_conditions_together, probe.ask_demand_meets_condition,
+#                  probe.ask_part_of_count
+#   things, words  use the answers of probe.ask_same_thing and probe.ask_clash_in_words (checks.analyze)
 #   ends           try a number at each end of its range (checks.analyze)
 #   whole_run      read a run made with --whole-run as a whole run (False: as one moment)
 #   examples       mark the examples of a change (--examples; False: read them as rules)
@@ -116,18 +117,18 @@ CONFIGURATIONS = [
     ("one example of a conflict is enough, doubtful set aside", {"every_example": False, "doubtful": False}),
     # Step 53 (own_case). Switched off, examples are marked as step 45 marked them.
     ("an example need not exclude the other rules, doubtful set aside", {"own_case": False, "doubtful": False}),
-    # Step 56: without the answers of probe.things (in runs that asked it, or had it added later).
+    # Step 56: without the answers of probe.ask_same_thing (in runs that asked it, or had it added later).
     ("without the question whether two rules speak of the same thing, doubtful set aside",
      {"things": False, "doubtful": False}),
-    # Step 58: without the answers of probe.words (in runs that asked it, or had it added later).
+    # Step 58: without the answers of probe.ask_clash_in_words (in runs that asked it, or had it added later).
     ("without the question whether two rules clash as they are written, doubtful set aside",
      {"words": False, "doubtful": False}),
-    # Step 59: without the facts of probe.parts, and without the search at the ends of a range.
+    # Step 59: without the facts of probe.ask_part_of_count, and without the search at the ends of a range.
     ("without the question whether one count is a part of another, doubtful set aside",
      {"parts": False, "doubtful": False}),
     ("without the ends of a range, doubtful set aside", {"ends": False, "doubtful": False}),
     ("without both of step 59, doubtful set aside", {"parts": False, "ends": False, "doubtful": False}),
-    # Step 46: without the facts of probe.applies (in runs that asked it, or had it added later).
+    # Step 46: without the facts of probe.ask_demand_meets_condition (in runs that asked it, or had it added later).
     ("without the questions whether a rule applies", {"applies": False}),
     ("without the questions whether a rule applies, doubtful set aside", {"applies": False, "doubtful": False}),
     ("pairs of rules only",                  {"max_group": 2}),
@@ -236,9 +237,10 @@ def collect(base_url: str, specs_root: Path, runs: int, temperature: float,
 
 # What add_outcomes can ask on saved formal models: the questions of probe.py in formalize's order, each with
 # whether the pairs with a rule of the change go first, as they do in formalize.
-ASKED = {"outcomes": ((outcomes,), False), "conditions": ((conditions,), False), "applies": ((applies,), True),
-         "things": ((things,), True), "words": ((probe_module.words,), True),
-         "again": ((outcomes, conditions, applies), True)}
+ASKED = {"outcomes": ((ask_demands_together,), False), "conditions": ((ask_conditions_together,), False),
+         "applies": ((ask_demand_meets_condition,), True), "things": ((ask_same_thing,), True),
+         "words": ((probe_module.ask_clash_in_words,), True),
+         "again": ((ask_demands_together, ask_conditions_together, ask_demand_meets_condition), True)}
 
 
 def ask_one(job: tuple) -> dict:
@@ -255,7 +257,7 @@ def ask_one(job: tuple) -> dict:
     questions, change_first = ASKED[what]
     try:
         llm = LLM(base_url)
-        # probe.words takes no vocabulary
+        # probe.ask_clash_in_words takes no vocabulary
         about = (model,) if what == "words" else (model, Vocabulary(model["symbols"]))
         if what == "again":
             _without_pairs(model)
@@ -267,10 +269,11 @@ def ask_one(job: tuple) -> dict:
 
 
 def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
-    """Ask probe.outcomes on every saved formal model, with the LLM at `base_url`.
+    """Ask probe.ask_demands_together on every saved formal model, with the LLM at `base_url`.
 
-    With `what`, ask probe.conditions, probe.applies, probe.things or probe.words instead. The
-    runs must have been made without these questions, because afterwards every fact with "between"
+    With `what`, ask probe.ask_conditions_together, probe.ask_demand_meets_condition,
+    probe.ask_same_thing or probe.ask_clash_in_words instead. The runs must have been made
+    without these questions, because afterwards every fact with "between"
     counts as added by this call (see additions). For conditions that's a fact with "about":
     "conditions", and for applies one with "about": "applies". applies, things and words can also
     be asked again on runs that have them: their earlier answers are dropped first, and what
@@ -290,10 +293,10 @@ def add_outcomes(data: dict, base_url: str, what: str = "outcomes") -> None:
             _without_applies(model)
         elif what == "again":
             _without_pairs(model)
-        elif what == "things":  # probe.things gives no fact: asked again, its answers replace the earlier ones
+        elif what == "things":  # probe.ask_same_thing gives no fact: asked again, its answers replace the earlier ones
             model.pop("thing_pairs", None)
             model.pop("thing_pairs_skipped", None)
-        elif what == "words":  # the same for probe.words
+        elif what == "words":  # the same for probe.ask_clash_in_words
             model.pop("word_pairs", None)
             model.pop("word_pairs_skipped", None)
     temperature = data.get("temperature", 0.7)
@@ -320,7 +323,8 @@ PAIR_LISTS = ("outcome_pairs", "condition_pairs", "apply_pairs")
 
 
 def _without_pairs(model: dict) -> None:
-    """Remove the questions of probe.outcomes, probe.conditions and probe.applies, and their facts, from a model in place."""
+    """Remove the questions of probe.ask_demands_together, probe.ask_conditions_together and
+    probe.ask_demand_meets_condition, and their facts, from a model in place."""
     model["background"] = [fact for fact in model["background"] if "between" not in fact]
     for name in PAIR_LISTS:
         model.pop(name, None)
@@ -328,7 +332,7 @@ def _without_pairs(model: dict) -> None:
 
 
 def _without_applies(model: dict) -> None:
-    """Remove the questions of probe.applies and their facts from a formal model, in place."""
+    """Remove the questions of probe.ask_demand_meets_condition and their facts from a formal model, in place."""
     model["background"] = [fact for fact in model["background"] if fact.get("about") != "applies"]
     model.pop("apply_pairs", None)
     model.pop("apply_pairs_skipped", None)
@@ -340,7 +344,8 @@ def additions(data: dict, source: Path, what: str = "outcomes") -> dict:
         {"outcomes": "outcome_pairs", "conditions": "condition_pairs", "applies": "apply_pairs",
          "things": "thing_pairs", "words": "word_pairs"}[what],)
     added = ((lambda fact: "between" in fact) if what in ("outcomes", "again")
-             else (lambda fact: False) if what in ("things", "words")  # probe.things and probe.words give no fact
+             # probe.ask_same_thing and probe.ask_clash_in_words give no fact
+             else (lambda fact: False) if what in ("things", "words")
              else (lambda fact: fact.get("about") == what))
     prompts = ("outcomes", "conditions", "applies") if what == "again" else (what,)
     return {
@@ -412,7 +417,7 @@ def without_renames(model: dict) -> dict:
             return fact
         counts = check.get("answers", {})
         total = sum(counts.values())
-        confirmed = not total or most(counts["impossible"], total)
+        confirmed = not total or more_than_half(counts["impossible"], total)
         return {**fact, "check": {**check, "verdict": "confirmed" if confirmed else "rejected"}}
 
     return {**model, "background": [as_before(fact) for fact in model["background"]]}
@@ -429,18 +434,19 @@ def findings_of(run: dict, config: dict) -> tuple[list[dict], list[dict]]:
         models = [{**model, "background": []} for model in models]
     if not config["repair"]:
         models = [without_repair(model) for model in models]
-    # The facts of probe.outcomes have "between". So do those of probe.conditions and probe.applies, which
-    # pick their pairs with the facts of outcomes (ask_one), so without outcomes they go too.
+    # The facts of probe.ask_demands_together have "between". So do those of
+    # probe.ask_conditions_together and probe.ask_demand_meets_condition, which pick their
+    # pairs with the facts of outcomes (ask_one), so without outcomes they go too.
     if not config["outcomes"]:
         models = [{**model, "background": [fact for fact in model["background"] if "between" not in fact]}
                   for model in models]
-    if not config["conditions"]:  # those of probe.conditions also have "about": "conditions"
+    if not config["conditions"]:  # those of probe.ask_conditions_together also have "about": "conditions"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "conditions"]}
                   for model in models]
-    if not config["applies"]:  # those of probe.applies have "about": "applies"
+    if not config["applies"]:  # those of probe.ask_demand_meets_condition have "about": "applies"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "applies"]}
                   for model in models]
-    if not config["parts"]:  # those of probe.parts have "about": "parts"
+    if not config["parts"]:  # those of probe.ask_part_of_count have "about": "parts"
         models = [{**model, "background": [fact for fact in model["background"] if fact.get("about") != "parts"]}
                   for model in models]
     # A configuration uses the names of the switches of checks.analyze. `readings` isn't one
@@ -523,7 +529,7 @@ def gap_scores(data: dict) -> list[str]:
              "| Gaps on clean specs, with an event | Gaps on clean specs, all |",
              "|---|---|---|---|---|"]
     # by_event: the search of step 26. aside: leave out the gaps that the assumed
-    # facts mark as doubtful, without using the facts that probe.question rejected.
+    # facts mark as doubtful, without using the facts that probe.ask_about_each_rule rejected.
     for label, by_event, aside in (("over all situations (as before step 26)", False, False),
                                    ("once for each event", True, False),
                                    ("once for each event, doubtful set aside", True, True)):
