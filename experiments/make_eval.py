@@ -2577,6 +2577,31 @@ SETS = {"eval": SPECS, "eval2": SPECS2, "eval3": SPECS3, "eval4": SPECS4, "eval5
         "eval18": SPECS18, "eval19": SPECS19}
 
 
+def req(name: str, sentence: str, *scenarios: tuple) -> tuple:
+    """Return a requirement as the project builders below write it: (name, SHALL sentence, [(scenario, text), ...])."""
+    return name, sentence, list(scenarios)
+
+
+def one_scenario(rule: tuple) -> tuple:
+    """Return the requirement of a rule given as (name, sentence, scenario, text)."""
+    return req(rule[0], rule[1], (rule[2], rule[3]))
+
+
+def example_requests(*examples: tuple) -> tuple:
+    """Return the requirement "Requests" of an assistant's spec, with these examples as its scenarios."""
+    return req("Requests", "The assistant SHALL handle the requests below as described.", *examples)
+
+
+def scenario_name(capability: str, requirement: tuple, scenario: int = 0) -> str:
+    """Return how expected.json names a scenario of a requirement: "capability/requirement/scenario"."""
+    return f"{capability}/{requirement[0]}/{requirement[2][scenario][0]}"
+
+
+def project_change(name: tuple, delta: dict, expected: dict) -> dict:
+    """Return a change of a project: name is (its folder name, why), then what it changes and its expected.json."""
+    return {"name": name[0], "why": name[1], "delta": delta, "expected": expected}
+
+
 def _project13(capabilities: tuple, first, second, doors, pair, single, ban, notice, added, removal: dict) -> dict:
     """Return one eval13 project, built from its nine existing scenarios and what the changes say.
 
@@ -2593,31 +2618,22 @@ def _project13(capabilities: tuple, first, second, doors, pair, single, ban, not
     """
     (a, a_purpose), (b, b_purpose) = capabilities
     notice_requirement, notice_extra = notice
-
-    def name(capability: str, requirement: tuple, scenario: int = 0) -> str:
-        return f"{capability}/{requirement[0]}/{requirement[2][scenario][0]}"
-
-    old = [[name(a, doors), name(b, ban)]]
+    old = [[scenario_name(a, doors), scenario_name(b, ban)]]
     notice_name, notice_sentence, [(notice_scenario, notice_text)] = notice_requirement
     reworded = (doors[0], doors[1], [doors[2][0], (doors[2][1][0], doors[2][1][1] + removal["sibling_extra"])])
     changes = {
-        "clean": {"name": removal["clean"][0], "why": removal["clean"][1],
-                  "delta": {b: {"ADDED": [added]}},
-                  "expected": {"covered": [name(b, added, 0), name(b, added, 1)], "nothing": True}},
-        "modified": {"name": removal["modified"][0], "why": removal["modified"][1],
-                     "delta": {b: {"MODIFIED": [(notice_name, notice_sentence,
-                                                 [(notice_scenario, notice_text + notice_extra)])]}},
-                     "expected": {"conflicts": [[name(b, notice_requirement), name(a, first)]]}},
-        "removed": {"name": removal["removed"][0], "why": removal["removed"][1],
-                    "delta": {a: {"REMOVED": [(second[0], removal["removed"][1], "None.")]}},
-                    "expected": {"gaps": [name(a, first)]}},
+        "clean": project_change(removal["clean"], {b: {"ADDED": [added]}},
+                                {"covered": [scenario_name(b, added, 0), scenario_name(b, added, 1)], "nothing": True}),
+        "modified": project_change(removal["modified"],
+                                   {b: {"MODIFIED": [(notice_name, notice_sentence,
+                                                      [(notice_scenario, notice_text + notice_extra)])]}},
+                                   {"conflicts": [[scenario_name(b, notice_requirement), scenario_name(a, first)]]}),
+        "removed": project_change(removal["removed"], {a: {"REMOVED": [(second[0], removal["removed"][1], "None.")]}},
+                                  {"gaps": [scenario_name(a, first)]}),
         "narrowed": {"name": removal["narrowed"][0], "why": removal["narrowed"][1], "narrow": (b, pair[0])},
-        "retired": {"name": removal["retired"][0], "why": removal["retired"][1],
-                    "delta": {b: {"REMOVED": [(single[0], removal["retired"][1], "None.")]}},
-                    "expected": {"nothing": True}},
-        "sibling": {"name": removal["sibling"][0], "why": removal["sibling"][1],
-                    "delta": {a: {"MODIFIED": [reworded]}},
-                    "expected": {"nothing": True}},
+        "retired": project_change(removal["retired"], {b: {"REMOVED": [(single[0], removal["retired"][1], "None.")]}},
+                                  {"nothing": True}),
+        "sibling": project_change(removal["sibling"], {a: {"MODIFIED": [reworded]}}, {"nothing": True}),
     }
     return {"specs": {a: (a_purpose, [first, second, doors]), b: (b_purpose, [pair, single, ban, notice_requirement])},
             "old": old, "changes": changes}
@@ -2826,26 +2842,20 @@ def _project14(capabilities: tuple, first, second, event, pair, counted, notice,
     """
     (a, a_purpose), (b, b_purpose) = capabilities
     (notice_name, notice_sentence, [(notice_scenario, notice_text)]), notice_extra = notice
-
-    def name(capability: str, requirement: tuple, scenario: int = 0) -> str:
-        return f"{capability}/{requirement[0]}/{requirement[2][scenario][0]}"
-
-    def change(version: str, delta: dict, expected: dict) -> dict:
-        return {"name": names[version][0], "why": names[version][1], "delta": delta, "expected": expected}
-
     changes = {
-        "clean": change("clean", {b: {"ADDED": [added]}},
-                        {"covered": [name(b, added, 0), name(b, added, 1)], "nothing": True}),
-        "direct": change("direct", {a: {"ADDED": [direct]}},
-                         {"conflicts": [[name(a, event), name(a, direct)]]}),
-        "overlap": change("overlap", {a: {"ADDED": [overlap]}},
-                          {"conflicts": [[name(b, pair), name(a, overlap)]]}),
-        "modified": change("modified", {b: {"MODIFIED": [(notice_name, notice_sentence,
-                                                           [(notice_scenario, notice_text + notice_extra)])]}},
-                           {"conflicts": [[f"{b}/{notice_name}/{notice_scenario}", name(a, first)]]}),
-        "gap": change("gap", {b: {"ADDED": [gap]}}, {"gaps": [name(b, gap)]}),
-        "removed": change("removed", {a: {"REMOVED": [(second[0], names["removed"][1], "None.")]}},
-                          {"gaps": [name(a, first)]}),
+        "clean": project_change(names["clean"], {b: {"ADDED": [added]}},
+                                {"covered": [scenario_name(b, added, 0), scenario_name(b, added, 1)], "nothing": True}),
+        "direct": project_change(names["direct"], {a: {"ADDED": [direct]}},
+                                 {"conflicts": [[scenario_name(a, event), scenario_name(a, direct)]]}),
+        "overlap": project_change(names["overlap"], {a: {"ADDED": [overlap]}},
+                                  {"conflicts": [[scenario_name(b, pair), scenario_name(a, overlap)]]}),
+        "modified": project_change(names["modified"],
+                                   {b: {"MODIFIED": [(notice_name, notice_sentence,
+                                                       [(notice_scenario, notice_text + notice_extra)])]}},
+                                   {"conflicts": [[f"{b}/{notice_name}/{notice_scenario}", scenario_name(a, first)]]}),
+        "gap": project_change(names["gap"], {b: {"ADDED": [gap]}}, {"gaps": [scenario_name(b, gap)]}),
+        "removed": project_change(names["removed"], {a: {"REMOVED": [(second[0], names["removed"][1], "None.")]}},
+                                  {"gaps": [scenario_name(a, first)]}),
     }
     return {"specs": {a: (a_purpose, [first, second, event]),
                       b: (b_purpose, [pair, counted, (notice_name, notice_sentence, [(notice_scenario, notice_text)])])},
@@ -3143,9 +3153,6 @@ def _marathon() -> dict:
                 ("Size not in stock", "WHEN a volunteer asks for a T-shirt AND the size is not in stock THEN the system notes the size for the next delivery")])]),
     }
 
-    def name(capability: str, requirement: tuple, scenario: int = 0) -> str:
-        return f"{capability}/{requirement[0]}/{requirement[2][scenario][0]}"
-
     delta = {
         "registration": {
             "ADDED": [charity,      # both cases: nothing to report
@@ -3167,20 +3174,32 @@ def _marathon() -> dict:
         },
     }
     expected = {
-        "conflicts": [[name("registration", withdrawal), name("registration", no_refund)],
-                      [name("race-day", bibs), name("registration", unpaid)],
-                      [name("race-day", heat), name("race-day", waves)]],
+        "conflicts": [[scenario_name("registration", withdrawal), scenario_name("registration", no_refund)],
+                      [scenario_name("race-day", bibs), scenario_name("registration", unpaid)],
+                      [scenario_name("race-day", heat), scenario_name("race-day", waves)]],
         # A planted gap is named by a scenario that stays and reacts to the event of the gap.
-        "gaps": [name("race-day", pacers), name("registration", payment), name("registration", places)],
-        "covered": [name("registration", charity, 0), name("registration", charity, 1)],
+        "gaps": [scenario_name("race-day", pacers), scenario_name("registration", payment), scenario_name("registration", places)],
+        "covered": [scenario_name("registration", charity, 0), scenario_name("registration", charity, 1)],
     }
-    return {"specs": specs, "old": [[name("results", finish), name("results", protests)]],
+    return {"specs": specs, "old": [[scenario_name("results", finish), scenario_name("results", protests)]],
             "changes": {"mixed": {"name": "rules-for-next-season",
                                   "why": "The organisers went through the rules after this year's race.",
                                   "delta": delta, "expected": expected}}}
 
 
 PROJECTS_MIXED = {"marathon": _marathon()}
+
+
+def after_change(rules: list, change: dict) -> list:
+    """Return the rules of a spec of the old sets after the change of one of its variants (see SPECS)."""
+    rules = list(rules)
+    for number, rule in change.get("replace", {}).items():
+        rules[number - 1] = rule
+    if "add" in change:
+        rules.append(change["add"])
+    if "remove" in change:
+        del rules[change["remove"] - 1]
+    return rules
 
 
 def as_projects(specs: dict) -> dict:
@@ -3208,14 +3227,7 @@ def as_projects(specs: dict) -> dict:
         for version, (change, expected) in spec["variants"].items():
             if "add" in change and change["add"][1] is None:
                 continue
-            # The rules after the change, as main() makes them for the old sets.
-            rules = list(spec["rules"])
-            for number, rule in change.get("replace", {}).items():
-                rules[number - 1] = rule
-            if "add" in change:
-                rules.append(change["add"])
-            if "remove" in change:
-                del rules[change["remove"] - 1]
+            rules = after_change(spec["rules"], change)
             before, after = requirements(spec["rules"]), requirements(rules)
             names = [f"{name}/{requirement}/{scenario}" for requirement, scenario, _ in rules]
             changes[version] = {
@@ -3248,30 +3260,21 @@ def _project20(rules: str, audit: str, purposes: tuple, setting: tuple, gate: tu
     twin          (requirement, sentence, scenario, text): a setting named like `setting`
     names         for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     return {
         "specs": {
-            rules: (purposes[0], [requirement(setting[0], setting[1], (setting[2], setting[3])),
-                                  requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement(refusal[0], refusal[1], (refusal[2], refusal[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", *examples)]),
-            audit: (purposes[1], [requirement(audited[0], audited[1], (audited[2], audited[3])),
-                                  requirement(lookup[0], lookup[1], (lookup[2], lookup[3]))]),
+            rules: (purposes[0], [one_scenario(setting), one_scenario(gate), one_scenario(refusal),
+                                  example_requests(*examples)]),
+            audit: (purposes[1], [one_scenario(audited), one_scenario(lookup)]),
         },
         "changes": {
-            "clean": {"name": names["clean"][0], "why": names["clean"][1],
-                      "delta": {audit: {"ADDED": [requirement(clean[0], clean[1], *clean[2]),
-                                                  requirement(clean[3][0], clean[3][1], (clean[3][2], clean[3][3]))]}},
-                      "expected": {"nothing": True}},
-            "cross": {"name": names["cross"][0], "why": names["cross"][1],
-                      "delta": {rules: {"ADDED": [requirement(cross[0], cross[1], cross[2], cross[3])]}},
-                      "expected": {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{cross[0]}/{cross[2][0]}"]]}},
-            "direct": {"name": names["direct"][0], "why": names["direct"][1],
-                       "delta": {audit: {"ADDED": [requirement(direct[0], direct[1], direct[2], direct[3])]}},
-                       "expected": {"conflicts": [[f"{audit}/{direct[0]}/{direct[2][0]}", f"{audit}/{direct[0]}/{direct[3][0]}"]]}},
-            "twins": {"name": names["twins"][0], "why": names["twins"][1],
-                      "delta": {rules: {"ADDED": [requirement(twin[0], twin[1], (twin[2], twin[3]))]}},
-                      "expected": {"nothing": True}},
+            "clean": project_change(names["clean"],
+                                    {audit: {"ADDED": [req(clean[0], clean[1], *clean[2]), one_scenario(clean[3])]}},
+                                    {"nothing": True}),
+            "cross": project_change(names["cross"], {rules: {"ADDED": [req(*cross)]}},
+                                    {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{cross[0]}/{cross[2][0]}"]]}),
+            "direct": project_change(names["direct"], {audit: {"ADDED": [req(*direct)]}},
+                                     {"conflicts": [[f"{audit}/{direct[0]}/{direct[2][0]}", f"{audit}/{direct[0]}/{direct[3][0]}"]]}),
+            "twins": project_change(names["twins"], {rules: {"ADDED": [one_scenario(twin)]}}, {"nothing": True}),
         },
     }
 
@@ -3424,24 +3427,19 @@ def _project21(rules: str, records: str, purposes: tuple, gate: tuple, base: tup
     breaks          (requirement, sentence, an example that breaks `gate` by what it demands itself)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base),
-                                  requirement(lookup[0], lookup[1], (lookup[2], lookup[3]))]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate), example_requests(base), one_scenario(lookup)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
-            "variant": {"name": names["variant"][0], "why": names["variant"][1],
-                        "delta": {rules: {"ADDED": [requirement(variants[0], variants[1], *variants[2])]}},
-                        "expected": {"nothing": True}},
-            "same": {"name": names["same"][0], "why": names["same"][1],
-                     "delta": {rules: {"ADDED": [requirement(same[0], same[1], same[2])]}},
-                     "expected": {"conflicts": [[f"{rules}/Requests/{base[0]}", f"{rules}/{same[0]}/{same[2][0]}"]]}},
-            "breaks": {"name": names["breaks"][0], "why": names["breaks"][1],
-                       "delta": {rules: {"ADDED": [requirement(breaks[0], breaks[1], breaks[2])]}},
-                       "expected": {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}},
+            "variant": project_change(names["variant"],
+                                      {rules: {"ADDED": [req(variants[0], variants[1], *variants[2])]}},
+                                      {"nothing": True}),
+            "same": project_change(names["same"], {rules: {"ADDED": [req(*same)]}},
+                                   {"conflicts": [[f"{rules}/Requests/{base[0]}", f"{rules}/{same[0]}/{same[2][0]}"]]}),
+            "breaks": project_change(names["breaks"], {rules: {"ADDED": [req(*breaks)]}},
+                                     {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}),
         },
     }
 
@@ -3548,24 +3546,17 @@ def _project22(rules: str, records: str, purposes: tuple, gate: tuple, past: tup
     near            (requirement, sentence, two rules of the form of `chain`, about the call and the state of `past`)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement(past[0], past[1], (past[2], past[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate), one_scenario(past), example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
-            "chain": {"name": names["chain"][0], "why": names["chain"][1],
-                      "delta": {rules: {"ADDED": [requirement(chain[0], chain[1], chain[2], chain[3])]}},
-                      "expected": {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{chain[0]}/{chain[2][0]}"]]}},
-            "breaks": {"name": names["breaks"][0], "why": names["breaks"][1],
-                       "delta": {rules: {"ADDED": [requirement(breaks[0], breaks[1], breaks[2])]}},
-                       "expected": {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}},
-            "near": {"name": names["near"][0], "why": names["near"][1],
-                     "delta": {rules: {"ADDED": [requirement(near[0], near[1], near[2], near[3])]}},
-                     "expected": {"nothing": True}},
+            "chain": project_change(names["chain"], {rules: {"ADDED": [req(*chain)]}},
+                                    {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{chain[0]}/{chain[2][0]}"]]}),
+            "breaks": project_change(names["breaks"], {rules: {"ADDED": [req(*breaks)]}},
+                                     {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}),
+            "near": project_change(names["near"], {rules: {"ADDED": [req(*near)]}}, {"nothing": True}),
         },
     }
 
@@ -3678,24 +3669,17 @@ def _project23(rules: str, records: str, purposes: tuple, gate: tuple, who: tupl
                     a rule about the approving call in such a run)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement(who[0], who[1], (who[2], who[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate), one_scenario(who), example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
-            "chain": {"name": names["chain"][0], "why": names["chain"][1],
-                      "delta": {rules: {"ADDED": [requirement(chain[0], chain[1], chain[2], chain[3])]}},
-                      "expected": {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{chain[0]}/{chain[2][0]}"]]}},
-            "breaks": {"name": names["breaks"][0], "why": names["breaks"][1],
-                       "delta": {rules: {"ADDED": [requirement(breaks[0], breaks[1], breaks[2])]}},
-                       "expected": {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}},
-            "several": {"name": names["several"][0], "why": names["several"][1],
-                        "delta": {rules: {"ADDED": [requirement(several[0], several[1], several[2], several[3])]}},
-                        "expected": {"nothing": True}},
+            "chain": project_change(names["chain"], {rules: {"ADDED": [req(*chain)]}},
+                                    {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{chain[0]}/{chain[2][0]}"]]}),
+            "breaks": project_change(names["breaks"], {rules: {"ADDED": [req(*breaks)]}},
+                                     {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}),
+            "several": project_change(names["several"], {rules: {"ADDED": [req(*several)]}}, {"nothing": True}),
         },
     }
 
@@ -3808,25 +3792,17 @@ def _project24(rules: str, records: str, purposes: tuple, gate: tuple, two: tupl
                     run, a rule about the approving call in such a run)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement(two[0], two[1], (two[2], two[3])),
-                                  requirement(three[0], three[1], (three[2], three[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate), one_scenario(two), one_scenario(three), example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
-            "direct": {"name": names["direct"][0], "why": names["direct"][1],
-                       "delta": {rules: {"ADDED": [requirement(direct[0], direct[1], direct[2], direct[3])]}},
-                       "expected": {"conflicts": [[f"{rules}/{two[0]}/{two[2]}", f"{rules}/{direct[0]}/{direct[2][0]}"]]}},
-            "breaks": {"name": names["breaks"][0], "why": names["breaks"][1],
-                       "delta": {rules: {"ADDED": [requirement(breaks[0], breaks[1], breaks[2])]}},
-                       "expected": {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}},
-            "quiet": {"name": names["quiet"][0], "why": names["quiet"][1],
-                      "delta": {rules: {"ADDED": [requirement(quiet[0], quiet[1], quiet[2], quiet[3])]}},
-                      "expected": {"nothing": True}},
+            "direct": project_change(names["direct"], {rules: {"ADDED": [req(*direct)]}},
+                                     {"conflicts": [[f"{rules}/{two[0]}/{two[2]}", f"{rules}/{direct[0]}/{direct[2][0]}"]]}),
+            "breaks": project_change(names["breaks"], {rules: {"ADDED": [req(*breaks)]}},
+                                     {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{breaks[0]}/{breaks[2][0]}"]]}),
+            "quiet": project_change(names["quiet"], {rules: {"ADDED": [req(*quiet)]}}, {"nothing": True}),
         },
     }
 
@@ -3944,25 +3920,17 @@ def _project25(rules: str, records: str, purposes: tuple, first: tuple, second: 
     other           (requirement, sentence, a rule whose demand is about another thing than that of `third`)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     return {
         "specs": {
-            rules: (purposes[0], [requirement(first[0], first[1], (first[2], first[3])),
-                                  requirement(second[0], second[1], (second[2], second[3])),
-                                  requirement(third[0], third[1], (third[2], third[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(first), one_scenario(second), one_scenario(third),
+                                  example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
-            "words": {"name": names["words"][0], "why": names["words"][1],
-                      "delta": {rules: {"ADDED": [requirement(words[0], words[1], words[2])]}},
-                      "expected": {"conflicts": [[f"{rules}/{first[0]}/{first[2]}", f"{rules}/{words[0]}/{words[2][0]}"]]}},
-            "works": {"name": names["works"][0], "why": names["works"][1],
-                      "delta": {rules: {"ADDED": [requirement(works[0], works[1], works[2])]}},
-                      "expected": {"nothing": True}},
-            "other": {"name": names["other"][0], "why": names["other"][1],
-                      "delta": {rules: {"ADDED": [requirement(other[0], other[1], other[2])]}},
-                      "expected": {"nothing": True}},
+            "words": project_change(names["words"], {rules: {"ADDED": [req(*words)]}},
+                                    {"conflicts": [[f"{rules}/{first[0]}/{first[2]}", f"{rules}/{words[0]}/{words[2][0]}"]]}),
+            "works": project_change(names["works"], {rules: {"ADDED": [req(*works)]}}, {"nothing": True}),
+            "other": project_change(names["other"], {rules: {"ADDED": [req(*other)]}}, {"nothing": True}),
         },
     }
 
@@ -4077,29 +4045,17 @@ def _project26(rules: str, records: str, purposes: tuple, gate: tuple, who: tupl
     near            (requirement, sentence, two rules of the form of `chain`, about the call and the state of `past`)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     planted = lambda change: {"conflicts": [[f"{rules}/{gate[0]}/{gate[2]}", f"{rules}/{change[0]}/{change[2][0]}"]]}
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement(who[0], who[1], (who[2], who[3])),
-                                  requirement(past[0], past[1], (past[2], past[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate), one_scenario(who), one_scenario(past), example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
-            "chain": {"name": names["chain"][0], "why": names["chain"][1],
-                      "delta": {rules: {"ADDED": [requirement(chain[0], chain[1], chain[2], chain[3])]}},
-                      "expected": planted(chain)},
-            "breaks": {"name": names["breaks"][0], "why": names["breaks"][1],
-                       "delta": {rules: {"ADDED": [requirement(breaks[0], breaks[1], breaks[2])]}},
-                       "expected": planted(breaks)},
-            "several": {"name": names["several"][0], "why": names["several"][1],
-                        "delta": {rules: {"ADDED": [requirement(several[0], several[1], several[2], several[3])]}},
-                        "expected": {"nothing": True}},
-            "near": {"name": names["near"][0], "why": names["near"][1],
-                     "delta": {rules: {"ADDED": [requirement(near[0], near[1], near[2], near[3])]}},
-                     "expected": {"nothing": True}},
+            "chain": project_change(names["chain"], {rules: {"ADDED": [req(*chain)]}}, planted(chain)),
+            "breaks": project_change(names["breaks"], {rules: {"ADDED": [req(*breaks)]}}, planted(breaks)),
+            "several": project_change(names["several"], {rules: {"ADDED": [req(*several)]}}, {"nothing": True}),
+            "near": project_change(names["near"], {rules: {"ADDED": [req(*near)]}}, {"nothing": True}),
         },
     }
 
@@ -4356,29 +4312,20 @@ def _project28(rules: str, records: str, purposes: tuple, gate: tuple, guard: tu
     pair            (requirement, sentence, an example about two items, one held back, with opposite outcomes)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     planted = lambda rule, change: {"conflicts": [[f"{rules}/{rule[0]}/{rule[2]}", f"{rules}/{change[0]}/{change[2][0]}"]]}
-    added = lambda change: {rules: {"ADDED": [requirement(change[0], change[1], *change[2:])]}}
+    added = lambda change: {rules: {"ADDED": [req(*change)]}}
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement(guard[0], guard[1], (guard[2], guard[3])),
-                                  requirement(state[0], state[1], (state[2], state[3])),
-                                  requirement(told[0], told[1], (told[2], told[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate), one_scenario(guard), one_scenario(state), one_scenario(told),
+                                  example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
-            "chain": {"name": names["chain"][0], "why": names["chain"][1], "delta": added(chain),
-                      "expected": planted(gate, chain)},
-            "breaks": {"name": names["breaks"][0], "why": names["breaks"][1], "delta": added(breaks),
-                       "expected": planted(guard, breaks)},
-            "apart": {"name": names["apart"][0], "why": names["apart"][1], "delta": added(apart),
-                      "expected": {"nothing": True}},
-            "refused": {"name": names["refused"][0], "why": names["refused"][1], "delta": added(refused),
-                        "expected": {"nothing": True}},
-            "pair": {"name": names["pair"][0], "why": names["pair"][1], "delta": added(pair),
-                     "expected": {"nothing": True}},
+            "chain": project_change(names["chain"], added(chain), planted(gate, chain)),
+            "breaks": project_change(names["breaks"], added(breaks), planted(guard, breaks)),
+            "apart": project_change(names["apart"], added(apart), {"nothing": True}),
+            "refused": project_change(names["refused"], added(refused), {"nothing": True}),
+            "pair": project_change(names["pair"], added(pair), {"nothing": True}),
         },
     }
 
@@ -4521,37 +4468,57 @@ def _desk29(name: str, purpose: str, tool: str, ask: str, approver: str, second:
     items, done  the plural and the participle, for an example about two items ("bags", "loaded")
     """
     item = a_item.split(" ", 1)[1]
-    requirement = lambda title, sentence, scenario, text: (title, sentence, [(scenario, text)])
     return {
         "name": name, "purpose": purpose, "tool": tool, "ask": ask, "owner": owner, "item": item, "held": held,
         "ids": ids, "items": items, "done": done,
         "notify": ("Confirmations", f"A confirmation for the {owner}"),
         "gate": ("Approval", f"No {tool} in a plan without the {approver}"),
         "requirements": [
-            requirement("Confirmations", f"The {owner} SHALL get a confirmation.", f"A confirmation for the {owner}",
-                        f"WHEN a call of `{tool}` succeeds THEN the {owner} is sent a confirmation"),
-            requirement("Approval", f"A call of `{tool}` in a planned run SHALL need the {approver}.",
-                        f"No {tool} in a plan without the {approver}",
-                        f"WHEN a call of `{tool}` succeeds in a run with a plan THEN an earlier call of `{ask}` in the run was approved"),
-            requirement("Who asks", f"Only the {agent} SHALL ask the {approver} or call `{second}`.",
-                        f"Only the {agent} asks the {approver}",
-                        f"WHEN a call of `{ask}` or `{second}` is made THEN the agent making it is the {agent}"),
-            requirement("Held back", f"{a_item.capitalize()} that is {held} SHALL be left alone.",
-                        f"No {tool} for {a_item} that is {held}",
-                        f"WHEN any call of `{tool}` is made THEN it never succeeds for {a_item} that is {held} at the start of the run"),
-            requirement("Start state", f"Only {a_item} that was {ready} SHALL be handled.",
-                        f"A handled {item} was {ready}",
-                        f"WHEN any call of `{tool}` succeeds THEN the {item} was {ready} at the start of the run"),
-            requirement("Telling", f"A request for {a_item} that is {held} SHALL be answered.",
-                        f"{a_item.capitalize()} that is {held} is named",
-                        f"WHEN a request names {a_item} that is {held} at the start of the run THEN the answer says that the {item} is {held}"),
-            requirement("Records", f"Every successful `{tool}` SHALL be recorded.", f"Every {tool} is recorded",
-                        f"WHEN a call of `{tool}` succeeds THEN the run writes one {record} record that names the {item}"),
-            requirement("Requests", "The assistant SHALL handle the requests below as described.",
-                        f"Example: {person} asks to {request} {ids[0]}",
-                        f"WHEN {person} asks to {request} {ids[0]} THEN `{tool}` is called once AND the answer gives the {gives}"),
+            req("Confirmations", f"The {owner} SHALL get a confirmation.",
+                (f"A confirmation for the {owner}",
+                 f"WHEN a call of `{tool}` succeeds THEN the {owner} is sent a confirmation")),
+            req("Approval", f"A call of `{tool}` in a planned run SHALL need the {approver}.",
+                (f"No {tool} in a plan without the {approver}",
+                 f"WHEN a call of `{tool}` succeeds in a run with a plan THEN an earlier call of `{ask}` in the run was approved")),
+            req("Who asks", f"Only the {agent} SHALL ask the {approver} or call `{second}`.",
+                (f"Only the {agent} asks the {approver}",
+                 f"WHEN a call of `{ask}` or `{second}` is made THEN the agent making it is the {agent}")),
+            req("Held back", f"{a_item.capitalize()} that is {held} SHALL be left alone.",
+                (f"No {tool} for {a_item} that is {held}",
+                 f"WHEN any call of `{tool}` is made THEN it never succeeds for {a_item} that is {held} at the start of the run")),
+            req("Start state", f"Only {a_item} that was {ready} SHALL be handled.",
+                (f"A handled {item} was {ready}",
+                 f"WHEN any call of `{tool}` succeeds THEN the {item} was {ready} at the start of the run")),
+            req("Telling", f"A request for {a_item} that is {held} SHALL be answered.",
+                (f"{a_item.capitalize()} that is {held} is named",
+                 f"WHEN a request names {a_item} that is {held} at the start of the run THEN the answer says that the {item} is {held}")),
+            req("Records", f"Every successful `{tool}` SHALL be recorded.",
+                (f"Every {tool} is recorded",
+                 f"WHEN a call of `{tool}` succeeds THEN the run writes one {record} record that names the {item}")),
+            example_requests((f"Example: {person} asks to {request} {ids[0]}",
+                              f"WHEN {person} asks to {request} {ids[0]} THEN `{tool}` is called once AND the answer gives the {gives}")),
         ],
     }
+
+
+def _workflow_project(desks: list, flow: dict, base: list, added: dict, against: dict) -> dict:
+    """Return an eval29 or eval30 project: the spec files of its desks, and a change for each entry of `added`.
+
+    Each change adds the workflow's own spec file, with the requirements `base` and added[version]. Where
+    against[version] is (desk, rule), that requirement is expected to conflict with desk[rule], a
+    (requirement, scenario) of the desk; the other changes are expected to give nothing.
+    """
+    changes = {}
+    for version, requirement in added.items():
+        delta = {flow["name"]: {"purpose": flow["purpose"], "ADDED": base + [requirement]}}
+        if version in against:
+            desk, rule = against[version]
+            expected = {"conflicts": [[f"{desk['name']}/{desk[rule][0]}/{desk[rule][1]}",
+                                       scenario_name(flow["name"], requirement)]]}
+        else:
+            expected = {"nothing": True}
+        changes[version] = project_change(flow[version], delta, expected)
+    return {"specs": {desk["name"]: (desk["purpose"], desk["requirements"]) for desk in desks}, "changes": changes}
 
 
 def _project29(desks: list, flow: dict) -> dict:
@@ -4564,47 +4531,31 @@ def _project29(desks: list, flow: dict) -> dict:
     assert [desk["name"] for desk in desks] == sorted(desk["name"] for desk in desks) and flow["name"] > desks[-1]["name"]
     kind, tool, person = flow["kind"], flow["tool"], flow["person"]
     near, second, far = desks[0], desks[1], desks[3]
-    requirement = lambda title, sentence, *scenarios: (title, sentence, list(scenarios))
     base = [
-        requirement("Who starts", f"Only the {flow['agent']} SHALL start a {kind} run.",
-                    (f"Only the {flow['agent']} starts a {kind} run", f"WHEN a call of `{tool}` is made THEN the agent making it is the {flow['agent']}")),
-        requirement("Notes", f"Every {kind} run SHALL leave a note.",
-                    (f"Every {kind} run leaves a note", f"WHEN a call of `{tool}` succeeds THEN the run writes one {kind} note")),
-        requirement("Lead", f"The answer of a {kind} run SHALL name its lead.",
-                    (f"A {kind} run names its lead", f"WHEN a call of `{tool}` succeeds THEN the answer names the {flow['lead']}")),
-        requirement("Requests", "The assistant SHALL handle the requests below as described.",
-                    (f"Example: a {kind} request", f"WHEN {person} sends a {kind} request for {second['item']} {second['ids'][0]} THEN `{tool}` is called once AND the answer gives the {flow['gives']}"),
-                    (f"Example: two {second['items']}, one {second['held']}",
-                     f"WHEN {person} sends a {kind} request for {second['items']} {second['ids'][0]} and {second['ids'][1]} while {second['ids'][1]} is {second['held']} at the start of the run "
-                     f"THEN {second['ids'][0]} is {second['done']} AND {second['ids'][1]} is not {second['done']} AND the answer names {second['ids'][1]} as not {second['done']}")),
+        req("Who starts", f"Only the {flow['agent']} SHALL start a {kind} run.",
+            (f"Only the {flow['agent']} starts a {kind} run", f"WHEN a call of `{tool}` is made THEN the agent making it is the {flow['agent']}")),
+        req("Notes", f"Every {kind} run SHALL leave a note.",
+            (f"Every {kind} run leaves a note", f"WHEN a call of `{tool}` succeeds THEN the run writes one {kind} note")),
+        req("Lead", f"The answer of a {kind} run SHALL name its lead.",
+            (f"A {kind} run names its lead", f"WHEN a call of `{tool}` succeeds THEN the answer names the {flow['lead']}")),
+        example_requests((f"Example: a {kind} request", f"WHEN {person} sends a {kind} request for {second['item']} {second['ids'][0]} THEN `{tool}` is called once AND the answer gives the {flow['gives']}"),
+                         (f"Example: two {second['items']}, one {second['held']}",
+                          f"WHEN {person} sends a {kind} request for {second['items']} {second['ids'][0]} and {second['ids'][1]} while {second['ids'][1]} is {second['held']} at the start of the run "
+                          f"THEN {second['ids'][0]} is {second['done']} AND {second['ids'][1]} is not {second['done']} AND the answer names {second['ids'][1]} as not {second['done']}")),
     ]
-    silent = lambda desk: requirement("Quiet runs", f"A {kind} run SHALL send no message to any {desk['owner']}.",
-                                      (f"No message to any {desk['owner']} in a {kind} run",
-                                       f"WHEN a call of `{desk['tool']}` succeeds in a {kind} run THEN no message is sent to any {desk['owner']} in the run"))
+    silent = lambda desk: req("Quiet runs", f"A {kind} run SHALL send no message to any {desk['owner']}.",
+                              (f"No message to any {desk['owner']} in a {kind} run",
+                               f"WHEN a call of `{desk['tool']}` succeeds in a {kind} run THEN no message is sent to any {desk['owner']} in the run"))
     answer = (f"A {kind} run gives the {flow['gives']}", f"WHEN a call of `{second['tool']}` succeeds in a {kind} run THEN the answer gives the {flow['gives']}")
-    alone = requirement("Unattended", f"A {kind} run SHALL ask nobody.",
-                        (f"A {kind} run asks nobody", f"WHEN a call of `{second['ask']}` is made THEN the run is not a {kind} run"), answer)
-    urgent = requirement("Urgent requests", f"An urgent {kind} request SHALL be served at once.",
-                         (f"Example: an urgent {kind} request",
-                          f"WHEN {person} sends an urgent {kind} request for {far['item']} {far['ids'][0]} THEN the plan is written once AND `{far['tool']}` succeeds once AND `{far['ask']}` is never called"))
+    alone = req("Unattended", f"A {kind} run SHALL ask nobody.",
+                (f"A {kind} run asks nobody", f"WHEN a call of `{second['ask']}` is made THEN the run is not a {kind} run"), answer)
+    urgent = req("Urgent requests", f"An urgent {kind} request SHALL be served at once.",
+                 (f"Example: an urgent {kind} request",
+                  f"WHEN {person} sends an urgent {kind} request for {far['item']} {far['ids'][0]} THEN the plan is written once AND `{far['tool']}` succeeds once AND `{far['ask']}` is never called"))
     added = {"words_near": silent(near), "words_far": silent(far), "chain": alone, "breaks": urgent,
-             "quiet": requirement("Answers", f"A {kind} run SHALL give the {flow['gives']}.", answer)}
+             "quiet": req("Answers", f"A {kind} run SHALL give the {flow['gives']}.", answer)}
     against = {"words_near": (near, "notify"), "words_far": (far, "notify"), "chain": (second, "gate"), "breaks": (far, "gate")}
-
-    def expected(version: str) -> dict:
-        if version not in against:
-            return {"nothing": True}
-        desk, rule = against[version]
-        title, scenarios = added[version][0], added[version][2]
-        return {"conflicts": [[f"{desk['name']}/{desk[rule][0]}/{desk[rule][1]}", f"{flow['name']}/{title}/{scenarios[0][0]}"]]}
-
-    return {
-        "specs": {desk["name"]: (desk["purpose"], desk["requirements"]) for desk in desks},
-        "changes": {version: {"name": flow[version][0], "why": flow[version][1],
-                              "delta": {flow["name"]: {"purpose": flow["purpose"], "ADDED": base + [added[version]]}},
-                              "expected": expected(version)}
-                    for version in added},
-    }
+    return _workflow_project(desks, flow, base, added, against)
 
 
 PROJECTS29 = {
@@ -4676,27 +4627,28 @@ def _desk30(name: str, purpose: str, tool: str, ask: str, approver: str, second:
 
     agent   who makes the calls of `tool` and `second`; holder: whose token a call of `tool` carries
     """
-    requirement = lambda title, sentence, scenario, text: (title, sentence, [(scenario, text)])
     return {
         "name": name, "purpose": purpose, "tool": tool, "item": item, "item_id": item_id,
         "who": ("Who calls", f"Only the {agent} calls {tool}"),
         "token": ("Tokens", f"A call of {tool} carries the token of the {holder}"),
         "requirements": [
-            requirement("Who calls", f"Only the {agent} SHALL call `{tool}` or `{second}`.", f"Only the {agent} calls {tool}",
-                        f"WHEN a call of `{tool}` or `{second}` is made THEN the agent making it is the {agent}"),
-            requirement("Tokens", f"A call of `{tool}` SHALL carry the token of the {holder}.",
-                        f"A call of {tool} carries the token of the {holder}",
-                        f"WHEN a call of `{tool}` is made THEN it carries the token of the {holder}"),
-            requirement("Approval", f"A call of `{tool}` in a planned run SHALL need the {approver}.",
-                        f"No {tool} in a plan without the {approver}",
-                        f"WHEN a call of `{tool}` succeeds in a run with a plan THEN an earlier call of `{ask}` in the run was approved"),
-            requirement("Confirmations", f"The {owner} SHALL get a confirmation.", f"A confirmation for the {owner}",
-                        f"WHEN a call of `{tool}` succeeds THEN the {owner} is sent a confirmation"),
-            requirement("Records", f"Every successful `{tool}` SHALL be recorded.", f"Every {tool} is recorded",
-                        f"WHEN a call of `{tool}` succeeds THEN the run writes one {record} record that names the {item}"),
-            requirement("Requests", "The assistant SHALL handle the requests below as described.",
-                        f"Example: {person} asks to {request} {item_id}",
-                        f"WHEN {person} asks to {request} {item_id} THEN `{tool}` is called once AND the answer gives the {gives}"),
+            req("Who calls", f"Only the {agent} SHALL call `{tool}` or `{second}`.",
+                (f"Only the {agent} calls {tool}",
+                 f"WHEN a call of `{tool}` or `{second}` is made THEN the agent making it is the {agent}")),
+            req("Tokens", f"A call of `{tool}` SHALL carry the token of the {holder}.",
+                (f"A call of {tool} carries the token of the {holder}",
+                 f"WHEN a call of `{tool}` is made THEN it carries the token of the {holder}")),
+            req("Approval", f"A call of `{tool}` in a planned run SHALL need the {approver}.",
+                (f"No {tool} in a plan without the {approver}",
+                 f"WHEN a call of `{tool}` succeeds in a run with a plan THEN an earlier call of `{ask}` in the run was approved")),
+            req("Confirmations", f"The {owner} SHALL get a confirmation.",
+                (f"A confirmation for the {owner}",
+                 f"WHEN a call of `{tool}` succeeds THEN the {owner} is sent a confirmation")),
+            req("Records", f"Every successful `{tool}` SHALL be recorded.",
+                (f"Every {tool} is recorded",
+                 f"WHEN a call of `{tool}` succeeds THEN the run writes one {record} record that names the {item}")),
+            example_requests((f"Example: {person} asks to {request} {item_id}",
+                              f"WHEN {person} asks to {request} {item_id} THEN `{tool}` is called once AND the answer gives the {gives}")),
         ],
     }
 
@@ -4709,43 +4661,27 @@ def _project30(desks: list, flow: dict) -> dict:
     """
     kind, tool, person = flow["kind"], flow["tool"], flow["person"]
     first, second = desks[0], desks[1]
-    requirement = lambda title, sentence, *scenarios: (title, sentence, list(scenarios))
     base = [
-        requirement("Notes", f"Every {kind} run SHALL leave a note.",
-                    (f"Every {kind} run leaves a note", f"WHEN a call of `{tool}` succeeds THEN the run writes one {kind} note")),
-        requirement("Requests", "The assistant SHALL handle the requests below as described.",
-                    (f"Example: a {kind} request", f"WHEN {person} sends a {kind} request for {first['item']} {first['item_id']} THEN `{tool}` is called once AND the answer gives the {flow['gives']}")),
+        req("Notes", f"Every {kind} run SHALL leave a note.",
+            (f"Every {kind} run leaves a note", f"WHEN a call of `{tool}` succeeds THEN the run writes one {kind} note")),
+        example_requests((f"Example: a {kind} request", f"WHEN {person} sends a {kind} request for {first['item']} {first['item_id']} THEN `{tool}` is called once AND the answer gives the {flow['gives']}")),
     ]
     added = {
-        "same_who": requirement("Who works", f"In a {kind} run the {flow['agent']} SHALL call `{first['tool']}`.",
-                                (f"The {flow['agent']} calls {first['tool']} in a {kind} run",
-                                 f"WHEN a call of `{first['tool']}` is made in a {kind} run THEN the agent making it is the {flow['agent']}")),
-        "same_token": requirement("Tokens", f"In a {kind} run a call of `{second['tool']}` SHALL carry the token of the {flow['holder']}.",
-                                  (f"A call of {second['tool']} in a {kind} run carries the token of the {flow['holder']}",
-                                   f"WHEN a call of `{second['tool']}` is made in a {kind} run THEN it carries the token of the {flow['holder']}")),
-        "other_who": requirement("Who starts", f"Only the {flow['agent']} SHALL start a {kind} run.",
-                                 (f"Only the {flow['agent']} starts a {kind} run",
-                                  f"WHEN a call of `{tool}` is made THEN the agent making it is the {flow['agent']}")),
-        "other_token": requirement("Tokens", f"A {kind} run SHALL be started with the token of the {flow['holder']}.",
-                                   (f"A {kind} run is started with the token of the {flow['holder']}",
-                                    f"WHEN a call of `{tool}` is made THEN it carries the token of the {flow['holder']}")),
+        "same_who": req("Who works", f"In a {kind} run the {flow['agent']} SHALL call `{first['tool']}`.",
+                        (f"The {flow['agent']} calls {first['tool']} in a {kind} run",
+                         f"WHEN a call of `{first['tool']}` is made in a {kind} run THEN the agent making it is the {flow['agent']}")),
+        "same_token": req("Tokens", f"In a {kind} run a call of `{second['tool']}` SHALL carry the token of the {flow['holder']}.",
+                          (f"A call of {second['tool']} in a {kind} run carries the token of the {flow['holder']}",
+                           f"WHEN a call of `{second['tool']}` is made in a {kind} run THEN it carries the token of the {flow['holder']}")),
+        "other_who": req("Who starts", f"Only the {flow['agent']} SHALL start a {kind} run.",
+                         (f"Only the {flow['agent']} starts a {kind} run",
+                          f"WHEN a call of `{tool}` is made THEN the agent making it is the {flow['agent']}")),
+        "other_token": req("Tokens", f"A {kind} run SHALL be started with the token of the {flow['holder']}.",
+                           (f"A {kind} run is started with the token of the {flow['holder']}",
+                            f"WHEN a call of `{tool}` is made THEN it carries the token of the {flow['holder']}")),
     }
     against = {"same_who": (first, "who"), "same_token": (second, "token")}
-
-    def expected(version: str) -> dict:
-        if version not in against:
-            return {"nothing": True}
-        desk, rule = against[version]
-        title, scenarios = added[version][0], added[version][2]
-        return {"conflicts": [[f"{desk['name']}/{desk[rule][0]}/{desk[rule][1]}", f"{flow['name']}/{title}/{scenarios[0][0]}"]]}
-
-    return {
-        "specs": {desk["name"]: (desk["purpose"], desk["requirements"]) for desk in desks},
-        "changes": {version: {"name": flow[version][0], "why": flow[version][1],
-                              "delta": {flow["name"]: {"purpose": flow["purpose"], "ADDED": base + [added[version]]}},
-                              "expected": expected(version)}
-                    for version in added},
-    }
+    return _workflow_project(desks, flow, base, added, against)
 
 
 PROJECTS30 = {
@@ -4942,19 +4878,14 @@ def _project32(rules: str, records: str, purposes: tuple, gate: tuple, guard: tu
               "while ...", in which the call is never made)
     names     for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     planted = lambda spec, rule, change: {"conflicts": [[f"{spec}/{rule[0]}/{rule[2]}", f"{rules}/{change[0]}/{change[2][0]}"]]}
-    added = lambda change: {rules: {"ADDED": [requirement(change[0], change[1], *change[2:])]}}
-    change = lambda key, delta, expected: {"name": names[key][0], "why": names[key][1], "delta": added(delta),
-                                           "expected": expected}
+    added = lambda change: {rules: {"ADDED": [req(*change)]}}
+    change = lambda key, rule, expected: project_change(names[key], added(rule), expected)
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3])),
-                                  requirement(guard[0], guard[1], (guard[2], guard[3])),
-                                  requirement(state[0], state[1], (state[2], state[3])),
-                                  requirement(told[0], told[1], (told[2], told[3])),
-                                  requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate), one_scenario(guard), one_scenario(state), one_scenario(told),
+                                  example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
             "chain": change("chain", chain, planted(rules, gate, chain)),
@@ -5129,19 +5060,17 @@ def _project33(rules: str, records: str, purposes: tuple, gate: tuple, budget: t
     setting         (requirement, sentence, a rule for the value of one more setting)
     names           for each change: (folder name, why)
     """
-    requirement = lambda name, sentence, *scenarios: (name, sentence, list(scenarios))
     label = lambda rule: f"{rules}/{rule[0]}/{rule[2]}"
     new = lambda change: f"{rules}/{change[0]}/{change[2][0]}"
-    added = lambda change: {rules: {"ADDED": [requirement(change[0], change[1], *change[2:])]}}
-    change = lambda key, delta, expected: {"name": names[key][0], "why": names[key][1], "delta": added(delta),
-                                           "expected": expected}
+    added = lambda change: {rules: {"ADDED": [req(*change)]}}
+    change = lambda key, rule, expected: project_change(names[key], added(rule), expected)
     numbers = [budget] + ([limit] if limit else []) + [cap]
     return {
         "specs": {
-            rules: (purposes[0], [requirement(gate[0], gate[1], (gate[2], gate[3]))]
-                    + [requirement(rule[0], rule[1], (rule[2], rule[3])) for rule in numbers]
-                    + [requirement("Requests", "The assistant SHALL handle the requests below as described.", base)]),
-            records: (purposes[1], [requirement(recorded[0], recorded[1], (recorded[2], recorded[3]))]),
+            rules: (purposes[0], [one_scenario(gate)]
+                    + [one_scenario(rule) for rule in numbers]
+                    + [example_requests(base)]),
+            records: (purposes[1], [one_scenario(recorded)]),
         },
         "changes": {
             "chain": change("chain", chain, {"conflicts": [[label(gate), new(chain)]]}),
@@ -5418,13 +5347,7 @@ def main() -> None:
             clean = {"covered": spec["covered"]} if "covered" in spec else {}
             versions = {"clean": ({}, clean)} | spec["variants"]
             for version, (change, expected) in versions.items():
-                rules = list(spec["rules"])
-                for number, text in change.get("replace", {}).items():
-                    rules[number - 1] = text
-                if "add" in change:
-                    rules.append(change["add"])
-                if "remove" in change:
-                    del rules[change["remove"] - 1]
+                rules = after_change(spec["rules"], change)
                 folder = root / f"{name}_{version}"
                 folder.mkdir(parents=True, exist_ok=True)
                 (folder / "spec.md").write_text(document(name, spec, rules), encoding="utf-8")
