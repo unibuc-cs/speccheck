@@ -144,7 +144,9 @@ symbol for every fact that no listed symbol stands for."""
 # whole_run). READ_SYSTEM speaks of "one snapshot of the system", so the model
 # describes a symbol as a moment: "a call to ask_astronomer is being made". But
 # probe.py asks about a run, and in a run a rule that demands an earlier call
-# doesn't make that statement true.
+# doesn't make that statement true. The second paragraph keeps an order: without
+# it, "the letter was sent before the payment" became "the letter was sent in the
+# run", and a rule that sends the letter once, after the payment, agreed with it.
 READ_RUN = """
 
 This document is about whole runs of the system. One situation is one run, \
@@ -152,7 +154,27 @@ from a request to its end, and several things happen in it one after the \
 other. So describe every symbol as a fact about the run as a whole, one that \
 stays true once it has happened: "a letter was sent in the run", not "a \
 letter is being sent"; "the lamp was switched on in the run", not "the lamp \
-is on now"."""
+is on now".
+
+When a rule says in which order two things happen in the run (before, after, \
+earlier, then, first, last), the order is a fact of its own, with a symbol of \
+its own: "the letter was sent before the payment was made in the run". Use one \
+symbol for one order, whichever words say it: "the payment was made after the \
+letter was sent" is the same fact. How many times something happens in a run \
+is a quantity: "the letter was sent once"."""
+
+# Added to FACTS_SYSTEM when the rules are about whole runs: the facts that tie an
+# order to what happened in the run, so that "the letter was sent before the
+# payment" also says that both happened.
+FACTS_RUN = """
+
+The symbols describe whole runs of the system: a run goes from a request to \
+its end, and several things happen in it one after the other. Facts about \
+the order of things in a run are typical too:
+- if one thing came before another in a run, both happened in it;
+- something that happens only once in a run comes either before or after \
+another thing, not both;
+- nothing happens after the last thing of a run."""
 
 READ_SCHEMA = object_schema(
     rules=array_schema(object_schema(id=TEXT, text=TEXT, trigger=TEXT)),
@@ -252,13 +274,14 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     rules, symbols = _read(llm, spec_text, whole_run=whole_run)
     vocab = Vocabulary(symbols)
     shown = _symbol_list(symbols)
+    facts_system = FACTS_SYSTEM + (FACTS_RUN if whole_run else "")
 
     # Steps 2 and 4 ask the LLM all at once (llm.in_threads), `samples` answers per
     # call. The facts question sees only the symbols, not the requirements, so it
     # can't just repeat a requirement as a "fact".
     def ask(rule: dict | None) -> list[dict]:
         if rule is None:
-            return llm.ask(FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
+            return llm.ask(facts_system, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
         return _translate(llm, shown, rule, samples, temperature)
 
     fact_answers, *answers_per_rule = in_threads(ask, [None, *rules])
@@ -297,7 +320,7 @@ def formalize(llm: LLM, spec_text: str, samples: int = 8, temperature: float = 0
     if added:  # ask for the facts again, with the longer list
         symbols = symbols + added
         vocab, shown = Vocabulary(symbols), _symbol_list(symbols)
-        fact_answers = llm.ask(FACTS_SYSTEM, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
+        fact_answers = llm.ask(facts_system, f"Symbols:\n{shown}", FACTS_SCHEMA, samples, temperature)
     background = _agreed_facts(vocab, fact_answers, samples)
 
     # Step 5: a rule whose outcome uses symbols that no other rule uses is translated
