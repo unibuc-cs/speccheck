@@ -123,13 +123,22 @@ SAVED = {
 }
 
 
-def _proven(finding: dict) -> tuple:
-    """Return what the solver proved in one finding, without the model's words."""
-    return (finding["type"], tuple(finding.get("rules", [finding.get("rule", "")])), bool(finding.get("quiet")),
-            tuple(finding.get("opened_by", [])), tuple(sorted(finding.get("depends_on_reading", {}))),
-            tuple(finding.get("facts", [])), bool(finding.get("doubted_by")), bool(finding.get("simultaneous_events")),
-            tuple(finding.get("beyond_example", [])), finding.get("about_change"),
-            json.dumps(finding.get("when"), sort_keys=True))
+def _proven(finding: dict) -> str:
+    """Return what the solver proved in one finding, without the model's words, as JSON so that the proofs sort."""
+    proof = {
+        "type": finding["type"],
+        "rules": finding.get("rules", [finding.get("rule", "")]),  # an ambiguity has one "rule"
+        "quiet": bool(finding.get("quiet")),
+        "opened_by": finding.get("opened_by", []),
+        "depends_on_reading": sorted(finding.get("depends_on_reading", {})),  # the rules, not the readings' words
+        "facts": finding.get("facts", []),
+        "doubted_by": bool(finding.get("doubted_by")),  # whether it's doubted, not by what
+        "simultaneous_events": bool(finding.get("simultaneous_events")),  # whether it needs two at once, not which
+        "beyond_example": finding.get("beyond_example", []),
+        "about_change": finding.get("about_change"),
+        "when": finding.get("when"),
+    }
+    return json.dumps(proof, sort_keys=True)
 
 
 @pytest.mark.parametrize("folder", SAVED)
@@ -141,7 +150,7 @@ def test_a_saved_example_gives_its_saved_findings(folder, tmp_path, monkeypatch,
                                       *options, "--formal", f"{folder}/formal.json", "--out", str(tmp_path)])
     cli.main()
 
-    def proven(file: Path) -> list[tuple]:
+    def proven(file: Path) -> list[str]:
         return sorted(_proven(finding) for finding in json.loads(file.read_text(encoding="utf-8"))
                       if finding["type"] != "scenario")
 
