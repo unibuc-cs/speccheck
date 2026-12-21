@@ -261,7 +261,9 @@ Three things hold for every finding:
   the model translated that rule.
 - **An assumed fact can be wrong**, even when most answers state it. The
   report quotes every one a finding needs, so you can judge it.
-- **There's no time in the logic**: "then", "after" and "until" aren't
+- **There's little time in the logic.** A situation is one moment, or with
+  `--whole-run` one run, in which the order of two things is a fact of its
+  own (GUIDE.md 5.1). "Until", "within" and "for 5 minutes" aren't
   modelled.
 
 A condition can leave a number open ("a batch of 1 up to 30 blanks"). A
@@ -341,6 +343,7 @@ The tool writes its output next to the spec, or into `--out`:
 |---|---|---|
 | the Kiro blog's two examples | what the blog finds, on both | |
 | changes we wrote for projects about tool-calling assistants, in two sets (`eval32`, `eval33`): some with a planted contradiction, some that should give nothing | 57 of 60 and 52 of 60 planted contradictions | no conflict on a change that should give nothing |
+| changes we wrote that disagree with a rule only on the order of two calls in a run (`eval43`) | 39 of 60 planted contradictions: 17 of 20 where the earlier call comes once, after the other; 20 of 20 where a call that may not come first comes first; 2 of 20 where the run ends with a call that must be followed | no conflict on a change that should give nothing |
 | real OpenSpec changes, a contradiction planted in each | the planted one, in 46 of 52 runs | we read the 20 reported conflicts that nobody planted: none is a real contradiction |
 | changes we wrote for three projects, held against their code (`--catalog`): five sets, 620 runs | a demand the code doesn't allow, in 348 of 360 runs | a finding on a change the code allows, in 9 of 260 runs |
 | a real project, an agent system: [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents). Its authors give four reasons why one of its changes can't be built | all four in one run, three of the four in a second run | 3 of the 9 findings on that change, each in 1 or 2 of its 24 parts. Nothing on the three changes that can be built |
@@ -388,7 +391,7 @@ what to look for in each of its files.
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/` | start the model's vLLM server: `serve.sbatch` on the cluster, through the queue, and `serve_direct.sh` straight on a machine with free GPUs |
 | `specs/` | the three small specs we developed the prompts on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
-| `tests/` | 222 tests of everything that needs no LLM, including the 13 saved examples that this page and GUIDE.md quote |
+| `tests/` | 223 tests of everything that needs no LLM, including the 13 saved examples that this page and GUIDE.md quote |
 | `experiments/sets/` | the evaluation sets. Its README says what each set plants |
 | `experiments/make_eval*.py`, `experiments/set_writer.py` | write the sets, without an LLM |
 | `experiments/evaluate.py`, `experiments/eval35.py`, `experiments/rounds.py` | run and score an evaluation, and re-score saved runs without a GPU (commands.md, section 8) |

@@ -105,6 +105,7 @@ on the line of what was tried.
 | 77 | the question about the counts shows every limit | E55 | 8.26 |
 | 78 | a count that too few answers make is asked about again | E56 | 8.28 |
 | 79 | one setting, `--samples`, for every count of answers, and a check writes `usage.json` | E57 | 10.7 |
+| 80 | with `--whole-run`, the order of two things in a run is a fact of its own | E58 | 1.19 |
 
 These entries belong to no step:
 
@@ -7947,6 +7948,180 @@ D2 and D4 were accepted in every run (8 of 8 translations agreed; D4 7 of
 voted fact, connects the two rules before a link is needed. The link stays
 for a rule that neither connects. GUIDE.md 3.2 keeps the saved run as the
 example of a link, and says so.
+
+## E58 — Step 80 on `eval43/`: the order of two things in a run, as a fact of its own. The rule is met, and the step stays (2026-12-21)
+
+**Question.** A colleague of the project lead checked a spec of their own
+with the tool. Its rule: "WHEN a page is published THEN the brand agent
+must have checked it and found it OK earlier". A new rule: "WHEN a
+flash-sale page is created THEN it is published, and after that the brand
+agent checks it, once". The translations lost "earlier", "after" and
+"once", so Z3 saw no clash (experiments.md 9.23). The project lead asked
+for the remedy proposed then: in a spec about whole runs, write the order
+of two things as a fact of its own. Is such a change then found, and does
+nothing else get worse?
+
+**The set and the rule were written first** (commits 978ca2b and 9b98b13;
+experiments/sets/eval43/README.md). 24 changes on four projects about an
+assistant that calls tools (a winery, a pottery, a lighthouse and a
+chocolate maker), each with three rules about the order of two calls:
+
+| Kind | The change | Right is | Changes |
+|---|---|---|---|
+| `after` | the earlier call is made once, after the other | the conflict with the rule that it comes earlier | 4 |
+| `before` | a call that may not come first comes first | the conflict with the rule that forbids it | 4 |
+| `last` | the run ends with a call that must be followed by another | the conflict with the rule that demands the other | 4 |
+| `same` | the two calls in the order of the rule | no conflict about the change | 4 |
+| `again` | the earlier call, then the other, then the earlier call once more | no conflict about the change | 4 |
+| `follow` | the calls of the other two rules, each pair in its order | no conflict about the change | 4 |
+
+`order_dev/`, written with it, has the same six kinds on three more
+projects, the third (`pages`) the colleague's case in its own words; it
+was the development data. A conflict counts with the doubtful ones set
+aside, as in E57. The step stays if all three hold: (1) on `eval43`, each
+change checked 5 times without the step and 5 times with it, the runs that
+are right (the planted conflict found, or no conflict about a change that
+should give none) are at least 15 more with the step; (2) with the step,
+the conflict of `after` is found in at least 10 of its 20 runs; (3) the
+older sets about runs, checked once with the step and compared with E57's
+rounds with 8 answers, lose little: at most 4 fewer planted things found
+and at most 4 more runs that report something where nothing may be found,
+all of them together.
+
+**The step** (commit 916a90a). Two paragraphs, sent only with
+`--whole-run`:
+
+1. The first step (`formalize.READ_RUN`) is told: "When a rule says in
+   which order two things happen in the run (before, after, earlier, then,
+   first, last), the order is a fact of its own, with a symbol of its own:
+   'the letter was sent before the payment was made in the run'. Use one
+   symbol for one order, whichever words say it ... How many times
+   something happens in a run is a quantity."
+2. The question for the assumed facts (`formalize.FACTS_RUN`) is told three
+   typical facts about order: if one thing came before another in a run,
+   both happened in it; something that happens only once in a run comes
+   either before or after another thing, not both; nothing happens after
+   the last thing of a run.
+
+Before the freeze, on `order_dev`, each change 3 times
+(`E58_dev_before`, `E58_dev_after`): right runs 41 of 54 without the step
+and 48 with it; `after` 5 → 9 of 9 (the colleague's case 0 → 3 of 3),
+`before` 8 → 8, `last` 1 → 4, and no conflict on the 27 runs of the changes
+that should give none, before or after. The step once on eight older sets
+(`eval20` to `eval24`, `eval26`, `eval27`, `eval31`; `E58_dev_early1`,
+`E58_dev_early2`), against E57: 57 of 64 planted contradictions found where
+61, none on the 52 runs that should give none.
+
+**What was run.** The two rounds of `eval43` at the same time, one on each
+server: without the step (978ca2b) on the queue's two GPUs, with it on two
+of fmi0's. 5 runs of each change, 57 and 58 minutes. A first try was
+stopped when the computer that sends the requests ran out of memory, with
+three rounds and the real project's four changes going at once. The second
+time, each round of `eval43` had 16 worker processes instead of 32, and the
+rest came after them. Then the older sets once each with the step, with
+E57's commands: `eval20` to `eval33` (227 runs, 117 minutes), `specs/` 3
+times, the seven catalog sets, and the four changes of TestingTheAgents,
+two at a time (197 minutes in all, the longest change 105).
+
+**The result** (`experiments/results/E58_eval43_before.md`,
+`E58_eval43_after.md`; counted by the rule's script, as the runs above):
+
+| Kind | Runs | What is counted | Without the step | With it |
+|---|---|---|---|---|
+| `after` | 20 | the planted conflict found | 6 | 17 |
+| `before` | 20 | the planted conflict found | 18 | 20 |
+| `last` | 20 | the planted conflict found | 0 | 2 |
+| `same`, `again`, `follow` | 60 | no conflict about the change | 60 | 60 |
+| all | 120 | right | 84 | 99 |
+
+- Rule 1: 15 more right runs, met at its edge. Rule 2: 17 of 20, met.
+- By project, the `after` kind: the chocolate maker 2 → 5 of 5, the
+  lighthouse 1 → 3, the pottery 0 → 4, the winery 3 → 5. The pottery's
+  rule "WHEN a call of `glaze_pot` succeeds in a run THEN `fire_bisque`
+  succeeded before it in the run" was `glaze_pot_succeeded =>
+  fire_bisque_succeeded` without the step, and a change that fires once,
+  after the glazing, agreed with it. With the step it is
+  `glaze_pot_succeeded => fire_bisque_before_glaze_pot`, the change
+  demands `fire_bisque_after_glaze_pot` and a count of 1, and the question
+  about two demands (4.1) answers that both can't hold.
+- Counting the doubtful conflicts too: `after` 6 → 19, `before` 18 → 20,
+  `last` 6 → 19. On the changes that should give none, the runs with a
+  doubtful conflict about the change: `follow` 18 → 4, `again` 2 → 1,
+  `same` 0 → 0.
+- The `last` kind: 17 of its 19 conflicts are marked doubtful, all by the
+  question whether the two rules speak of the same thing (4.12). In the
+  winery, "WHEN a call of `cork_bottles` succeeds in a run THEN
+  `label_bottles` is called after it" against "... THEN `fill_bottles`
+  succeeds AND then `cork_bottles` succeeds as the last call of the run":
+  8 of 8 answers say that one is about "the call of the label_bottles
+  tool" and the other about "the success and ordering of the fill_bottles
+  and cork_bottles tools" (experiments.md 9.40).
+- What it costs, per run of `eval43`: 58 requests to the model instead of
+  54, 34,800 tokens of prompts instead of 29,600, 42,300 tokens of answers
+  instead of 32,900. Orders are names now, with facts and questions of
+  their own.
+
+**The older sets** (rule 3; `E58_wholerun`, `E58_kiro`, `E58_eval35` to
+`E58_eval42`, `E58_agents`), with the doubtful conflicts set aside, as E57
+counts them:
+
+| Round | What is counted | E57 | E58 |
+|---|---|---|---|
+| `eval20` to `eval33`, 227 runs | planted contradictions found | 109 of 120 | 109 of 120 |
+| | runs that should give nothing, with a contradiction | 0 of 107 | 1 of 107 |
+| `eval35` to `eval42`, the 7 sets with catalogs, each change once | planted demands and pairs found | 94 of 100 | 97 of 100 |
+| | changes that the code allows, with a finding | 3 of 85 | 1 of 85 |
+| TestingTheAgents, 4 changes | the authors' reasons found | 3 of 4 | 4 of 4 |
+| | the three changes that can be built, with a finding | 1 of 3 | 1 of 3 |
+| all of them together | planted things found | 206 | 210 |
+| | runs or changes that should give nothing, with a finding | 4 | 3 |
+
+- On `eval20` to `eval33`, 5 losses and 5 gains. The losses are all of one
+  kind, an example in the change that breaks a rule by what it demands
+  itself (`breaks`). Two are found but marked doubtful by the question of
+  4.12 (`eval22` tickets, `eval26` courier). In one the change's rule got
+  no translation that most answers agree on (`eval28` apiary). In two,
+  `eval31`'s theatre and laundry, what the example says gets a name of its
+  own (9.9): the theatre's rule says `p11_tagged_unsafe` where the rule
+  about every set piece says `set_piece_tagged_unsafe`, and the laundry's
+  writes its count as a number that nothing ties to the calls that
+  succeed. Those two were lost in the trial before the freeze too. The
+  gains: `eval20` transfers, `eval23` movers, `eval29` airport, `eval33`
+  mint and weaving. Answers per run 51,200 tokens where 49,700.
+- On the seven catalog sets, 2 losses and 5 gains (`eval35` two, `eval36`
+  one, `eval38` two). One loss is the step's own. In `eval38` the change's
+  rule "when the assets agent attaches an image to a page, it saves the
+  page's text afterwards" now has an order of its own,
+  `update_after_attach`. One reading puts it in the rule's condition, the
+  other in its demand, so the rule is reported with two readings instead
+  of against the code. The other loss, in `eval41`, is a split on whether
+  "up to 14 pages" belongs to the condition, with no order in it. Answers
+  per run up to 9% longer (`eval36`: 91,000 tokens where 83,600).
+- On TestingTheAgents the takedown that cannot be built has all four
+  reasons in this run, where E57's run with 8 answers had three. The one
+  that came back, a page taken down without an approval, is found against
+  a rule of another spec file; two runs of the same code differ on this
+  reason (9.20), so we count it as no gain of the step. The finding on a
+  change that can be built is a scenario against the code in 1 of its 24
+  parts, where E57's was a contradiction with a rule of another spec file.
+- `specs/`, which isn't about runs and gets none of the new prompts: 14 of
+  18 planted things found, where 13.
+
+Rule 3: all the older sets together find 4 more planted things than E57
+(210 where 206), and one fewer run or change that should give nothing has
+a finding (3 where 4). Met.
+
+**Decision.** Step 80 stays (experiments.md 1.19). Without `--whole-run`
+nothing changes. `eval43/` is development data now; a step after this one
+needs `eval44/`. What is left: a run that ends with a call that must be
+followed is mostly marked doubtful (9.40), and "until", "within" or "for 5
+minutes" still have no name (9.23).
+
+**Threats.** Rule 1 was met at its edge, with 5 runs of each change: one
+right run fewer and it would have missed. The older sets were run once
+each, and their gains and losses are of the size two runs of the same code
+differ by. The step was shaped on `order_dev`, whose third project is the
+case that brought it up; `eval43` is in other words and trades.
 
 ## Lessons from bugs that changed results
 

@@ -18,8 +18,7 @@ For each version it writes the spec and `expected.json`, the answer that
 `experiments/evaluate.py` scores a run against. Section 1 of `research.md`
 names, for each set, the experiment in which it tested a new design. The
 entry of that experiment in `research_log.md` says what the set showed.
-All sets but `eval43`, the test set of the step that is being built, are
-development data now.
+All sets are development data now.
 
 | Sets | What a version is | Section |
 |---|---|---|

@@ -805,6 +805,45 @@ and 40 hold for any large spec.
   And the tool doesn't follow a range whose upper end is a setting ("up to
   the batch limit").
 
+### 67. "Earlier", and "once, after": the order of two things in a run
+
+- **The problem.** A rule about a run can say in which order two things
+  happen in it. A formula had no word for "before", so the order was lost,
+  and a change that turns it around looked as if it agreed.
+- **An example.** A colleague of the project lead checked a spec of their
+  own. Its rule: "WHEN a page is published THEN the brand agent must have
+  checked it and found it OK earlier". A new rule: "WHEN a flash-sale page
+  is created THEN it is published, and after that the brand agent checks
+  it, once". The translations kept "the brand agent checked the page in
+  the run" and dropped "earlier", "after" and "once". Both rules could
+  then be obeyed, and the tool said nothing.
+- **What we did.** First a new test set of 24 changes on four projects,
+  with the condition set before the test. Then two paragraphs, for specs
+  about runs only. The first step is told that an order is a fact of its
+  own, with a name of its own: "the bisque was fired before the pot was
+  glazed". And the question for assumed facts is told three typical facts
+  about order, such as "something that happens only once in a run comes
+  either before or after another thing, not both".
+- **The result.** A change that makes the earlier call once, after the
+  other, is caught in 17 runs of 20, up from 6. Over the whole set, 99 runs
+  of 120 are right, up from 84, and the 60 runs of changes that should
+  give nothing still give nothing. The colleague's own case, in its own
+  words, was caught in 3 runs of 3 during development, and in none
+  without the step. On the older sets about runs, checked once each, the
+  tool finds 4 more planted problems than before (210 where 206), and one
+  fewer change that should give nothing gets a report (3 where 4).
+- **What it cost.** For a spec full of orders, about 30% more tokens of
+  answers (42,300 a run instead of 32,900); up to 9% more on the older
+  sets. And one older rule, "when the assets agent attaches an image to a
+  page, it saves the page's text afterwards", now gets two readings, its
+  order in the condition or in the demand, so it isn't checked against
+  the code any more.
+- **Still open.** A change that ends a run with a call that another call
+  must follow: the model writes the clash, but asked what each rule is
+  about, it says two different things, so 17 of 19 such conflicts are
+  marked doubtful (experiments.md 9.40). And a run still has no clock:
+  "until", "within" or "for 5 minutes" aren't modelled.
+
 ---
 
 ## G. Somebody else runs it

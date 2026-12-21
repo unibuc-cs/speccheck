@@ -71,6 +71,8 @@ in full, with its tables and prompts, under its code (E5, T22).
   | `eval40/` | 28 changes on the same 3 projects, a kind for each of four repairs | 19 changes with a planted scenario against the code, 9 that should have no finding | E54 |
   | `eval41/` | 24 changes on the same 3 projects: scenarios over a limit that their words don't name | 12 changes with such a scenario; 12 that should have no finding | E55 |
   | `eval42/` | 24 changes on the same 3 projects: scenarios over the limit of the one who makes the calls, which name another limit | 12 such scenarios; 12 that should have no finding | E56 |
+  | `eval43/` | 24 changes on 4 projects about an assistant that calls tools, each with rules about the order of two calls in a run | 12 conflicts on the order alone; 12 changes that should give no conflict | E58 |
+  | `order_dev/` | 18 changes on 3 more, in the form of `eval43/`; the third holds the case that brought the problem up, in its own words | 9 conflicts; 9 changes that should give no conflict | development data (E58) |
   | `mixed/` | 1 change on one larger project, 39 scenarios in four spec files; the change adds, rewrites, removes and renames at once | 3 conflicts, 3 gaps | E22 (it tests no design change) |
   | `size/` | 4 versions of one spec of 30 requirements | 2 conflicts, 1 gap | E13 |
   | `size2/` | 4 versions of one spec of 100 requirements | 2 conflicts, 1 gap | E14 (it measures size; no rule was set) |
@@ -91,8 +93,8 @@ see commands.md, section 8.
 A row gives what we tested and the counts that decided. Size counts runs:
 "2 x 48" is two rounds of 48 that the row compares. A round usually runs
 each version 3 times. It's twice in `eval16/`, `eval17/` and `real3/` to
-`real5/`, once in `real1/`, `real2/` and E57, 5 times from E42 on, and 8
-times for E5's development specs.
+`real5/`, once in `real1/`, `real2/`, E57 and the older sets of E58, 5
+times from E42 on, and 8 times for E5's development specs.
 
 | | What | Size | Main result | Row |
 |---|---|---|---|---|
@@ -145,6 +147,7 @@ times for E5's development specs.
 | E55 | `eval41/`, held-out: the question about what a rule counts shows every limit of the catalog (step 77) | 2 x 120 runs | a scenario that goes over a limit which its words don't name is reported in 52 of 60 runs, up from 10; the 60 runs that should have no finding have none | 8.26 |
 | E56 | `eval42/`, held-out: a count that too few of the 8 answers make is asked about again (step 78) | 2 x 120 runs | a scenario over the limit of the one who makes the calls, resting on that limit: 49 of 60 runs before and 58 after; the 60 runs that should have no finding have one in 0 before and 4 after | 8.28 |
 | E57 | every set once with 8 answers and once with 4 (`--samples`, step 79); not held out | 2 x 1,056 runs | with 4 answers the model writes 46% fewer tokens and the rounds take 36% less time. 489 of 544 planted things are found, down from 491, and 12 of the 314 runs that should have no finding have one, up from 8 | 10.7 |
+| E58 | `eval43/`, held-out: the order of two things in a run as a fact of its own (step 80) | 2 x 120 runs, and the older sets about runs once | right runs 99 of 120, up from 84; the earlier call made once, after the other, found in 17 of 20, up from 6; no conflict on the 60 runs that should give none, before or after. On the older sets about runs, once each: 210 planted things found where E57 found 206, and 3 wrong reports where 4 | 1.19 |
 
 The trials (T4 to T88, with gaps) ran between and after these experiments,
 on data we'd already seen. research_log.md has them in order, with the

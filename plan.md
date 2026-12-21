@@ -41,15 +41,9 @@ stands").
 
 ## 2. What is next
 
-Being built: **the order of two things in a run, as a fact of its own**
-(experiments.md 9.23), agreed on 2026-12-21 after a colleague of the
-project lead met the limit on a spec of their own. Its test set is
-`eval43/`, and the rule that decides whether it stays is in that set's
-README. The next new test set is `eval44/`.
-
-Next up after it is **a second real project, an agent system**, for the
-paper (G4). We won't clone anything until the project lead says yes.
-Nothing else is agreed.
+Next up is **a second real project, an agent system**, for the paper (G4).
+We won't clone anything until the project lead says yes. Nothing else is
+agreed. The next new test set is `eval44/`.
 
 - Why another project: a test on real changes needs changes that we didn't
   read while we built the tool. We've read the four changes of the one real
@@ -430,6 +424,13 @@ assumed facts (5.3), checks 7 and 8 (5.6), and the examples of a change
 - With `--whole-run`, the formal model says `situation: run`. Then that
   mark isn't given, and checks 4 and 5 ask about such pairs as about any
   other, with "run" in place of "snapshot" in their prompts (5.6).
+- In a run, an order of two things is a fact of its own. The first step is
+  told to give it a name ("`fire_bisque` succeeded before `glaze_pot`"),
+  one name whichever words say it, and the question for assumed facts
+  (5.3) is told three typical facts about order: if one thing came before
+  another, both happened; something that happens only once comes either
+  before or after another thing, not both; nothing happens after the last
+  thing of a run.
 
 ### 5.3 Which facts are assumed, and how are they used?
 
@@ -1451,7 +1452,7 @@ the work is done (commands.md, section 10).
 | (not stated) | numbers that don't fit: a number that a condition leaves open is tried at the two ends of its range, and a question ties a total to its parts |
 | Refinement: an LLM rewrites the criteria before formalization | not part of the pipeline. An optional review exists, off by default (below) |
 | Reads one `requirements.md` | reads one document, or an OpenSpec change together with the existing specs, and reports only the findings that involve the change (5.8) |
-| (not stated) | one snapshot (or one run, with `--whole-run`), with no order in time: "then", "after", "until" aren't modelled |
+| (not stated) | one snapshot, or one run with `--whole-run`, in which the order of two things is a fact of its own; "until" and "within" aren't modelled |
 
 **The optional review**
 - Kiro finds one of its two blog examples (the `delete_property`

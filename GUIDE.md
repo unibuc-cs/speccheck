@@ -982,8 +982,8 @@ rules say what a whole run may contain, and next to the rules there are
 examples. The project here is a dispatcher that ships parcels
 (`experiments/sets/eval20/parcels_*`). We'll walk through three of its four
 changes, each with its saved report in `experiments/examples/`. After them
-come the last reason for a doubt (3.3) and, under a heading of their own, two
-kinds of contradiction that need no option.
+come the last reason for a doubt (3.3), an order in a run, and, under a
+heading of their own, two kinds of contradiction that need no option.
 
 **A run, not a moment** (`--whole-run`). The first change (`parcels_cross`)
 adds R6:
@@ -1103,6 +1103,32 @@ R21   "WHEN a call of `open_weekend_shift` is made THEN the agent making it is t
 4. If more than half of the answers say "different", the conflict stays in
    the report and is marked: "doubtful: the two requirements speak of two
    different things".
+
+**An order is a fact of its own** (with `--whole-run`). In a run things
+happen one after the other, but a formula has no "before". In a pottery
+project of ours (`experiments/sets/eval43/pottery_after`):
+
+```
+R2   "WHEN a call of `glaze_pot` succeeds in a run THEN `fire_bisque` succeeded before it in the run"
+R6   "WHEN ana sends a raku request THEN `glaze_pot` succeeds AND `fire_bisque` is called
+      only once in the run, after `glaze_pot`"
+```
+
+1. Without a name for the order, R2 became "if glazing succeeded, the
+   firing succeeded", and R6 agrees with that. No conflict, in 5 runs of 5.
+2. With the option, the first step is told that an order is a fact of its
+   own, with a name of its own: `fire_bisque_before_glaze_pot`. The
+   question for assumed facts (3.2) is told the typical facts about order,
+   such as "something that happens only once in a run comes either before
+   or after another thing, not both".
+3. Asked whether the two demands can hold in one run (3.2), the model says
+   no, and Z3 proves the conflict, in 4 runs of 5.
+
+Where the change ends a run with a call that another call must follow, the
+model writes the clash too, but the question above mostly answers that the
+two demands speak of different things, so the conflict is marked doubtful
+(experiments.md 9.40). And a run has an order, but no clock: "until",
+"within" or "for 5 minutes" still have no name.
 
 #### Two contradictions that need no option
 
