@@ -41,9 +41,15 @@ stands").
 
 ## 2. What is next
 
-Next up is **a second real project, an agent system**, for the paper (G4).
-We won't clone anything until the project lead says yes. Nothing else is
-agreed. The next new test set is `eval43/`.
+Being built: **the order of two things in a run, as a fact of its own**
+(experiments.md 9.23), agreed on 2026-12-21 after a colleague of the
+project lead met the limit on a spec of their own. Its test set is
+`eval43/`, and the rule that decides whether it stays is in that set's
+README. The next new test set is `eval44/`.
+
+Next up after it is **a second real project, an agent system**, for the
+paper (G4). We won't clone anything until the project lead says yes.
+Nothing else is agreed.
 
 - Why another project: a test on real changes needs changes that we didn't
   read while we built the tool. We've read the four changes of the one real
@@ -52,9 +58,9 @@ agreed. The next new test set is `eval43/`.
 - How we'll count its results: per planted conflict. The tool mostly finds
   the same things each time it checks a spec, so more specs help more than
   checking one spec again (research.md, section 3, point 5).
-- Not planned: time ("then", "after", "until"). A formal model is one
-  snapshot (or one run, with `--whole-run`), with no order in time inside
-  it.
+- Not planned: time beyond the order of two things in a run ("until",
+  "within", "for 5 minutes"). A formal model is one snapshot (or one run,
+  with `--whole-run`), with no clock inside it.
 
 A step of the work is one change to the design. research_log.md lists the
 steps that are done. **Before you plan a step, look it up in

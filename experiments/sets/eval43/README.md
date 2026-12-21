@@ -22,3 +22,25 @@ maker) has three rules about the order of two calls, and six changes.
 It's the test set of the step that writes an order as a fact of the run. It
 was written before that step, and it isn't run until the step is frozen.
 `order_dev`, written with it, is the development data.
+
+## The rule that decides whether the step stays
+
+Written before the step was tried. A conflict counts with the doubtful ones
+set aside, as in E57. The step stays if all three hold:
+
+1. On `eval43`, each change checked 5 times with the code before the step
+   and 5 times with it (120 runs each): the runs that are right are at
+   least 15 more with the step. A run is right when it finds the planted
+   conflict (`after`, `before`, `last`), or reports no conflict about the
+   change (`same`, `again`, `follow`).
+2. With the step, the planted conflict of `after`, the case that brought
+   the problem up, is found in at least 10 of its 20 runs.
+3. The older sets that are run as whole runs, checked once with the step
+   and compared with the rounds of E57 with 8 answers, lose little: in all
+   of them together (`eval20` to `eval33`, `eval35` to `eval42` with their
+   catalogs, and the four changes of TestingTheAgents), at most 4 fewer
+   planted things are found, and at most 4 more runs report something
+   where nothing may be found.
+
+`specs/` isn't about runs, so its prompts don't change. It's run three
+times all the same, and isn't counted.
