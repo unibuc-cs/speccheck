@@ -1,7 +1,7 @@
 #!/bin/bash
 # Load or save the files that are too large for this repository's history.
 #
-# The raw runs of the experiments (experiments/results/*.json, 1.7 GB) and the
+# The raw runs of the experiments (experiments/results/*.json, 2 GB) and the
 # packaged editions under docs/management (*.zip, 320 MB) aren't on any branch,
 # so a clone doesn't fetch them. They live in the same GitHub repository, on a
 # ref of their own: refs/data/large-files.

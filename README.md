@@ -285,7 +285,7 @@ of the project deals with what can go wrong there:
 | the list of symbols has several for one thing, or none for what a rule demands | if the 8 translations differ only in their symbols, it looks at those that more than half of the 8 imply, and takes the one that says the most. A rule that couldn't be written gets read a second time | GUIDE.md 3.1 |
 | two rules say opposite things in different words | the model proposes *assumed facts* ("access cannot be both granted and denied"), and the tool uses what most answers agree on. Such a fact can add a conflict, but never hides one | GUIDE.md 3.2 |
 | a contradiction needs a step that no rule states: one rule demands "an earlier call of `ask_manager` was approved", another applies "when a call of `ask_manager` is made", and nothing says an approved call was made | the tool asks the model whether the first rule's words say so. If most answers say yes, that's an assumed fact | GUIDE.md 5.1 |
-| the logic has no time, and a formula can say more than its rule's words, so some proven conflicts aren't real | they're marked *doubtful*, not hidden. For two rules that clash, the tool asks the model whether their conditions can hold together, and whether the two clash as written | GUIDE.md 3.3 |
+| the logic has little time, and a formula can say more than its rule's words, so some proven conflicts aren't real | they're marked *doubtful*, not hidden. For two rules that clash, the tool asks the model whether their conditions can hold together, and whether the two clash as written | GUIDE.md 3.3 |
 | the spec is about the runs of an agent that calls tools: rules about a whole run, examples next to rules, hundreds of scenarios | you say so with two options (`--whole-run`, `--examples`). A project with more than 100 scenarios is checked in parts | GUIDE.md 5.1, 5.2 |
 | a change demands something no spec forbids and the code doesn't allow: "the seo agent publishes the page itself", when that agent has no tool that publishes | with `--catalog`, the tool holds each rule of the change against a *catalog* of the code: its names, how they're connected, and what its comments say | GUIDE.md 5.3 |
 
@@ -396,7 +396,7 @@ what to look for in each of its files.
 | `experiments/make_eval*.py`, `experiments/set_writer.py` | write the sets, without an LLM |
 | `experiments/evaluate.py`, `experiments/eval35.py`, `experiments/rounds.py` | run and score an evaluation, and re-score saved runs without a GPU (commands.md, section 8) |
 | `experiments/compare_samples.py` | every set checked with 8 answers to every question and with 4 (`--samples`), side by side |
-| `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 1.7 GB) aren't on any branch, so a clone doesn't fetch them. `bash experiments/large_files.sh load` does |
+| `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 2 GB) aren't on any branch, so a clone doesn't fetch them. `bash experiments/large_files.sh load` does |
 | `experiments/large_files.sh` | fetches the files that are too large for the history, or saves new ones: the raw runs, and the zip files of `docs/management/` |
 | `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, and the real changes with a conflict planted in them |
 | `experiments/agents/` | speccheck on TestingTheAgents: how it's run, the script that puts its reports into one table, and the script that reads the names and connections of its catalog off the code |

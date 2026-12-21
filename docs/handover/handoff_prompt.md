@@ -97,5 +97,5 @@ sentences, with short numbered steps on one real example.
 - Run the tests (`python -m pytest tests`).
 - Score saved runs again without a GPU
   (`python -m experiments.evaluate --rescore FILE`). The raw runs come
-  with `bash experiments/large_files.sh load` (1.7 GB, from this
+  with `bash experiments/large_files.sh load` (2 GB, from this
   repository on GitHub). That's a download, so ask the user first.

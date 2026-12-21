@@ -178,7 +178,7 @@ command fetches the raw runs of our experiments, and the other saves new
 ones:
 
 ```
-bash experiments/large_files.sh load     # fetch the raw runs (1.7 GB) into experiments/results/
+bash experiments/large_files.sh load     # fetch the raw runs (2 GB) into experiments/results/
 bash experiments/large_files.sh save     # after an evaluation: put the new raw runs on GitHub
 ```
 

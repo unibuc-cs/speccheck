@@ -87,7 +87,7 @@ in full, with its tables and prompts, under its code (E5, T22).
 
 Every experiment has a table (`.md`) and its raw runs (`.json`, with the
 formalizations and the prompts) in `experiments/results/`, so you can
-score it again without a GPU. A clone doesn't fetch the raw runs (1.7 GB):
+score it again without a GPU. A clone doesn't fetch the raw runs (2 GB):
 see commands.md, section 8.
 
 A row gives what we tested and the counts that decided. Size counts runs:
