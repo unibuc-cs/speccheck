@@ -1127,8 +1127,10 @@ R6   "WHEN ana sends a raku request THEN `glaze_pot` succeeds AND `fire_bisque` 
 Where the change ends a run with a call that another call must follow, the
 model writes the clash too, but the question above mostly answers that the
 two demands speak of different things, so the conflict is marked doubtful
-(experiments.md 9.40). And a run has an order, but no clock: "until",
-"within" or "for 5 minutes" still have no name.
+(experiments.md 9.40). An order said in other words can still lose its
+name: "`temper_blade` must already have succeeded in the run" was written
+without one in 5 runs of 5 (experiments.md 9.41). And a run has an order,
+but no clock: "until", "within" or "for 5 minutes" still have no name.
 
 #### Two contradictions that need no option
 

@@ -105,7 +105,7 @@ on the line of what was tried.
 | 77 | the question about the counts shows every limit | E55 | 8.26 |
 | 78 | a count that too few answers make is asked about again | E56 | 8.28 |
 | 79 | one setting, `--samples`, for every count of answers, and a check writes `usage.json` | E57 | 10.7 |
-| 80 | with `--whole-run`, the order of two things in a run is a fact of its own | E58 | 1.19 |
+| 80 | with `--whole-run`, the order of two things in a run is a fact of its own | E58, E59 | 1.19 |
 
 These entries belong to no step:
 
@@ -8122,6 +8122,66 @@ right run fewer and it would have missed. The older sets were run once
 each, and their gains and losses are of the size two runs of the same code
 differ by. The step was shaped on `order_dev`, whose third project is the
 case that brought it up; `eval43` is in other words and trades.
+
+## E59 — Step 80 on `eval44/`: the order of two things, in other words and other trades. No gain, and it stays (2026-12-22)
+
+**Question.** Step 80 met its rule on `eval43` (E58): 99 right runs of 120
+where 84. Does the gain hold on changes that no design had seen, with the
+orders in other words and in other trades?
+
+**The set and the rule were written first** (commit 64c92fe;
+experiments/sets/eval44/README.md). 24 changes on four other projects (a
+roastery, a forge, a paper mill and a tea works), the six kinds of
+`eval43` said in other words: "`temper_blade` must already have succeeded
+in the run", "`seal_bag` succeeds first AND `fill_bag` succeeds following
+it", "after `cut_sheet` the run calls no other tool". It was also the test
+of a second solution to the same problem, which would have replaced step 80
+had it met three conditions; it met two (experiments.md 5.10).
+
+**What was run.** The code before step 80 (9b98b13) on two of fmi0's GPUs
+and step 80 on the queue's two, at the same time, each change 5 times, each
+in a git worktree that nothing touched (58 and 59 minutes).
+
+**The result** (`experiments/results/E59_eval44_before.md`,
+`E59_eval44_facts.md`), with the doubtful conflicts set aside, as in E58:
+
+| Kind | Runs | What is counted | Without step 80 | With it |
+|---|---|---|---|---|
+| `after` | 20 | the planted conflict found | 6 | 10 |
+| `before` | 20 | the planted conflict found | 20 | 19 |
+| `last` | 20 | the planted conflict found | 4 | 1 |
+| `same`, `again`, `follow` | 60 | no conflict about the change | 59 | 59 |
+| all | 120 | right | 89 | 89 |
+
+- The gain of `eval43` doesn't hold: 89 right runs with the step and
+  without it.
+- `after` is found in the roastery in 5 runs of 5, up from 1, and nowhere
+  else more often. In the forge, the first step lists
+  `temper_blade_before_grind_edge`, but "WHEN a call of `grind_edge`
+  succeeds in a run THEN `temper_blade` must already have succeeded in the
+  run" is translated `grind_edge_succeeded => temper_blade_succeeded`, so
+  the change's `temper_blade_after_grind_edge` agrees with it: 0 of 5, as
+  without the step. The tea works lose their order the same way: "the run
+  already contains a successful call of `wither_leaves`" became
+  `roll_leaves_succeeded => wither_leaves_succeeded` (0 of 5). Both rules
+  say "already", and in neither is it read as an order, in any of the 10
+  runs (experiments.md 9.41).
+- `last` in the roastery: 4 of 5 without the step, 0 with it. Without it,
+  "the run goes on to call `label_bag` afterwards" was written
+  `seal_bag_succeeded => label_bag_called_after_seal` in 4 runs of 5, which
+  clashes with "the run ends with `seal_bag`". With it, the rule was
+  `seal_bag_succeeded => label_bag_called` in all 5, with no order, so a
+  call of `label_bag` before the sealing obeys it. In the tea works both
+  find this conflict, but only as doubtful (3 and 5 runs of 5).
+- Per run of `eval44`: 56 requests, 33,000 tokens of prompts and 40,200
+  tokens of answers, where without the step 56, 29,600 and 33,600.
+
+**Decision.** Step 80 stays, as the rule of `eval44/` says, but its gain is
+shown on `eval43` alone. `eval44/` is development data now; a step after
+this one needs `eval45/`.
+
+**Threats.** Five runs of each change, as in E58, where the gain was just
+the 15 runs that its rule asked for.
 
 ## Lessons from bugs that changed results
 

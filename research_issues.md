@@ -831,7 +831,10 @@ and 40 hold for any large spec.
   words, was caught in 3 runs of 3 during development, and in none
   without the step. On the older sets about runs, checked once each, the
   tool finds 4 more planted problems than before (210 where 206), and one
-  fewer change that should give nothing gets a report (3 where 4).
+  fewer change that should give nothing gets a report (3 where 4). But on a
+  second set of 24 changes, in other words and other trades, the gain
+  didn't hold: 89 runs of 120 are right, as many as without the step
+  (E59).
 - **What it cost.** For a spec full of orders, about 30% more tokens of
   answers (42,300 a run instead of 32,900); up to 9% more on the older
   sets. And one older rule, "when the assets agent attaches an image to a
@@ -841,8 +844,10 @@ and 40 hold for any large spec.
 - **Still open.** A change that ends a run with a call that another call
   must follow: the model writes the clash, but asked what each rule is
   about, it says two different things, so 17 of 19 such conflicts are
-  marked doubtful (experiments.md 9.40). And a run still has no clock:
-  "until", "within" or "for 5 minutes" aren't modelled.
+  marked doubtful (experiments.md 9.40). An order said in other words,
+  such as "`temper_blade` must already have succeeded", can lose its name
+  again (9.41). And a run still has no clock: "until", "within" or "for
+  5 minutes" aren't modelled.
 
 ---
 

@@ -43,7 +43,7 @@ stands").
 
 Next up is **a second real project, an agent system**, for the paper (G4).
 We won't clone anything until the project lead says yes. Nothing else is
-agreed. The next new test set is `eval44/`.
+agreed. The next new test set is `eval45/`.
 
 - Why another project: a test on real changes needs changes that we didn't
   read while we built the tool. We've read the four changes of the one real
