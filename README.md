@@ -263,8 +263,11 @@ Three things hold for every finding:
   report quotes every one a finding needs, so you can judge it.
 - **There's little time in the logic.** A situation is one moment, or with
   `--whole-run` one run, in which the order of two things is a fact of its
-  own (GUIDE.md 5.1). "Until", "within" and "for 5 minutes" aren't
-  modelled.
+  own (GUIDE.md 5.1). An order said in other words can still be lost:
+  "`temper_blade` must already have succeeded in the run" was read as
+  "`temper_blade` succeeded" in 5 runs of 5. experiments.md 9.41 tells the
+  two solutions we measured, and what each got. "Until", "within" and
+  "for 5 minutes" aren't modelled.
 
 A condition can leave a number open ("a batch of 1 up to 30 blanks"). A
 conflict may then hold for just one value, and its *Proven* lines say so:
