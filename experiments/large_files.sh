@@ -27,7 +27,8 @@ save)
     last=$(git rev-parse -q --verify "$REF" || true)
     [ -n "$last" ] && git read-tree "$last"
     # With (glob), a * stays inside one folder, so docs/management/build/ isn't added.
-    git add -f -- ':(glob)experiments/results/*.json' \
+    # --ignore-removal keeps in the ref a file that is missing here.
+    git add -f --ignore-removal -- ':(glob)experiments/results/*.json' \
         ':(glob)docs/management/*.zip' ':(glob)docs/management/snapshot/*/*.zip'
     tree=$(git write-tree)
     if [ -z "$last" ] || [ "$tree" != "$(git rev-parse "$last^{tree}")" ]; then
