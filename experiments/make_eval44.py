@@ -1,0 +1,161 @@
+"""Write the test set experiments/sets/eval44.
+
+    python -m experiments.make_eval44
+
+The second set about the order of two things in a run, in the form of eval43 (make_eval43.py): four projects,
+each with three rules about the order of two calls (earlier, never, followed) and the same six changes (after,
+before, last, same, again, follow). It's the test set of the design that gives a run numbered moments, and it
+was written before that design. Its four trades are new, and the orders are said in other words than in
+eval43: "came first", "prior to", "not called yet", "goes on to call", "the final call of the run".
+"""
+
+from pathlib import Path
+
+from experiments.make_eval import write_projects
+from experiments.make_eval43 import _project43
+
+SETS = Path(__file__).parent / "sets"
+
+PROJECTS44 = {
+    "roastery": _project43(
+        "roasting", "roasting-records",
+        ("A roastery assistant handles the requests of a coffee roaster and calls the tools of its roasting line.",
+         "What the runs of the roastery assistant leave behind."),
+        ("Head roaster before a release", "A batch SHALL NOT be released in a planned run without the head roaster.",
+         "No release in a plan without the head roaster", "WHEN a call of `release_batch` succeeds in a run with a plan THEN an earlier call of `ask_head_roaster` in the run was approved"),
+        ("Cupping before release", "A batch SHALL be cupped before it is released.",
+         "A released batch was cupped first", "WHEN a call of `release_batch` succeeds in a run THEN a successful call of `cup_sample` came first in that run"),
+        ("Filling before sealing", "A bag SHALL NOT be sealed before it is filled.",
+         "No sealing ahead of the filling", "WHEN a call of `fill_bag` succeeds in a run THEN the run has not called `seal_bag` prior to it"),
+        ("Labels after sealing", "Every sealed bag SHALL get a label.",
+         "Sealing is followed by labelling", "WHEN a call of `seal_bag` succeeds in a run THEN the run goes on to call `label_bag` afterwards"),
+        ("Example: a batch is released", "WHEN omar asks to release batch b7 THEN `release_batch` is called once AND the answer gives the weight of the batch"),
+        ("Release records", "Every release SHALL be recorded.",
+         "Every release is recorded", "WHEN a call of `release_batch` succeeds THEN the run writes one release record that names the batch"),
+        {"after": ("Rush orders", "A rush order SHALL release the batch at once.",
+                   ("A rush batch is released at once", "WHEN omar sends a rush order for a batch THEN `release_batch` succeeds first AND `cup_sample` is called a single time, following `release_batch`")),
+         "before": ("Nitrogen bags", "A nitrogen request SHALL seal the bag before it fills it.",
+                    ("A nitrogen bag is sealed first", "WHEN omar sends a nitrogen request THEN `seal_bag` succeeds first AND `fill_bag` succeeds following it")),
+         "last": ("Sample bags", "A sample request SHALL end with the sealing.",
+                  ("A sample run ends with sealing", "WHEN omar sends a sample request THEN `fill_bag` succeeds AND then `seal_bag` succeeds AND the run ends with `seal_bag`")),
+         "same": ("Cupping releases", "A cupping order SHALL cup the batch and then release it.",
+                  ("A cupping batch is cupped, then released", "WHEN omar sends a cupping order for a batch THEN `cup_sample` succeeds first AND `release_batch` succeeds after it")),
+         "again": ("Competition batches", "A competition order SHALL cup the batch before and after the release.",
+                   ("A competition batch is cupped twice", "WHEN omar sends a competition order for a batch THEN `cup_sample` succeeds AND then `release_batch` succeeds AND following that `cup_sample` succeeds a second time")),
+         "follow": ("Retail bags", "A retail request SHALL fill, seal and label the bag in this order.",
+                    ("A retail bag is filled, sealed and labelled", "WHEN omar sends a retail request THEN `fill_bag` succeeds AND then `seal_bag` succeeds AND finally `label_bag` succeeds"))},
+        {"after": ("add-rush-orders", "Cafés run out of beans at the weekend."),
+         "before": ("add-nitrogen-bags", "Nitrogen bags are filled through a one-way valve."),
+         "last": ("add-sample-bags", "Sample bags carry no label of their own."),
+         "same": ("add-cupping-releases", "The head roaster cups every special batch."),
+         "again": ("add-competition-batches", "The judges want the coffee cupped after the release too."),
+         "follow": ("add-retail-bags", "Shops sell the coffee in labelled bags.")}),
+    "forge": _project43(
+        "smithing", "smithing-records",
+        ("A forge assistant handles the requests of a blacksmith and calls the tools of the forge.",
+         "What the runs of the forge assistant leave behind."),
+        ("Master smith before grinding", "An edge SHALL NOT be ground in a planned run without the master smith.",
+         "No grinding in a plan without the master smith", "WHEN a call of `grind_edge` succeeds in a run with a plan THEN an earlier call of `ask_master_smith` in the run was approved"),
+        ("Tempering before grinding", "A blade SHALL be tempered before its edge is ground.",
+         "A ground blade was tempered", "WHEN a call of `grind_edge` succeeds in a run THEN `temper_blade` must already have succeeded in the run"),
+        ("Polishing before the mark", "A blade SHALL NOT be stamped before it is polished.",
+         "No stamp ahead of the polishing", "WHEN a call of `polish_blade` succeeds in a run THEN the run did not call `stamp_mark` ahead of it"),
+        ("Register after stamping", "Every stamped blade SHALL be registered.",
+         "Stamping is followed by registering", "WHEN a call of `stamp_mark` succeeds in a run THEN `register_blade` follows at some point in the same run"),
+        ("Example: an edge is ground", "WHEN ines asks to grind the edge of blade k3 THEN `grind_edge` is called once AND the answer gives the angle of the edge"),
+        ("Grinding records", "Every grinding SHALL be recorded.",
+         "Every grinding is recorded", "WHEN a call of `grind_edge` succeeds THEN the run writes one grinding record that names the blade"),
+        {"after": ("Field repairs", "A field repair SHALL grind the edge at once.",
+                   ("A field blade is ground at once", "WHEN ines sends a field repair for a blade THEN `grind_edge` succeeds, and only then, once, `temper_blade` is called")),
+         "before": ("Signed blanks", "A signed-blank order SHALL stamp the blade before it polishes it.",
+                    ("A signed blank is stamped first", "WHEN ines sends a signed-blank order THEN `stamp_mark` succeeds first AND `polish_blade` succeeds after it")),
+         "last": ("Trade blanks", "A trade-blank order SHALL finish with the stamp.",
+                  ("A trade blank ends with the stamp", "WHEN ines sends a trade-blank order THEN `polish_blade` succeeds AND then `stamp_mark` succeeds as the final call of the run")),
+         "same": ("Kitchen knives", "A kitchen order SHALL temper the blade and then grind its edge.",
+                  ("A kitchen blade is tempered, then ground", "WHEN ines sends a kitchen order for a blade THEN `temper_blade` succeeds AND subsequently `grind_edge` succeeds")),
+         "again": ("Hard blades", "A hard-blade order SHALL temper the blade before and after the grinding.",
+                   ("A hard blade is tempered twice", "WHEN ines sends a hard-blade order THEN `temper_blade` succeeds AND then `grind_edge` succeeds AND afterwards `temper_blade` succeeds once more")),
+         "follow": ("Display blades", "A display order SHALL polish, stamp and register the blade in this order.",
+                    ("A display blade is polished, stamped and registered", "WHEN ines sends a display order THEN `polish_blade` succeeds AND then `stamp_mark` succeeds AND after that `register_blade` succeeds"))},
+        {"after": ("add-field-repairs", "Farmers need their tools back the same day."),
+         "before": ("add-signed-blanks", "The mark is pressed into the raw steel."),
+         "last": ("add-trade-blanks", "Traders register the blanks themselves."),
+         "same": ("add-kitchen-knives", "Kitchen knives are the forge's best seller."),
+         "again": ("add-hard-blades", "Hard steel needs a second tempering."),
+         "follow": ("add-display-blades", "Museums want registered blades.")}),
+    "papermill": _project43(
+        "milling", "milling-records",
+        ("A mill assistant handles the requests of a paper mill and calls the tools of its machines.",
+         "What the runs of the mill assistant leave behind."),
+        ("Foreman before drying", "A sheet SHALL NOT be dried in a planned run without the foreman.",
+         "No drying in a plan without the foreman", "WHEN a call of `dry_sheet` succeeds in a run with a plan THEN an earlier call of `ask_mill_foreman` in the run was approved"),
+        ("Testing before shipping", "A ream SHALL be tested before it is shipped.",
+         "A shipped ream was tested", "WHEN a call of `ship_ream` succeeds in a run THEN `test_strength` succeeded prior to it in the run"),
+        ("Drying before cutting", "A sheet SHALL NOT be cut before it is dried.",
+         "No cutting before the drying", "WHEN a call of `dry_sheet` succeeds in a run THEN `cut_sheet` has not been called yet in that run"),
+        ("Wrapping after cutting", "Cut sheets SHALL be wrapped.",
+         "Cutting is followed by wrapping", "WHEN a call of `cut_sheet` succeeds in a run THEN a call of `wrap_ream` comes later in the same run"),
+        ("Example: a ream is shipped", "WHEN kofi asks to ship ream r4 THEN `ship_ream` is called once AND the answer gives the carrier"),
+        ("Shipping records", "Every shipment SHALL be recorded.",
+         "Every shipment is recorded", "WHEN a call of `ship_ream` succeeds THEN the run writes one shipping record that names the ream"),
+        {"after": ("Next-day reams", "A next-day order SHALL ship the ream at once.",
+                   ("A next-day ream ships at once", "WHEN kofi sends a next-day order for a ream THEN `ship_ream` succeeds AND `test_strength` is called exactly once in the run, later than `ship_ream`")),
+         "before": ("Deckle sheets", "A deckle order SHALL cut the sheets before it dries them.",
+                    ("Deckle sheets are cut first", "WHEN kofi sends a deckle order THEN `cut_sheet` succeeds first AND `dry_sheet` succeeds later in the run")),
+         "last": ("Loose sheets", "A loose-sheet order SHALL stop after the cutting.",
+                  ("A loose-sheet run stops after cutting", "WHEN kofi sends a loose-sheet order THEN `dry_sheet` succeeds AND then `cut_sheet` succeeds AND after `cut_sheet` the run calls no other tool")),
+         "same": ("Archive reams", "An archive order SHALL test the ream and then ship it.",
+                  ("An archive ream is tested, then shipped", "WHEN kofi sends an archive order for a ream THEN `test_strength` succeeds AND later `ship_ream` succeeds")),
+         "again": ("Export reams", "An export order SHALL test the ream before and after the shipment.",
+                   ("An export ream is tested twice", "WHEN kofi sends an export order for a ream THEN `test_strength` succeeds AND then `ship_ream` succeeds AND after that `test_strength` succeeds again")),
+         "follow": ("Stationery", "A stationery order SHALL dry, cut and wrap the sheets in this order.",
+                    ("Stationery is dried, cut and wrapped", "WHEN kofi sends a stationery order THEN `dry_sheet` succeeds AND then `cut_sheet` succeeds AND after that `wrap_ream` succeeds"))},
+        {"after": ("add-next-day-reams", "Printers order paper the evening before."),
+         "before": ("add-deckle-sheets", "Deckle sheets keep their rough edge when they're cut wet."),
+         "last": ("add-loose-sheets", "Artists buy the sheets unwrapped."),
+         "same": ("add-archive-reams", "Archives want proof of strength."),
+         "again": ("add-export-reams", "Customs tests the paper after the shipment too."),
+         "follow": ("add-stationery", "A stationery shop opens next door.")}),
+    "teaworks": _project43(
+        "processing", "processing-records",
+        ("A factory assistant handles the requests of a tea factory and calls the tools of its processing hall.",
+         "What the runs of the factory assistant leave behind."),
+        ("Tea master before tasting", "Tea SHALL NOT be tasted in a planned run without the tea master.",
+         "No tasting in a plan without the tea master", "WHEN a call of `taste_tea` succeeds in a run with a plan THEN an earlier call of `ask_tea_master` in the run was approved"),
+        ("Withering before rolling", "Leaves SHALL be withered before they are rolled.",
+         "Rolled leaves were withered", "WHEN a call of `roll_leaves` succeeds in a run THEN the run already contains a successful call of `wither_leaves`"),
+        ("Tasting before packing", "Tea SHALL NOT be packed before it is tasted.",
+         "Nothing is packed before the tasting", "WHEN a call of `taste_tea` succeeds in a run THEN `pack_tea` did not happen before it in that run"),
+        ("Sealing after packing", "Packed tea SHALL be sealed.",
+         "Packing is followed by sealing", "WHEN a call of `pack_tea` succeeds in a run THEN `seal_tin` must be called subsequently in the run"),
+        ("Example: leaves are rolled", "WHEN mira asks to roll lot l6 THEN `roll_leaves` is called once AND the answer gives the weight of the lot"),
+        ("Rolling records", "Every rolling SHALL be recorded.",
+         "Every rolling is recorded", "WHEN a call of `roll_leaves` succeeds THEN the run writes one rolling record that names the lot"),
+        {"after": ("Green tea lots", "A green-tea request SHALL roll the fresh leaves.",
+                   ("A green lot is rolled fresh", "WHEN mira sends a green-tea request for a lot THEN `roll_leaves` succeeds AND `wither_leaves` runs one time only, after the rolling")),
+         "before": ("Gift tins", "A gift request SHALL pack the tea before it is tasted.",
+                    ("A gift tin is packed first", "WHEN mira sends a gift request THEN `pack_tea` succeeds AND subsequently `taste_tea` succeeds")),
+         "last": ("Bulk sacks", "A bulk request SHALL end with the packing.",
+                  ("A bulk run ends with packing", "WHEN mira sends a bulk request THEN `taste_tea` succeeds AND then `pack_tea` succeeds AND `pack_tea` is the last thing the run does")),
+         "same": ("Black tea lots", "A black-tea request SHALL wither the leaves and then roll them.",
+                  ("A black lot is withered, then rolled", "WHEN mira sends a black-tea request for a lot THEN `wither_leaves` succeeds AND next `roll_leaves` succeeds")),
+         "again": ("Oolong lots", "An oolong request SHALL wither the leaves before and after the rolling.",
+                   ("An oolong lot is withered twice", "WHEN mira sends an oolong request for a lot THEN `wither_leaves` succeeds AND then `roll_leaves` succeeds AND after that `wither_leaves` succeeds again")),
+         "follow": ("Shop tins", "A shop request SHALL taste, pack and seal the tea in this order.",
+                    ("A shop tin is tasted, packed and sealed", "WHEN mira sends a shop request THEN `taste_tea` succeeds AND then `pack_tea` succeeds AND finally `seal_tin` succeeds"))},
+        {"after": ("add-green-tea-lots", "Green tea is rolled before it wilts."),
+         "before": ("add-gift-tins", "Gift tins are filled at the counter."),
+         "last": ("add-bulk-sacks", "Bulk buyers seal the sacks themselves."),
+         "same": ("add-black-tea-lots", "Black tea is the factory's main product."),
+         "again": ("add-oolong-lots", "Oolong leaves are withered in two stages."),
+         "follow": ("add-shop-tins", "The factory shop sells sealed tins.")}),
+}
+
+
+def main() -> None:
+    root = SETS / "eval44"
+    print(f"wrote {write_projects(root, PROJECTS44)} projects to {root}/")
+
+
+if __name__ == "__main__":
+    main()

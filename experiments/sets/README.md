@@ -27,7 +27,7 @@ All sets are development data now.
 | `eval11`, `eval13`, `eval14`, `mixed`, `change_dev` | an OpenSpec project with one change | 3 |
 | `eval20` to `eval33` | a project about an assistant that calls tools, with one change | 4 |
 | `eval35` to `eval38`, `eval40` to `eval42` | a change held against the code of its project | 5 |
-| `eval43`, `order_dev` | a project about an assistant that calls tools, with one change about the order of two calls | 5 |
+| `eval43`, `order_dev`, `eval44` | a project about an assistant that calls tools, with one change about the order of two calls | 5 |
 | `real1` to `real5` | an archived change of a real OpenSpec project | 5 |
 
 ## 1. Small specs with one planted defect
@@ -356,4 +356,5 @@ Each of these sets has a `README.md` in its folder that describes it.
 |---|---|---|
 | `eval35` to `eval38`, `eval40` to `eval42` | changes held against the code of a project. Each project comes with a catalog of its code | `experiments/make_eval35.py` and the scripts after it |
 | `eval43`, `order_dev` | projects whose changes put two calls of a run in an order | `experiments/make_eval43.py` |
+| `eval44` | the same, in four other trades and with the orders in other words | `experiments/make_eval44.py` |
 | `real1` to `real5` | archived changes of a real OpenSpec project. In `real4` and `real5` each change also has one planted scenario | `experiments/real/batch.py` and `experiments/real/planted.py` |
