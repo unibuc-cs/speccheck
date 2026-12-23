@@ -313,6 +313,40 @@ specs we wrote ourselves are in `experiments/sets/`.
   `answer_status_201`). No prompt changed.
 - **The result.** 48 of 48 runs finish, up from only 7 (E25).
 
+### 68. Two spellings of a name became one
+
+- **The problem.** Our code turns every character of a value that isn't a
+  letter, a digit or `_` into `_` (entry 20). Two spellings that differ
+  only in such characters became one value.
+- **An example.** A colleague of the project lead checked the OpenSpec
+  spec of change names. Its rules say that "add-auth" is a valid name, and
+  that "add auth", "add_auth", "add-auth!", "-add-auth" and "add-auth-"
+  aren't. The model listed six values, and our code made all six
+  `add_auth`. A rule that accepts `add_auth` and one that rejects it then
+  clash, so the report had doubtful conflicts, and many of these rules got
+  no agreed translation.
+- **What we did.** Where two spellings in one list come out as one word,
+  each keeps a value of its own, named with its marks spelled out:
+  `add_hyphen_auth`, `add_space_auth`, `add_underscore_auth`. Every value
+  of such a list shows how it's written: `add_hyphen_auth (written
+  "add-auth")`. A list where nothing merges stays as it is.
+- **The result.** On the spec's three copies, 5 runs each: a conflict
+  between two of its rules about a change name in 0 runs of 15, down from
+  9. Rules left out because their translations split: 9 of 210, down from
+  42. The planted conflict is still found in 5 runs of 5. In 1,139 reads
+  of every saved spec, this was the only one where two spellings merged
+  (E60).
+- **The lesson.** A first form numbered the values (`add_auth`,
+  `add_auth_2`). The model read the number as part of the spelling: it
+  took `add_auth_2` for "add-auth-2", and the plain `add_auth` for
+  "add-auth". A name that the model reads has to say what it stands for.
+- **Still open.** 43 of the 210 rules are still left out or put to the
+  author; the rule set before the build asked for at most one in every
+  run, and 6 runs of 15 have that. Most of the rest isn't about spellings.
+  "A change name like `add-user-auth`" can also mean any name of that
+  form, and the tool can only list names (experiments.md 9.42). And in two
+  runs the first step listed no name for "a name is validated".
+
 ### 22. On real specs, most contradictions that nobody planted are not real
 
 - **The problem.** A real spec gets contradictions that nobody planted, and

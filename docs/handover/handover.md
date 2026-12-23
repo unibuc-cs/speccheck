@@ -31,7 +31,7 @@ finds of each today.
 - The tool can also use a hosted model of OpenAI (QUICKSTART.md, step 3).
   Nobody has checked a spec all the way through with one
   (experiments.md 1.17).
-- 223 tests pass. Among them are the 13 saved examples that README quotes:
+- 224 tests pass. Among them are the 13 saved examples that README quotes:
   on each saved formal model, today's checks give its saved findings
   (`tests/test_cli.py`).
 

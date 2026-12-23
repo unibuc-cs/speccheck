@@ -41,37 +41,9 @@ stands").
 
 ## 2. What is next
 
-Being built: **two spellings of a name stay two values** (agreed on
-2026-12-23, after a colleague of the project lead met the problem on a
-real spec). Before a value reaches the solver, every character that isn't
-a letter, a digit or `_` becomes `_`. So in the spec of change names,
-"add-auth" (valid) and "add auth", "add_auth", "add-auth!", "-add-auth" and
-"add-auth-" (all invalid) became one value, `add_auth`, and the rules that
-tell them apart were left out, put to the author as unclear, or in a
-doubtful conflict. The fix: where two spellings in one list come out as one
-word, each keeps a value of its own (`add_auth`, `add_auth_2`), and the
-list that the model is shown says which spelling each one stands for. A
-list where nothing merges stays as it is.
-
-It's a repair of our own code, not a new design, so it has no test set of
-its own. The rule that decides whether it stays, written before it was
-built:
-
-1. On the spec of change names (in `real1`, and twice in `real4`), each
-   checked 5 times with the fix: in every run, at most one of its 14 rules
-   about a change name (the requirements "Change Creation" and "Change Name
-   Validation") is left out or put to the author as unclear, and no run
-   reports a conflict between two of them, doubtful ones included.
-2. Every other spec or change where the read step merged two spellings, in
-   a probe that reads each spec of the saved sets once, checked 5 times
-   before the fix and 5 times with it: together, the planted conflicts
-   found are no fewer with the fix, and the runs that report something
-   where nothing may be found are no more. A conflict counts with the
-   doubtful ones set aside, as in E57.
-
-Next up after it is **a second real project, an agent system**, for the
-paper (G4). We won't clone anything until the project lead says yes.
-Nothing else is agreed. The next new test set is `eval45/`.
+Next up is **a second real project, an agent system**, for the paper
+(G4). We won't clone anything until the project lead says yes. Nothing
+else is agreed. The next new test set is `eval45/`.
 
 - Why another project: a test on real changes needs changes that we didn't
   read while we built the tool. We've read the four changes of the one real
@@ -1334,6 +1306,7 @@ flowchart TD
 | Field | What it holds |
 |---|---|
 | `symbols[].sort` | `Bool`, `Int`, `Real` or `Enum`; `values` lists the members of an Enum |
+| `symbols[].spellings` | for an Enum in which two spellings came out as one word: how each value is written, e.g. `{"add_hyphen_auth": "add-auth", "add_space_auth": "add auth"}`. The model is shown them next to the values |
 | `symbols[].event` | true for something that happens at one moment (5.2) |
 | `rules[].status` | `accepted`, `ambiguous` (with `alternative` and `differs_when`) or `rejected` (5.1) |
 | `rules[].clusters`, `entropy` | how the translations split by meaning, e.g. `[5, 3]`, and the entropy of the split (5.1) |

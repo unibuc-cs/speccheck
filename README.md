@@ -394,7 +394,7 @@ what to look for in each of its files.
 | `speccheck/refine.py` | optional LLM review, off by default |
 | `experiments/slurm/` | start the model's vLLM server: `serve.sbatch` on the cluster, through the queue, and `serve_direct.sh` straight on a machine with free GPUs |
 | `specs/` | the three small specs we developed the prompts on, each with its saved output, and `auth_change`, a small OpenSpec project with a change |
-| `tests/` | 223 tests of everything that needs no LLM, including the 13 saved examples that this page and GUIDE.md quote |
+| `tests/` | 224 tests of everything that needs no LLM, including the 13 saved examples that this page and GUIDE.md quote |
 | `experiments/sets/` | the evaluation sets. Its README says what each set plants |
 | `experiments/make_eval*.py`, `experiments/set_writer.py` | write the sets, without an LLM |
 | `experiments/evaluate.py`, `experiments/eval35.py`, `experiments/rounds.py` | run and score an evaluation, and re-score saved runs without a GPU (commands.md, section 8) |

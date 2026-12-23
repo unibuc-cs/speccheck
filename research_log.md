@@ -106,6 +106,7 @@ on the line of what was tried.
 | 78 | a count that too few answers make is asked about again | E56 | 8.28 |
 | 79 | one setting, `--samples`, for every count of answers, and a check writes `usage.json` | E57 | 10.7 |
 | 80 | with `--whole-run`, the order of two things in a run is a fact of its own | E58, E59 | 1.19 |
+| 82 | two spellings of a name that come out as one word stay two values, each named with its marks spelled out | E60 | 1.20 |
 
 These entries belong to no step:
 
@@ -8183,6 +8184,82 @@ this one needs `eval45/`.
 **Threats.** Five runs of each change, as in E58, where the gain was just
 the 15 runs that its rule asked for.
 
+## E60 — Two spellings of a name stay two values (step 82), on the spec of change names. The rule is not met, and the step stays (2026-12-23)
+
+**Question.** A colleague of the project lead checked the OpenSpec spec of
+change names. Its rules say that "add-auth" is a valid change name, and
+that "add auth", "add_auth", "add-auth!", "-add-auth" and "add-auth-"
+aren't. The model listed six values, and our repair of names that aren't
+words (step 39) made all six `add_auth`. A rule that accepts `add_auth`
+and one that rejects it then clash, so the report had doubtful conflicts,
+and many of these rules got no agreed translation. Does a value for each
+spelling fix that, and does it change anything elsewhere?
+
+**The rule was written first** (commit a7ed291, in plan.md section 2):
+
+1. On the spec of change names (in `real1`, and twice in `real4`), each
+   checked 5 times with the fix: in every run, at most one of its 14 rules
+   about a change name is left out or put to the author as unclear, and no
+   run reports a conflict between two of them, doubtful ones included.
+2. Every other spec or change where the first step merged two spellings,
+   checked 5 times before the fix and 5 times with it: the planted
+   conflicts found are no fewer, and the runs that report something where
+   nothing may be found are no more.
+
+**What was run.**
+
+- The first step alone, once on every spec of the saved sets: 1,139 reads.
+  Two spellings merged in the three copies of this spec and nowhere else,
+  so point 2 had nothing to compare.
+- The code before the fix (0dba6ca) and a first form of it (f88cf61), each
+  copy 5 times, at the same time on fmi0's GPUs and the queue's (21 and 18
+  minutes).
+- The first form numbered the values (`add_auth`, `add_auth_2`). The model
+  read a number as part of the spelling: one answer says Reading A
+  "incorrectly interprets this as 'add_auth_2'", meaning "add-auth-2". And
+  7 of 8 answers took the plain `add_auth` for "add-auth". So the second
+  form (e70fed1) names each value with its marks spelled out:
+  `add_hyphen_auth`, `add_space_auth`, `add_underscore_auth`,
+  `add_hyphen_auth_exclamation_mark`. Every value of such a list shows how
+  it's written. It ran the same way (18 and 6 minutes).
+
+**The result** (`experiments/results/E60_before.md`; `E60_after.md` for
+the first form; `E60_spelled_real1.md` and `E60_spelled_real4.md` for the
+second). The 14 rules about a change name, in 15 runs: 210 in all.
+
+| | Before | Numbers (first form) | Marks spelled out (second form) |
+|---|---|---|---|
+| runs with a conflict between two of them, doubtful ones included | 9 | 0 | 0 |
+| left out or put to the author | 75 | 44 | 43 |
+| left out: the 8 translations split | 42 | 6 | 9 |
+| asked: a spelling taken for another, or "every name but some" | 19 | 12 | 3 |
+| asked: "a name like X" read as several names | 8 | 15 | 17 |
+| asked: the same name, with the event dropped or added | 1 | 2 | 10 |
+| asked: how much the THEN demands | 5 | 9 | 4 |
+| runs with at most one left out or asked | 0 | 4 | 6 |
+| the planted conflict found | 5 of 5 | 5 of 5 | 5 of 5 |
+
+- Other conflicts about the change: none in any round with the doubtful
+  ones set aside. With them, 6 runs of 15 before the fix, and none with
+  either form.
+- What the second form leaves isn't about spellings. "WHEN a change name
+  like `add-user-auth` is validated" can also mean any name of that form,
+  and the tool can only list names, so that reading becomes a guessed list
+  (experiments.md 9.42). And two runs of `real1` hold 16 of the 43: their
+  first step listed no name for "a name is validated", so the translations
+  split between "`createChange` is called" and no event at all.
+- A run asks about as much of the model: 151 requests where 144, and
+  109,400 tokens of answers where 109,000.
+
+**Decision.** The rule isn't met: 6 runs of 15 have at most one rule left
+out or put to the author, where it asked for every run. The project lead
+kept the step all the same, in its second form (2026-12-23): no run has a
+conflict among these rules any more, and no other saved spec is touched.
+experiments.md 1.20 marks it "kept, rule not met".
+
+**Threats.** One spec, in three copies, 5 runs each. The second form was
+chosen after the first round had been read.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
@@ -8197,3 +8274,4 @@ the 15 runs that its rule asked for.
 | L8 | One snapshot, no time: a single rule can contradict a domain fact by design ("WHEN the door is open, close it" vs "a closed door is not open"). | A conflict that depends on facts needs at least two rules. | Limits what fact-based findings can claim. |
 | L9 | The explanation model drifted to a more "natural" situation for gaps: with `FALSE: order_submitted` proven, it wrote "when an order has been submitted". Seen in 2 of 2 gap explanations of one report run, despite L4. | The answer schema now starts with a `situation` field: the model must restate the proven situation fact by fact before it explains. After: 8 of 8 gap explanations faithful (6 in a probe, 2 in the regenerated reports). | Small numbers, but the direction is clear: make the model restate before it explains. |
 | L10 | Temperature 0 does not make the read step repeatable on the batched server: in 10 "greedy" runs `delete_property` got 4 different symbol lists, `auth_openspec` 2, `order` 1 (E2a). | None; reported as it is. | "Fixed symbols" in E1 and E2 means "temperature 0", not "identical". |
+| L11 | Our repair of names that aren't words turned "add-auth" and "add auth" into one value, `add_auth`, so two rules that tell them apart clashed in 9 runs of 15 (E60). | Two spellings that come out as one word keep a value each, named with their marks spelled out (step 82). | A repair of the model's output can lose what the model got right. |
