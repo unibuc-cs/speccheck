@@ -41,50 +41,9 @@ stands").
 
 ## 2. What is next
 
-Being built: **a reading that differs only on names the rule doesn't
-give isn't asked about** (agreed on 2026-12-23; experiments.md 9.42).
-"WHEN a change name like `add-user-auth` is validated THEN validation
-returns valid" is translated as that one name. The model proposes "any
-name of that form" as another reading, and since the tool can only list
-names, that reading becomes a guessed list and the answers split. The step:
-a reading proposed for a rule whose 8 translations agreed isn't asked about
-when the rule gives a value as an example ("like X", "such as X", "e.g. X",
-"for example X", "for instance X") and Z3 proves that the reading and the
-translation agree whenever the value is X.
-
-Its test set is `eval45/`, written before the step:
-
-- half A, four projects whose change gives examples of values, each with
-  an outcome of its own ("a file like `setup.exe` is rejected"). Each
-  change comes alone, and once more with a planted conflict on one of the
-  examples;
-- half B, four projects whose change says "such as X" (or "for example X",
-  "e.g. X") and means the whole kind ("a payment such as a card payment").
-  An existing rule treats another member of the kind otherwise ("a bank
-  transfer is not retried"): the planted case is caught when the conflict
-  is reported or the new rule is put to the author as unclear. Each change
-  comes once more with an existing rule that agrees with it, where nothing
-  may be reported.
-
-The rule that decides whether the step stays. Each case is checked 5 times
-with the code before the step. Each run is scored as it is and with the
-questions the step skips taken out, so the two scores differ only by the
-step:
-
-1. Half A: the rules of the change put to the author as unclear fall by at
-   least half, the planted conflicts found are no fewer, and the quiet
-   changes with a conflict are no more.
-2. Half B: the planted cases caught are no fewer, and the quiet changes
-   with a conflict are no more.
-3. On the saved runs of E57, the status of no rule changes.
-
-A conflict counts with the doubtful ones set aside, as in E57. A round
-with the step, 5 runs of each case, shows that the built step skips the
-questions that were counted.
-
-Next up after it is **a second real project, an agent system**, for the
-paper (G4). We won't clone anything until the project lead says yes.
-Nothing else is agreed. The next new test set is `eval46/`.
+Next up is **a second real project, an agent system**, for the paper
+(G4). We won't clone anything until the project lead says yes. Nothing
+else is agreed. The next new test set is `eval46/`.
 
 - Why another project: a test on real changes needs changes that we didn't
   read while we built the tool. We've read the four changes of the one real

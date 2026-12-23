@@ -274,6 +274,13 @@ conflict may then hold for just one value, and its *Proven* lines say so:
 "This is the largest value they allow, 30; with other values the
 requirements may be obeyed." (GUIDE.md 5.1)
 
+A rule that gives a value as an example ("WHEN a change name like
+`add-user-auth` is validated") is checked for that value alone, and it's
+often put to you as an ambiguity, because the logic can't say "any name of
+that form". We tried leaving that question out, and it also lost fair ones:
+"a room such as a double room" can mean any room. experiments.md 9.42 has
+the numbers.
+
 For what the tool doesn't find, each with an example and its size, see
 section 9 of [experiments.md](experiments.md).
 

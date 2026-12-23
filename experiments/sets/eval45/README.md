@@ -32,7 +32,7 @@ both halves, so the words alone don't tell the halves apart.
 
 ## The rule that decides
 
-Written before the step was built (plan.md section 2). Each case is checked
+Written before the step was built (commit 212ed1a). Each case is checked
 5 times with the code before the step (80 runs). Each run is scored as it
 is, and once more with the questions that the step skips taken out, so the
 two scores differ only by the step. A conflict counts with the doubtful

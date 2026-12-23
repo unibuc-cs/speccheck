@@ -132,7 +132,7 @@ These entries belong to no step:
 | T87 | the real project once more, from a fresh clone, with the check against the code |
 | T88 | the second example of the Kiro blog, five runs with today's tool |
 
-The lessons L1 to L10 are one table at the end of the file.
+The lessons L1 to L11 are one table at the end of the file.
 
 ## Common setup
 

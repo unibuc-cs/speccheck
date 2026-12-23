@@ -3,7 +3,7 @@
     python -m experiments.make_eval45
 
 The test set of the step that doesn't ask about a reading that differs from the translation only on names the
-rule doesn't give (plan.md section 2, experiments.md 9.42). It was written before that step. Each project is an
+rule doesn't give (experiments.md 9.42). It was written before that step, which E61 measured on it. Each project is an
 OpenSpec project with one spec file of three requirements and one change that adds to it.
 
 Half A: the change gives examples of values, each with an outcome of its own, as the OpenSpec spec of change

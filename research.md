@@ -74,6 +74,7 @@ in full, with its tables and prompts, under its code (E5, T22).
   | `eval43/` | 24 changes on 4 projects about an assistant that calls tools, each with rules about the order of two calls in a run | 12 conflicts on the order alone; 12 changes that should give no conflict | E58 |
   | `order_dev/` | 18 changes on 3 more, in the form of `eval43/`; the third holds the case that brought the problem up, in its own words | 9 conflicts; 9 changes that should give no conflict | development data (E58) |
   | `eval44/` | 24 changes on 4 projects about an assistant that calls tools, each with rules about the order of two calls in a run, said in other words than in `eval43/` | 12 conflicts on the order alone; 12 changes that should give no conflict | E59 |
+  | `eval45/` | 16 changes on 8 small OpenSpec projects: examples of values, each with an outcome of its own ("a file like `setup.exe` is rejected"), or "such as X" that means the whole kind | 4 conflicts on an example and 4 on a kind; 8 changes that should give no conflict | development data (E61) |
   | `mixed/` | 1 change on one larger project, 39 scenarios in four spec files; the change adds, rewrites, removes and renames at once | 3 conflicts, 3 gaps | E22 (it tests no design change) |
   | `size/` | 4 versions of one spec of 30 requirements | 2 conflicts, 1 gap | E13 |
   | `size2/` | 4 versions of one spec of 100 requirements | 2 conflicts, 1 gap | E14 (it measures size; no rule was set) |
@@ -154,10 +155,11 @@ times from E42 on, and 8 times for E5's development specs.
 
 The trials (T4 to T88, with gaps) ran between and after these experiments,
 on data we'd already seen. research_log.md has them in order, with the
-bugs that changed results (L1 to L10). E20, E21, E41, E44 to E47 and E53
-tested what didn't stay, or other models: lines 7.3, 1.12, 7.6, 1.14 to
-1.16, 1.18 and 2.15 of experiments.md, in that order. A set used only by
-them is marked development data (T69: the trial that used it later).
+bugs that changed results (L1 to L11). E20, E21, E41, E44 to E47, E53 and
+E61 tested what didn't stay, or other models: lines 7.3, 1.12, 7.6, 1.14
+to 1.16, 1.18, 2.15 and 2.16 of experiments.md, in that order. A set
+used only by them is marked development data (T69: the trial that used it
+later).
 
 To score a saved run again, see commands.md, section 8. For E1 to E3: `python
 -m experiments.stability --rescore experiments/results/E3_refine.json`.
