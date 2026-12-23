@@ -8,7 +8,7 @@ does with the answers.
 from speccheck.checks import Switches, analyze, settled
 from speccheck.explain import evidence, render
 from speccheck.logic import Vocabulary
-from speccheck.probe import FACT_SYSTEM, LINK_SYSTEM, QUESTION_SYSTEM, READINGS_SYSTEM, _examples, ask_about_each_rule
+from speccheck.probe import FACT_SYSTEM, LINK_SYSTEM, QUESTION_SYSTEM, READINGS_SYSTEM, ask_about_each_rule
 
 from shared import Counting, symbols
 
@@ -220,58 +220,6 @@ def test_a_split_in_the_samples_is_settled_by_the_words():
     assert [p["reading"] for p in formal["rules"][0]["probes"]] == ["14 days or more"]
     assert ambiguities(analyze(formal)) == []                       # the words decide, so the split was noise
     assert len(ambiguities(analyze(formal, use=Switches(questions=False)))) == 1  # as the samples left it
-
-
-# ---------------------------------------------- a value given as an example
-
-
-def formal_with_an_example(status="accepted", alternative=None):
-    """Return a model with one rule that gives a value as an example: a file like setup.exe is rejected."""
-    rule = {"id": "U4", "text": "WHEN a file like `setup.exe` is uploaded THEN the shop rejects the upload",
-            "status": status, "reading": "setup.exe is rejected",
-            "antecedent": "(= file setup_exe)", "consequent": "upload_rejected"}
-    if alternative:
-        rule["alternative"] = alternative
-    return {"symbols": [{"name": "file", "sort": "Enum", "values": ["setup_exe", "poster_pdf", "bundle_zip"],
-                         "description": "the uploaded file"}, *symbols("upload_rejected")],
-            "background": [], "rules": [rule]}
-
-
-# Every program file, a guess at "files like setup.exe": the same as the translation for setup.exe itself.
-PROGRAMS = {"reading": "every program file is rejected",
-            "antecedent": "(or (= file setup_exe) (= file bundle_zip))", "consequent": "upload_rejected"}
-ACCEPTED = {"reading": "setup.exe is accepted", "antecedent": "(= file setup_exe)", "consequent": "(not upload_rejected)"}
-
-
-def test_a_reading_that_differs_only_off_the_example_is_not_asked_about():
-    formal = formal_with_an_example()
-    ask_about_each_rule(FakeLLM([PROGRAMS, ACCEPTED]), formal, Vocabulary(formal["symbols"]), "", temperature=0.7)
-    assert [probe["reading"] for probe in formal["rules"][0]["probes"]] == ["setup.exe is accepted"]
-
-
-def test_the_second_group_of_a_split_is_asked_about_even_off_the_example():
-    formal = formal_with_an_example(status="ambiguous", alternative=PROGRAMS)
-    ask_about_each_rule(FakeLLM(), formal, Vocabulary(formal["symbols"]), "", temperature=0.7)
-    assert [probe["reading"] for probe in formal["rules"][0]["probes"]] == ["every program file is rejected"]
-
-
-def test_the_values_given_as_examples():
-    def enum(name, *values, spellings=None):
-        return {"name": name, "sort": "Enum", "values": list(values), **({"spellings": spellings} if spellings else {})}
-
-    payment = [enum("payment_method", "card", "bank_transfer")]
-    assert _examples("WHEN a payment such as a card payment is declined", payment) == [("payment_method", "card")]
-    assert _examples("WHEN a vehicle, for example a car, boards", [enum("vehicle", "car", "van")]) == [("vehicle", "car")]
-    assert _examples("WHEN a visitor, e.g. a student, enters", [enum("visitor", "student", "member")]) == [
-        ("visitor", "student")]
-    assert _examples("WHEN a dog like a great dane is checked in", [enum("breed", "beagle", "great_dane")]) == [
-        ("breed", "great_dane")]
-    # In a list where two spellings would merge, a value matches its own spelling only.
-    names = [enum("change_name", "add_hyphen_auth", "add_hyphen_auth_exclamation_mark",
-                  spellings={"add_hyphen_auth": "add-auth", "add_hyphen_auth_exclamation_mark": "add-auth!"})]
-    assert _examples("WHEN a change name like add-auth! is validated", names) == [
-        ("change_name", "add_hyphen_auth_exclamation_mark")]
-    assert _examples("WHEN a payment by card is declined", payment) == []
 
 
 # ------------------------------------------- findings that depend on a reading

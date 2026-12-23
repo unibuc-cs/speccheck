@@ -31,7 +31,6 @@ ask about two rules that react to two different events.
 """
 
 import itertools
-import re
 from collections import Counter
 from typing import NamedTuple
 
@@ -61,8 +60,6 @@ class Question(NamedTuple):
 ANSWERS = 8
 # At most this many other readings are tried for each rule.
 MAX_READINGS = 3
-# The words that give a value as an example: "a change name like add-user-auth" (_examples).
-EXAMPLE = re.compile(r"\b(?:like|such as|e\.g\.|for example|for instance)[,:]?\s+", re.IGNORECASE)
 # `ask_demands_together` asks about at most this many pairs of rules, the first ones in the
 # document (pairs with a rule of a change go first). The six-rule specs of the
 # evaluation have 2 to 5 pairs each; a part of a real project has 200. The report
@@ -192,8 +189,7 @@ def ask_about_each_rule(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: 
     - Is the translation the only reading of the words? The model proposes other
       readings, and for one that differs it's shown a situation where the two differ.
       If the translation gets half of the answers or fewer, the rule is reported as
-      ambiguous (checks.settled). A reading that differs only on values the rule
-      doesn't give isn't asked about ("a file like setup.exe": _examples).
+      ambiguous (checks.settled).
     - Does the rule demand what a link about it claims ("removing the record means that
       it is no longer kept")? The link stays if most answers say so.
     - Does the rule agree with a voted fact that makes it impossible to obey? The fact
@@ -235,11 +231,10 @@ def ask_about_each_rule(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: 
 
     proposals = in_threads(readings_of, agreed)
 
-    # With Z3: drop the readings that mean the same as the translation, or the same
-    # on the rule's own example, and pick the situations to ask about.
+    # With Z3: drop the readings that mean the same as the translation, and
+    # pick the situations to ask about.
     for rule, proposed in zip(agreed, proposals):
-        rule["probes"] = _other_readings(vocab, rule, proposed, facts, same_symbols=True,
-                                         examples=_examples(rule["text"], formal["symbols"]))
+        rule["probes"] = _other_readings(vocab, rule, proposed, facts, same_symbols=True)
         if keep_answers:
             rule["proposed_readings"] = proposed
     for rule in split:
@@ -322,7 +317,7 @@ def ask_about_each_rule(llm: LLM, formal: dict, vocab: Vocabulary, symbol_list: 
 
 
 def _other_readings(vocab: Vocabulary, rule: dict, proposed: list[dict], facts: list,
-                    same_symbols: bool, examples: list[tuple[str, str]] = ()) -> list[dict]:
+                    same_symbols: bool) -> list[dict]:
     """Return the proposed readings that differ from the translation, each with its situations.
 
     A reading gets up to two situations: one where the translation is obeyed and the
@@ -332,10 +327,6 @@ def _other_readings(vocab: Vocabulary, rule: dict, proposed: list[dict], facts: 
                   other symbols usually borrows a condition from another requirement
                   ("only if the order is not canceled"), and the answers would then be
                   about that requirement.
-    examples      the values that the rule gives as examples (_examples). A reading that
-                  agrees with the translation whenever a symbol has such a value is dropped:
-                  "a change name like add-user-auth" read as "any name of that form" differs
-                  only on names that the words don't give, and the logic can only list them.
     """
     translation = vocab.rule(rule)
     kept, kept_rules = [], []
@@ -348,8 +339,6 @@ def _other_readings(vocab: Vocabulary, rule: dict, proposed: list[dict], facts: 
             continue  # a reading about other facts
         if vocab.same_meaning(translation, other):
             continue  # means the same as the translation
-        if _same_on_example(vocab, translation, other, examples):
-            continue  # means the same for the rule's own example
         if any(vocab.same_meaning(other, earlier) for earlier in kept_rules):
             continue  # means the same as a reading already kept
         relevant = vocab.symbols_in(translation.formula) | vocab.symbols_in(other.formula)
@@ -367,42 +356,6 @@ def _other_readings(vocab: Vocabulary, rule: dict, proposed: list[dict], facts: 
         kept.append({"reading": reading["reading"], "antecedent": reading["antecedent"],
                      "consequent": reading["consequent"], "situations": situations})
     return kept
-
-
-def _examples(text: str, symbols: list[dict]) -> list[tuple[str, str]]:
-    """Return the (symbol, value) pairs whose value the text gives as an example:
-
-        "WHEN a change name like add-user-auth is validated"   [("change_name", "add_user_auth")]
-        "WHEN a payment such as a card payment is declined"    [("payment_method", "card")]
-
-    A value matches one to four words after "like", "such as", "e.g.", "for example" or
-    "for instance", with a leading "a", "an" or "the" skipped, as formalize._repair_symbols
-    makes a word of them, or as the spelling the value says it stands for.
-    """
-    def word(name: str) -> str:  # as formalize._repair_symbols has it: "add-user-auth" -> add_user_auth
-        return re.sub(r"[^A-Za-z0-9_]", "_", name).strip("_").lower()
-
-    found = []
-    for match in EXAMPLE.finditer(" ".join(text.split())):
-        after = match.string[match.end():].split()
-        if after and after[0].lower() in ("a", "an", "the"):
-            after = after[1:]
-        candidates = {" ".join(after[:count]).strip("`'\".,;:()") for count in range(1, 5)}
-        for symbol in symbols:
-            spellings = symbol.get("spellings", {})
-            found += [(symbol["name"], value) for value in symbol.get("values", [])
-                      if spellings.get(value, value) in candidates
-                      or (value not in spellings and value.lower() in map(word, candidates))]
-    return found
-
-
-def _same_on_example(vocab: Vocabulary, translation, other, examples: list[tuple[str, str]]) -> bool:
-    """Return True if Z3 proves that the two readings agree whenever a symbol of the translation has
-    one of the example values (_examples): they differ only for values the words don't give."""
-    used = vocab.symbols_in(translation.formula)
-    return any(name in used and vocab.implies([vocab.parse(f"(= {name} {value})")],
-                                              translation.formula == other.formula)
-               for name, value in examples)
 
 
 def _pair_prompt(rule: dict, probe: dict, situation: dict, translation_first: bool,
