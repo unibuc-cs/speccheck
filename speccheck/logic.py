@@ -41,13 +41,18 @@ def describe(witness: dict, descriptions: dict) -> str:
         if isinstance(value, bool):
             lines.append(f"- {'TRUE' if value else 'FALSE'}: {name} ({meaning})")
         else:
-            lines.append(f"- {name} = {value} ({meaning})")
+            written = descriptions.get(str(value))  # a value that stands for one of two spellings
+            lines.append(f"- {name} = {value}{', ' + written if written else ''} ({meaning})")
     return "\n".join(lines)
 
 
 def descriptions_of(formal: dict) -> dict:
-    """Return the description of each symbol of a formal model, by its name: what `describe` takes."""
-    return {s["name"]: s["description"] for s in formal["symbols"]}
+    """Return what `describe` takes: by name, the description of each symbol of a formal model,
+    and for a value that stands for one of two spellings, how it's written: 'written "add-auth"'.
+    """
+    return {**{value: f'written "{spelling}"' for s in formal["symbols"]
+               for value, spelling in s.get("spellings", {}).items()},
+            **{s["name"]: s["description"] for s in formal["symbols"]}}
 
 
 @dataclass

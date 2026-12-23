@@ -391,10 +391,16 @@ def _symbol_list(symbols: list[dict], hidden: set = frozenset()) -> str:
     """Return the symbols as every prompt shows them, one per line, minus the hidden ones.
 
     Example line:  - order_submitted: Bool, event - An order has been submitted.
+    A value that stands for one of two spellings says which (_repair_symbols):
+                   - change_name: Enum {add_auth_2 (written "add-auth"), add_auth (written "add_auth")} - ...
     """
+    def value(symbol: dict, name: str) -> str:
+        spelling = symbol.get("spellings", {}).get(name)
+        return f'{name} (written "{spelling}")' if spelling else name
+
     return "\n".join(
         f"- {s['name']}: {s['sort']}"
-        + (f" {{{', '.join(s['values'])}}}" if s["sort"] == "Enum" else "")
+        + (f" {{{', '.join(value(s, v) for v in s['values'])}}}" if s["sort"] == "Enum" else "")
         + (", event" if s.get("event") else "")
         + f" - {s['description']}"
         for s in symbols if s["name"] not in hidden
@@ -490,6 +496,7 @@ def _repair_symbols(symbols: list[dict]) -> tuple[list[dict], dict]:
         answer_status: Enum {200, 201, 409}              numbers
         shell: Enum {zsh, bash}, and a symbol zsh        one name for two things
         skills_dir: Enum {skills}                        one value: always the same
+        change_name: Enum {add-auth, add auth}           two spellings, one word: add_auth
 
     Return the repaired list, and {old name: new name} for each symbol whose own name
     changed (a rule may name it as its trigger). A list without slips comes back as is.
@@ -512,19 +519,34 @@ def _repair_symbols(symbols: list[dict]) -> tuple[list[dict], dict]:
     for symbol in usable:
         if symbol["sort"] != "Enum":
             continue
-        values = []
-        # dict.fromkeys: the same value listed twice is one value. A value that would
-        # start with a digit, or is already a name or a value, gets its symbol's name
-        # in front: answer_status_200, shell_zsh.
-        for value in dict.fromkeys(word(value) for value in symbol.get("values", [])):
+        listed = list(dict.fromkeys(symbol.get("values", [])))  # the same value listed twice is one value
+        # Two spellings that come out as one word stay two values. The one that is the
+        # word already keeps it, the others are numbered in the order listed:
+        # "add-auth", "add_auth", "add auth" -> add_auth_2, add_auth, add_auth_3.
+        by_word = {}
+        for spelling in sorted(listed, key=lambda spelling: spelling != word(spelling)):
+            by_word.setdefault(word(spelling), []).append(spelling)
+        names = {spelling: base if number == 1 or not base else f"{base}_{number}"
+                 for base, group in by_word.items() for number, spelling in enumerate(group, 1)}
+        values, spellings = [], dict(symbol.get("spellings", {}))
+        for spelling in listed:
+            value = names[spelling]
+            # A value that would start with a digit, or is already a name or a value,
+            # gets its symbol's name in front: answer_status_200, shell_zsh.
             if not value or value[0].isdigit() or value in taken:
                 value = f"{symbol['name']}_{value}".rstrip("_")
             if value not in taken:
                 taken.add(value)
                 values.append(value)
+                if word(spelling) and len(by_word[word(spelling)]) > 1:
+                    spellings[value] = spelling
         symbol["values"] = values
+        spellings = {value: spellings[value] for value in values if value in spellings}
+        symbol.pop("spellings", None)
         if len(values) < 2:  # an enum needs two values: this one becomes a yes/no symbol
             symbol.update(sort="Bool", values=[])
+        elif spellings:
+            symbol["spellings"] = spellings  # _symbol_list and logic.describe show them
     return usable, renamed
 
 

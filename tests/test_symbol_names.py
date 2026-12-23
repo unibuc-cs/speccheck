@@ -3,8 +3,8 @@
 No LLM, no GPU.
 """
 
-from speccheck.formalize import READ_SYSTEM, _read, _repair_symbols
-from speccheck.logic import Vocabulary
+from speccheck.formalize import READ_SYSTEM, _read, _repair_symbols, _symbol_list
+from speccheck.logic import Vocabulary, describe, descriptions_of
 
 
 def symbol(name: str, sort: str = "Bool", values: tuple = (), event: bool = False) -> dict:
@@ -38,6 +38,24 @@ def test_one_name_for_two_things():
     assert usable[0]["values"] == ["shell_zsh", "bash"]                      # the value gives way to the symbol
     assert usable[2]["values"] == ["linux", "os_bash"]                       # and to the value of an earlier symbol
     Vocabulary(usable)
+
+
+def test_two_spellings_of_one_word_stay_two_values():
+    names = ("add-auth", "add auth", "add_auth", "add-auth!", "Add-Auth", "refactor")
+    usable, _ = _repair_symbols([symbol("change_name", "Enum", names)])
+    # The one that is the word already keeps it, the others are numbered in the order listed.
+    assert usable[0]["values"] == ["add_auth_2", "add_auth_3", "add_auth", "add_auth_4", "Add_Auth", "refactor"]
+    assert usable[0]["spellings"] == {"add_auth_2": "add-auth", "add_auth_3": "add auth", "add_auth": "add_auth",
+                                      "add_auth_4": "add-auth!"}
+    assert _repair_symbols(usable) == (usable, {})  # the second read hands the list back: it stays as it is
+    assert Vocabulary(usable).parse("(and (= change_name add_auth_2) (not (= change_name add_auth)))") is not None
+    # Every prompt and every situation says which spelling a value stands for, and only where two merged.
+    assert ('{add_auth_2 (written "add-auth"), add_auth_3 (written "add auth"), add_auth (written "add_auth"), '
+            'add_auth_4 (written "add-auth!"), Add_Auth, refactor}') in _symbol_list(usable)
+    descriptions = descriptions_of({"symbols": usable})
+    assert describe({"change_name": "add_auth_2"}, descriptions) == \
+        '- change_name = add_auth_2, written "add-auth" (about change_name)'
+    assert describe({"change_name": "refactor"}, descriptions) == "- change_name = refactor (about change_name)"
 
 
 def test_an_enum_with_one_value_becomes_a_yes_no_symbol():
