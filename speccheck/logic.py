@@ -41,14 +41,14 @@ def describe(witness: dict, descriptions: dict) -> str:
         if isinstance(value, bool):
             lines.append(f"- {'TRUE' if value else 'FALSE'}: {name} ({meaning})")
         else:
-            written = descriptions.get(str(value))  # a value that stands for one of two spellings
+            written = descriptions.get(str(value))  # how the value is written, where its list says it
             lines.append(f"- {name} = {value}{', ' + written if written else ''} ({meaning})")
     return "\n".join(lines)
 
 
 def descriptions_of(formal: dict) -> dict:
     """Return what `describe` takes: by name, the description of each symbol of a formal model,
-    and for a value that stands for one of two spellings, how it's written: 'written "add-auth"'.
+    and how a value is written, where its list says it (formalize._repair_symbols): 'written "add-auth"'.
     """
     return {**{value: f'written "{spelling}"' for s in formal["symbols"]
                for value, spelling in s.get("spellings", {}).items()},

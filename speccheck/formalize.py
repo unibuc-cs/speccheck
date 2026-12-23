@@ -30,6 +30,8 @@ The prompts below are generic: nothing in this file is about any one spec.
 
 import math
 import re
+import unicodedata
+from collections import Counter
 
 import z3
 
@@ -391,8 +393,8 @@ def _symbol_list(symbols: list[dict], hidden: set = frozenset()) -> str:
     """Return the symbols as every prompt shows them, one per line, minus the hidden ones.
 
     Example line:  - order_submitted: Bool, event - An order has been submitted.
-    A value that stands for one of two spellings says which (_repair_symbols):
-                   - change_name: Enum {add_auth_2 (written "add-auth"), add_auth (written "add_auth")} - ...
+    In a list where two spellings would merge, a value says how it's written (_repair_symbols):
+                   - change_name: Enum {add_hyphen_auth (written "add-auth"), add_space_auth (written "add auth"), refactor} - ...
     """
     def value(symbol: dict, name: str) -> str:
         spelling = symbol.get("spellings", {}).get(name)
@@ -504,6 +506,12 @@ def _repair_symbols(symbols: list[dict]) -> tuple[list[dict], dict]:
     def word(name: str) -> str:  # every character that isn't a letter, a digit or "_" becomes "_": timed_out
         return re.sub(r"[^A-Za-z0-9_]", "_", name).strip("_")
 
+    def spelled(name: str) -> str:  # each mark is named: "add-auth!" -> add_hyphen_auth_exclamation_mark
+        marks = {" ": "space", "-": "hyphen", "_": "underscore", ".": "dot", "/": "slash"}
+        named = re.sub(r"[^A-Za-z0-9]",
+                       lambda mark: f" {marks.get(mark[0]) or unicodedata.name(mark[0], 'mark').lower()} ", name)
+        return re.sub(r"[^A-Za-z0-9]+", "_", named).strip("_")
+
     usable, renamed = [], {}
     for symbol in symbols:
         name = word(symbol["name"])
@@ -520,17 +528,14 @@ def _repair_symbols(symbols: list[dict]) -> tuple[list[dict], dict]:
         if symbol["sort"] != "Enum":
             continue
         listed = list(dict.fromkeys(symbol.get("values", [])))  # the same value listed twice is one value
-        # Two spellings that come out as one word stay two values. The one that is the
-        # word already keeps it, the others are numbered in the order listed:
-        # "add-auth", "add_auth", "add auth" -> add_auth_2, add_auth, add_auth_3.
-        by_word = {}
-        for spelling in sorted(listed, key=lambda spelling: spelling != word(spelling)):
-            by_word.setdefault(word(spelling), []).append(spelling)
-        names = {spelling: base if number == 1 or not base else f"{base}_{number}"
-                 for base, group in by_word.items() for number, spelling in enumerate(group, 1)}
+        # Two spellings that come out as one word stay two values, each named with its
+        # marks spelled out: "add-auth", "add auth" -> add_hyphen_auth, add_space_auth.
+        # A number or the plain word would read as another name (add_auth_2: "add-auth-2").
+        count = Counter(word(spelling) for spelling in listed)
+        merging = any(number > 1 for base, number in count.items() if base)
         values, spellings = [], dict(symbol.get("spellings", {}))
         for spelling in listed:
-            value = names[spelling]
+            value = spelled(spelling) if word(spelling) and count[word(spelling)] > 1 else word(spelling)
             # A value that would start with a digit, or is already a name or a value,
             # gets its symbol's name in front: answer_status_200, shell_zsh.
             if not value or value[0].isdigit() or value in taken:
@@ -538,7 +543,7 @@ def _repair_symbols(symbols: list[dict]) -> tuple[list[dict], dict]:
             if value not in taken:
                 taken.add(value)
                 values.append(value)
-                if word(spelling) and len(by_word[word(spelling)]) > 1:
+                if merging and value != spelling:  # in such a list, each value says how it's written
                     spellings[value] = spelling
         symbol["values"] = values
         spellings = {value: spellings[value] for value in values if value in spellings}

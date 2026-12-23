@@ -43,19 +43,25 @@ def test_one_name_for_two_things():
 def test_two_spellings_of_one_word_stay_two_values():
     names = ("add-auth", "add auth", "add_auth", "add-auth!", "Add-Auth", "refactor")
     usable, _ = _repair_symbols([symbol("change_name", "Enum", names)])
-    # The one that is the word already keeps it, the others are numbered in the order listed.
-    assert usable[0]["values"] == ["add_auth_2", "add_auth_3", "add_auth", "add_auth_4", "Add_Auth", "refactor"]
-    assert usable[0]["spellings"] == {"add_auth_2": "add-auth", "add_auth_3": "add auth", "add_auth": "add_auth",
-                                      "add_auth_4": "add-auth!"}
+    # Each is named with its marks spelled out: a number or the plain word would read as another name.
+    assert usable[0]["values"] == ["add_hyphen_auth", "add_space_auth", "add_underscore_auth",
+                                   "add_hyphen_auth_exclamation_mark", "Add_Auth", "refactor"]
+    # In such a list, every value whose name isn't its spelling says how it's written.
+    assert usable[0]["spellings"] == {"add_hyphen_auth": "add-auth", "add_space_auth": "add auth",
+                                      "add_underscore_auth": "add_auth", "add_hyphen_auth_exclamation_mark": "add-auth!",
+                                      "Add_Auth": "Add-Auth"}
     assert _repair_symbols(usable) == (usable, {})  # the second read hands the list back: it stays as it is
-    assert Vocabulary(usable).parse("(and (= change_name add_auth_2) (not (= change_name add_auth)))") is not None
-    # Every prompt and every situation says which spelling a value stands for, and only where two merged.
-    assert ('{add_auth_2 (written "add-auth"), add_auth_3 (written "add auth"), add_auth (written "add_auth"), '
-            'add_auth_4 (written "add-auth!"), Add_Auth, refactor}') in _symbol_list(usable)
+    assert Vocabulary(usable).parse("(and (= change_name add_hyphen_auth) (not (= change_name add_underscore_auth)))") is not None
+    assert ('{add_hyphen_auth (written "add-auth"), add_space_auth (written "add auth"), add_underscore_auth '
+            '(written "add_auth"), add_hyphen_auth_exclamation_mark (written "add-auth!"), Add_Auth (written '
+            '"Add-Auth"), refactor}') in _symbol_list(usable)
     descriptions = descriptions_of({"symbols": usable})
-    assert describe({"change_name": "add_auth_2"}, descriptions) == \
-        '- change_name = add_auth_2, written "add-auth" (about change_name)'
+    assert describe({"change_name": "add_hyphen_auth"}, descriptions) == \
+        '- change_name = add_hyphen_auth, written "add-auth" (about change_name)'
     assert describe({"change_name": "refactor"}, descriptions) == "- change_name = refactor (about change_name)"
+    # A list where nothing merges is left as it was: "in-progress" is in_progress, with no spelling kept.
+    plain, _ = _repair_symbols([symbol("job_status", "Enum", ("queued", "in-progress"))])
+    assert plain[0]["values"] == ["queued", "in_progress"] and "spellings" not in plain[0]
 
 
 def test_an_enum_with_one_value_becomes_a_yes_no_symbol():
