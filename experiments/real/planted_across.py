@@ -230,7 +230,7 @@ def main() -> None:
         written.append(case)
     if written:
         (out / "cases.json").write_text(json.dumps(written, indent=1), encoding="utf-8")
-        (out / "listed.json").write_text(json.dumps(listed, indent=1), encoding="utf-8")
+        (out / "listed.json").write_text(json.dumps({"pairs": listed}, indent=1), encoding="utf-8")
     print(f"\nwrote {len(written)} planted changes to {out}")
 
 

@@ -10,9 +10,9 @@ case whose folder holds a file `against` is checked with --against and the
 pattern in that file. JOBS in the environment says how many cases run at
 once (1 if not set: a case in parts already asks the model from 32 processes).
 
-`tally` prints one row for each report in OUT. LISTED is a JSON file of the
-pairs of scenarios known to contradict each other, {case: [[label, label],
-...]}. For each pair the row says what the check made of it:
+`tally` prints one row for each report in OUT. LISTED is a JSON file whose
+"pairs" are the scenarios known to contradict each other, {case: [[label,
+label, ...], ...]}. For each pair the row says what the check made of it:
 
     conflict    a conflict of exactly these two rules, not doubtful
     doubtful    the same, with a mark of a likely false alarm
@@ -72,12 +72,12 @@ def row(case: str, out: Path, listed: list) -> str:
     findings = [f for f in json.loads((out / "findings.json").read_text(encoding="utf-8")) if f.get("about_change")]
     conflicts = [f for f in findings if f["type"] == "conflict"]
     plain = [f for f in conflicts if not is_doubtful(f)]
-    known = {frozenset(pair) for pair in listed}
+    known = {frozenset(pair[:2]) for pair in listed}
     others = sum(frozenset(f["rules"]) not in known for f in plain)
     unclear = sum(f["type"] == "ambiguity" for f in findings)
     parts = len(list((out / "parts").glob("formal_*.json"))) or 1
     usage = json.loads((out / "usage.json").read_text(encoding="utf-8")) if (out / "usage.json").exists() else {}
-    pairs = ", ".join(f"{a}+{b} {outcome([a, b], findings)}" for a, b in listed)
+    pairs = ", ".join(f"{a}+{b} {outcome([a, b], findings)}" for a, b, *_ in listed)
     return (f"| {case} | {parts} | {round(usage.get('seconds', 0) / 60)} | {len(plain)} | {others} "
             f"| {len(conflicts) - len(plain)} | {unclear} | {pairs} |")
 
@@ -93,7 +93,7 @@ def main() -> None:
             for line in pool.map(lambda case: check(cases / case, name[case], out / case, sys.argv[4]), wanted):
                 print(line, flush=True)
         return
-    listed = json.loads(Path(sys.argv[4]).read_text(encoding="utf-8")) if len(sys.argv) > 4 else {}
+    listed = json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))["pairs"] if len(sys.argv) > 4 else {}
     print("| Change | Parts | Minutes | Conflicts, not doubtful | Of them not on our list | Doubtful "
           "| Rules put to the author | Listed pairs |")
     print("|---|---|---|---|---|---|---|---|")

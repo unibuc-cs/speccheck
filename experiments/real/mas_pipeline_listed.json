@@ -1,0 +1,258 @@
+{
+ "about": "Pairs of scenarios of mas-pipeline (commit 5c53ee9) that contradict each other, listed by reading before any run. A label is the one that a change's merged document gives a scenario, when history.py --all-specs rebuilds the change next to all the spec files of the commit before it. Each entry: the scenario the change adds or rewords, the other scenario, how plain the contradiction is, and the two scenarios by name (spec file / requirement / scenario).",
+ "pairs": {
+  "2026-04-07-agent-loop": [
+   [
+    "R60",
+    "R63",
+    "needs a step",
+    "agent-loop / Max turns exit condition / Reaching max turns",
+    "agent-loop / Abort signal exits loop / Abort after tool execution"
+   ]
+  ],
+  "2026-04-09-rag-pipeline": [
+   [
+    "R252",
+    "R1",
+    "needs a step",
+    "tool-builtins / Global tool pool includes web_search / Total tool count",
+    "agent-factory / get_all_tools returns all built-in tool instances / Get all tools"
+   ]
+  ],
+  "2026-04-09-session-memory-compact": [
+   [
+    "R199",
+    "R1",
+    "plain",
+    "tool-builtins / Global tool pool includes web_search / Total tool count",
+    "agent-factory / get_all_tools returns all built-in tool instances / Get all tools"
+   ],
+   [
+    "R31",
+    "R21",
+    "plain",
+    "agent-loop / Compact hooks are placeholder only / Reactive compact on first context_length_exceeded",
+    "agent-loop / LLM errors return ERROR exit reason / Adapter raises exception"
+   ],
+   [
+    "R32",
+    "R21",
+    "plain",
+    "agent-loop / Compact hooks are placeholder only / Second context_length_exceeded exits",
+    "agent-loop / LLM errors return ERROR exit reason / Adapter raises exception"
+   ]
+  ],
+  "2026-04-10-pipeline-interrupt": [
+   [
+    "R126",
+    "R68",
+    "plain",
+    "coordinator-routing / CoordinatorResult contains unified output structure / No pipeline-related fields",
+    "blog-pipeline / blog_generation pipeline is accessible via run_coordinator / End-to-end execution"
+   ],
+   [
+    "R126",
+    "R143",
+    "plain",
+    "coordinator-routing / CoordinatorResult contains unified output structure / No pipeline-related fields",
+    "courseware-pipeline / courseware_exam pipeline is accessible via run_coordinator / End-to-end routing"
+   ],
+   [
+    "R123",
+    "R68",
+    "needs a step",
+    "coordinator-routing / run_coordinator is the unified entry point / run_coordinator does not call execute_pipeline",
+    "blog-pipeline / blog_generation pipeline is accessible via run_coordinator / End-to-end execution"
+   ],
+   [
+    "R123",
+    "R143",
+    "needs a step",
+    "coordinator-routing / run_coordinator is the unified entry point / run_coordinator does not call execute_pipeline",
+    "courseware-pipeline / courseware_exam pipeline is accessible via run_coordinator / End-to-end routing"
+   ],
+   [
+    "R122",
+    "R68",
+    "needs a step",
+    "coordinator-routing / run_coordinator is the unified entry point / run_coordinator runs autonomous mode unconditionally",
+    "blog-pipeline / blog_generation pipeline is accessible via run_coordinator / End-to-end execution"
+   ],
+   [
+    "R122",
+    "R143",
+    "needs a step",
+    "coordinator-routing / run_coordinator is the unified entry point / run_coordinator runs autonomous mode unconditionally",
+    "courseware-pipeline / courseware_exam pipeline is accessible via run_coordinator / End-to-end routing"
+   ]
+  ],
+  "2026-04-11-add-files-knowledge-rest": [
+   [
+    "R743",
+    "R472",
+    "needs a step",
+    "file-rest-api / File upload endpoint accepts multipart and registers a Document / Missing API key returns 401",
+    "rest-api / API Key authentication via X-API-Key header / Empty api_keys list disables auth"
+   ]
+  ],
+  "2026-04-11-add-notify-layer": [
+   [
+    "R731",
+    "R443",
+    "needs a step",
+    "notify-rest-api / SSE endpoint streams notifications to authenticated user / Missing API key returns 401",
+    "rest-api / API Key authentication via X-API-Key header / Empty api_keys list disables auth"
+   ]
+  ],
+  "2026-04-13-add-memory-injection-link": [
+   [
+    "R458",
+    "R453",
+    "plain",
+    "memory-store / Memory type classification / Unknown type rejected",
+    "memory-store / Memory CRUD operations / Write and list"
+   ],
+   [
+    "R4",
+    "R152",
+    "needs a step",
+    "agent-factory / create_agent builds an independent AgentState from a role file / Chat agent with memory tools but empty project",
+    "coordinator-role / Coordinator has no execution tools / Tool access restriction"
+   ]
+  ],
+  "2026-04-14-activate-permission-and-mcp-github": [
+   [
+    "R929",
+    "R156",
+    "plain",
+    "tool-builtins / writer / assistant / general roles have write_file in their tool frontmatter / General role has write_file",
+    "context-builder / General agent role file exists / General agent frontmatter"
+   ],
+   [
+    "R915",
+    "R1",
+    "needs a step",
+    "tool-builtins / Global tool pool includes web_search / Total tool count",
+    "agent-factory / get_all_tools returns all built-in tool instances / Get all tools"
+   ]
+  ],
+  "2026-04-14-add-clawbot-third-party-chat": [
+   [
+    "R1053",
+    "R1052",
+    "needs a step",
+    "clawbot-routing-tools / Run dispatch tool with two-phase commit / Same-turn double call rejected",
+    "clawbot-routing-tools / Run dispatch tool with two-phase commit / Single-slot overwrite"
+   ]
+  ],
+  "2026-04-14-add-subagent-data-parity": [
+   [
+    "R48",
+    "R870",
+    "plain",
+    "agent-loop / run_agent_to_completion returns a rich result / Successful completion returns populated result",
+    "stream-agent-loop / run_agent_to_completion helper / Returns ExitReason after completion"
+   ],
+   [
+    "R49",
+    "R870",
+    "plain",
+    "agent-loop / run_agent_to_completion returns a rich result / Error path still returns result",
+    "stream-agent-loop / run_agent_to_completion helper / Returns ExitReason after completion"
+   ]
+  ],
+  "2026-04-15-add-project-info-tools": [
+   [
+    "R1141",
+    "R213",
+    "plain",
+    "project-info-tools / Tool registration and agent grants / Coordinator holds all three tools",
+    "coordinator-role / Coordinator has no execution tools / Tool access restriction"
+   ],
+   [
+    "R1141",
+    "R212",
+    "needs a step",
+    "project-info-tools / Tool registration and agent grants / Coordinator holds all three tools",
+    "coordinator-role / Coordinator role file defines the agent persona / Role file frontmatter"
+   ]
+  ],
+  "2026-04-15-claw": [
+   [
+    "R1149",
+    "R862",
+    "needs a step",
+    "chat-gateway / ChatSession CRUD with Redis cache / History loading with orphan cleanup",
+    "session-manager / get_session_history loads full conversation / Parameter removed"
+   ]
+  ],
+  "2026-04-15-improve-run-observability-and-ops": [
+   [
+    "R1115",
+    "R755",
+    "plain",
+    "run-ops-controls / Cancel endpoint with sub-agent cascade / Cancel on a running pipeline with spawned sub-agents",
+    "rest-api / Cancel run endpoint / Cancel running pipeline"
+   ],
+   [
+    "R683",
+    "R671",
+    "plain",
+    "pipeline-interrupt / resume_pipeline three-way action contract / Reject clears output and re-runs node with feedback",
+    "pipeline-interrupt / Interrupt node split to avoid agent re-execution / Resume does not re-run agent"
+   ]
+  ]
+ },
+ "by_example": {
+  "2026-04-11-add-agent-pipeline-layered-storage": [
+   [
+    "R770",
+    "R410",
+    "pipeline-storage / Engine integration uses resolver / Agent resolution during pipeline execution",
+    "pipeline-execution / Node execution via create_agent and agent_loop / Node uses role file"
+   ],
+   [
+    "R769",
+    "R421",
+    "pipeline-storage / Engine integration uses resolver / Pipeline run with project override",
+    "pipeline-execution / Pipeline YAML resolution / Resolve pipeline path"
+   ],
+   [
+    "R769",
+    "R72",
+    "pipeline-storage / Engine integration uses resolver / Pipeline run with project override",
+    "blog-pipeline / blog pipeline is REST-triggered / REST trigger"
+   ]
+  ],
+  "2026-04-13-add-integration-smoke-tests": [
+   [
+    "R900",
+    "R551",
+    "integration-smoke-tests / Smoke script covers all three interrupt branches / Reject & redo branch",
+    "pipeline-interrupt / Interrupt node split to avoid agent re-execution / Resume does not re-run agent"
+   ]
+  ],
+  "2026-04-15-claw": [
+   [
+    "R1149",
+    "R861",
+    "chat-gateway / ChatSession CRUD with Redis cache / History loading with orphan cleanup",
+    "session-manager / get_session_history loads full conversation / Long conversation loaded in full"
+   ]
+  ],
+  "2026-04-15-improve-run-observability-and-ops": [
+   [
+    "R1118",
+    "R752",
+    "run-ops-controls / REST resume endpoint body contract / Approve forwards empty feedback and returns 200",
+    "rest-api / Resume pipeline run endpoint / Resume paused run"
+   ],
+   [
+    "R1119",
+    "R752",
+    "run-ops-controls / REST resume endpoint body contract / Reject forwards feedback and returns 200",
+    "rest-api / Resume pipeline run endpoint / Resume paused run"
+   ]
+  ]
+ }
+}
