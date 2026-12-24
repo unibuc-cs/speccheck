@@ -7,8 +7,9 @@
 the plain command, and writes what it gives to OUT/<case>/. A case whose
 report is already there is skipped, so a round that stopped can go on. A
 case whose folder holds a file `against` is checked with --against and the
-pattern in that file. JOBS in the environment says how many cases run at
-once (1 if not set: a case in parts already asks the model from 32 processes).
+pattern in that file, and one that holds a `catalog.json` with --catalog and
+that file. JOBS in the environment says how many cases run at once (1 if not
+set: a case in parts already asks the model from 32 processes).
 
 `tally` prints one row for each report in OUT. LISTED is a JSON file whose
 "pairs" are the scenarios known to contradict each other, {case: [[label,
@@ -46,6 +47,8 @@ def check(case: Path, name: str, out: Path, url: str) -> str:
                "--base-url", url, "--out", str(out)]
     if (case / "against").exists():
         command += ["--against", (case / "against").read_text(encoding="utf-8").strip()]
+    if (case / "catalog.json").exists():
+        command += ["--catalog", str(case / "catalog.json")]
     began = time.time()
     with open(out / "log.txt", "w", encoding="utf-8") as log:
         done = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=log)
@@ -68,8 +71,9 @@ def outcome(pair: list, findings: list) -> str:
 def row(case: str, out: Path, listed: list) -> str:
     """Return the table row for one report."""
     if not (out / "findings.json").exists():
-        return f"| {case} | no report | | | | | |"
-    findings = [f for f in json.loads((out / "findings.json").read_text(encoding="utf-8")) if f.get("about_change")]
+        return f"| {case} | no report | | | | | | |"
+    everything = json.loads((out / "findings.json").read_text(encoding="utf-8"))
+    findings = [f for f in everything if f.get("about_change")]
     conflicts = [f for f in findings if f["type"] == "conflict"]
     plain = [f for f in conflicts if not is_doubtful(f)]
     known = {frozenset(pair[:2]) for pair in listed}
@@ -79,7 +83,7 @@ def row(case: str, out: Path, listed: list) -> str:
     usage = json.loads((out / "usage.json").read_text(encoding="utf-8")) if (out / "usage.json").exists() else {}
     pairs = ", ".join(f"{a}+{b} {outcome([a, b], findings)}" for a, b, *_ in listed)
     return (f"| {case} | {parts} | {round(usage.get('seconds', 0) / 60)} | {len(plain)} | {others} "
-            f"| {len(conflicts) - len(plain)} | {unclear} | {pairs} |")
+            f"| {len(conflicts) - len(plain)} | {unclear} | {sum(f['type'] == 'code' for f in everything)} | {pairs} |")
 
 
 def main() -> None:
@@ -95,8 +99,8 @@ def main() -> None:
         return
     listed = json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))["pairs"] if len(sys.argv) > 4 else {}
     print("| Change | Parts | Minutes | Conflicts, not doubtful | Of them not on our list | Doubtful "
-          "| Rules put to the author | Listed pairs |")
-    print("|---|---|---|---|---|---|---|---|")
+          "| Rules put to the author | Against the code | Listed pairs |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for case in name:
         if (out / case).exists():
             print(row(case, out / case, listed.get(case, [])))
