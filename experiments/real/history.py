@@ -1,6 +1,7 @@
 """Rebuild each archived change of a cloned OpenSpec project, next to the specs just before it.
 
     python experiments/real/history.py REPO OUT
+    python experiments/real/history.py REPO OUT --all-specs
 
 The script reads the repository with git only, and runs nothing in it. For
 every folder openspec/changes/archive/<date>-<name> it uses two commits:
@@ -10,7 +11,8 @@ Each case goes to OUT/<date>-<name>/ as an OpenSpec project of its own:
     openspec/specs/<capability>/spec.md              the spec files the change touches, as of A^
     openspec/changes/<name>/specs/<capability>/...   the delta files, as of A (the archived copy)
     after/<capability>/spec.md                       the same spec files as of A, for comparison
-and a line about it goes to OUT/cases.json.
+and a line about it goes to OUT/cases.json. With --all-specs, a case holds
+every spec file of the project as of A^, not just those the change touches.
 """
 import json
 import subprocess
@@ -31,6 +33,7 @@ def write(path: Path, text: str) -> None:
 
 def main() -> None:
     repo, out = Path(sys.argv[1]), Path(sys.argv[2])
+    all_specs = "--all-specs" in sys.argv[3:]
     archive = "openspec/changes/archive"
     cases = []
     for folder in git(repo, "ls-tree", "-d", "--name-only", "HEAD", archive + "/").split():
@@ -70,6 +73,10 @@ def main() -> None:
         if proposal:
             write(root / "openspec" / "changes" / name / "proposal.md", proposal)
         (root / "openspec" / "specs").mkdir(parents=True, exist_ok=True)
+        if all_specs:
+            for path in (git(repo, "ls-tree", "-r", "--name-only", before, "openspec/specs") or "").split("\n"):
+                if path.endswith("/spec.md"):
+                    write(root / path, git(repo, "show", f"{before}:{path}"))
         cases.append({**case, "new_capabilities": new_capabilities})
 
     write(out / "cases.json", json.dumps(cases, indent=1))
