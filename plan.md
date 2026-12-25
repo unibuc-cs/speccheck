@@ -31,7 +31,7 @@ Each document has one job, and each fact lives in just one of them:
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | done |
 | **G2** Data-driven: any spec, any format | done for the prototype: Kiro EARS and OpenSpec, with the same code and prompts. Also a change against the existing specs (5.8) and against the project's code (5.9), specs about the runs of an agent system, and a project too large for one document |
 | **G3** Code and documents a person can read | done for the current state: each document has one job (the table above) |
-| **G4** Research for a paper, on the local model | under way: we still have to check a second real project, an agent system (section 2) |
+| **G4** Research for a paper, on the local model | under way: a second real project, an agent system, is measured (E62); 13 of its 24 full checks are still to run (section 2) |
 | **G5** Only the formal part | done: we built an LLM review of the text, measured it, and switched it off |
 
 README.md has what the tool finds today, in one table ("Where the project
@@ -41,65 +41,25 @@ stands").
 
 ## 2. What is next
 
-Being measured: **a second real project, an agent system**, for the paper
-(G4; agreed on 2026-12-24). The project is
-[mas-pipeline](https://github.com/CodingCodingK/mas-pipeline) (MIT licence),
-as of its commit `5c53ee9`: several agents that produce content, with a
-coordinator, roles, permission rules and tools. It has 72 spec files with
-1,154 scenarios, and 50 archived changes, all of them built. We hadn't read
-it while we built the tool.
+Measured: **a second real project, an agent system** (G4):
+[mas-pipeline](https://github.com/CodingCodingK/mas-pipeline), with the tool
+frozen as it stood in commit `ba4bbcb`. research_log.md, entry E62, has the
+rule that we wrote before the tool ran there, and what came out. README's
+table has its row.
 
-How it's checked. We wrote this before the tool ran on any of it:
+What it left open:
 
-1. **The tool is frozen.** `speccheck/` stays as it is in commit `ba4bbcb`
-   until the numbers are taken. What goes wrong on the way is reported, not
-   repaired.
-2. **The cases.** Every archived change, next to all the spec files of the
-   commit before it (`experiments/real/history.py --all-specs`). A change
-   that our merge refuses isn't run, and counts as refused.
-3. **The real contradictions, listed by reading before any run.** A pair of
-   scenarios is listed when the change adds or rewords one of them, the
-   other is still in the specs once the change is applied, their conditions
-   can hold together, and what they demand can't both be done. Only the
-   WHEN and THEN lines count, because that's what the tool reads. A
-   contradiction that needs a requirement's sentence is listed apart. The
-   list is committed before the first run.
-4. **The full checks**, one run each with the plain command (`python -m
-   speccheck --change`, 8 answers): every change that has a listed pair,
-   and of the others every third in order of date. A late change is checked
-   in about 70 parts, so we can't afford all of them.
-5. **The planted conflicts**, as in `real4/`: one scenario of ours is added
-   to each change. It repeats the condition of an existing scenario word
-   for word, and demands something that can't hold together with what that
-   scenario demands. Here the existing scenario sits in a spec file that
-   the change doesn't touch. Each planted change is checked 2 times against
-   that one spec file (`--against`). That's the part of a full check that
-   holds both rules, and each part is checked on its own.
-6. **Against the code**, if the GPUs allow: the changes that were open for
-   a commit before they were built, each held against a catalog of the code
-   of that commit (`--catalog`). All of them were built, so a finding there
-   is a wrong report.
+- **13 of the 24 full checks**, which hold 19 of the 25 real contradictions
+  that we listed. A full check runs 32 parts at once, and one part of a late
+  change takes about 2 GB in the solver, so they don't fit the machine that
+  runs the tool. They need the tool to run on the GPU machine, which has the
+  memory.
+- **Long documents** (experiments.md 9.43). The spec files that a change
+  touches are in every part of a full check, however long they are. No step
+  for that is agreed.
 
-What we'll report:
+Nothing else is agreed. The next new test set is `eval46/`.
 
-- of the listed pairs, how many a full check reports as a conflict (plain,
-  or marked doubtful), and how many it puts to the author as unclear;
-- every other conflict of a full check, read after the run: a real
-  contradiction that the reading missed, or a wrong report;
-- of the planted pairs, how many are found, and in how many runs.
-
-No number here decides about a step. README's table gets a row whatever
-comes out. Nothing else is agreed. The next new test set is `eval46/`.
-
-- Why another project: a test on real changes needs changes that we didn't
-  read while we built the tool. We've read the four changes of the one real
-  project of that kind, and the changes in the OpenSpec tool's repository
-  that fit.
-- Why we plant as well: nobody tells us which change of this project can't
-  be built, so a planted conflict is the one answer we know for sure. The
-  tool mostly finds the same things each time it checks a spec, so more
-  changes help more than checking one change again (research.md, section 3,
-  point 5).
 - Not planned: time beyond the order of two things in a run ("until",
   "within", "for 5 minutes"). A formal model is one snapshot (or one run,
   with `--whole-run`), with no clock inside it.
@@ -1469,7 +1429,7 @@ QUICKSTART.md, step 3, and in the comments of
 `experiments/slurm/serve.sbatch`. Thinking is switched off at the server
 (`enable_thinking: false`). The queue gives the account 2 GPUs for all its
 jobs together, so we start the server with a short limit and stop it when
-the work is done (commands.md, section 10).
+the work is done (commands.md, section 11).
 
 **How the model is asked** (`llm.py`)
 

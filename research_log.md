@@ -8260,6 +8260,226 @@ experiments.md 1.20 marks it "kept, rule not met".
 **Threats.** One spec, in three copies, 5 runs each. The second form was
 chosen after the first round had been read.
 
+## E62 — The tool as it stood, on a second real project that we hadn't read: mas-pipeline (2026-12-24)
+
+**Question.** Every real change we had was read while we built the tool: the
+four of TestingTheAgents, and those of the OpenSpec tool's repository. What
+does the tool do on an agent system it has never been shaped on? We took
+[mas-pipeline](https://github.com/CodingCodingK/mas-pipeline) (MIT licence,
+commit `5c53ee9`): several agents that produce content, with a coordinator,
+roles, permission rules and tools. It has 72 spec files with 442
+requirements and 1,154 scenarios, and 50 archived changes of 7 to 15 April
+2026, all of them built. Much of it is written at the level of the code:
+fields, calls, exact return values.
+
+**The rule was written first** (commit c490bb1, then section 2 of plan.md),
+in six points:
+
+1. The tool is frozen at `ba4bbcb`. What goes wrong is reported, not
+   repaired.
+2. Every archived change is rebuilt next to all the spec files of the commit
+   before it.
+3. The real contradictions are listed by reading before any run: a pair of
+   scenarios of which the change adds or rewords one, whose conditions can
+   hold together and whose demands can't. Only the WHEN and THEN lines
+   count.
+4. Full checks with the plain command, one run each: every change with a
+   listed pair, and every third of the others.
+5. A conflict of ours is planted in each change, and checked 2 times against
+   the one spec file that holds the other rule.
+6. If the GPUs allow, the changes that were open for a commit before they
+   were built are held against the code of that commit. All were built, so a
+   finding there is a wrong report.
+
+Reported: how many of the listed pairs a full check reports; every other
+conflict of a full check, read after the run; how many of the planted pairs
+are found, and in how many runs. No number decides about a step.
+
+**What was run.**
+
+- *The cases* (`experiments/real/history.py --all-specs`). 48 of the 50
+  changes have spec files. Our merge refuses 3 of them (`blog-pipeline`,
+  `streaming`, `align-compact-with-cc`: each modifies a requirement that the
+  specs before it don't have), which leaves 45.
+- *The list* (`experiments/real/mas_pipeline_listed.json`, commit 6a4f1a9,
+  before any run): 25 pairs in 13 changes, 12 of them plain and 13 that need
+  a step no rule states. 18 reader agents went through the changes, and each
+  pair was then checked against point 3. 7 more that rest on an example are
+  kept apart in the file.
+- *The planted conflicts* (`experiments/real/planted_across.py`): 41
+  changes. The other 4 are the first change, which has no spec file before
+  it, and 3 that add no requirement. 82 runs.
+- *The full checks*: the sample of point 4 is 24 changes, 1,019 parts. **11
+  of the 24 ran** (330 parts), 5 of them with a listed pair. Point 4 isn't
+  met: the machine that runs the tool had 2 to 13 GB of memory free that
+  night, a full check runs 32 parts at once, and one part of a late change
+  takes about 2 GB in the solver. The GPU machine has the memory but not the
+  solver in the version the project needs, and we installed nothing there.
+  So we ran the checks whose parts are short, two at a time.
+- *Against the code* (`experiments/real/mas_catalog.py`): the 11 changes
+  that were open for a commit before they were built. The catalog is of the
+  code as of the parent of the commit that opened the change, which is the
+  code the change was written against (point 6 said "of that commit"). Our
+  script lists the names and the connections, and the model writes the
+  facts: 241 to 707 for a change. Each change is checked next to the spec
+  files it touches.
+- *Where*: fmi0's direct GPUs and the queue's two, 2 to 5 GPUs at a time,
+  from 13:40 on 24 December to 08:17 on the 25th.
+
+**What went wrong on the way.** None of it was repaired in the tool.
+
+1. *The documents are too long for the server as we document it.* The first
+   request of a check asks for the rules of the whole document and leaves
+   room for an answer of 24,576 tokens. With the window of 32,768 that
+   QUICKSTART.md gives, a document of more than about 7,500 tokens is
+   refused. That's 11 of the 41 planted documents, and 378 of the 1,019
+   parts of the full checks. For 7 of the 13 changes with a listed pair it's
+   every part, because the files that a change touches are in every part. We
+   started the servers with a window of 65,536 (`--max-model-len`), which
+   the model allows, and ran the 11 there.
+2. *Long documents read badly, and take hours.* `add-telemetry-collection`
+   (161 rules) ended without a report in 5 of its 8 starts, each after 36 to
+   49 minutes. We didn't keep the error text. The time fits three answers of
+   the first step that couldn't be used, at 12 to 16 minutes each.
+   `add-subagent-data-parity` (236 rules) got about 110 names from the first
+   step in both of its complete runs, where a first try had 285, and 160 and
+   164 of its rules were left without an agreed translation.
+   `activate-permission-and-mcp-github` (188 rules) was read in about 100
+   minutes and then stayed in the solver: after 10 and 11 more hours neither
+   of its two runs had ended, one of them at 3 GB of memory, and we stopped
+   them. Against the code, next to the files it touches only (159 rules),
+   the same change took 211 minutes.
+3. *The machine that runs the tool ran out of memory.* At 18:20 it cut three
+   runs of the long planted changes after 2.5 hours, and they were started
+   again from the beginning. Later our own watcher stopped the servers while
+   the last runs were in the solver and had asked the model nothing for 30
+   minutes. The server came back with the same key before a run needed it.
+4. *A run that ended without a report was started again, twice at most.* The
+   telemetry change needed that in all three of its checks, and
+   `improve-run-observability-and-ops` once, against the code.
+
+**The result** (`experiments/results/E62.md`).
+
+*The planted contradiction*, 41 changes, 2 runs each:
+
+| | Runs | A plain conflict | In a larger one | Marked doubtful | Put to the author | Missed | No report |
+|---|---|---|---|---|---|---|---|
+| window 32,768, round 1 | 30 | 21 | 0 | 0 | 3 | 6 | 0 |
+| window 32,768, round 2 | 30 | 19 | 1 | 0 | 1 | 9 | 0 |
+| window 65,536, round 1 | 11 | 6 | 0 | 1 | 1 | 2 | 1 |
+| window 65,536, round 2 | 11 | 5 | 0 | 0 | 0 | 5 | 1 |
+| all | 82 | 51 | 1 | 1 | 5 | 22 | 2 |
+
+- By change: 19 in both runs, 13 in one, 9 in neither. This project's two
+  runs of a change differ more often than our own sets did (research.md,
+  section 3, point 5).
+- Each planted pair that isn't a plain conflict falls under a limit we knew:
+  13 where one of the two rules got no agreed translation (9.6); 6 where the
+  two demands got two names with nothing linking them (9.10); 3 with a value
+  before and after a step in one snapshot (9.23); 2 where another rule,
+  translated as always false, leaves no situation to report (9.18); 1 where
+  the solver names another group of rules (9.19); 2 where a translation lost
+  what the rule demands (9.5); and 1 found but marked doubtful, as the first
+  step listed two events for one (9.8).
+- The other conflicts of these 82 runs that aren't marked doubtful: 85, each
+  read. None is real: 48 set a normal case against its own failure or
+  special case; 18 have two failures at once, with no order between them; 18
+  are wrong reports, where the two don't clash as written; and 1 is a side
+  effect of our planted scenario.
+
+*The real contradictions*, in the 11 full checks that ran:
+
+| Change | Parts | Minutes | Conflicts, not doubtful | Marked doubtful | Rules put to the author | The listed pairs |
+|---|---|---|---|---|---|---|
+| agent-loop | 1 | 43 | 8 | 1 | 1 | R60+R63 reported |
+| context-builder | 1 | 33 | 0 | 1 | 0 |  |
+| tool-system | 1 | 34 | 4 | 5 | 8 |  |
+| file-manager | 8 | 22 | 2 | 5 | 1 |  |
+| anthropic-adapter | 23 | 91 | 6 | 34 | 23 |  |
+| rag-pipeline | 23 | 100 | 3 | 23 | 26 | R252+R1 missed |
+| add-rest-api-session-runner | 44 | 59 | 4 | 18 | 6 |  |
+| add-files-knowledge-rest | 50 | 231 | 12 | 236 | 30 | R743+R472 put to the author |
+| add-notify-layer | 49 | 130 | 7 | 63 | 26 | R731+R443 reported |
+| add-chat-ui | 59 | 82 | 1 | 9 | 17 |  |
+| add-project-info-tools | 71 | 136 | 13 | 112 | 17 | R1141+R213 put to the author, R1141+R212 reported, doubtful |
+
+- Of the 6 listed pairs in these checks: 2 are reported as a plain conflict,
+  1 is reported but marked doubtful, 2 are put to the author as an unclear
+  rule, and 1 is missed.
+- Reported: `add-notify-layer` adds "WHEN a client connects without
+  `X-API-Key` THEN the endpoint SHALL return HTTP 401", and `rest-api` has
+  "WHEN `settings.api_keys` is an empty list THEN all requests SHALL pass
+  authentication regardless of header". The report names the situation: "the
+  `settings.api_keys` list is empty, and no `X-API-Key` header is present".
+  And in `agent-loop`: "returns `ExitReason.MAX_TURNS`" when the turn limit
+  is reached after a tool call, against "returns `ExitReason.ABORT`" when
+  the run is aborted during that call.
+- Missed: `rag-pipeline` says the tool registry has "exactly 7 entries",
+  next to rules that name 11 tools. The pair we listed sets the count
+  against the rule that names 7 of them, which is no clash by itself. The
+  report has the count against the rule for an eighth tool, `web_search`,
+  marked doubtful: asked whether the two clash as written, 8 of 8 answers
+  said no, and for two rules alone that's right.
+- Put to the author, where the check of another change found it:
+  `add-files-knowledge-rest` adds the same kind of rule as
+  `add-notify-layer`, "WHEN a client POSTs without `X-API-Key` THEN the
+  response SHALL be 401", against the same older scenario. In this run the
+  older scenario got a translation that demands nothing ("IF
+  settings_api_keys_empty THEN true"), so there's no conflict, and the new
+  rule is put to the author as unclear.
+- Doubtful, and put to the author: `add-project-info-tools` gives the
+  coordinator three tools. Against "frontmatter SHALL include `tools:
+  [spawn_agent]`" that's a conflict marked doubtful (5 of 8 answers: the two
+  don't clash as written). Against "its available tools SHALL be limited to
+  `spawn_agent`" there's no conflict: the new rule is put to the author as
+  unclear, in 7 of 71 parts.
+- The other conflicts of the full checks that aren't marked doubtful: 58,
+  each read. None is real: 35 set a normal case against its own failure or
+  special case; 8 have two failures at once, with no order between them; 14
+  are wrong reports, where the two don't clash as written; and 1 is a listed
+  contradiction again, through a neighbouring scenario. At least 6 of the
+  wrong reports set two scenarios about different tools against each other,
+  because the scenario says "the tool" or "`call()`", and only its
+  requirement's sentence says which.
+- One looked like a contradiction that our reading had missed. In
+  `add-chat-ui`, a click on the "Chat" tab "navigates to
+  `/projects/:id/chat`" in one scenario, and "navigates to
+  `/projects/:id/chat/:sessionId`" in another. It isn't one: the
+  requirement's sentence says that the first address creates a session and
+  redirects to the second.
+- A full check of a late change is long to read: `add-files-knowledge-rest`
+  has 12 conflicts, 236 more marked doubtful, and 30 rules put to the
+  author.
+
+*Against the code*: 9 of the 11 changes have no finding. 2 have one each,
+and both are wrong. `add-telemetry-collection`: "Missing capability for
+hierarchical tree response", for the tree that the change itself adds.
+`activate-permission-and-mcp-github`: "Assistant role file missing
+`write_file`", where the change gives the assistant that tool and the
+catalog says its tools are five "and no others" (experiments.md 9.28).
+
+*Cost*: the 80 planted runs with a report asked 40,768 requests of the
+model, the 11 full checks 106,985, and the 11 runs against the code 7,417.
+The full checks took 16.0 hours, summed over the checks.
+`experiments/results/E62.md` has the tokens.
+
+**Decision.** Nothing is decided about a step: the rule set none. README's
+table has a row. The limit on the length of a document is new:
+experiments.md 9.43, with what we tried. The other 13 full checks, with 19
+of the 25 listed pairs, are still to run, once the tool can run on the GPU
+machine.
+
+**Threats.** One project, by one author, in nine days, with specs close to
+the code. Our planted scenario repeats a condition word for word, which is
+the easy case (9.10 is the hard one). The list of real contradictions and
+every verdict on a reported conflict are an AI assistant's reading, not the
+authors' (`experiments/real/mas_pipeline_read.json` has each verdict). We
+chose the wider window after we'd seen the first refusals. Three cut runs
+and the starts of the telemetry change were repeated, so a few cells show a
+second or third start. The full checks that ran are the ones with short
+parts, which is not a fair sample of the 24. The check against the code used
+the code before the opening commit, not of it.
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |

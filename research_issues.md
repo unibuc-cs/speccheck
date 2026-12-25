@@ -38,12 +38,13 @@ How we count results:
   tool found the planted contradiction every time. "34 of 36, up from 27"
   means 34 with the repair and 27 without it, on the same specs. Where the
   direction isn't obvious we write "(before: 27)".
-- We use two real projects. "The real changes" are changes to the specs of
+- We use three real projects. "The real changes" are changes to the specs of
   the OpenSpec tool itself. A *change* is a proposal that adds, alters or
   removes rules in specs that already exist. Nobody knows the right answer
   there, so we count the contradictions "that nobody planted". Entry 22
-  shows why fewer is better. "The real project" is an agent system
-  (section F).
+  shows why fewer is better. "The real project" is an agent system (section
+  F). mas-pipeline is a second agent system, and the one project that the
+  tool met for the first time (entry 69).
 - Before we try a repair on a new test set, we write down what it has to
   reach there: *the condition set before the test*. An entry says so when
   a repair missed it.
@@ -357,6 +358,43 @@ specs we wrote ourselves are in `experiments/sets/`.
   example of entry 12 is one). 7 set a general rule against its exception,
   like the example of entry 13. 1 is a fair question to the author. An AI
   assistant read the 20, not a person (T32).
+
+### 69. A project that the tool met for the first time
+
+- **The problem.** Every real change we had, we'd read while we built the
+  tool. So no number of ours said what the tool does on a project it has
+  never seen.
+- **An example.** mas-pipeline is an agent system with 72 spec files and 50
+  changes, written close to its code. One change adds "WHEN a client
+  connects without `X-API-Key` THEN the endpoint SHALL return HTTP 401". An
+  older spec says "WHEN `settings.api_keys` is an empty list THEN all
+  requests SHALL pass authentication regardless of header". With an empty
+  list and no header, one asks for 401 and the other lets the request pass.
+- **What we did.** We froze the tool, and wrote down how we'd count before
+  it ran. We listed the real contradictions by reading: 25 pairs of
+  scenarios, in 13 changes. We planted one of ours in each of 41 changes and
+  checked each twice. We ran the plain command on 11 of 24 chosen changes,
+  and held 11 changes against the code of their time.
+- **The result.** The planted contradiction is reported in 51 of 82 runs,
+  and each one that isn't falls under a limit we knew. The full checks that
+  ran hold 6 of the 25 real ones: 2 are reported as a plain conflict, 1 is
+  reported but marked doubtful, 2 are put to the author as an unclear rule,
+  and 1 is missed. The example above is one of those reported, with its
+  situation: "the `settings.api_keys` list is empty, and no `X-API-Key`
+  header is present". We read the other 143 contradictions that weren't
+  marked doubtful, and none is real. Against the code: 2 findings in 11
+  changes, both wrong.
+- **The lesson.** What stopped us wasn't a kind of rule. It was length. A
+  server started as we document it refuses a document of more than about
+  7,500 tokens, some 95 scenarios, and that's every part of a full check for
+  7 of the 13 changes with a listed contradiction. With a wider window the
+  long ones are read, but from about 160 rules on a check often ends without
+  a report, and the solver takes hours (experiments.md 9.43).
+- **Still open.** 13 of the 24 full checks, with 19 of the 25 listed
+  contradictions: they need more memory than the machine that ran the tool
+  has. A full check of a late change is long to read: one has 12 conflicts,
+  and 236 more marked doubtful. And an AI assistant made the list and read
+  the reports, not the project's authors (E62).
 
 ---
 

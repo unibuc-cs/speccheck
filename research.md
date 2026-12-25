@@ -78,6 +78,7 @@ in full, with its tables and prompts, under its code (E5, T22).
   | `mixed/` | 1 change on one larger project, 39 scenarios in four spec files; the change adds, rewrites, removes and renames at once | 3 conflicts, 3 gaps | E22 (it tests no design change) |
   | `size/` | 4 versions of one spec of 30 requirements | 2 conflicts, 1 gap | E13 |
   | `size2/` | 4 versions of one spec of 100 requirements | 2 conflicts, 1 gap | E14 (it measures size; no rule was set) |
+  | mas-pipeline (a clone of the project, which isn't in this repository; commands.md, section 10) | 45 archived changes of a real agent system, each next to all the spec files of the commit before it; 41 of them again with one scenario of ours added | 25 contradictions that we listed by reading, in 13 changes; 1 conflict in each planted version | E62 (the tool was frozen; it tests no design change) |
 
 - **A run** is the pipeline once on one spec version. The LLM answers
   differently each time, so we run every version several times (section 2
@@ -152,6 +153,7 @@ times from E42 on, and 8 times for E5's development specs.
 | E58 | `eval43/`, held-out: the order of two things in a run as a fact of its own (step 80) | 2 x 120 runs, and the older sets about runs once | right runs 99 of 120, up from 84; the earlier call made once, after the other, found in 17 of 20, up from 6; no conflict on the 60 runs that should give none, before or after. On the older sets about runs, once each: 210 planted things found where E57 found 206, and 3 wrong reports where 4 | 1.19 |
 | E59 | `eval44/`, held-out: step 80 in other words and other trades | 2 x 120 runs | right runs 89 of 120 with step 80, as without it; the earlier call made once, after the other: 10 of 20, up from 6, with all of the gain in one project. A second solution measured in the same round didn't stay (experiments.md 5.10) | 1.19 |
 | E60 | the spec of change names, in `real1/` and twice in `real4/`: two spellings of a name stay two values (step 82); not held out | 3 x 15 runs, and every saved spec read once | a conflict between two of its rules about a change name in 0 of 15 runs, down from 9; these rules left out or put to the author 43 of 210, down from 75. The rule asked for at most one in every run: 6 of 15. The planted conflict 5 of 5 before and after; two spellings merged in no other spec | 1.20 |
+| E62 | mas-pipeline, a second real agent system, which we hadn't read; the tool frozen, no design tested | 82 runs of 41 planted changes, 11 full checks (330 parts), 11 runs against the code | the planted contradiction reported in 51 of 82 runs. Of the 6 real contradictions in the full checks that ran, listed before any run: 2 are reported as a plain conflict, 1 is reported but marked doubtful, 2 are put to the author as an unclear rule, and 1 is missed. None of the other 143 reported conflicts is real. A document of more than about 7,500 tokens needs a wider server window, and from 160 rules on a check often ends without a report | 8.29, 9.43 |
 
 The trials (T4 to T88, with gaps) ran between and after these experiments,
 on data we'd already seen. research_log.md has them in order, with the
@@ -182,12 +184,15 @@ To score a saved run again, see commands.md, section 8. For E1 to E3: `python
    nineteen OpenSpec projects with 103 changes, fifty-five projects about
    an assistant that calls tools, with 227 changes, and three projects with
    their code and 185 changes.
-3. **Two real projects, and neither is a clean test.** For the 69 changes
-   of the OpenSpec tool's own repository, no answer is known, so we read 20
-   of the reported conflicts by hand. TestingTheAgents, an agent system,
-   has an answer: the four reasons its authors give. But we developed the
-   tool on it (steps 44 to 59), so it's no held-out test. We haven't run a
-   second real project of that kind.
+3. **Three real projects, and none is a clean test.** For the 69 changes of
+   the OpenSpec tool's own repository, no answer is known, so we read 20 of
+   the reported conflicts by hand. TestingTheAgents, an agent system, has an
+   answer: the four reasons its authors give. But we developed the tool on
+   it (steps 44 to 59), so it's no held-out test. mas-pipeline, a second
+   agent system, is held out: the tool was frozen before it ran there (E62).
+   But its answer is ours, not its authors': the contradictions that we
+   listed by reading, and the ones we planted. And 13 of its 24 chosen full
+   checks, with 19 of the 25 listed contradictions, aren't run yet.
 4. **A set is a test once or twice** (section 1). We wrote and committed
    each one before the change it tests, with the rule that decides. That
    makes 41 held-out tests, from 16 runs to a few hundred.

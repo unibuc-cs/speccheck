@@ -20,12 +20,15 @@ label, ...], ...]}. For each pair the row says what the check made of it:
     larger      both rules are in a conflict of more rules
     asked       no conflict, but one of the two is put to the author as unclear
     missed      none of these
+
+A last line counts these over all rows.
 """
 import json
 import os
 import subprocess
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -68,9 +71,10 @@ def outcome(pair: list, findings: list) -> str:
     return "asked" if any(f["type"] == "ambiguity" and f["rule"] in pair for f in findings) else "missed"
 
 
-def row(case: str, out: Path, listed: list) -> str:
-    """Return the table row for one report."""
+def row(case: str, out: Path, listed: list, made: Counter) -> str:
+    """Return the table row for one report, and count in `made` what the check made of each listed pair."""
     if not (out / "findings.json").exists():
+        made["no report"] += len(listed)
         return f"| {case} | no report | | | | | | |"
     everything = json.loads((out / "findings.json").read_text(encoding="utf-8"))
     findings = [f for f in everything if f.get("about_change")]
@@ -81,7 +85,9 @@ def row(case: str, out: Path, listed: list) -> str:
     unclear = sum(f["type"] == "ambiguity" for f in findings)
     parts = len(list((out / "parts").glob("formal_*.json"))) or 1
     usage = json.loads((out / "usage.json").read_text(encoding="utf-8")) if (out / "usage.json").exists() else {}
-    pairs = ", ".join(f"{a}+{b} {outcome([a, b], findings)}" for a, b, *_ in listed)
+    outcomes = [(a, b, outcome([a, b], findings)) for a, b, *_ in listed]
+    made.update(result for _, _, result in outcomes)
+    pairs = ", ".join(f"{a}+{b} {result}" for a, b, result in outcomes)
     return (f"| {case} | {parts} | {round(usage.get('seconds', 0) / 60)} | {len(plain)} | {others} "
             f"| {len(conflicts) - len(plain)} | {unclear} | {sum(f['type'] == 'code' for f in everything)} | {pairs} |")
 
@@ -101,9 +107,12 @@ def main() -> None:
     print("| Change | Parts | Minutes | Conflicts, not doubtful | Of them not on our list | Doubtful "
           "| Rules put to the author | Against the code | Listed pairs |")
     print("|---|---|---|---|---|---|---|---|---|")
+    made = Counter()
     for case in name:
         if (out / case).exists():
-            print(row(case, out / case, listed.get(case, [])))
+            print(row(case, out / case, listed.get(case, []), made))
+    if made:
+        print("\nListed pairs: " + ", ".join(f"{result} {count}" for result, count in made.most_common()))
 
 
 if __name__ == "__main__":

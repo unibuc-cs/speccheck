@@ -288,7 +288,50 @@ python -m experiments.agents.tally $T experiments/TestingAgents
 For a short trial, give `--against "fs-0214*"`. Against one spec file, the
 check with the catalog takes 7 minutes on two GPUs.
 
-## 10. When you are done
+## 10. A second real project of an agent system (mas-pipeline)
+
+[mas-pipeline](https://github.com/CodingCodingK/mas-pipeline) (MIT licence)
+keeps its changes in `openspec/changes/archive`, all of them built. We
+checked it as of its commit `5c53ee9` (experiments.md 8.29). Its documents
+are long: start the model server with `--max-model-len 65536` instead of
+32768 (experiments.md 9.43). In bash:
+
+```
+git clone https://github.com/CodingCodingK/mas-pipeline ../mas-pipeline && git -C ../mas-pipeline checkout 5c53ee9
+URL=http://localhost:18200/v1
+
+# 1. each archived change as a project of its own, next to all the spec files of the commit before it
+python experiments/real/history.py ../mas-pipeline out/mas --all-specs
+
+# 2. the full check of one change, and the table. The pairs that we listed by reading are in mas_pipeline_listed.json
+python -m experiments.real.project run out/mas out/mas_full $URL 2026-04-07-agent-loop
+python -m experiments.real.project tally out/mas out/mas_full experiments/real/mas_pipeline_listed.json
+
+# 3. one scenario of ours planted in each change, checked against the one spec file it clashes with
+python -m experiments.real.planted_across out/mas out/mas_planted
+JOBS=4 python -m experiments.real.project run out/mas_planted out/mas_planted_run $URL
+python -m experiments.real.project tally out/mas_planted out/mas_planted_run out/mas_planted/listed.json
+```
+
+`project run` without a case name checks every case of the folder. It skips
+a case whose report is already there, so a round that stopped can go on.
+
+**Against the code.** A case folder that holds a `catalog.json` is checked
+with `--catalog`. We made the catalog from the code as it was just before
+the change was opened, and checked the change next to the spec files it
+touches (`history.py` without `--all-specs`). `experiments/results/E62.md`
+names that commit for each of the 11 changes that were open before they
+were built. For one of them:
+
+```
+python experiments/real/history.py ../mas-pipeline out/mas_touched
+mkdir -p out/code && git -C ../mas-pipeline archive 95e3c5ef4a agents pipelines skills config src | tar -x -C out/code
+uv run --with pyyaml python -m experiments.real.mas_catalog out/code out/mas_touched/2026-04-15-claw/catalog.json    # names and connections
+python -m speccheck.catalog out/code out/mas_touched/2026-04-15-claw/catalog.json --base-url $URL                    # the facts
+python -m experiments.real.project run out/mas_touched out/mas_code $URL 2026-04-15-claw
+```
+
+## 11. When you are done
 
 The server holds on to its GPUs until you stop it.
 

@@ -89,7 +89,7 @@ vllm serve Qwen/Qwen3.8-27B-FP8 --port 18200 \
 
 | Setting | Why |
 |---|---|
-| `--max-model-len 32768` | the first request for a document, the one that lists its rules, asks for an answer of up to 24,576 tokens. A server with a shorter window refuses it |
+| `--max-model-len 32768` | the first request for a document, the one that lists its rules, asks for an answer of up to 24,576 tokens. A server with a shorter window refuses it. A document of more than about 7,500 tokens, some 95 scenarios, needs more: `65536` works with this model (experiments.md 9.43) |
 | `enable_thinking: false` | the model answers straight away. With thinking on, one request took nearly two minutes |
 | `--max-num-seqs 128` | with vLLM's default, the server didn't start for this model |
 | `--data-parallel-size 2` (add it for two GPUs) | one copy of the model on each GPU |
