@@ -316,6 +316,15 @@ python -m experiments.real.project tally out/mas_planted out/mas_planted_run out
 `project run` without a case name checks every case of the folder. It skips
 a case whose report is already there, so a round that stopped can go on.
 
+Our own runs are four of the raw files that `bash experiments/large_files.sh
+load` fetches: `E62_full.json`, `E62_planted1.json`, `E62_planted2.json` and
+`E62_code.json`. To count one of them again, write its runs out as folders:
+
+```
+python -m experiments.real.project unpack experiments/results/E62_full.json out/mas_full
+python -m experiments.real.project tally out/mas out/mas_full experiments/real/mas_pipeline_listed.json
+```
+
 **Against the code.** A case folder that holds a `catalog.json` is checked
 with `--catalog`. We made the catalog from the code as it was just before
 the change was opened, and checked the change next to the spec files it

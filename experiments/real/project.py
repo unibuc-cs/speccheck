@@ -2,6 +2,8 @@
 
     python -m experiments.real.project run CASES OUT URL [CASE ...]
     python -m experiments.real.project tally CASES OUT [LISTED]
+    python -m experiments.real.project pack OUT FILE [CASE ...]
+    python -m experiments.real.project unpack FILE OUT
 
 `run` checks each named case (every case of CASES, if none is named) with
 the plain command, and writes what it gives to OUT/<case>/. A case whose
@@ -22,6 +24,11 @@ label, ...], ...]}. For each pair the row says what the check made of it:
     missed      none of these
 
 A last line counts these over all rows.
+
+`pack` writes every file of the runs in OUT (of the named cases, if any is
+named) into one JSON file, each text by its path, and `unpack` writes them
+out again. That's how a set of runs is kept with the other raw runs
+(experiments/large_files.sh).
 """
 import json
 import os
@@ -92,9 +99,31 @@ def row(case: str, out: Path, listed: list, made: Counter) -> str:
             f"| {len(conflicts) - len(plain)} | {unclear} | {sum(f['type'] == 'code' for f in everything)} | {pairs} |")
 
 
+def pack(out: Path, wanted: list) -> dict:
+    """Return the text of every file in OUT by its path there, leaving out what starts with a dot."""
+    paths = [file.relative_to(out) for file in sorted(out.rglob("*")) if file.is_file()]
+    return {path.as_posix(): (out / path).read_bytes().decode("utf-8") for path in paths
+            if not any(part.startswith(".") for part in path.parts)
+            and (not wanted or len(path.parts) == 1 or path.parts[0] in wanted)}
+
+
+def unpack(texts: dict, out: Path) -> None:
+    """Write each text of a packed set of runs to its path under OUT."""
+    for path, text in texts.items():
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
+        (out / path).write_bytes(text.encode("utf-8"))
+
+
 def main() -> None:
-    if len(sys.argv) < 4 or sys.argv[1] not in ("run", "tally"):
+    if len(sys.argv) < 4 or sys.argv[1] not in ("run", "tally", "pack", "unpack"):
         sys.exit(__doc__)
+    if sys.argv[1] == "pack":
+        packed = pack(Path(sys.argv[2]), sys.argv[4:])
+        Path(sys.argv[3]).write_text(json.dumps(packed, ensure_ascii=False), encoding="utf-8")
+        return
+    if sys.argv[1] == "unpack":
+        unpack(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")), Path(sys.argv[3]))
+        return
     cases, out = Path(sys.argv[2]), Path(sys.argv[3])
     name = names(cases)
     if sys.argv[1] == "run":

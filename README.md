@@ -421,8 +421,7 @@ what to look for in each of its files.
 | `experiments/compare_samples.py` | every set checked with 8 answers to every question and with 4 (`--samples`), side by side |
 | `experiments/results/` | the tables of every experiment (`.md`). The raw runs behind them (`.json`, 2 GB) aren't on any branch, so a clone doesn't fetch them. `bash experiments/large_files.sh load` does |
 | `experiments/large_files.sh` | fetches the files that are too large for the history, or saves new ones: the raw runs, and the zip files of `docs/management/` |
-| `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, and the real changes with a conflict planted in them. Also the scripts for
-the second real agent system, mas-pipeline (commands.md, section 10) |
+| `experiments/real/` | the trial on a real OpenSpec project: each archived change next to the specs before it, and the real changes with a conflict planted in them. Also the scripts for the second real agent system, mas-pipeline (commands.md, section 10) |
 | `experiments/agents/` | speccheck on TestingTheAgents: how it's run, the script that puts its reports into one table, and the script that reads the names and connections of its catalog off the code |
 | `experiments/TestingAgents/` | the latest check of that project's four changes, with the catalog it used. Its README says which finding is which of the authors' reasons |
 | `experiments/stability.py` | the first experiments (E1 to E3) |
@@ -432,10 +431,15 @@ the second real agent system, mas-pipeline (commands.md, section 10) |
 
 ## Licence
 
-speccheck is under the MIT licence ([LICENSE](LICENSE)). Two folders hold
-texts from other projects, which stay under their own terms:
+speccheck is under the MIT licence ([LICENSE](LICENSE)). Texts from other
+projects stay under their own terms:
 
 - `experiments/sets/real1` to `real5` are changes from the OpenSpec
   repository (`LICENSE-OpenSpec` in each folder).
 - `experiments/TestingAgents/` holds the specs of TestingTheAgents and a
   catalog of its code, which quotes the code's comments.
+- The raw runs of E62 (`experiments/results/E62_*.json`, which
+  `bash experiments/large_files.sh load` fetches) hold the specs of
+  mas-pipeline, under its MIT licence: each file has it as
+  `LICENSE-mas-pipeline`. `experiments/real/mas_pipeline_listed.json` and
+  `mas_pipeline_read.json` quote some of its scenarios.
