@@ -53,7 +53,15 @@ What it left open:
   that we listed. A full check runs 32 parts at once, and one part of a late
   change takes about 2 GB in the solver, so they don't fit the machine that
   runs the tool. They need the tool to run on the GPU machine, which has the
-  memory.
+  memory. They're being run there now. Set on 25 December, before these
+  runs: the smaller ones first, at most three at a time; a check that ends
+  without a report is started again, twice at most; a check with no report
+  36 hours after a start is stopped and counted as "no report"; and the four
+  whose parts have 160 scenarios or more are started only if the times
+  measured on the others, carried over to their size, say they can end
+  within those 36 hours. (A single document of 188 scenarios stayed in the
+  solver for 11 hours without ending, and a full check solves its parts one
+  after the other.)
 - **Long documents** (experiments.md 9.43). The spec files that a change
   touches are in every part of a full check, however long they are. No step
   for that is agreed.
