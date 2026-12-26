@@ -61,7 +61,14 @@ What it left open:
   measured on the others, carried over to their size, say they can end
   within those 36 hours. (A single document of 188 scenarios stayed in the
   solver for 11 hours without ending, and a full check solves its parts one
-  after the other.)
+  after the other.) Added on 26 December, after three of them had ended and
+  before any second run: in one of the three, 11 of 17 parts were left out,
+  because a request to the model passed the tool's 30 minutes. Our server
+  was taking 128 requests at once on each GPU, for three checks, and a long
+  answer then got about 8 tokens a second. So the server is started again
+  with 48 at once, at a moment when no check is asking it anything. A check
+  whose report leaves out a part for that reason is run once more after
+  that; the run that read more parts is the one counted, and both are told.
 - **Long documents** (experiments.md 9.43). The spec files that a change
   touches are in every part of a full check, however long they are. No step
   for that is agreed.
