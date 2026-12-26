@@ -69,6 +69,16 @@ What it left open:
   with 48 at once, at a moment when no check is asking it anything. A check
   whose report leaves out a part for that reason is run once more after
   that; the run that read more parts is the one counted, and both are told.
+  Applied on 26 December, before any of the four was started: 248 parts had
+  been timed in the solver, the largest of 138 scenarios. We carried those
+  times over in two ways, a curve through all the parts, and the seconds for
+  each three scenarios in the parts of 100 or more, and counted 8 hours of
+  reading for a million tokens of documents (the server read 1.4 million in
+  its first 10 hours). Read alone, `add-clawbot-third-party-chat` then needs
+  18 to 33 hours and `improve-run-observability-and-ops` 18 to 30, so these
+  two are started, one after the other. `activate-permission-and-mcp-github`
+  needs 25 to 51 hours and `add-subagent-data-parity` 34 to 76, so these two
+  aren't started.
 - **Long documents** (experiments.md 9.43). The spec files that a change
   touches are in every part of a full check, however long they are. No step
   for that is agreed.
