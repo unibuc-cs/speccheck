@@ -13,9 +13,11 @@ pattern in that file, and one that holds a `catalog.json` with --catalog and
 that file. JOBS in the environment says how many cases run at once (1 if not
 set: a case in parts already asks the model from 32 processes).
 
-`tally` prints one row for each report in OUT. LISTED is a JSON file whose
-"pairs" are the scenarios known to contradict each other, {case: [[label,
-label, ...], ...]}. For each pair the row says what the check made of it:
+`tally` prints one row for each report in OUT. A part of the project that
+the read step couldn't translate isn't in the report: the row counts such
+parts as "not read". LISTED is a JSON file whose "pairs" are the scenarios
+known to contradict each other, {case: [[label, label, ...], ...]}. For each
+pair the row says what the check made of it:
 
     conflict    a conflict of exactly these two rules, not doubtful
     doubtful    the same, with a mark of a likely false alarm
@@ -90,7 +92,8 @@ def row(case: str, out: Path, listed: list, made: Counter) -> str:
     known = {frozenset(pair[:2]) for pair in listed}
     others = sum(frozenset(f["rules"]) not in known for f in plain)
     unclear = sum(f["type"] == "ambiguity" for f in findings)
-    parts = len(list((out / "parts").glob("formal_*.json"))) or 1
+    read = ["error" not in json.loads(part.read_text(encoding="utf-8")) for part in (out / "parts").glob("formal_*.json")]
+    parts = f"{len(read) or 1}" + (f", {read.count(False)} not read" if False in read else "")
     usage = json.loads((out / "usage.json").read_text(encoding="utf-8")) if (out / "usage.json").exists() else {}
     outcomes = [(a, b, outcome([a, b], findings)) for a, b, *_ in listed]
     made.update(result for _, _, result in outcomes)
