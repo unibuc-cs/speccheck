@@ -373,28 +373,34 @@ specs we wrote ourselves are in `experiments/sets/`.
 - **What we did.** We froze the tool, and wrote down how we'd count before
   it ran. We listed the real contradictions by reading: 25 pairs of
   scenarios, in 13 changes. We planted one of ours in each of 41 changes and
-  checked each twice. We ran the plain command on 11 of 24 chosen changes,
-  and held 11 changes against the code of their time.
+  checked each twice. We ran the plain command on 24 chosen changes, of
+  which 21 gave a report, and held 11 changes against the code of their
+  time.
 - **The result.** The planted contradiction is reported in 51 of 82 runs,
-  and each one that isn't falls under a limit we knew. The full checks that
-  ran hold 6 of the 25 real ones: 2 are reported as a plain conflict, 1 is
-  reported but marked doubtful, 2 are put to the author as an unclear rule,
-  and 1 is missed. The example above is one of those reported, with its
-  situation: "the `settings.api_keys` list is empty, and no `X-API-Key`
-  header is present". We read the other 143 contradictions that weren't
-  marked doubtful, and none is real. Against the code: 2 findings in 11
-  changes, both wrong.
+  and each one that isn't falls under a limit we knew. The full checks with
+  a report hold 20 of the 25 real ones: 4 are reported as a plain conflict,
+  1 is inside a larger conflict, 3 are reported but marked doubtful, 9 are
+  put to the author as an unclear rule, and 3 are missed. The example above
+  is one of those reported, with its situation: "the `settings.api_keys`
+  list is empty, and no `X-API-Key` header is present". We read the other
+  273 contradictions that weren't marked doubtful, and none is real. Against
+  the code: 2 findings in 11 changes, both wrong.
 - **The lesson.** What stopped us wasn't a kind of rule. It was length. A
   server started as we document it refuses a document of more than about
   7,500 tokens, some 95 scenarios, and that's every part of a full check for
   7 of the 13 changes with a listed contradiction. With a wider window the
   long ones are read, but from about 160 rules on a check often ends without
-  a report, and the solver takes hours (experiments.md 9.43).
-- **Still open.** 13 of the 24 full checks, with 19 of the 25 listed
-  contradictions: they need more memory than the machine that ran the tool
-  has. A full check of a late change is long to read: one has 12 conflicts,
-  and 236 more marked doubtful. And an AI assistant made the list and read
-  the reports, not the project's authors (E62).
+  a report. And the solver takes the parts of a full check one after the
+  other: for 58 parts of about 104 scenarios each, that was 17 hours
+  (experiments.md 9.43).
+- **Still open.** 3 of the 24 full checks, with 5 of the 25 listed
+  contradictions, have no report: `add-clawbot-third-party-chat` was stopped
+  after 36 hours without a report, and `activate-permission-and-mcp-github`
+  and `add-subagent-data-parity` weren't started, as the times measured on
+  the others said they'd take longer. A full check of a late change is long
+  to read: one has 12 conflicts, and 236 more marked doubtful. And an AI
+  assistant made the list and read the reports, not the project's authors
+  (E62).
 
 ---
 

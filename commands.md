@@ -316,12 +316,18 @@ python -m experiments.real.project tally out/mas_planted out/mas_planted_run out
 `project run` without a case name checks every case of the folder. It skips
 a case whose report is already there, so a round that stopped can go on.
 
-Our own runs are four of the raw files that `bash experiments/large_files.sh
-load` fetches: `E62_full.json`, `E62_planted1.json`, `E62_planted2.json` and
-`E62_code.json`. To count one of them again, write its runs out as folders:
+Our own runs are among the raw files that `bash experiments/large_files.sh
+load` fetches. The full checks are in `E62_full.json` and `E62_full_2.json`
+to `E62_full_4.json`. `E62_full_again.json` has the second run of one of
+them, which is the run that E62.md counts. The planted ones are in
+`E62_planted1.json` and `E62_planted2.json`, those against the code in
+`E62_code.json`. To count the full checks again, write the runs out as
+folders, the second run last:
 
 ```
-python -m experiments.real.project unpack experiments/results/E62_full.json out/mas_full
+for f in "" _2 _3 _4 _again; do
+    python -m experiments.real.project unpack experiments/results/E62_full$f.json out/mas_full
+done
 python -m experiments.real.project tally out/mas out/mas_full experiments/real/mas_pipeline_listed.json
 ```
 

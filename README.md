@@ -284,10 +284,12 @@ the numbers.
 A document of more than about 7,500 tokens, some 95 scenarios, needs a model
 server with a wider window than QUICKSTART.md's 32768: we used
 `--max-model-len 65536`. From about 160 scenarios in one document on, a
-check often ends without a report, or its first step lists too few names,
-and it takes hours. A large project is checked in parts, but the spec files
-that a change touches are in every part, however long they are.
-experiments.md 9.43 has the numbers.
+check often ends without a report, or its first step lists too few names.
+And the solver gets slow: a project of 58 parts with about 104 scenarios in
+each spent 17 hours there, and one of 62 parts with about 140 had no report
+after 36 hours. A large project is checked in parts, but the spec files that
+a change touches are in every part, however long they are. experiments.md
+9.43 has the numbers.
 
 For what the tool doesn't find, each with an example and its size, see
 section 9 of [experiments.md](experiments.md).
@@ -365,7 +367,7 @@ The tool writes its output next to the spec, or into `--out`:
 | real OpenSpec changes, a contradiction planted in each | the planted one, in 46 of 52 runs | we read the 20 reported conflicts that nobody planted: none is a real contradiction |
 | changes we wrote for three projects, held against their code (`--catalog`): five sets, 620 runs | a demand the code doesn't allow, in 348 of 360 runs | a finding on a change the code allows, in 9 of 260 runs |
 | a real project, an agent system: [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents). Its authors give four reasons why one of its changes can't be built | all four in one run, three of the four in a second run | 3 of the 9 findings on that change, each in 1 or 2 of its 24 parts. Nothing on the three changes that can be built |
-| a second real project of that kind, [mas-pipeline](https://github.com/CodingCodingK/mas-pipeline), which we hadn't read: the tool was frozen before it ran there. 72 spec files and 50 changes. A contradiction of ours planted in each of 41 changes and checked twice; 11 of 24 chosen changes checked in full | the planted one, in 51 of 82 runs. The full checks hold 6 of the 25 real contradictions that we listed by reading before any run: 2 are reported as a plain conflict, 1 is reported but marked doubtful, 2 are put to the author as an unclear rule, and 1 is missed | the other 143 conflicts of all these runs that aren't marked doubtful, each read: none is a real contradiction. A full check of a late change also has up to 236 conflicts marked doubtful. 11 changes held against the code of their time: 2 findings, both wrong |
+| a second real project of that kind, [mas-pipeline](https://github.com/CodingCodingK/mas-pipeline), which we hadn't read: the tool was frozen before it ran there. 72 spec files and 50 changes. A contradiction of ours planted in each of 41 changes and checked twice; 24 chosen changes checked in full, 21 of them with a report | the planted one, in 51 of 82 runs. The full checks with a report hold 20 of the 25 real contradictions that we listed by reading before any run: 4 are reported as a plain conflict, 1 is inside a larger conflict, 3 are reported but marked doubtful, 9 are put to the author as an unclear rule, and 3 are missed | the other 273 conflicts of all these runs that aren't marked doubtful, each read: none is a real contradiction. A full check of a late change also has up to 236 conflicts marked doubtful. 11 changes held against the code of their time: 2 findings, both wrong |
 
 On real OpenSpec specs, one rule in five or six is of no use to the checks:
 it gets no agreed translation, or one that demands nothing (experiments.md
@@ -375,8 +377,9 @@ step. We wrote the prompts with it, too. The check of the real project is in
 documents, the catalog, the model's answers and the reports.
 
 The second real project is in [research_log.md](research_log.md), entry E62.
-13 of its 24 full checks need more memory than the machine that ran the tool
-has, and aren't run yet.
+3 of its 24 full checks have no report. They're the ones with the longest
+parts: one was stopped after 36 hours, and two weren't started, as the times
+measured on the others said they'd take longer (experiments.md 9.43).
 
 Each experiment behind these rows has a row in [research.md](research.md).
 What we tried to get here, what failed, and what the tool can't do are in

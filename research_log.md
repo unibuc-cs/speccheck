@@ -8260,7 +8260,7 @@ experiments.md 1.20 marks it "kept, rule not met".
 **Threats.** One spec, in three copies, 5 runs each. The second form was
 chosen after the first round had been read.
 
-## E62 — The tool as it stood, on a second real project that we hadn't read: mas-pipeline (2026-12-24)
+## E62 — The tool as it stood, on a second real project that we hadn't read: mas-pipeline (2026-12-24 to 2026-12-28)
 
 **Question.** Every real change we had was read while we built the tool: the
 four of TestingTheAgents, and those of the OpenSpec tool's repository. What
@@ -8295,6 +8295,28 @@ Reported: how many of the listed pairs a full check reports; every other
 conflict of a full check, read after the run; how many of the planted pairs
 are found, and in how many runs. No number decides about a step.
 
+**Three rules were added on the way**, for the full checks with long parts.
+Each was committed before the runs it's about:
+
+- *25 December, before the 13 full checks that ran on the GPU machine*
+  (commit 9677472). The smaller ones go first, at most three at a time. A
+  check that ends without a report is started again, twice at most. A check
+  with no report 36 hours after a start is stopped and counted as "no
+  report". The four whose parts have 160 scenarios or more are started only
+  if the times measured on the others, carried over to their size, say that
+  they can end within those 36 hours.
+- *26 December, after three of the 13 had ended* (commit ec9ee61). A check
+  whose report leaves out a part because a request to the model passed the
+  tool's 30 minutes is run once more. The run that read more parts is the
+  one counted, and both are told.
+- *26 December, before any of the four was started* (commit f6a8fd4). We
+  carried over the solver times of 248 parts, the largest of 138 scenarios,
+  and counted 8 hours of reading for a million tokens of documents.
+  `add-clawbot-third-party-chat` then needs 18 to 33 hours and
+  `improve-run-observability-and-ops` 18 to 30, so these two are started,
+  one after the other. `activate-permission-and-mcp-github` needs 25 to 51
+  hours and `add-subagent-data-parity` 34 to 76, so these two aren't.
+
 **What was run.**
 
 - *The cases* (`experiments/real/history.py --all-specs`). 48 of the 50
@@ -8309,13 +8331,18 @@ are found, and in how many runs. No number decides about a step.
 - *The planted conflicts* (`experiments/real/planted_across.py`): 41
   changes. The other 4 are the first change, which has no spec file before
   it, and 3 that add no requirement. 82 runs.
-- *The full checks*: the sample of point 4 is 24 changes, 1,019 parts. **11
-  of the 24 ran** (330 parts), 5 of them with a listed pair. Point 4 isn't
-  met: the machine that runs the tool had 2 to 13 GB of memory free that
-  night, a full check runs 32 parts at once, and one part of a late change
-  takes about 2 GB in the solver. The GPU machine has the memory but not the
-  solver in the version the project needs, and we installed nothing there.
-  So we ran the checks whose parts are short, two at a time.
+- *The full checks*: the sample of point 4 is 24 changes, 1,019 parts. **21
+  of the 24 gave a report** (841 parts), 10 of them with a listed pair.
+  Point 4 isn't met: `add-clawbot-third-party-chat` was stopped after 36
+  hours without a report, and `activate-permission-and-mcp-github` and
+  `add-subagent-data-parity` weren't started, as the times measured on the
+  others said they'd take longer. The checks ran in two rounds. The machine
+  that runs the tool had 2 to 13 GB of memory free on the first night, a
+  full check runs 32 parts at once, and one part of a late change takes
+  about 2 GB in the solver. So the 11 checks whose parts are short ran
+  there, two at a time. For the other 13 we put the tool on the GPU machine,
+  which has the memory: a Python environment of its own there, with the
+  solver in the version the project needs.
 - *Against the code* (`experiments/real/mas_catalog.py`): the 11 changes
   that were open for a commit before they were built. The catalog is of the
   code as of the parent of the commit that opened the change, which is the
@@ -8324,7 +8351,9 @@ are found, and in how many runs. No number decides about a step.
   facts: 241 to 707 for a change. Each change is checked next to the spec
   files it touches.
 - *Where*: fmi0's direct GPUs and the queue's two, 2 to 5 GPUs at a time,
-  from 13:40 on 24 December to 08:17 on the 25th.
+  from 13:40 on 24 December to 08:17 on the 25th. The 13 later full checks:
+  one server on two of fmi0's direct GPUs, and the tool on that same
+  machine, from the evening of 25 December to the afternoon of the 28th.
 
 **What went wrong on the way.** None of it was repaired in the tool.
 
@@ -8357,6 +8386,36 @@ are found, and in how many runs. No number decides about a step.
 4. *A run that ended without a report was started again, twice at most.* The
    telemetry change needed that in all three of its checks, and
    `improve-run-observability-and-ops` once, against the code.
+5. *Requests that passed the tool's 30 minutes.* On the first night on the
+   GPU machine our server took 128 requests at once on each GPU, for three
+   checks at a time, and a long answer then got about 8 tokens a second.
+   `session-memory-compact` lost 11 of its 17 parts that way ("Request timed
+   out"). We started the server again with 48 at once and ran that check a
+   second time: all 17 parts were read, in 123 minutes where the first run
+   took 432. No check lost a part that way afterwards.
+6. *Parts that the first step couldn't read.* A part whose list of names
+   can't be used after three tries is left out, and the report says which
+   spec file the change wasn't checked against. That happened to 1 of the 62
+   parts of `add-clawbot-third-party-chat` and to 7 of the 65 of
+   `improve-run-observability-and-ops`. All of these are parts of more than
+   17,000 tokens, and the answer was "no valid JSON" each time. It was most
+   likely cut at its limit of 24,576 tokens, but the tool doesn't keep the
+   answers, so we couldn't confirm that. Three more parts were lost in other
+   checks: in two the first step declared a name twice, and in one it made
+   rules without a scenario label.
+7. *The solver, on long parts.* A full check solves its parts one after the
+   other. `add-memory-injection-link` (58 parts of about 104 scenarios) was
+   read in under 6 hours and then spent 17 hours there.
+   `add-clawbot-third-party-chat` (61 parts of about 140, and one not read)
+   was read in 7 hours, and had no report when it was stopped, 36 hours
+   after its start. Timed one by one on the same machine, its parts sum to
+   more than 56 hours: two of them we cut after 6 hours each. So our
+   estimate for it, 10 to 25 hours in the solver, was far too low. When its
+   first parts showed that, `improve-run-observability-and-ops` hadn't
+   started, and by the same times it would need 33 to 44 hours there. We
+   started it all the same, as the rule said. It ended with a report 30
+   hours after its start, 23 of them in the solver (58 parts of about 126
+   scenarios, and 7 not read): the upper end of its first estimate.
 
 **The result** (`experiments/results/E62.md`).
 
@@ -8387,7 +8446,7 @@ are found, and in how many runs. No number decides about a step.
   are wrong reports, where the two don't clash as written; and 1 is a side
   effect of our planted scenario.
 
-*The real contradictions*, in the 11 full checks that ran:
+*The real contradictions*, in the 21 full checks with a report:
 
 | Change | Parts | Minutes | Conflicts, not doubtful | Marked doubtful | Rules put to the author | The listed pairs |
 |---|---|---|---|---|---|---|
@@ -8396,16 +8455,26 @@ are found, and in how many runs. No number decides about a step.
 | tool-system | 1 | 34 | 4 | 5 | 8 |  |
 | file-manager | 8 | 22 | 2 | 5 | 1 |  |
 | anthropic-adapter | 23 | 91 | 6 | 34 | 23 |  |
+| mcp-integration | 36, 1 not read | 344 | 11 | 40 | 33 |  |
 | rag-pipeline | 23 | 100 | 3 | 23 | 26 | R252+R1 missed |
-| add-rest-api-session-runner | 44 | 59 | 4 | 18 | 6 |  |
+| session-memory-compact | 17 | 123 | 4 | 32 | 61 | R199+R1 reported, R31+R21 put to the author, R32+R21 reported, doubtful |
+| add-rest-api-session-runner | 44, 1 not read | 59 | 4 | 18 | 6 |  |
+| pipeline-interrupt | 35, 1 not read | 795 | 17 | 40 | 69 | R126+R68 in a larger conflict, R126+R143 put to the author, R123+R68 put to the author, R123+R143 put to the author, R122+R68 missed, R122+R143 missed |
+| add-export-rest | 51 | 206 | 18 | 87 | 21 |  |
 | add-files-knowledge-rest | 50 | 231 | 12 | 236 | 30 | R743+R472 put to the author |
 | add-notify-layer | 49 | 130 | 7 | 63 | 26 | R731+R443 reported |
+| add-web-frontend-mvp | 58 | 185 | 1 | 18 | 16 |  |
 | add-chat-ui | 59 | 82 | 1 | 9 | 17 |  |
+| add-local-embedding | 57 | 728 | 61 | 58 | 18 |  |
+| add-memory-injection-link | 58 | 1349 | 3 | 48 | 19 | R458+R453 reported, R4+R152 put to the author |
+| remove-workflow-run-redis-cache | 64 | 271 | 3 | 9 | 3 |  |
 | add-project-info-tools | 71 | 136 | 13 | 112 | 17 | R1141+R213 put to the author, R1141+R212 reported, doubtful |
+| claw | 70 | 576 | 6 | 38 | 38 | R1149+R862 reported, doubtful |
+| improve-run-observability-and-ops | 65, 7 not read | 1805 | 8 | 153 | 54 | R1115+R755 put to the author, R683+R671 put to the author |
 
-- Of the 6 listed pairs in these checks: 2 are reported as a plain conflict,
-  1 is reported but marked doubtful, 2 are put to the author as an unclear
-  rule, and 1 is missed.
+- Of the 20 listed pairs in these checks: 4 are reported as a plain
+  conflict, 1 is inside a larger conflict, 3 are reported but marked
+  doubtful, 9 are put to the author as an unclear rule, and 3 are missed.
 - Reported: `add-notify-layer` adds "WHEN a client connects without
   `X-API-Key` THEN the endpoint SHALL return HTTP 401", and `rest-api` has
   "WHEN `settings.api_keys` is an empty list THEN all requests SHALL pass
@@ -8414,6 +8483,26 @@ are found, and in how many runs. No number decides about a step.
   And in `agent-loop`: "returns `ExitReason.MAX_TURNS`" when the turn limit
   is reached after a tool call, against "returns `ExitReason.ABORT`" when
   the run is aborted during that call.
+- Reported, in the later checks: `session-memory-compact` adds "WHEN
+  get_all_tools() is called THEN the returned dict SHALL have exactly 6
+  entries", next to an older "it SHALL return a dict containing at least
+  read_file, shell, spawn_agent, task_create, task_update, task_list,
+  task_get", which are seven. The report's title is "Tool count mismatch".
+  The first run of that check, which lost 11 of its 17 parts, missed it. And
+  `add-memory-injection-link` adds "WHEN `write_memory` is called with
+  `type="fact"` (legacy) or any other value not in the new enum THEN it
+  SHALL raise `ValueError`", next to an older scenario that calls
+  `write_memory` with `type="fact"` and expects that "a row is inserted".
+- Marked doubtful, and reported through its neighbour: `claw` removes a
+  parameter. A call of `get_session_history` with `max_messages=200` "SHALL
+  fail with a `TypeError` — the parameter no longer exists", and an older
+  scenario still calls it with `max_messages=50` and expects "the last 50
+  messages". The conflict of these two is marked doubtful: 8 of 8 answers
+  said that one speaks of 200 and the other of 50. But the change's scenario
+  next to it, "all 1500 messages SHALL be returned", is a plain conflict
+  with the older one.
+- `pipeline-interrupt` has 6 of the listed pairs: 1 is inside a larger
+  conflict, 3 are put to the author, and 2 are missed.
 - Missed: `rag-pipeline` says the tool registry has "exactly 7 entries",
   next to rules that name 11 tools. The pair we listed sets the count
   against the rule that names 7 of them, which is no clash by itself. The
@@ -8433,14 +8522,17 @@ are found, and in how many runs. No number decides about a step.
   don't clash as written). Against "its available tools SHALL be limited to
   `spawn_agent`" there's no conflict: the new rule is put to the author as
   unclear, in 7 of 71 parts.
-- The other conflicts of the full checks that aren't marked doubtful: 58,
-  each read. None is real: 35 set a normal case against its own failure or
-  special case; 8 have two failures at once, with no order between them; 14
-  are wrong reports, where the two don't clash as written; and 1 is a listed
-  contradiction again, through a neighbouring scenario. At least 6 of the
-  wrong reports set two scenarios about different tools against each other,
-  because the scenario says "the tool" or "`call()`", and only its
+- The other conflicts of the full checks that aren't marked doubtful: 188,
+  each read. None is real: 103 set a normal case against its own failure or
+  special case; 22 have two failures at once, with no order between them; 61
+  are wrong reports, where the two don't clash as written; and 2 are a
+  listed contradiction again, through a neighbouring scenario. At least 6 of
+  the wrong reports set two scenarios about different tools against each
+  other, because the scenario says "the tool" or "`call()`", and only its
   requirement's sentence says which.
+- One check has 61 of them, `add-local-embedding`. The change adds failure
+  cases to one spec file, and the report sets a normal case against each of
+  them: "Successful search" against "Embedding auth failure".
 - One looked like a contradiction that our reading had missed. In
   `add-chat-ui`, a click on the "Chat" tab "navigates to
   `/projects/:id/chat`" in one scenario, and "navigates to
@@ -8459,15 +8551,15 @@ hierarchical tree response", for the tree that the change itself adds.
 catalog says its tools are five "and no others" (experiments.md 9.28).
 
 *Cost*: the 80 planted runs with a report asked 40,768 requests of the
-model, the 11 full checks 106,985, and the 11 runs against the code 7,417.
-The full checks took 16.0 hours, summed over the checks.
-`experiments/results/E62.md` has the tokens.
+model, the 21 full checks 371,610, and the 11 runs against the code 7,417.
+The full checks took 122.4 hours, summed over the checks. A check without a
+report isn't in these counts. `experiments/results/E62.md` has the tokens.
 
 **Decision.** Nothing is decided about a step: the rule set none. README's
 table has a row. The limit on the length of a document is new:
-experiments.md 9.43, with what we tried. The other 13 full checks, with 19
-of the 25 listed pairs, are still to run, once the tool can run on the GPU
-machine.
+experiments.md 9.43, with what we tried. 3 full checks, with 5 of the 25
+listed pairs, have no report: the solver is too slow for parts of their
+length.
 
 **Threats.** One project, by one author, in nine days, with specs close to
 the code. Our planted scenario repeats a condition word for word, which is
@@ -8476,9 +8568,13 @@ every verdict on a reported conflict are an AI assistant's reading, not the
 authors' (`experiments/real/mas_pipeline_read.json` has each verdict). We
 chose the wider window after we'd seen the first refusals. Three cut runs
 and the starts of the telemetry change were repeated, so a few cells show a
-second or third start. The full checks that ran are the ones with short
-parts, which is not a fair sample of the 24. The check against the code used
-the code before the opening commit, not of it.
+second or third start. The full checks without a report are the ones with
+the longest parts, so the others aren't a fair sample of the 24. Three rules
+for the long checks were written during the runs, each before the runs it's
+about, and one check is counted from its second run. The estimate that
+decided which of the four longest were started was far too low for the one
+that ran to its stop. The check against the code used the code before the
+opening commit, not of it.
 
 ## Lessons from bugs that changed results
 

@@ -31,7 +31,7 @@ Each document has one job, and each fact lives in just one of them:
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | done |
 | **G2** Data-driven: any spec, any format | done for the prototype: Kiro EARS and OpenSpec, with the same code and prompts. Also a change against the existing specs (5.8) and against the project's code (5.9), specs about the runs of an agent system, and a project too large for one document |
 | **G3** Code and documents a person can read | done for the current state: each document has one job (the table above) |
-| **G4** Research for a paper, on the local model | under way: a second real project, an agent system, is measured (E62); 13 of its 24 full checks are still to run (section 2) |
+| **G4** Research for a paper, on the local model | under way: a second real project, an agent system, is measured (E62); 3 of its 24 full checks have no report, as the solver is too slow for them (section 2) |
 | **G5** Only the formal part | done: we built an LLM review of the text, measured it, and switched it off |
 
 README.md has what the tool finds today, in one table ("Where the project
@@ -49,36 +49,13 @@ table has its row.
 
 What it left open:
 
-- **13 of the 24 full checks**, which hold 19 of the 25 real contradictions
-  that we listed. A full check runs 32 parts at once, and one part of a late
-  change takes about 2 GB in the solver, so they don't fit the machine that
-  runs the tool. They need the tool to run on the GPU machine, which has the
-  memory. They're being run there now. Set on 25 December, before these
-  runs: the smaller ones first, at most three at a time; a check that ends
-  without a report is started again, twice at most; a check with no report
-  36 hours after a start is stopped and counted as "no report"; and the four
-  whose parts have 160 scenarios or more are started only if the times
-  measured on the others, carried over to their size, say they can end
-  within those 36 hours. (A single document of 188 scenarios stayed in the
-  solver for 11 hours without ending, and a full check solves its parts one
-  after the other.) Added on 26 December, after three of them had ended and
-  before any second run: in one of the three, 11 of 17 parts were left out,
-  because a request to the model passed the tool's 30 minutes. Our server
-  was taking 128 requests at once on each GPU, for three checks, and a long
-  answer then got about 8 tokens a second. So the server is started again
-  with 48 at once, at a moment when no check is asking it anything. A check
-  whose report leaves out a part for that reason is run once more after
-  that; the run that read more parts is the one counted, and both are told.
-  Applied on 26 December, before any of the four was started: 248 parts had
-  been timed in the solver, the largest of 138 scenarios. We carried those
-  times over in two ways, a curve through all the parts, and the seconds for
-  each three scenarios in the parts of 100 or more, and counted 8 hours of
-  reading for a million tokens of documents (the server read 1.4 million in
-  its first 10 hours). Read alone, `add-clawbot-third-party-chat` then needs
-  18 to 33 hours and `improve-run-observability-and-ops` 18 to 30, so these
-  two are started, one after the other. `activate-permission-and-mcp-github`
-  needs 25 to 51 hours and `add-subagent-data-parity` 34 to 76, so these two
-  aren't started.
+- **3 of the 24 full checks have no report**, and they hold 5 of the 25 real
+  contradictions that we listed. They're the checks with the longest parts:
+  `add-clawbot-third-party-chat` was stopped after 36 hours without a
+  report, and `activate-permission-and-mcp-github` and
+  `add-subagent-data-parity` weren't started, as the times measured on the
+  others said they'd take longer. A full check solves its parts one after
+  the other, and a part of 130 scenarios or more can take hours there.
 - **Long documents** (experiments.md 9.43). The spec files that a change
   touches are in every part of a full check, however long they are. No step
   for that is agreed.
