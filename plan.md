@@ -62,6 +62,30 @@ What it left open:
   touches are in every part of a full check, however long they are. No step
   for that is agreed.
 
+Agreed: **the three checks without a report are run once more**, now that
+the solver takes the parts side by side. The rule, written before any of
+them starts:
+
+1. The tool is commit `8de4cb0`: the tool of E62 with step 83, and nothing
+   else.
+2. The model server is that of E62's later checks: two GPUs, a window of
+   65,536 tokens, 48 requests at once for each GPU.
+3. `add-clawbot-third-party-chat` goes on from the 61 parts that E62 read
+   (`--formal`), so it runs its solver and its wording.
+   `activate-permission-and-mcp-github` and `add-subagent-data-parity` run
+   in full with the plain command. The second of them starts when the first
+   has read its parts, as E62's long checks did.
+4. The solver takes 40 parts of the first check at a time and 30 of each of
+   the other two (`--jobs`). That's 100 processes on a machine of 112 cores
+   that other jobs use too: a solver question has a limit of 5 seconds, so
+   it mustn't wait for a processor.
+5. As in E62, a check that ends without a report is started again, twice at
+   most. A check without a report 36 hours after its first start is stopped
+   and counted as "no report".
+6. Reported as in E62: what each check makes of its listed pairs (1, 2 and 2
+   of them), and every other conflict that isn't marked doubtful, read after
+   the run. No number decides about a step.
+
 Nothing else is agreed. The next new test set is `eval46/`.
 
 - Not planned: time beyond the order of two things in a run ("until",
