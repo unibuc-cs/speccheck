@@ -54,8 +54,10 @@ What it left open:
   `add-clawbot-third-party-chat` was stopped after 36 hours without a
   report, and `activate-permission-and-mcp-github` and
   `add-subagent-data-parity` weren't started, as the times measured on the
-  others said they'd take longer. A full check solves its parts one after
-  the other, and a part of 130 scenarios or more can take hours there.
+  others said they'd take longer. A full check solved its parts one after
+  the other then, and a part of 130 scenarios or more can take hours there.
+  Since step 83 the solver takes the parts side by side (experiments.md
+  7.9), so a check waits for its slowest part alone.
 - **Long documents** (experiments.md 9.43). The spec files that a change
   touches are in every part of a full check, however long they are. No step
   for that is agreed.
@@ -1054,13 +1056,14 @@ gap       "Gap (opened by removing X1)", with the text of X1 under it
   asked about.
 
 **A project too large for one document** (`change.parts`,
-`change.combine_parts`, `cli._formalize_part`)
+`change.combine_parts`, `cli._formalize_part`,
+`cli._analyze_parts`)
 
 | Step | Who | What |
 |---|---|---|
 | 1 split | our code | one document for each spec file that the change does not touch: that file, and the files that the change touches |
 | 2 formalize | the LLM and Z3 | each part goes through `formalize.py` by itself, the parts at the same time, each in a process of its own |
-| 3 check | Z3 | each part by itself |
+| 3 check | Z3 | each part by itself, `--jobs` of them at the same time (4 unless given) |
 | 4 put together | our code | findings are matched by their rules, and each is shown once |
 | 5 as before | our code, the LLM | the selection, and the wording, each finding with the rules of its own part |
 

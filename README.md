@@ -285,11 +285,13 @@ A document of more than about 7,500 tokens, some 95 scenarios, needs a model
 server with a wider window than QUICKSTART.md's 32768: we used
 `--max-model-len 65536`. From about 160 scenarios in one document on, a
 check often ends without a report, or its first step lists too few names.
-And the solver gets slow: a project of 58 parts with about 104 scenarios in
-each spent 17 hours there, and one of 62 parts with about 140 had no report
-after 36 hours. A large project is checked in parts, but the spec files that
-a change touches are in every part, however long they are. experiments.md
-9.43 has the numbers.
+And the solver gets slow on a long part: one of about 104 scenarios can take
+more than an hour, and one of about 140 more than 6 hours. It takes several
+parts at the same time (`--jobs`), so a check waits for its slowest part: a
+project of 58 parts with about 104 scenarios in each is solved in 73
+minutes, where one part after the other took 17 hours. A large project is
+checked in parts, but the spec files that a change touches are in every
+part, however long they are. experiments.md 9.43 has the numbers.
 
 For what the tool doesn't find, each with an example and its size, see
 section 9 of [experiments.md](experiments.md).
@@ -379,7 +381,8 @@ documents, the catalog, the model's answers and the reports.
 The second real project is in [research_log.md](research_log.md), entry E62.
 3 of its 24 full checks have no report. They're the ones with the longest
 parts: one was stopped after 36 hours, and two weren't started, as the times
-measured on the others said they'd take longer (experiments.md 9.43).
+measured on the others said they'd take longer (experiments.md 9.43). Those
+runs solved one part after the other.
 
 Each experiment behind these rows has a row in [research.md](research.md).
 What we tried to get here, what failed, and what the tool can't do are in

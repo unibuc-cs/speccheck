@@ -215,7 +215,8 @@ first two, and 5.2 explains `--against`.
 checks a change in parts on its own, with no option needed. Each part is one
 spec file plus the files the change touches (GUIDE.md 5.2). A finding then
 says in how many parts it came up. A part can hold about 140 rules. More
-don't fit into the model's first answer.
+don't fit into the model's first answer. The solver takes 4 parts at a
+time, and `--jobs N` changes that (commands.md, section 7).
 
 **All three on a real project, with its code.**
 [TestingTheAgents](https://github.com/unibuc-cs/TestingTheAgents) is the

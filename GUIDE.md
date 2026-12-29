@@ -1251,8 +1251,9 @@ checked in parts, and you don't need an option for that:
    change touches, with the change applied. So there are 32 or 33 documents
    of 13 to 49 scenarios. Every scenario keeps the label it has in the whole
    project, so R484 is the same rule in every part.
-2. **The model and Z3 go through each part** as through any document, all
-   parts at the same time. A part that fails twice is left out, and the
+2. **The model and Z3 go through each part** as through any document. The
+   model reads all parts at the same time, and the solver then takes 4 of
+   them at a time (`--jobs`). A part that fails twice is left out, and the
    report names it.
 3. **Our code puts the findings together.** A finding among the rules of the
    change can show up in every part, and the report shows it once. If any
@@ -1566,7 +1567,7 @@ before `formalize.py`, because it's the part that section 2 described:
 | `speccheck/formalize.py` | 870 | the six steps of 3.4. The prompts at the top show what the LLM is asked |
 | `speccheck/probe.py` | 1,160 | the nine kinds of question of step 6 (plan.md 5.6 lists them), in the order they're asked. `_ask` is what the six questions about a pair of rules share, and `ask_about_each_rule` asks about one rule in a concrete situation (3.1, 3.2) |
 | `speccheck/explain.py` | 430 | `evidence` writes the *Proven* lines, and the wording prompt sits above it |
-| `speccheck/cli.py` | 350 | `_run` calls the stages one after the other: `_document` (what is checked), `_models` (stage 1), `_findings` (stage 2), `_against_the_code` (5.3), then the wording |
+| `speccheck/cli.py` | 370 | `_run` calls the stages one after the other: `_document` (what is checked), `_models` (stage 1), `_findings` (stage 2), `_against_the_code` (5.3), then the wording |
 | `speccheck/change.py` | 540 | part 5: `merge` applies a change to the specs and labels the scenarios, `after_model` sets the removed rules apart, `about_change` selects the findings, and `parts` and `combine_parts` handle a project too large for one document (5.2) |
 | `speccheck/catalog.py` | 320 | 5.3: `draft` has the model write the facts of a catalog from the comments of every file. `update` keeps an existing catalog and reads only the files that changed |
 | `speccheck/code_check.py` | 950 | 5.3: `against` holds each rule of a change against the catalog. `altered` and `confirmed` ask what the change alters, `new_names` lists what it brings, `_counts_of` makes a fact of what a rule counts against a limit, and `_verdict` puts the two questions to Z3 |

@@ -138,6 +138,7 @@ With `--formal`, give `--examples` and `--against` as in the first run.
 | `--temperature T` | how varied those answers are (default 0.7) |
 | `--model NAME` | the model to ask (default: the one the server offers) |
 | `--reasoning EFFORT` | how much the model thinks before each answer: `none`, `low`, `medium`, `high` (QUICKSTART.md, step 3) |
+| `--jobs N` | for a project checked in parts: how many parts the solver takes at the same time (default 4). Give it no more than the machine has processors. A long part can take 2 GB of memory there |
 | `--review` | the model also reads the text as a reviewer. Its notes go into the report and into `refined.md`. They're a judgement, not a proof (off by default; experiments.md 8.3) |
 
 **The catalog of a project's code.** It's one JSON file. It holds the names

@@ -390,9 +390,9 @@ specs we wrote ourselves are in `experiments/sets/`.
   7,500 tokens, some 95 scenarios, and that's every part of a full check for
   7 of the 13 changes with a listed contradiction. With a wider window the
   long ones are read, but from about 160 rules on a check often ends without
-  a report. And the solver takes the parts of a full check one after the
+  a report. And the solver took the parts of a full check one after the
   other: for 58 parts of about 104 scenarios each, that was 17 hours
-  (experiments.md 9.43).
+  (experiments.md 9.43; entry 70 has what we did about it).
 - **Still open.** 3 of the 24 full checks, with 5 of the 25 listed
   contradictions, have no report: `add-clawbot-third-party-chat` was stopped
   after 36 hours without a report, and `activate-permission-and-mcp-github`
@@ -1515,6 +1515,24 @@ before the test. Then one small repair for each.
   tried whether 4 finds as much as 8 over five runs, or whether a rule
   without an agreed translation among 8 should be checked in its most
   frequent reading (E57).
+
+### 70. A large check waited for every part in turn
+
+- **The problem.** A project too large for one document is checked in parts,
+  and the solver took one part after the other. On mas-pipeline one check
+  spent 17 hours there, and three never gave a report (entry 69).
+- **An example.** `add-memory-injection-link` has 58 parts of about 104
+  scenarios each. Its slowest part takes 70 minutes in the solver, and all
+  of them one after the other 1,003.
+- **What we did.** Each part was already checked by itself. So the solver
+  now takes several at the same time, each in a process of its own:
+  `--jobs N`, 4 unless you say otherwise.
+- **The result.** We solved the 21 saved full checks of mas-pipeline again
+  from their saved parts, 48 parts at a time. Each gives exactly its saved
+  findings, 7,126 in all, and the 1,003 minutes become 73.
+- **Still open.** A check now waits for its slowest part, and more
+  processors don't shorten that one. Of the 61 parts of
+  `add-clawbot-third-party-chat`, 2 take more than 6 hours each (T89).
 
 ---
 

@@ -155,7 +155,7 @@ times from E42 on, and 8 times for E5's development specs.
 | E60 | the spec of change names, in `real1/` and twice in `real4/`: two spellings of a name stay two values (step 82); not held out | 3 x 15 runs, and every saved spec read once | a conflict between two of its rules about a change name in 0 of 15 runs, down from 9; these rules left out or put to the author 43 of 210, down from 75. The rule asked for at most one in every run: 6 of 15. The planted conflict 5 of 5 before and after; two spellings merged in no other spec | 1.20 |
 | E62 | mas-pipeline, a second real agent system, which we hadn't read; the tool frozen, no design tested | 82 runs of 41 planted changes, 21 full checks with a report (841 parts), 11 runs against the code | the planted contradiction reported in 51 of 82 runs. Of the 20 real contradictions in those full checks, listed before any run: 4 are reported as a plain conflict, 1 is inside a larger conflict, 3 are reported but marked doubtful, 9 are put to the author as an unclear rule, and 3 are missed. None of the other 273 reported conflicts is real. A document of more than about 7,500 tokens needs a wider server window, and the 3 full checks with the longest parts have no report: the solver is too slow for them | 8.29, 9.43 |
 
-The trials (T4 to T88, with gaps) ran between and after these experiments,
+The trials (T4 to T89, with gaps) ran between and after these experiments,
 on data we'd already seen. research_log.md has them in order, with the
 bugs that changed results (L1 to L11). E20, E21, E41, E44 to E47, E53 and
 E61 tested what didn't stay, or other models: lines 7.3, 1.12, 7.6, 1.14

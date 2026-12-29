@@ -107,6 +107,7 @@ on the line of what was tried.
 | 79 | one setting, `--samples`, for every count of answers, and a check writes `usage.json` | E57 | 10.7 |
 | 80 | with `--whole-run`, the order of two things in a run is a fact of its own | E58, E59 | 1.19 |
 | 82 | two spellings of a name that come out as one word stay two values, each named with its marks spelled out | E60 | 1.20 |
+| 83 | the solver takes the parts of a large project side by side, `--jobs` of them at a time | T89 | 7.9 |
 
 These entries belong to no step:
 
@@ -8575,6 +8576,61 @@ about, and one check is counted from its second run. The estimate that
 decided which of the four longest were started was far too low for the one
 that ran to its stop. The check against the code used the code before the
 opening commit, not of it.
+
+## T89 — The solver takes the parts of a large project side by side (step 83): the saved full checks of mas-pipeline give their saved findings (2026-12-29)
+
+**Question.** A full check of a large project solved its parts one after the
+other. On mas-pipeline that was the longest step by far: 58 parts of about
+104 scenarios each took 17 hours in the solver, and the three checks with
+the longest parts have no report (E62). Each part is checked by itself. Can
+the solver take several at the same time without a change in what's found?
+
+**What was built** (commit `8de4cb0`). With `--jobs N` the solver takes N
+parts at the same time, each in a process of its own (`cli._analyze_parts`).
+N is 4 unless you give it. The parts are read as before, and
+`change.combine_parts` puts their findings together as before. A test holds
+`--jobs 1` against the default on a project of two parts.
+
+**The rule, said before the runs.** Each of the 21 full checks of E62 that
+gave a report is solved again from its saved parts, side by side, and must
+give its saved findings. A check that differs is solved once more with
+`--jobs 1`: a solver question has a limit of 5 seconds, so on a busy machine
+a finding near that limit can come and go, with one part after the other
+too.
+
+**What was done.** For each check, with no model:
+`python -m speccheck --change DIR --formal "parts/formal_*.json" --jobs N`,
+on the machine that ran E62 (112 cores). 20 checks went one after the other
+with 48 parts at a time, and the one with the longest parts ran next to them
+with 61. A finding is compared whole, without the wording that the model
+gave the saved one.
+
+**The result.** 21 of 21 checks give their saved findings: 7,126 findings,
+none missing and none new. 3 of the 21 are one document each, where the
+option does nothing. The other 18 have 8 to 71 parts.
+
+| Change | Parts read | Solver in E62, minutes | Side by side, minutes |
+|---|---|---|---|
+| `claw` | 70 | 59 | 14 |
+| `add-local-embedding` | 57 | 206 | 26 |
+| `pipeline-interrupt` | 34 | 614 | 81 |
+| `add-memory-injection-link` | 58 | 1,003 | 73 |
+| `improve-run-observability-and-ops` | 58 | 1,390 | 186 |
+
+The other 16 checks took between 1 second and 7 minutes each. The largest
+solver process held 1.3 GB. For about an hour of these runs, another job
+kept some 120 of the machine's processor threads busy.
+
+**What it means.** A check now waits for its slowest part and not for the
+sum of them. More processors don't shorten that part: the slowest of
+`add-memory-injection-link` takes 70 minutes alone, and two parts of
+`add-clawbot-third-party-chat`, the check that had no report after 36 hours,
+take more than 6 hours each.
+
+**Decision.** Step 83 stays (experiments.md 7.9). `--jobs` is 4 unless
+given, and shouldn't be more than the machine has cores: a solver question
+that waits for a processor can run into its 5-second limit, and then a
+finding is lost.
 
 ## Lessons from bugs that changed results
 
