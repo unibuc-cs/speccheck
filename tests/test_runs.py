@@ -449,6 +449,8 @@ def test_saved_models_of_the_parts_are_taken_by_their_rules(tmp_path, monkeypatc
     both = run("--formal", str(tmp_path / "formal_02.json"), str(tmp_path / "formal_01.json"))
     assert "7 requirements analysed in 2 part(s): 2 conflict(s)" in both and "found in 2 of 2 parts" in both
     assert run("--formal", pattern) == both
+    # One part after the other gives what the two parts give side by side.
+    assert run("--formal", pattern, "--jobs", "1") == both
     # Against one spec file only: one document, which takes the saved model of that file.
     one = run("--formal", pattern, "--against", "ship*")
     assert "5 requirements analysed: 2 conflict(s)" in one and "parts" not in one.split("## The rules")[0]

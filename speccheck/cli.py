@@ -22,8 +22,8 @@ and the report then holds the proven facts without wording, and no scenarios.
 A project whose specs have more than 100 scenarios (change.PART_LIMIT) is too large for one
 document, so its change is checked in parts (change.parts). The documents and formal models
 of the parts go into parts/ (merged_01.md, formal_01.json, ...), the parts are formalized
-at the same time, and one report is written. That doesn't work with --review, and no
-scenarios are looked for.
+at the same time, the solver takes --jobs of them at a time, and one report is written.
+That doesn't work with --review, and no scenarios are looked for.
 """
 
 import argparse
@@ -100,6 +100,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--against", metavar="PATTERN",
                         help="with --change: check it only against the spec files whose name matches (billing-*), "
                              "besides the files it touches")
+    parser.add_argument("--jobs", type=int, default=4, metavar="N",
+                        help="for a project checked in parts: how many parts the solver takes at the same time "
+                             "(default 4). Not more than the machine has processors, and a long part can take "
+                             "2 GB of memory there")
     parser.add_argument("--catalog", type=Path, metavar="FILE",
                         help="with --change: the catalog of the project's code (names, connections, facts; see "
                              "speccheck/catalog.py). Each rule of the change is then also held against the code: "
@@ -143,7 +147,7 @@ def _run(args: argparse.Namespace, began: float) -> None:
         models = [with_examples(after_model(model, piece), piece) for model, piece in zip(models, documents)]
 
     # Stage 2: logic -> findings; with --catalog, also each rule of the change against the code.
-    findings, scenarios, others = _findings(models, changed, in_parts=bool(pieces), of_change=bool(merged))
+    findings, scenarios, others = _findings(models, changed, bool(pieces), of_change=bool(merged), jobs=args.jobs)
     if args.catalog:
         findings += _against_the_code(args, llm, models, changed, out)
 
@@ -270,16 +274,17 @@ def _models(args: argparse.Namespace, document: _Document, llm: LLM | None, firs
     raise _UsageError("give --base-url (to formalize with the LLM) or --formal (to reuse a formal.json)")
 
 
-def _findings(models: list[dict], changed: list[set], in_parts: bool, of_change: bool) -> tuple[list, list, list]:
+def _findings(models: list[dict], changed: list[set], in_parts: bool, of_change: bool,
+              jobs: int) -> tuple[list, list, list]:
     """Run stage 2, logic -> findings, with Z3 only.
 
     Return the findings, the scenarios, and the findings among the older rules.
     """
-    # For a project in parts, each part is checked by itself and combine_parts
-    # merges the results; no scenarios are looked for: a scenario is a
-    # consequence of a whole document.
+    # For a project in parts, each part is checked by itself, `jobs` of them at
+    # the same time, and combine_parts merges the results; no scenarios are
+    # looked for: a scenario is a consequence of a whole document.
     if in_parts:
-        findings, scenarios = combine_parts([analyze(model) for model in models], models, changed), []
+        findings, scenarios = combine_parts(_analyze_parts(models, jobs), models, changed), []
     else:
         findings, scenarios = analyze(models[0]), find_scenarios(models[0])
     # A change: only the findings that involve one of its rules go on to stage
@@ -292,6 +297,15 @@ def _findings(models: list[dict], changed: list[set], in_parts: bool, of_change:
         findings = [finding for finding in findings if finding["about_change"]]
         scenarios = [scenario for scenario in scenarios if scenario["about_change"]]
     return findings, scenarios, others
+
+
+def _analyze_parts(models: list[dict], jobs: int) -> list[list[dict]]:
+    """Return the findings of each part of a large project, with `jobs` parts in the solver at the same time."""
+    at_once = min(jobs, len(models), 61)  # 61 is the most processes that a pool takes on Windows
+    if at_once < 2:
+        return [analyze(model) for model in models]
+    with ProcessPoolExecutor(max_workers=at_once) as pool:
+        return list(pool.map(analyze, models))
 
 
 def _against_the_code(args: argparse.Namespace, llm: LLM, models: list[dict], changed: list[set],
