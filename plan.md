@@ -86,6 +86,16 @@ them starts:
    of them), and every other conflict that isn't marked doubtful, read after
    the run. No number decides about a step.
 
+Point 5 was changed on 2026-12-30, 21 hours into the runs, on the project
+lead's word: the two checks still running aren't stopped at 36 hours, they
+run to their end. One that has no report at 36 hours is still told as "no
+report at 36 hours", with what its late report holds next to that. The
+reason: the first check had its report after 10 hours, and a timing of one
+search round for each part of `activate-permission-and-mcp-github`, taken
+next to the run, showed that its solver step has an end and that its slowest
+part ends within an hour or two of the limit. Nothing was known then about
+what either report will hold.
+
 Nothing else is agreed. The next new test set is `eval46/`.
 
 - Not planned: time beyond the order of two things in a run ("until",
