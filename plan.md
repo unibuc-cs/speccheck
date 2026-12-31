@@ -96,6 +96,14 @@ next to the run, showed that its solver step has an end and that its slowest
 part ends within an hour or two of the limit. Nothing was known then about
 what either report will hold.
 
+Point 5 was changed again on 2026-12-31, an hour before the 36 hours of
+`add-subagent-data-parity`, on the project lead's word: that check is
+stopped at its 36 hours after all, as the point first said. The reason: its
+reading waited about 16 hours for one search round of one part, and that
+part's solver step repeats the round 20 times, which is about 13 days.
+`activate-permission-and-mcp-github` had ended by then, with a report 89
+minutes after its 36 hours.
+
 Nothing else is agreed. The next new test set is `eval46/`.
 
 - Not planned: time beyond the order of two things in a run ("until",
