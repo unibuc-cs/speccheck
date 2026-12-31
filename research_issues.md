@@ -374,16 +374,16 @@ specs we wrote ourselves are in `experiments/sets/`.
   it ran. We listed the real contradictions by reading: 25 pairs of
   scenarios, in 13 changes. We planted one of ours in each of 41 changes and
   checked each twice. We ran the plain command on 24 chosen changes, of
-  which 21 gave a report, and held 11 changes against the code of their
-  time.
+  which 23 gave a report in the end (entry 70), and held 11 changes against
+  the code of their time.
 - **The result.** The planted contradiction is reported in 51 of 82 runs,
   and each one that isn't falls under a limit we knew. The full checks with
-  a report hold 20 of the 25 real ones: 4 are reported as a plain conflict,
-  1 is inside a larger conflict, 3 are reported but marked doubtful, 9 are
+  a report hold 23 of the 25 real ones: 4 are reported as a plain conflict,
+  1 is inside a larger conflict, 3 are reported but marked doubtful, 12 are
   put to the author as an unclear rule, and 3 are missed. The example above
   is one of those reported, with its situation: "the `settings.api_keys`
   list is empty, and no `X-API-Key` header is present". We read the other
-  273 contradictions that weren't marked doubtful, and none is real. Against
+  287 contradictions that weren't marked doubtful, and none is real. Against
   the code: 2 findings in 11 changes, both wrong.
 - **The lesson.** What stopped us wasn't a kind of rule. It was length. A
   server started as we document it refuses a document of more than about
@@ -393,14 +393,11 @@ specs we wrote ourselves are in `experiments/sets/`.
   a report. And the solver took the parts of a full check one after the
   other: for 58 parts of about 104 scenarios each, that was 17 hours
   (experiments.md 9.43; entry 70 has what we did about it).
-- **Still open.** 3 of the 24 full checks, with 5 of the 25 listed
-  contradictions, have no report: `add-clawbot-third-party-chat` was stopped
-  after 36 hours without a report, and `activate-permission-and-mcp-github`
-  and `add-subagent-data-parity` weren't started, as the times measured on
-  the others said they'd take longer. A full check of a late change is long
-  to read: one has 12 conflicts, and 236 more marked doubtful. And an AI
-  assistant made the list and read the reports, not the project's authors
-  (E62).
+- **Still open.** 1 of the 24 full checks, with 2 of the 25 listed
+  contradictions, has no report (entry 70). A full check of a late change is
+  long to read: one has 12 conflicts, and 236 more marked doubtful. And an
+  AI assistant made the list and read the reports, not the project's authors
+  (E62, E63).
 
 ---
 
@@ -1529,10 +1526,17 @@ before the test. Then one small repair for each.
   `--jobs N`, 4 unless you say otherwise.
 - **The result.** We solved the 21 saved full checks of mas-pipeline again
   from their saved parts, 48 parts at a time. Each gives exactly its saved
-  findings, 7,126 in all, and the 1,003 minutes become 73.
+  findings, 7,126 in all, and the 1,003 minutes become 73 (T89). Then we ran
+  the three checks without a report once more. One has its report after 10
+  hours, and one after 37.5, past the 36 hours we'd set (E63).
 - **Still open.** A check now waits for its slowest part, and more
-  processors don't shorten that one. Of the 61 parts of
-  `add-clawbot-third-party-chat`, 2 take more than 6 hours each (T89).
+  processors don't shorten that one. The third of those checks was stopped
+  at 36 hours: one of its 58 parts would take about 13 days. The solver
+  searches every group of up to three rules of a part, and does it again for
+  each rule with a second reading: for that part a round of about 16 hours,
+  20 times. And a part's length doesn't tell its time. In the second check a
+  round takes 11 seconds for a part of 138 rules, and 143 minutes for one of
+  137 (E63).
 
 ---
 

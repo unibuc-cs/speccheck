@@ -31,7 +31,7 @@ Each document has one job, and each fact lives in just one of them:
 | **G1** A minimal working prototype of Kiro's formal analysis: spec, formal check, answer in plain language | done |
 | **G2** Data-driven: any spec, any format | done for the prototype: Kiro EARS and OpenSpec, with the same code and prompts. Also a change against the existing specs (5.8) and against the project's code (5.9), specs about the runs of an agent system, and a project too large for one document |
 | **G3** Code and documents a person can read | done for the current state: each document has one job (the table above) |
-| **G4** Research for a paper, on the local model | under way: a second real project, an agent system, is measured (E62); 3 of its 24 full checks have no report, as the solver is too slow for them (section 2) |
+| **G4** Research for a paper, on the local model | under way: a second real project, an agent system, is measured (E62, E63); 1 of its 24 full checks has no report, and 1 gave it after the 36 hours we'd set (section 2) |
 | **G5** Only the formal part | done: we built an LLM review of the text, measured it, and switched it off |
 
 README.md has what the tool finds today, in one table ("Where the project
@@ -44,65 +44,23 @@ stands").
 Measured: **a second real project, an agent system** (G4):
 [mas-pipeline](https://github.com/CodingCodingK/mas-pipeline), with the tool
 frozen as it stood in commit `ba4bbcb`. research_log.md, entry E62, has the
-rule that we wrote before the tool ran there, and what came out. README's
-table has its row.
+rule that we wrote before the tool ran there, and what came out. Entry E63
+has the three full checks that had no report then, run once more with the
+solver taking the parts side by side (step 83). README's table has the
+project's row.
 
 What it left open:
 
-- **3 of the 24 full checks have no report**, and they hold 5 of the 25 real
-  contradictions that we listed. They're the checks with the longest parts:
-  `add-clawbot-third-party-chat` was stopped after 36 hours without a
-  report, and `activate-permission-and-mcp-github` and
-  `add-subagent-data-parity` weren't started, as the times measured on the
-  others said they'd take longer. A full check solved its parts one after
-  the other then, and a part of 130 scenarios or more can take hours there.
-  Since step 83 the solver takes the parts side by side (experiments.md
-  7.9), so a check waits for its slowest part alone.
+- **One part can hold up a whole check.** Of the 24 full checks, 22 gave a
+  report within the 36 hours we'd set, 1 gave it after 37.5 hours, and 1
+  was stopped at 36 hours: one of its 58 parts would take about 13 days in
+  the solver. That check holds 2 of the 25 real contradictions that we
+  listed. A part's length doesn't tell its time (experiments.md 9.43). No
+  step for that is agreed.
 - **Long documents** (experiments.md 9.43). The spec files that a change
-  touches are in every part of a full check, however long they are. No step
-  for that is agreed.
-
-Agreed: **the three checks without a report are run once more**, now that
-the solver takes the parts side by side. The rule, written before any of
-them starts:
-
-1. The tool is commit `8de4cb0`: the tool of E62 with step 83, and nothing
-   else.
-2. The model server is that of E62's later checks: two GPUs, a window of
-   65,536 tokens, 48 requests at once for each GPU.
-3. `add-clawbot-third-party-chat` goes on from the 61 parts that E62 read
-   (`--formal`), so it runs its solver and its wording.
-   `activate-permission-and-mcp-github` and `add-subagent-data-parity` run
-   in full with the plain command. The second of them starts when the first
-   has read its parts, as E62's long checks did.
-4. The solver takes 40 parts of the first check at a time and 30 of each of
-   the other two (`--jobs`). That's 100 processes on a machine of 112 cores
-   that other jobs use too: a solver question has a limit of 5 seconds, so
-   it mustn't wait for a processor.
-5. As in E62, a check that ends without a report is started again, twice at
-   most. A check without a report 36 hours after its first start is stopped
-   and counted as "no report".
-6. Reported as in E62: what each check makes of its listed pairs (1, 2 and 2
-   of them), and every other conflict that isn't marked doubtful, read after
-   the run. No number decides about a step.
-
-Point 5 was changed on 2026-12-30, 21 hours into the runs, on the project
-lead's word: the two checks still running aren't stopped at 36 hours, they
-run to their end. One that has no report at 36 hours is still told as "no
-report at 36 hours", with what its late report holds next to that. The
-reason: the first check had its report after 10 hours, and a timing of one
-search round for each part of `activate-permission-and-mcp-github`, taken
-next to the run, showed that its solver step has an end and that its slowest
-part ends within an hour or two of the limit. Nothing was known then about
-what either report will hold.
-
-Point 5 was changed again on 2026-12-31, an hour before the 36 hours of
-`add-subagent-data-parity`, on the project lead's word: that check is
-stopped at its 36 hours after all, as the point first said. The reason: its
-reading waited about 16 hours for one search round of one part, and that
-part's solver step repeats the round 20 times, which is about 13 days.
-`activate-permission-and-mcp-github` had ended by then, with a report 89
-minutes after its 36 hours.
+  touches are in every part of a full check, however long they are, and the
+  longer a part, the fewer of its rules get a translation. No step for that
+  is agreed.
 
 Nothing else is agreed. The next new test set is `eval46/`.
 

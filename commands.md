@@ -322,12 +322,14 @@ load` fetches. The full checks are in `E62_full.json` and `E62_full_2.json`
 to `E62_full_4.json`. `E62_full_again.json` has the second run of one of
 them, which is the run that E62.md counts. The planted ones are in
 `E62_planted1.json` and `E62_planted2.json`, those against the code in
-`E62_code.json`. To count the full checks again, write the runs out as
-folders, the second run last:
+`E62_code.json`. `E63_full.json` has the three full checks that had no
+report then, run once more with `--jobs` (experiments/results/E63.md). To
+count the full checks again, write the runs out as folders, a later run
+after an earlier one:
 
 ```
-for f in "" _2 _3 _4 _again; do
-    python -m experiments.real.project unpack experiments/results/E62_full$f.json out/mas_full
+for f in E62_full E62_full_2 E62_full_3 E62_full_4 E62_full_again E63_full; do
+    python -m experiments.real.project unpack experiments/results/$f.json out/mas_full
 done
 python -m experiments.real.project tally out/mas out/mas_full experiments/real/mas_pipeline_listed.json
 ```

@@ -8632,6 +8632,154 @@ given, and shouldn't be more than the machine has cores: a solver question
 that waits for a processor can run into its 5-second limit, and then a
 finding is lost.
 
+## E63 — The three full checks of mas-pipeline without a report, once more with the parts side by side (2026-12-29 to 2026-12-31)
+
+**Question.** 3 of the 24 chosen full checks of mas-pipeline had no report
+in E62, and they hold 5 of the 25 listed contradictions. The solver took one
+part after the other then. Since step 83 it takes them side by side (T89),
+so a check waits for its slowest part alone. Do the three give a report now,
+and what do the reports make of the 5 pairs?
+
+**The rule was written first** (commit `503867f`, then section 2 of
+plan.md), in six points:
+
+1. The tool is commit `8de4cb0`: the tool of E62 with step 83, and nothing
+   else.
+2. The model server is that of E62's later checks: two GPUs, a window of
+   65,536 tokens, 48 requests at once for each GPU.
+3. `add-clawbot-third-party-chat` goes on from the 61 parts that E62 read
+   (`--formal`), so it runs its solver and its wording.
+   `activate-permission-and-mcp-github` and `add-subagent-data-parity` run
+   in full with the plain command. The second of them starts when the first
+   has read its parts.
+4. The solver takes 40 parts of the first check at a time and 30 of each of
+   the other two (`--jobs`), on a machine of 112 cores.
+5. A check that ends without a report is started again, twice at most. A
+   check without a report 36 hours after its first start is stopped and
+   counted as "no report".
+6. Reported as in E62: what each check makes of its listed pairs (1, 2 and 2
+   of them), and every other conflict that isn't marked doubtful, read after
+   the run. No number decides about a step.
+
+**Point 5 was changed twice during the runs**, each time on the project
+lead's word, and each time committed before the check it's about had ended:
+
+- *30 December, 21 hours into the runs* (commit `450c2b1`). The two checks
+  still running aren't stopped at 36 hours. One that has no report at 36
+  hours is still told as "no report at 36 hours", with what its late report
+  holds next to that. The first check had its report by then, and a timing
+  of the second check's parts said that its solver would end an hour or two
+  after the limit. Nothing was known about what its report would hold.
+- *31 December, an hour before the 36 hours of `add-subagent-data-parity`*
+  (commit `737ffb2`). That check is stopped at its 36 hours after all: one
+  of its parts would take about 13 days in the solver. The second check's
+  report was known by then.
+
+**What was run.** The three checks, once each, from 29 to 31 December 2026,
+on the machine of E62's later checks. None ended without a report before
+its limit, so none was started again. The raw runs are `E63_full.json`: the
+two reports, the parts that the third check read, the runs' own records and
+the timing (`experiments/results/E63.md`).
+
+**The result.** One check has its report after 10 hours. One has it after
+37.5 hours, which is 89 minutes past the limit that the rule first set. One
+has none: it was stopped at 36 hours.
+
+| Change | Parts, and scenarios in a part | Parts read | Rules with no agreed translation | Reading, minutes | Solver, minutes | Report |
+|---|---|---|---|---|---|---|
+| `add-clawbot-third-party-chat` | 62, of 129 to 170 | 61, in E62 | 17% | 420, in E62 | 581 | after 604 minutes |
+| `activate-permission-and-mcp-github` | 58, of 161 to 198 | 47 | 19% | 456 | 1,790 | after 2,249 minutes, so none at 36 hours |
+| `add-subagent-data-parity` | 58, of 188 to 235 | 58 | 42% | 1,489 | stopped after 671 | none |
+
+*What the two reports hold*:
+
+| Change | Conflicts, not doubtful | Marked doubtful | Rules put to the author | The listed pairs |
+|---|---|---|---|---|
+| `add-clawbot-third-party-chat` | 3 | 92 | 45 | R1053+R1052 put to the author |
+| `activate-permission-and-mcp-github` | 11 | 70 | 38 | R929+R156 put to the author, R915+R1 put to the author |
+
+- The 3 listed pairs in the two reports are each put to the author as an
+  unclear rule. None is reported as a conflict. The other 2 are in the check
+  without a report.
+- Put to the author: `activate-permission-and-mcp-github` adds "WHEN
+  `agents/general.md` frontmatter is parsed THEN its `tools` list SHALL
+  contain `"write_file"`", next to an older "frontmatter SHALL contain
+  `description`, `model_tier: medium`, and `tools: [read_file, shell]`". The
+  older scenario got no agreed translation: its 8 answers gave 5 different
+  ones. So there's no conflict, and the new rule is reported as unclear. The
+  same change says "the returned dict SHALL have exactly 8 entries", and
+  that got a translation which demands nothing (experiments.md 9.6).
+- With E62, the reports of the full checks hold 23 of the 25 listed pairs: 4
+  are reported as a plain conflict, 1 is inside a larger conflict, 3 are
+  reported but marked doubtful, 12 are put to the author as an unclear rule,
+  and 3 are missed.
+- The other conflicts of the two reports that aren't marked doubtful: 14,
+  each read. None is real. 4 set a normal case against its own failure or
+  special case: "it SHALL create the file" against "a path the process has
+  no write permission to". 10 are wrong reports, where the two don't clash
+  as written. 4 of those set two examples of one role file against each
+  other, each GIVEN another content: `tools: [read_file, web_search]` in
+  one, `mcp_servers: [github]` in the other.
+- 11 of the 58 parts of `activate-permission-and-mcp-github` weren't read.
+  For 8 the first step got no list of names that could be used, in its two
+  tries, and for 3 a name was declared twice. So the change wasn't checked
+  against those 11 spec files, `agent-loop` and `rest-api` among them, and
+  the report says so.
+- In `add-subagent-data-parity` all 58 parts were read, but poorly: 42% of
+  the rules got no agreed translation, and in 22 parts it's more than half.
+  Its longest part has 235 scenarios, and 169 of them are left out.
+
+*Where the time goes.* The solver step of a part searches every group of up
+to 3 of its rules for a conflict. Then it does that search again for each
+rule that has a second reading, to say what the other reading would change.
+So a part takes one round of the search, times 1 plus its rules with a
+second reading. Next to the runs we timed the first round of 97 of the 105
+parts that the two long checks read, with the tool's own functions.
+
+- `activate-permission-and-mcp-github`, 47 parts. A round takes 11 seconds
+  for one part and 143 minutes for another, and the two have 138 and 137
+  rules with a translation. Most groups are cleared by a quick screen, so
+  what counts is how many are left for the solver, not how many rules there
+  are. By the timing, 35 parts need less than 6 hours and 2 more than a day.
+  The slowest has a round of 134 minutes and 12 rules with a second reading:
+  13 rounds, 29 hours. The run's solver took 29.8.
+- `add-subagent-data-parity`. The first step of a part ends with one such
+  round too: it asks the model about the conflicts that the round finds. For
+  one part, of 219 scenarios, that round took about 16 hours, and the whole
+  check waited for it with the model server idle. That part has 19 rules
+  with a second reading, which makes 20 rounds: about 13 days. The next
+  slowest need 73, 40, 36 and 34 hours. When the check was stopped, 11 hours
+  into its solver, 6 of the 58 parts were still at work.
+- `add-clawbot-third-party-chat`: 581 minutes in the solver with 40 parts at
+  a time. E62 had stopped it after 1,740 minutes there, with one part after
+  the other.
+
+*Cost*: the second check asked 45,365 requests of the model, with 115
+million tokens read and 35 million written. The first, which only worded its
+findings, asked 140.
+
+**What it means.** With the parts side by side, a check is as slow as its
+slowest part, and that part's length doesn't tell its time. A full check of
+a late change of this project can take 10 hours or 13 days. And the longer
+the parts, the less of them is read: 17%, 19% and 42% of the rules are left
+out in the three checks.
+
+**Decision.** Nothing is decided about a step: the rule set none. README's
+row and experiments.md 8.29, 9.7 and 9.43 have the new counts. Not tried: a
+limit on the time of one part.
+
+**Threats.** Point 5 was changed twice during the runs. By the rule as first
+written, two of the three checks have no report. The second change was made
+when the second check's report had been read. The timing that both changes
+rest on is ours: one round for each part, carried over to the other rounds
+by a count. It ran on the same machine as the checks, with up to 48
+processes for each, and other people's jobs kept up to 255 processes busy on
+its 224 threads for some hours. A part that ended in those hours took 15 to
+21% longer than timed, so the 89 minutes by which the second check passed
+its limit may be the machine's doing. One run of each check. An AI assistant
+read the 14 conflicts, as in E62
+(`experiments/real/mas_pipeline_read.json`).
+
 ## Lessons from bugs that changed results
 
 | | What happened | Fix | Why it matters for a paper |
